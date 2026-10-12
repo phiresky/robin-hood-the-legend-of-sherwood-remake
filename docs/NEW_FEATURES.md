@@ -2881,6 +2881,20 @@ Publishing requires the updated client, website, API/worker, verifier and the
 existing runs, metrics and achievements while raising the participant limit to
 five.
 
+### Qualified native mission export
+
+The level editor offers a native export for the selected source mission. It
+loads a published mission recipe, verifies source resources and the reviewed
+color/depth receiver, and sends the prepared inputs through the export worker
+with strict compilation. Missing recipes, changed receiver geometry, and
+unqualified painted source artwork stop export with an explicit error.
+
+The physical-frame sampler renders pinned GLB clip poses through the editor's
+color/depth bake and records their exact source row/frame metadata, placement,
+and resource hashes. It does not advance an independent animation clock.
+Generated frames still require visual and receiver review; runtime frame
+substitution and depth-based occlusion are separate integration requirements.
+
 ### Basic Desperados reconstruction
 
 Basic Desperados scene reconstruction is available through
