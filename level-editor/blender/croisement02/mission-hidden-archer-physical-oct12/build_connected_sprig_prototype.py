@@ -1,6 +1,6 @@
 """Private connected solid sprig interpretation; no production asset replacement."""
 from pathlib import Path
-import json, hashlib
+import json, hashlib, argparse
 import numpy as np
 from scipy.special import logsumexp
 from collections import Counter, defaultdict
@@ -12,11 +12,15 @@ ROOT=Path(__file__).resolve().parents[4]
 OUT=ROOT/'level-editor/work/active/croisement02/connected-sprig-prototype-v1'
 
 def main():
+ global OUT
+ parser=argparse.ArgumentParser();parser.add_argument('--spec');args=parser.parse_args();spec=json.loads(Path(args.spec).read_text()) if args.spec else None
+ if spec:OUT=ROOT/spec['output']
  OUT.mkdir(exist_ok=True)
  assert not (OUT/'solid-mesh.npz').exists()
  # Coordinates are original-art horizontal, vertical, then camera depth.
  # Depth traces the local receiver envelope; no uniform camera-facing offset.
  controls=[('attachment',[498.5,21,963],[503,20,954],.8,.9),('lower stem',[503,20,954],[508,23,945],.65,.8),('terminal stem',[508,23,945],[513,25.5,936],.4,.65),('upper fork',[503,20,954],[507.5,17.5,946],.5,.7),('upper foliage',[503.5,19.6,953],[507.5,17.4,946],1.65,2.1),('lower foliage',[504,22,952],[512.7,25.5,937],2.5,3.1)]
+ if spec:controls=[(r['name'],r['start'],r['end'],r['half_width'],r['half_depth'])for r in spec['controls']]
  def field(points):
   ds=[]
   for name,a,b,width,depth in controls:
@@ -26,7 +30,7 @@ def main():
    ds.append((np.linalg.norm(q,axis=-1)-1)*min(width,depth))
   # Smooth union makes welded branch junctions, not intersecting independent shells.
   return -logsumexp(-np.array(ds)*5,axis=0)/5
- step=.45;axes=[np.arange(a,b+step,step)for a,b in [(495,517),(13,30),(930,969)]]
+ step=.35 if spec else .45;bounds=spec['grid_bounds'] if spec else [(495,517),(13,30),(930,969)];axes=[np.arange(a,b+step,step)for a,b in bounds]
  grid=np.stack(np.meshgrid(*axes,indexing='ij'),axis=-1);shape=grid.shape[:3];points=grid.reshape(-1,3);f=field(points);index=np.arange(len(points)).reshape(shape)
  offsets=[(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)]
  corners=np.stack([index[x:x+shape[0]-1,y:y+shape[1]-1,z:z+shape[2]-1].ravel()for x,y,z in offsets],axis=1)
@@ -70,5 +74,6 @@ def main():
   ax.set_box_aspect(span);ax.view_init(elev,azim);ax.set_xlabel('Art X');ax.set_ylabel('Art Y');ax.set_zlabel('Inferred depth');ax.set_title(title)
  fig.tight_layout();fig.savefig(OUT/'solid-oblique-cpu.png',dpi=150);plt.close(fig)
  report=dict(status='PRIVATE_SOLID_PROTOTYPE_REQUIRES_VISUAL_REVIEW',vertices=len(v),triangles=len(t),closed_components=components,boundary_edges=0,nonmanifold_edges=0,minimum_double_triangle_area=float(area.min()),art_depth_bounds=[v.min(0).tolist(),v.max(0).tolist()],controls=[dict(name=n,start=a,end=b,half_width=w,half_depth=d)for n,a,b,w,d in controls],method='Smooth implicit union of tapered stem and cambered volumetric leaf lobes, extracted with conforming shared-edge tetrahedra. No independent pixel geometry.',receiver='Not modified or re-exported. Existing immutable comparator remains separate; integration deferred until shape review.',source_interpretation='Upper diagonal leafy tip and lower-right leafy sprig join near art (503,20). Dither holes are artwork, not topological holes. Attachment and 3D depth are inferred from nearby receiver envelope; exact branch attachment is not proven.',limitations=['Solid prototype only; no texture or 14-frame fidelity qualification.','Depth is inferred, changes original depth diagnostic, and requires geometry review.','Receiver contact and intersections not yet audited.','No claim of exact native owner coverage until approved material and pose integration.'],references=['leicester-southeast-cottage-tree','leicester-moat-bank-tree'])
+ if spec:report.update(source_interpretation=spec['source_interpretation'],specification=spec,receiver='Scoped foliage receiver reconstruction separately pending; unchanged source remains immutable. This owner-cluster solid is not yet integrated.')
  (OUT/'topology-and-interpretation.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()

@@ -1,10 +1,10 @@
 """Unmodified native scope coverage and sampled receiver contact diagnosis."""
 from pathlib import Path
-import json,numpy as np
+import json,sys,numpy as np
 from PIL import Image
 from scipy.special import logsumexp
 from build_retained_receiver_leaf_proof import load,arr,INPUT,sha
-ROOT=Path(__file__).resolve().parents[4];OUT=ROOT/'level-editor/work/active/croisement02/connected-sprig-prototype-v1'
+ROOT=Path(__file__).resolve().parents[4];OUT=ROOT/(sys.argv[1] if len(sys.argv)>1 else 'level-editor/work/active/croisement02/connected-sprig-prototype-v1')
 mesh=np.load(OUT/'solid-mesh.npz');v=mesh['art_depth_vertices'];tri=v[mesh['triangles']];report=json.loads((OUT/'topology-and-interpretation.json').read_text())
 y,x=np.mgrid[9:40,490:526];points=np.c_[x.ravel()+.5,y.ravel()+.5];cover=np.zeros(len(points),bool)
 def cross2(a,b):return a[...,0]*b[...,1]-a[...,1]*b[...,0]
@@ -19,7 +19,7 @@ for frame in range(14):
  # Full independent window, not a scope cut to candidate silhouette.
  original=np.array(Image.open(base/'original/browser-v1'/manifest['rows'][0]['frames'][frame]['color']['path']))
  scope=original[9:40,490-104:526-104,3]>0;expected=native&scope
- missing=native&~cover;rows.append(dict(frame=frame,expected_owner=int(expected.sum()),covered_expected_owner=int((expected&cover).sum()),missing_expected_owner=int((expected&~cover).sum()),native_window_pixels=int(native.sum()),covered=int((native&cover).sum()),outside_prototype=int(missing.sum()),missing_pixel_centers=points[missing.ravel()].tolist()))
+ missing=native&~cover;rows.append(dict(frame=frame,expected_owner=int(expected.sum()),covered_expected_owner=int((expected&cover).sum()),missing_expected_owner=int((expected&~cover).sum()),missing_expected_centers=points[(expected&~cover).ravel()].tolist(),native_window_pixels=int(native.sum()),covered=int((native&cover).sum()),outside_prototype=int(missing.sum()),missing_pixel_centers=points[missing.ravel()].tolist()))
 def field(p):
  ds=[]
  for item in report['controls']:

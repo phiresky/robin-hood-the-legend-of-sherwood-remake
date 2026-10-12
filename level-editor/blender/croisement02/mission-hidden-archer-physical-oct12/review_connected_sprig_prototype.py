@@ -1,6 +1,6 @@
 """Source annotation and orthographic geometry diagrams for the private sprig."""
 from pathlib import Path
-import json
+import json,sys
 import numpy as np
 from PIL import Image
 import matplotlib
@@ -8,7 +8,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 ROOT=Path(__file__).resolve().parents[4]
-OUT=ROOT/'level-editor/work/active/croisement02/connected-sprig-prototype-v1'
+OUT=ROOT/(sys.argv[1] if len(sys.argv)>1 else 'level-editor/work/active/croisement02/connected-sprig-prototype-v1')
 a=np.load(OUT/'solid-mesh.npz');v=a['art_depth_vertices'];t=a['triangles'];report=json.loads((OUT/'topology-and-interpretation.json').read_text())
 fig,axs=plt.subplots(1,2,figsize=(12,6))
 source=ROOT/'level-editor/work/active/croisement02/temporal-v3-diagnostic-input/input/independent-native-windows/frame-00-source-window.png'
