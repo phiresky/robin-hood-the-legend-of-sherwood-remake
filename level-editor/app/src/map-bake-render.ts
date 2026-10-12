@@ -173,6 +173,7 @@ function* mapBakeTiles(
   depthExcludedObjects: ReadonlySet<string> = new Set(),
   tileLimit = 1024,
   region?: BakeBounds,
+  transparentCutout = false,
 ): Generator<BakeProgress, BakePixels> {
   const [, , width, height] = validateBakeBounds(bounds);
   const [regionX, regionY, outputWidth, outputHeight] = region ?? [0, 0, width, height];
@@ -186,7 +187,7 @@ function* mapBakeTiles(
     regionY + outputHeight > height
   )
     throw new Error("Bake region must be an integer rectangle inside the export frame");
-  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: transparentCutout });
   renderer.setPixelRatio(1);
   renderer.setOpaqueSort(stableOpaqueSort);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -194,7 +195,8 @@ function* mapBakeTiles(
     throw new Error(`Map bake shader failed: ${gl.getProgramInfoLog(program)}`);
   };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0);
+  scene.background = transparentCutout ? null : new THREE.Color(0);
+  renderer.setClearColor(0, transparentCutout ? 0 : 1);
   const frame = new THREE.Group();
   frame.quaternion.set(-Math.SQRT1_2, 0, 0, Math.SQRT1_2);
   const parent = root.parent;
@@ -331,6 +333,17 @@ function* mapBakeTiles(
     } finally {
       restoreVisibility();
     }
+    if (transparentCutout) {
+      for (let i = 0; i < depth.length; i++) {
+        const alpha = color[i * 4 + 3]!;
+        if (alpha !== 0 && alpha !== 255)
+          throw new Error("Native physical frames require binary cutout alpha.");
+        if (!alpha) {
+          color.fill(0, i * 4, i * 4 + 4);
+          depth[i] = 0;
+        }
+      }
+    }
     return { color, depth };
   } finally {
     sunlight.dispose();
@@ -366,6 +379,7 @@ export async function renderMapBakeAsync(
   progress: (progress: BakeProgress) => void = () => {},
   checkCurrent: () => void = () => {},
   region?: BakeBounds,
+  transparentCutout = false,
 ): Promise<BakePixels> {
   const tiles = mapBakeTiles(
     root,
@@ -376,6 +390,7 @@ export async function renderMapBakeAsync(
     depthExcludedObjects,
     512,
     region,
+    transparentCutout,
   );
   try {
     while (true) {

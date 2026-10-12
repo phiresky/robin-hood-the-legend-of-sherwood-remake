@@ -90,9 +90,15 @@ export function compileAppearanceBindings(
 }
 
 export interface NativeCompiledAppearanceBinding {
-  source: { kind: "map-patch" | "mission-patch" | "map-animation"; index: number };
+  source: {
+    kind: "map-patch" | "mission-patch" | "map-animation" | "mission-target";
+    index: number;
+  };
   /** Explicit retention is visible in the export receipt, never an implicit fallback. */
-  delivery: { kind: "source-native" } | { kind: "compiled-transition" | "compiled-static-endpoints"; transition_id: string };
+  delivery:
+    | { kind: "source-native" }
+    | { kind: "compiled-source-frames"; manifest: { path: string; sha256: string } }
+    | { kind: "compiled-transition" | "compiled-static-endpoints"; transition_id: string };
 }
 
 /** Validate exhaustive source ownership before an engine-native export can be assembled. */
@@ -104,7 +110,7 @@ export function validateNativeAppearanceBindings(
   const key = (row: NativeCompiledAppearanceBinding["source"]) => `${row.kind}:${row.index}`;
   for (const row of identities)
     if (
-      !["map-patch", "mission-patch", "map-animation"].includes(row.kind) ||
+      !["map-patch", "mission-patch", "map-animation", "mission-target"].includes(row.kind) ||
       !Number.isSafeInteger(row.index) ||
       row.index < 0
     )
@@ -123,7 +129,21 @@ export function validateNativeAppearanceBindings(
       throw new Error(`Invalid native appearance owner: ${source}`);
     seen.add(source);
     if (binding.delivery.kind === "source-native") continue;
-    if (!["compiled-transition", "compiled-static-endpoints"].includes(binding.delivery.kind) || binding.source.kind === "map-animation")
+    if (binding.delivery.kind === "compiled-source-frames") {
+      const pin = binding.delivery.manifest;
+      if (
+        !pin.path.startsWith("Data/") ||
+        pin.path.split("/").some((p) => !p || p === "." || p === "..") ||
+        /[\\\0]/.test(pin.path) ||
+        !/^[a-f0-9]{64}$/.test(pin.sha256)
+      )
+        throw new Error(`Invalid native physical frame manifest: ${source}`);
+      continue;
+    }
+    if (
+      !["compiled-transition", "compiled-static-endpoints"].includes(binding.delivery.kind) ||
+      ["map-animation", "mission-target"].includes(binding.source.kind)
+    )
       throw new Error(`Unsupported native appearance delivery: ${source}`);
     const id = binding.delivery.transition_id;
     if (!compiled.has(id) || owners.has(id))

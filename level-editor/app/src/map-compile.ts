@@ -121,6 +121,17 @@ export function compileMap(
   if (native) {
     if (options.bestEffort || document.map.toLowerCase() !== native.request.map.toLowerCase())
       throw new Error("Native export cannot use best effort or another source map");
+    for (const binding of options.nativeBindings ?? []) {
+      if (binding.delivery.kind !== "compiled-source-frames") continue;
+      const pin = binding.delivery.manifest;
+      if (
+        !native.files.has(pin.path) ||
+        !native.request.runtime_resources.some(
+          (p) => p.path === pin.path && p.sha256 === pin.sha256,
+        )
+      )
+        throw new Error(`Missing pinned physical source-frame manifest: ${pin.path}`);
+    }
     const transitions = nativeAppearanceTransitions(native, options.nativeBindings ?? []);
     validateNativeAppearanceBindings(native.identities, options.nativeBindings ?? [], transitions);
   }
@@ -159,7 +170,8 @@ export function compileMap(
     : undefined;
   if (native) {
     for (const pin of native.request.runtime_resources) {
-      if (nativeFiles[pin.path]) throw new Error("Duplicate native resource destination: " + pin.path);
+      if (nativeFiles[pin.path])
+        throw new Error("Duplicate native resource destination: " + pin.path);
       const bytes = native.files.get(pin.path);
       if (!bytes) throw new Error("Missing pinned native runtime resource: " + pin.path);
       nativeFiles[pin.path] = new Uint8Array(bytes);
@@ -396,6 +408,13 @@ export async function packageCompiledMap(
   for (const path of Object.keys(compiled.nativeFiles))
     if (Object.hasOwn(generatedFiles, path))
       throw new Error("Generated resource conflicts with pinned native source: " + path);
+  const destinations = new Set<string>();
+  for (const path of [...Object.keys(compiled.nativeFiles), ...Object.keys(generatedFiles)]) {
+    const folded = path.toLowerCase();
+    if (destinations.has(folded))
+      throw new Error(`Case-insensitive package resource collision: ${path}`);
+    destinations.add(folded);
+  }
   const files = { ...compiled.nativeFiles, ...generatedFiles };
   return new Promise((resolve, reject) =>
     zip(files, { level: 0 }, (error, bytes) => (error ? reject(error) : resolve(bytes))),

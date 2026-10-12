@@ -1,3 +1,5 @@
+import { sampleNativePhysicalFrames, nativeBytesHash } from "./native-export-sampler.ts";
+import { prepareNativeExport } from "./compile-mission.ts";
 import EditorHelp from "./EditorHelp";
 import TerrainPanel from "./TerrainPanel";
 import NewMapSettings from "./NewMapSettings";
@@ -1029,7 +1031,7 @@ export default function Editor3D(props: EditorProps) {
     }
   }
 
-  async function exportMod() {
+  async function exportMod(nativeMode = false) {
     const document = doc();
     if (!document || compiling()) return;
     setCompiling(true);
@@ -1050,6 +1052,82 @@ export default function Editor3D(props: EditorProps) {
         document.assetSources ?? [],
         document.sceneAssets,
       );
+      const sourceRoot = props.index()?.root;
+      const native = nativeMode
+        ? await prepareNativeExport(
+            document,
+            missionName(),
+            async (path) =>
+              new Uint8Array(await (await libraryFile(library.handle, path)).arrayBuffer()),
+            async (path) => {
+              if (!sourceRoot)
+                throw new Error(
+                  "Connect the complete source game data directory for native mission export.",
+                );
+              return new Uint8Array(await (await libraryFile(sourceRoot, path)).arrayBuffer());
+            },
+          )
+        : undefined;
+      if (native) {
+        const sampled = new Set<string>();
+        for (const request of native.physicalFrames) {
+          const key = `${request.owner.kind}:${request.owner.index}`;
+          const binding = native.nativeBindings.find(
+            (b) => b.source.kind === request.owner.kind && b.source.index === request.owner.index,
+          );
+          if (!binding || binding.delivery.kind !== "compiled-source-frames" || sampled.has(key))
+            throw new Error(`Native physical sampling has no unique compiled owner: ${key}`);
+          sampled.add(key);
+          if (
+            request.receiver.path !== native.receiver.qualification.path ||
+            request.receiver.sha256 !== native.receiver.qualification.sha256
+          )
+            throw new Error(`Native physical sample has another receiver: ${key}`);
+          if (
+            !native.nativeSource.request.runtime_resources.some(
+              (pin) => pin.path === request.source.path && pin.sha256 === request.source.sha256,
+            )
+          )
+            throw new Error(
+              `Native physical sprite is absent from pinned source closure: ${request.source.path}`,
+            );
+          const output = await sampleNativePhysicalFrames(
+            request,
+            async (path) =>
+              native.nativeSource.files.get(path) ??
+              new Uint8Array(await (await libraryFile(library.handle, path)).arrayBuffer()),
+            `Data/Levels/editor-${document.map.toLowerCase()}-${missionName().toLowerCase()}-frames/${request.owner.kind}-${request.owner.index}`,
+            progress,
+            () => {
+              if (disposed || exportCancelled || doc() !== document)
+                throw new Error("Native export was cancelled or the map changed.");
+            },
+          );
+          const manifest = new TextEncoder().encode(JSON.stringify(output.manifest));
+          if ((await nativeBytesHash(manifest)) !== binding.delivery.manifest.sha256)
+            throw new Error(
+              `Native physical frame result differs from its qualified manifest: ${key}`,
+            );
+          output.files[binding.delivery.manifest.path] = manifest;
+          for (const [path, bytes] of Object.entries(output.files)) {
+            if (native.nativeSource.files.has(path))
+              throw new Error(`Native physical output collides with source resource: ${path}`);
+            native.nativeSource.files.set(path, bytes);
+            native.nativeSource.request.runtime_resources.push({
+              path,
+              sha256: await nativeBytesHash(bytes),
+            });
+          }
+        }
+        for (const binding of native.nativeBindings)
+          if (
+            binding.delivery.kind === "compiled-source-frames" &&
+            !sampled.has(`${binding.source.kind}:${binding.source.index}`)
+          )
+            throw new Error(
+              "Native compiled frame binding has no qualified physical model sampling request.",
+            );
+      }
       progress({ stage: "Compiling gameplay and connections…", completed: 0, total: 0 });
       const worker = new MapExportWorker((stage) =>
         progress({ stage: `${stage}…`, completed: 0, total: 0 }),
@@ -1059,7 +1137,9 @@ export default function Editor3D(props: EditorProps) {
         document,
         assets,
         progress,
-        (bounds, preparedAssets) => worker.compile(document, bounds, preparedAssets ?? assets),
+        (bounds, preparedAssets) =>
+          worker.compile(document, bounds, preparedAssets ?? assets, native),
+        native,
       );
       const { collectSceneryResources } = await import("./scenery-resources.ts");
       const scenery = await collectSceneryResources(
@@ -1396,6 +1476,20 @@ export default function Editor3D(props: EditorProps) {
             title="Compile geometry and connections from placed asset definitions"
           >
             {compiling() ? "Compiling…" : "Export mod ZIP"}
+          </button>
+          <button
+            disabled={
+              !doc() ||
+              !missionName() ||
+              compiling() ||
+              editingPath() ||
+              addingAsset() ||
+              !!mapLoadProgress()
+            }
+            onClick={() => void exportMod(true)}
+            title="Export the selected mission with its original script and qualified refined appearance"
+          >
+            Export native mission
           </button>
           <button
             aria-expanded={helpOpen() ? "true" : "false"}
