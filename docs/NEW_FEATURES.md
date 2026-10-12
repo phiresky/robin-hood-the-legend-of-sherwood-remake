@@ -2916,3 +2916,10 @@ ownership or source ordering.
 Opaque exact ownership partitions can retain either UV0 RGB emission or a finite
 constant emitted color. Sampling requires their partition metadata, black diffuse
 base, and opaque coverage; it never adds illumination or changes their textures.
+
+Native physical frame sampling can select complete mesh-node components using a
+hash-bound, exhaustive source-role manifest. Static receivers and source-owned
+components retain their complete geometry, material, clip transforms, and camera;
+selection changes only render layers and is recorded in the sampled manifest.
+Missing, duplicate, unknown, or mismatched assignments fail before rendering.
+Component capture does not itself qualify native compositing order or publication.

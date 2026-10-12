@@ -7,6 +7,7 @@ import type { BakeBounds } from "./map-compile.ts";
 import { validateNativeEffectMaterial } from "./native-physical-effect-preview.ts";
 import { TextureDisplay } from "./texture-display.ts";
 import { disposeObjectResources } from "./resources.ts";
+import { selectNativeComponentRole, type NativeComponentRole } from "./native-component-roles.ts";
 export interface NativeFramePin {
   path: string;
   sha256: string;
@@ -36,6 +37,7 @@ export interface NativePhysicalFrameRequest {
   crop: BakeBounds;
   native_anchor_minus_center: [number, number];
   receiver: NativeFramePin;
+  component_selection?: { manifest: NativeFramePin; role: NativeComponentRole };
   lighting: Level3D["lighting"];
   rows: { row: number; action: number; action_done_frame: number; frames: NativeFrameSample[] }[];
 }
@@ -47,6 +49,7 @@ export interface NativePhysicalFrameManifest {
   source_bounds: BakeBounds;
   camera: MapCamera;
   receiver: NativeFramePin;
+  component_selection?: { manifest: NativeFramePin; role: NativeComponentRole; nodes: number[] };
   alpha: "straight-binary-cutout";
   rows: {
     row: number;
@@ -91,9 +94,17 @@ export function validateNativeFrameRequest(request: NativePhysicalFrameRequest) 
     request.native_anchor_minus_center.some((n) => !Number.isFinite(n))
   )
     throw new Error("Invalid native physical frame request.");
-  for (const pin of [request.model, request.source, request.receiver])
+  for (const pin of [
+    request.model, request.source, request.receiver,
+    ...(request.component_selection ? [request.component_selection.manifest] : []),
+  ])
     if (!/^[a-f0-9]{64}$/.test(pin.sha256) || !pin.path)
       throw new Error("Physical frame inputs must be pinned.");
+  if (
+    request.component_selection &&
+    !["static-receiver", "source-owner"].includes(request.component_selection.role)
+  )
+    throw new Error("Invalid native component selection role.");
   const [x, y, width, height] = request.source_bounds;
   const [cx, cy, cw, ch] = request.crop;
   if (
@@ -161,6 +172,13 @@ export async function sampleNativePhysicalFrames(
       request.placement.sha256
   )
     throw new Error("Native physical model or placement hash differs.");
+  const componentBytes = request.component_selection
+    ? await read(request.component_selection.manifest.path) : undefined;
+  if (
+    componentBytes &&
+    await nativeBytesHash(componentBytes) !== request.component_selection!.manifest.sha256
+  )
+    throw new Error("Native component role manifest hash differs.");
   const manager = new THREE.LoadingManager();
   manager.setURLModifier((url) => {
     if (!url.startsWith("blob:") && !url.startsWith("data:"))
@@ -175,7 +193,16 @@ export async function sampleNativePhysicalFrames(
   const mixer = new THREE.AnimationMixer(model.scene);
   const receiverPath = `${prefix}/receiver.json`;
   const files: Record<string, Uint8Array> = { [receiverPath]: receiverBytes };
+  let componentSelection: ReturnType<typeof selectNativeComponentRole> | undefined;
   try {
+    if (request.component_selection && componentBytes) {
+      componentSelection = selectNativeComponentRole(
+        model.scene, model.parser.associations,
+        JSON.parse(new TextDecoder().decode(componentBytes)), request.model.sha256,
+        request.owner, request.component_selection.role,
+      );
+      files[`${prefix}/component-roles.json`] = componentBytes;
+    }
     new TextureDisplay().apply(model.scene);
     model.scene.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
@@ -198,6 +225,10 @@ export async function sampleNativePhysicalFrames(
       source_bounds: request.source_bounds,
       camera: request.camera,
       receiver: { path: receiverPath, sha256: request.receiver.sha256 },
+      ...(componentSelection && request.component_selection ? { component_selection: {
+        manifest: { path: `${prefix}/component-roles.json`, sha256: request.component_selection.manifest.sha256 },
+        role: request.component_selection.role, nodes: componentSelection.selectedNodes,
+      } } : {}),
       alpha: "straight-binary-cutout",
       rows: [],
     };
@@ -266,6 +297,7 @@ export async function sampleNativePhysicalFrames(
     return { manifest, files };
   } finally {
     mixer.stopAllAction();
+    componentSelection?.restore();
     mixer.uncacheRoot(model.scene);
     disposeObjectResources([model.scene]);
   }
