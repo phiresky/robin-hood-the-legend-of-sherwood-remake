@@ -1,0 +1,74 @@
+"""Private connected solid sprig interpretation; no production asset replacement."""
+from pathlib import Path
+import json, hashlib
+import numpy as np
+from scipy.special import logsumexp
+from collections import Counter, defaultdict
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+ROOT=Path(__file__).resolve().parents[4]
+OUT=ROOT/'level-editor/work/active/croisement02/connected-sprig-prototype-v1'
+
+def main():
+ OUT.mkdir(exist_ok=True)
+ assert not (OUT/'solid-mesh.npz').exists()
+ # Coordinates are original-art horizontal, vertical, then camera depth.
+ # Depth traces the local receiver envelope; no uniform camera-facing offset.
+ controls=[('attachment',[498.5,21,963],[503,20,954],.8,.9),('lower stem',[503,20,954],[508,23,945],.65,.8),('terminal stem',[508,23,945],[513,25.5,936],.4,.65),('upper fork',[503,20,954],[507.5,17.5,946],.5,.7),('upper foliage',[503.5,19.6,953],[507.5,17.4,946],1.65,2.1),('lower foliage',[504,22,952],[512.7,25.5,937],2.5,3.1)]
+ def field(points):
+  ds=[]
+  for name,a,b,width,depth in controls:
+   a,b=np.array(a,dtype=float),np.array(b,dtype=float);mid=(a+b)/2;tangent=b-a;length=np.linalg.norm(tangent);tangent/=length
+   side=np.cross(tangent,[0,0,1]);side/=np.linalg.norm(side);normal=np.cross(tangent,side)
+   delta=points-mid;q=np.stack([delta@tangent/(length/2+.5),delta@side/width,delta@normal/depth],axis=-1)
+   ds.append((np.linalg.norm(q,axis=-1)-1)*min(width,depth))
+  # Smooth union makes welded branch junctions, not intersecting independent shells.
+  return -logsumexp(-np.array(ds)*5,axis=0)/5
+ step=.45;axes=[np.arange(a,b+step,step)for a,b in [(495,517),(13,30),(930,969)]]
+ grid=np.stack(np.meshgrid(*axes,indexing='ij'),axis=-1);shape=grid.shape[:3];points=grid.reshape(-1,3);f=field(points);index=np.arange(len(points)).reshape(shape)
+ offsets=[(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)]
+ corners=np.stack([index[x:x+shape[0]-1,y:y+shape[1]-1,z:z+shape[2]-1].ravel()for x,y,z in offsets],axis=1)
+ active=corners[(f[corners].min(1)<0)&(f[corners].max(1)>0)]
+ tetra=[(0,1,2,6),(0,2,3,6),(0,3,7,6),(0,7,4,6),(0,4,5,6),(0,5,1,6)]
+ vertices=[];faces=[];edge_cache={}
+ def cut(a,b):
+  key=tuple(sorted((int(a),int(b))))
+  if key not in edge_cache:
+   edge_cache[key]=len(vertices);vertices.append(points[a]+(points[b]-points[a])*f[a]/(f[a]-f[b]))
+  return edge_cache[key]
+ for cell in active:
+  for tet in tetra:
+   ids=cell[list(tet)];inside=ids[f[ids]<0];outside=ids[f[ids]>=0]
+   if len(inside) in [0,4]:continue
+   cuts=[cut(a,b)for a in inside for b in outside]
+   if len(cuts)==3:faces.append(cuts)
+   else:faces.extend([[cuts[0],cuts[1],cuts[3]],[cuts[0],cuts[3],cuts[2]]])
+ v=np.array(vertices);t=np.array(faces);tri=v[t];norm=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);area=np.linalg.norm(norm,axis=1);assert area.min()>1e-12
+ norm/=area[:,None];centers=tri.mean(1);flip=field(centers+norm*.01)<field(centers-norm*.01);t[flip]=t[flip][:,[0,2,1]]
+ edges=Counter(tuple(sorted((int(a),int(b))))for face in t for a,b in zip(face,np.roll(face,-1)));assert set(edges.values())=={2}
+ adj=defaultdict(set)
+ for a,b in edges:adj[a].add(b);adj[b].add(a)
+ seen=set();components=0
+ for a in range(len(v)):
+  if a in seen:continue
+  components+=1;stack=[a];seen.add(a)
+  while stack:
+   for b in adj[stack.pop()]-seen:seen.add(b);stack.append(b)
+ assert components==1
+ # Convert to glTF/world axes. This conversion does not change physical shape.
+ angle=np.deg2rad(35);world=np.c_[v[:,0],-np.cos(angle)*v[:,1]+np.sin(angle)*v[:,2],np.sin(angle)*v[:,1]+np.cos(angle)*v[:,2]]
+ np.savez(OUT/'solid-mesh.npz',vertices=world,triangles=t,art_depth_vertices=v)
+ with (OUT/'solid-mesh.obj').open('w')as out:
+  for p in world:out.write('v '+' '.join(map(str,p))+'\n')
+  for face in t:out.write('f '+' '.join(str(int(i)+1)for i in face)+'\n')
+ fig=plt.figure(figsize=(12,9));views=[(90,-90,'Original camera / art plane'),(25,-55,'Oblique front'),(15,35,'Side / depth'),(-25,120,'Underside')]
+ for i,(elev,azim,title)in enumerate(views):
+  ax=fig.add_subplot(2,2,i+1,projection='3d');local=v-v.mean(0);poly=Poly3DCollection(local[t],facecolor='#9caa76',edgecolor='none');ax.add_collection3d(poly);span=np.ptp(local,axis=0);mid=(local.max(0)+local.min(0))/2
+  for setter,j in [(ax.set_xlim,0),(ax.set_ylim,1),(ax.set_zlim,2)]:setter(mid[j]-span[j]/2,mid[j]+span[j]/2)
+  ax.set_box_aspect(span);ax.view_init(elev,azim);ax.set_xlabel('Art X');ax.set_ylabel('Art Y');ax.set_zlabel('Inferred depth');ax.set_title(title)
+ fig.tight_layout();fig.savefig(OUT/'solid-oblique-cpu.png',dpi=150);plt.close(fig)
+ report=dict(status='PRIVATE_SOLID_PROTOTYPE_REQUIRES_VISUAL_REVIEW',vertices=len(v),triangles=len(t),closed_components=components,boundary_edges=0,nonmanifold_edges=0,minimum_double_triangle_area=float(area.min()),art_depth_bounds=[v.min(0).tolist(),v.max(0).tolist()],controls=[dict(name=n,start=a,end=b,half_width=w,half_depth=d)for n,a,b,w,d in controls],method='Smooth implicit union of tapered stem and cambered volumetric leaf lobes, extracted with conforming shared-edge tetrahedra. No independent pixel geometry.',receiver='Not modified or re-exported. Existing immutable comparator remains separate; integration deferred until shape review.',source_interpretation='Upper diagonal leafy tip and lower-right leafy sprig join near art (503,20). Dither holes are artwork, not topological holes. Attachment and 3D depth are inferred from nearby receiver envelope; exact branch attachment is not proven.',limitations=['Solid prototype only; no texture or 14-frame fidelity qualification.','Depth is inferred, changes original depth diagnostic, and requires geometry review.','Receiver contact and intersections not yet audited.','No claim of exact native owner coverage until approved material and pose integration.'],references=['leicester-southeast-cottage-tree','leicester-moat-bank-tree'])
+ (OUT/'topology-and-interpretation.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+if __name__=='__main__':main()
