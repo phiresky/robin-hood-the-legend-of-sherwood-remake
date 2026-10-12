@@ -1,5 +1,14 @@
 # Post-port Features
 
+- **Source-backed mission export.** The explicit native-scripted compiler path
+  packages pinned mission, map and bytecode sources without renumbering gameplay
+  topology. Source files and the baked background use an export namespace; the
+  mission VM retains its source identity. The sandbox remains the default.
+  Native state ownership must be exhaustive and explicit. Non-animated endpoint
+  appearance regions bind to existing source patch slots; they never append a
+  second gameplay patch. Animated and background-integrating replacements remain
+  unsupported until source clocks and presentation ownership are qualified.
+
 - **Compiled floor passages.** Export partitions joined floors that overlap at
   different heights and prepares ordinary passages at matching-height seams.
   Explicit ordinary passages bind their receiving floors once at mission load;

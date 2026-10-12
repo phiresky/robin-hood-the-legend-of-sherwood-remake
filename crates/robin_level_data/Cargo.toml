@@ -11,6 +11,7 @@ robin_util.workspace = true
 robin_state_hash_derive.workspace = true
 serde = { workspace = true, features = ["derive", "rc"] }
 serde_json.workspace = true
+sha2.workspace = true
 bitcode.workspace = true
 tracing.workspace = true
 thiserror.workspace = true

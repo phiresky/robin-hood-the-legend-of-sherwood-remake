@@ -2054,3 +2054,7 @@ impl Deref for Engine {
 #[cfg(test)]
 #[path = "rollback_safe/tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "rollback_safe/native_mission_execution_tests.rs"]
+mod native_mission_execution_tests;

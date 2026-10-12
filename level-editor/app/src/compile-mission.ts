@@ -286,10 +286,39 @@ export async function prepareNativeMissionSource(
     }
   };
   inspect(mission);
+  const ambiance = (
+    {
+      1: "Day",
+      2: "Fog",
+      4: "Night",
+      8: "Attack",
+      16: "Custom1",
+      32: "Custom2",
+      64: "Custom3",
+      128: "Custom4",
+    } as Record<number, string>
+  )[mission.header.ambiance];
+  if (!ambiance) throw new Error("Unsupported native mission ambiance");
+  const background = files.get(`Data/Levels/${ambiance}/${spec.map}.map.png`);
+  let sourceFrame: [number, number] | undefined;
+  if (background) {
+    if (
+      background.length < 33 ||
+      Array.from(background.slice(0, 8)).join(",") !== "137,80,78,71,13,10,26,10" ||
+      new TextDecoder().decode(background.slice(12, 16)) !== "IHDR"
+    )
+      throw new Error("Native background pin is not a PNG image");
+    const header = new DataView(background.buffer, background.byteOffset, background.byteLength);
+    sourceFrame = [header.getUint32(16), header.getUint32(20)];
+    if (sourceFrame.some((size) => size === 0))
+      throw new Error("Empty native background dimensions");
+  }
   return {
     version: 1 as const,
     status: "source-pinned-runtime-validation-required" as const,
     request: spec,
+    sourceFrame,
+    ambiance,
     files,
     mission,
     level,
@@ -298,4 +327,44 @@ export async function prepareNativeMissionSource(
     // A pinned SCB is not proof that classes, profiles and runtime resources resolve.
     runtime_validation_required: true as const,
   };
+}
+
+export type PreparedNativeMissionSource = Awaited<ReturnType<typeof prepareNativeMissionSource>>;
+
+/** Keep source gameplay slots while replacing endpoint pixels of non-animated patches. */
+export function nativeAppearanceTransitions(
+  source: PreparedNativeMissionSource,
+  bindings: readonly import("../../shared/src/compile-appearance-bindings.ts").NativeCompiledAppearanceBinding[],
+) {
+  return bindings.flatMap((binding) => {
+    if (binding.delivery.kind === "source-native") return [];
+    if (binding.source.kind === "map-animation")
+      throw new Error("Native loop replacement needs source clock ownership");
+    const patch = (
+      binding.source.kind === "map-patch" ? source.level.patches : source.mission.mission_patches
+    )[binding.source.index];
+    if (
+      !patch ||
+      [
+        patch.start_animation_valid,
+        patch.transition_animation_valid,
+        patch.end_animation_valid,
+        patch.integrate_in_background,
+      ].some((value) => value !== false)
+    )
+      throw new Error(
+        "Animated native patch replacement needs qualified source-clock and presentation ownership",
+      );
+    const identity = source.identities.find(
+      (row) => row.kind === binding.source.kind && row.index === binding.source.index,
+    );
+    if (identity?.patch_slot === undefined) throw new Error("Missing native patch slot");
+    return [
+      {
+        id: binding.delivery.transition_id,
+        has_appearance: true,
+        patch_index: identity.patch_slot,
+      },
+    ];
+  });
 }

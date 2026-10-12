@@ -111,6 +111,7 @@ export function validateNativeAppearanceBindings(
       throw new Error("Invalid native source identity");
   const expected = new Set(identities.map(key));
   if (expected.size !== identities.length) throw new Error("Duplicate native source identity");
+  if (transitions.some((row) => !row.id)) throw new Error("Missing compiled transition identity");
   const compiled = new Set(transitions.map((row) => row.id));
   if (compiled.size !== transitions.length)
     throw new Error("Duplicate compiled transition identity");

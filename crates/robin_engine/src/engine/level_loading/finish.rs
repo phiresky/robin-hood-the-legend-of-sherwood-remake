@@ -211,7 +211,12 @@ impl EngineInner {
         // authored non-script domain below.
         self.scripts.mission = None;
         if script_enabled {
-            let scb_path = format!("{}/{}.scb", level_directory, mission_name);
+            let source_name = assets
+                .scripts
+                .mission_name
+                .as_deref()
+                .unwrap_or(mission_name);
+            let scb_path = format!("{}/{}.scb", level_directory, source_name);
             self.load_mission_script(assets, std::path::Path::new(&scb_path))
                 .map_err(|reason| EngineError::MissionLevelStage {
                     stage: "mission script",

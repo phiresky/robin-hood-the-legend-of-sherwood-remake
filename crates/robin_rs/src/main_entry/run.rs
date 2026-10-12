@@ -1206,9 +1206,14 @@ async fn run_main_menu(
                     continue;
                 };
                 let mut sim_config = crate::game_session::initial_sim_config(&menu.config);
-                // Hackable descriptors carry no SCB StartUp class, so the
-                // script VM must stay off.
-                sim_config.script_enabled = false;
+                let native = robin_engine::level_data::native_mission_source_with_files(
+                    &mission,
+                    &robin_engine::sbfile::SbFile::snapshot_legacy_file_system(),
+                )
+                .map_err(LaunchError::content)?
+                .is_some();
+                sim_config.script_enabled =
+                    native && menu.config.global_options.sim_config().script_enabled;
                 campaign = menu
                     .launch_mission(&mut callbacks, campaign, idx, location, sim_config)
                     .await?;

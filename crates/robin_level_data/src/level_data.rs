@@ -12,6 +12,7 @@
 use crate::coordinates::MapPoint;
 use crate::human_control::{CombatStance, CommandInterface, DecisionPolicy, MissionRole};
 use crate::legacy_io::{LegacyIoError, LegacyReader};
+pub use crate::native_mission::NativeMissionSource;
 use crate::sbfile::SbFile;
 use serde::{Deserialize, Serialize};
 
@@ -2310,6 +2311,26 @@ pub fn hackable_level_exists(mission_filename: &str) -> bool {
         .unwrap_or_else(|error| panic!("cannot inspect level descriptor {path:?}: {error:?}"))
 }
 
+/// Inspect an explicit native export using the same captured resource authority as loading.
+pub fn native_mission_source_with_files(
+    mission: &str,
+    files: &crate::sbfile::SbFileSystem,
+) -> Result<Option<NativeMissionSource>, String> {
+    let path = hackable_level_descriptor_path(mission);
+    if !files
+        .try_exists(&path)
+        .map_err(|e| format!("probe {path}: {e}"))?
+    {
+        return Ok(None);
+    }
+    let bytes = files
+        .read_all(&path)
+        .map_err(|e| format!("read {path}: {e}"))?;
+    let descriptor: HackableLevelDescriptor =
+        serde_json::from_slice(&bytes).map_err(|e| format!("invalid {path}: {e}"))?;
+    Ok(descriptor.native_mission)
+}
+
 /// Editable geometry source for a hackable JSON level.
 ///
 /// This deliberately describes gameplay geometry rather than mirroring the
@@ -2318,6 +2339,9 @@ pub fn hackable_level_exists(mission_filename: &str) -> bool {
 #[derive(Debug, Clone, Serialize, Deserialize, bitcode::Encode, bitcode::Decode)]
 #[serde(try_from = "HackableLevelDescriptorInput")]
 pub struct HackableLevelDescriptor {
+    /// Exact source-backed mission; absent for unscripted geometry sandboxes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub native_mission: Option<NativeMissionSource>,
     /// Display name shown in menus; falls back to the mission filename.
     #[serde(default)]
     pub title: Option<String>,
@@ -2354,6 +2378,8 @@ pub struct HackableLevelDescriptor {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct HackableLevelDescriptorInput {
+    #[serde(default)]
+    native_mission: Option<NativeMissionSource>,
     /// Display name shown in menus; falls back to the mission filename.
     #[serde(default)]
     title: Option<String>,
@@ -2395,7 +2421,18 @@ impl TryFrom<HackableLevelDescriptorInput> for HackableLevelDescriptor {
     type Error = String;
 
     fn try_from(input: HackableLevelDescriptorInput) -> Result<Self, Self::Error> {
-        let spawn_points = if let Some(points) = input.spawn_points {
+        let spawn_points = if input.native_mission.is_some() {
+            if input.spawn.is_some()
+                || input.spawn_player.is_some()
+                || input
+                    .spawn_points
+                    .as_ref()
+                    .is_some_and(|rows| !rows.is_empty())
+            {
+                return Err("native mission source cannot mix sandbox spawn authoring".into());
+            }
+            Vec::new()
+        } else if let Some(points) = input.spawn_points {
             points
         } else if input.spawn_player.unwrap_or(true) {
             if input.asset_geometry.is_some() {
@@ -2416,6 +2453,7 @@ impl TryFrom<HackableLevelDescriptorInput> for HackableLevelDescriptor {
             Vec::new()
         };
         Ok(Self {
+            native_mission: input.native_mission,
             title: input.title,
             map_filename: input.map_filename,
             reveal_all: input.reveal_all,
@@ -2731,9 +2769,43 @@ impl LoadedLevel {
     /// decoded structs those files normally produce. The trailing empty
     /// layer is the lift layer required by the original motion-layout
     /// convention.
+    /// Load source-backed missions through the same pinned preparation reader as their assets.
+    pub fn hackable_from_json_with_reader(
+        bytes: &[u8],
+        read: &mut impl FnMut(&str) -> Result<Vec<u8>, String>,
+    ) -> Result<Self, String> {
+        let descriptor: HackableLevelDescriptor = serde_json::from_slice(bytes)
+            .map_err(|error| format!("invalid hackable level descriptor: {error}"))?;
+        let Some(source) = descriptor.native_mission.as_ref() else {
+            return Self::hackable_from_json(bytes);
+        };
+        if descriptor.asset_geometry.is_some()
+            || !descriptor.volumes.is_empty()
+            || !descriptor.soldiers.is_empty()
+            || !descriptor.pcs.is_empty()
+            || !descriptor.spawn_points.is_empty()
+            || descriptor.timed_mission.is_some()
+            || !descriptor.ambience_schedule.is_empty()
+            || descriptor.diplomacy.is_some()
+            || descriptor.reveal_all
+        {
+            return Err("native source topology cannot mix sandbox gameplay overrides".into());
+        }
+        if !descriptor.map_filename.starts_with("editor-") {
+            return Err("native mission export requires a namespaced map identity".into());
+        }
+        let mut loaded = source.load(read)?;
+        // Only the baked background resource is namespaced; script/topology slots stay intact.
+        loaded.mission.header.map_filename = descriptor.map_filename;
+        Ok(loaded)
+    }
+
     pub fn hackable_from_json(bytes: &[u8]) -> Result<Self, String> {
         let descriptor: HackableLevelDescriptor = serde_json::from_slice(bytes)
             .map_err(|error| format!("invalid hackable level descriptor: {error}"))?;
+        if descriptor.native_mission.is_some() {
+            return Err("native mission descriptor requires an explicit resource reader".into());
+        }
         if let Some(timed) = descriptor.timed_mission.as_ref() {
             if timed.limit_seconds == 0 {
                 return Err("timed_mission.limit_seconds must be greater than zero".to_owned());

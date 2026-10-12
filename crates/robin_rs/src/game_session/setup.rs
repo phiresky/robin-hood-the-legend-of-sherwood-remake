@@ -871,14 +871,16 @@ pub(crate) fn initial_sim_config(
     if config.capture.map_output.is_some() {
         sim_config.fog_of_war = config.capture.fog_of_war;
     }
-    if config
-        .cli
-        .mission
-        .as_deref()
-        .is_some_and(robin_engine::level_data::hackable_level_exists)
-    {
-        // Hackable JSON levels are unscripted sandboxes, not legacy scripted
-        // missions, so requiring an SCB StartUp class would reject them.
+    if config.cli.mission.as_deref().is_some_and(|mission| {
+        robin_engine::level_data::hackable_level_exists(mission)
+            && robin_engine::level_data::native_mission_source_with_files(
+                mission,
+                &engine_sbfile::SbFile::snapshot_legacy_file_system(),
+            )
+            .unwrap_or_else(|error| panic!("native mission configuration: {error}"))
+            .is_none()
+    }) {
+        // Geometry sandboxes omit scripts; explicit source-backed exports retain the chosen script policy.
         sim_config.script_enabled = false;
     }
     sim_config
@@ -1062,6 +1064,21 @@ pub(super) fn prepare_mission(
             .mission_filename
             .clone()
     });
+    let native_source = match mission_name
+        .as_deref()
+        .map(|name| robin_engine::level_data::native_mission_source_with_files(name, &files))
+        .transpose()
+    {
+        Ok(source) => source.flatten(),
+        Err(error) => return Err(MissionLoadError::new(campaign, MissionError::asset(error))),
+    };
+    let script_mission_name = native_source
+        .as_ref()
+        .map(|source| source.mission.as_str())
+        .or(mission_name.as_deref());
+    if native_source.is_some() {
+        assets.scripts.mission_name = script_mission_name.map(str::to_owned);
+    }
     assets.attachments.spellforge_runtime = host
         .scripting
         .lua_session
@@ -1138,11 +1155,16 @@ pub(super) fn prepare_mission(
     // remaining occlusion/minimap reads retain this preparation snapshot.
     // Resource environments clone/validate mission RHS and scripts. Start the
     // independent terrain job first so this work overlaps pixel decoding.
-    let resources =
-        match preparation::mission_resource_environment(host, mission_name.as_deref(), &files) {
-            Ok(resources) => resources,
-            Err(message) => return Err(MissionLoadError::new(campaign, message)),
-        };
+    let resources = match if native_source.is_some() {
+        Ok(std::sync::Arc::new(
+            engine_sprite_script::MissionResourceEnvironment::from_files(&files),
+        ))
+    } else {
+        preparation::mission_resource_environment(host, mission_name.as_deref(), &files)
+    } {
+        Ok(resources) => resources,
+        Err(message) => return Err(MissionLoadError::new(campaign, message)),
+    };
     assets.sprite_scriptor = std::sync::Arc::new(
         engine_sprite_script::SpriteScriptor::with_resources(resources.clone()),
     );
@@ -1182,9 +1204,10 @@ pub(super) fn prepare_mission(
     // Shipping programs have already crossed bytecode validation. Retain their
     // Arcs rather than cloning SCBs and decoding a second runtime copy.
     let legacy_capture_scb = match preparation::prepare_mission_programs(
+        native_source.as_ref(),
         &resources,
         &mut assets,
-        mission_name.as_deref(),
+        script_mission_name,
         authoritative_sim_config.script_enabled,
         args.config.capture.legacy_save.is_some(),
     ) {

@@ -15,7 +15,7 @@ export function packageAppearanceRegions(
   height: number,
   base: BakePixels,
   regions: readonly BakedAppearanceRegion[],
-  transitions: readonly { id: string; has_appearance?: boolean }[],
+  transitions: readonly { id: string; has_appearance?: boolean; patch_index?: number }[],
 ): Record<string, Uint8Array> {
   const rendered = new Set(regions.flatMap((region) => region.patches));
   for (const transition of transitions)
@@ -52,11 +52,15 @@ export function packageAppearanceRegions(
     )
       throw new Error("Appearance regions need 1–16 distinct patch bindings");
     const patches = region.patches.map((id) => {
-      const patch = transitions.findIndex((transition) => transition.id === id);
-      if (patch < 0) throw new Error(`Unresolved appearance transition ${id}`);
-      if (patch > 65535) throw new Error("Appearance patch index exceeds the runtime range");
+      const ordinal = transitions.findIndex((transition) => transition.id === id);
+      if (ordinal < 0) throw new Error(`Unresolved appearance transition ${id}`);
+      const patch = transitions[ordinal]!.patch_index ?? ordinal;
+      if (!Number.isSafeInteger(patch) || patch < 0 || patch > 65535)
+        throw new Error("Appearance patch index exceeds the runtime range");
       return patch;
     });
+    if (new Set(patches).size !== patches.length)
+      throw new Error("Appearance region binds the same runtime patch more than once");
     if (region.states.length !== 2 ** patches.length)
       throw new Error("Appearance region is missing state combinations");
     const states = region.states.map((pixels, state) => {
