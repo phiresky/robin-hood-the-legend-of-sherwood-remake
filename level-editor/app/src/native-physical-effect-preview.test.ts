@@ -453,3 +453,68 @@ test("foliage allows duplicate texture wrappers only when source and sampling ar
   material.emissiveMap.wrapS = THREE.RepeatWrapping;
   assert.throws(() => validateNativeEffectMaterial(material));
 });
+
+function exactPartitionMaterial() {
+  const material = new THREE.MeshStandardMaterial({
+    color: 0,
+    emissive: 0xffffff,
+    emissiveMap: new THREE.Texture(),
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
+  material.userData = {
+    exact_binary_partition_leaf: 0,
+    original_rgb_packed_sha256: "a".repeat(64),
+  };
+  return material;
+}
+test("opaque exact partitions retain emission without introducing diffuse lighting or coverage", () => {
+  const material = exactPartitionMaterial();
+  assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+  const changes: Array<(m: THREE.MeshStandardMaterial) => void> = [
+    (m) => {
+      m.color.setHex(0x010000);
+    },
+    (m) => {
+      m.map = new THREE.Texture();
+    },
+    (m) => {
+      m.alphaTest = 0.5;
+    },
+    (m) => {
+      m.transparent = true;
+    },
+    (m) => {
+      m.emissiveMap!.channel = 1;
+    },
+    (m) => {
+      m.userData.exact_binary_partition_leaf = -1;
+    },
+    (m) => {
+      m.userData.original_rgb_packed_sha256 = "unproven";
+    },
+    (m) => {
+      m.onBeforeCompile = () => {};
+    },
+    (m) => {
+      m.lightMap = new THREE.Texture();
+    },
+  ];
+  for (const change of changes) {
+    const altered = exactPartitionMaterial();
+    change(altered);
+    assert.throws(() => validateNativeEffectMaterial(altered));
+  }
+});
+
+test("untextured partition constants remain opaque emitted colors", () => {
+  const material = exactPartitionMaterial();
+  material.emissiveMap = null;
+  delete material.userData.original_rgb_packed_sha256;
+  material.emissive.setRGB(0.18, 0.18, 0.18);
+  assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+  for (const value of [NaN, Infinity, -0.1, 1.1]) {
+    material.emissive.r = value;
+    assert.throws(() => validateNativeEffectMaterial(material));
+  }
+});

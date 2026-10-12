@@ -64,10 +64,26 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
     map.magFilter === THREE.NearestFilter &&
     map.minFilter === THREE.NearestFilter &&
     !map.generateMipmaps;
+  const exactPartition =
+    Number.isSafeInteger(material.userData.exact_binary_partition_leaf) &&
+    material.userData.exact_binary_partition_leaf >= 0 &&
+    material.color.equals(new THREE.Color(0, 0, 0)) &&
+    !material.vertexColors &&
+    material.side === THREE.DoubleSide &&
+    map === null &&
+    ((emissive instanceof THREE.Texture &&
+      emissive.channel === 0 &&
+      material.emissive.equals(new THREE.Color(1, 1, 1)) &&
+      typeof material.userData.original_rgb_packed_sha256 === "string" &&
+      /^[0-9a-f]{64}$/.test(material.userData.original_rgb_packed_sha256)) ||
+      (emissive === null &&
+        material.userData.original_rgb_packed_sha256 === undefined &&
+        material.emissive.toArray().every((c) => Number.isFinite(c) && c >= 0 && c <= 1))) &&
+    material.alphaTest === 0;
   if (
     !hasQualifiedSourceDisplayShader(material) ||
-    !(foliage || complementary) ||
-    !material.emissive.equals(new THREE.Color(1, 1, 1)) ||
+    !(foliage || complementary || exactPartition) ||
+    (!exactPartition && !material.emissive.equals(new THREE.Color(1, 1, 1))) ||
     material.emissiveIntensity !== 1 ||
     material.metalness !== 0 ||
     material.opacity !== 1 ||
@@ -76,7 +92,7 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
     material.alphaToCoverage ||
     material.blending !== THREE.NormalBlending ||
     material.premultipliedAlpha ||
-    material.alphaTest !== 0.5 ||
+    (!exactPartition && material.alphaTest !== 0.5) ||
     material.alphaMap ||
     material.envMap ||
     material.lightMap ||

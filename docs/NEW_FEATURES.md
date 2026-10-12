@@ -2912,3 +2912,7 @@ surfaces with nearest binary coverage on UV1 and unlit emissive RGB on UV0.
 Diffuse color must remain black; unsupported alpha, lighting, shader, or sampling
 state is rejected. This preserves authored materials and does not qualify receiver
 ownership or source ordering.
+
+Opaque exact ownership partitions can retain either UV0 RGB emission or a finite
+constant emitted color. Sampling requires their partition metadata, black diffuse
+base, and opaque coverage; it never adds illumination or changes their textures.
