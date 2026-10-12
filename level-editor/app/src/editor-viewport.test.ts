@@ -2135,3 +2135,37 @@ test("selection tint owns temporary clones and restores exact textured source ma
     viewport.dispose();
   }
 });
+
+test("map bake omits selection tint while preserving the published editor selection", () => {
+  const { viewport, publish, selection } = fixture();
+  const material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(), material);
+  const source = new THREE.Group();
+  source.add(mesh);
+  viewport.replaceMap(source, null, new Map([["building-000", mesh]]));
+  const document = documentFixture();
+  publish(document);
+  const internals = viewport as unknown as {
+    partViews: Map<string, { meshes: THREE.Mesh[] }>;
+    prepareMapBake(document: Level3D): { root: THREE.Group };
+  };
+  const placed = internals.partViews.get("part")!.meshes[0]!;
+  viewport.select({ kind: "group", id: "house" });
+  const highlighted = placed.material;
+  try {
+    const { root } = internals.prepareMapBake(document);
+    const baked: THREE.Mesh[] = [];
+    root.traverse((node) => {
+      if (node instanceof THREE.Mesh) baked.push(node);
+    });
+    assert.equal(baked.length, 1);
+    assert.equal(baked[0]!.material, material);
+    assert.deepEqual(material.color.toArray(), [1, 1, 1]);
+    assert.equal(placed.material, highlighted);
+    assert.deepEqual(selection(), { kind: "group", id: "house" });
+    viewport.select(null);
+    assert.equal(placed.material, material);
+  } finally {
+    viewport.dispose();
+  }
+});

@@ -141,12 +141,25 @@ export class EditorViewport {
       throw new Error("The map changed before compilation started. Export the current map again.");
     // Reapply committed transforms so an in-progress numeric preview cannot leak into export.
     this.syncViews(document);
-    const root = bakeScene([
-      this.objectsRoot,
-      ...(this.ground ? [this.ground] : []),
-      ...this.splines.bakeObjects(),
-      this.terrain.root,
-    ]);
+    // Selection owns temporary display materials; exported geometry must borrow
+    // the saved materials while the visible editor retains its selection.
+    const root = (() => {
+      const highlighted = [...this.tinted].map(([mesh, original]) => {
+        const material = mesh.material;
+        mesh.material = original;
+        return { mesh, material };
+      });
+      try {
+        return bakeScene([
+          this.objectsRoot,
+          ...(this.ground ? [this.ground] : []),
+          ...this.splines.bakeObjects(),
+          this.terrain.root,
+        ]);
+      } finally {
+        for (const { mesh, material } of highlighted) mesh.material = material;
+      }
+    })();
     if (native) {
       const excluded = new Set(native.receiver.exclude_parts);
       const remove: THREE.Object3D[] = [];
