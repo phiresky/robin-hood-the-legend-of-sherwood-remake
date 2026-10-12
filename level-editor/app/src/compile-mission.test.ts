@@ -399,6 +399,23 @@ test("native packaging namespaces source bytes, retains explicit ownership and r
   assert.equal(archive["Data/Levels/Mission.scb"], undefined);
   const spec = compiled.descriptor.native_mission!;
   assert.deepEqual(archive[spec.script.path], files["Data/Levels/Mission.scb"]);
+  const backgroundPath = "Data/Levels/Night/Source.map.png";
+  assert.deepEqual(archive[backgroundPath], files[backgroundPath]);
+  const originalBackground = compiled.nativeFiles[backgroundPath]!;
+  compiled.nativeFiles[backgroundPath] = new Uint8Array([0]);
+  await assert.rejects(packageCompiledMap(compiled, pixels), /Packaged native resource hash differs/);
+  delete compiled.nativeFiles[backgroundPath];
+  await assert.rejects(packageCompiledMap(compiled, pixels), /Missing packaged native source/);
+  compiled.nativeFiles[backgroundPath] = originalBackground;
+  const generatedBackgroundPath = `Data/Levels/Night/${compiled.name}.map.png`;
+  compiled.nativeFiles[generatedBackgroundPath] = originalBackground;
+  spec.runtime_resources.push({
+    ...spec.runtime_resources[0]!,
+    path: generatedBackgroundPath,
+  });
+  await assert.rejects(packageCompiledMap(compiled, pixels), /Generated resource conflicts/);
+  spec.runtime_resources.pop();
+  delete compiled.nativeFiles[generatedBackgroundPath];
   assert.equal(spec.mission, "Mission");
   assert.equal(spec.appearance_bindings[0]!.source.index, 0);
   const boundOptions = {

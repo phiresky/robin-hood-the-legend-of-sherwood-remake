@@ -157,6 +157,14 @@ export function compileMap(
         appearance_bindings: structuredClone(options.nativeBindings!),
       }
     : undefined;
+  if (native) {
+    for (const pin of native.request.runtime_resources) {
+      if (nativeFiles[pin.path]) throw new Error("Duplicate native resource destination: " + pin.path);
+      const bytes = native.files.get(pin.path);
+      if (!bytes) throw new Error("Missing pinned native runtime resource: " + pin.path);
+      nativeFiles[pin.path] = new Uint8Array(bytes);
+    }
+  }
   let scenerySources: CompiledScenerySource[] = [];
   const assetGeometry =
     !native && (assets || document.terrain?.cells.length || document.splines?.length)
@@ -314,6 +322,7 @@ export async function packageCompiledMap(
       compiled.descriptor.native_mission.mission_data,
       compiled.descriptor.native_mission.level_data,
       compiled.descriptor.native_mission.script,
+      ...compiled.descriptor.native_mission.runtime_resources,
     ]) {
       const bytes = compiled.nativeFiles[pin.path];
       if (!bytes) throw new Error("Missing packaged native source " + pin.path);
@@ -354,8 +363,7 @@ export async function packageCompiledMap(
       descriptor.native_mission.runtime_resources.push({ path, sha256 });
     }
   }
-  const files = {
-    ...compiled.nativeFiles,
+  const generatedFiles = {
     ...scenery,
     ...appearanceFiles,
     "details.json": json(compiled.details),
@@ -385,6 +393,10 @@ export async function packageCompiledMap(
       `Install this ZIP in the game's configured mods directory and select ${compiled.details.title} from Custom Missions. The base game datadir supplies characters and other shared resources.\n\nReopen editor/${name}.rhlos-map.json in the level editor with the referenced pinned asset library. This is the editable scene at export time, including unsaved edits; the ZIP does not duplicate the library models and textures.\n\n${compiled.warnings.join("\n")}\n`,
     ),
   };
+  for (const path of Object.keys(compiled.nativeFiles))
+    if (Object.hasOwn(generatedFiles, path))
+      throw new Error("Generated resource conflicts with pinned native source: " + path);
+  const files = { ...compiled.nativeFiles, ...generatedFiles };
   return new Promise((resolve, reject) =>
     zip(files, { level: 0 }, (error, bytes) => (error ? reject(error) : resolve(bytes))),
   );
