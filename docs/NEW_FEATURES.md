@@ -2906,3 +2906,9 @@ to that absolute directory when launching the editor to browse these maps.
 These are geometry-only scenes: mission logic, navigation, dynamic patches, and
 material behavior are not imported, and no refinement or floating-part snapping
 is performed. Source game data and generated assets remain local.
+
+Native physical sampling also accepts explicitly tagged complementary source/inferred
+surfaces with nearest binary coverage on UV1 and unlit emissive RGB on UV0.
+Diffuse color must remain black; unsupported alpha, lighting, shader, or sampling
+state is rejected. This preserves authored materials and does not qualify receiver
+ownership or source ordering.

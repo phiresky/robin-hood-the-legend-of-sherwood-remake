@@ -350,3 +350,106 @@ test("ownership display hook cannot launder prior or subsequently changed shader
   after.onBeforeCompile = () => {};
   assert.throws(() => validateNativeEffectMaterial(after));
 });
+
+async function complementaryMaterial(role: "native" | "inferred") {
+  const { TextureDisplay } = await import("./texture-display.ts");
+  const coverage = new THREE.Texture();
+  coverage.channel = 1;
+  const rgb = new THREE.Texture();
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    map: coverage,
+    emissiveMap: rgb,
+    emissive: 0xffffff,
+    metalness: 0,
+    side: THREE.DoubleSide,
+    alphaTest: 0.5,
+  });
+  Object.assign(material.userData, {
+    export_complementary_binary_ownership: true,
+    export_composite_role: role,
+  });
+  new TextureDisplay().apply(new THREE.Mesh(new THREE.BufferGeometry(), material));
+  return material;
+}
+
+test("complementary ownership preserves independent RGB UVs and nearest binary coverage", async () => {
+  for (const role of ["native", "inferred"] as const) {
+    const material = await complementaryMaterial(role);
+    const coverage = material.map;
+    const rgb = material.emissiveMap;
+    assert.notEqual(coverage, rgb);
+    assert.equal(coverage!.channel, 1);
+    assert.equal(rgb!.channel, 0);
+    assert.equal(coverage!.magFilter, THREE.NearestFilter);
+    assert.equal(coverage!.minFilter, THREE.NearestFilter);
+    assert.equal(coverage!.generateMipmaps, false);
+    assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+    assert.equal(material.map, coverage);
+    assert.equal(material.emissiveMap, rgb);
+    assert.equal(material.color.getHex(), 0x000000);
+  }
+});
+
+test("complementary qualification rejects diffuse light, interpolated masks and unowned shaders", async () => {
+  const changes: Array<(m: THREE.MeshStandardMaterial) => void> = [
+    (m) => {
+      m.color.setRGB(0.01, 0, 0);
+    },
+    (m) => {
+      m.map!.channel = 0;
+    },
+    (m) => {
+      m.emissiveMap!.channel = 1;
+    },
+    (m) => {
+      m.map!.magFilter = THREE.LinearFilter;
+    },
+    (m) => {
+      m.map!.minFilter = THREE.LinearMipmapLinearFilter;
+    },
+    (m) => {
+      m.map!.generateMipmaps = true;
+    },
+    (m) => {
+      m.vertexColors = true;
+    },
+    (m) => {
+      m.alphaTest = 0;
+    },
+    (m) => {
+      m.transparent = true;
+    },
+    (m) => {
+      m.emissiveIntensity = 2;
+    },
+    (m) => {
+      m.userData.export_composite_role = "other";
+    },
+    (m) => {
+      m.userData.export_complementary_binary_ownership = false;
+    },
+    (m) => {
+      m.userData.foliage_physical_opacity = true;
+    },
+    (m) => {
+      m.onBeforeCompile = () => {};
+    },
+    (m) => {
+      m.envMap = new THREE.Texture();
+    },
+  ];
+  for (const change of changes) {
+    const material = await complementaryMaterial("native");
+    change(material);
+    assert.throws(() => validateNativeEffectMaterial(material), /unsupported source-emissive/);
+  }
+});
+
+test("foliage allows duplicate texture wrappers only when source and sampling are identical", () => {
+  const material = sourceEmissiveMaterial();
+  material.emissiveMap = material.map!.clone();
+  assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+  material.emissiveMap.wrapS = THREE.RepeatWrapping;
+  assert.throws(() => validateNativeEffectMaterial(material));
+});

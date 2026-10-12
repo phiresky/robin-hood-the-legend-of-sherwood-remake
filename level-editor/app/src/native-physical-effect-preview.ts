@@ -36,18 +36,40 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
     map.flipY === emissive.flipY &&
     map.colorSpace === emissive.colorSpace &&
     map.premultiplyAlpha === emissive.premultiplyAlpha;
-  if (
-    !hasQualifiedSourceDisplayShader(material) ||
-    !sameTexture ||
-    !material.emissive.equals(new THREE.Color(1, 1, 1)) ||
-    material.emissiveIntensity !== 1 ||
-    !material.color.equals(new THREE.Color(1, 1, 1)) ||
-    material.metalness !== 0 ||
-    !material.vertexColors ||
-    material.side !==
+  const foliage =
+    sameTexture &&
+    material.color.equals(new THREE.Color(1, 1, 1)) &&
+    material.vertexColors &&
+    material.side ===
       (material.userData.foliage_card_sides === "paired-one-sided"
         ? THREE.FrontSide
-        : THREE.DoubleSide) ||
+        : THREE.DoubleSide) &&
+    material.userData.foliage_physical_opacity === true &&
+    material.userData.opacity_semantics === "physical-coverage" &&
+    material.userData.source_ownership_semantics === "separate-mask" &&
+    material.userData.source_ownership_channel === "vertex-color-r";
+  // Separate coverage UVs select one of the complementary source/inferred
+  // surfaces. Black diffuse color leaves the RGB emission independent of lights.
+  const complementary =
+    material.userData.export_complementary_binary_ownership === true &&
+    ["native", "inferred"].includes(material.userData.export_composite_role) &&
+    material.userData.foliage_physical_opacity !== true &&
+    material.color.equals(new THREE.Color(0, 0, 0)) &&
+    !material.vertexColors &&
+    material.side === THREE.DoubleSide &&
+    map instanceof THREE.Texture &&
+    emissive instanceof THREE.Texture &&
+    map.channel === 1 &&
+    emissive.channel === 0 &&
+    map.magFilter === THREE.NearestFilter &&
+    map.minFilter === THREE.NearestFilter &&
+    !map.generateMipmaps;
+  if (
+    !hasQualifiedSourceDisplayShader(material) ||
+    !(foliage || complementary) ||
+    !material.emissive.equals(new THREE.Color(1, 1, 1)) ||
+    material.emissiveIntensity !== 1 ||
+    material.metalness !== 0 ||
     material.opacity !== 1 ||
     material.transparent ||
     material.alphaHash ||
@@ -67,13 +89,11 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
     material.wireframe ||
     material.flatShading ||
     material.clippingPlanes?.length ||
-    (material.defines && Object.keys(material.defines).some((k) => k !== "STANDARD")) ||
-    material.userData.foliage_physical_opacity !== true ||
-    material.userData.opacity_semantics !== "physical-coverage" ||
-    material.userData.source_ownership_semantics !== "separate-mask" ||
-    material.userData.source_ownership_channel !== "vertex-color-r"
+    (material.defines && Object.keys(material.defines).some((k) => k !== "STANDARD"))
   )
-    throw new Error("Physical native preview rejected unsupported source-emissive material");
+    throw new Error(
+      `Physical native preview rejected unsupported source-emissive material: ${material.name || material.type}`,
+    );
 }
 
 export interface PhysicalEffectBinding {
