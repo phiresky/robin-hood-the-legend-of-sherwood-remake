@@ -1,4 +1,6 @@
 import test from "node:test";
+import { unzipSync } from "fflate";
+import { packageCompiledMap } from "./map-compile.ts";
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { encode } from "fast-png";
@@ -196,4 +198,36 @@ test("frame sampling validates source rows and explicit reviewed times before op
   request.rows.pop();
   request.rows[0]!.frames[0]!.clip_time_seconds = NaN;
   assert.throws(() => validateNativeFrameRequest(request), /reviewed clip/);
+});
+
+test("native archive pins generated receiver color, depth and minimap before descriptor serialization", async () => {
+  const f = await fixture();
+  const native = await f.prepare();
+  const compiled = compileExportRequest({
+    kind: "compile",
+    document: f.document,
+    bounds: [0, 0, 16, 16],
+    assets: new Map(),
+    native,
+  });
+  const color = new Uint8Array(16 * 16 * 4).fill(255),
+    depth = new Uint16Array(16 * 16).fill(12345);
+  const archive = unzipSync(await packageCompiledMap(compiled, { color, depth }));
+  const descriptor = JSON.parse(
+    new TextDecoder().decode(archive[`Data/Levels/${compiled.name}.level.json`]),
+  );
+  const prefix = `Data/Levels/Day/${compiled.name}`;
+  for (const suffix of ["map.png", "occlusion-depth.png", "min.png"]) {
+    const path = `${prefix}.${suffix}`;
+    const pins = descriptor.native_mission.runtime_resources.filter(
+      (pin: { path: string }) => pin.path === path,
+    );
+    assert.equal(pins.length, 1, path);
+    assert.equal(pins[0].sha256, await nativeBytesHash(archive[path]!));
+  }
+  assert.equal(
+    compiled.descriptor.native_mission!.runtime_resources.length,
+    native.nativeSource.request.runtime_resources.length,
+    "Packaging must not mutate the compiled source closure on repeat exports",
+  );
 });

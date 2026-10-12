@@ -362,25 +362,7 @@ export async function packageCompiledMap(
     appearance,
     compiled.nativeAppearance ?? compiled.descriptor.asset_geometry?.movement_transitions ?? [],
   );
-  const descriptor = structuredClone(compiled.descriptor);
-  if (descriptor.native_mission) {
-    for (const [path, bytes] of Object.entries(appearanceFiles)) {
-      if (descriptor.native_mission.runtime_resources.some((pin) => pin.path === path))
-        throw new Error("Generated appearance resource conflicts with native source: " + path);
-      const sha256 = Array.from(
-        new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))),
-      )
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-      descriptor.native_mission.runtime_resources.push({ path, sha256 });
-    }
-  }
-  const generatedFiles = {
-    ...scenery,
-    ...appearanceFiles,
-    "details.json": json(compiled.details),
-    [`editor/${name}.rhlos-map.json`]: json(compiled.editorDocument),
-    [`Data/Levels/${name}.level.json`]: json(descriptor),
+  const receiverFiles = {
     [`${prefix}.map.png`]: encode({ width, height, data: pixels.color, channels: 4, depth: 8 }),
     [`${prefix}.min.png`]: encode({
       width: miniWidth,
@@ -396,6 +378,31 @@ export async function packageCompiledMap(
       channels: 1,
       depth: 16,
     }),
+  };
+  const descriptor = structuredClone(compiled.descriptor);
+  if (descriptor.native_mission) {
+    for (const [path, bytes] of Object.entries({
+      ...scenery,
+      ...appearanceFiles,
+      ...receiverFiles,
+    })) {
+      if (descriptor.native_mission.runtime_resources.some((pin) => pin.path === path))
+        throw new Error("Generated resource conflicts with native source: " + path);
+      const sha256 = Array.from(
+        new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))),
+      )
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      descriptor.native_mission.runtime_resources.push({ path, sha256 });
+    }
+  }
+  const generatedFiles = {
+    ...scenery,
+    ...appearanceFiles,
+    ...receiverFiles,
+    "details.json": json(compiled.details),
+    [`editor/${name}.rhlos-map.json`]: json(compiled.editorDocument),
+    [`Data/Levels/${name}.level.json`]: json(descriptor),
     "compile-report.json": json({
       bounds: compiled.bounds,
       warnings: compiled.warnings,
