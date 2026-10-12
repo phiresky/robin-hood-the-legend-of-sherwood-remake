@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { DEFAULT_LIGHTING, sceneToMap, type MapCamera } from "@rle/shared";
 import { stableOpaqueSort } from "./render-order.ts";
+import { bakeTextureDisplay, syncBakeLighting, type BakeAppearance } from "./bake-appearance.ts";
 import { TextureDisplay } from "./texture-display.ts";
 import { SunLighting } from "./sun-lighting.ts";
 import { PatchDisplay } from "./patch-display.ts";
@@ -174,6 +175,7 @@ function* mapBakeTiles(
   tileLimit = 1024,
   region?: BakeBounds,
   transparentCutout = false,
+  appearance: BakeAppearance = "map",
 ): Generator<BakeProgress, BakePixels> {
   const [, , width, height] = validateBakeBounds(bounds);
   const [regionX, regionY, outputWidth, outputHeight] = region ?? [0, 0, width, height];
@@ -208,7 +210,7 @@ function* mapBakeTiles(
   const materials = new Set<THREE.Material>();
   const original = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   const colorMaterials = new Map<THREE.Material, THREE.Material>();
-  const display = new TextureDisplay();
+  const display = bakeTextureDisplay(appearance);
   try {
     root.traverseVisible((node) => {
       if (!(node instanceof THREE.Mesh)) return;
@@ -232,8 +234,9 @@ function* mapBakeTiles(
     const box = new THREE.Box3().setFromObject(root);
     if (box.isEmpty()) throw new Error("The map has no renderable geometry.");
     sunlight.setGround(ground ?? null);
-    sunlight.sync(lighting, [root], box);
-    renderer.shadowMap.enabled = lighting?.enabled ?? DEFAULT_LIGHTING.enabled;
+    syncBakeLighting(sunlight, appearance, lighting, [root], box);
+    renderer.shadowMap.enabled =
+      appearance === "map" && (lighting?.enabled ?? DEFAULT_LIGHTING.enabled);
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // Every tile sees the same scene and full-map light camera; rebuild once per appearance.
     renderer.shadowMap.autoUpdate = false;
@@ -380,6 +383,7 @@ export async function renderMapBakeAsync(
   checkCurrent: () => void = () => {},
   region?: BakeBounds,
   transparentCutout = false,
+  appearance: BakeAppearance = "map",
 ): Promise<BakePixels> {
   const tiles = mapBakeTiles(
     root,
@@ -391,6 +395,7 @@ export async function renderMapBakeAsync(
     512,
     region,
     transparentCutout,
+    appearance,
   );
   try {
     while (true) {

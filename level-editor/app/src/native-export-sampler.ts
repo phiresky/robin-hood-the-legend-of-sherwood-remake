@@ -5,7 +5,7 @@ import type { Level3D, MapCamera } from "@rle/shared";
 import { renderMapBakeAsync, type BakeProgress } from "./map-bake-render.ts";
 import type { BakeBounds } from "./map-compile.ts";
 import { validateNativeEffectMaterial } from "./native-physical-effect-preview.ts";
-import { TextureDisplay } from "./texture-display.ts";
+import { bakeTextureDisplay } from "./bake-appearance.ts";
 import { disposeObjectResources } from "./resources.ts";
 import { selectNativeComponentRole, type NativeComponentRole } from "./native-component-roles.ts";
 export interface NativeFramePin {
@@ -203,7 +203,7 @@ export async function sampleNativePhysicalFrames(
       );
       files[`${prefix}/component-roles.json`] = componentBytes;
     }
-    new TextureDisplay().apply(model.scene);
+    bakeTextureDisplay("native-source").apply(model.scene);
     model.scene.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
       if (node instanceof THREE.SkinnedMesh)
@@ -252,6 +252,7 @@ export async function sampleNativePhysicalFrames(
           checkCurrent,
           request.crop,
           true,
+          "native-source",
         );
         const [, , width, height] = request.crop;
         const colorPath = `${prefix}/row-${row.row}-frame-${index}.png`;
