@@ -10,7 +10,7 @@ SCRIPT=Path(__file__).parent
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def pin(p):return {'path':str(p),'sha256':sha(p)}
 def main():
- packet=OUT/'browser-packet-v4';packet.mkdir()
+ packet=OUT/'browser-packet-v5';packet.mkdir()
  pins={}
  def add(p):pins[str(p)]=sha(p)
  config=json.loads((OUT/'reader-config.json').read_text())
@@ -20,7 +20,7 @@ def main():
  for folder in [ROOT/'level-editor/app/src',ROOT/'level-editor/shared/src']:
   for p in folder.rglob('*'):
    if p.is_file() and p.suffix in ['.ts','.tsx','.js','.json','.css']:add(p)
- for p in [SCRIPT/'discrete_phase_browser.ts',SCRIPT/'run_discrete_phase_browser.mjs',ROOT/'level-editor/app/tests/cdp.mjs',ROOT/'level-editor/pnpm-lock.yaml',OUT/'reader-config.json',OUT/'cpu-verification.json',INPUT/'plan.json']:add(p)
+ for p in [SCRIPT/'discrete_phase_browser.ts',SCRIPT/'run_discrete_phase_browser.mjs',SCRIPT/'discrete_vite_config.mjs',SCRIPT/'check_discrete_module_closure.mjs',OUT/'closure-v1/module-closure.json',ROOT/'level-editor/app/tests/cdp.mjs',ROOT/'level-editor/pnpm-lock.yaml',OUT/'reader-config.json',OUT/'cpu-verification.json',INPUT/'plan.json']:add(p)
  shutil.copyfile(INPUT/'exclusive_pool.py',packet/'exclusive_pool.py');add(packet/'exclusive_pool.py')
  shutil.copyfile(SCRIPT/'admit_discrete_browser.py',packet/'admit.py')
  add(packet/'admit.py')
