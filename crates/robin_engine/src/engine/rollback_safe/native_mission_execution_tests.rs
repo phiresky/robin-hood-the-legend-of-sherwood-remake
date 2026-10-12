@@ -84,8 +84,17 @@ fn construct(
     exported: bool,
 ) -> (Engine, LevelAssets) {
     let vfs = Arc::new(robin_util::asset_fs::AssetVfs::new());
-    vfs.mount_directory(&input.binary_data_root).unwrap();
     let files = crate::sbfile::SbFileSystem::new(vfs);
+    // Loose distributions retain their mixed-case paths; use the same
+    // case-insensitive directory authority as mission preparation.
+    files
+        .add_overlay_path(
+            input
+                .binary_data_root
+                .to_str()
+                .expect("fixture root is UTF-8"),
+        )
+        .unwrap();
     let mut profiles = crate::content_patch::profiles_from_document(input.profiles.json()).unwrap();
     let mut campaign = crate::campaign::Campaign::from_profiles(
         &profiles,
