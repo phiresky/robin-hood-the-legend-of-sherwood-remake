@@ -1,0 +1,100 @@
+{
+  "output": "level-editor/work/active/croisement02/connected-sprig-receiver-v1",
+  "grid_bounds": [
+    [
+      495,
+      519
+    ],
+    [
+      12,
+      32
+    ],
+    [
+      933,
+      953
+    ]
+  ],
+  "controls": [
+    {
+      "name": "common inferred woody junction",
+      "start": [
+        498.4,
+        20.7,
+        950
+      ],
+      "end": [
+        502,
+        22,
+        944
+      ],
+      "half_width": 0.7,
+      "half_depth": 0.9
+    },
+    {
+      "name": "rear branching support",
+      "start": [
+        501,
+        21,
+        944
+      ],
+      "end": [
+        510,
+        25,
+        939
+      ],
+      "half_width": 0.65,
+      "half_depth": 0.9
+    },
+    {
+      "name": "upper receiver foliage",
+      "start": [
+        500.5,
+        18.8,
+        943
+      ],
+      "end": [
+        508.5,
+        18.3,
+        942
+      ],
+      "half_width": 2.9,
+      "half_depth": 3.2
+    },
+    {
+      "name": "middle receiver foliage",
+      "start": [
+        503.5,
+        21.5,
+        942
+      ],
+      "end": [
+        511.5,
+        22.5,
+        940
+      ],
+      "half_width": 2.4,
+      "half_depth": 3
+    },
+    {
+      "name": "lower receiver foliage",
+      "start": [
+        503.2,
+        24.8,
+        941
+      ],
+      "end": [
+        512.8,
+        26.1,
+        939
+      ],
+      "half_width": 3,
+      "half_depth": 3.7
+    }
+  ],
+  "source_interpretation": "Inferred complementary foliage body beneath the source-owned sprig, sharing the proposed woody junction. Static contributor identity is not independently known; this is a local representation of preserved crown appearance, not a new static wood asset. Card depths intentionally replaced, source texture/UV and exterior geometry must be retained during integration.",
+  "limits": [
+    "Geometry proposal requires new approval.",
+    "No claim of independent native receiver identity.",
+    "Known original-front texture bytes preserved only at later export; no texture synthesis."
+  ]
+}
