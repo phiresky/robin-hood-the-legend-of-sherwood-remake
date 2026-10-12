@@ -33,7 +33,13 @@ pub enum NativeSourceElement {
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum NativeAppearanceDelivery {
     SourceNative,
-    CompiledTransition { transition_id: String },
+    CompiledTransition {
+        transition_id: String,
+    },
+    /// Single-frame source endpoints; qualified against loaded sprite rows by the host.
+    CompiledStaticEndpoints {
+        transition_id: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, bitcode::Encode, bitcode::Decode)]
@@ -57,6 +63,31 @@ pub struct NativeMissionSource {
 }
 
 impl NativeMissionSource {
+    /// Runtime source slots requiring host-side stationary-row qualification.
+    pub fn static_endpoint_patch_slots(
+        &self,
+        map_patch_count: usize,
+    ) -> Result<Vec<usize>, String> {
+        self.appearance_bindings
+            .iter()
+            .filter_map(|binding| {
+                matches!(
+                    binding.delivery,
+                    NativeAppearanceDelivery::CompiledStaticEndpoints { .. }
+                )
+                .then(|| match binding.source {
+                    NativeSourceElement::MapPatch { index } => Ok(index),
+                    NativeSourceElement::MissionPatch { index } => map_patch_count
+                        .checked_add(index)
+                        .ok_or_else(|| "native patch slot overflow".to_owned()),
+                    NativeSourceElement::MapAnimation { .. } => {
+                        Err("native loop is not a static endpoint".into())
+                    }
+                })
+            })
+            .collect()
+    }
+
     /// Pin validation is separate from SCB/profile decoding, which remains host-owned.
     pub fn read_verified(
         &self,
@@ -190,7 +221,8 @@ impl NativeMissionSource {
             if !expected.contains(&binding.source) || seen.contains(&binding.source) {
                 return Err("unknown or duplicate native appearance identity".into());
             }
-            if let NativeAppearanceDelivery::CompiledTransition { transition_id } =
+            if let NativeAppearanceDelivery::CompiledTransition { transition_id }
+            | NativeAppearanceDelivery::CompiledStaticEndpoints { transition_id } =
                 &binding.delivery
             {
                 if transition_id.is_empty() || !transitions.insert(transition_id) {
@@ -203,9 +235,12 @@ impl NativeMissionSource {
                         return Err("native loop replacement needs source clock ownership".into());
                     }
                 };
-                if patch.start_animation_valid
+                let static_endpoints = matches!(
+                    binding.delivery,
+                    NativeAppearanceDelivery::CompiledStaticEndpoints { .. }
+                );
+                if (!static_endpoints && (patch.start_animation_valid || patch.end_animation_valid))
                     || patch.transition_animation_valid
-                    || patch.end_animation_valid
                     || patch.integrate_in_background
                 {
                     return Err("compiled native appearance needs qualified source-clock and presentation ownership".into());
@@ -393,6 +428,15 @@ mod tests {
                     .unwrap_err()
                     .contains("source-clock")
             );
+            animated.appearance_bindings[0].delivery =
+                NativeAppearanceDelivery::CompiledStaticEndpoints {
+                    transition_id: "endpoint".into(),
+                };
+            assert_eq!(
+                check(&animated, &resources).is_ok(),
+                matches!(flag, "start_animation_valid" | "end_animation_valid")
+            );
+            assert_eq!(animated.static_endpoint_patch_slots(1).unwrap(), vec![0]);
         }
         let mut changed = source.clone();
         let mut reordered = files.clone();
@@ -432,5 +476,30 @@ mod tests {
                 .read_verified(&mut |p| files.get(p).cloned().ok_or_else(|| p.into()))
                 .is_err()
         );
+    }
+    #[test]
+    #[ignore = "requires explicitly pinned preview and mission source pairs"]
+    fn pinned_preview_sources_decode_to_identical_native_missions() {
+        let manifest = std::env::var_os("ROBIN_NATIVE_SOURCE_SCHEMA_PROOF")
+            .expect("set ROBIN_NATIVE_SOURCE_SCHEMA_PROOF");
+        let pairs: Vec<[PinnedMissionResource; 2]> =
+            serde_json::from_slice(&std::fs::read(manifest).unwrap()).unwrap();
+        assert!(!pairs.is_empty());
+        for pair in pairs {
+            let missions: Vec<_> = pair
+                .iter()
+                .map(|pin| {
+                    let bytes = std::fs::read(&pin.path).unwrap();
+                    assert_eq!(sha256_hex(&bytes), pin.sha256, "source pin {}", pin.path);
+                    let mission: LoadedMission = serde_json::from_slice(&bytes).unwrap();
+                    serde_json::to_value(mission).unwrap()
+                })
+                .collect();
+            assert_eq!(
+                missions[0], missions[1],
+                "source schemas differ: {}",
+                pair[0].path
+            );
+        }
     }
 }

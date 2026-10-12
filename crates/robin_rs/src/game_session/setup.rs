@@ -946,6 +946,7 @@ struct PreparedMissionPresentation {
         engine_api::level_loading::PreDecodedMinimap,
     )>,
     legacy_capture_scb: Option<assets_scb::ScbFile>,
+    native_endpoint_slots: Vec<usize>,
     dynamic_visuals: bool,
     initial_shadow_key: u16,
     timer: PhaseTimer,
@@ -1288,6 +1289,14 @@ pub(super) fn prepare_mission(
         };
 
     timer.step("scheduled ambiance preparation");
+    let native_endpoint_slots = match native_source
+        .as_ref()
+        .map(|source| source.static_endpoint_patch_slots(loaded.proto.patches.len()))
+        .transpose()
+    {
+        Ok(slots) => slots.unwrap_or_default(),
+        Err(error) => return Err(MissionLoadError::new(campaign, MissionError::asset(error))),
+    };
 
     // Resolve the engine's initial RNG seed before construction so
     // `Engine::new` is the only site that touches RNG state during
@@ -1334,6 +1343,7 @@ pub(super) fn prepare_mission(
             ambience_backgrounds: pre_decoded_ambience_backgrounds,
             ambience_minimaps: pre_decoded_ambience_minimaps,
             legacy_capture_scb,
+            native_endpoint_slots,
             dynamic_visuals,
             initial_shadow_key,
             timer,
@@ -1433,6 +1443,7 @@ impl ConstructedMission {
             ambience_backgrounds: pre_decoded_ambience_backgrounds,
             ambience_minimaps: pre_decoded_ambience_minimaps,
             legacy_capture_scb,
+            native_endpoint_slots,
             dynamic_visuals,
             initial_shadow_key,
             mut timer,
@@ -1512,6 +1523,12 @@ impl ConstructedMission {
                 .set_selected_view_element(loaded_host.selected_view_element());
             tracing::info!("adopted Original v48 save for frame-zero viewport capture");
         }
+        let native_endpoint_owners =
+            crate::native_presentation::qualify_endpoint_owners(&engine, &native_endpoint_slots)
+                .map_err(|error| {
+                    MissionLoadError::new(replay_campaign.clone(), MissionError::asset(error))
+                })?;
+        host.frontend.resources.native_endpoint_owners = native_endpoint_owners;
         if rng_seed != 0 {
             tracing::info!(seed = rng_seed, "engine RNG seeded at construction");
         }
@@ -1959,6 +1976,7 @@ mod tests {
                 ambience_backgrounds: Vec::new(),
                 ambience_minimaps: Vec::new(),
                 legacy_capture_scb: None,
+                native_endpoint_slots: Vec::new(),
                 dynamic_visuals: true,
                 initial_shadow_key: robin_util::color::rgb565(r, g, b),
                 timer: PhaseTimer::new("stage fixture"),

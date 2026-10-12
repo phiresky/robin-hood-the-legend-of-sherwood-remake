@@ -141,6 +141,14 @@ pub(crate) fn render_entities_gpu(
     let apply_fog_to_all_sprites = graphic_config.apply_fog_to_all_sprites;
 
     for &entity_id in &presentation.draw_order_ids {
+        if host
+            .frontend
+            .resources
+            .native_endpoint_owners
+            .contains(&entity_id)
+        {
+            continue;
+        }
         let entity = match engine.get_entity(entity_id) {
             Some(e) => e,
             None => continue,
@@ -1034,6 +1042,14 @@ pub(super) fn render_fx_entities_gpu<I>(
     let apply_fog_to_all_sprites = graphic_config.apply_fog_to_all_sprites;
 
     for entity_id in entity_ids {
+        if host
+            .frontend
+            .resources
+            .native_endpoint_owners
+            .contains(&entity_id)
+        {
+            continue;
+        }
         let entity = match engine.get_entity(entity_id) {
             Some(e) => e,
             None => continue,

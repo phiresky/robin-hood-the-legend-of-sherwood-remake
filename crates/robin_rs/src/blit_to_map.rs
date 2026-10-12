@@ -104,6 +104,14 @@ pub fn render_background_decals(
 /// Apply a single queued request. Returns true if the persistent decal set
 /// changed.
 fn apply_bg_blit(frontend: &mut HostFrontend, blit: PendingBgBlit) -> bool {
+    if frontend
+        .resources
+        .native_endpoint_owners
+        .contains(&blit.entity_id)
+    {
+        frontend.resources.background_decals.remove(blit.entity_id);
+        return true;
+    }
     if blit.restore_only {
         return frontend
             .resources
@@ -265,5 +273,45 @@ mod tests {
         assert!(frontend.resources.background_decals.is_empty());
         assert!(effects.background_blits.is_empty());
         assert!(effects.has_sherwood_report(), "unrelated effects survive");
+    }
+    #[test]
+    fn compiled_endpoint_suppresses_insert_and_restore_without_removing_other_decals() {
+        let mut frontend = HostFrontend::default();
+        let owned = engine_element::EntityId::Fx(engine_element::FxId(7));
+        let retained = engine_element::EntityId::Fx(engine_element::FxId(8));
+        frontend.resources.native_endpoint_owners.insert(owned);
+        for id in [owned, retained] {
+            frontend.resources.background_decals.insert(
+                id,
+                BackgroundDecal {
+                    bank_id: if id == owned { 7 } else { 8 },
+                    dst_x: 0,
+                    dst_y: 0,
+                    width: 1,
+                    height: 1,
+                    shadow_color: 0,
+                    shadow_level: 0,
+                },
+            );
+        }
+        for restore_only in [false, true, false] {
+            assert!(apply_bg_blit(
+                &mut frontend,
+                PendingBgBlit {
+                    entity_id: owned,
+                    restore_only,
+                    decal: None,
+                }
+            ));
+            assert_eq!(
+                frontend
+                    .resources
+                    .background_decals
+                    .in_draw_order()
+                    .map(|decal| decal.bank_id)
+                    .collect::<Vec<_>>(),
+                [8]
+            );
+        }
     }
 }

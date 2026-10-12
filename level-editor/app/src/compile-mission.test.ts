@@ -476,6 +476,18 @@ test("native packaging namespaces source bytes, retains explicit ownership and r
       () => compileMap(doc, [0, 0, 16, 16], undefined, boundOptions),
       /source-clock and presentation ownership/,
     );
+    const staticOptions = {
+      ...boundOptions,
+      nativeBindings: boundOptions.nativeBindings.map((binding) =>
+        binding.delivery.kind === "compiled-transition"
+          ? { ...binding, delivery: { ...binding.delivery, kind: "compiled-static-endpoints" as const } }
+          : binding,
+      ),
+    };
+    if (flag === "start_animation_valid" || flag === "end_animation_valid")
+      assert.deepEqual(compileMap(doc, [0, 0, 16, 16], undefined, staticOptions).nativeAppearance,
+        [{ id: "gate", has_appearance: true, patch_index: 10 }]);
+    else assert.throws(() => compileMap(doc, [0, 0, 16, 16], undefined, staticOptions), /source-clock/);
     native.mission.mission_patches[1][flag] = false;
   }
   compiled.nativeFiles[spec.script.path]![0] = 7;

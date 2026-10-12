@@ -343,10 +343,20 @@ fn run_pinned_missions(exported: bool) {
             b["mission"] == row.name
                 && b["trigger_qualification"] == "BYTECODE_VERIFIED_ONE_SHOT_ARROW_CALLBACK"
         }) {
-            let handle = binding["trigger"]["target"]["handle"].as_i64().unwrap() as i32;
+            let index = binding["trigger"]["target"]["handle"].as_u64().unwrap() as u32;
             let target = engine
-                .entity_id_for_actor_handle(handle)
+                .entity_id_for_index(index)
                 .expect("source target identity");
+            assert_eq!(
+                engine
+                    .get_entity(target)
+                    .unwrap()
+                    .target_data()
+                    .unwrap()
+                    .script_class,
+                binding["trigger"]["callback_class"].as_str().unwrap(),
+                "source callback owner"
+            );
             let pc = engine
                 .world
                 .entities
@@ -360,9 +370,7 @@ fn run_pinned_missions(exported: bool) {
                     .iter()
                     .map(|m| {
                         let id = engine
-                            .entity_id_for_actor_handle(
-                                m["actor"]["handle"].as_i64().unwrap() as i32
-                            )
+                            .entity_id_for_index(m["actor"]["handle"].as_u64().unwrap() as u32)
                             .unwrap();
                         (id, engine.inner.ent(id).element_data().position_map())
                     })

@@ -33,6 +33,7 @@ pub mod diagnostic_context;
 pub mod localization;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod native_game_identity;
+pub mod native_presentation;
 pub mod replay_upgrade;
 pub mod runtime_contract;
 pub(crate) mod touch_input;

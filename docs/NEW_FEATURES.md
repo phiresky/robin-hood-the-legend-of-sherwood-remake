@@ -6,8 +6,11 @@
   mission VM retains its source identity. The sandbox remains the default.
   Native state ownership must be exhaustive and explicit. Non-animated endpoint
   appearance regions bind to existing source patch slots; they never append a
-  second gameplay patch. Animated and background-integrating replacements remain
-  unsupported until source clocks and presentation ownership are qualified.
+  second gameplay patch. The explicit stationary-endpoint subtype additionally
+  qualifies decoded single-frame source rows and replaces only renderer packets,
+  retaining native FX entities, clocks and interaction state. Animated transitions
+  and background-integrating replacements remain unsupported until their exact
+  source-frame appearance delivery is qualified.
 
 - **Compiled floor passages.** Export partitions joined floors that overlap at
   different heights and prepares ordinary passages at matching-height seams.

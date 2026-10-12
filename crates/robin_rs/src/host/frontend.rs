@@ -303,6 +303,8 @@ pub struct FrontendResources {
     /// Replacement keeps draw position; removal preserves survivor order;
     /// reinsertion appends. Level loading explicitly clears the previous level.
     pub(crate) background_decals: BackgroundDecals,
+    /// Draw ownership only; source entities and their simulation clocks remain intact.
+    pub(crate) native_endpoint_owners: std::collections::HashSet<robin_engine::element::EntityId>,
 }
 
 robin_util::deny_deserialize!(

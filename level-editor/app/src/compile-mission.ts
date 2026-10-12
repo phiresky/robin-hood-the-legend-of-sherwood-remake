@@ -331,7 +331,7 @@ export async function prepareNativeMissionSource(
 
 export type PreparedNativeMissionSource = Awaited<ReturnType<typeof prepareNativeMissionSource>>;
 
-/** Keep source gameplay slots while replacing endpoint pixels of non-animated patches. */
+/** Preserve native slots; stationary source rows require additional host qualification. */
 export function nativeAppearanceTransitions(
   source: PreparedNativeMissionSource,
   bindings: readonly import("../../shared/src/compile-appearance-bindings.ts").NativeCompiledAppearanceBinding[],
@@ -346,9 +346,10 @@ export function nativeAppearanceTransitions(
     if (
       !patch ||
       [
-        patch.start_animation_valid,
+        ...(binding.delivery.kind === "compiled-static-endpoints"
+          ? []
+          : [patch.start_animation_valid, patch.end_animation_valid]),
         patch.transition_animation_valid,
-        patch.end_animation_valid,
         patch.integrate_in_background,
       ].some((value) => value !== false)
     )
