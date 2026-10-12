@@ -269,7 +269,7 @@ export function compileMap(
     description: native
       ? "Compiled source-backed native mission"
       : "Compiled level-editor map sandbox",
-    hackable_missions: [name],
+    hackable_missions: native ? [] : [name],
   };
   const editorDocument = assets ? serializeStoredMap(document, assets) : structuredClone(document);
   warnings.push(...mission.warnings);
@@ -409,9 +409,19 @@ export async function packageCompiledMap(
       editor_document: `editor/${name}.rhlos-map.json`,
     }),
     "README.txt": strToU8(
-      `Install this ZIP in the game's configured mods directory and select ${compiled.details.title} from Custom Missions. The base game datadir supplies characters and other shared resources.\n\nReopen editor/${name}.rhlos-map.json in the level editor with the referenced pinned asset library. This is the editable scene at export time, including unsaved edits; the ZIP does not duplicate the library models and textures.\n\n${compiled.warnings.join("\n")}\n`,
+      `${descriptor.native_mission ? `Install and enable this ZIP in the game's configured mods directory, then select ${descriptor.native_mission.mission} through its normal campaign/HQ flow. The overlay retains campaign character and team selection.` : `Install this ZIP in the game's configured mods directory and select ${compiled.details.title} from Custom Missions.`} The base game datadir supplies characters and other shared resources.\n\nReopen editor/${name}.rhlos-map.json in the level editor with the referenced pinned asset library. This is the editable scene at export time, including unsaved edits; the ZIP does not duplicate the library models and textures.\n\n${compiled.warnings.join("\n")}\n`,
     ),
   };
+  if (descriptor.native_mission) {
+    // Campaign selection retains its native profile/team; only presentation resources use an alias.
+    const canonical = `Data/Levels/${descriptor.native_mission.mission}.level.json`;
+    if (Object.hasOwn(generatedFiles, canonical))
+      throw new Error(
+        `Canonical mission descriptor collides with an export resource: ${canonical}`,
+      );
+    (generatedFiles as Record<string, Uint8Array>)[canonical] =
+      generatedFiles[`Data/Levels/${name}.level.json`]!;
+  }
   for (const path of Object.keys(compiled.nativeFiles))
     if (Object.hasOwn(generatedFiles, path))
       throw new Error("Generated resource conflicts with pinned native source: " + path);

@@ -1161,7 +1161,9 @@ export default function Editor3D(props: EditorProps) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       props.onStatus(
-        `Exported ${compiled.name}.zip with ${compiled.warnings.length} warnings; see compile-report.json in the ZIP for omitted or incomplete gameplay. Put it in the game’s configured mods directory, then choose ${compiled.details.title} in Custom Missions. The editable map is included.`,
+        native
+          ? `Exported ${compiled.name}.zip. Enable it in the game’s mods directory and launch ${native.nativeSource.request.mission} through its normal campaign/HQ flow; the original character and team selection is retained.`
+          : `Exported ${compiled.name}.zip with ${compiled.warnings.length} warnings; see compile-report.json in the ZIP for omitted or incomplete gameplay. Put it in the game’s configured mods directory, then choose ${compiled.details.title} in Custom Missions. The editable map is included.`,
       );
     } catch (error) {
       if (!disposed) {

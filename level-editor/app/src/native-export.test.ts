@@ -216,6 +216,16 @@ test("native archive pins generated receiver color, depth and minimap before des
   const descriptor = JSON.parse(
     new TextDecoder().decode(archive[`Data/Levels/${compiled.name}.level.json`]),
   );
+  assert.deepEqual(
+    archive["Data/Levels/Mission.level.json"],
+    archive[`Data/Levels/${compiled.name}.level.json`],
+    "Campaign mission overlay retains exact descriptor bytes while map resources remain namespaced",
+  );
+  assert.deepEqual(
+    JSON.parse(new TextDecoder().decode(archive["details.json"])).hackable_missions,
+    [],
+  );
+  assert.match(new TextDecoder().decode(archive["README.txt"]), /normal campaign\/HQ flow/);
   const prefix = `Data/Levels/Day/${compiled.name}`;
   for (const suffix of ["map.png", "occlusion-depth.png", "min.png"]) {
     const path = `${prefix}.${suffix}`;
