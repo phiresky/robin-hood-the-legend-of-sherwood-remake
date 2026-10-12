@@ -2093,7 +2093,10 @@ impl EngineInner {
         &self,
         assets: &LevelAssets,
     ) -> Result<(), EngineError> {
-        if assets.attachments.spellforge_runtime.is_some() {
+        // Script-disabled missions deliberately have no VM to resolve classes.
+        if !self.control.sim_config.script_enabled
+            || assets.attachments.spellforge_runtime.is_some()
+        {
             return Ok(());
         }
         let check = |class: &str, owner: String| -> Result<(), EngineError> {

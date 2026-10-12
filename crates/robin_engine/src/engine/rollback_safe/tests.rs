@@ -2892,7 +2892,8 @@ fn cold_construction_detaches_production_sectors_from_previous_world() {
 
 #[test]
 fn missing_waypoint_script_is_a_recoverable_content_error() {
-    let inner = EngineInner::new();
+    let mut inner = EngineInner::new();
+    inner.control.sim_config.script_enabled = true;
     let mut assets = LevelAssets::new();
     assets.navigation.hiking_paths = vec![crate::level_data::RawHikingPath {
         waypoints: vec![crate::level_data::RawWaypoint {
@@ -2911,4 +2912,6 @@ fn missing_waypoint_script_is_a_recoverable_content_error() {
     assert!(error.contains("prova"));
     assert!(error.contains("path 0, wp 0"));
     assert!(error.contains("matching level and script files"));
+    inner.control.sim_config.script_enabled = false;
+    inner.validate_mission_script_classes(&assets).unwrap();
 }
