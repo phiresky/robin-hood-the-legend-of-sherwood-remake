@@ -6,7 +6,7 @@ from PIL import Image
 from build_retained_receiver_leaf_proof import load,arr,sha
 from audit_retained_receiver_leaf_proof import image_bytes
 from qualify import matrix
-ROOT=Path(__file__).resolve().parents[4];B=ROOT/'level-editor/work/active/croisement02/profile01-current-input-v1';OUT=B/'contact-candidate-v5/temporal-v1/full-composition-cpu-v1';OUT.mkdir(exist_ok=False);r=np.deg2rad(35);cache={}
+ROOT=Path(__file__).resolve().parents[4];B=ROOT/'level-editor/work/active/croisement02/profile01-current-input-v1';OUT=B/'contact-candidate-v5/temporal-v1/full-composition-cpu-v2';OUT.mkdir(exist_ok=False);r=np.deg2rad(35);cache={}
 # Reuse the established nearest ray diagnostic without executing its old job.
 recipe=Path(__file__).with_name('audit_sprig_full_scene_first_hit.py');tree=ast.parse(recipe.read_text());function=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='trace');exec(compile(ast.Module(body=[function],type_ignores=[]),str(recipe),'exec'));sys.argv.append('--respect-sidedness')
 original_model=B/'source-role-components-v1/tree00-source-components.glb';original_doc,original_bin=load(original_model);model=original_model;d,b=original_doc,original_bin;source=B/'source-body-review-input-v1/known-source.png';info=json.loads((source.parent/'source.json').read_text());a=np.array(Image.open(source));yy,xx=np.where(a[:,:,3]>0);points=np.c_[xx+info['top_left'][0]+.5,yy+info['top_left'][1]+.5];assert len(points)==3367
@@ -23,6 +23,8 @@ for frame in range(14):
  report['extra_crown_background_difference_positions']=positions(crown&~native_owner&np.any(cc!=background,axis=1))
  full=np.where(visible_crown[:,None],cc,wc)
  od,oc,_=trace(original_doc,original_bin,[0,1,2],frame,points)
+ full=np.where((full[:,3]>0)[:,None],full,background)
+ oc=np.where((oc[:,3]>0)[:,None],oc,background)
  expected_full=np.where(native_owner[:,None],expected,background)
  report['full_missing_original_coverage_positions']=positions(np.isfinite(od)&~(crown|wood))
  report['full_original_rgba_difference_positions']=positions(np.isfinite(od)&np.any(full!=oc,axis=1))
