@@ -1,0 +1,12 @@
+{
+  "status": "V1_V2_REJECTED_V3_CPU_VERIFIED_PENDING_GPU",
+  "cause": "Image descriptors matched but embedded PNG payloads changed between approved phases. V1/V2 reused phase zero materials and image data, including receiver textures, yielding near-static GPU output. Float32 morph baking was not the cause.",
+  "correction": "V3 retains every phase hierarchy and all phase-specific images/materials/morph weights; exact duplicate buffer payloads only are shared.",
+  "proof": "packed-v3/payload-verification.json covers all 84 complete primitives including image payload, sampler/material, UV/index/morph bytes and all phase node transforms; loader-verification.json checks evaluated world positions plus 113 external tick phase selections.",
+  "remaining": [
+    "Root GPU comparison with all14 approved captures",
+    "Editable save/reopen",
+    "Guarded private staging and library browser review",
+    "Root canonical publication"
+  ]
+}
