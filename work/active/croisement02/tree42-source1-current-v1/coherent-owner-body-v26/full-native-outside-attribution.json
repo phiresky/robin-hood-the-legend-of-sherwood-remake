@@ -1,0 +1,1194 @@
+{
+  "status": "CPU_NATIVE_ATTRIBUTION_NOT_PRESERVATION_PASS",
+  "all_native_bounds_examined": true,
+  "other_layer_policy": "Union of every intersecting native frame/state; ambiguous pixels are not asserted background-only. No timing or draw-order assumption.",
+  "source_owner": "Exact original source1 alpha remains independent and unchanged.",
+  "layer_counts": [
+    {
+      "kind": "element",
+      "id": "animation2",
+      "possible_opaque_pixels_any_state": 609
+    },
+    {
+      "kind": "element",
+      "id": "animation3",
+      "possible_opaque_pixels_any_state": 459
+    },
+    {
+      "kind": "element",
+      "id": "animation11",
+      "possible_opaque_pixels_any_state": 496
+    },
+    {
+      "kind": "element",
+      "id": "animation12",
+      "possible_opaque_pixels_any_state": 537
+    },
+    {
+      "kind": "element",
+      "id": "target32",
+      "possible_opaque_pixels_any_state": 18762
+    },
+    {
+      "kind": "element",
+      "id": "target31",
+      "possible_opaque_pixels_any_state": 3260
+    }
+  ],
+  "pins": {
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/df7939d17d06ef4a9a930aeefafb8c9571b9bfc5dd982c2b39f4c04b0e2b58d2.png": "df7939d17d06ef4a9a930aeefafb8c9571b9bfc5dd982c2b39f4c04b0e2b58d2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bb020730a5e7d5142852aa71bbe21576dcedf95fd2ef9de7c151cbb352e67a3e.png": "bb020730a5e7d5142852aa71bbe21576dcedf95fd2ef9de7c151cbb352e67a3e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/6c7ebc383f0a1a1835279c1fe76adebc710f830487c6bb2a71354ac92ef74e13.png": "6c7ebc383f0a1a1835279c1fe76adebc710f830487c6bb2a71354ac92ef74e13",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/afbad66fd06f2dc49a5d980d9ac45198660fc2509320d396f71f77a7e4fcbd72.png": "afbad66fd06f2dc49a5d980d9ac45198660fc2509320d396f71f77a7e4fcbd72",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/55c83a21b117a360c0be2990a1b366bd68da46218fb4b0dbc385dc86d841ca78.png": "55c83a21b117a360c0be2990a1b366bd68da46218fb4b0dbc385dc86d841ca78",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/0cd75754dc6fcd0779f34eec386b6a7db09a2780cd74553fb082a16aeb2734d6.png": "0cd75754dc6fcd0779f34eec386b6a7db09a2780cd74553fb082a16aeb2734d6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dee11369b590b3563ca171691a406513a77c0691bcec50d566a6ea5280bd5d76.png": "dee11369b590b3563ca171691a406513a77c0691bcec50d566a6ea5280bd5d76",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d9e788710528461105d619d836578be3386cbfca353da55ad23cf456ed711dd1.png": "d9e788710528461105d619d836578be3386cbfca353da55ad23cf456ed711dd1",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/957af7bf219f700ca656208ed814fcf80616bbac62cafe7eb1ab6e29535f2d7a.png": "957af7bf219f700ca656208ed814fcf80616bbac62cafe7eb1ab6e29535f2d7a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/26d31a4d1dc0084e6b7120d86795b2e2a42b5d78ac1d60456705c4ac1eb0730c.png": "26d31a4d1dc0084e6b7120d86795b2e2a42b5d78ac1d60456705c4ac1eb0730c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/97a12c4b3da05559494508da174f34210b4329a3cb3272a0f08ea9f7a5a06476.png": "97a12c4b3da05559494508da174f34210b4329a3cb3272a0f08ea9f7a5a06476",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ad20e3bd49bad82c5df5da7f2b8449600508b9246ef1064d112230535ecc559d.png": "ad20e3bd49bad82c5df5da7f2b8449600508b9246ef1064d112230535ecc559d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d944f3036287d4a2383e4929c07714c437a0d7373c838bade543e1b7fdfeb26c.png": "d944f3036287d4a2383e4929c07714c437a0d7373c838bade543e1b7fdfeb26c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d964d4139e953da340dfb350f34f4ce6d2c548e92afe5c9fde64c993fa764893.png": "d964d4139e953da340dfb350f34f4ce6d2c548e92afe5c9fde64c993fa764893",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1b7478d63803dc2b33a857f5992d0eeefef9f8014a07c8abffdc73089ee5c7fe.png": "1b7478d63803dc2b33a857f5992d0eeefef9f8014a07c8abffdc73089ee5c7fe",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/3736f0ffdab965bc73a80472268ad1bb2bd6c9b5a3879c4e425da73555a8b519.png": "3736f0ffdab965bc73a80472268ad1bb2bd6c9b5a3879c4e425da73555a8b519",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c851cc27ef4cd620f8841fc24918c2c6b234239bcbb0d32fb710ee5775525270.png": "c851cc27ef4cd620f8841fc24918c2c6b234239bcbb0d32fb710ee5775525270",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/51b3995127acce488114b5dc3915be5e33e2d281463fb7bdf63d2a1b8e1bbf41.png": "51b3995127acce488114b5dc3915be5e33e2d281463fb7bdf63d2a1b8e1bbf41",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/814b9e8f50748a4ef735ba3f2847359083b13d1c5c398bace4a4922dc91fa816.png": "814b9e8f50748a4ef735ba3f2847359083b13d1c5c398bace4a4922dc91fa816",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/45c776e35f2cabb0fd97d68eb8999b809b390d4be88223a5949ac528e1fe4b2c.png": "45c776e35f2cabb0fd97d68eb8999b809b390d4be88223a5949ac528e1fe4b2c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/833e1a50467f08c8321c5e9e66ba58e5eb35eb979f835ae8ad4efbf6512fc2ea.png": "833e1a50467f08c8321c5e9e66ba58e5eb35eb979f835ae8ad4efbf6512fc2ea",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5b6a961f50efafccd03f2a5b339e23ee54c2944e6bba6649c9301cc885a71b17.png": "5b6a961f50efafccd03f2a5b339e23ee54c2944e6bba6649c9301cc885a71b17",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a67c5c95d789208495b5da3ed91ea7f597ff05943a8aec83167a0aed6e6ddeb3.png": "a67c5c95d789208495b5da3ed91ea7f597ff05943a8aec83167a0aed6e6ddeb3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/014a34e80bd6dfdcbf42afd0f2e07bcafc3e5e3a7a53011a1204e68b48141822.png": "014a34e80bd6dfdcbf42afd0f2e07bcafc3e5e3a7a53011a1204e68b48141822",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/96c277232cdfb1ccf8c74511a0c5657fa0c51da7b9a0fc0b2d7af7db9eb31d2c.png": "96c277232cdfb1ccf8c74511a0c5657fa0c51da7b9a0fc0b2d7af7db9eb31d2c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/85a032ab85c6b7756b20183788c637acf453c17c0fc3cb401b4319aad6d95ff0.png": "85a032ab85c6b7756b20183788c637acf453c17c0fc3cb401b4319aad6d95ff0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1bd1ecf5d86ecd11a0f183d6dd1b724d62829108fd61360c0299eb6ce8c4d9c0.png": "1bd1ecf5d86ecd11a0f183d6dd1b724d62829108fd61360c0299eb6ce8c4d9c0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b55ffd04cd0c3ab39d26df0334bb98b9d2c470fd00b2b4d7b64b6c849faec082.png": "b55ffd04cd0c3ab39d26df0334bb98b9d2c470fd00b2b4d7b64b6c849faec082",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/fc6a58b1dac948d4aeb950203fa4524e757950b30002173105bd76f37050b2d0.png": "fc6a58b1dac948d4aeb950203fa4524e757950b30002173105bd76f37050b2d0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5c7c40319134348a5ea5cc70a4ba8fc6f5b79d839ddc8849c3b8eb722533e6cd.png": "5c7c40319134348a5ea5cc70a4ba8fc6f5b79d839ddc8849c3b8eb722533e6cd",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c55adcce9d39a9f68678ba1d2eed189d4c094444e4292073bd84b6aa177ddaf2.png": "c55adcce9d39a9f68678ba1d2eed189d4c094444e4292073bd84b6aa177ddaf2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/93dd7094a2ec9cfea7082e4bb1341c9c8e6ae83965dd1ba72ccfa37e7e686df6.png": "93dd7094a2ec9cfea7082e4bb1341c9c8e6ae83965dd1ba72ccfa37e7e686df6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4815e281db617bb20c21865ef498d31a5d19511264bf1d27d4d5082c088496a9.png": "4815e281db617bb20c21865ef498d31a5d19511264bf1d27d4d5082c088496a9",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1ff4e0609453a1770d2b8c5b864dad739c3b770d61e9de73d29ac2493e231c9e.png": "1ff4e0609453a1770d2b8c5b864dad739c3b770d61e9de73d29ac2493e231c9e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dfb573581f777e615deda0ee8b27995628ae5c4cd4e71be8e652d6cf73ff096b.png": "dfb573581f777e615deda0ee8b27995628ae5c4cd4e71be8e652d6cf73ff096b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/98e38650bbdebe5bb11f53e4c6e900f00e3ac9ae465012992beb9350ff107392.png": "98e38650bbdebe5bb11f53e4c6e900f00e3ac9ae465012992beb9350ff107392",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/472899525cc5b985320d9abcf7886fc8019b4a96e39ea9f8a59b344e55ce212c.png": "472899525cc5b985320d9abcf7886fc8019b4a96e39ea9f8a59b344e55ce212c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/2a4deb1035c4f148a12bced4686ec395d95f4f627ae15f2b85cfeedb28a96418.png": "2a4deb1035c4f148a12bced4686ec395d95f4f627ae15f2b85cfeedb28a96418",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c45deb81ee11adfcd74212dc3b20aecd6706092f5744c749a8903da48b1b72aa.png": "c45deb81ee11adfcd74212dc3b20aecd6706092f5744c749a8903da48b1b72aa",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/9eead6773ae01bf07aa54186af28eaf8c62bc958cb5335bffceeda61e376b3a5.png": "9eead6773ae01bf07aa54186af28eaf8c62bc958cb5335bffceeda61e376b3a5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dded99a5fb24bcb1cd64173fdc7dee052cf94fc67d652a0dd22b92b2ab11a706.png": "dded99a5fb24bcb1cd64173fdc7dee052cf94fc67d652a0dd22b92b2ab11a706",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/e6759b20899d37ecf5c9586d1486d605a17a8dbbd98cc1cafda4355475b8727f.png": "e6759b20899d37ecf5c9586d1486d605a17a8dbbd98cc1cafda4355475b8727f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/00b0a8450e1ad4f56e90190a24a6b9f7868febe4a5ef1f962ff027aa88800e8c.png": "00b0a8450e1ad4f56e90190a24a6b9f7868febe4a5ef1f962ff027aa88800e8c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bd4823ea265c84d581903da57b4e2fb35cf4ec588903506d4e47a399150b1cab.png": "bd4823ea265c84d581903da57b4e2fb35cf4ec588903506d4e47a399150b1cab",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/8db3fe8c5576e65be23881341e4479bdac31ba5e7c980a5f19126d48dc44d745.png": "8db3fe8c5576e65be23881341e4479bdac31ba5e7c980a5f19126d48dc44d745",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b83b69f1741194a570223e61d5d32a2552750b5c20bd5682faf5c29d65c74c5b.png": "b83b69f1741194a570223e61d5d32a2552750b5c20bd5682faf5c29d65c74c5b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/74075548011f077a8f9ee6d7ee7d1a4e9450ba80866a4ed0c9f6b7cc550232b7.png": "74075548011f077a8f9ee6d7ee7d1a4e9450ba80866a4ed0c9f6b7cc550232b7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1ce1854b6011c1227f688f66beab91f60df8155617888de24e91a8ba377f9e67.png": "1ce1854b6011c1227f688f66beab91f60df8155617888de24e91a8ba377f9e67",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/836883ee9ccf6e4b561811a11ca3156113dc997eff911de5ffc1cba1b7250603.png": "836883ee9ccf6e4b561811a11ca3156113dc997eff911de5ffc1cba1b7250603",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5948d9e730db0ecbaf9413ea41694670e687432005c6883b285c9a1826105b34.png": "5948d9e730db0ecbaf9413ea41694670e687432005c6883b285c9a1826105b34",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/8957043606ee125b36cf9dc234c0e4f9198c7322560f55869602c4c209860d95.png": "8957043606ee125b36cf9dc234c0e4f9198c7322560f55869602c4c209860d95",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ceea45742a66af64e8652a0258e1f0650d6059cb5d691ec25d2507980007d7e6.png": "ceea45742a66af64e8652a0258e1f0650d6059cb5d691ec25d2507980007d7e6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ec169e7344a8c3f12dc3455cc760c2a2edacdfb3fccc6b0bd45a8555e814b04f.png": "ec169e7344a8c3f12dc3455cc760c2a2edacdfb3fccc6b0bd45a8555e814b04f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/670d3c21afd4e3b3e5f3578e17165fb58b514a50a977ce9ffe667ed0b80f8e83.png": "670d3c21afd4e3b3e5f3578e17165fb58b514a50a977ce9ffe667ed0b80f8e83",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f8b71af6b9cc473c49bfc310c4686dc0d07d47f8003ed3aa8d6fae1aff833fa5.png": "f8b71af6b9cc473c49bfc310c4686dc0d07d47f8003ed3aa8d6fae1aff833fa5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4fe11ed8977d7a24d28da3e3449f3ab99ff48b96a3ae80b6c79883f88c21b46b.png": "4fe11ed8977d7a24d28da3e3449f3ab99ff48b96a3ae80b6c79883f88c21b46b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/174de55ac4f4ddf74bb1d84575fc7957e18fdda4d5b8b2ccc3439e31ae0ba731.png": "174de55ac4f4ddf74bb1d84575fc7957e18fdda4d5b8b2ccc3439e31ae0ba731",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d6bc50b59f59fbf82879419091dde8971ca857fc29ca58a78d918b710777594c.png": "d6bc50b59f59fbf82879419091dde8971ca857fc29ca58a78d918b710777594c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b9d2384f6a12f52f2592df35ac0195bb60eddf5b85cc7251ed43fce06edecdd9.png": "b9d2384f6a12f52f2592df35ac0195bb60eddf5b85cc7251ed43fce06edecdd9",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/6b3151769a0a0ddc6a0a39377debc8a2b75588c3c5211cf7fde47ab7b11a8fad.png": "6b3151769a0a0ddc6a0a39377debc8a2b75588c3c5211cf7fde47ab7b11a8fad",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/0a1784b5ac8764f676961714455d687e7d37a61d247e2d5f6cdd20910f4be685.png": "0a1784b5ac8764f676961714455d687e7d37a61d247e2d5f6cdd20910f4be685",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/895bd5da59d4dba2d0882b4541a2ef889871c1b352ac8b2660a2b8c0b19f262e.png": "895bd5da59d4dba2d0882b4541a2ef889871c1b352ac8b2660a2b8c0b19f262e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a6ce41f0b9c888aca684daaa14f6784b0b97d61f0565f9063971891ddd8ec6dd.png": "a6ce41f0b9c888aca684daaa14f6784b0b97d61f0565f9063971891ddd8ec6dd",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7017c60cee02af205be7eda1afd70da114702e750f46444dd81f5d6e35006631.png": "7017c60cee02af205be7eda1afd70da114702e750f46444dd81f5d6e35006631",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/0d6cc5cd4870af064e954615b6d0e0e43230b135226b2f91715922f2aa9169ea.png": "0d6cc5cd4870af064e954615b6d0e0e43230b135226b2f91715922f2aa9169ea",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/704005d2349ba9806c464b1c66008704c26351793d4992146aad92a86a21e3b3.png": "704005d2349ba9806c464b1c66008704c26351793d4992146aad92a86a21e3b3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/30e17019f7617e006a73e9dfaafd51875705bfccd160d2f3b53c9d8dc39c702d.png": "30e17019f7617e006a73e9dfaafd51875705bfccd160d2f3b53c9d8dc39c702d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4904ccbb043f8278333a4a2b4c274c12cddda588b2b05b9a17fac356b33e83d0.png": "4904ccbb043f8278333a4a2b4c274c12cddda588b2b05b9a17fac356b33e83d0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5b6bfea093728207e2485714b6d53d43a4aa5d92ffab7db23ecd775a026a1fa5.png": "5b6bfea093728207e2485714b6d53d43a4aa5d92ffab7db23ecd775a026a1fa5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/34f0a46867ebcf4b481bde1a21e7e466a2c083db992444d586db96bad754d065.png": "34f0a46867ebcf4b481bde1a21e7e466a2c083db992444d586db96bad754d065",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bd5fdf51fe97e6bb07b37da2b32724736729e949f757e1dad4814ff94dd5df5f.png": "bd5fdf51fe97e6bb07b37da2b32724736729e949f757e1dad4814ff94dd5df5f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/08c9587a1cc1aff3893ef10a2b5d32910f204ffbff39ad3be2b400586ad06167.png": "08c9587a1cc1aff3893ef10a2b5d32910f204ffbff39ad3be2b400586ad06167",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a4e73212617b76da513d912f7c0e0bff780b654aa8b44c630e36d2242d886976.png": "a4e73212617b76da513d912f7c0e0bff780b654aa8b44c630e36d2242d886976",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d514ef3b8c880313d85f22515caa6f740cb757962e565e1872e3d83e9f902bbc.png": "d514ef3b8c880313d85f22515caa6f740cb757962e565e1872e3d83e9f902bbc",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d93ea68c9e873f960e69f3ba49e6e9d98c0414c78232f9cd93fa29bddedea615.png": "d93ea68c9e873f960e69f3ba49e6e9d98c0414c78232f9cd93fa29bddedea615",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/11d99316abb85ef663c6bd18f0474d295f83949cefecbbb6f7d597a64cd3918a.png": "11d99316abb85ef663c6bd18f0474d295f83949cefecbbb6f7d597a64cd3918a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1141d15c8902dbae362a9340c49b36973be05712a30cc424379372c75f869d57.png": "1141d15c8902dbae362a9340c49b36973be05712a30cc424379372c75f869d57",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/50640ab74eb49b4aa88c0b8eeb5ace093604eb5419a58221174c78d8e12e0572.png": "50640ab74eb49b4aa88c0b8eeb5ace093604eb5419a58221174c78d8e12e0572",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/31310d268aee2b6746446069faf2415c6c32e7734640f3189408cd3afee65f89.png": "31310d268aee2b6746446069faf2415c6c32e7734640f3189408cd3afee65f89",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/6d3e2235a04a0ec53720d34da40dd873acaec0a066c15fbaf0db9c2be0c58376.png": "6d3e2235a04a0ec53720d34da40dd873acaec0a066c15fbaf0db9c2be0c58376",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/17e8320144c6fb58973871fb15f958e470e7d5e912fe3c95bc6aa3a9e715e07f.png": "17e8320144c6fb58973871fb15f958e470e7d5e912fe3c95bc6aa3a9e715e07f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4e6bdfe12d8f9384ada2e9b22de12bcc2472ca788604940ad5d0d92d452fa003.png": "4e6bdfe12d8f9384ada2e9b22de12bcc2472ca788604940ad5d0d92d452fa003",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/07dfc1b34de48f8b20fe6d64ad1314fa41a49b3964a0b01b9c9253cfbf87de74.png": "07dfc1b34de48f8b20fe6d64ad1314fa41a49b3964a0b01b9c9253cfbf87de74",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/81f3327a05b6e4f937761cbb861c4f7e505fab59b27f5438ca0282830637532b.png": "81f3327a05b6e4f937761cbb861c4f7e505fab59b27f5438ca0282830637532b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f8ea5016bf2923e18abfa220e7d54915e76f712e7b19fb65d92466cfc3320861.png": "f8ea5016bf2923e18abfa220e7d54915e76f712e7b19fb65d92466cfc3320861",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/30f959c316f5d6448052eb46e89945c2cfeb954d5175616a05c87260a101f2b9.png": "30f959c316f5d6448052eb46e89945c2cfeb954d5175616a05c87260a101f2b9",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/de1c6353e67e740eccd73b7d88dbf9bc72934188d9b6792587c4e412dd82fb49.png": "de1c6353e67e740eccd73b7d88dbf9bc72934188d9b6792587c4e412dd82fb49",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1d12b1135427a9ee05da67d62540812ce725217a11b32ca13fe5090909bac636.png": "1d12b1135427a9ee05da67d62540812ce725217a11b32ca13fe5090909bac636",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/40faa7f1bd264b505e07d48235a46448f1c898e660519757a7b43cc198b01111.png": "40faa7f1bd264b505e07d48235a46448f1c898e660519757a7b43cc198b01111",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/14f0cd1c44162ca48a29a4d528836a8b6eff78e099c30f9fc419153a990b1fce.png": "14f0cd1c44162ca48a29a4d528836a8b6eff78e099c30f9fc419153a990b1fce",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/78aa96b22546149fed1a1234e25c575dc0c855cdfc6e07fedcb05f4a4883862d.png": "78aa96b22546149fed1a1234e25c575dc0c855cdfc6e07fedcb05f4a4883862d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bbfb214b3351e0a7604a67a121621de693cbbce762ff89e5d30b7a078e489c49.png": "bbfb214b3351e0a7604a67a121621de693cbbce762ff89e5d30b7a078e489c49",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a5c0804a960fc83d5b03c725c39a1f728da03e73a4a975ee55d278d81261859d.png": "a5c0804a960fc83d5b03c725c39a1f728da03e73a4a975ee55d278d81261859d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/72196eff70dbba62cd2dc4035845d382df7e28761881d0657c177aac65cda4ac.png": "72196eff70dbba62cd2dc4035845d382df7e28761881d0657c177aac65cda4ac",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/df00105854adaaf3ca0993729da5bea3912c8c7f1b8555bdbbb4d1adbba7f321.png": "df00105854adaaf3ca0993729da5bea3912c8c7f1b8555bdbbb4d1adbba7f321",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/9e4e7f7477397b14a9d1cee38cf6cc78b2ab71d2d67284daa1b34523bafdad1a.png": "9e4e7f7477397b14a9d1cee38cf6cc78b2ab71d2d67284daa1b34523bafdad1a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7320ea14836124485f8ed3ef3a872d1b95789808a04f5b2430361ae05f665bf2.png": "7320ea14836124485f8ed3ef3a872d1b95789808a04f5b2430361ae05f665bf2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/396605df47a331cd43cf71e44216b73e7d05065d280d1a7881ccfead8878b4d7.png": "396605df47a331cd43cf71e44216b73e7d05065d280d1a7881ccfead8878b4d7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/cf43caf9e611991515226368f123af72ac31831a656472589f1b5f65f1a7dcf0.png": "cf43caf9e611991515226368f123af72ac31831a656472589f1b5f65f1a7dcf0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/e2069bb5691c3588721966de5443c9bb43655879cb43d85483dcfcbe3cff3409.png": "e2069bb5691c3588721966de5443c9bb43655879cb43d85483dcfcbe3cff3409",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/3937fd5e25af6c11db54691f2f32f6ccbeb28591fee5ac941633fe3ae42e812f.png": "3937fd5e25af6c11db54691f2f32f6ccbeb28591fee5ac941633fe3ae42e812f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a25e5ab113565bd9df73287f3e1aa38e342c908975789eaa5457c8e686410688.png": "a25e5ab113565bd9df73287f3e1aa38e342c908975789eaa5457c8e686410688",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/e49a2cbb6f04f2158e28034cf3d5067ff3f28bffca1be398b94366345f81b9d2.png": "e49a2cbb6f04f2158e28034cf3d5067ff3f28bffca1be398b94366345f81b9d2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dce8fc767c11b97ca4c66ad08da26d68809ba695372039e3be16dd1b1f689dc5.png": "dce8fc767c11b97ca4c66ad08da26d68809ba695372039e3be16dd1b1f689dc5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/319ad686c36f6d6ab72c677bc118b517607723b6a2ce0c195f60b51eee4b8409.png": "319ad686c36f6d6ab72c677bc118b517607723b6a2ce0c195f60b51eee4b8409",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ddc10d39cc2b07d83f1176944ab1efb09f5f3c2a354b91703b6fc554a45e3c13.png": "ddc10d39cc2b07d83f1176944ab1efb09f5f3c2a354b91703b6fc554a45e3c13",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/919957698893dd34bd3d7206c62c3e55825e2e8a2dcc5a5df31b314662b00f4b.png": "919957698893dd34bd3d7206c62c3e55825e2e8a2dcc5a5df31b314662b00f4b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ceb9ea970e5bcecefc4df120ee609ab943ac8251816042f2a1acf085e544b8ab.png": "ceb9ea970e5bcecefc4df120ee609ab943ac8251816042f2a1acf085e544b8ab",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7283c2242e9888e45e0131f9d1479ae49a7b089a67b9b08c1fdd9bfc8737707e.png": "7283c2242e9888e45e0131f9d1479ae49a7b089a67b9b08c1fdd9bfc8737707e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/11ee2cd022e9ddc44513a41cc06a2a7fc0796900542af01c6e18d1d463798101.png": "11ee2cd022e9ddc44513a41cc06a2a7fc0796900542af01c6e18d1d463798101",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4ae02bc5d38f924e6802911f28e70175e96c9bdc741bdf512b43c42249ca0b84.png": "4ae02bc5d38f924e6802911f28e70175e96c9bdc741bdf512b43c42249ca0b84",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/42f38aa655b238738b44eb42f790ed6947c46d616c4250d4eb2ec1a61b8286d3.png": "42f38aa655b238738b44eb42f790ed6947c46d616c4250d4eb2ec1a61b8286d3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/9d382f79e46ddb40ca45b5b6880e3788f0075822b56aa1c4773e5187b4bdcfbd.png": "9d382f79e46ddb40ca45b5b6880e3788f0075822b56aa1c4773e5187b4bdcfbd",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ddd5152c525e7dccadf03250679aebac9c91ba2a34e53c6cbfb9f7a25aa7b11c.png": "ddd5152c525e7dccadf03250679aebac9c91ba2a34e53c6cbfb9f7a25aa7b11c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b1a0f57839d41b3f5f416628711649d7cbda9e0d4048f113a86fbd8c5b2cf45d.png": "b1a0f57839d41b3f5f416628711649d7cbda9e0d4048f113a86fbd8c5b2cf45d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/54c42886ba6ed952e0dc68642a4ce310518c2daee14afbb1cea6b44ca1d5ed13.png": "54c42886ba6ed952e0dc68642a4ce310518c2daee14afbb1cea6b44ca1d5ed13",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4cfa58ee05be8d4d30ba9ad71a53f18f3b342f4f6d0da4131efed9cd38c4d5d2.png": "4cfa58ee05be8d4d30ba9ad71a53f18f3b342f4f6d0da4131efed9cd38c4d5d2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/698d2637a91d9687d7af871eb940921a7bf70ec8963c4e8f0f8f305669333401.png": "698d2637a91d9687d7af871eb940921a7bf70ec8963c4e8f0f8f305669333401",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/887d61340bc64b16a958da28c052c1e23b6b10a70cdd3e17b07e4f57d73bfd6f.png": "887d61340bc64b16a958da28c052c1e23b6b10a70cdd3e17b07e4f57d73bfd6f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/859c85a10c9e07d6933f1472459561b08764ee08d0e01f8730eb4531b1af562c.png": "859c85a10c9e07d6933f1472459561b08764ee08d0e01f8730eb4531b1af562c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c64ab31a322280df547b9cba818d0f6cdc244e7d58c51a0e9ae5cc23035616c4.png": "c64ab31a322280df547b9cba818d0f6cdc244e7d58c51a0e9ae5cc23035616c4",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f954618e31ae82cb3e3f13ef0e6b33ffc5ebc2745ec0cd3c428f9406624df66b.png": "f954618e31ae82cb3e3f13ef0e6b33ffc5ebc2745ec0cd3c428f9406624df66b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f4bc52dfb5c38262be732c48ab49ccc6ae69e2b0e285522ff7806f0c5079e7e5.png": "f4bc52dfb5c38262be732c48ab49ccc6ae69e2b0e285522ff7806f0c5079e7e5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/790815871534a3b9aa4d81e9ec64e78175dac44ae21e40190d9d91e1b6970851.png": "790815871534a3b9aa4d81e9ec64e78175dac44ae21e40190d9d91e1b6970851",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/76e5440fde366cd1087deea582752ad1c83fcc999d553dc847e443823a2209b7.png": "76e5440fde366cd1087deea582752ad1c83fcc999d553dc847e443823a2209b7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/761f873cb05a79cde9dea0d9122028af2a739a3c3f4847651440bce935a76025.png": "761f873cb05a79cde9dea0d9122028af2a739a3c3f4847651440bce935a76025",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/01d146ef17d34c2f3768a0fe3315280423a0af82ca319ac81005dd6e0820c73c.png": "01d146ef17d34c2f3768a0fe3315280423a0af82ca319ac81005dd6e0820c73c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7538953ab70e6f7e9e40fb40859cf57263129997f6b47f69ba2e42870e30f932.png": "7538953ab70e6f7e9e40fb40859cf57263129997f6b47f69ba2e42870e30f932"
+  },
+  "rows": [
+    {
+      "phase": 0,
+      "changed_outside_rgba": 8,
+      "other_possible_contributor": 7,
+      "independent_background_only": 1,
+      "new_background_exact": 1,
+      "old_background_exact_regressed": 0,
+      "neither_old_nor_new_matches_background": 0,
+      "new_transparent_known_background": 0,
+      "new_plus_qualified_receiver_background_exact": 1,
+      "regressions": []
+    },
+    {
+      "phase": 1,
+      "changed_outside_rgba": 412,
+      "other_possible_contributor": 11,
+      "independent_background_only": 401,
+      "new_background_exact": 400,
+      "old_background_exact_regressed": 0,
+      "neither_old_nor_new_matches_background": 1,
+      "new_transparent_known_background": 1,
+      "new_plus_qualified_receiver_background_exact": 400,
+      "regressions": []
+    },
+    {
+      "phase": 2,
+      "changed_outside_rgba": 1040,
+      "other_possible_contributor": 25,
+      "independent_background_only": 1015,
+      "new_background_exact": 962,
+      "old_background_exact_regressed": 1,
+      "neither_old_nor_new_matches_background": 52,
+      "new_transparent_known_background": 53,
+      "new_plus_qualified_receiver_background_exact": 1010,
+      "regressions": [
+        {
+          "xy": [
+            333,
+            277
+          ],
+          "native_background": [
+            132,
+            138,
+            8,
+            255
+          ],
+          "old": [
+            132,
+            138,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            132,
+            138,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "changed_outside_rgba": 2902,
+      "other_possible_contributor": 93,
+      "independent_background_only": 2809,
+      "new_background_exact": 2515,
+      "old_background_exact_regressed": 2,
+      "neither_old_nor_new_matches_background": 292,
+      "new_transparent_known_background": 291,
+      "new_plus_qualified_receiver_background_exact": 2767,
+      "regressions": [
+        {
+          "xy": [
+            183,
+            180
+          ],
+          "native_background": [
+            49,
+            65,
+            0,
+            255
+          ],
+          "old": [
+            49,
+            65,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            49,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "changed_outside_rgba": 5385,
+      "other_possible_contributor": 210,
+      "independent_background_only": 5175,
+      "new_background_exact": 4539,
+      "old_background_exact_regressed": 2,
+      "neither_old_nor_new_matches_background": 634,
+      "new_transparent_known_background": 627,
+      "new_plus_qualified_receiver_background_exact": 5050,
+      "regressions": [
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            284
+          ],
+          "native_background": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "old": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            90,
+            97,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "changed_outside_rgba": 8080,
+      "other_possible_contributor": 338,
+      "independent_background_only": 7742,
+      "new_background_exact": 6755,
+      "old_background_exact_regressed": 2,
+      "neither_old_nor_new_matches_background": 985,
+      "new_transparent_known_background": 969,
+      "new_plus_qualified_receiver_background_exact": 7524,
+      "regressions": [
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            284
+          ],
+          "native_background": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "old": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            90,
+            97,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "changed_outside_rgba": 10617,
+      "other_possible_contributor": 460,
+      "independent_background_only": 10157,
+      "new_background_exact": 8813,
+      "old_background_exact_regressed": 5,
+      "neither_old_nor_new_matches_background": 1339,
+      "new_transparent_known_background": 1320,
+      "new_plus_qualified_receiver_background_exact": 9835,
+      "regressions": [
+        {
+          "xy": [
+            168,
+            55
+          ],
+          "native_background": [
+            115,
+            97,
+            24,
+            255
+          ],
+          "old": [
+            115,
+            97,
+            24,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            115,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            241,
+            162
+          ],
+          "native_background": [
+            99,
+            89,
+            0,
+            255
+          ],
+          "old": [
+            99,
+            89,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            99,
+            89,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            51,
+            200
+          ],
+          "native_background": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "old": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            132,
+            134,
+            114,
+            255
+          ]
+        },
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            284
+          ],
+          "native_background": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "old": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            90,
+            97,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "changed_outside_rgba": 12725,
+      "other_possible_contributor": 570,
+      "independent_background_only": 12155,
+      "new_background_exact": 10525,
+      "old_background_exact_regressed": 4,
+      "neither_old_nor_new_matches_background": 1626,
+      "new_transparent_known_background": 1600,
+      "new_plus_qualified_receiver_background_exact": 11755,
+      "regressions": [
+        {
+          "xy": [
+            168,
+            55
+          ],
+          "native_background": [
+            115,
+            97,
+            24,
+            255
+          ],
+          "old": [
+            115,
+            97,
+            24,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            115,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            241,
+            162
+          ],
+          "native_background": [
+            99,
+            89,
+            0,
+            255
+          ],
+          "old": [
+            99,
+            89,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            99,
+            89,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            51,
+            200
+          ],
+          "native_background": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "old": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            132,
+            134,
+            114,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            284
+          ],
+          "native_background": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "old": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            90,
+            97,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "changed_outside_rgba": 10617,
+      "other_possible_contributor": 460,
+      "independent_background_only": 10157,
+      "new_background_exact": 8813,
+      "old_background_exact_regressed": 5,
+      "neither_old_nor_new_matches_background": 1339,
+      "new_transparent_known_background": 1320,
+      "new_plus_qualified_receiver_background_exact": 9835,
+      "regressions": [
+        {
+          "xy": [
+            168,
+            55
+          ],
+          "native_background": [
+            115,
+            97,
+            24,
+            255
+          ],
+          "old": [
+            115,
+            97,
+            24,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            115,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            241,
+            162
+          ],
+          "native_background": [
+            99,
+            89,
+            0,
+            255
+          ],
+          "old": [
+            99,
+            89,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            99,
+            89,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            51,
+            200
+          ],
+          "native_background": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "old": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            132,
+            134,
+            114,
+            255
+          ]
+        },
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            284
+          ],
+          "native_background": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "old": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            90,
+            97,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "changed_outside_rgba": 8080,
+      "other_possible_contributor": 338,
+      "independent_background_only": 7742,
+      "new_background_exact": 6755,
+      "old_background_exact_regressed": 2,
+      "neither_old_nor_new_matches_background": 985,
+      "new_transparent_known_background": 969,
+      "new_plus_qualified_receiver_background_exact": 7524,
+      "regressions": [
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            284
+          ],
+          "native_background": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "old": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            90,
+            97,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "changed_outside_rgba": 5385,
+      "other_possible_contributor": 210,
+      "independent_background_only": 5175,
+      "new_background_exact": 4539,
+      "old_background_exact_regressed": 2,
+      "neither_old_nor_new_matches_background": 634,
+      "new_transparent_known_background": 627,
+      "new_plus_qualified_receiver_background_exact": 5050,
+      "regressions": [
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            284
+          ],
+          "native_background": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "old": [
+            90,
+            97,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            90,
+            97,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "changed_outside_rgba": 2902,
+      "other_possible_contributor": 93,
+      "independent_background_only": 2809,
+      "new_background_exact": 2515,
+      "old_background_exact_regressed": 2,
+      "neither_old_nor_new_matches_background": 292,
+      "new_transparent_known_background": 291,
+      "new_plus_qualified_receiver_background_exact": 2767,
+      "regressions": [
+        {
+          "xy": [
+            183,
+            180
+          ],
+          "native_background": [
+            49,
+            65,
+            0,
+            255
+          ],
+          "old": [
+            49,
+            65,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            49,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            89,
+            223
+          ],
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "old": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            41,
+            40,
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "changed_outside_rgba": 1040,
+      "other_possible_contributor": 25,
+      "independent_background_only": 1015,
+      "new_background_exact": 962,
+      "old_background_exact_regressed": 1,
+      "neither_old_nor_new_matches_background": 52,
+      "new_transparent_known_background": 53,
+      "new_plus_qualified_receiver_background_exact": 1010,
+      "regressions": [
+        {
+          "xy": [
+            333,
+            277
+          ],
+          "native_background": [
+            132,
+            138,
+            8,
+            255
+          ],
+          "old": [
+            132,
+            138,
+            8,
+            255
+          ],
+          "new": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "qualified_receiver": [
+            132,
+            138,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "changed_outside_rgba": 412,
+      "other_possible_contributor": 11,
+      "independent_background_only": 401,
+      "new_background_exact": 400,
+      "old_background_exact_regressed": 0,
+      "neither_old_nor_new_matches_background": 1,
+      "new_transparent_known_background": 1,
+      "new_plus_qualified_receiver_background_exact": 400,
+      "regressions": []
+    }
+  ],
+  "limits": [
+    "Original before/after RGBA/depth comparison remains authoritative and FAIL; this separate attribution does not waive it.",
+    "New geometry/source regrouping requires review.",
+    "Qualified receiver composite diagnostic uses color under transparent pixels only, not a new GPU depth-composition proof."
+  ]
+}

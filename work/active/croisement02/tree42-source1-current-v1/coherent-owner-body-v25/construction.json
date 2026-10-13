@@ -1,0 +1,132 @@
+{
+  "status": "PRIVATE_COHERENT_REGROUPING_REQUIRES_FULL_SCOPE_CONTACT_AND_VISUAL_REVIEW",
+  "source_body_ray_translation": 21.0,
+  "paired_surface_depth": 0.0224,
+  "source_body_vertices": 24684,
+  "source_body_triangles": 37316,
+  "closed_edge_incidence_two": true,
+  "disconnected_corner_fans_split": 1,
+  "base_projection_preserved": true,
+  "source_mask": "Exact independent perphase native RGBA, unchanged dimensions and alpha",
+  "fixed_crown": "Original three crown primitive geometries at phase0; wood unchanged. Static front artwork is independently decoded native background on original observed support. One disclosed0.75unit corner extension for97,143.",
+  "limits": [
+    "New inferred body grouping/translation/back appearance requires explicit geometry and appearance review",
+    "Whole source body is regrouped, not only error-selected grid cards",
+    "Outside original scope differences must be classified; no comparator waiver",
+    "Source camera is unchanged; oblique context and contact checks are still required"
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "sha256": "c046701a11f3aeef3ff8006c76581884068d858fa29af51bbc30648ec78e5c26",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 1,
+      "sha256": "f7254be2f33447fbfc39c01fd7713d2165bff596335de24c8cdadad525a2e3a3",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 2,
+      "sha256": "58fac5cd26caed0aeb48934345ba012cc64bdc8d15b270ecdeb2e88252e20f3b",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 3,
+      "sha256": "2c589b246be0679d707801c9b54b35e0fbe53daec99e5efc93bee8e12fe1b09c",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 4,
+      "sha256": "88d87903c5c7c5c6deca7fdb69dbed476635d5253aff1aa04fc6e48ce5cb2682",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 5,
+      "sha256": "69d60e01e52894f95cd4847960237e1d964f0af53cb1c859f44a9ae023f32ffe",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 6,
+      "sha256": "ebd9991e7307181e8e7365bce4be99cce8a3602490c0479201fa0c9e7a076f16",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 7,
+      "sha256": "ec88628316b32636cbf05aa235902249f46819aab94f539a8d03174397c549fe",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 8,
+      "sha256": "ebd9991e7307181e8e7365bce4be99cce8a3602490c0479201fa0c9e7a076f16",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 9,
+      "sha256": "69d60e01e52894f95cd4847960237e1d964f0af53cb1c859f44a9ae023f32ffe",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 10,
+      "sha256": "88d87903c5c7c5c6deca7fdb69dbed476635d5253aff1aa04fc6e48ce5cb2682",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 11,
+      "sha256": "2c589b246be0679d707801c9b54b35e0fbe53daec99e5efc93bee8e12fe1b09c",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 12,
+      "sha256": "58fac5cd26caed0aeb48934345ba012cc64bdc8d15b270ecdeb2e88252e20f3b",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    },
+    {
+      "phase": 13,
+      "sha256": "f7254be2f33447fbfc39c01fd7713d2165bff596335de24c8cdadad525a2e3a3",
+      "source_node": 0,
+      "static_receiver_node": 7,
+      "owner_material": 7,
+      "receiver_front_material": 8
+    }
+  ]
+}

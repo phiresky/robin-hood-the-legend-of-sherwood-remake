@@ -1,0 +1,118 @@
+{
+  "status": "PASS_14_CPU_WOOD_DEPTH_ANCHORS",
+  "rows": [
+    {
+      "phase": 0,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 1,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 2,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 3,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 4,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 5,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 6,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 7,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 8,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 9,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 10,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 11,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 12,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    },
+    {
+      "phase": 13,
+      "wood_xy": [
+        245,
+        130
+      ],
+      "encoded_depth": 55094
+    }
+  ],
+  "limit": "CPU saved-model evidence; actual GPU must separately confirm."
+}
