@@ -1,0 +1,182 @@
+/** CPU-only private net export preflight; never rewrites assets. */
+import assert from "node:assert/strict";
+import { readFile, writeFile } from "node:fs/promises";
+import { resolve, dirname } from "node:path";
+import { createHash } from "node:crypto";
+import {
+  validateStateDelivery,
+  type StateDeliveryContract,
+} from "../../shared/src/state-delivery.ts";
+const [contractPath, libraryPath, reportPath] = process.argv.slice(2);
+assert.ok(
+  contractPath && libraryPath && reportPath,
+  "Usage: node net_material_preflight.ts CONTRACT PRIVATE_LIBRARY REPORT",
+);
+const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+const contract = JSON.parse(await readFile(contractPath, "utf8")) as StateDeliveryContract;
+validateStateDelivery(contract);
+const root = resolve(libraryPath),
+  rows: unknown[] = [];
+async function pinned(path: string, hash: string) {
+  const file = resolve(root, path);
+  assert.ok(file.startsWith(root + "/"));
+  const bytes = await readFile(file);
+  assert.equal(sha(bytes), hash, `Hash mismatch ${path}`);
+  return bytes;
+}
+for (const family of contract.families) {
+  const motion = family.physical.motion;
+  if (motion?.kind !== "native-patch-clips") continue;
+  const patch = contract.native.patch_states!.find((p) => p.id === motion.patch_id)!;
+  for (const phaseName of ["transition", "final"] as const) {
+    const phase = motion[phaseName];
+    if ("kind" in phase) continue;
+    assert.ok(
+      phase.material_frames?.length,
+      `${family.id}/${phaseName}: missing appearance frames`,
+    );
+    const bytes = await pinned(phase.binding.model, phase.binding.model_sha256);
+    assert.equal(bytes.readUInt32LE(0), 0x46546c67);
+    assert.equal(bytes.readUInt32LE(4), 2);
+    assert.equal(bytes.readUInt32LE(8), bytes.length);
+    let doc: any, bin: Buffer | undefined;
+    for (let offset = 12; offset < bytes.length;) {
+      const length = bytes.readUInt32LE(offset),
+        kind = bytes.readUInt32LE(offset + 4),
+        chunk = bytes.subarray(offset + 8, offset + 8 + length);
+      assert.equal(chunk.length, length);
+      if (kind === 0x4e4f534a) doc = JSON.parse(chunk.toString());
+      if (kind === 0x004e4942) bin = chunk;
+      offset += 8 + length;
+    }
+    assert.ok(doc && bin, "Missing JSON/BIN");
+    const resources = new Map<string, Buffer>();
+    for (const r of phase.binding.resources)
+      resources.set(resolve(root, r.path), await pinned(r.path, r.sha256));
+    const selected = (phase.binding.model_scene === undefined ? doc.scenes[doc.scene ?? 0] : doc.scenes.find((scene: {name?:string}) => scene.name === phase.binding.model_scene));
+    assert.ok(selected);
+    const nodes: any[] = [];
+    const visit = (i: number) => {
+      const n = doc.nodes[i];
+      assert.ok(n);
+      nodes.push(n);
+      for (const c of n.children ?? []) visit(c);
+    };
+    selected.nodes.forEach(visit);
+    assert.equal(doc.animations.length, 1);
+    assert.equal(doc.animations[0].name, phase.clip);
+    const textures = new Map<number, unknown>(),
+      targets = new Set<string>();
+    let ticks = 0;
+    for (const [frameIndex, frame] of phase.material_frames.entries()) {
+      assert.equal(frame.duration_ticks, patch[phaseName][frameIndex]!.delay + 1);
+      for (const b of frame.materials) {
+        const matches = nodes.filter((n) => n.name === b.node && n.mesh !== undefined);
+        assert.equal(matches.length, 1, `Mesh ${b.node}`);
+        const primitives = doc.meshes[matches[0].mesh].primitives;
+        assert.equal(primitives.length, 1, "Named single-primitive mesh required");
+        assert.equal(b.slot, 0);
+        const primitive = primitives[0];
+        assert.ok(
+          Number.isInteger(primitive.attributes[`TEXCOORD_${b.tex_coord}`]),
+          "Missing UV accessor",
+        );
+        const material = doc.materials[b.material_index],
+          original = doc.materials[primitive.material];
+        assert.equal(material.name, b.material_name);
+        const info = material.pbrMetallicRoughness.baseColorTexture;
+        assert.equal(info.index, b.texture_index);
+        assert.equal(
+          info.extensions?.KHR_texture_transform?.texCoord ?? info.texCoord ?? 0,
+          b.tex_coord,
+        );
+        assert.equal(material.alphaMode ?? "OPAQUE", b.alpha_mode);
+        for (const key of [
+          "source_ownership_fill",
+          "opacity_semantics",
+          "source_ownership_semantics",
+          "source_ownership_channel",
+          "foliage_physical_opacity",
+          "export_complementary_binary_ownership",
+        ])
+          assert.deepEqual(
+            material.extras?.[key],
+            original.extras?.[key],
+            `Ownership metadata ${key}`,
+          );
+        assert.deepEqual(
+          material.extensions?.KHR_materials_unlit,
+          original.extensions?.KHR_materials_unlit,
+          "Unlit changed",
+        );
+        assert.equal(
+          material.alphaMode ?? "OPAQUE",
+          original.alphaMode ?? "OPAQUE",
+          "Alpha mode changed",
+        );
+        if (material.extras?.foliage_physical_opacity)
+          assert.ok(
+            Number.isInteger(primitive.attributes.COLOR_0),
+            "Missing foliage ownership colors",
+          );
+        if (!textures.has(b.texture_index)) {
+          const texture = doc.textures[b.texture_index];
+          assert.ok(texture && Number.isInteger(texture.source));
+          const image = doc.images[texture.source];
+          let payload: Buffer;
+          if (image.uri) {
+            const resource = resources.get(resolve(root, dirname(phase.binding.model), image.uri));
+            assert.ok(resource, "Unpinned image");
+            payload = resource;
+          } else {
+            const view = doc.bufferViews[image.bufferView];
+            assert.equal(view.buffer, 0);
+            payload = bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength);
+            assert.equal(payload.length, view.byteLength);
+          }
+          assert.equal(
+            payload.subarray(0, 8).toString("hex"),
+            "89504e470d0a1a0a",
+            "Expected PNG atlas",
+          );
+          textures.set(b.texture_index, {
+            texture_index: b.texture_index,
+            sha256: sha(payload),
+            width: payload.readUInt32BE(16),
+            height: payload.readUInt32BE(20),
+            png_color_type: payload[25],
+            ownership: material.extras ?? {},
+          });
+        }
+        targets.add(`${b.node}:UV${b.tex_coord}`);
+      }
+      ticks += frame.duration_ticks;
+    }
+    assert.equal(ticks, phase.duration_ticks);
+    rows.push({
+      family: family.id,
+      phase: phaseName,
+      model: phase.binding.model,
+      model_sha256: sha(bytes),
+      frame_count: phase.material_frames.length,
+      duration_ticks: ticks,
+      targets: [...targets],
+      textures: [...textures.values()],
+    });
+  }
+}
+assert.ok(rows.length, "No clip phases");
+await writeFile(
+  reportPath,
+  JSON.stringify(
+    {
+      status: "PASS",
+      scope: "CPU structure/hash/ownership only; browser appearance review remains required",
+      contract_sha256: sha(await readFile(contractPath)),
+      phases: rows,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log(`Validated ${rows.length} phases; ${reportPath}`);
