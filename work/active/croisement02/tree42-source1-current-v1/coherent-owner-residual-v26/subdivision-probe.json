@@ -1,0 +1,61 @@
+{
+  "status": "CPU_SAME_SURFACE_SUBDIVISION_PROBE_NO_MODEL_WRITTEN",
+  "confirmed_owner_face": 3858,
+  "connected_cell_faces": [
+    3858,
+    3859,
+    10444,
+    10445,
+    20796,
+    20797,
+    20798,
+    20799,
+    32868,
+    32869,
+    32870,
+    32871
+  ],
+  "fixed_topology_proposal": "One uniform subdivision factor across this whole closed cell, all morph phases; interpolate original attributes only, no texture edits or added geometry support",
+  "rows": [
+    {
+      "factor": 1,
+      "covering_front_triangles": []
+    },
+    {
+      "factor": 2,
+      "covering_front_triangles": []
+    },
+    {
+      "factor": 3,
+      "covering_front_triangles": [
+        {
+          "parent_face": 3858,
+          "child": 4,
+          "minimum_screen_edge_distance": -0.0
+        }
+      ]
+    },
+    {
+      "factor": 4,
+      "covering_front_triangles": []
+    },
+    {
+      "factor": 5,
+      "covering_front_triangles": [
+        {
+          "parent_face": 3858,
+          "child": 8,
+          "minimum_screen_edge_distance": 0.0047517870079356594
+        }
+      ]
+    },
+    {
+      "factor": 8,
+      "covering_front_triangles": []
+    }
+  ],
+  "limits": [
+    "This is a single residual-ray probe, not all-phase preservation or actual GPU qualification.",
+    "Top-left edge inclusion replaces the earlier overly inclusive CPU boundary test."
+  ]
+}
