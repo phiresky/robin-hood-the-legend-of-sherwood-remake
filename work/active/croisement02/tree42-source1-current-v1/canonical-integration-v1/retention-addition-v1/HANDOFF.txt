@@ -1,0 +1,15 @@
+Tree42 final retention addition, prepared only. No final files were changed.
+
+1. Acquire root publication/retention ownership, check manifest_expected_before and every existing destination expected_before in install-plan.json. If the final manifest advanced, semantically merge only Tree42-owned rows onto that current manifest; preserve unrelated rows/dispatches.
+2. Stage/copy the 78 declared inputs and entry point updates, preserving backups for the three existing destinations. Immutable identical GLB phases may be deduplicated by SHA; always copy the editable Blender file. Do not promote retention.proposed.json yet.
+3. At the ACTUAL final location, run these under the shared admission rules, with fresh output paths outside final:
+   python3 FINAL/tree42-v27/recipes/reproduce_motion.py --output WORK/final-tree42-motion-v1
+   python3 FINAL/tree42-v27/recipes/reproduce_static.py --output WORK/final-tree42-static-v1/model.glb
+   /usr/bin/blender --background FINAL/tree42-v27/canonical-integration-v1/editable-v3/model.blend --threads 2 --python-exit-code 1 --python FINAL/tree42-v27/recipes/verify_editable.py -- --output WORK/final-tree42-editable-v1.json
+   Verify motion hash c3e6cb47c222bd19908a8a505fb9d6cad6de32a14d8f1ba54cc6dcf013358602 and static hash 1aaf98d1666c77d6ae8578c710b28631e527319e49972720b22f1a37c653cd4a. Run export_tree42_motion.py through its existing Blender dispatch and compare its result too; no need to rerun the other64 unchanged state recipes.
+4. Bind current user approval/root GPU reviews, successful canonical transaction and installed mission/library receipts. Add those small records and final-location receipts to files/evidence with SHA and roles.
+5. Only after those gates, set tree42_update verified, remove only croisement02-tree-42 current static revision from not_complete, update scope to125 static exports/48 editables (unless other approved scoped merges advanced them), and promote the merged retention manifest last. Keep whole_map_complete unchanged.
+
+The old c2-published-state-bindings.json and old mirrored Tree42 model remain retained historical recipe inputs. The new published_state_bindings points to tree42-v27/published-bindings.json; its eight current contract paths remain canonical names while retained_paths maps them into the isolated final subtree. Do not silently treat old mirrored model bytes as current runtime delivery. New Tree42 state export entry point does not read old remaining-retention-inputs.tree42_expected.
+
+Current V27 used no new synthesis. Inferred back and wood image bytes are identical to retained static7e716b81; source-derived moving RGBA and fixed receiver inputs are explicitly retained. Existing recovery476 raw/composite/settings remain intact and are NOT relabeled as wood generation.
