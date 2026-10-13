@@ -65,6 +65,10 @@ for (const family of contract.families) {
     selected.nodes.forEach(visit);
     const clips = (doc.animations ?? []).filter((clip: { name?: string }) => clip.name === phase.clip);
     assert.equal(clips.length, 1, `Missing or ambiguous phase clip ${phase.clip}`);
+    const retainedClips = (doc.animations ?? []).filter((candidate: any) =>
+      candidate.channels.some((channel: any) => nodes.includes(doc.nodes[channel.target.node])));
+    assert.equal(retainedClips.length, 1,
+      "Current StateDelivery production constraint: selected scene must retain exactly one clip; use separate phase models");
     const clip = clips[0];
     const channels = clip.channels.filter((channel: any) => nodes.includes(doc.nodes[channel.target.node]));
     assert.ok(channels.length, "Selected phase clip has no channels in the selected scene");
@@ -198,6 +202,7 @@ await writeFile(
   JSON.stringify(
     {
       status: "PASS",
+      production_constraints: ["Exactly one retained clip per selected scene", "Private net exports use one primitive per named mesh and material slot zero"],
       scope: "CPU structure/hash/ownership only; browser appearance review remains required",
       contract_sha256: sha(await readFile(contractPath)),
       phases: rows,
