@@ -2057,3 +2057,6 @@ mod tests;
 
 #[cfg(test)]
 mod croisement01_net_trace_tests;
+
+#[cfg(test)]
+mod croisement02_state_trace_tests;
