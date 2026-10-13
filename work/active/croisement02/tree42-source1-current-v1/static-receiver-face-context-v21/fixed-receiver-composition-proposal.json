@@ -1,0 +1,7372 @@
+{
+  "status": "SOURCE_OWNERSHIP_SPLIT_PROPOSAL_NOT_SAVED_GEOMETRY_OR_RENDER",
+  "principle": "Recover original static artwork on original fixed observed-front geometry. Animate only independently declared source1 appearance. COLOR_R=1 is observed-source confidence, not animated ownership.",
+  "maximum_remaining_scope_points": 4,
+  "preservation": "All existing qualified wood and source1 geometry unchanged; no front1739 deformation. Original receiver faces retain base positions, UVs and source pixels.",
+  "requirements": [
+    "Independent owner-alpha partition applied before visibility, not source color replacement for background pixels.",
+    "Do not duplicate opaque receiver/source surfaces at coincident depth; static partition must retain only its independently attributed support.",
+    "Three alternating points need inferred static artwork behind source1; one absent phase0 point needs source-backed physical receiver continuation.",
+    "Whole protected scope and all14 phase native comparison remain required."
+  ],
+  "rows": [
+    {
+      "phase": 0,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        },
+        {
+          "xy": [
+            126,
+            104
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            144,
+            108
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        },
+        {
+          "xy": [
+            126,
+            104
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            144,
+            108
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        },
+        {
+          "xy": [
+            126,
+            104
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            144,
+            108
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        },
+        {
+          "xy": [
+            126,
+            104
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            144,
+            108
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            205,
+            73
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        },
+        {
+          "xy": [
+            126,
+            104
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            144,
+            108
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        },
+        {
+          "xy": [
+            126,
+            104
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            144,
+            108
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        },
+        {
+          "xy": [
+            126,
+            104
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        },
+        {
+          "xy": [
+            144,
+            108
+          ],
+          "reason": "No phase0 static-qualified surface",
+          "original": null
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "restorable_from_exact_original_static_receiver": 32,
+      "remaining": [
+        {
+          "xy": [
+            97,
+            143
+          ],
+          "reason": "Original phase0 surface absent or artwork differs",
+          "original": {
+            "xy": [
+              97,
+              143
+            ],
+            "expected_background_rgba": [
+              99,
+              65,
+              16,
+              255
+            ],
+            "old_rgba": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "old_matches_background": false,
+            "material": null,
+            "triangle": null,
+            "ray_depth": null
+          }
+        }
+      ],
+      "receiver_faces": [
+        {
+          "xy": [
+            89,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1660,
+          "fixed_receiver_ray_depth": 1707.011436125004,
+          "background_rgba": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            131
+          ],
+          "original_material": 0,
+          "original_triangle": 1663,
+          "fixed_receiver_ray_depth": 1706.2947664188835,
+          "background_rgba": [
+            107,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            90,
+            135
+          ],
+          "original_material": 0,
+          "original_triangle": 1785,
+          "fixed_receiver_ray_depth": 1705.6940709337453,
+          "background_rgba": [
+            66,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            100,
+            145
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.5030236290474,
+          "background_rgba": [
+            49,
+            56,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            101,
+            146
+          ],
+          "original_material": 0,
+          "original_triangle": 2174,
+          "fixed_receiver_ray_depth": 1712.503024360489,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            102,
+            147
+          ],
+          "original_material": 0,
+          "original_triangle": 2177,
+          "fixed_receiver_ray_depth": 1712.227581846226,
+          "background_rgba": [
+            82,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            103,
+            148
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923719398625,
+          "background_rgba": [
+            8,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            104,
+            149
+          ],
+          "original_material": 0,
+          "original_triangle": 2302,
+          "fixed_receiver_ray_depth": 1707.5923726713042,
+          "background_rgba": [
+            41,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            154
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697091190067,
+          "background_rgba": [
+            16,
+            8,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            108,
+            155
+          ],
+          "original_material": 0,
+          "original_triangle": 2429,
+          "fixed_receiver_ray_depth": 1713.6697142264893,
+          "background_rgba": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            130
+          ],
+          "original_material": 0,
+          "original_triangle": 1677,
+          "fixed_receiver_ray_depth": 1695.5498219213669,
+          "background_rgba": [
+            107,
+            105,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            119,
+            132
+          ],
+          "original_material": 0,
+          "original_triangle": 1798,
+          "fixed_receiver_ray_depth": 1699.1429609175514,
+          "background_rgba": [
+            57,
+            65,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            113
+          ],
+          "original_material": 0,
+          "original_triangle": 1204,
+          "fixed_receiver_ray_depth": 1692.8249757907502,
+          "background_rgba": [
+            140,
+            146,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            115
+          ],
+          "original_material": 0,
+          "original_triangle": 1205,
+          "fixed_receiver_ray_depth": 1692.8249772536333,
+          "background_rgba": [
+            82,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            117
+          ],
+          "original_material": 0,
+          "original_triangle": 1318,
+          "fixed_receiver_ray_depth": 1682.8158536192846,
+          "background_rgba": [
+            123,
+            121,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            119
+          ],
+          "original_material": 0,
+          "original_triangle": 1319,
+          "fixed_receiver_ray_depth": 1682.8158550821677,
+          "background_rgba": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            120,
+            121
+          ],
+          "original_material": 0,
+          "original_triangle": 1434,
+          "fixed_receiver_ray_depth": 1691.0918690953458,
+          "background_rgba": [
+            82,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            122,
+            105
+          ],
+          "original_material": 0,
+          "original_triangle": 979,
+          "fixed_receiver_ray_depth": 1685.498139377707,
+          "background_rgba": [
+            33,
+            48,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            125,
+            104
+          ],
+          "original_material": 0,
+          "original_triangle": 978,
+          "fixed_receiver_ray_depth": 1685.498163644802,
+          "background_rgba": [
+            74,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            103
+          ],
+          "original_material": 0,
+          "original_triangle": 875,
+          "fixed_receiver_ray_depth": 1698.4306519474392,
+          "background_rgba": [
+            165,
+            113,
+            33,
+            255
+          ]
+        },
+        {
+          "xy": [
+            140,
+            95
+          ],
+          "original_material": 0,
+          "original_triangle": 691,
+          "fixed_receiver_ray_depth": 1704.6817647275661,
+          "background_rgba": [
+            132,
+            113,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            141,
+            98
+          ],
+          "original_material": 0,
+          "original_triangle": 782,
+          "fixed_receiver_ray_depth": 1701.527843990732,
+          "background_rgba": [
+            66,
+            56,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            143,
+            106
+          ],
+          "original_material": 0,
+          "original_triangle": 989,
+          "fixed_receiver_ray_depth": 1711.9792696778134,
+          "background_rgba": [
+            74,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            166,
+            57
+          ],
+          "original_material": 0,
+          "original_triangle": 77,
+          "fixed_receiver_ray_depth": 1750.5090404852174,
+          "background_rgba": [
+            107,
+            97,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            199,
+            90
+          ],
+          "original_material": 0,
+          "original_triangle": 631,
+          "fixed_receiver_ray_depth": 1751.6988284893553,
+          "background_rgba": [
+            181,
+            203,
+            49,
+            255
+          ]
+        },
+        {
+          "xy": [
+            200,
+            87
+          ],
+          "original_material": 0,
+          "original_triangle": 549,
+          "fixed_receiver_ray_depth": 1740.7729404707422,
+          "background_rgba": [
+            99,
+            105,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            202,
+            81
+          ],
+          "original_material": 0,
+          "original_triangle": 463,
+          "fixed_receiver_ray_depth": 1751.1037962185428,
+          "background_rgba": [
+            57,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            203,
+            78
+          ],
+          "original_material": 0,
+          "original_triangle": 379,
+          "fixed_receiver_ray_depth": 1753.515833029375,
+          "background_rgba": [
+            181,
+            121,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            205,
+            74
+          ],
+          "original_material": 0,
+          "original_triangle": 302,
+          "fixed_receiver_ray_depth": 1754.93167778546,
+          "background_rgba": [
+            255,
+            251,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            239,
+            134
+          ],
+          "original_material": 0,
+          "original_triangle": 1857,
+          "fixed_receiver_ray_depth": 1633.9619395388272,
+          "background_rgba": [
+            173,
+            178,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            245,
+            130
+          ],
+          "original_material": 3,
+          "original_triangle": 168,
+          "fixed_receiver_ray_depth": 1508.4136722670394,
+          "background_rgba": [
+            132,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            252,
+            125
+          ],
+          "original_material": 0,
+          "original_triangle": 1614,
+          "fixed_receiver_ray_depth": 1641.2488819556247,
+          "background_rgba": [
+            148,
+            154,
+            24,
+            255
+          ]
+        }
+      ]
+    }
+  ]
+}
