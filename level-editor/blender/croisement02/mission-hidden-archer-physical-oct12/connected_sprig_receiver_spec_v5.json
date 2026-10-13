@@ -1,0 +1,255 @@
+{
+  "output": "level-editor/work/active/croisement02/connected-sprig-receiver-v5",
+  "grid_bounds": [
+    [
+      495,
+      519
+    ],
+    [
+      12,
+      32
+    ],
+    [
+      933,
+      953
+    ]
+  ],
+  "controls": [
+    {
+      "name": "common inferred woody junction",
+      "start": [
+        498.4,
+        20.7,
+        950
+      ],
+      "end": [
+        502,
+        22,
+        944
+      ],
+      "half_width": 0.7,
+      "half_depth": 0.9
+    },
+    {
+      "name": "rear branching support",
+      "start": [
+        501,
+        21,
+        944
+      ],
+      "end": [
+        510,
+        25,
+        939
+      ],
+      "half_width": 0.65,
+      "half_depth": 0.9
+    },
+    {
+      "name": "inferred rear tapered leaf 1",
+      "start": [
+        501,
+        21,
+        944
+      ],
+      "end": [
+        497,
+        18.5,
+        942
+      ],
+      "half_width": 1.7,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 15
+    },
+    {
+      "name": "inferred rear tapered leaf 2",
+      "start": [
+        501,
+        21,
+        944
+      ],
+      "end": [
+        496,
+        23,
+        942
+      ],
+      "half_width": 2.2,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -15
+    },
+    {
+      "name": "inferred rear tapered leaf 3",
+      "start": [
+        503,
+        22,
+        943
+      ],
+      "end": [
+        500.8,
+        16.8,
+        941
+      ],
+      "half_width": 2.6,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 10
+    },
+    {
+      "name": "inferred rear tapered leaf 4",
+      "start": [
+        504,
+        22,
+        942
+      ],
+      "end": [
+        509.5,
+        14.3,
+        940
+      ],
+      "half_width": 3.2,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -12
+    },
+    {
+      "name": "inferred rear tapered leaf 5",
+      "start": [
+        506,
+        23,
+        941
+      ],
+      "end": [
+        511.8,
+        18.8,
+        939
+      ],
+      "half_width": 2.2,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 15
+    },
+    {
+      "name": "inferred rear tapered leaf 6",
+      "start": [
+        507.5,
+        24,
+        940
+      ],
+      "end": [
+        515,
+        23.5,
+        938
+      ],
+      "half_width": 2.2,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -10
+    },
+    {
+      "name": "inferred rear tapered leaf 7",
+      "start": [
+        507.5,
+        24,
+        940
+      ],
+      "end": [
+        514,
+        28,
+        938
+      ],
+      "half_width": 2.3,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 10
+    },
+    {
+      "name": "inferred rear tapered leaf 8",
+      "start": [
+        505,
+        23,
+        942
+      ],
+      "end": [
+        500,
+        25,
+        940
+      ],
+      "half_width": 1.9,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -10
+    },
+    {
+      "name": "rear central foliage group",
+      "start": [
+        500.5,
+        20.5,
+        943.5
+      ],
+      "end": [
+        506.5,
+        24.5,
+        940.5
+      ],
+      "half_width": 2.4,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 8
+    },
+    {
+      "name": "rear lower foliage group",
+      "start": [
+        505,
+        23,
+        941.5
+      ],
+      "end": [
+        510,
+        27,
+        938.5
+      ],
+      "half_width": 2.0,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 8
+    },
+    {
+      "name": "upper rear branch foliage group",
+      "start": [
+        502,
+        21,
+        943
+      ],
+      "end": [
+        504,
+        15.5,
+        941
+      ],
+      "half_width": 2.3,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -8
+    }
+  ],
+  "source_interpretation": "Independently attributed native background foliage around the common attachment and rear branch. Two tapered cambered groups restore the central/lower background envelope; depths follow the existing rear branch rather than moving the source owner toward camera. Known background colors will remain exact; leaf identities and depth are inferred. The two upper rear leaf groups extend across the independently visible upper background branch envelope. Their continuous tapered forms bridge source-visible inter-group gaps; all original camera depths, shared branch axes and other groups remain unchanged. The independently visible upper background branch envelope is completed by one connected tapered group and continuation of the adjacent upper group. This replaces only overlapping inferred parent sheets inside the actual receiver projection; mixed-role old faces retain their untouched outside portions. Camera depth and source-owner geometry remain unchanged.",
+  "limits": [
+    "New geometry needs independent saved review and user approval.",
+    "Native background layer attribution does not prove exact leaf anatomy or camera depth.",
+    "Outside original surfaces and native foreground colors remain protected."
+  ],
+  "grid_step": 0.22,
+  "union_sharpness": 12
+}
