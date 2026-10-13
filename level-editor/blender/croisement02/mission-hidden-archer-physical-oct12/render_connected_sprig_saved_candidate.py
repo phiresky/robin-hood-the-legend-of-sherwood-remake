@@ -1,8 +1,8 @@
 """Saved material/native-scale review; invoke only with an existing shared lease."""
 from pathlib import Path
-import bpy,math,json
+import bpy,math,json,sys
 from mathutils import Vector,Matrix
-ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02/connected-sprig-candidate-v2';OUT=BASE/'saved-material-review-v1';OUT.mkdir(exist_ok=True)
+ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02'/(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'connected-sprig-candidate-v2');OUT=BASE/'saved-material-review-v1';OUT.mkdir(exist_ok=True)
 r=math.radians(35);ray=Vector((0,-math.cos(r),math.sin(r)));right=Vector((1,0,0));up=Vector((0,math.sin(r),math.cos(r)));center=Vector((508,-(math.sin(r)*24.5+math.cos(r)*945),-math.cos(r)*24.5+math.sin(r)*945));views=[]
 for frame in [0,7]:
  bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False);bpy.ops.import_scene.gltf(filepath=str(BASE/f'frame-{frame:02}.glb'));scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=16;scene.render.threads_mode='FIXED';scene.render.threads=2;scene.render.film_transparent=True;scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(0,0,0,1);scene.world.node_tree.nodes['Background'].inputs[1].default_value=0

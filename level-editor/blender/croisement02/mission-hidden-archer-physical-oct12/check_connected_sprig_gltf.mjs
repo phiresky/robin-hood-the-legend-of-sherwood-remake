@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';import path from 'node:path';import {pathToFileURL}from'node:url';import{createHash}from'node:crypto';
-const root=process.cwd(),base=path.join(root,'level-editor/work/active/croisement02/connected-sprig-candidate-v2');
+const root=process.cwd(),base=path.join(root,'level-editor/work/active/croisement02',process.argv[2]??'connected-sprig-candidate-v2');
 const T=await import(pathToFileURL(path.join(root,'level-editor/app/node_modules/three/build/three.module.js')));const{GLTFLoader}=await import(pathToFileURL(path.join(root,'level-editor/app/node_modules/three/examples/jsm/loaders/GLTFLoader.js')));const h=JSON.parse(await fs.readFile(path.join(base,'construction.json')));const results=[];
 for(const row of h.frames){
  const raw=await fs.readFile(row.path);if(createHash('sha256').update(raw).digest('hex')!==row.sha256)throw Error('Model drift');const loader=new GLTFLoader();loader.register(parser=>{parser.loadTexture=async()=>new T.Texture();return{name:'CPU_skip_images_only'};});const loaded=await loader.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');let meshes=0,triangles=0,colors=0;

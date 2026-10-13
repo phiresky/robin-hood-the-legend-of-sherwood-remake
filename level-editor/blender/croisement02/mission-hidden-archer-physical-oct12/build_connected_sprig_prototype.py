@@ -26,11 +26,21 @@ def main():
   for name,a,b,width,depth in controls:
    a,b=np.array(a,dtype=float),np.array(b,dtype=float);mid=(a+b)/2;tangent=b-a;length=np.linalg.norm(tangent);tangent/=length
    side=np.cross(tangent,[0,0,1]);side/=np.linalg.norm(side);normal=np.cross(tangent,side)
-   delta=points-mid;q=np.stack([delta@tangent/(length/2+.5),delta@side/width,delta@normal/depth],axis=-1)
-   ds.append((np.linalg.norm(q,axis=-1)-1)*min(width,depth))
+   delta=points-mid
+   definition=next((r for r in spec['controls'] if r['name']==name),{}) if spec else {}
+   if definition.get('kind')=='tapered-leaf':
+    roll=np.deg2rad(definition.get('roll_deg',0));side,normal=side*np.cos(roll)+normal*np.sin(roll),normal*np.cos(roll)-side*np.sin(roll)
+    along=delta@tangent/(length/2);taper=np.maximum(0,1-np.abs(along))**.7
+    camber=definition.get('camber',.2)*np.maximum(0,1-along**2)
+    radial=np.sqrt((delta@side/width)**2+((delta@normal-camber)/depth)**2)
+    ds.append(np.maximum((radial-taper)*min(width,depth),(np.abs(along)-1)*length/2))
+   else:
+    q=np.stack([delta@tangent/(length/2+.5),delta@side/width,delta@normal/depth],axis=-1)
+    ds.append((np.linalg.norm(q,axis=-1)-1)*min(width,depth))
   # Smooth union makes welded branch junctions, not intersecting independent shells.
-  return -logsumexp(-np.array(ds)*5,axis=0)/5
- step=.35 if spec else .45;bounds=spec['grid_bounds'] if spec else [(495,517),(13,30),(930,969)];axes=[np.arange(a,b+step,step)for a,b in bounds]
+  sharpness=spec.get('union_sharpness',5) if spec else 5
+  return -logsumexp(-np.array(ds)*sharpness,axis=0)/sharpness
+ step=spec.get('grid_step',.35) if spec else .45;bounds=spec['grid_bounds'] if spec else [(495,517),(13,30),(930,969)];axes=[np.arange(a,b+step,step)for a,b in bounds]
  grid=np.stack(np.meshgrid(*axes,indexing='ij'),axis=-1);shape=grid.shape[:3];points=grid.reshape(-1,3);f=field(points);index=np.arange(len(points)).reshape(shape)
  offsets=[(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)]
  corners=np.stack([index[x:x+shape[0]-1,y:y+shape[1]-1,z:z+shape[2]-1].ravel()for x,y,z in offsets],axis=1)

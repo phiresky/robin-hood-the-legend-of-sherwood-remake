@@ -1,11 +1,11 @@
 """Read saved candidate topology, poses, texture bytes and fixed native scope."""
 from pathlib import Path
 from collections import Counter
-import json,numpy as np
+import json,sys,numpy as np
 from PIL import Image
 from build_retained_receiver_leaf_proof import load,arr,sha
 from audit_retained_receiver_leaf_proof import image_bytes,material_semantics
-ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02';INPUT=BASE/'temporal-v3-diagnostic-input/input';OUT=BASE/'connected-sprig-candidate-v2'
+ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02';INPUT=BASE/'temporal-v3-diagnostic-input/input';OUT=BASE/(sys.argv[1] if len(sys.argv)>1 else 'connected-sprig-candidate-v2')
 def cross2(a,b):return a[...,0]*b[...,1]-a[...,1]*b[...,0]
 def coverage(tri,points):
  result=np.zeros(len(points),bool)

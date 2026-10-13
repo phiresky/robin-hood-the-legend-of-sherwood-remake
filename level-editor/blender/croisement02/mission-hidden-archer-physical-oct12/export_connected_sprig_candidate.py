@@ -1,6 +1,6 @@
 """Private source-textured, fourteen-phase connected foliage proof export."""
 from pathlib import Path
-import copy,json,struct,hashlib
+import copy,json,struct,hashlib,argparse
 import numpy as np
 from PIL import Image
 from build_retained_receiver_leaf_proof import load,arr,sha,DIMS,TYPES
@@ -28,8 +28,11 @@ def orient_faces(vertices,faces):
  if np.einsum('ij,ij->i',tri[:,0],np.cross(tri[:,1],tri[:,2])).sum()<0:faces=faces[:,[0,2,1]]
  return faces
 def main():
+ global OUT
+ parser=argparse.ArgumentParser();parser.add_argument('--output');parser.add_argument('--owner',default='connected-sprig-owner-v4');parser.add_argument('--receiver',default='connected-sprig-receiver-v1');args=parser.parse_args()
+ if args.output:OUT=BASE/args.output
  OUT.mkdir(exist_ok=False);source=INPUT/'untouched-bounded-comparator.glb';d,b=load(source);original_sha=sha(source);front,back=d['meshes'][0]['primitives']
- owner=np.load(BASE/'connected-sprig-owner-v4/solid-mesh.npz');receiver=np.load(BASE/'connected-sprig-receiver-v1/solid-mesh.npz');q=owner['art_depth_vertices'];W=np.array(d['nodes'][0]['matrix']).reshape(4,4).T
+ owner=np.load(BASE/args.owner/'solid-mesh.npz');receiver=np.load(BASE/args.receiver/'solid-mesh.npz');q=owner['art_depth_vertices'];W=np.array(d['nodes'][0]['matrix']).reshape(4,4).T
  # Centroid motion provides bounded inferred sway, not tracked native leaf identity.
  y,x=np.mgrid[9:40,490:526];points=np.c_[x.ravel()+.5,y.ravel()+.5];regions=[(497,17,503,24),(501,14,512,22),(502,21,515,29)];centroids=[]
  for i in range(14):
