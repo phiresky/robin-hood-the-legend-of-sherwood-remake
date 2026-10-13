@@ -1,0 +1,1217 @@
+{
+  "status": "PRIVATE_CPU_CANDIDATE_NOT_REVIEWED",
+  "scope": "Independent source-only appearance, front-only conforming subdivision retained, one inferred backing card rigid shape and original facing margin restored over all poses. Background receiver integration remains unresolved.",
+  "preserved": [
+    "Front1739 geometry and UV unchanged",
+    "All wood unchanged",
+    "All inferred-back indices/UV/images unchanged",
+    "No phase-specific tessellation or per-pixel geometry fitting",
+    "Base pose geometry unchanged"
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "sha256": "b36a07e443de10a26f4015f3f9fd61561d6a6881e921f6c218e8252b2aa766e6",
+      "input_sha256": "31d490d53c9067cac2d14f0f5556c48bc6602c31793c718c22add80559b89bd9",
+      "source_atlas_sha256": "e43a0e3786413cc50d08fb1ce223a100817dcecb5cdeb1ecd356919c662a946e",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "sha256": "ffca0d57e8406a12bb9079c2b06cdce0a32e6594148a7d1ca49b6553b81ea716",
+      "input_sha256": "161e0c515d43680bb679f0b052ecdb4a24112e495caff6ba613353f0699af023",
+      "source_atlas_sha256": "17651c1a60a1f09ae195ec73da229c979a411900f144a6ca486be16cc74fd232",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "sha256": "4ea231222730a1f49452afa112257d91ca7d608b88ec4f064fe8985432e12d13",
+      "input_sha256": "0332d9781929c31e0f8fb27782492f711f81818e9e3b65ee37f61184626ab735",
+      "source_atlas_sha256": "83256c2655deac409494cce893c60e74aaf5139be737babb7e2a5f2fc188776c",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "sha256": "e681d30d5435b14d0b65dac209436866ca469f514a7aef414d4b5cbdb84d0852",
+      "input_sha256": "f2ee152497fbf778fc03078c7949d2db49a2ce52708bf138194d6969ebf22ed1",
+      "source_atlas_sha256": "0997186dfe2d9da3c7c975c02df155cdc7e31f1e9d55a0bb2606ae08aae0e229",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "sha256": "452a315c9d18055ec8b03f285bb11b4d0ad083c0f2b3d130c562c27554376998",
+      "input_sha256": "c055cd4f6eb1426822b79cfbeaa449c7ff99e419812039019daeb81e789697a8",
+      "source_atlas_sha256": "3e555a8b1cc28eea45457df779bdd7b1f69335bb2a258896d8a5b64afa667bb4",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "sha256": "e079d9a287705a92fb6c6fe4e55f62e2e6cd6f8afb272bdd2e391bceebec1ac4",
+      "input_sha256": "65911832ad8cc95cbea60fb3222a99455ce13b1e241fbbead23a0fb25493060e",
+      "source_atlas_sha256": "08321ea63c37f6acf03fe5dc9537f2c1bf01a1101712ffb4e745cab671ce31cc",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "sha256": "29803d2d6e53de9fe61565e8eb69dae6ba2afc96c05e3ff168e95a0e43787e76",
+      "input_sha256": "8c888d1a19b64c3e342defb7a0e602a626faca03d7930657160d7fb094eb803a",
+      "source_atlas_sha256": "6bd3eb1402a18314e05a2583fe1544f815371ea88c961deca26d59e4385320e3",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "sha256": "1fbdf734d007cda8ceae63fb0ac6cfcb7d858ce7b6a82a4264b3c2f9cef98a4e",
+      "input_sha256": "c09370e2522269d57d0cd7898516f0bd59822bb1a0c4716ddf462a2f41ae6286",
+      "source_atlas_sha256": "db6eadc6fa96cdcded2ed2bc8649c5540aca7b8f77757e9348580643d4f4e7da",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "sha256": "29803d2d6e53de9fe61565e8eb69dae6ba2afc96c05e3ff168e95a0e43787e76",
+      "input_sha256": "8c888d1a19b64c3e342defb7a0e602a626faca03d7930657160d7fb094eb803a",
+      "source_atlas_sha256": "6bd3eb1402a18314e05a2583fe1544f815371ea88c961deca26d59e4385320e3",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "sha256": "e079d9a287705a92fb6c6fe4e55f62e2e6cd6f8afb272bdd2e391bceebec1ac4",
+      "input_sha256": "65911832ad8cc95cbea60fb3222a99455ce13b1e241fbbead23a0fb25493060e",
+      "source_atlas_sha256": "08321ea63c37f6acf03fe5dc9537f2c1bf01a1101712ffb4e745cab671ce31cc",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "sha256": "452a315c9d18055ec8b03f285bb11b4d0ad083c0f2b3d130c562c27554376998",
+      "input_sha256": "c055cd4f6eb1426822b79cfbeaa449c7ff99e419812039019daeb81e789697a8",
+      "source_atlas_sha256": "3e555a8b1cc28eea45457df779bdd7b1f69335bb2a258896d8a5b64afa667bb4",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "sha256": "e681d30d5435b14d0b65dac209436866ca469f514a7aef414d4b5cbdb84d0852",
+      "input_sha256": "f2ee152497fbf778fc03078c7949d2db49a2ce52708bf138194d6969ebf22ed1",
+      "source_atlas_sha256": "0997186dfe2d9da3c7c975c02df155cdc7e31f1e9d55a0bb2606ae08aae0e229",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "sha256": "4ea231222730a1f49452afa112257d91ca7d608b88ec4f064fe8985432e12d13",
+      "input_sha256": "0332d9781929c31e0f8fb27782492f711f81818e9e3b65ee37f61184626ab735",
+      "source_atlas_sha256": "83256c2655deac409494cce893c60e74aaf5139be737babb7e2a5f2fc188776c",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "sha256": "ffca0d57e8406a12bb9079c2b06cdce0a32e6594148a7d1ca49b6553b81ea716",
+      "input_sha256": "161e0c515d43680bb679f0b052ecdb4a24112e495caff6ba613353f0699af023",
+      "source_atlas_sha256": "17651c1a60a1f09ae195ec73da229c979a411900f144a6ca486be16cc74fd232",
+      "motions": [
+        {
+          "pose": 1,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 2,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 3,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 4,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 5,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 6,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 7,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.7454009203490106,
+          "pairwise_shape_error": 2.842170943040401e-14
+        },
+        {
+          "pose": 8,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.6384262837020331,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 9,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.5315995623648859,
+          "pairwise_shape_error": 2.1316282072803006e-14
+        },
+        {
+          "pose": 10,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.4249371170326547,
+          "pairwise_shape_error": 3.197442310920451e-14
+        },
+        {
+          "pose": 11,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.3184599875158711,
+          "pairwise_shape_error": 4.263256414560601e-14
+        },
+        {
+          "pose": 12,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.21212111572738584,
+          "pairwise_shape_error": 3.552713678800501e-14
+        },
+        {
+          "pose": 13,
+          "orientation_degrees": 0.0,
+          "maximum_displacement": 0.10598009353113853,
+          "pairwise_shape_error": 3.552713678800501e-14
+        }
+      ]
+    }
+  ]
+}

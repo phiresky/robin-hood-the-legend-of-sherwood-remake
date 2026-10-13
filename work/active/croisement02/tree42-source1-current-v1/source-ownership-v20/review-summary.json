@@ -1,0 +1,128 @@
+{
+  "status": "HOLD_STATIC_COMPOSITION_AND_OUTSIDE_PRESERVATION",
+  "native_rgba_cpu_all14_exact": true,
+  "qualified_wood_point": {
+    "xy": [
+      245,
+      130
+    ],
+    "old_encoded_depth": 55094,
+    "v12_encoded_depth": 58521,
+    "v20_encoded_depth": 55094,
+    "rgba": [
+      132,
+      81,
+      0,
+      255
+    ],
+    "front1739_geometry_changed": false
+  },
+  "new_card_contacts": 0,
+  "max_card_displacement": 0.7454009203490106,
+  "scope_limits": [
+    "CPU4bit approximation is calibrated by actual GPU capabilities, but new model has not been captured.",
+    "Source-only atlas restores qualified receiver visibility; static native background appearance needs a separately owned physical receiver.",
+    "Remaining outside changes are not waived: all14 scope results in sibling CPU report.",
+    "New card is two triangles with one topology, rigid base shape per pose and no per-pose tessellation; no hidden pixel masks added."
+  ],
+  "rows": [
+    {
+      "phase": 0,
+      "native_bad": 0,
+      "static_bad": 0,
+      "unimplicated_rgba": 0,
+      "unimplicated_depth": 0
+    },
+    {
+      "phase": 1,
+      "native_bad": 0,
+      "static_bad": 0,
+      "unimplicated_rgba": 0,
+      "unimplicated_depth": 0
+    },
+    {
+      "phase": 2,
+      "native_bad": 0,
+      "static_bad": 0,
+      "unimplicated_rgba": 0,
+      "unimplicated_depth": 0
+    },
+    {
+      "phase": 3,
+      "native_bad": 0,
+      "static_bad": 0,
+      "unimplicated_rgba": 0,
+      "unimplicated_depth": 0
+    },
+    {
+      "phase": 4,
+      "native_bad": 0,
+      "static_bad": 2,
+      "unimplicated_rgba": 1,
+      "unimplicated_depth": 1
+    },
+    {
+      "phase": 5,
+      "native_bad": 0,
+      "static_bad": 3,
+      "unimplicated_rgba": 1,
+      "unimplicated_depth": 1
+    },
+    {
+      "phase": 6,
+      "native_bad": 0,
+      "static_bad": 8,
+      "unimplicated_rgba": 3,
+      "unimplicated_depth": 3
+    },
+    {
+      "phase": 7,
+      "native_bad": 0,
+      "static_bad": 15,
+      "unimplicated_rgba": 5,
+      "unimplicated_depth": 4
+    },
+    {
+      "phase": 8,
+      "native_bad": 0,
+      "static_bad": 8,
+      "unimplicated_rgba": 3,
+      "unimplicated_depth": 3
+    },
+    {
+      "phase": 9,
+      "native_bad": 0,
+      "static_bad": 3,
+      "unimplicated_rgba": 1,
+      "unimplicated_depth": 1
+    },
+    {
+      "phase": 10,
+      "native_bad": 0,
+      "static_bad": 2,
+      "unimplicated_rgba": 1,
+      "unimplicated_depth": 1
+    },
+    {
+      "phase": 11,
+      "native_bad": 0,
+      "static_bad": 0,
+      "unimplicated_rgba": 0,
+      "unimplicated_depth": 0
+    },
+    {
+      "phase": 12,
+      "native_bad": 0,
+      "static_bad": 0,
+      "unimplicated_rgba": 0,
+      "unimplicated_depth": 0
+    },
+    {
+      "phase": 13,
+      "native_bad": 0,
+      "static_bad": 0,
+      "unimplicated_rgba": 0,
+      "unimplicated_depth": 0
+    }
+  ]
+}

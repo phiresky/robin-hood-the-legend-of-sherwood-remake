@@ -1,0 +1,848 @@
+{
+  "status": "STATIC_FOLIAGE_RECEIVER_SCOPE_REQUIRES_PHYSICAL_ASSIGNMENT",
+  "source_scope_unchanged": true,
+  "unique_points": 36,
+  "persistent_background_points": 33,
+  "clean_ground_substitution_matches": 1,
+  "pins": {
+    "work/active/croisement02/tree42-source1-current-v1/input/receiver-color.png": "29f4c69074ae4b05c9e236acf7246b18dff661250ed56bfafe7adb1a15981010",
+    "work/active/croisement02/tree42-source1-current-v1/input/receiver-depth.png": "d53b814c0bf585c409e775f4396f42af7de0721aafb32827a5a6b59b11ba3076",
+    "work/active/croisement02/tree42-source1-current-v1/static-background-scope-v3/scope.json": "c312d94c84c472c1242546304a97b50fa8867d4f08832d5c1697624823df648c"
+  },
+  "rows": [
+    {
+      "xy": [
+        89,
+        130
+      ],
+      "native_background_rgba": [
+        66,
+        65,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        154,
+        98,
+        22,
+        255
+      ],
+      "clean_ground_depth": 44913,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        90,
+        131
+      ],
+      "native_background_rgba": [
+        107,
+        97,
+        24,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        171,
+        119,
+        37,
+        255
+      ],
+      "clean_ground_depth": 44970,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        90,
+        135
+      ],
+      "native_background_rgba": [
+        66,
+        65,
+        16,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        212,
+        146,
+        47,
+        255
+      ],
+      "clean_ground_depth": 45198,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        97,
+        143
+      ],
+      "native_background_rgba": [
+        99,
+        65,
+        16,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        99,
+        65,
+        16,
+        255
+      ],
+      "clean_ground_depth": 45653,
+      "clean_ground_matches_native_background": true
+    },
+    {
+      "xy": [
+        100,
+        145
+      ],
+      "native_background_rgba": [
+        49,
+        56,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        137,
+        99,
+        28,
+        255
+      ],
+      "clean_ground_depth": 45766,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        101,
+        146
+      ],
+      "native_background_rgba": [
+        33,
+        48,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        79,
+        58,
+        6,
+        255
+      ],
+      "clean_ground_depth": 45823,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        102,
+        147
+      ],
+      "native_background_rgba": [
+        82,
+        89,
+        24,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        118,
+        116,
+        97,
+        255
+      ],
+      "clean_ground_depth": 48712,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        103,
+        148
+      ],
+      "native_background_rgba": [
+        8,
+        8,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        140,
+        139,
+        118,
+        255
+      ],
+      "clean_ground_depth": 48768,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        104,
+        149
+      ],
+      "native_background_rgba": [
+        41,
+        48,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        121,
+        113,
+        91,
+        255
+      ],
+      "clean_ground_depth": 48788,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        107,
+        154
+      ],
+      "native_background_rgba": [
+        16,
+        8,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        67,
+        49,
+        34,
+        255
+      ],
+      "clean_ground_depth": 48273,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        108,
+        155
+      ],
+      "native_background_rgba": [
+        57,
+        48,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        204,
+        182,
+        133,
+        255
+      ],
+      "clean_ground_depth": 48318,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        119,
+        130
+      ],
+      "native_background_rgba": [
+        107,
+        105,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        132,
+        91,
+        23,
+        255
+      ],
+      "clean_ground_depth": 44913,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        119,
+        132
+      ],
+      "native_background_rgba": [
+        57,
+        65,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        97,
+        72,
+        12,
+        255
+      ],
+      "clean_ground_depth": 45027,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        120,
+        113
+      ],
+      "native_background_rgba": [
+        140,
+        146,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        185,
+        129,
+        40,
+        255
+      ],
+      "clean_ground_depth": 43946,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        120,
+        115
+      ],
+      "native_background_rgba": [
+        82,
+        81,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        173,
+        120,
+        41,
+        255
+      ],
+      "clean_ground_depth": 44060,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        120,
+        117
+      ],
+      "native_background_rgba": [
+        123,
+        121,
+        24,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        173,
+        122,
+        43,
+        255
+      ],
+      "clean_ground_depth": 44174,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        120,
+        119
+      ],
+      "native_background_rgba": [
+        74,
+        81,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        178,
+        123,
+        44,
+        255
+      ],
+      "clean_ground_depth": 44287,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        120,
+        121
+      ],
+      "native_background_rgba": [
+        82,
+        65,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        142,
+        89,
+        22,
+        255
+      ],
+      "clean_ground_depth": 44401,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        122,
+        105
+      ],
+      "native_background_rgba": [
+        33,
+        48,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        168,
+        115,
+        36,
+        255
+      ],
+      "clean_ground_depth": 43491,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        125,
+        104
+      ],
+      "native_background_rgba": [
+        74,
+        130,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        142,
+        91,
+        31,
+        255
+      ],
+      "clean_ground_depth": 43434,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        126,
+        104
+      ],
+      "native_background_rgba": [
+        140,
+        121,
+        24,
+        255
+      ],
+      "animated_owner_phases": [
+        0,
+        1,
+        2,
+        3,
+        11,
+        12,
+        13
+      ],
+      "persistent_native_background": false,
+      "clean_ground_rgba": [
+        147,
+        96,
+        30,
+        255
+      ],
+      "clean_ground_depth": 43434,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        132,
+        103
+      ],
+      "native_background_rgba": [
+        165,
+        113,
+        33,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        187,
+        128,
+        45,
+        255
+      ],
+      "clean_ground_depth": 43377,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        140,
+        95
+      ],
+      "native_background_rgba": [
+        132,
+        113,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        231,
+        171,
+        74,
+        255
+      ],
+      "clean_ground_depth": 42922,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        141,
+        98
+      ],
+      "native_background_rgba": [
+        66,
+        56,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        182,
+        124,
+        55,
+        255
+      ],
+      "clean_ground_depth": 43093,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        143,
+        106
+      ],
+      "native_background_rgba": [
+        74,
+        73,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        145,
+        95,
+        36,
+        255
+      ],
+      "clean_ground_depth": 43548,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        144,
+        108
+      ],
+      "native_background_rgba": [
+        148,
+        105,
+        24,
+        255
+      ],
+      "animated_owner_phases": [
+        0,
+        1,
+        2,
+        3,
+        11,
+        12,
+        13
+      ],
+      "persistent_native_background": false,
+      "clean_ground_rgba": [
+        156,
+        106,
+        41,
+        255
+      ],
+      "clean_ground_depth": 43662,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        166,
+        57
+      ],
+      "native_background_rgba": [
+        107,
+        97,
+        16,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        247,
+        204,
+        124,
+        255
+      ],
+      "clean_ground_depth": 40760,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        199,
+        90
+      ],
+      "native_background_rgba": [
+        181,
+        203,
+        49,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        167,
+        108,
+        28,
+        255
+      ],
+      "clean_ground_depth": 42638,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        200,
+        87
+      ],
+      "native_background_rgba": [
+        99,
+        105,
+        16,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        218,
+        157,
+        55,
+        255
+      ],
+      "clean_ground_depth": 42467,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        202,
+        81
+      ],
+      "native_background_rgba": [
+        57,
+        65,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        194,
+        136,
+        55,
+        255
+      ],
+      "clean_ground_depth": 42126,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        203,
+        78
+      ],
+      "native_background_rgba": [
+        181,
+        121,
+        41,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        153,
+        98,
+        23,
+        255
+      ],
+      "clean_ground_depth": 41955,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        205,
+        73
+      ],
+      "native_background_rgba": [
+        231,
+        219,
+        16,
+        255
+      ],
+      "animated_owner_phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "persistent_native_background": false,
+      "clean_ground_rgba": [
+        204,
+        139,
+        58,
+        255
+      ],
+      "clean_ground_depth": 41670,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        205,
+        74
+      ],
+      "native_background_rgba": [
+        255,
+        251,
+        8,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        217,
+        149,
+        67,
+        255
+      ],
+      "clean_ground_depth": 41727,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        239,
+        134
+      ],
+      "native_background_rgba": [
+        173,
+        178,
+        16,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        57,
+        49,
+        38,
+        255
+      ],
+      "clean_ground_depth": 46240,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        245,
+        130
+      ],
+      "native_background_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        113,
+        76,
+        23,
+        255
+      ],
+      "clean_ground_depth": 46346,
+      "clean_ground_matches_native_background": false
+    },
+    {
+      "xy": [
+        252,
+        125
+      ],
+      "native_background_rgba": [
+        148,
+        154,
+        24,
+        255
+      ],
+      "animated_owner_phases": [],
+      "persistent_native_background": true,
+      "clean_ground_rgba": [
+        121,
+        86,
+        18,
+        255
+      ],
+      "clean_ground_depth": 44629,
+      "clean_ground_matches_native_background": false
+    }
+  ],
+  "next_representation_requirements": [
+    "Reuse qualified static receiver fragments at unchanged geometry/depth where their native provenance is proven.",
+    "Treat background foliage separately from source1 animated front; never copy static color into source1 alpha merely to pass full color.",
+    "Preserve original front1739 and wood; its recovered original depth is now proven by saved CPU output.",
+    "A background-only raster contributor does not by itself identify a new physical leaf body or depth.",
+    "Three time-varying owner points require source-owner-over-static-receiver composition, not a permanent ownership switch.",
+    "New body/ownership geometry needs source/context review and contact checks before root GPU capture."
+  ],
+  "limits": [
+    "No native background pixel is being declared empty or exempt from comparison.",
+    "No canonical or approved-ground model was altered."
+  ]
+}

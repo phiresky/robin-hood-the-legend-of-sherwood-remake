@@ -1,0 +1,76 @@
+{
+  "status": "PASS_14_MODELS_ACTUAL_GLTFLOADER_AND_ANIMATIONMIXER",
+  "imageAdapter": "CPU PNG dimensions only; independent preservation audit decoded all images",
+  "rows": [
+    {
+      "phase": 0,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 1,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 2,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 3,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 4,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 5,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 6,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 7,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 8,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 9,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 10,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 11,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 12,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    },
+    {
+      "phase": 13,
+      "primitives": 7,
+      "exactPhaseWeights": true
+    }
+  ]
+}
