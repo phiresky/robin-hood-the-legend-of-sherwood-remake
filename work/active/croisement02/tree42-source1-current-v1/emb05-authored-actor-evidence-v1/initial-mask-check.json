@@ -1,0 +1,265 @@
+{
+  "status": "AUTHORED_INITIAL_MASK_QUERY_CHECKED_NOT_LIVE",
+  "rows": [
+    {
+      "identity": "soldiers:0",
+      "screen_origin": [
+        712,
+        961
+      ],
+      "queried_masks": [],
+      "hidden": [],
+      "outlined": [],
+      "opaque_before": 950,
+      "opaque_hidden": 950,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:1",
+      "screen_origin": [
+        729,
+        966
+      ],
+      "queried_masks": [],
+      "hidden": [],
+      "outlined": [],
+      "opaque_before": 999,
+      "opaque_hidden": 999,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:2",
+      "screen_origin": [
+        793,
+        963
+      ],
+      "queried_masks": [],
+      "hidden": [],
+      "outlined": [],
+      "opaque_before": 981,
+      "opaque_hidden": 981,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:6",
+      "screen_origin": [
+        784,
+        621
+      ],
+      "queried_masks": [
+        "mask:31"
+      ],
+      "hidden": [
+        {
+          "id": "mask:31",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "outlined": [
+        {
+          "id": "mask:31",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "opaque_before": 999,
+      "opaque_hidden": 999,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:7",
+      "screen_origin": [
+        819,
+        639
+      ],
+      "queried_masks": [],
+      "hidden": [],
+      "outlined": [],
+      "opaque_before": 999,
+      "opaque_hidden": 999,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:8",
+      "screen_origin": [
+        846,
+        660
+      ],
+      "queried_masks": [],
+      "hidden": [],
+      "outlined": [],
+      "opaque_before": 981,
+      "opaque_hidden": 981,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:9",
+      "screen_origin": [
+        632,
+        759
+      ],
+      "queried_masks": [
+        "mask:99",
+        "mask:76"
+      ],
+      "hidden": [
+        {
+          "id": "mask:99",
+          "outlined": 0,
+          "cleared": 0
+        },
+        {
+          "id": "mask:76",
+          "outlined": 0,
+          "cleared": 105
+        }
+      ],
+      "outlined": [
+        {
+          "id": "mask:99",
+          "outlined": 0,
+          "cleared": 0
+        },
+        {
+          "id": "mask:76",
+          "outlined": 7,
+          "cleared": 98
+        }
+      ],
+      "opaque_before": 891,
+      "opaque_hidden": 786,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:10",
+      "screen_origin": [
+        578,
+        759
+      ],
+      "queried_masks": [
+        "mask:99",
+        "mask:76"
+      ],
+      "hidden": [
+        {
+          "id": "mask:99",
+          "outlined": 0,
+          "cleared": 0
+        },
+        {
+          "id": "mask:76",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "outlined": [
+        {
+          "id": "mask:99",
+          "outlined": 0,
+          "cleared": 0
+        },
+        {
+          "id": "mask:76",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "opaque_before": 950,
+      "opaque_hidden": 950,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:23",
+      "screen_origin": [
+        946,
+        722
+      ],
+      "queried_masks": [
+        "mask:98"
+      ],
+      "hidden": [
+        {
+          "id": "mask:98",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "outlined": [
+        {
+          "id": "mask:98",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "opaque_before": 877,
+      "opaque_hidden": 877,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:24",
+      "screen_origin": [
+        922,
+        753
+      ],
+      "queried_masks": [
+        "mask:98"
+      ],
+      "hidden": [
+        {
+          "id": "mask:98",
+          "outlined": 0,
+          "cleared": 32
+        }
+      ],
+      "outlined": [
+        {
+          "id": "mask:98",
+          "outlined": 4,
+          "cleared": 30
+        }
+      ],
+      "opaque_before": 877,
+      "opaque_hidden": 845,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    },
+    {
+      "identity": "soldiers:25",
+      "screen_origin": [
+        882,
+        711
+      ],
+      "queried_masks": [
+        "mask:42",
+        "mask:98"
+      ],
+      "hidden": [
+        {
+          "id": "mask:42",
+          "outlined": 0,
+          "cleared": 0
+        },
+        {
+          "id": "mask:98",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "outlined": [
+        {
+          "id": "mask:42",
+          "outlined": 0,
+          "cleared": 0
+        },
+        {
+          "id": "mask:98",
+          "outlined": 0,
+          "cleared": 0
+        }
+      ],
+      "opaque_before": 967,
+      "opaque_hidden": 967,
+      "scope": "Exact authored positions and source sprite; initial serialized masks, not delivered runtime activity or actor state."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "status": "SELF_REVIEWED_ALL84_ACTUAL_IMAGES",
+  "reviewed_sheets": [
+    "actor-contact-phases-00.png",
+    "actor-contact-phases-07.png",
+    "full-phases-00.png",
+    "full-phases-04.png",
+    "full-phases-08.png",
+    "full-phases-12.png"
+  ],
+  "observations": [
+    "Behind-hidden probe loses the masked actor as expected; outline probe retains red boundary fragments.",
+    "Actor on or ahead of display line appears over native source canopy; other-layer probe does not use layer0 character masks.",
+    "Inactive actor produces the tree alone; all source phases retain the same trunk and complete original-camera framing."
+  ],
+  "limits": [
+    "Deliberately translated Archer fixture; no claim of an actual soldiers0 appearance, Emb05 actor authority, or native delivered clock behavior."
+  ],
+  "sheet_pins": {
+    "full-phases-00.png": "dbde2bbf47a0891c0440114972fb66fa1ed20742c36a3947d770820e7c85bb5b",
+    "actor-contact-phases-00.png": "ea72b30a4c8ec4d9443ea6aa2e9465eac0a95ca006fba269035d30e6e3917000",
+    "actor-contact-phases-07.png": "a9fdf81006e4e76dede7442c785cdfa5b434de10ac64df75f4a144f33993442c",
+    "full-phases-08.png": "7a14ddc0f85939199340fcb1d72b1e98f9ecb2a3bc709f35035a713ada8186ec",
+    "full-phases-12.png": "b37313a7231af1d0a0d57ba121757bbd4cc0a6bc63f08575092f560582b1292d",
+    "full-phases-04.png": "b85e91ac72899c9f03cd840d01930cc7044c4af14fc65d31b2339be434853b73"
+  }
+}

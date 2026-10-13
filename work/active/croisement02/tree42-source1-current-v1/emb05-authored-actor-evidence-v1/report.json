@@ -1,0 +1,3050 @@
+{
+  "status": "EXACT_AUTHORED_ACTOR_SOURCE_MAPPING_ONLY_NOT_LIVE_QUALIFICATION",
+  "mission": "Emb05_FoB_MP",
+  "required_mission_data_sha256": "b850047007657adb23b100b3fa32a836b917f1d069ec53c0fcca8e045b50f692",
+  "required_level_data_sha256": "466e1e1e1501be6af09e793c9fb2d902e0b136bc9ea8cb6ff03f48645d34669e",
+  "mission_source": {
+    "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/57f88930aa3110353d83cfd7082fb4809d41e73265fe3a77cd59f55daa640764.json",
+    "sha256": "57f88930aa3110353d83cfd7082fb4809d41e73265fe3a77cd59f55daa640764",
+    "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/c2-approved-loops-integration-v1/input/level-editor/library/mission-states/croisement02/source/Emb05_FoB_MP.rhm.json"
+  },
+  "level_source": {
+    "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/12ce603eaeaafd4ec5a27ab5ec330b3e55f5065251dfaba9f190675294e15aa7.json",
+    "sha256": "12ce603eaeaafd4ec5a27ab5ec330b3e55f5065251dfaba9f190675294e15aa7",
+    "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/c2-approved-loops-integration-v1/input/level-editor/library/mission-states/croisement02/source/Croisement02.rhp.json"
+  },
+  "profile_source": {
+    "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/13170c22728b316756839bc4e66393180c18d34396d59828f3232fb7305e3a27.json",
+    "sha256": "13170c22728b316756839bc4e66393180c18d34396d59828f3232fb7305e3a27",
+    "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Configuration/profile.cpf.json"
+  },
+  "counts": {
+    "authored_characters": 38,
+    "bounding_boxes_intersect": 11,
+    "opaque_source_intersect": 2,
+    "script_bound": 15,
+    "beam_spawn_records": 5,
+    "authored_stream_entities": 124
+  },
+  "actors": [
+    {
+      "identity": "soldiers:0",
+      "source_record": {
+        "position_x": 735,
+        "position_y": 1006,
+        "direction": 7,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 7,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 7,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_07"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 127.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        712,
+        961,
+        48,
+        66
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/8f788620427f61962ef6d463fe921c29a6c535afd3d8b34fcab1077ca09cafe0.png",
+        "sha256": "8f788620427f61962ef6d463fe921c29a6c535afd3d8b34fcab1077ca09cafe0",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_07/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:1",
+      "source_record": {
+        "position_x": 763,
+        "position_y": 1011,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 116.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        729,
+        966,
+        60,
+        60
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34.png",
+        "sha256": "4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_08/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:2",
+      "source_record": {
+        "position_x": 833,
+        "position_y": 1008,
+        "direction": 9,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 9,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 9,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_09"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 110.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        793,
+        963,
+        60,
+        56
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/102db3acb8946c7095bd3fcbec862f59b927d15e8efbe689ca8a55d56ea41b3f.png",
+        "sha256": "102db3acb8946c7095bd3fcbec862f59b927d15e8efbe689ca8a55d56ea41b3f",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_09/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:3",
+      "source_record": {
+        "position_x": 1130,
+        "position_y": 790,
+        "direction": 7,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 7,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 7,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_07"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 127.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1107,
+        745,
+        48,
+        66
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:4",
+      "source_record": {
+        "position_x": 1156,
+        "position_y": 778,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 116.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1122,
+        733,
+        60,
+        60
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:5",
+      "source_record": {
+        "position_x": 1193,
+        "position_y": 794,
+        "direction": 9,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 9,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 9,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_09"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 110.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1153,
+        749,
+        60,
+        56
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:6",
+      "source_record": {
+        "position_x": 818,
+        "position_y": 666,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 116.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        784,
+        621,
+        60,
+        60
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34.png",
+        "sha256": "4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_08/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:7",
+      "source_record": {
+        "position_x": 853,
+        "position_y": 684,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 116.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        819,
+        639,
+        60,
+        60
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34.png",
+        "sha256": "4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_08/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:8",
+      "source_record": {
+        "position_x": 886,
+        "position_y": 705,
+        "direction": 9,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 9,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 9,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_09"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 110.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        846,
+        660,
+        60,
+        56
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/102db3acb8946c7095bd3fcbec862f59b927d15e8efbe689ca8a55d56ea41b3f.png",
+        "sha256": "102db3acb8946c7095bd3fcbec862f59b927d15e8efbe689ca8a55d56ea41b3f",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_09/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:9",
+      "source_record": {
+        "position_x": 641,
+        "position_y": 804,
+        "direction": 6,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 6,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 6,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_06"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 141.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        632,
+        759,
+        32,
+        69
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 8,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/5e72346bf34261c2de9e14064d6b71c02f644fb35da1478238161975bfd34194.png",
+        "sha256": "5e72346bf34261c2de9e14064d6b71c02f644fb35da1478238161975bfd34194",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_06/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:10",
+      "source_record": {
+        "position_x": 601,
+        "position_y": 804,
+        "direction": 7,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 7,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 7,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_07"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 127.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        578,
+        759,
+        48,
+        66
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/8f788620427f61962ef6d463fe921c29a6c535afd3d8b34fcab1077ca09cafe0.png",
+        "sha256": "8f788620427f61962ef6d463fe921c29a6c535afd3d8b34fcab1077ca09cafe0",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/WaitingUpright/dir_07/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json",
+        "sha256": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:11",
+      "source_record": {
+        "position_x": 561,
+        "position_y": 819,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 116.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        527,
+        774,
+        60,
+        60
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:12",
+      "source_record": {
+        "position_x": 946,
+        "position_y": 270,
+        "direction": 6,
+        "action": 3,
+        "obstacle_index": 0,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 6,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 6,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_06"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 141.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        937,
+        225,
+        32,
+        69
+      ],
+      "support_requires_projection": true,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:13",
+      "source_record": {
+        "position_x": 980,
+        "position_y": 256,
+        "direction": 7,
+        "action": 3,
+        "obstacle_index": 0,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 7,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 7,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_07"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 127.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        957,
+        211,
+        48,
+        66
+      ],
+      "support_requires_projection": true,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:14",
+      "source_record": {
+        "position_x": 1013,
+        "position_y": 247,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 0,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 43,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManStaff",
+      "filename": "MerryManStaff",
+      "profile_name": "Paysan D Baton",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 116.0,
+        "offset_y": 105.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        979,
+        202,
+        60,
+        60
+      ],
+      "support_requires_projection": true,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:15",
+      "source_record": {
+        "position_x": 131,
+        "position_y": 155,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 0,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 101.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        120,
+        106,
+        32,
+        63
+      ],
+      "support_requires_projection": true,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:16",
+      "source_record": {
+        "position_x": 163,
+        "position_y": 155,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 0,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 101.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        152,
+        106,
+        32,
+        63
+      ],
+      "support_requires_projection": true,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:17",
+      "source_record": {
+        "position_x": 1549,
+        "position_y": 194,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 101.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1538,
+        145,
+        32,
+        63
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:18",
+      "source_record": {
+        "position_x": 1574,
+        "position_y": 193,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 101.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1563,
+        144,
+        32,
+        63
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:19",
+      "source_record": {
+        "position_x": 1599,
+        "position_y": 192,
+        "direction": 8,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 8,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 8,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_08"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 101.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1588,
+        143,
+        32,
+        63
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:20",
+      "source_record": {
+        "position_x": 37,
+        "position_y": 936,
+        "direction": 7,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 7,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 7,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_07"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 102.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        26,
+        888,
+        28,
+        62
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:21",
+      "source_record": {
+        "position_x": 67,
+        "position_y": 932,
+        "direction": 7,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 7,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 7,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_07"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 102.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        56,
+        884,
+        28,
+        62
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:22",
+      "source_record": {
+        "position_x": 96,
+        "position_y": 928,
+        "direction": 7,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 42,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 65535,
+        "alert_path_id": 65535,
+        "script_class": null
+      },
+      "profile_key": "MerryManBow",
+      "filename": "MerryManBow",
+      "profile_name": "Paysan D Arc",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 7,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 7,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_07"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 139.0,
+        "offset_y": 102.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        85,
+        880,
+        28,
+        62
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": false
+    },
+    {
+      "identity": "soldiers:23",
+      "source_record": {
+        "position_x": 968,
+        "position_y": 769,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 25,
+        "tower_guard": true,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 50,
+        "subordinate_ids": [],
+        "path_id": 4,
+        "alert_path_id": 65535,
+        "script_class": "Chevalier01_80000419"
+      },
+      "profile_key": "Soldier B01",
+      "filename": "Soldier B01",
+      "profile_name": "Soldat B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 11,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 128.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        946,
+        722,
+        36,
+        62
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/b1a838a1fc82bcbb7194910112d094a4a6af38136d70501b7917b970e712fe6b.png",
+        "sha256": "b1a838a1fc82bcbb7194910112d094a4a6af38136d70501b7917b970e712fe6b",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Soldier B01.rhs.d/WaitingUpright/dir_14/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/5f7151bf3e0aa390d4c5a29e7650a4c661aa6c325d4001db98057e94520be9de.json",
+        "sha256": "5f7151bf3e0aa390d4c5a29e7650a4c661aa6c325d4001db98057e94520be9de",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Soldier B01.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:24",
+      "source_record": {
+        "position_x": 944,
+        "position_y": 800,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 25,
+        "tower_guard": true,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 50,
+        "subordinate_ids": [],
+        "path_id": 3,
+        "alert_path_id": 65535,
+        "script_class": "Chevalier02_8000041a"
+      },
+      "profile_key": "Soldier B01",
+      "filename": "Soldier B01",
+      "profile_name": "Soldat B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 11,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 128.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        922,
+        753,
+        36,
+        62
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/b1a838a1fc82bcbb7194910112d094a4a6af38136d70501b7917b970e712fe6b.png",
+        "sha256": "b1a838a1fc82bcbb7194910112d094a4a6af38136d70501b7917b970e712fe6b",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Soldier B01.rhs.d/WaitingUpright/dir_14/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/5f7151bf3e0aa390d4c5a29e7650a4c661aa6c325d4001db98057e94520be9de.json",
+        "sha256": "5f7151bf3e0aa390d4c5a29e7650a4c661aa6c325d4001db98057e94520be9de",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Soldier B01.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:25",
+      "source_record": {
+        "position_x": 895,
+        "position_y": 762,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 19,
+        "tower_guard": true,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 20,
+        "subordinate_ids": [],
+        "path_id": 2,
+        "alert_path_id": 65535,
+        "script_class": "Chevalier03_8000042c"
+      },
+      "profile_key": "Officier B01",
+      "filename": "Officier B01",
+      "profile_name": "OfficierB",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 11,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 137.0,
+        "offset_y": 99.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        882,
+        711,
+        28,
+        60
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": true,
+      "opaque_source_union_overlap_pixels": 24,
+      "script_can_change_initial_state": true,
+      "image": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/2cc8e84e20a4dad4e8315b640502a4943badc2690a57ca7213624acc4b8bf672.png",
+        "sha256": "2cc8e84e20a4dad4e8315b640502a4943badc2690a57ca7213624acc4b8bf672",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Officier B01.rhs.d/WaitingUpright/dir_14/00.png"
+      },
+      "sprite_manifest": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/61fd0925010e427800b0249d9b994c830a9eeef3e384b7944fdec216ae3b0929.json",
+        "sha256": "61fd0925010e427800b0249d9b994c830a9eeef3e384b7944fdec216ae3b0929",
+        "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Officier B01.rhs.d/manifest.json"
+      }
+    },
+    {
+      "identity": "soldiers:26",
+      "source_record": {
+        "position_x": 1362,
+        "position_y": 918,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 13,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 3,
+        "alert_path_id": 65535,
+        "script_class": "Archer01_80000430"
+      },
+      "profile_key": "Archer01",
+      "filename": "Archer01",
+      "profile_name": "Archer",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 140.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1352,
+        871,
+        28,
+        59
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:27",
+      "source_record": {
+        "position_x": 1383,
+        "position_y": 899,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 13,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 4,
+        "alert_path_id": 65535,
+        "script_class": "Archer02_80000431"
+      },
+      "profile_key": "Archer01",
+      "filename": "Archer01",
+      "profile_name": "Archer",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 140.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1373,
+        852,
+        28,
+        59
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:28",
+      "source_record": {
+        "position_x": 1391,
+        "position_y": 926,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 13,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 3,
+        "alert_path_id": 65535,
+        "script_class": "Archer03_80000432"
+      },
+      "profile_key": "Archer01",
+      "filename": "Archer01",
+      "profile_name": "Archer",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 140.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1381,
+        879,
+        28,
+        59
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:29",
+      "source_record": {
+        "position_x": 1411,
+        "position_y": 909,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 13,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 4,
+        "alert_path_id": 65535,
+        "script_class": "Archer04_80000433"
+      },
+      "profile_key": "Archer01",
+      "filename": "Archer01",
+      "profile_name": "Archer",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 140.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1401,
+        862,
+        28,
+        59
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:30",
+      "source_record": {
+        "position_x": 1422,
+        "position_y": 937,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 13,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 3,
+        "alert_path_id": 65535,
+        "script_class": "Archer05_80000434"
+      },
+      "profile_key": "Archer01",
+      "filename": "Archer01",
+      "profile_name": "Archer",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 140.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1412,
+        890,
+        28,
+        59
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:31",
+      "source_record": {
+        "position_x": 1443,
+        "position_y": 918,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 3,
+        "profile_number": 13,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 4,
+        "alert_path_id": 65535,
+        "script_class": "Archer06_80000435"
+      },
+      "profile_key": "Archer01",
+      "filename": "Archer01",
+      "profile_name": "Archer",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 140.0,
+        "offset_y": 103.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1433,
+        871,
+        28,
+        59
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:32",
+      "source_record": {
+        "position_x": 1470,
+        "position_y": 955,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 31,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 3,
+        "alert_path_id": 65535,
+        "script_class": "Lancier01_80000436"
+      },
+      "profile_key": "Guard B01",
+      "filename": "Guard B01",
+      "profile_name": "Garde B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 134.0,
+        "offset_y": 97.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1454,
+        902,
+        28,
+        61
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:33",
+      "source_record": {
+        "position_x": 1493,
+        "position_y": 936,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 31,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 4,
+        "alert_path_id": 65535,
+        "script_class": "Lancier02_80000437"
+      },
+      "profile_key": "Guard B01",
+      "filename": "Guard B01",
+      "profile_name": "Garde B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 134.0,
+        "offset_y": 97.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1477,
+        883,
+        28,
+        61
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:34",
+      "source_record": {
+        "position_x": 1505,
+        "position_y": 964,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 31,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 3,
+        "alert_path_id": 65535,
+        "script_class": "Lancier03_80000438"
+      },
+      "profile_key": "Guard B01",
+      "filename": "Guard B01",
+      "profile_name": "Garde B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 134.0,
+        "offset_y": 97.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1489,
+        911,
+        28,
+        61
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:35",
+      "source_record": {
+        "position_x": 1524,
+        "position_y": 942,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 31,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 4,
+        "alert_path_id": 65535,
+        "script_class": "Lancier04_80000439"
+      },
+      "profile_key": "Guard B01",
+      "filename": "Guard B01",
+      "profile_name": "Garde B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 134.0,
+        "offset_y": 97.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1508,
+        889,
+        28,
+        61
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:36",
+      "source_record": {
+        "position_x": 1538,
+        "position_y": 973,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 31,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 3,
+        "alert_path_id": 65535,
+        "script_class": "Lancier05_8000043a"
+      },
+      "profile_key": "Guard B01",
+      "filename": "Guard B01",
+      "profile_name": "Garde B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 134.0,
+        "offset_y": 97.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1522,
+        920,
+        28,
+        61
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    },
+    {
+      "identity": "soldiers:37",
+      "source_record": {
+        "position_x": 1559,
+        "position_y": 950,
+        "direction": 14,
+        "action": 3,
+        "obstacle_index": 65535,
+        "sector": 0,
+        "layer": 0,
+        "material": 0,
+        "profile_number": 31,
+        "tower_guard": false,
+        "company_number": 0,
+        "drunk_level": 0,
+        "money": 0,
+        "subordinate_ids": [],
+        "path_id": 4,
+        "alert_path_id": 65535,
+        "script_class": "Lancier06_8000043b"
+      },
+      "profile_key": "Guard B01",
+      "filename": "Guard B01",
+      "profile_name": "Garde B",
+      "center": {
+        "x": 150.0,
+        "y": 150.0
+      },
+      "authored_action": 3,
+      "authored_direction": 14,
+      "source_row": {
+        "action": "WaitingUpright",
+        "action_done": 5,
+        "action_id": 3,
+        "average_speed": 0.0,
+        "direction": 14,
+        "hotspot_x": 150.0,
+        "hotspot_y": 150.0,
+        "path": "WaitingUpright/dir_14"
+      },
+      "first_frame": {
+        "delay": 6,
+        "distance": 0,
+        "file": "00.png",
+        "offset_x": 134.0,
+        "offset_y": 97.0,
+        "sound_id": 0
+      },
+      "unprojected_screen_box": [
+        1543,
+        897,
+        28,
+        61
+      ],
+      "support_requires_projection": false,
+      "bbox_intersects_tree42": false,
+      "opaque_source_union_overlap_pixels": 0,
+      "script_can_change_initial_state": true
+    }
+  ],
+  "authored_stream_ranks": [
+    {
+      "identity": "map-animation:0",
+      "authored_stream_ordinal": 0,
+      "source_record_sha256": "52efb2ac01445e70ead875c065d5c2d4a7a74400ce4c0f909c6963894ae6d8a1"
+    },
+    {
+      "identity": "map-animation:1",
+      "authored_stream_ordinal": 1,
+      "source_record_sha256": "bbdcf40856afa5a629c11fb0319204b28190f3daa5a7927e2590256bc9f2a9b5"
+    },
+    {
+      "identity": "map-animation:2",
+      "authored_stream_ordinal": 2,
+      "source_record_sha256": "9b350433537fe0dfe049dd98e96bd1f080315a06f299360751cc47f3a2cf3ccd"
+    },
+    {
+      "identity": "map-animation:3",
+      "authored_stream_ordinal": 3,
+      "source_record_sha256": "d7aad03f98eabc301cb64545913a22d36297300d72decc037deaeeb84a9bed6e"
+    },
+    {
+      "identity": "map-animation:4",
+      "authored_stream_ordinal": 4,
+      "source_record_sha256": "8c91f25b94efa99ca0be84902d54bba9d834a7a94faba9e40152392d5c303a0e"
+    },
+    {
+      "identity": "map-animation:5",
+      "authored_stream_ordinal": 5,
+      "source_record_sha256": "bb7d7dcd841f0ca5ec52b627d52d2d1185df2eca8988f9e18dd159576ec0708d"
+    },
+    {
+      "identity": "map-animation:6",
+      "authored_stream_ordinal": 6,
+      "source_record_sha256": "a93b35cf6651a44abbf714f3ad25155bf65f08f865354d418e61a3b679ede222"
+    },
+    {
+      "identity": "map-animation:7",
+      "authored_stream_ordinal": 7,
+      "source_record_sha256": "0626d202c094ce5fabd2083f1ae8988179fbfb439a5b8a379017da7cb1cfcad1"
+    },
+    {
+      "identity": "map-animation:8",
+      "authored_stream_ordinal": 8,
+      "source_record_sha256": "7d7a203672fb10bf24eb498a0f5bb4e744219b59c5f9cfdc63c5a106a3ca73eb"
+    },
+    {
+      "identity": "map-animation:9",
+      "authored_stream_ordinal": 9,
+      "source_record_sha256": "a7851b9d99eda4ce366d7793ce5b7205ccaf947a4883af326c8067ddd1aad6f8"
+    },
+    {
+      "identity": "map-animation:10",
+      "authored_stream_ordinal": 10,
+      "source_record_sha256": "44a0a4c6c645b9bf47f3bd3f0219772fa935771dcf3b48bc370f2261596b4571"
+    },
+    {
+      "identity": "map-animation:11",
+      "authored_stream_ordinal": 11,
+      "source_record_sha256": "2fad5b0c91f7339f1d1adcecdcc64669aa4476d27f65b381d8bdcd44aa111be6"
+    },
+    {
+      "identity": "map-animation:12",
+      "authored_stream_ordinal": 12,
+      "source_record_sha256": "ddc670088867331d3b8698bbd0d56410bec4f4359963269816e97f2f78a1f4d2"
+    },
+    {
+      "identity": "map-animation:13",
+      "authored_stream_ordinal": 13,
+      "source_record_sha256": "6e75f1bd79ab4021a2281d8e1f260de27cf54ce8e9ca5015f654b913bb0d250d"
+    },
+    {
+      "identity": "map-animation:14",
+      "authored_stream_ordinal": 14,
+      "source_record_sha256": "367d5ef5a1955d34c988e0af57331eba1dd5a2dde8ce4fd0f85f3d652241c2f2"
+    },
+    {
+      "identity": "map-patch:0",
+      "authored_stream_ordinal": 15,
+      "source_record_sha256": "7fd9c21751edfe36159f2e7a05101fbb6f6534974269c0023cb740790aa4ef2a"
+    },
+    {
+      "identity": "map-patch:1",
+      "authored_stream_ordinal": 16,
+      "source_record_sha256": "30b099ac17df416550d3c4b2277f5f02e434be2b94b0974caa8cf02c87629711"
+    },
+    {
+      "identity": "map-patch:2",
+      "authored_stream_ordinal": 17,
+      "source_record_sha256": "36ecfb826b7ad46e800693b52f5164e5ad6992723863e607215b05a4b03bf2a2"
+    },
+    {
+      "identity": "map-patch:3",
+      "authored_stream_ordinal": 18,
+      "source_record_sha256": "6355958123723ce89eca4dc06c982ff5ae91565577ebb47cebe30e127b62743f"
+    },
+    {
+      "identity": "map-patch:4",
+      "authored_stream_ordinal": 19,
+      "source_record_sha256": "53264d1ddaab4feef636b2b610587147b796f9f92306a409eb74c7c54e470a3c"
+    },
+    {
+      "identity": "map-patch:5",
+      "authored_stream_ordinal": 20,
+      "source_record_sha256": "9100571d81f0bfe95fa36f3394c2045e70a23340b04e4b0a07f0b20a7af5faf3"
+    },
+    {
+      "identity": "map-patch:6",
+      "authored_stream_ordinal": 21,
+      "source_record_sha256": "45f0f35b294ef417f431871fafb8cc7261615e4c8c4ee740d2258412f538b349"
+    },
+    {
+      "identity": "map-patch:7",
+      "authored_stream_ordinal": 22,
+      "source_record_sha256": "b09aa9d0ac05f7256a31f429fa3f2d66803cfb580fe476fd1a752b765ff2fc29"
+    },
+    {
+      "identity": "map-patch:8",
+      "authored_stream_ordinal": 23,
+      "source_record_sha256": "ce3533e1104090d177ea181722e69e872342eb7c9e5c38347d54b9b4c6f37e13"
+    },
+    {
+      "identity": "mission-patch:0",
+      "authored_stream_ordinal": 24,
+      "source_record_sha256": "657a31ced718a284d426a7c4e848b84ba244cc4c76a82b8b1b74ed6d32fedab7"
+    },
+    {
+      "identity": "mission-patch:1",
+      "authored_stream_ordinal": 25,
+      "source_record_sha256": "e2a3df8b66349c40922adb16c3452ca01f93359c0f8cf6f6a3827a695afb1e2d"
+    },
+    {
+      "identity": "mission-patch:2",
+      "authored_stream_ordinal": 26,
+      "source_record_sha256": "54a82e0d78609c46ec8600ecb790d2a750db4535b14e43ffa209d4a49cbf9049"
+    },
+    {
+      "identity": "mission-patch:3",
+      "authored_stream_ordinal": 27,
+      "source_record_sha256": "1dc3a70682c47e72e5ea9411e1ebd4300858cfb959ba97724e9e1d81ebf32a42"
+    },
+    {
+      "identity": "mission-patch:4",
+      "authored_stream_ordinal": 28,
+      "source_record_sha256": "058f37bea9db48f0501f7e8724bb889e0ea92d636d8516a4f318a9062179a1c1"
+    },
+    {
+      "identity": "mission-patch:5",
+      "authored_stream_ordinal": 29,
+      "source_record_sha256": "d0444a2b34c1d11c742b44f1a93635369bbd4aaf7d12656b372c5200a7b217fc"
+    },
+    {
+      "identity": "mission-patch:6",
+      "authored_stream_ordinal": 30,
+      "source_record_sha256": "28176ef62949ff37a6d99495ee614baa72f658c03df4093a3274f013f053b9f7"
+    },
+    {
+      "identity": "mission-patch:7",
+      "authored_stream_ordinal": 31,
+      "source_record_sha256": "fc5bb0407b91bc1cd785fc64420ce1b5702ad850622b54fb689f5bc270e7f309"
+    },
+    {
+      "identity": "mission-patch:8",
+      "authored_stream_ordinal": 32,
+      "source_record_sha256": "2fcfd8169856f6f5b409aacbd699346cdcd15b4d493d06f15b39846ad1e4ba29"
+    },
+    {
+      "identity": "mission-patch:9",
+      "authored_stream_ordinal": 33,
+      "source_record_sha256": "631a4b859bd4e66565a9d8a6f3104252cdf36bec7552ff79fdcf575aecdf3287"
+    },
+    {
+      "identity": "mission-patch:10",
+      "authored_stream_ordinal": 34,
+      "source_record_sha256": "f15a828980c7e17548dbc90fee94ba74ca7bb88fb1aebaa39ce22f767476300c"
+    },
+    {
+      "identity": "mission-patch:11",
+      "authored_stream_ordinal": 35,
+      "source_record_sha256": "36d5bcdafb21002d091e24fb4c655508a985fef2626286c5d567342be03dec83"
+    },
+    {
+      "identity": "mission-patch:12",
+      "authored_stream_ordinal": 36,
+      "source_record_sha256": "1bc98bf61075fb46cf72321ca9ad97a9788606d7696f5ca8c3a6a784bc534da3"
+    },
+    {
+      "identity": "mission-patch:13",
+      "authored_stream_ordinal": 37,
+      "source_record_sha256": "ba5b9d81e2f4734f393523ba553e7ad9efeaad8614dc46e021053cc8e78f5999"
+    },
+    {
+      "identity": "mission-patch:14",
+      "authored_stream_ordinal": 38,
+      "source_record_sha256": "2ce8761879ac9e2a8d9b4573a9af51c058075656592112020ea241d6fe52e066"
+    },
+    {
+      "identity": "mission-patch:15",
+      "authored_stream_ordinal": 39,
+      "source_record_sha256": "46dd0a57877b157aa706991ee6712a327a762f80022f28464d9ebeb1f910cf2c"
+    },
+    {
+      "identity": "mission-patch:16",
+      "authored_stream_ordinal": 40,
+      "source_record_sha256": "2bee3386fb43bc58c491344d69ec3872f685544469a81795c286149301e2f14e"
+    },
+    {
+      "identity": "mission-patch:17",
+      "authored_stream_ordinal": 41,
+      "source_record_sha256": "81a1663169a4570ab9a32a69e2e6de750bb3471d5cc4adb24b8bf9dfd4269121"
+    },
+    {
+      "identity": "mission-patch:18",
+      "authored_stream_ordinal": 42,
+      "source_record_sha256": "b1466b852739e7895a872b4ba8fd701657169194e0a925fe332bf64f962ebf4a"
+    },
+    {
+      "identity": "mission-patch:19",
+      "authored_stream_ordinal": 43,
+      "source_record_sha256": "1d6a9e1b25e0427acafd1f6b3497fa2b863965a96eaa4eb68bc29c917a69bf84"
+    },
+    {
+      "identity": "mission-patch:20",
+      "authored_stream_ordinal": 44,
+      "source_record_sha256": "45070a7daf2ca70f3b404362c86a85ee12979b799b4c75af3402dc7d6c92420b"
+    },
+    {
+      "identity": "mission-patch:21",
+      "authored_stream_ordinal": 45,
+      "source_record_sha256": "10d3062f8a95d1aa7c118f0e32da32fe873ae83b19229b3ee712f225c51b90eb"
+    },
+    {
+      "identity": "mission-patch:22",
+      "authored_stream_ordinal": 46,
+      "source_record_sha256": "d12f8a25e3845ecfe856aae6619b62a590e80703df8eb0c17e57d2eecfe79ee2"
+    },
+    {
+      "identity": "soldiers:0",
+      "authored_stream_ordinal": 47,
+      "source_record_sha256": "9c0d50f8ef81ef7e997f4e65303f7b7756a06242b635147899561b0ea53d09cf"
+    },
+    {
+      "identity": "soldiers:1",
+      "authored_stream_ordinal": 48,
+      "source_record_sha256": "befaf55c7d42562cd303138c2ddb2cebf033a4eef48ad391061b4c47a4165123"
+    },
+    {
+      "identity": "soldiers:2",
+      "authored_stream_ordinal": 49,
+      "source_record_sha256": "6254e716d2314b14336b95ef5224ff6cf7a3be0ddf46f27a759ad57077ec66ca"
+    },
+    {
+      "identity": "soldiers:3",
+      "authored_stream_ordinal": 50,
+      "source_record_sha256": "dd49713084b922c6b5713710c785baad45b8237657a16a9811ab1641b8bff399"
+    },
+    {
+      "identity": "soldiers:4",
+      "authored_stream_ordinal": 51,
+      "source_record_sha256": "39bf2565733350c4426c28f9b6d6b2f0ec5987621da28914f784981bf7dfce86"
+    },
+    {
+      "identity": "soldiers:5",
+      "authored_stream_ordinal": 52,
+      "source_record_sha256": "29d0027b9bc3be0fdf6b300e871a812b15e9da59dd10209ea715bb2a3375df56"
+    },
+    {
+      "identity": "soldiers:6",
+      "authored_stream_ordinal": 53,
+      "source_record_sha256": "9f306e92153cdbcb65fd5931babd4a99967cdf776dc0fdd9feae6f773f5d1777"
+    },
+    {
+      "identity": "soldiers:7",
+      "authored_stream_ordinal": 54,
+      "source_record_sha256": "57b529f13a7a23463db03b576d3551e032b8ea7128b5da15457343aab964b38f"
+    },
+    {
+      "identity": "soldiers:8",
+      "authored_stream_ordinal": 55,
+      "source_record_sha256": "e17a4de1f99f6157ca86c221d89b2d69645c5bede950ae617a088439cd5ad595"
+    },
+    {
+      "identity": "soldiers:9",
+      "authored_stream_ordinal": 56,
+      "source_record_sha256": "5e3d4f08633fe2bbd20ec807adf257d28321d26a9f172721542786d157bdaa8d"
+    },
+    {
+      "identity": "soldiers:10",
+      "authored_stream_ordinal": 57,
+      "source_record_sha256": "6f867a70f33c8cf7ec1f71516f00bc745cee0b95991ac66af05e306c238c2d21"
+    },
+    {
+      "identity": "soldiers:11",
+      "authored_stream_ordinal": 58,
+      "source_record_sha256": "7aee98e9ca5560cd78376b3dd8b939c32ff6d39bed7c7dbc7146cbcf20469e11"
+    },
+    {
+      "identity": "soldiers:12",
+      "authored_stream_ordinal": 59,
+      "source_record_sha256": "5097f6b1942d3c0a3cd98725575ec23ff50f390c9fc2e1d28c3b638b8279de59"
+    },
+    {
+      "identity": "soldiers:13",
+      "authored_stream_ordinal": 60,
+      "source_record_sha256": "9a4f1df6b585aa4eca0b33ddfb6d546d6f3b0b0b32fe8d1a9593f52dc34d084f"
+    },
+    {
+      "identity": "soldiers:14",
+      "authored_stream_ordinal": 61,
+      "source_record_sha256": "ed936d5db616777fc4f9c11c84a1a97ea4db5f86effe64390f03359b75db5eed"
+    },
+    {
+      "identity": "soldiers:15",
+      "authored_stream_ordinal": 62,
+      "source_record_sha256": "749c17148de343feff7c6286bac162ba52b012ef2d8fa666c4d33330b59e0612"
+    },
+    {
+      "identity": "soldiers:16",
+      "authored_stream_ordinal": 63,
+      "source_record_sha256": "c8411a0861f76dfb853995c9cc64481cf9d11437111cdab73da95b0c91950124"
+    },
+    {
+      "identity": "soldiers:17",
+      "authored_stream_ordinal": 64,
+      "source_record_sha256": "92e06e8ad5d292685ccd3acf4cd284f88892a780d31e2dd50f07154e117c2040"
+    },
+    {
+      "identity": "soldiers:18",
+      "authored_stream_ordinal": 65,
+      "source_record_sha256": "6ee6f79f092b01bd3c55f3fbbde4df3424ad46d0620e5f4e608a37a86b9484c0"
+    },
+    {
+      "identity": "soldiers:19",
+      "authored_stream_ordinal": 66,
+      "source_record_sha256": "114e655a280a9322534070b735ef01bac93b9ad41a07edb5551b933625fdc08c"
+    },
+    {
+      "identity": "soldiers:20",
+      "authored_stream_ordinal": 67,
+      "source_record_sha256": "6cb1b270ac2ff74d090989b63fb060cdff5a17634ca56bdfcf513162a9c46152"
+    },
+    {
+      "identity": "soldiers:21",
+      "authored_stream_ordinal": 68,
+      "source_record_sha256": "5c8a3dddb21db7bb849c1af59937fc1fec82c44895dac712a270c40f819318d2"
+    },
+    {
+      "identity": "soldiers:22",
+      "authored_stream_ordinal": 69,
+      "source_record_sha256": "0e533fb7bd416b8a8fa2507b474608228275b94f3483b7303bc13990055f83a9"
+    },
+    {
+      "identity": "soldiers:23",
+      "authored_stream_ordinal": 70,
+      "source_record_sha256": "137e2fe0c07c0e9189263698c777e4f1c6771dce5cd9106ff9415bcaef62f78d"
+    },
+    {
+      "identity": "soldiers:24",
+      "authored_stream_ordinal": 71,
+      "source_record_sha256": "00c4f5fc9d187b2d9fbc5ff7a5e1a411a1966588413a14eafbf7f9ce7f0d7bdc"
+    },
+    {
+      "identity": "soldiers:25",
+      "authored_stream_ordinal": 72,
+      "source_record_sha256": "269d1de1dad794925360755bc0188aff3135821cee6e400d25815e728cf6f555"
+    },
+    {
+      "identity": "soldiers:26",
+      "authored_stream_ordinal": 73,
+      "source_record_sha256": "f9991a7caed4e81a6bf2fe6971ee698347ad21a40707fa5d269566f1715dfb34"
+    },
+    {
+      "identity": "soldiers:27",
+      "authored_stream_ordinal": 74,
+      "source_record_sha256": "3785c53b39a24931a19d3b2a3c415754a89d16e919456f1825718c5264b03fda"
+    },
+    {
+      "identity": "soldiers:28",
+      "authored_stream_ordinal": 75,
+      "source_record_sha256": "38e7d43161388c06b620d81fe6976a6ab39d7b625903220373a5de25a6a9f713"
+    },
+    {
+      "identity": "soldiers:29",
+      "authored_stream_ordinal": 76,
+      "source_record_sha256": "795058d05f0b0068381255bea4793cd01f711aa4c796e5040d95832026e773f0"
+    },
+    {
+      "identity": "soldiers:30",
+      "authored_stream_ordinal": 77,
+      "source_record_sha256": "9a08722b99291e83d044ba4c31d9ab8e6ec3cd5bcb19e79413a044c4ae8722ec"
+    },
+    {
+      "identity": "soldiers:31",
+      "authored_stream_ordinal": 78,
+      "source_record_sha256": "ed12e90cb3e7412e17e20680790b420fc4703750f6426efbe3a4b8f23e83ef7e"
+    },
+    {
+      "identity": "soldiers:32",
+      "authored_stream_ordinal": 79,
+      "source_record_sha256": "3ed7d454d81e3289408f5efd709159cf8068cd76fca2dbc49705cb1fe22f44a0"
+    },
+    {
+      "identity": "soldiers:33",
+      "authored_stream_ordinal": 80,
+      "source_record_sha256": "5b359a176f69711befcd6d4d200fefbaaeecef8254516cb6e5c176c8e30f7a1c"
+    },
+    {
+      "identity": "soldiers:34",
+      "authored_stream_ordinal": 81,
+      "source_record_sha256": "78464550f3de99c1b4142f6aae7a44df39c5cf0c2abb3ae15634d6ae642fcf57"
+    },
+    {
+      "identity": "soldiers:35",
+      "authored_stream_ordinal": 82,
+      "source_record_sha256": "afd931cfb8c5b1070c7a322fbd1079b1d1e9a891300071bc5fd78b8c71f34c25"
+    },
+    {
+      "identity": "soldiers:36",
+      "authored_stream_ordinal": 83,
+      "source_record_sha256": "783d978a4438903b2642242655d1ecc4b3f6654ca1e364b6f195fd5799bb3f38"
+    },
+    {
+      "identity": "soldiers:37",
+      "authored_stream_ordinal": 84,
+      "source_record_sha256": "2f173fd8f2a860f2e26fb5256275846fc973215898e3a955ce9675759659f1cb"
+    },
+    {
+      "identity": "mission-target:0",
+      "authored_stream_ordinal": 85,
+      "source_record_sha256": "1faeb99faaf1bebabcdbeaeab7c6d78c4d3ed37dfb20df511f871dc36e1fe125"
+    },
+    {
+      "identity": "mission-target:1",
+      "authored_stream_ordinal": 86,
+      "source_record_sha256": "76e755e790592d9761c1c9ec855caa01d2ea559e1fa979def7378a6ad63560d5"
+    },
+    {
+      "identity": "mission-target:2",
+      "authored_stream_ordinal": 87,
+      "source_record_sha256": "8633b391d8c982b7bd464b4f4a09dd3dddfddc83b0e6a37d7948755b04bb4c0f"
+    },
+    {
+      "identity": "mission-target:3",
+      "authored_stream_ordinal": 88,
+      "source_record_sha256": "b1b6d909042dfedec48075d896af32948eda16183821d498eca98dc0198a0c77"
+    },
+    {
+      "identity": "mission-target:4",
+      "authored_stream_ordinal": 89,
+      "source_record_sha256": "b7da85f7222c2d75af0e7d6d30d3c554a6f03a161ed6f3acdc9d1ab601ff2367"
+    },
+    {
+      "identity": "mission-target:5",
+      "authored_stream_ordinal": 90,
+      "source_record_sha256": "69dea1cf13ef6bd8877b0de5646fda484884ec759c76bd26b0cd21832aa4a7d1"
+    },
+    {
+      "identity": "mission-target:6",
+      "authored_stream_ordinal": 91,
+      "source_record_sha256": "16784d2d352b68959ecbc147d43855682022925585f2d89a37507322d17ba159"
+    },
+    {
+      "identity": "mission-target:7",
+      "authored_stream_ordinal": 92,
+      "source_record_sha256": "ac515e1fd4f1534e40f87f85b440d88c778a6cb94e0e4069a2d338792cf3c6ff"
+    },
+    {
+      "identity": "mission-target:8",
+      "authored_stream_ordinal": 93,
+      "source_record_sha256": "40eb5d91e1f206a3483c8d5191c5fba8d3516a04307e451fab2b75c4a9a456f7"
+    },
+    {
+      "identity": "mission-target:9",
+      "authored_stream_ordinal": 94,
+      "source_record_sha256": "abf39669f86f49a5859ae35db750cc4f5a62ede8b637d194a77be3d9cd2417e0"
+    },
+    {
+      "identity": "mission-target:10",
+      "authored_stream_ordinal": 95,
+      "source_record_sha256": "c06e6e6709a78e3ac891a4796e148fcf3628159c1cd135ba4c8513f2d5c29999"
+    },
+    {
+      "identity": "mission-target:11",
+      "authored_stream_ordinal": 96,
+      "source_record_sha256": "e65bd6cb7af6be42ce2c36e607e5d9ec5af1d5383fb1255f663fcdd248cd925f"
+    },
+    {
+      "identity": "mission-target:12",
+      "authored_stream_ordinal": 97,
+      "source_record_sha256": "f92fd451c4d8bc90a4026afb6da6ff7f07fb82b8a1d58f4fd92cbca6409aeeba"
+    },
+    {
+      "identity": "mission-target:13",
+      "authored_stream_ordinal": 98,
+      "source_record_sha256": "61a7d87819560d9a9c5f433480df4b5a0cfa47524bef2603b751fae054498577"
+    },
+    {
+      "identity": "mission-target:14",
+      "authored_stream_ordinal": 99,
+      "source_record_sha256": "390bb50ea6bab946af3ac22abfde6a1a06bcbfd82a78812d6c15c7d39693bcc3"
+    },
+    {
+      "identity": "mission-target:15",
+      "authored_stream_ordinal": 100,
+      "source_record_sha256": "ca4a53ad6124f9e342793e18e71b1198690d7c9174d8976df6bce73f50119a99"
+    },
+    {
+      "identity": "mission-target:16",
+      "authored_stream_ordinal": 101,
+      "source_record_sha256": "929b50167a10d8720ba06f74defc50389d5c7ced173230e1981a7d821d965566"
+    },
+    {
+      "identity": "mission-target:17",
+      "authored_stream_ordinal": 102,
+      "source_record_sha256": "1a46d23329cf4b544023dbc4aa5a638963e7fe04df66ce3cf1901e508178a2f0"
+    },
+    {
+      "identity": "mission-target:18",
+      "authored_stream_ordinal": 103,
+      "source_record_sha256": "d2cda8f32979ede1ba55e88d2383202f0888ddd0333002c4c8df1f3f2133a114"
+    },
+    {
+      "identity": "mission-target:19",
+      "authored_stream_ordinal": 104,
+      "source_record_sha256": "3c525cba0987a63ae2e6fd1edad96a6d46dba7c77f374b3da4a6264805c6c1d4"
+    },
+    {
+      "identity": "mission-target:20",
+      "authored_stream_ordinal": 105,
+      "source_record_sha256": "cf26452f1a6fa9888e89d5614c1f62386273e1a0858ddfd01df067557991c45c"
+    },
+    {
+      "identity": "mission-target:21",
+      "authored_stream_ordinal": 106,
+      "source_record_sha256": "6eeef2984812f81445c3a35c0cb2cc030d7afbb9862b8e3a6685ef8747ba3738"
+    },
+    {
+      "identity": "mission-target:22",
+      "authored_stream_ordinal": 107,
+      "source_record_sha256": "79d3cbd607dad75e221e9cb9ac3d5a6647d662384ba88243d5cc95c491f8120f"
+    },
+    {
+      "identity": "mission-target:23",
+      "authored_stream_ordinal": 108,
+      "source_record_sha256": "6807f4b40b31133ac97077f97c4fc17a1d5a6d5c4b5258344a50fd5066fc8ed1"
+    },
+    {
+      "identity": "mission-target:24",
+      "authored_stream_ordinal": 109,
+      "source_record_sha256": "40c641f8853a0b67030276ca85b45e3bafd78b2a4c3a35a06dcc1651e82cdf8a"
+    },
+    {
+      "identity": "mission-target:25",
+      "authored_stream_ordinal": 110,
+      "source_record_sha256": "7b1d65a046da0599d9b8e6841ac3500780e96fa6e89fd2681460e22ad38f5694"
+    },
+    {
+      "identity": "mission-target:26",
+      "authored_stream_ordinal": 111,
+      "source_record_sha256": "e6c7f964d7b4ab97183f07bbe666c9b32684e6af7ab79e64434a41795ae2f66e"
+    },
+    {
+      "identity": "mission-target:27",
+      "authored_stream_ordinal": 112,
+      "source_record_sha256": "7daa7faf903e46d00d2107c158ff22f76f1aec52e7ead606fbae3615573f1980"
+    },
+    {
+      "identity": "mission-target:28",
+      "authored_stream_ordinal": 113,
+      "source_record_sha256": "6660e5e38b775a78a78033c91165e73ef6e11e09ef608cf06e4cec7fb9f6828c"
+    },
+    {
+      "identity": "mission-target:29",
+      "authored_stream_ordinal": 114,
+      "source_record_sha256": "1812df99489232d2e0b06af8e36ad893df2d1eda7a3a6be609da118924ce3161"
+    },
+    {
+      "identity": "mission-target:30",
+      "authored_stream_ordinal": 115,
+      "source_record_sha256": "9c307858f4b4c71961d2c9ed04a138601f8df1565234e35156650297722ae69c"
+    },
+    {
+      "identity": "mission-target:31",
+      "authored_stream_ordinal": 116,
+      "source_record_sha256": "8fa1b51400e878a79ad9a7b68e3ca749e7844b3e3cb1dae88e93a51bafae7394"
+    },
+    {
+      "identity": "mission-target:32",
+      "authored_stream_ordinal": 117,
+      "source_record_sha256": "9ba2555a433af10cf83fb9a38e7e7bb359e61275697e7b2045fc6d0ad325a519"
+    },
+    {
+      "identity": "mission-target:33",
+      "authored_stream_ordinal": 118,
+      "source_record_sha256": "88aad3c69454253b4c3efb59e6b130146a15b8adaade2212873d6618af2b6b90"
+    },
+    {
+      "identity": "mission-target:34",
+      "authored_stream_ordinal": 119,
+      "source_record_sha256": "54a5f7c8db28c5b4b35bbd7dc33c3cf5a2d9dd67457a60e5d752ef5ecdb8b7ef"
+    },
+    {
+      "identity": "bonuses:0",
+      "authored_stream_ordinal": 120,
+      "source_record_sha256": "a52a00c44ac53c38eb3c7ac31dc14a9da3e33b6a909ef908d5a6d15bb3a519a5"
+    },
+    {
+      "identity": "bonuses:1",
+      "authored_stream_ordinal": 121,
+      "source_record_sha256": "8e58188d49a5f4d52ead53bfbf0b994d2276a77820cf2edc8a9dc4e10bdc4c52"
+    },
+    {
+      "identity": "bonuses:2",
+      "authored_stream_ordinal": 122,
+      "source_record_sha256": "12f050f076bd316f5b47aaed47f9b4ca638bc75a8b9f203193dfa144f1ba6948"
+    },
+    {
+      "identity": "mobile_elements:0",
+      "authored_stream_ordinal": 123,
+      "source_record_sha256": "2172a261b68a0ac7a9f5b0604111275fbf8bf3a85ab878d28174b4ff9a9c597b"
+    }
+  ],
+  "pins": {
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/c2-approved-loops-integration-v1/input/level-editor/library/mission-states/croisement02/source/Emb05_FoB_MP.rhm.json": "57f88930aa3110353d83cfd7082fb4809d41e73265fe3a77cd59f55daa640764",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/c2-approved-loops-integration-v1/input/level-editor/library/mission-states/croisement02/source/Croisement02.rhp.json": "12ce603eaeaafd4ec5a27ab5ec330b3e55f5065251dfaba9f190675294e15aa7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Configuration/profile.cpf.json": "13170c22728b316756839bc4e66393180c18d34396d59828f3232fb7305e3a27",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/c2-approved-loops-integration-v1/input/level-editor/library/mission-states/croisement02/reviewed-tree42-motion-v1/contracts/Emb05_FoB_MP.json": "21515240db7af492959891639d615726720d803caafd812f36f3a7f0709cd50b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-00.png": "268aecdf7558bdbedfa190fc50e576d24bd7d58b82c778146213ddd55e633992",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-01.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-02.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-03.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-04.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-05.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-06.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-07.png": "4bd03efbd60e1bbdb58fae72c6d2a6850ead95a159bb0950268dbe1fc588f58e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-08.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-09.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-10.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-11.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-12.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-13.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManStaff.rhs.d/manifest.json": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/8f788620427f61962ef6d463fe921c29a6c535afd3d8b34fcab1077ca09cafe0.png": "8f788620427f61962ef6d463fe921c29a6c535afd3d8b34fcab1077ca09cafe0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf.json": "88c4a71b227e50d08393d379ecaaa2ba1a9007a2c95dccd8f585e40da46da5cf",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34.png": "4808e956cee249e29ae98edc996470b75820b1d25333a39c80b6864ab026cf34",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/102db3acb8946c7095bd3fcbec862f59b927d15e8efbe689ca8a55d56ea41b3f.png": "102db3acb8946c7095bd3fcbec862f59b927d15e8efbe689ca8a55d56ea41b3f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/5e72346bf34261c2de9e14064d6b71c02f644fb35da1478238161975bfd34194.png": "5e72346bf34261c2de9e14064d6b71c02f644fb35da1478238161975bfd34194",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/MerryManBow.rhs.d/manifest.json": "ae88167e27907d872a250a8070be39a00d6411b84ead4877af57f4426c91b81c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Soldier B01.rhs.d/manifest.json": "5f7151bf3e0aa390d4c5a29e7650a4c661aa6c325d4001db98057e94520be9de",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/b1a838a1fc82bcbb7194910112d094a4a6af38136d70501b7917b970e712fe6b.png": "b1a838a1fc82bcbb7194910112d094a4a6af38136d70501b7917b970e712fe6b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/5f7151bf3e0aa390d4c5a29e7650a4c661aa6c325d4001db98057e94520be9de.json": "5f7151bf3e0aa390d4c5a29e7650a4c661aa6c325d4001db98057e94520be9de",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Officier B01.rhs.d/manifest.json": "61fd0925010e427800b0249d9b994c830a9eeef3e384b7944fdec216ae3b0929",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/2cc8e84e20a4dad4e8315b640502a4943badc2690a57ca7213624acc4b8bf672.png": "2cc8e84e20a4dad4e8315b640502a4943badc2690a57ca7213624acc4b8bf672",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/61fd0925010e427800b0249d9b994c830a9eeef3e384b7944fdec216ae3b0929.json": "61fd0925010e427800b0249d9b994c830a9eeef3e384b7944fdec216ae3b0929",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Archer01.rhs.d/manifest.json": "7c8bb7042a327c2d9b84ef3d9eb6b20d57287b544c7eb5a5107fbba4be1c0c26",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Characters/Guard B01.rhs.d/manifest.json": "8ba54b405a54ee40c83646876f74ec8da194d55fe86ad5dde5c8ba14d977a6f5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/57f88930aa3110353d83cfd7082fb4809d41e73265fe3a77cd59f55daa640764.json": "57f88930aa3110353d83cfd7082fb4809d41e73265fe3a77cd59f55daa640764",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/12ce603eaeaafd4ec5a27ab5ec330b3e55f5065251dfaba9f190675294e15aa7.json": "12ce603eaeaafd4ec5a27ab5ec330b3e55f5065251dfaba9f190675294e15aa7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-authored-actor-evidence-v1/resources/13170c22728b316756839bc4e66393180c18d34396d59828f3232fb7305e3a27.json": "13170c22728b316756839bc4e66393180c18d34396d59828f3232fb7305e3a27"
+  },
+  "limits": [
+    "First exact authored action/direction/frame, with no idle fallback; actual simulation may select another frame/action before the first delivered snapshot.",
+    "Unprojected screen box is qualified only for obstacle_index65535; support surfaces require exact projection.",
+    "Construction ordinals cover serialized entries only. Constructor scripts can run before actor registration; beam spawning and other script-created actors need actual runtime identity evidence.",
+    "S03-only production actor binding unchanged. No Emb05 authority or live actor appearance claimed.",
+    "Original color keys and source images are preserved; no translated substitutes or invented sprite identities."
+  ]
+}
