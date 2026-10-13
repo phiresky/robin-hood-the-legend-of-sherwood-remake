@@ -53,11 +53,14 @@ def primitives(asset):
 def hits(parts,point):
     result=[]
     for p in parts:
-        tri=p['tri'];a=tri[:,0];b=tri[:,1]-a;c=tri[:,2]-a;q=np.array(point)-a;det=b[:,0]*c[:,1]-b[:,1]*c[:,0];valid=abs(det)>1e-10
+        if '_screen_min'not in p:p['_screen_min']=p['tri'].min(1);p['_screen_max']=p['tri'].max(1)
+        selected=np.nonzero(np.all(p['_screen_min']<=np.array(point)+1e-6,axis=1)&np.all(p['_screen_max']>=np.array(point)-1e-6,axis=1))[0]
+        if not len(selected):continue
+        tri=p['tri'][selected];a=tri[:,0];b=tri[:,1]-a;c=tri[:,2]-a;q=np.array(point)-a;det=b[:,0]*c[:,1]-b[:,1]*c[:,0];valid=abs(det)>1e-10
         if not p['material'].get('doubleSided',False):valid&=det<0
         u=np.divide(q[:,0]*c[:,1]-q[:,1]*c[:,0],det,out=np.zeros_like(det),where=valid);v=np.divide(b[:,0]*q[:,1]-b[:,1]*q[:,0],det,out=np.zeros_like(det),where=valid);valid&=(u>=-1e-6)&(v>=-1e-6)&(u+v<=1+1e-6)
-        for i in np.nonzero(valid)[0]:
-            weights=np.array([1-u[i]-v[i],u[i],v[i]]);alpha=1.;sampled_rgba=None
+        for local_i in np.nonzero(valid)[0]:
+            i=int(selected[local_i]);weights=np.array([1-u[local_i]-v[local_i],u[local_i],v[local_i]]);alpha=1.;sampled_rgba=None
             if p['image']is not None:
                 uv=weights@p['uv'][i];im=p['image'];coords=[]
                 for value,size,wrap in zip(uv,[im.shape[1],im.shape[0]],[p['sampler'].get('wrapS',10497),p['sampler'].get('wrapT',10497)]):
