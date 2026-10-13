@@ -2903,3 +2903,5 @@ hidden physical surfaces from leaking into an isolated effect image without
 deleting geometry. Existing bindings and source draw order are unchanged.
 Context authority, saved appearance, and actual GPU fidelity require separate
 qualification; no scene-wide depth context is inferred.
+
+- Texture source-framing audits use pinned geometry coverage rather than background color, preserving checks on black object pixels and supporting contrasting review backgrounds.
