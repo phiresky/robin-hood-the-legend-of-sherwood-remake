@@ -205,3 +205,152 @@ fn pinned_croisement02_startup_state_trace() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires pinned mission fixtures and shared resource admission"]
+fn pinned_croisement02_climbing_real_arrow_trace() {
+    use crate::player_command::PlayerCommand as C;
+    use std::io::Write;
+    let path = std::env::var_os("ROBIN_NATIVE_MISSION_PROOF_MANIFEST").expect("fixture manifest");
+    let input: Manifest = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    assert_eq!(input.gang.as_deref(), Some("RJM"));
+    for pin in input.rhs_pins.iter().chain(&input.background_pins) {
+        pin.bytes();
+    }
+    let row = input
+        .missions
+        .iter()
+        .find(|m| m.name == "Tac02_FoB_EC")
+        .unwrap();
+    row.program_binary.bytes();
+    let (mut engine, assets) = construct(&input, row, true);
+    engine
+        .advance_frame_without_hash(
+            &assets,
+            SimulationFrameInput::default().with_post_initialize(true),
+        )
+        .unwrap();
+    for tick in 0..6000 {
+        if tick >= 8 && !engine.inner.players.user_locked {
+            break;
+        }
+        engine
+            .advance_frame_without_hash(&assets, SimulationFrameInput::default())
+            .unwrap();
+    }
+    assert!(!engine.inner.players.user_locked, "opening did not unlock");
+    let robin = engine
+        .world
+        .entities
+        .actors()
+        .find(|(_, e)| {
+            e.is_active()
+                && e.pc_data().is_some_and(|p| {
+                    p.playable
+                        && assets
+                            .profile_manager
+                            .get_character(p.profile_index)
+                            .unwrap()
+                            .profile_name
+                            == "Robin des bois"
+                })
+        })
+        .map(|(id, _)| id)
+        .expect("authored Robin");
+    let target = engine
+        .entity_id_for_index(149)
+        .expect("authored archer05 arrow target");
+    let crate::element::Entity::Target(t) = engine.inner.ent(target) else {
+        panic!("target type")
+    };
+    assert_eq!(t.target.script_class, "cible_hidden_archer05_800000ed");
+    engine
+        .advance_frame_without_hash(
+            &assets,
+            SimulationFrameInput::new(vec![
+                C::SelectPc {
+                    pc_id: robin.into(),
+                    append: false,
+                }
+                .into(),
+                C::StandUp.into(),
+            ]),
+        )
+        .unwrap();
+    for _ in 0..180 {
+        if engine.inner.ent(robin).element_data().posture() == crate::element::Posture::Upright {
+            break;
+        }
+        engine
+            .advance_frame_without_hash(&assets, SimulationFrameInput::default())
+            .unwrap();
+    }
+    assert_eq!(
+        engine.inner.ent(robin).element_data().posture(),
+        crate::element::Posture::Upright
+    );
+    assert_eq!(
+        engine
+            .inner
+            .can_shoot_with_bow_at(&assets, robin.into(), target)
+            .0,
+        crate::engine::input::BowTarget::Valid
+    );
+    assert!(!engine.patches()[17].applied && !engine.patches()[17].in_transition);
+    let ammo_before = engine.inner.get_bow_ammo_count(robin.into());
+    let mut output =
+        fs::File::create(std::env::var_os("ROBIN_STATE_TRACE_OUTPUT").expect("trace output"))
+            .unwrap();
+    let mut seen = std::collections::BTreeSet::new();
+    for tick in 0..240 {
+        let patch = &engine.patches()[17];
+        let handle = assets.entities.patch_animation_entities[17].expect("patch FX");
+        let id = engine.inner.entity_id_for_actor_handle(handle).unwrap();
+        let sprite = engine.inner.ent(id).sprite();
+        if patch.in_transition {
+            seen.insert(sprite.current_frame);
+        }
+        writeln!(output,"{}",serde_json::json!({"mission":row.name,"tick":tick,"engine_frame":engine.inner.control.frame_counter,"source_patch_index":8,"runtime_patch_index":17,"applied":patch.applied,"in_transition":patch.in_transition,"active":patch.active,"row":sprite.current_row,"frame":sprite.current_frame,"count":sprite.frame_count,"ammo":engine.inner.get_bow_ammo_count(robin.into()),"robin_position":engine.inner.ent(robin).element_data().position_map()})).unwrap();
+        let commands = match tick {
+            0 => vec![
+                C::SelectResolvedAction {
+                    pc_id: robin.into(),
+                    action: crate::profiles::Action::Bow,
+                }
+                .into(),
+            ],
+            1 => vec![
+                C::LaunchInteraction {
+                    actor: robin.into(),
+                    target,
+                    command: crate::element::Command::ShootBow,
+                    running: false,
+                }
+                .into(),
+            ],
+            _ => vec![],
+        };
+        engine
+            .advance_frame_without_hash(&assets, SimulationFrameInput::new(commands))
+            .unwrap();
+    }
+    assert_eq!(
+        seen.into_iter().collect::<Vec<_>>(),
+        vec![0, 1, 2],
+        "all three authored foliage phases must be observed"
+    );
+    assert!(engine.patches()[17].applied && !engine.patches()[17].in_transition);
+    assert!(engine.patches()[4].applied && !engine.patches()[4].in_transition);
+    assert!(engine.inner.get_bow_ammo_count(robin.into()) < ammo_before);
+    for index in [68, 69] {
+        let actor = engine.entity_id_for_index(index).unwrap();
+        assert!(
+            !engine
+                .inner
+                .ent(actor)
+                .ai_controller()
+                .unwrap()
+                .ai_is_script_locked()
+        );
+    }
+}
