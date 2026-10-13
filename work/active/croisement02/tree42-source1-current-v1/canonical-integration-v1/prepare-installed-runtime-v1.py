@@ -29,7 +29,7 @@ report={'status':'FROZEN_CURRENT_PRODUCTION_SOURCE','root':str(O),'source_checko
 
 proposal=json.loads((I/'publication-v3/publication-transaction-v4.json').read_text());writes={r['destination']:r for r in proposal['writes']}
 for source,dest in [('eight-mission-browser-v15','postinstall-eight-mission-v1'),('library-browser-v12','postinstall-library-v1')]:
- S=I/source;D=I/dest;D.mkdir(exist_ok=False);shutil.copytree(S/'root-input',D/'root-input')
+ S=I/source;D=I/dest;D.mkdir(exist_ok=False);shutil.copytree(S/'root-input',D/'root-input',ignore=shutil.ignore_patterns('overrides.json'))
  for name in ['editor.tsx','admit.py','shared_admission.py','config.json','check.js','run.mjs','browser-dependencies.mjs','reload-check.js','preflight.mjs','startup-smoke.tsx']:
   p=S/name
   if p.is_file():shutil.copyfile(p,D/name)

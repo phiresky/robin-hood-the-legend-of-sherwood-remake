@@ -2,7 +2,7 @@ from pathlib import Path
 import json,hashlib,shutil
 I=Path(__file__).resolve().parent;h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();proposal=json.loads((I/'publication-v3/publication-transaction-v5.json').read_text());writes={r['destination']:r for r in proposal['writes']};guard=(I/'library-loaded-mesh-guard-v1.js').read_text()
 for source,dest in [('postinstall-eight-mission-v1','postinstall-eight-mission-v2'),('postinstall-library-v1','postinstall-library-v2')]:
- S=I/source;D=I/dest;D.mkdir(exist_ok=False);shutil.copytree(S/'root-input',D/'root-input')
+ S=I/source;D=I/dest;D.mkdir(exist_ok=False);shutil.copytree(S/'root-input',D/'root-input',ignore=shutil.ignore_patterns('overrides.json'))
  for name in ['editor.tsx','admit.py','shared_admission.py','config.json','check.js','run.mjs','browser-dependencies.mjs','reload-check.js','preflight.mjs','startup-smoke.tsx','postinstall-scope.json']:
   p=S/name
   if p.is_file():shutil.copyfile(p,D/name)
