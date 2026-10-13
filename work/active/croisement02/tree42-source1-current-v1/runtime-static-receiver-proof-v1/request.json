@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "owner": {
+    "kind": "map-animation",
+    "index": 1
+  },
+  "source": {
+    "path": "Data/Animations/Day/Treecr02.rhs",
+    "sha256": "8ff9fbef400745bae43c13b0e85e1a48f9536d7882cdc84ae9d121c250feee4a"
+  },
+  "profile": "Croisement02 - Arbre02",
+  "model": {
+    "path": "phase-00.glb",
+    "sha256": "89d9f80b98a94e33274c8073dd4fcaf9f41b40d2d2642a4056e4be1e4222ced5"
+  },
+  "clip": "Tree42 approved physical crown cycle",
+  "placement": {
+    "matrix": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      794,
+      -1676,
+      0,
+      1
+    ],
+    "sha256": "960c44040e66203159bcffc9099f5dc8bfeb72de99fc45376ac8100dfaddc058"
+  },
+  "camera": {
+    "kind": "oblique-orthographic",
+    "elevation_deg": 35
+  },
+  "source_bounds": [
+    0,
+    0,
+    1792,
+    1152
+  ],
+  "crop": [
+    594,
+    659,
+    368,
+    357
+  ],
+  "native_anchor_minus_center": [
+    625,
+    693
+  ],
+  "receiver": {
+    "path": "qualified-tree42-receiver.json",
+    "sha256": "a291781b2b06bfa40f8676083f89cf6d5b4626438da547d1459fb61cdcf4a58b"
+  },
+  "lighting": {
+    "enabled": false,
+    "sunAzimuth": 305,
+    "sunElevation": 48,
+    "shadowOpacity": 0.4
+  },
+  "rows": [
+    {
+      "row": 0,
+      "action": 0,
+      "action_done_frame": 0,
+      "frames": [
+        {
+          "source_delay": 3,
+          "source_distance": 0,
+          "source_offset": [
+            8.0,
+            11.0
+          ],
+          "source_sound": 0,
+          "clip_time_seconds": 0.0
+        }
+      ]
+    }
+  ],
+  "component_selection": {
+    "manifest": {
+      "path": "component-roles.json",
+      "sha256": "3719ffe339508172dea4a1c989c3a5712767120a5055915ff27d4c73a49c0878"
+    },
+    "role": "static-receiver"
+  }
+}

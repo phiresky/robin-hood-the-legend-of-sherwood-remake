@@ -1,0 +1,300 @@
+{
+  "status": "CPU_BOUNDARY_AND_EXISTING_PACKED_ORACLE_PASS",
+  "historical_mask14": {
+    "packed_sha256": "7dfc009ef07e0a6f8103fe7f5ea54ca3a5b45f9e9a6b9d643fc6a93ce831f7c1",
+    "outlined": 206,
+    "scope": "Real source actor pixels with deliberately translated contact against one real native mask; not mission-placement parity"
+  },
+  "mask42_contacts": [
+    {
+      "query": {
+        "layer": 0,
+        "mapPosition": [
+          760,
+          900
+        ],
+        "screenOrigin": [
+          746,
+          820
+        ],
+        "drawHidden": false,
+        "outlineColor": 63488,
+        "depth": 16,
+        "shadowKey": 31,
+        "shadowStrength": 40
+      },
+      "applied": [
+        {
+          "id": "mask42",
+          "outlined": 0,
+          "cleared": 161
+        }
+      ],
+      "rgba_sha256": "e8a9d76c95707d0a4d07dab5adc3bf980534395b2b8928c4d172f559e5c5ec6d",
+      "scope": "Deliberately translated native actor contact, not a sampled live actor position"
+    },
+    {
+      "query": {
+        "layer": 0,
+        "mapPosition": [
+          760,
+          900
+        ],
+        "screenOrigin": [
+          746,
+          820
+        ],
+        "drawHidden": true,
+        "outlineColor": 63488,
+        "depth": 16,
+        "shadowKey": 31,
+        "shadowStrength": 40
+      },
+      "applied": [
+        {
+          "id": "mask42",
+          "outlined": 46,
+          "cleared": 127
+        }
+      ],
+      "rgba_sha256": "a64760cd18d6c17cabf1fafbfcff3daf3c1a67e0847024462ca5f3b149495c28",
+      "scope": "Deliberately translated native actor contact, not a sampled live actor position"
+    }
+  ],
+  "cases": [
+    {
+      "kind": "character-line",
+      "point": [
+        629,
+        1007.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        629,
+        1008
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        629,
+        1008.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        711,
+        1009.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        711,
+        1010
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        711,
+        1010.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        772,
+        959.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        772,
+        960
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        772,
+        960.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        827,
+        960.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        827,
+        961
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        827,
+        961.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        852,
+        1020.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        852,
+        1021
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        852,
+        1021.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        941,
+        1020.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        941,
+        1021
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        941,
+        1021.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "inactive",
+      "expected": false
+    },
+    {
+      "kind": "different-layer",
+      "expected": false
+    },
+    {
+      "kind": "projectile-only",
+      "expected": false
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        621,
+        1030.99
+      ],
+      "expected": true,
+      "order": [
+        "actor-case",
+        "map-animation:1"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        621,
+        1031
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        621,
+        1031.01
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        958,
+        1031.99
+      ],
+      "expected": true,
+      "order": [
+        "actor-case",
+        "map-animation:1"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        958,
+        1032
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        958,
+        1032.01
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    }
+  ],
+  "limits": [
+    "Tree42 contact positions are deliberate test probes, not live actor snapshots.",
+    "S03 actor construction binding remains restricted; Emb05 has no qualified actor authority.",
+    "No GPU composition or source/static separation qualification claimed.",
+    "Event-clock interface does not alter actor masks or ranks."
+  ]
+}

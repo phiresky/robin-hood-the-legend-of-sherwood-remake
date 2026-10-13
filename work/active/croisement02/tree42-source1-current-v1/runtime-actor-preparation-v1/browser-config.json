@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "status": "CPU_PREPARED_GPU_COMPOSITION_PENDING_STATIC_CAPTURE",
+  "source_owner": {
+    "kind": "map-animation",
+    "index": 1
+  },
+  "model_revision": "V27",
+  "source_mission_actor_authority": "S03_FoB_MP",
+  "ground_capture_mission": "Emb05_FoB_MP",
+  "scope": "Private shared-source Tree42 actor-mask and display-order diagnostics; not Emb05 live actor qualification.",
+  "source_alpha": "Independent original 14 source frames; never whole-model alpha.",
+  "static_capture_request": "../runtime-static-receiver-proof-v1/request.json",
+  "actor_cases": [
+    {
+      "query": {
+        "layer": 0,
+        "mapPosition": [
+          760,
+          900
+        ],
+        "screenOrigin": [
+          746,
+          820
+        ],
+        "drawHidden": false,
+        "outlineColor": 63488,
+        "depth": 16,
+        "shadowKey": 31,
+        "shadowStrength": 40
+      },
+      "applied": [
+        {
+          "id": "mask42",
+          "outlined": 0,
+          "cleared": 161
+        }
+      ],
+      "rgba_sha256": "e8a9d76c95707d0a4d07dab5adc3bf980534395b2b8928c4d172f559e5c5ec6d",
+      "scope": "Deliberately translated native actor contact, not a sampled live actor position"
+    },
+    {
+      "query": {
+        "layer": 0,
+        "mapPosition": [
+          760,
+          900
+        ],
+        "screenOrigin": [
+          746,
+          820
+        ],
+        "drawHidden": true,
+        "outlineColor": 63488,
+        "depth": 16,
+        "shadowKey": 31,
+        "shadowStrength": 40
+      },
+      "applied": [
+        {
+          "id": "mask42",
+          "outlined": 46,
+          "cleared": 127
+        }
+      ],
+      "rgba_sha256": "a64760cd18d6c17cabf1fafbfcff3daf3c1a67e0847024462ca5f3b149495c28",
+      "scope": "Deliberately translated native actor contact, not a sampled live actor position"
+    }
+  ],
+  "boundary_cases": [
+    {
+      "kind": "character-line",
+      "point": [
+        629,
+        1007.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        629,
+        1008
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        629,
+        1008.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        711,
+        1009.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        711,
+        1010
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        711,
+        1010.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        772,
+        959.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        772,
+        960
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        772,
+        960.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        827,
+        960.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        827,
+        961
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        827,
+        961.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        852,
+        1020.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        852,
+        1021
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        852,
+        1021.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        941,
+        1020.99
+      ],
+      "expected": true
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        941,
+        1021
+      ],
+      "expected": false
+    },
+    {
+      "kind": "character-line",
+      "point": [
+        941,
+        1021.01
+      ],
+      "expected": false
+    },
+    {
+      "kind": "inactive",
+      "expected": false
+    },
+    {
+      "kind": "different-layer",
+      "expected": false
+    },
+    {
+      "kind": "projectile-only",
+      "expected": false
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        621,
+        1030.99
+      ],
+      "expected": true,
+      "order": [
+        "actor-case",
+        "map-animation:1"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        621,
+        1031
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        621,
+        1031.01
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        958,
+        1031.99
+      ],
+      "expected": true,
+      "order": [
+        "actor-case",
+        "map-animation:1"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        958,
+        1032
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    },
+    {
+      "kind": "display-line-including-empty-art",
+      "point": [
+        958,
+        1032.01
+      ],
+      "expected": false,
+      "order": [
+        "map-animation:1",
+        "actor-case"
+      ]
+    }
+  ],
+  "required_gpu_assertions": [
+    "Static component capture uses exact nodes1/3/7 and excludes source node0.",
+    "Static capture composited beneath source agrees with existing full14 actual color and relevant depth; no hidden geometry removed from source role.",
+    "Original independent source alpha selects dynamic source contribution; preserve exact V27 full native colors.",
+    "Compare each native actor mask/outline composition against independent packed mask oracle.",
+    "Use complete S03 construction rank binding and explicit preview snapshots; reject Emb05 actor authority.",
+    "Check all14 source frames, before/equal/after display line, hidden/outlined actor and inactive/layer/projectile negative cases.",
+    "Native event-clock delivery and actor snapshot epoch must be separately qualified; source tick alone proves no actor behavior."
+  ],
+  "remaining_blockers": [
+    "Static-only actual capture and whole-model reconstruction comparison.",
+    "GPU composition runner and exact independent Tree42 translated-contact packed oracle still needed.",
+    "Emb05 full construction/actor authority remains deliberately unaudited.",
+    "V27 geometry/appearance pending user approval; no publication authorized."
+  ],
+  "pins": {
+    "work/active/croisement02/tree42-source1-current-v1/runtime-actor-preparation-v1/fixture.json": "152e0a3af1d0062e4c7af257dbcc00c6a560f8f33a091af4e46aaecaf71f7e2a",
+    "work/active/croisement02/tree42-source1-current-v1/runtime-actor-preparation-v1/actor-original.png": "fb6047c8f78324a8ffee573f75783a9fca2d3a585b3ccf5604d880031c3838b4",
+    "work/active/croisement02/tree42-source1-current-v1/runtime-actor-preparation-v1/level.json": "12ce603eaeaafd4ec5a27ab5ec330b3e55f5065251dfaba9f190675294e15aa7",
+    "work/active/croisement02/tree42-source1-current-v1/runtime-actor-preparation-v1/check.mjs": "32db38500d03bb8f498461cab9c87a758f9b9a38f59e6d1f0c91ff509d945e9d",
+    "work/active/croisement02/tree42-source1-current-v1/runtime-actor-preparation-v1/cpu-report.json": "e03070aec43bac92767b707343f238ed4e66c3c60df35a409abaf8f1badcfa97",
+    "level-editor/app/src/native-actor-pixels.ts": "b73b78fe6847f10f26f67a2bb1b212fca35d85fab48ac411a66d5673a299bcf0",
+    "level-editor/app/src/native-display-merge.ts": "3e5ee663775c4a418cd6a4647c11c402daec7768398ba3854e2e7564e69949c4",
+    "level-editor/app/src/native-actor-source.ts": "bf0b8889fe169a10eeb9e09aff7431bda1c4d516ab92eddc258d6102f371eb1c",
+    "level-editor/app/src/native-actor-composition.ts": "5b2d9b2b198f73a10e3681aacf1a7efa142458bdaf0b1a859d8269098ac0e5fc",
+    "level-editor/app/src/native-pixel-compositor.ts": "21d1203316b10b220a1b88c37d2434df6b18b91c7d70382cb224344cb18fbcd8"
+  }
+}
