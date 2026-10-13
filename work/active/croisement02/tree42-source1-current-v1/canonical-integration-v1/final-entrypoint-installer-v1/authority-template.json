@@ -1,0 +1,64 @@
+{
+  "status": "ROOT_TREE42_FINAL_ENTRYPOINT_INSTALL_APPROVED",
+  "root_reviewed": false,
+  "readers_quiescent": false,
+  "plan_sha256": "cba29987a595a2da5044df31ab4206d06dfc47b74ca61fae29eaa9a081e779ab",
+  "installer_sha256": "b260dcf27ca62e96794d2b5ae8b7f443a80feb2304b983d0ff7f2f3e47459a04",
+  "target_sha256s": {
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/final/croisement02/export_tree42_motion.py": "aabbd5cb2e656e810d7cc26c769ddcd4499dbcaf88efc32d2025b58b6ac83724",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/final/croisement02/reproduce_static.py": "89eec43d12864e999745e1dede2996ce2bcef538bf0710a15a0c5ec34ea5abf9",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/final/croisement02/retained-editables.json": "292e0c1cb0f0f48b10a1a3f57d32eedd45805e2b3aa61605d3ea090f066a9ecd"
+  },
+  "evidence": {
+    "runtime": {
+      "result": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/browser-v1/result.json",
+        "sha256": null
+      },
+      "closure": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/browser-v1/terminal.json",
+        "sha256": null
+      },
+      "admission": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/admission.json",
+        "sha256": null
+      },
+      "review": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/ROOT_REVIEW_REQUIRED.json",
+        "sha256": null
+      }
+    },
+    "palette": {
+      "result": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-library-v4/browser-v1/result.json",
+        "sha256": null
+      },
+      "closure": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-library-v4/browser-v1/terminal.json",
+        "sha256": null
+      },
+      "admission": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-library-v4/admission.json",
+        "sha256": null
+      },
+      "review": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-library-v4/ROOT_REVIEW_REQUIRED.json",
+        "sha256": null
+      }
+    },
+    "replay": {
+      "result": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement02/root42/final-retention-replay-v2/result.json",
+        "sha256": null
+      },
+      "admission": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement02/root42/final-retention-replay-v2/admission.json",
+        "sha256": null
+      },
+      "editable": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement02/root42/final-retention-replay-v2/editable.json",
+        "sha256": null
+      }
+    }
+  }
+}

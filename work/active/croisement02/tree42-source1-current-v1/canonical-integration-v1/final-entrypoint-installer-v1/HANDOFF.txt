@@ -1,0 +1,11 @@
+Root-only three-file installation; no manifest promotion.
+
+1. Read-only preflight: python3 install.py
+2. After installed eight-mission and library reviews plus successful final-location replay, fill authority-template.json into a NEW root-owned authority file. Pin every result, closure, admission, review and replay receipt. Set root_reviewed/readers_quiescent only after actual review and reader quiescence.
+3. Full read-only gate: python3 install.py --authority ABS_AUTHORITY --authority-sha256 SHA
+4. Root apply under existing browser/publication locks: python3 install.py --apply --authority ABS_AUTHORITY --authority-sha256 SHA --run ABS_FRESH_ACTIVE_C02_JOURNAL
+5. Then root launches: python3 ../admit-final-dispatch-v1.py --output ABS_FRESH_ACTIVE_C02_DISPATCH_OUTPUT
+   The wrapper invokes unchanged reproduce_states.py --list, extracts only tree42, then runs exactly that listed Blender command. All other state dispatches remain unexecuted. Fresh output is required.
+6. Root reviews dispatch result and installed hashes; only then merge final retention records and promote retention.json separately. This installer never modifies retention.json.
+
+The only final writes are export_tree42_motion.py, reproduce_static.py and retained-editables.json. Before hashes are supplied by the staged current-final input. Durable backup copies and a transaction journal are retained. Replacements recheck guards immediately; rollback refuses to overwrite external writer changes. Manifest bytes are checked unchanged across the transaction. No whole-map completion claim.
