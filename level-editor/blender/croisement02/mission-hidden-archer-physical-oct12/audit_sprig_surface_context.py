@@ -6,7 +6,10 @@ from build_retained_receiver_leaf_proof import load,arr,sha
 from audit_retained_receiver_leaf_proof import image_bytes
 from qualify import matrix
 ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02';C=BASE/(sys.argv[1] if len(sys.argv)>1 else 'connected-sprig-candidate-v4');OUT=BASE/'connected-sprig-candidate-v4/parent-context-v4';r=np.deg2rad(35)
-context,cb=load(OUT/'retained-tree04-context.glb');inputs=BASE/'temporal-v3-diagnostic-input/input';manifest=json.loads((inputs.parent/'original/browser-v1/manifest.json').read_text());yy,xx=np.mgrid[9:40,490:526];points=np.c_[xx.ravel()+.5,yy.ravel()+.5];cache={}
+context,cb=load(OUT/'retained-tree04-context.glb');context_nodes=[0,1,2]
+if len(sys.argv)>2:
+ OUT=(BASE/sys.argv[2] if '/' in sys.argv[2] else BASE/'connected-sprig-candidate-v4'/sys.argv[2]);cb=(OUT/'shared.bin').read_bytes();context_nodes=[0,1,2,3]
+inputs=BASE/'temporal-v3-diagnostic-input/input';manifest=json.loads((inputs.parent/'original/browser-v1/manifest.json').read_text());yy,xx=np.mgrid[9:40,490:526];points=np.c_[xx.ravel()+.5,yy.ravel()+.5];cache={}
 def trace(d,b,nodes,frame,points):
  depth=np.full(len(points),-np.inf);rgb=np.zeros((len(points),4),np.uint8);geometric=np.zeros(len(points),bool)
  sampler=d['animations'][0]['samplers'][0];times=arr(d,b,sampler['input']).ravel();weights=arr(d,b,sampler['output']).reshape(len(times),-1)[frame]
@@ -29,12 +32,14 @@ def trace(d,b,nodes,frame,points):
     geometric[pi]=True;use=use[inside];bary=np.c_[1-a[inside]-c[inside],a[inside],c[inside]];dist=(t[use,:,2]*bary).sum(1);tex=(uv[use]*bary[:,:,None]).sum(1);xy=np.floor(tex*[im.shape[1],im.shape[0]]).astype(int);xy[:,0]=np.clip(xy[:,0],0,im.shape[1]-1);xy[:,1]=np.clip(xy[:,1],0,im.shape[0]-1);rgba=im[xy[:,1],xy[:,0]];ok=(rgba[:,3]/255>cut)&(dist>depth[pi])
     if ok.any():j=np.flatnonzero(ok)[np.argmax(dist[ok])];depth[pi]=dist[j];rgb[pi]=rgba[j]
  return depth,rgb,geometric
+background=np.asarray(Image.open(ROOT/'level-editor/library/mission-states/croisement02/resources/df7939d17d06ef4a9a930aeefafb8c9571b9bfc5dd982c2b39f4c04b0e2b58d2.png').convert('RGBA'))
 rows=[]
 for frame in range(14):
+ if len(sys.argv)>2:context=json.loads((OUT/f'frame-{frame:02}.gltf').read_text())
  d,b=load(C/f'frame-{frame:02}.glb');original=np.array(Image.open(inputs.parent/'original/browser-v1'/manifest['rows'][0]['frames'][frame]['color']['path']));scope=original[9:40,490-104:526-104,3].ravel()>0;native=np.array(Image.open(inputs/f'independent-native-windows/frame-{frame:02}-source-window.png')).reshape(-1,4);owner=scope&(native[:,3]>0);receiver=scope&~owner
  # Analyze the fixed original scope; also inspect the entire proposed neighborhood.
  selected=scope|((points[:,0]>=497)&(points[:,0]<515)&(points[:,1]>=14)&(points[:,1]<29));sp=points[selected]
- od,oc,og=trace(d,b,[0],frame,sp);rd,rc,rg=trace(d,b,[1],frame,sp);pd,pc,pg=trace(context,cb,[0,1,2],frame,sp);sd=np.maximum(rd,pd);o=owner[selected];re=receiver[selected]
- row=dict(frame=frame,owner_missing_geometry=int((o&~og).sum()),receiver_missing_geometry=int((re&~(rg|pg)).sum()),receiver_missing_after_alpha=int((re&~np.isfinite(sd)).sum()),owner_occluded_by_static=int((o&np.isfinite(od)&(sd>od+1e-5)).sum()),owner_missing_after_alpha=int((o&~np.isfinite(od)).sum()),owner_occluded_positions=sp[o&np.isfinite(od)&(sd>od+1e-5)].tolist(),receiver_missing_positions=sp[re&~np.isfinite(sd)].tolist(),neighborhood_geometry_uncovered=sp[~(og|rg|pg)].tolist())
- rows.append(row);print(frame,row['receiver_missing_geometry'],row['owner_occluded_by_static'],flush=True)
-(C/('cpu-coverage-depth-with-surface-context.json' if len(sys.argv)>1 else 'parent-context-v4/cpu-coverage-depth.json')).write_text(json.dumps(dict(status='CPU_DIAGNOSTIC_NOT_BROWSER_FIDELITY',context_sha256=sha(OUT/'retained-tree04-context.glb'),rows=rows,limits=['CPU nearest texture sampling and ray depth; no production smoothing, lighting, color conversion or source draw-order pass.','Original fixed scope is unchanged.','Larger diagnostic neighborhood is not a new comparison mask.','Projected replacement boundary is not yet a welded physical junction.']),indent=2)+'\n')
+ od,oc,og=trace(d,b,[0],frame,sp);rd,rc,rg=trace(d,b,[1],frame,sp);pd,pc,pg=trace(context,cb,context_nodes,frame,sp);sd=np.maximum(rd,pd);o=owner[selected];re=receiver[selected]
+ row=dict(frame=frame,owner_missing_positions=sp[o&~og].tolist(),owner_missing_geometry=int((o&~og).sum()),receiver_missing_geometry=int((re&~(rg|pg)).sum()),receiver_missing_after_alpha=int((re&~np.isfinite(sd)).sum()),owner_occluded_by_static=int((o&np.isfinite(od)&(sd>od+1e-5)).sum()),owner_missing_after_alpha=int((o&~np.isfinite(od)).sum()),owner_occluded_positions=sp[o&np.isfinite(od)&(sd>od+1e-5)].tolist(),receiver_missing_positions=sp[re&~np.isfinite(sd)].tolist(),neighborhood_geometry_uncovered=sp[~(og|rg|pg)].tolist())
+ expected=background[sp[:,1].astype(int),sp[:,0].astype(int)];static_rgba=np.where((rd>=pd)[:,None],rc,pc);row['cpu_nearest_background_rgba_differences']=int((re&np.isfinite(sd)&(static_rgba!=expected).any(1)).sum());row['cpu_nearest_owner_rgba_differences']=int((o&np.isfinite(od)&(oc!=native[selected]).any(1)).sum());rows.append(row);print(frame,row['receiver_missing_geometry'],row['owner_occluded_by_static'],flush=True)
+(C/(('cpu-background-role-color-diagnosis.json' if len(sys.argv)>3 else ('cpu-background-role-context.json' if len(sys.argv)>2 else 'cpu-coverage-depth-with-surface-context.json') if len(sys.argv)>1 else 'parent-context-v4/cpu-coverage-depth.json'))).write_text(json.dumps(dict(status='CPU_DIAGNOSTIC_NOT_BROWSER_FIDELITY',context_sha256=sha(OUT/('shared.bin' if len(sys.argv)>2 else 'retained-tree04-context.glb')),rows=rows,limits=['CPU nearest texture sampling and ray depth; no production smoothing, lighting, color conversion or source draw-order pass.','Original fixed scope is unchanged.','Larger diagnostic neighborhood is not a new comparison mask.','Projected replacement boundary is not yet a welded physical junction.']),indent=2)+'\n')

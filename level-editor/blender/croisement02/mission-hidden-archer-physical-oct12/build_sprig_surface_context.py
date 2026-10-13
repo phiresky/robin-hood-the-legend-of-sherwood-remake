@@ -1,10 +1,12 @@
 """Keep parent coverage outside the reconstructed receiver surface projection."""
 from pathlib import Path
-import copy,json,struct,hashlib,subprocess
+import copy,json,struct,hashlib,subprocess,argparse
 import numpy as np
 from build_retained_receiver_leaf_proof import load,arr,sha
 from qualify import matrix
-ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02';OUT=BASE/'connected-sprig-candidate-v4/parent-context-v4';OUT.mkdir(exist_ok=False)
+ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02'
+parser=argparse.ArgumentParser();parser.add_argument('--candidate',default='connected-sprig-candidate-v4');parser.add_argument('--receiver');args=parser.parse_args()
+C=BASE/args.candidate;OUT=C/'parent-context-v4';OUT.mkdir(exist_ok=False)
 source=BASE/'full-parent-attachment-context-v1/untouched-full-parent.glb';d,b=load(source);before=sha(source);extra={};r=np.deg2rad(35);transforms={}
 def walk(i,parent):
  transforms[i]=parent@matrix(d['nodes'][i])
@@ -18,7 +20,12 @@ def add(a,index=False):
  ac=dict(bufferView=vi,componentType=5125 if index else 5126,count=len(a),type=kinds[a.shape[1]])
  if a.shape[1]==3:ac.update(min=a.min(0).tolist(),max=a.max(0).tolist())
  d['accessors'].append(ac);return len(d['accessors'])-1
-MASK=BASE/'connected-sprig-candidate-v4/surface-boundary-correction-v1'
+MASK=C/'surface-boundary-correction-v1'
+if args.receiver:
+ MASK.mkdir(exist_ok=False);receiver_path=BASE/args.receiver/'solid-mesh.npz';receiver=np.load(receiver_path);triangles=receiver['art_depth_vertices'][receiver['triangles'],:2]
+ (MASK/'receiver-projected-triangles.json').write_text(json.dumps(triangles.tolist()))
+ (MASK/'receiver-source.json').write_text(json.dumps(dict(path=str(receiver_path),sha256=sha(receiver_path))))
+ subprocess.run(['node',str(Path(__file__).with_name('clip_sprig_replacement_surface.cjs')),str(MASK)],check=True)
 paths=json.loads((MASK/'receiver-projection-paths.json').read_text())['paths'];extent=np.concatenate([np.asarray(p) for p in paths]);lo,hi=extent.min(0),extent.max(0)
 jobs=[]
 for pi,p in enumerate(d['meshes'][13]['primitives']):

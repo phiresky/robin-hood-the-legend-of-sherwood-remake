@@ -29,7 +29,7 @@ def orient_faces(vertices,faces):
  return faces
 def main():
  global OUT
- parser=argparse.ArgumentParser();parser.add_argument('--output');parser.add_argument('--native-background-receiver',action='store_true');parser.add_argument('--owner',default='connected-sprig-owner-v4');parser.add_argument('--receiver',default='connected-sprig-receiver-v1');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--output');parser.add_argument('--native-background-receiver',action='store_true');parser.add_argument('--anchored-root-motion',action='store_true');parser.add_argument('--owner',default='connected-sprig-owner-v4');parser.add_argument('--receiver',default='connected-sprig-receiver-v1');args=parser.parse_args()
  if args.output:OUT=BASE/args.output
  OUT.mkdir(exist_ok=False);source=INPUT/'untouched-bounded-comparator.glb';d,b=load(source);original_sha=sha(source);front,back=d['meshes'][0]['primitives']
  owner=np.load(BASE/args.owner/'solid-mesh.npz');receiver=np.load(BASE/args.receiver/'solid-mesh.npz');q=owner['art_depth_vertices'];W=np.array(d['nodes'][0]['matrix']).reshape(4,4).T
@@ -43,7 +43,8 @@ def main():
  shifts=np.array(centroids)-np.array(centroids)[0];centers=np.array([[499.5,20.5],[506.5,18],[509,24.5]])
  weights=np.exp(-np.sum((q[:,None,:2]-centers[None,:,:])**2,axis=2)/14);weights/=weights.sum(1)[:,None]
  posed=[q.copy()for _ in range(14)]
- for i in range(14):posed[i][:,:2]+=weights@shifts[i]
+ motion_blend=np.clip((np.linalg.norm(q[:,:2]-[498.4,20.7],axis=1)-2.5)/3,0,1) if args.anchored_root_motion else np.ones(len(q))
+ for i in range(14):posed[i][:,:2]+=(weights@shifts[i])*motion_blend[:,None]
  owner_world=world(q);origin=world(np.array([[505,23,945.]]))[0];owner_pos=owner_world-origin;owner_morph=[world(p)-owner_world for p in posed[1:]]
  animation=d['animations'][0];sam=animation['samplers'][0];times=arr(d,b,sam['input']).reshape(-1);phaseweights=arr(d,b,sam['output']).reshape(len(times),-1)
  # Exact barycentric outside pieces from bounded source cards. Interior replaced privately.
@@ -124,6 +125,7 @@ def main():
   rows.append(dict(frame=frame,path=str(target),sha256=sha(target),clip_time=float(times[frame]),bytes=target.stat().st_size))
  assert sha(source)==original_sha
  report=dict(status='PRIVATE_COMPLETE_BOUNDED_CANDIDATE_REQUIRES_SAVED_AUDIT_AND_GEOMETRY_REVIEW',frames=rows,original_sha256=original_sha,source_texture_bytes='Copied unchanged; native14, observed receiver front and existing inferred backs.',pose_inference=dict(method='Three source-region alpha centroid shifts, blended spatially over the connected branch mesh. Not individual leaf tracking or observed depth.',regions=regions,centroid_shifts=shifts.tolist()),receiver='Scoped reconstructed crown appearance; complement native identity unresolved. Protected wood absent from bounded scope and untouched.',outside='Original bounded geometry outside [497,14,515,29] subdivided barycentrically with original UV/colors/morphs. Full parent immutable; whole-tree integration deferred.',limits=['No actual browser/source fidelity pass claimed.','Two new closed bodies and intended common attachment need contact review.','Unknown back appearance reuses prior same-asset material, not a new approved fill.','Old exact-depth diagnostic must record intentional inferred-depth change.','No whole-map/native qualification or canonical publication.'])
+ if args.anchored_root_motion:report['pose_inference']['anchored_root']={'art_position':[498.4,20.7],'fixed_radius':2.5,'blend_distance':3,'rationale':'The physical woody attachment stays fixed while the outer foliage sways; no uniform camera-depth offset.'}
  if args.native_background_receiver:report.update(receiver='Exact native background artwork on reconstructed receiver front; physical depth still inferred.',native_background_receiver=True,background_sha256=sha(background),source_texture_bytes='Native owner frames unchanged; receiver front uses exact independently attributed background PNG; outside and inferred back materials unchanged.')
  (OUT/'construction.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(models=len(rows),bytes=sum(x['bytes']for x in rows),out=str(OUT))))
 if __name__=='__main__':main()
