@@ -13,19 +13,19 @@
     "runtime": {
       "result": {
         "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/browser-v1/result.json",
-        "sha256": null
+        "sha256": "391395a7a75537920d46311ebdc3ffbbbfa8b788477b574b8d536a8262fa9803"
       },
       "closure": {
         "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/browser-v1/terminal.json",
-        "sha256": null
+        "sha256": "e9410a3264ff6aee7cb1ae2f73553c91d0121c9596a2b6ee3029b65ae0b0be54"
       },
       "admission": {
         "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/admission.json",
-        "sha256": null
+        "sha256": "2b1b1298fb99c48593f730a14787107565b2ca591b36f1820e0dc69193d88286"
       },
       "review": {
-        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/canonical-integration-v1/postinstall-eight-mission-v4/ROOT_REVIEW_REQUIRED.json",
-        "sha256": null
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement02/tree42-publication-root-review-oct13-v1/installed-eight-missions-root-review-v2.json",
+        "sha256": "9037508c9a3e1e214bb01c100a521b4b1843888164ea80015c821933e0be1d11"
       }
     },
     "palette": {
