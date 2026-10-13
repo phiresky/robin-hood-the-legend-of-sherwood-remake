@@ -1,3 +1,7 @@
+import {
+  prepareNativeExtractionContext,
+  type NativeExtractionContext,
+} from "./native-extraction-context.ts";
 import * as THREE from "three";
 import { hasQualifiedSourceDisplayShader } from "./texture-display.ts";
 import type { NativeLoopDrawSnapshot, NativePixels } from "./native-state-presentation.ts";
@@ -78,6 +82,7 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
 
 export interface PhysicalEffectBinding {
   object: THREE.Object3D;
+  extractionContext?: NativeExtractionContext;
   tick(): number;
   binding: MissionStateContract["targets"][number];
 }
@@ -202,18 +207,43 @@ export class NativePhysicalEffectPreview {
           for (const material of Array.isArray(node.material) ? node.material : [node.material])
             validateNativeEffectMaterial(material);
         });
-        const clone = root.clone(true);
-        clone.matrixAutoUpdate = false;
-        clone.matrix.copy(root.matrixWorld);
-        const scene = new THREE.Scene();
-        scene.add(clone);
-        scene.updateMatrixWorld(true);
-        const view = nativeEffectCamera(
-          new THREE.Box3().setFromObject(clone),
-          this.native.camera_elevation_deg,
-        );
-        const pixels = renderPhysicalEffect(renderer, scene, view.camera, view.width, view.height);
-        return { ...draw, pixels, x: view.x - snapshot.origin[0], y: view.y - snapshot.origin[1] };
+        const context = bound.extractionContext
+          ? prepareNativeExtractionContext(bound.extractionContext, root, bound.binding)
+          : undefined;
+        try {
+          const clone = context?.owner ?? root.clone(true);
+          clone.matrixAutoUpdate = false;
+          clone.matrix.copy(root.matrixWorld);
+          const scene = new THREE.Scene();
+          scene.add(clone);
+          scene.updateMatrixWorld(true);
+          const depthScene = context ? new THREE.Scene() : undefined;
+          if (depthScene && context) {
+            depthScene.add(context.depth);
+            depthScene.updateMatrixWorld(true);
+          }
+          const view = nativeEffectCamera(
+            new THREE.Box3().setFromObject(clone),
+            this.native.camera_elevation_deg,
+          );
+          const pixels = renderPhysicalEffect(
+            renderer,
+            scene,
+            view.camera,
+            view.width,
+            view.height,
+            false,
+            depthScene,
+          );
+          return {
+            ...draw,
+            pixels,
+            x: view.x - snapshot.origin[0],
+            y: view.y - snapshot.origin[1],
+          };
+        } finally {
+          context?.dispose();
+        }
       }),
     };
   }
@@ -226,6 +256,7 @@ export function renderPhysicalEffect(
   width: number,
   height: number,
   preserveToneMapping = false,
+  depthContext?: THREE.Scene,
 ): NativePixels {
   if (renderer.xr.enabled || Math.max(width, height) > renderer.capabilities.maxTextureSize)
     throw new Error("Physical effect preview exceeds renderer limits");
@@ -256,6 +287,7 @@ export function renderPhysicalEffect(
     }
     renderer.setClearColor(0, 0);
     renderer.clear(true, true, false);
+    if (depthContext) renderer.render(depthContext, camera);
     renderer.render(scene, camera);
     const bytes = new Uint8Array(width * height * 4),
       data = new Uint8Array(bytes.length);

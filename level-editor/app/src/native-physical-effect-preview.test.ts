@@ -350,3 +350,44 @@ test("ownership display hook cannot launder prior or subsequently changed shader
   after.onBeforeCompile = () => {};
   assert.throws(() => validateNativeEffectMaterial(after));
 });
+
+test("receiver depth prepass runs before source color without clearing depth again", () => {
+  const f = rendererFixture(),
+    owner = new THREE.Scene(),
+    receiver = new THREE.Scene();
+  f.renderer.render = ((scene: THREE.Scene) =>
+    f.events.push(
+      scene === receiver ? "receiver-depth" : "owner-color",
+    )) as typeof f.renderer.render;
+  renderPhysicalEffect(
+    f.renderer as unknown as THREE.WebGLRenderer,
+    owner,
+    new THREE.Camera(),
+    1,
+    2,
+    false,
+    receiver,
+  );
+  assert.deepEqual(f.events, ["clear", "receiver-depth", "owner-color"]);
+  f.restored();
+});
+test("receiver prepass failure restores renderer state and never draws owner", () => {
+  const f = rendererFixture();
+  f.renderer.render = () => {
+    throw Error("receiver failure");
+  };
+  assert.throws(
+    () =>
+      renderPhysicalEffect(
+        f.renderer as unknown as THREE.WebGLRenderer,
+        new THREE.Scene(),
+        new THREE.Camera(),
+        1,
+        2,
+        false,
+        new THREE.Scene(),
+      ),
+    /receiver failure/,
+  );
+  f.restored();
+});

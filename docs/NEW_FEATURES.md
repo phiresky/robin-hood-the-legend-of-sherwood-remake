@@ -2891,3 +2891,15 @@ final animation is unsupported. Initial and applied models remain separate, and 
 the same path, hash, resource, and placement validation as endpoint models.
 This supports private review contracts; publishing models and approving their
 appearance remain separate steps.
+
+### Physical effect extraction with explicit receiver context
+
+Optional native preview bindings can supply a verified extraction context for a
+single source family. The context pins the embedded model and complete node-role
+manifest, checks the native source identity, and renders only declared static
+receivers into depth before sampling the source-owned color. Alpha holes,
+sidedness, world placement, and animated poses are preserved. This prevents
+hidden physical surfaces from leaking into an isolated effect image without
+deleting geometry. Existing bindings and source draw order are unchanged.
+Context authority, saved appearance, and actual GPU fidelity require separate
+qualification; no scene-wide depth context is inferred.
