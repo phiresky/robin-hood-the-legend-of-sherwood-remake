@@ -21,7 +21,7 @@ def main():
  # Depth traces the local receiver envelope; no uniform camera-facing offset.
  controls=[('attachment',[498.5,21,963],[503,20,954],.8,.9),('lower stem',[503,20,954],[508,23,945],.65,.8),('terminal stem',[508,23,945],[513,25.5,936],.4,.65),('upper fork',[503,20,954],[507.5,17.5,946],.5,.7),('upper foliage',[503.5,19.6,953],[507.5,17.4,946],1.65,2.1),('lower foliage',[504,22,952],[512.7,25.5,937],2.5,3.1)]
  if spec:controls=[(r['name'],r['start'],r['end'],r['half_width'],r['half_depth'])for r in spec['controls']]
- def field(points):
+ def field_chunk(points):
   ds=[]
   for name,a,b,width,depth in controls:
    a,b=np.array(a,dtype=float),np.array(b,dtype=float);mid=(a+b)/2;tangent=b-a;length=np.linalg.norm(tangent);tangent/=length
@@ -45,6 +45,10 @@ def main():
   # Smooth union makes welded branch junctions, not intersecting independent shells.
   sharpness=spec.get('union_sharpness',5) if spec else 5
   return -logsumexp(-np.array(ds)*sharpness,axis=0)/sharpness
+ def field(points):
+  # Bound temporary field storage independently of the total mesh resolution.
+  batch=50000
+  return np.concatenate([field_chunk(points[i:i+batch])for i in range(0,len(points),batch)])
  step=spec.get('grid_step',.35) if spec else .45;bounds=spec['grid_bounds'] if spec else [(495,517),(13,30),(930,969)];axes=[np.arange(a,b+step,step)for a,b in bounds]
  grid=np.stack(np.meshgrid(*axes,indexing='ij'),axis=-1);shape=grid.shape[:3];points=grid.reshape(-1,3);f=field(points);index=np.arange(len(points)).reshape(shape)
  offsets=[(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)]
