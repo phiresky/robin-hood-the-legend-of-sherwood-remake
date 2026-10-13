@@ -1,0 +1,29 @@
+{
+  "status": "YORK_LATEST_TWO_HOUSE_SCOPE_RECONCILED_CPU_CHECKS_COMPLETE_RENDER_READBACK_PENDING",
+  "candidate_sha256": "e0bf82428c7954b2a191ef5ceece70b7a9f3efc6ff6697f32e327b45e62b1e83",
+  "owner": "/root/tree42_resume_v90",
+  "source650_owner": "/root/york650_owner_contract (historical; root reconciliation required)",
+  "source650_modified": false,
+  "live_jobs": [],
+  "last_worker_job": {
+    "session": 70110,
+    "exit_code": 0,
+    "kind": "read-only whole-scene Blender geometry audit",
+    "peak_rss": "not captured; subsequent whole-scene loads require shared admission"
+  },
+  "proofs": [
+    "cpu-source-audit-v1/report.json",
+    "saved-geometry-cpu-v1/report.json",
+    "source-frame-audit-v2/report.json",
+    "source-frame-audit-v2/camera-drift-pixels.json"
+  ],
+  "next_command": "python3 work/active/york/tree42-worker-resume-v1/recipes/admit-readback-v1.py",
+  "next_job_state": "Prepared and --verify-only passed; do not queue until root releases C02 priority",
+  "remaining": [
+    "Actual saved frozen-camera readback and pixel/receiver comparison",
+    "Resolve source650 separately before any affected ownership split",
+    "Known-material qualification and grouped geometry/input approval before synthesis"
+  ],
+  "canonical_writes": false,
+  "new_approval_assumed": false
+}
