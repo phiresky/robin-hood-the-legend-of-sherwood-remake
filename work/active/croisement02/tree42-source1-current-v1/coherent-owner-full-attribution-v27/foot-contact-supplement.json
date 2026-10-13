@@ -1,0 +1,92 @@
+{
+  "status": "PASS_14_ACTUAL_OLD_NEW_GROUND_FOOT_OCCLUSION_IDENTICAL",
+  "rows": [
+    {
+      "phase": 0,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 1,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 2,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 3,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 4,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 5,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 6,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 7,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 8,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 9,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 10,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 11,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 12,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    },
+    {
+      "phase": 13,
+      "old_foot_occluded_pixels": 59,
+      "new_foot_occluded_pixels": 59,
+      "foot_domain_changed": 0
+    }
+  ],
+  "limits": [
+    "Comparison uses actual saved depth buffers and approved receiver depth. This is not actor sorting qualification."
+  ]
+}

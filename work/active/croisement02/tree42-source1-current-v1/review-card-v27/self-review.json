@@ -1,0 +1,15 @@
+{
+  "status": "SELF_REVIEW_COMPLETE_AWAITING_ROOT_REVIEW",
+  "viewed": [
+    "All16 V26 corrected upright orbit captures in two matched contact sheets",
+    "All14 actual V27 original-source/depth-composite comparisons in two sheets"
+  ],
+  "findings": [
+    "Crown silhouette and trunk contact remain broad and upright at both inspected poses and allfour angles.",
+    "Source1 matches native frame-by-frame; two V26 raster omissions are corrected without atlas changes.",
+    "Ground reveals and retained wood remain visually distinct from original background and are disclosed.",
+    "A few gray retained wood texels remain; no hidden repaint or approval claim."
+  ],
+  "comparison_status": "PASS_ACTUAL_NATIVE_AND_V26_OUTSIDE_PRESERVATION",
+  "broader_comparison_status": "ACTUAL_SCOPED_SOURCE_STATIC_PRESERVATION_FAIL"
+}

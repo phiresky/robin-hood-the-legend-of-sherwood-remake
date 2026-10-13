@@ -1,0 +1,125 @@
+{
+  "id": "croisement02-tree42-source1-fixed-receiver-v27",
+  "title": "Tree42 \u2014 separate swaying foliage from fixed background and branches",
+  "status": "AWAITING_ROOT_REVIEW_NOT_USER_APPROVED",
+  "approval_scope": [
+    "Fourteen phase-specific geometry and appearance states, including a coherent21unit camera-ray depth shift of the moving foliage",
+    "Original phase0 fixed crown receiver with source-background artwork on observed support and a0.75unit corner continuation",
+    "Preserved wood, approved ground revealed between leaves, and the disclosed preexisting gray wood texels",
+    "One source cell uniformly subdivided to close a raster boundary gap; no texture or alpha repaint"
+  ],
+  "not_covered": [
+    "Runtime source/static component integration",
+    "Whole-mission native layer/actor sorting",
+    "Blanket exemption from original baseline differences",
+    "New approval of ground texture or unrelated map assets"
+  ],
+  "models": [
+    {
+      "phase": 0,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-00.glb",
+      "sha256": "89d9f80b98a94e33274c8073dd4fcaf9f41b40d2d2642a4056e4be1e4222ced5"
+    },
+    {
+      "phase": 1,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-01.glb",
+      "sha256": "6f339818c61ab40efe58cf8766a76134b3f65932e026e911e615139c20c22070"
+    },
+    {
+      "phase": 2,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-02.glb",
+      "sha256": "0f3927e8cc0a6207c51244a4dd2cc68931a68f37714d1f5c5d1b16772aa87b32"
+    },
+    {
+      "phase": 3,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-03.glb",
+      "sha256": "321775b64d05f9ad437eb4c2935968604f52c3fbe52718cbe14e849ddea6e231"
+    },
+    {
+      "phase": 4,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-04.glb",
+      "sha256": "7b69156729a376e9f3b871f24c07f97e3a3b7f73105f9d3c7466b905c4c505f3"
+    },
+    {
+      "phase": 5,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-05.glb",
+      "sha256": "7609a786371b7725651cfedb495da5a1ad806c25a56b86ee6be43c04708ff763"
+    },
+    {
+      "phase": 6,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-06.glb",
+      "sha256": "32cde169ff54835bc6808593cf0c5ed7d6e8f6e2ffb9d721ea702e24798fb51f"
+    },
+    {
+      "phase": 7,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-07.glb",
+      "sha256": "08a1db944945d7ca4d69964238dd409c8aa010fac6cecbd273d6cdf41d7b91e2"
+    },
+    {
+      "phase": 8,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-08.glb",
+      "sha256": "32cde169ff54835bc6808593cf0c5ed7d6e8f6e2ffb9d721ea702e24798fb51f"
+    },
+    {
+      "phase": 9,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-09.glb",
+      "sha256": "7609a786371b7725651cfedb495da5a1ad806c25a56b86ee6be43c04708ff763"
+    },
+    {
+      "phase": 10,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-10.glb",
+      "sha256": "7b69156729a376e9f3b871f24c07f97e3a3b7f73105f9d3c7466b905c4c505f3"
+    },
+    {
+      "phase": 11,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-11.glb",
+      "sha256": "321775b64d05f9ad437eb4c2935968604f52c3fbe52718cbe14e849ddea6e231"
+    },
+    {
+      "phase": 12,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-12.glb",
+      "sha256": "0f3927e8cc0a6207c51244a4dd2cc68931a68f37714d1f5c5d1b16772aa87b32"
+    },
+    {
+      "phase": 13,
+      "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v27/phase-13.glb",
+      "sha256": "6f339818c61ab40efe58cf8766a76134b3f65932e026e911e615139c20c22070"
+    }
+  ],
+  "evidence": {
+    "actual_native_all14_exact": true,
+    "actual_all103_scoped_static_samples_exact": true,
+    "actual_V26_outside_RGBA_depth_exact": true,
+    "only_actual_RGB_changes_from_V26": [
+      {
+        "phase": 6,
+        "pixels": [
+          [
+            174,
+            192
+          ]
+        ]
+      },
+      {
+        "phase": 8,
+        "pixels": [
+          [
+            174,
+            192
+          ]
+        ]
+      }
+    ],
+    "V26_orbit_reuse": "Actual V26 corrected-axis views at poses0/7. V27 preserves original vertex/morph attributes, materials, role data and all unrelated geometry; one cell is uniformly interpolated within8.54e-6units of its original planes. These are honestly labeled V26 views, not new V27 oblique captures.",
+    "original_baseline_comparison": "ACTUAL_SCOPED_SOURCE_STATIC_PRESERVATION_FAIL"
+  },
+  "disclosures": [
+    "Moving foliage shifts21worldunits along original art-camera ray (~12.05vertical and17.20horizontal); source projection remains unchanged. This hidden-depth hypothesis needs explicit review.",
+    "Crown remains3013 closed original-grid cell components; closure does not mean one connected botanical canopy.",
+    "At phase7,12751 actual raw pixels outside source1 differ from old V3. Of12178 independently background-only changed pixels,11777 match original background after approved receiver composition;371 expose approved ground and30 expose retained wood.573 possible other-layer pixels remain conservatively attributed.",
+    "All14 native source pixels remain exact after depth composition with approved receiver.59 fixed trunk-foot pixels lie behind that receiver, zero animated source pixels do.",
+    "Full crop native-background equality is not claimed:10165 background-domain pixels at phase7 differ, including preexisting approved ground/wood.",
+    "A few retained wood texels are gray; wood geometry/materials/UV/images are unchanged. At137,181 original wood triangle2570 matches actual gray41/41/41 and depth54950.",
+    "Actual view compositing is deterministic from saved GPU model color/depth and approved receiver color/depth, not a whole-mission GPU capture."
+  ]
+}

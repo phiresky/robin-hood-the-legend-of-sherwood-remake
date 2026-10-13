@@ -1,0 +1,5157 @@
+{
+  "status": "RETAINED_WOOD_PROVENANCE_CHECK",
+  "rows": [
+    {
+      "phase": 0,
+      "opaque_nonexact_count": 0,
+      "wood_rgba_and_depth_exact": 0,
+      "wood_rgba_exact": 0,
+      "points": []
+    },
+    {
+      "phase": 1,
+      "opaque_nonexact_count": 0,
+      "wood_rgba_and_depth_exact": 0,
+      "wood_rgba_exact": 0,
+      "points": []
+    },
+    {
+      "phase": 2,
+      "opaque_nonexact_count": 0,
+      "wood_rgba_and_depth_exact": 0,
+      "wood_rgba_exact": 0,
+      "points": []
+    },
+    {
+      "phase": 3,
+      "opaque_nonexact_count": 3,
+      "wood_rgba_and_depth_exact": 0,
+      "wood_rgba_exact": 3,
+      "points": [
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            132,
+            188
+          ],
+          "actual_model": [
+            82,
+            65,
+            33,
+            255
+          ],
+          "actual_depth": 54978,
+          "native_background": [
+            99,
+            73,
+            41,
+            255
+          ],
+          "approved_ground": [
+            134,
+            89,
+            11,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            82,
+            65,
+            33,
+            255
+          ],
+          "retained_wood_cpu_depth": 54977,
+          "material": 3,
+          "triangle": 3215,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "opaque_nonexact_count": 9,
+      "wood_rgba_and_depth_exact": 4,
+      "wood_rgba_exact": 9,
+      "points": [
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 1583,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54955,
+          "material": 3,
+          "triangle": 2545,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 3218,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54958,
+          "material": 3,
+          "triangle": 3219,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            227,
+            222
+          ],
+          "actual_model": [
+            43,
+            43,
+            43,
+            255
+          ],
+          "actual_depth": 55194,
+          "native_background": [
+            247,
+            195,
+            74,
+            255
+          ],
+          "approved_ground": [
+            147,
+            110,
+            26,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            43,
+            43,
+            43,
+            255
+          ],
+          "retained_wood_cpu_depth": 55195,
+          "material": 3,
+          "triangle": 5339,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55441,
+          "material": 3,
+          "triangle": 5128,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54982,
+          "material": 4,
+          "triangle": 122,
+          "rgba_exact": true,
+          "depth_exact": false
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "opaque_nonexact_count": 18,
+      "wood_rgba_and_depth_exact": 12,
+      "wood_rgba_exact": 17,
+      "points": [
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54956,
+          "material": 3,
+          "triangle": 812,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 1583,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "retained_wood_cpu_depth": 55096,
+          "material": 3,
+          "triangle": 881,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54910,
+          "material": 3,
+          "triangle": 2173,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54955,
+          "material": 3,
+          "triangle": 2545,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            71,
+            46,
+            8,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 2547,
+          "rgba_exact": false,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 3218,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54958,
+          "material": 3,
+          "triangle": 3219,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 4624,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55441,
+          "material": 3,
+          "triangle": 5128,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "retained_wood_cpu_depth": 55486,
+          "material": 3,
+          "triangle": 5998,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54982,
+          "material": 4,
+          "triangle": 122,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55574,
+          "material": 3,
+          "triangle": 5127,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "retained_wood_cpu_depth": 54969,
+          "material": 4,
+          "triangle": 148,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "retained_wood_cpu_depth": 54981,
+          "material": 4,
+          "triangle": 214,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 55023,
+          "material": 3,
+          "triangle": 6612,
+          "rgba_exact": true,
+          "depth_exact": true
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "opaque_nonexact_count": 25,
+      "wood_rgba_and_depth_exact": 19,
+      "wood_rgba_exact": 24,
+      "points": [
+        {
+          "xy": [
+            178,
+            113
+          ],
+          "actual_model": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "actual_depth": 54947,
+          "native_background": [
+            24,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            50,
+            40,
+            30,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "retained_wood_cpu_depth": 54947,
+          "material": 3,
+          "triangle": 268,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54956,
+          "material": 3,
+          "triangle": 812,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 1583,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "retained_wood_cpu_depth": 55096,
+          "material": 3,
+          "triangle": 881,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54910,
+          "material": 3,
+          "triangle": 2173,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            151,
+            171
+          ],
+          "actual_model": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "actual_depth": 54953,
+          "native_background": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "approved_ground": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "retained_wood_cpu_depth": 54953,
+          "material": 3,
+          "triangle": 2610,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54955,
+          "material": 3,
+          "triangle": 2545,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            71,
+            46,
+            8,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 2547,
+          "rgba_exact": false,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 3218,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54958,
+          "material": 3,
+          "triangle": 3219,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            114,
+            192
+          ],
+          "actual_model": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "actual_depth": 54952,
+          "native_background": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "retained_wood_cpu_depth": 54952,
+          "material": 3,
+          "triangle": 3868,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            114,
+            193
+          ],
+          "actual_model": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "actual_depth": 54977,
+          "native_background": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "approved_ground": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54977,
+          "material": 3,
+          "triangle": 3866,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            106,
+            205
+          ],
+          "actual_model": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "actual_depth": 54926,
+          "native_background": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "retained_wood_cpu_depth": 54926,
+          "material": 3,
+          "triangle": 4431,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 4624,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            109,
+            224
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54929,
+          "native_background": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "approved_ground": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54929,
+          "material": 3,
+          "triangle": 5464,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55441,
+          "material": 3,
+          "triangle": 5128,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "retained_wood_cpu_depth": 55486,
+          "material": 3,
+          "triangle": 5998,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54982,
+          "material": 4,
+          "triangle": 122,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55574,
+          "material": 3,
+          "triangle": 5127,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            198,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55584,
+          "native_background": [
+            140,
+            146,
+            24,
+            255
+          ],
+          "approved_ground": [
+            149,
+            123,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55584,
+          "material": 3,
+          "triangle": 5119,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "retained_wood_cpu_depth": 54969,
+          "material": 4,
+          "triangle": 148,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "retained_wood_cpu_depth": 54981,
+          "material": 4,
+          "triangle": 214,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 55023,
+          "material": 3,
+          "triangle": 6612,
+          "rgba_exact": true,
+          "depth_exact": true
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "opaque_nonexact_count": 30,
+      "wood_rgba_and_depth_exact": 24,
+      "wood_rgba_exact": 29,
+      "points": [
+        {
+          "xy": [
+            178,
+            113
+          ],
+          "actual_model": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "actual_depth": 54947,
+          "native_background": [
+            24,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            50,
+            40,
+            30,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "retained_wood_cpu_depth": 54947,
+          "material": 3,
+          "triangle": 268,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54956,
+          "material": 3,
+          "triangle": 812,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            153,
+            136
+          ],
+          "actual_model": [
+            77,
+            59,
+            16,
+            255
+          ],
+          "actual_depth": 54963,
+          "native_background": [
+            90,
+            56,
+            16,
+            255
+          ],
+          "approved_ground": [
+            78,
+            59,
+            31,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            77,
+            59,
+            16,
+            255
+          ],
+          "retained_wood_cpu_depth": 54963,
+          "material": 3,
+          "triangle": 641,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 1583,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "retained_wood_cpu_depth": 55096,
+          "material": 3,
+          "triangle": 881,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54910,
+          "material": 3,
+          "triangle": 2173,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            151,
+            171
+          ],
+          "actual_model": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "actual_depth": 54953,
+          "native_background": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "approved_ground": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "retained_wood_cpu_depth": 54953,
+          "material": 3,
+          "triangle": 2610,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54955,
+          "material": 3,
+          "triangle": 2545,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            71,
+            46,
+            8,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 2547,
+          "rgba_exact": false,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 3218,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54958,
+          "material": 3,
+          "triangle": 3219,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            287,
+            187
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54979,
+          "native_background": [
+            57,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            57,
+            48,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 54979,
+          "material": 3,
+          "triangle": 3350,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            114,
+            192
+          ],
+          "actual_model": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "actual_depth": 54952,
+          "native_background": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "retained_wood_cpu_depth": 54952,
+          "material": 3,
+          "triangle": 3868,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            114,
+            193
+          ],
+          "actual_model": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "actual_depth": 54977,
+          "native_background": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "approved_ground": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54977,
+          "material": 3,
+          "triangle": 3866,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            106,
+            205
+          ],
+          "actual_model": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "actual_depth": 54926,
+          "native_background": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "retained_wood_cpu_depth": 54926,
+          "material": 3,
+          "triangle": 4431,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            211
+          ],
+          "actual_model": [
+            74,
+            74,
+            74,
+            255
+          ],
+          "actual_depth": 55064,
+          "native_background": [
+            82,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            81,
+            77,
+            2,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            74,
+            74,
+            74,
+            255
+          ],
+          "retained_wood_cpu_depth": 55064,
+          "material": 3,
+          "triangle": 5298,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 4624,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            109,
+            224
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54929,
+          "native_background": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "approved_ground": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54929,
+          "material": 3,
+          "triangle": 5464,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            106,
+            228
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54933,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54933,
+          "material": 3,
+          "triangle": 5488,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            105,
+            230
+          ],
+          "actual_model": [
+            23,
+            16,
+            5,
+            255
+          ],
+          "actual_depth": 54964,
+          "native_background": [
+            90,
+            65,
+            16,
+            255
+          ],
+          "approved_ground": [
+            90,
+            65,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            23,
+            16,
+            5,
+            255
+          ],
+          "retained_wood_cpu_depth": 54964,
+          "material": 3,
+          "triangle": 5486,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55441,
+          "material": 3,
+          "triangle": 5128,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "retained_wood_cpu_depth": 55486,
+          "material": 3,
+          "triangle": 5998,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54982,
+          "material": 4,
+          "triangle": 122,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55574,
+          "material": 3,
+          "triangle": 5127,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            198,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55584,
+          "native_background": [
+            140,
+            146,
+            24,
+            255
+          ],
+          "approved_ground": [
+            149,
+            123,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55584,
+          "material": 3,
+          "triangle": 5119,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "retained_wood_cpu_depth": 54969,
+          "material": 4,
+          "triangle": 148,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "retained_wood_cpu_depth": 54981,
+          "material": 4,
+          "triangle": 214,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 55023,
+          "material": 3,
+          "triangle": 6612,
+          "rgba_exact": true,
+          "depth_exact": true
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "opaque_nonexact_count": 25,
+      "wood_rgba_and_depth_exact": 19,
+      "wood_rgba_exact": 24,
+      "points": [
+        {
+          "xy": [
+            178,
+            113
+          ],
+          "actual_model": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "actual_depth": 54947,
+          "native_background": [
+            24,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            50,
+            40,
+            30,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "retained_wood_cpu_depth": 54947,
+          "material": 3,
+          "triangle": 268,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54956,
+          "material": 3,
+          "triangle": 812,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 1583,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "retained_wood_cpu_depth": 55096,
+          "material": 3,
+          "triangle": 881,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54910,
+          "material": 3,
+          "triangle": 2173,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            151,
+            171
+          ],
+          "actual_model": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "actual_depth": 54953,
+          "native_background": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "approved_ground": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "retained_wood_cpu_depth": 54953,
+          "material": 3,
+          "triangle": 2610,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54955,
+          "material": 3,
+          "triangle": 2545,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            71,
+            46,
+            8,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 2547,
+          "rgba_exact": false,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 3218,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54958,
+          "material": 3,
+          "triangle": 3219,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            114,
+            192
+          ],
+          "actual_model": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "actual_depth": 54952,
+          "native_background": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "retained_wood_cpu_depth": 54952,
+          "material": 3,
+          "triangle": 3868,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            114,
+            193
+          ],
+          "actual_model": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "actual_depth": 54977,
+          "native_background": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "approved_ground": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54977,
+          "material": 3,
+          "triangle": 3866,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            106,
+            205
+          ],
+          "actual_model": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "actual_depth": 54926,
+          "native_background": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "retained_wood_cpu_depth": 54926,
+          "material": 3,
+          "triangle": 4431,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 4624,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            109,
+            224
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54929,
+          "native_background": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "approved_ground": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54929,
+          "material": 3,
+          "triangle": 5464,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55441,
+          "material": 3,
+          "triangle": 5128,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "retained_wood_cpu_depth": 55486,
+          "material": 3,
+          "triangle": 5998,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54982,
+          "material": 4,
+          "triangle": 122,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55574,
+          "material": 3,
+          "triangle": 5127,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            198,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55584,
+          "native_background": [
+            140,
+            146,
+            24,
+            255
+          ],
+          "approved_ground": [
+            149,
+            123,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55584,
+          "material": 3,
+          "triangle": 5119,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "retained_wood_cpu_depth": 54969,
+          "material": 4,
+          "triangle": 148,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "retained_wood_cpu_depth": 54981,
+          "material": 4,
+          "triangle": 214,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 55023,
+          "material": 3,
+          "triangle": 6612,
+          "rgba_exact": true,
+          "depth_exact": true
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "opaque_nonexact_count": 18,
+      "wood_rgba_and_depth_exact": 12,
+      "wood_rgba_exact": 17,
+      "points": [
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54956,
+          "material": 3,
+          "triangle": 812,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 1583,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "retained_wood_cpu_depth": 55096,
+          "material": 3,
+          "triangle": 881,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54910,
+          "material": 3,
+          "triangle": 2173,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54955,
+          "material": 3,
+          "triangle": 2545,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            71,
+            46,
+            8,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 2547,
+          "rgba_exact": false,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 3218,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54958,
+          "material": 3,
+          "triangle": 3219,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 4624,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55441,
+          "material": 3,
+          "triangle": 5128,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "retained_wood_cpu_depth": 55486,
+          "material": 3,
+          "triangle": 5998,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54982,
+          "material": 4,
+          "triangle": 122,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55574,
+          "material": 3,
+          "triangle": 5127,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "retained_wood_cpu_depth": 54969,
+          "material": 4,
+          "triangle": 148,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "retained_wood_cpu_depth": 54981,
+          "material": 4,
+          "triangle": 214,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 55023,
+          "material": 3,
+          "triangle": 6612,
+          "rgba_exact": true,
+          "depth_exact": true
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "opaque_nonexact_count": 9,
+      "wood_rgba_and_depth_exact": 4,
+      "wood_rgba_exact": 9,
+      "points": [
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "retained_wood_cpu_depth": 54954,
+          "material": 3,
+          "triangle": 1583,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "retained_wood_cpu_depth": 54955,
+          "material": 3,
+          "triangle": 2545,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "retained_wood_cpu_depth": 54950,
+          "material": 3,
+          "triangle": 3218,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "retained_wood_cpu_depth": 54958,
+          "material": 3,
+          "triangle": 3219,
+          "rgba_exact": true,
+          "depth_exact": true
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            227,
+            222
+          ],
+          "actual_model": [
+            43,
+            43,
+            43,
+            255
+          ],
+          "actual_depth": 55194,
+          "native_background": [
+            247,
+            195,
+            74,
+            255
+          ],
+          "approved_ground": [
+            147,
+            110,
+            26,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            43,
+            43,
+            43,
+            255
+          ],
+          "retained_wood_cpu_depth": 55195,
+          "material": 3,
+          "triangle": 5339,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "retained_wood_cpu_depth": 55441,
+          "material": 3,
+          "triangle": 5128,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "retained_wood_cpu_depth": 54982,
+          "material": 4,
+          "triangle": 122,
+          "rgba_exact": true,
+          "depth_exact": false
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "opaque_nonexact_count": 3,
+      "wood_rgba_and_depth_exact": 0,
+      "wood_rgba_exact": 3,
+      "points": [
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "retained_wood_cpu_depth": 54914,
+          "material": 3,
+          "triangle": 2172,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            132,
+            188
+          ],
+          "actual_model": [
+            82,
+            65,
+            33,
+            255
+          ],
+          "actual_depth": 54978,
+          "native_background": [
+            99,
+            73,
+            41,
+            255
+          ],
+          "approved_ground": [
+            134,
+            89,
+            11,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            82,
+            65,
+            33,
+            255
+          ],
+          "retained_wood_cpu_depth": 54977,
+          "material": 3,
+          "triangle": 3215,
+          "rgba_exact": true,
+          "depth_exact": false
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ],
+          "retained_wood_cpu_rgba": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "retained_wood_cpu_depth": 54987,
+          "material": 3,
+          "triangle": 4119,
+          "rgba_exact": true,
+          "depth_exact": false
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "opaque_nonexact_count": 0,
+      "wood_rgba_and_depth_exact": 0,
+      "wood_rgba_exact": 0,
+      "points": []
+    },
+    {
+      "phase": 13,
+      "opaque_nonexact_count": 0,
+      "wood_rgba_and_depth_exact": 0,
+      "wood_rgba_exact": 0,
+      "points": []
+    }
+  ],
+  "limits": [
+    "Wood positions/materials/UV/images are byte-preserved by the independent V27 representation proof.",
+    "CPU source ray comparison is supplemental; discrepancies are explicit rather than assigned a relaxed depth tolerance.",
+    "Unchanged approved wood can differ from native background artwork and still needs scope disclosure; this is not full native-background parity."
+  ]
+}

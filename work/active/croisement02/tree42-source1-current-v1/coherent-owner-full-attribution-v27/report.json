@@ -1,0 +1,4184 @@
+{
+  "status": "ACTUAL_SOURCE_AND_GROUND_DEPTH_COMPOSITION_CHECKED_BACKGROUND_DIFFERENCES_DISCLOSED",
+  "rows": [
+    {
+      "phase": 0,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 8,
+      "changed_possible_other_contributor": 7,
+      "changed_background_only": 1,
+      "changed_background_now_native_exact_after_depth_composition": 1,
+      "changed_background_exposes_approved_ground_not_native": 0,
+      "changed_background_model_opaque_not_native": 0,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 94902,
+      "all_independent_background_native_exact": 84389,
+      "all_independent_background_nonexact": 10513,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [],
+      "background_regressions": []
+    },
+    {
+      "phase": 1,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 412,
+      "changed_possible_other_contributor": 11,
+      "changed_background_only": 401,
+      "changed_background_now_native_exact_after_depth_composition": 401,
+      "changed_background_exposes_approved_ground_not_native": 0,
+      "changed_background_model_opaque_not_native": 0,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 94910,
+      "all_independent_background_native_exact": 84472,
+      "all_independent_background_nonexact": 10438,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [],
+      "background_regressions": []
+    },
+    {
+      "phase": 2,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 1049,
+      "changed_possible_other_contributor": 25,
+      "changed_background_only": 1024,
+      "changed_background_now_native_exact_after_depth_composition": 1019,
+      "changed_background_exposes_approved_ground_not_native": 5,
+      "changed_background_model_opaque_not_native": 0,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 94982,
+      "all_independent_background_native_exact": 84607,
+      "all_independent_background_nonexact": 10375,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [],
+      "background_regressions": []
+    },
+    {
+      "phase": 3,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 2899,
+      "changed_possible_other_contributor": 94,
+      "changed_background_only": 2805,
+      "changed_background_now_native_exact_after_depth_composition": 2763,
+      "changed_background_exposes_approved_ground_not_native": 39,
+      "changed_background_model_opaque_not_native": 3,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 95031,
+      "all_independent_background_native_exact": 84705,
+      "all_independent_background_nonexact": 10326,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            188
+          ],
+          "actual_model": [
+            82,
+            65,
+            33,
+            255
+          ],
+          "actual_depth": 54978,
+          "native_background": [
+            99,
+            73,
+            41,
+            255
+          ],
+          "approved_ground": [
+            134,
+            89,
+            11,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        }
+      ],
+      "background_regressions": []
+    },
+    {
+      "phase": 4,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 5404,
+      "changed_possible_other_contributor": 215,
+      "changed_background_only": 5189,
+      "changed_background_now_native_exact_after_depth_composition": 5063,
+      "changed_background_exposes_approved_ground_not_native": 117,
+      "changed_background_model_opaque_not_native": 9,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 95056,
+      "all_independent_background_native_exact": 84782,
+      "all_independent_background_nonexact": 10274,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        },
+        {
+          "xy": [
+            227,
+            222
+          ],
+          "actual_model": [
+            43,
+            43,
+            43,
+            255
+          ],
+          "actual_depth": 55194,
+          "native_background": [
+            247,
+            195,
+            74,
+            255
+          ],
+          "approved_ground": [
+            147,
+            110,
+            26,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ]
+        }
+      ],
+      "background_regressions": []
+    },
+    {
+      "phase": 5,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 8107,
+      "changed_possible_other_contributor": 339,
+      "changed_background_only": 7768,
+      "changed_background_now_native_exact_after_depth_composition": 7547,
+      "changed_background_exposes_approved_ground_not_native": 203,
+      "changed_background_model_opaque_not_native": 18,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 95088,
+      "all_independent_background_native_exact": 84852,
+      "all_independent_background_nonexact": 10236,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ]
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ]
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ]
+        }
+      ],
+      "background_regressions": []
+    },
+    {
+      "phase": 6,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 10646,
+      "changed_possible_other_contributor": 462,
+      "changed_background_only": 10184,
+      "changed_background_now_native_exact_after_depth_composition": 9861,
+      "changed_background_exposes_approved_ground_not_native": 298,
+      "changed_background_model_opaque_not_native": 25,
+      "old_native_exact_now_nonexact_after_ground": 1,
+      "all_independent_background_domain": 95165,
+      "all_independent_background_native_exact": 84973,
+      "all_independent_background_nonexact": 10192,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            178,
+            113
+          ],
+          "actual_model": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "actual_depth": 54947,
+          "native_background": [
+            24,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            50,
+            40,
+            30,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ]
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            151,
+            171
+          ],
+          "actual_model": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "actual_depth": 54953,
+          "native_background": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "approved_ground": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            114,
+            192
+          ],
+          "actual_model": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "actual_depth": 54952,
+          "native_background": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            114,
+            193
+          ],
+          "actual_model": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "actual_depth": 54977,
+          "native_background": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "approved_ground": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        },
+        {
+          "xy": [
+            106,
+            205
+          ],
+          "actual_model": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "actual_depth": 54926,
+          "native_background": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            107,
+            97,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            224
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54929,
+          "native_background": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "approved_ground": [
+            99,
+            113,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ]
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ]
+        },
+        {
+          "xy": [
+            198,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55584,
+          "native_background": [
+            140,
+            146,
+            24,
+            255
+          ],
+          "approved_ground": [
+            149,
+            123,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ]
+        }
+      ],
+      "background_regressions": [
+        {
+          "xy": [
+            51,
+            200
+          ],
+          "old": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "new_composed": [
+            132,
+            134,
+            114,
+            255
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_background": [
+            74,
+            65,
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 12751,
+      "changed_possible_other_contributor": 573,
+      "changed_background_only": 12178,
+      "changed_background_now_native_exact_after_depth_composition": 11777,
+      "changed_background_exposes_approved_ground_not_native": 371,
+      "changed_background_model_opaque_not_native": 30,
+      "old_native_exact_now_nonexact_after_ground": 1,
+      "all_independent_background_domain": 95219,
+      "all_independent_background_native_exact": 85054,
+      "all_independent_background_nonexact": 10165,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            178,
+            113
+          ],
+          "actual_model": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "actual_depth": 54947,
+          "native_background": [
+            24,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            50,
+            40,
+            30,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ]
+        },
+        {
+          "xy": [
+            153,
+            136
+          ],
+          "actual_model": [
+            77,
+            59,
+            16,
+            255
+          ],
+          "actual_depth": 54963,
+          "native_background": [
+            90,
+            56,
+            16,
+            255
+          ],
+          "approved_ground": [
+            78,
+            59,
+            31,
+            255
+          ]
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            151,
+            171
+          ],
+          "actual_model": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "actual_depth": 54953,
+          "native_background": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "approved_ground": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            287,
+            187
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54979,
+          "native_background": [
+            57,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            57,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            114,
+            192
+          ],
+          "actual_model": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "actual_depth": 54952,
+          "native_background": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            114,
+            193
+          ],
+          "actual_model": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "actual_depth": 54977,
+          "native_background": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "approved_ground": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        },
+        {
+          "xy": [
+            106,
+            205
+          ],
+          "actual_model": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "actual_depth": 54926,
+          "native_background": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            107,
+            97,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            211
+          ],
+          "actual_model": [
+            74,
+            74,
+            74,
+            255
+          ],
+          "actual_depth": 55064,
+          "native_background": [
+            82,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            81,
+            77,
+            2,
+            255
+          ]
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            224
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54929,
+          "native_background": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "approved_ground": [
+            99,
+            113,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            106,
+            228
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54933,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            105,
+            230
+          ],
+          "actual_model": [
+            23,
+            16,
+            5,
+            255
+          ],
+          "actual_depth": 54964,
+          "native_background": [
+            90,
+            65,
+            16,
+            255
+          ],
+          "approved_ground": [
+            90,
+            65,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ]
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ]
+        },
+        {
+          "xy": [
+            198,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55584,
+          "native_background": [
+            140,
+            146,
+            24,
+            255
+          ],
+          "approved_ground": [
+            149,
+            123,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ]
+        }
+      ],
+      "background_regressions": [
+        {
+          "xy": [
+            51,
+            200
+          ],
+          "old": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "new_composed": [
+            132,
+            134,
+            114,
+            255
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_background": [
+            74,
+            65,
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 10646,
+      "changed_possible_other_contributor": 462,
+      "changed_background_only": 10184,
+      "changed_background_now_native_exact_after_depth_composition": 9861,
+      "changed_background_exposes_approved_ground_not_native": 298,
+      "changed_background_model_opaque_not_native": 25,
+      "old_native_exact_now_nonexact_after_ground": 1,
+      "all_independent_background_domain": 95165,
+      "all_independent_background_native_exact": 84973,
+      "all_independent_background_nonexact": 10192,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            178,
+            113
+          ],
+          "actual_model": [
+            146,
+            136,
+            7,
+            255
+          ],
+          "actual_depth": 54947,
+          "native_background": [
+            24,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            50,
+            40,
+            30,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ]
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            151,
+            171
+          ],
+          "actual_model": [
+            31,
+            21,
+            5,
+            255
+          ],
+          "actual_depth": 54953,
+          "native_background": [
+            74,
+            81,
+            0,
+            255
+          ],
+          "approved_ground": [
+            74,
+            81,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            114,
+            192
+          ],
+          "actual_model": [
+            7,
+            5,
+            3,
+            255
+          ],
+          "actual_depth": 54952,
+          "native_background": [
+            66,
+            48,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            114,
+            193
+          ],
+          "actual_model": [
+            2,
+            2,
+            0,
+            255
+          ],
+          "actual_depth": 54977,
+          "native_background": [
+            66,
+            65,
+            8,
+            255
+          ],
+          "approved_ground": [
+            66,
+            65,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        },
+        {
+          "xy": [
+            106,
+            205
+          ],
+          "actual_model": [
+            122,
+            86,
+            7,
+            255
+          ],
+          "actual_depth": 54926,
+          "native_background": [
+            107,
+            97,
+            8,
+            255
+          ],
+          "approved_ground": [
+            107,
+            97,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            224
+          ],
+          "actual_model": [
+            2,
+            2,
+            1,
+            255
+          ],
+          "actual_depth": 54929,
+          "native_background": [
+            99,
+            113,
+            0,
+            255
+          ],
+          "approved_ground": [
+            99,
+            113,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ]
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ]
+        },
+        {
+          "xy": [
+            198,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55584,
+          "native_background": [
+            140,
+            146,
+            24,
+            255
+          ],
+          "approved_ground": [
+            149,
+            123,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ]
+        }
+      ],
+      "background_regressions": [
+        {
+          "xy": [
+            51,
+            200
+          ],
+          "old": [
+            74,
+            65,
+            0,
+            255
+          ],
+          "new_composed": [
+            132,
+            134,
+            114,
+            255
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_background": [
+            74,
+            65,
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 8107,
+      "changed_possible_other_contributor": 339,
+      "changed_background_only": 7768,
+      "changed_background_now_native_exact_after_depth_composition": 7547,
+      "changed_background_exposes_approved_ground_not_native": 203,
+      "changed_background_model_opaque_not_native": 18,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 95088,
+      "all_independent_background_native_exact": 84852,
+      "all_independent_background_nonexact": 10236,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            194,
+            135
+          ],
+          "actual_model": [
+            59,
+            50,
+            2,
+            255
+          ],
+          "actual_depth": 54956,
+          "native_background": [
+            66,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            67,
+            51,
+            5,
+            255
+          ]
+        },
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            193,
+            153
+          ],
+          "actual_model": [
+            77,
+            77,
+            77,
+            255
+          ],
+          "actual_depth": 55096,
+          "native_background": [
+            123,
+            97,
+            49,
+            255
+          ],
+          "approved_ground": [
+            101,
+            71,
+            12,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            258,
+            170
+          ],
+          "actual_model": [
+            49,
+            46,
+            15,
+            255
+          ],
+          "actual_depth": 54910,
+          "native_background": [
+            140,
+            105,
+            41,
+            255
+          ],
+          "approved_ground": [
+            140,
+            105,
+            41,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            181
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            99,
+            89,
+            24,
+            255
+          ],
+          "approved_ground": [
+            99,
+            89,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        },
+        {
+          "xy": [
+            242,
+            211
+          ],
+          "actual_model": [
+            61,
+            61,
+            61,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            115,
+            89,
+            8,
+            255
+          ],
+          "approved_ground": [
+            115,
+            89,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ]
+        },
+        {
+          "xy": [
+            195,
+            240
+          ],
+          "actual_model": [
+            54,
+            54,
+            54,
+            255
+          ],
+          "actual_depth": 55486,
+          "native_background": [
+            33,
+            16,
+            8,
+            255
+          ],
+          "approved_ground": [
+            157,
+            135,
+            36,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            196,
+            241
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55575,
+          "native_background": [
+            57,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            154,
+            126,
+            28,
+            255
+          ]
+        },
+        {
+          "xy": [
+            109,
+            244
+          ],
+          "actual_model": [
+            40,
+            30,
+            19,
+            255
+          ],
+          "actual_depth": 54969,
+          "native_background": [
+            99,
+            81,
+            16,
+            255
+          ],
+          "approved_ground": [
+            99,
+            81,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            113,
+            252
+          ],
+          "actual_model": [
+            52,
+            46,
+            24,
+            255
+          ],
+          "actual_depth": 54981,
+          "native_background": [
+            66,
+            73,
+            0,
+            255
+          ],
+          "approved_ground": [
+            66,
+            73,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            277,
+            252
+          ],
+          "actual_model": [
+            50,
+            44,
+            1,
+            255
+          ],
+          "actual_depth": 55023,
+          "native_background": [
+            82,
+            56,
+            0,
+            255
+          ],
+          "approved_ground": [
+            82,
+            56,
+            0,
+            255
+          ]
+        }
+      ],
+      "background_regressions": []
+    },
+    {
+      "phase": 10,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 5404,
+      "changed_possible_other_contributor": 215,
+      "changed_background_only": 5189,
+      "changed_background_now_native_exact_after_depth_composition": 5063,
+      "changed_background_exposes_approved_ground_not_native": 117,
+      "changed_background_model_opaque_not_native": 9,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 95056,
+      "all_independent_background_native_exact": 84782,
+      "all_independent_background_nonexact": 10274,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            262,
+            149
+          ],
+          "actual_model": [
+            78,
+            78,
+            78,
+            255
+          ],
+          "actual_depth": 54954,
+          "native_background": [
+            90,
+            81,
+            8,
+            255
+          ],
+          "approved_ground": [
+            53,
+            40,
+            25,
+            255
+          ]
+        },
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            137,
+            180
+          ],
+          "actual_model": [
+            0,
+            0,
+            2,
+            255
+          ],
+          "actual_depth": 54955,
+          "native_background": [
+            140,
+            130,
+            0,
+            255
+          ],
+          "approved_ground": [
+            140,
+            130,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            133,
+            187
+          ],
+          "actual_model": [
+            83,
+            92,
+            15,
+            255
+          ],
+          "actual_depth": 54950,
+          "native_background": [
+            115,
+            113,
+            24,
+            255
+          ],
+          "approved_ground": [
+            115,
+            113,
+            24,
+            255
+          ]
+        },
+        {
+          "xy": [
+            134,
+            187
+          ],
+          "actual_model": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "actual_depth": 54958,
+          "native_background": [
+            66,
+            48,
+            16,
+            255
+          ],
+          "approved_ground": [
+            66,
+            48,
+            16,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        },
+        {
+          "xy": [
+            227,
+            222
+          ],
+          "actual_model": [
+            43,
+            43,
+            43,
+            255
+          ],
+          "actual_depth": 55194,
+          "native_background": [
+            247,
+            195,
+            74,
+            255
+          ],
+          "approved_ground": [
+            147,
+            110,
+            26,
+            255
+          ]
+        },
+        {
+          "xy": [
+            194,
+            240
+          ],
+          "actual_model": [
+            41,
+            41,
+            41,
+            255
+          ],
+          "actual_depth": 55442,
+          "native_background": [
+            49,
+            40,
+            16,
+            255
+          ],
+          "approved_ground": [
+            153,
+            133,
+            35,
+            255
+          ]
+        },
+        {
+          "xy": [
+            107,
+            241
+          ],
+          "actual_model": [
+            4,
+            4,
+            1,
+            255
+          ],
+          "actual_depth": 54983,
+          "native_background": [
+            123,
+            97,
+            24,
+            255
+          ],
+          "approved_ground": [
+            123,
+            97,
+            24,
+            255
+          ]
+        }
+      ],
+      "background_regressions": []
+    },
+    {
+      "phase": 11,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 2899,
+      "changed_possible_other_contributor": 94,
+      "changed_background_only": 2805,
+      "changed_background_now_native_exact_after_depth_composition": 2763,
+      "changed_background_exposes_approved_ground_not_native": 39,
+      "changed_background_model_opaque_not_native": 3,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 95031,
+      "all_independent_background_native_exact": 84705,
+      "all_independent_background_nonexact": 10326,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [
+        {
+          "xy": [
+            261,
+            168
+          ],
+          "actual_model": [
+            86,
+            59,
+            12,
+            255
+          ],
+          "actual_depth": 54913,
+          "native_background": [
+            41,
+            40,
+            0,
+            255
+          ],
+          "approved_ground": [
+            41,
+            40,
+            0,
+            255
+          ]
+        },
+        {
+          "xy": [
+            132,
+            188
+          ],
+          "actual_model": [
+            82,
+            65,
+            33,
+            255
+          ],
+          "actual_depth": 54978,
+          "native_background": [
+            99,
+            73,
+            41,
+            255
+          ],
+          "approved_ground": [
+            134,
+            89,
+            11,
+            255
+          ]
+        },
+        {
+          "xy": [
+            225,
+            203
+          ],
+          "actual_model": [
+            59,
+            49,
+            14,
+            255
+          ],
+          "actual_depth": 54988,
+          "native_background": [
+            148,
+            138,
+            41,
+            255
+          ],
+          "approved_ground": [
+            240,
+            157,
+            96,
+            255
+          ]
+        }
+      ],
+      "background_regressions": []
+    },
+    {
+      "phase": 12,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 1049,
+      "changed_possible_other_contributor": 25,
+      "changed_background_only": 1024,
+      "changed_background_now_native_exact_after_depth_composition": 1019,
+      "changed_background_exposes_approved_ground_not_native": 5,
+      "changed_background_model_opaque_not_native": 0,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 94982,
+      "all_independent_background_native_exact": 84607,
+      "all_independent_background_nonexact": 10375,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [],
+      "background_regressions": []
+    },
+    {
+      "phase": 13,
+      "source_rgba_mismatches_model": 0,
+      "source_rgba_mismatches_with_approved_ground_depth": 0,
+      "source_pixels_occluded_by_ground": 0,
+      "ground_in_front_of_model_pixels": 59,
+      "changed_outside_rgba_vs_original_v3": 412,
+      "changed_possible_other_contributor": 11,
+      "changed_background_only": 401,
+      "changed_background_now_native_exact_after_depth_composition": 401,
+      "changed_background_exposes_approved_ground_not_native": 0,
+      "changed_background_model_opaque_not_native": 0,
+      "old_native_exact_now_nonexact_after_ground": 0,
+      "all_independent_background_domain": 94910,
+      "all_independent_background_native_exact": 84472,
+      "all_independent_background_nonexact": 10438,
+      "wood_anchor_rgba": [
+        132,
+        81,
+        0,
+        255
+      ],
+      "wood_anchor_depth": 55094,
+      "opaque_nonexact": [],
+      "background_regressions": []
+    }
+  ],
+  "pins": {
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/manifest.json": "3db3eb12b08f27595fd522a4bc075bb5b4bd16d5973d35bba498cb7a71552889",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/manifest.json": "5b882135d627dca8e25e86c93e4240695c9e325969e143f0212e66fd7e43fd10",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/input/receiver-qualification.json": "a291781b2b06bfa40f8676083f89cf6d5b4626438da547d1459fb61cdcf4a58b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/input/receiver-color.png": "29f4c69074ae4b05c9e236acf7246b18dff661250ed56bfafe7adb1a15981010",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/input/receiver-depth.png": "d53b814c0bf585c409e775f4396f42af7de0721aafb32827a5a6b59b11ba3076",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/df7939d17d06ef4a9a930aeefafb8c9571b9bfc5dd982c2b39f4c04b0e2b58d2.png": "df7939d17d06ef4a9a930aeefafb8c9571b9bfc5dd982c2b39f4c04b0e2b58d2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bb020730a5e7d5142852aa71bbe21576dcedf95fd2ef9de7c151cbb352e67a3e.png": "bb020730a5e7d5142852aa71bbe21576dcedf95fd2ef9de7c151cbb352e67a3e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/6c7ebc383f0a1a1835279c1fe76adebc710f830487c6bb2a71354ac92ef74e13.png": "6c7ebc383f0a1a1835279c1fe76adebc710f830487c6bb2a71354ac92ef74e13",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/afbad66fd06f2dc49a5d980d9ac45198660fc2509320d396f71f77a7e4fcbd72.png": "afbad66fd06f2dc49a5d980d9ac45198660fc2509320d396f71f77a7e4fcbd72",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/55c83a21b117a360c0be2990a1b366bd68da46218fb4b0dbc385dc86d841ca78.png": "55c83a21b117a360c0be2990a1b366bd68da46218fb4b0dbc385dc86d841ca78",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/0cd75754dc6fcd0779f34eec386b6a7db09a2780cd74553fb082a16aeb2734d6.png": "0cd75754dc6fcd0779f34eec386b6a7db09a2780cd74553fb082a16aeb2734d6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dee11369b590b3563ca171691a406513a77c0691bcec50d566a6ea5280bd5d76.png": "dee11369b590b3563ca171691a406513a77c0691bcec50d566a6ea5280bd5d76",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d9e788710528461105d619d836578be3386cbfca353da55ad23cf456ed711dd1.png": "d9e788710528461105d619d836578be3386cbfca353da55ad23cf456ed711dd1",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/957af7bf219f700ca656208ed814fcf80616bbac62cafe7eb1ab6e29535f2d7a.png": "957af7bf219f700ca656208ed814fcf80616bbac62cafe7eb1ab6e29535f2d7a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/26d31a4d1dc0084e6b7120d86795b2e2a42b5d78ac1d60456705c4ac1eb0730c.png": "26d31a4d1dc0084e6b7120d86795b2e2a42b5d78ac1d60456705c4ac1eb0730c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/97a12c4b3da05559494508da174f34210b4329a3cb3272a0f08ea9f7a5a06476.png": "97a12c4b3da05559494508da174f34210b4329a3cb3272a0f08ea9f7a5a06476",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ad20e3bd49bad82c5df5da7f2b8449600508b9246ef1064d112230535ecc559d.png": "ad20e3bd49bad82c5df5da7f2b8449600508b9246ef1064d112230535ecc559d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d944f3036287d4a2383e4929c07714c437a0d7373c838bade543e1b7fdfeb26c.png": "d944f3036287d4a2383e4929c07714c437a0d7373c838bade543e1b7fdfeb26c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d964d4139e953da340dfb350f34f4ce6d2c548e92afe5c9fde64c993fa764893.png": "d964d4139e953da340dfb350f34f4ce6d2c548e92afe5c9fde64c993fa764893",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1b7478d63803dc2b33a857f5992d0eeefef9f8014a07c8abffdc73089ee5c7fe.png": "1b7478d63803dc2b33a857f5992d0eeefef9f8014a07c8abffdc73089ee5c7fe",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/3736f0ffdab965bc73a80472268ad1bb2bd6c9b5a3879c4e425da73555a8b519.png": "3736f0ffdab965bc73a80472268ad1bb2bd6c9b5a3879c4e425da73555a8b519",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c851cc27ef4cd620f8841fc24918c2c6b234239bcbb0d32fb710ee5775525270.png": "c851cc27ef4cd620f8841fc24918c2c6b234239bcbb0d32fb710ee5775525270",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/51b3995127acce488114b5dc3915be5e33e2d281463fb7bdf63d2a1b8e1bbf41.png": "51b3995127acce488114b5dc3915be5e33e2d281463fb7bdf63d2a1b8e1bbf41",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/814b9e8f50748a4ef735ba3f2847359083b13d1c5c398bace4a4922dc91fa816.png": "814b9e8f50748a4ef735ba3f2847359083b13d1c5c398bace4a4922dc91fa816",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/45c776e35f2cabb0fd97d68eb8999b809b390d4be88223a5949ac528e1fe4b2c.png": "45c776e35f2cabb0fd97d68eb8999b809b390d4be88223a5949ac528e1fe4b2c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/833e1a50467f08c8321c5e9e66ba58e5eb35eb979f835ae8ad4efbf6512fc2ea.png": "833e1a50467f08c8321c5e9e66ba58e5eb35eb979f835ae8ad4efbf6512fc2ea",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5b6a961f50efafccd03f2a5b339e23ee54c2944e6bba6649c9301cc885a71b17.png": "5b6a961f50efafccd03f2a5b339e23ee54c2944e6bba6649c9301cc885a71b17",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a67c5c95d789208495b5da3ed91ea7f597ff05943a8aec83167a0aed6e6ddeb3.png": "a67c5c95d789208495b5da3ed91ea7f597ff05943a8aec83167a0aed6e6ddeb3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/014a34e80bd6dfdcbf42afd0f2e07bcafc3e5e3a7a53011a1204e68b48141822.png": "014a34e80bd6dfdcbf42afd0f2e07bcafc3e5e3a7a53011a1204e68b48141822",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/96c277232cdfb1ccf8c74511a0c5657fa0c51da7b9a0fc0b2d7af7db9eb31d2c.png": "96c277232cdfb1ccf8c74511a0c5657fa0c51da7b9a0fc0b2d7af7db9eb31d2c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/85a032ab85c6b7756b20183788c637acf453c17c0fc3cb401b4319aad6d95ff0.png": "85a032ab85c6b7756b20183788c637acf453c17c0fc3cb401b4319aad6d95ff0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1bd1ecf5d86ecd11a0f183d6dd1b724d62829108fd61360c0299eb6ce8c4d9c0.png": "1bd1ecf5d86ecd11a0f183d6dd1b724d62829108fd61360c0299eb6ce8c4d9c0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b55ffd04cd0c3ab39d26df0334bb98b9d2c470fd00b2b4d7b64b6c849faec082.png": "b55ffd04cd0c3ab39d26df0334bb98b9d2c470fd00b2b4d7b64b6c849faec082",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/fc6a58b1dac948d4aeb950203fa4524e757950b30002173105bd76f37050b2d0.png": "fc6a58b1dac948d4aeb950203fa4524e757950b30002173105bd76f37050b2d0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5c7c40319134348a5ea5cc70a4ba8fc6f5b79d839ddc8849c3b8eb722533e6cd.png": "5c7c40319134348a5ea5cc70a4ba8fc6f5b79d839ddc8849c3b8eb722533e6cd",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c55adcce9d39a9f68678ba1d2eed189d4c094444e4292073bd84b6aa177ddaf2.png": "c55adcce9d39a9f68678ba1d2eed189d4c094444e4292073bd84b6aa177ddaf2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/93dd7094a2ec9cfea7082e4bb1341c9c8e6ae83965dd1ba72ccfa37e7e686df6.png": "93dd7094a2ec9cfea7082e4bb1341c9c8e6ae83965dd1ba72ccfa37e7e686df6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4815e281db617bb20c21865ef498d31a5d19511264bf1d27d4d5082c088496a9.png": "4815e281db617bb20c21865ef498d31a5d19511264bf1d27d4d5082c088496a9",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1ff4e0609453a1770d2b8c5b864dad739c3b770d61e9de73d29ac2493e231c9e.png": "1ff4e0609453a1770d2b8c5b864dad739c3b770d61e9de73d29ac2493e231c9e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dfb573581f777e615deda0ee8b27995628ae5c4cd4e71be8e652d6cf73ff096b.png": "dfb573581f777e615deda0ee8b27995628ae5c4cd4e71be8e652d6cf73ff096b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/98e38650bbdebe5bb11f53e4c6e900f00e3ac9ae465012992beb9350ff107392.png": "98e38650bbdebe5bb11f53e4c6e900f00e3ac9ae465012992beb9350ff107392",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/472899525cc5b985320d9abcf7886fc8019b4a96e39ea9f8a59b344e55ce212c.png": "472899525cc5b985320d9abcf7886fc8019b4a96e39ea9f8a59b344e55ce212c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/2a4deb1035c4f148a12bced4686ec395d95f4f627ae15f2b85cfeedb28a96418.png": "2a4deb1035c4f148a12bced4686ec395d95f4f627ae15f2b85cfeedb28a96418",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c45deb81ee11adfcd74212dc3b20aecd6706092f5744c749a8903da48b1b72aa.png": "c45deb81ee11adfcd74212dc3b20aecd6706092f5744c749a8903da48b1b72aa",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/9eead6773ae01bf07aa54186af28eaf8c62bc958cb5335bffceeda61e376b3a5.png": "9eead6773ae01bf07aa54186af28eaf8c62bc958cb5335bffceeda61e376b3a5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dded99a5fb24bcb1cd64173fdc7dee052cf94fc67d652a0dd22b92b2ab11a706.png": "dded99a5fb24bcb1cd64173fdc7dee052cf94fc67d652a0dd22b92b2ab11a706",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/e6759b20899d37ecf5c9586d1486d605a17a8dbbd98cc1cafda4355475b8727f.png": "e6759b20899d37ecf5c9586d1486d605a17a8dbbd98cc1cafda4355475b8727f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/00b0a8450e1ad4f56e90190a24a6b9f7868febe4a5ef1f962ff027aa88800e8c.png": "00b0a8450e1ad4f56e90190a24a6b9f7868febe4a5ef1f962ff027aa88800e8c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bd4823ea265c84d581903da57b4e2fb35cf4ec588903506d4e47a399150b1cab.png": "bd4823ea265c84d581903da57b4e2fb35cf4ec588903506d4e47a399150b1cab",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/8db3fe8c5576e65be23881341e4479bdac31ba5e7c980a5f19126d48dc44d745.png": "8db3fe8c5576e65be23881341e4479bdac31ba5e7c980a5f19126d48dc44d745",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b83b69f1741194a570223e61d5d32a2552750b5c20bd5682faf5c29d65c74c5b.png": "b83b69f1741194a570223e61d5d32a2552750b5c20bd5682faf5c29d65c74c5b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/74075548011f077a8f9ee6d7ee7d1a4e9450ba80866a4ed0c9f6b7cc550232b7.png": "74075548011f077a8f9ee6d7ee7d1a4e9450ba80866a4ed0c9f6b7cc550232b7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1ce1854b6011c1227f688f66beab91f60df8155617888de24e91a8ba377f9e67.png": "1ce1854b6011c1227f688f66beab91f60df8155617888de24e91a8ba377f9e67",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/836883ee9ccf6e4b561811a11ca3156113dc997eff911de5ffc1cba1b7250603.png": "836883ee9ccf6e4b561811a11ca3156113dc997eff911de5ffc1cba1b7250603",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5948d9e730db0ecbaf9413ea41694670e687432005c6883b285c9a1826105b34.png": "5948d9e730db0ecbaf9413ea41694670e687432005c6883b285c9a1826105b34",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/8957043606ee125b36cf9dc234c0e4f9198c7322560f55869602c4c209860d95.png": "8957043606ee125b36cf9dc234c0e4f9198c7322560f55869602c4c209860d95",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ceea45742a66af64e8652a0258e1f0650d6059cb5d691ec25d2507980007d7e6.png": "ceea45742a66af64e8652a0258e1f0650d6059cb5d691ec25d2507980007d7e6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ec169e7344a8c3f12dc3455cc760c2a2edacdfb3fccc6b0bd45a8555e814b04f.png": "ec169e7344a8c3f12dc3455cc760c2a2edacdfb3fccc6b0bd45a8555e814b04f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/670d3c21afd4e3b3e5f3578e17165fb58b514a50a977ce9ffe667ed0b80f8e83.png": "670d3c21afd4e3b3e5f3578e17165fb58b514a50a977ce9ffe667ed0b80f8e83",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f8b71af6b9cc473c49bfc310c4686dc0d07d47f8003ed3aa8d6fae1aff833fa5.png": "f8b71af6b9cc473c49bfc310c4686dc0d07d47f8003ed3aa8d6fae1aff833fa5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4fe11ed8977d7a24d28da3e3449f3ab99ff48b96a3ae80b6c79883f88c21b46b.png": "4fe11ed8977d7a24d28da3e3449f3ab99ff48b96a3ae80b6c79883f88c21b46b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/174de55ac4f4ddf74bb1d84575fc7957e18fdda4d5b8b2ccc3439e31ae0ba731.png": "174de55ac4f4ddf74bb1d84575fc7957e18fdda4d5b8b2ccc3439e31ae0ba731",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d6bc50b59f59fbf82879419091dde8971ca857fc29ca58a78d918b710777594c.png": "d6bc50b59f59fbf82879419091dde8971ca857fc29ca58a78d918b710777594c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b9d2384f6a12f52f2592df35ac0195bb60eddf5b85cc7251ed43fce06edecdd9.png": "b9d2384f6a12f52f2592df35ac0195bb60eddf5b85cc7251ed43fce06edecdd9",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/6b3151769a0a0ddc6a0a39377debc8a2b75588c3c5211cf7fde47ab7b11a8fad.png": "6b3151769a0a0ddc6a0a39377debc8a2b75588c3c5211cf7fde47ab7b11a8fad",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/0a1784b5ac8764f676961714455d687e7d37a61d247e2d5f6cdd20910f4be685.png": "0a1784b5ac8764f676961714455d687e7d37a61d247e2d5f6cdd20910f4be685",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/895bd5da59d4dba2d0882b4541a2ef889871c1b352ac8b2660a2b8c0b19f262e.png": "895bd5da59d4dba2d0882b4541a2ef889871c1b352ac8b2660a2b8c0b19f262e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a6ce41f0b9c888aca684daaa14f6784b0b97d61f0565f9063971891ddd8ec6dd.png": "a6ce41f0b9c888aca684daaa14f6784b0b97d61f0565f9063971891ddd8ec6dd",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7017c60cee02af205be7eda1afd70da114702e750f46444dd81f5d6e35006631.png": "7017c60cee02af205be7eda1afd70da114702e750f46444dd81f5d6e35006631",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/0d6cc5cd4870af064e954615b6d0e0e43230b135226b2f91715922f2aa9169ea.png": "0d6cc5cd4870af064e954615b6d0e0e43230b135226b2f91715922f2aa9169ea",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/704005d2349ba9806c464b1c66008704c26351793d4992146aad92a86a21e3b3.png": "704005d2349ba9806c464b1c66008704c26351793d4992146aad92a86a21e3b3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/30e17019f7617e006a73e9dfaafd51875705bfccd160d2f3b53c9d8dc39c702d.png": "30e17019f7617e006a73e9dfaafd51875705bfccd160d2f3b53c9d8dc39c702d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4904ccbb043f8278333a4a2b4c274c12cddda588b2b05b9a17fac356b33e83d0.png": "4904ccbb043f8278333a4a2b4c274c12cddda588b2b05b9a17fac356b33e83d0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/5b6bfea093728207e2485714b6d53d43a4aa5d92ffab7db23ecd775a026a1fa5.png": "5b6bfea093728207e2485714b6d53d43a4aa5d92ffab7db23ecd775a026a1fa5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/34f0a46867ebcf4b481bde1a21e7e466a2c083db992444d586db96bad754d065.png": "34f0a46867ebcf4b481bde1a21e7e466a2c083db992444d586db96bad754d065",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bd5fdf51fe97e6bb07b37da2b32724736729e949f757e1dad4814ff94dd5df5f.png": "bd5fdf51fe97e6bb07b37da2b32724736729e949f757e1dad4814ff94dd5df5f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/08c9587a1cc1aff3893ef10a2b5d32910f204ffbff39ad3be2b400586ad06167.png": "08c9587a1cc1aff3893ef10a2b5d32910f204ffbff39ad3be2b400586ad06167",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a4e73212617b76da513d912f7c0e0bff780b654aa8b44c630e36d2242d886976.png": "a4e73212617b76da513d912f7c0e0bff780b654aa8b44c630e36d2242d886976",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d514ef3b8c880313d85f22515caa6f740cb757962e565e1872e3d83e9f902bbc.png": "d514ef3b8c880313d85f22515caa6f740cb757962e565e1872e3d83e9f902bbc",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/d93ea68c9e873f960e69f3ba49e6e9d98c0414c78232f9cd93fa29bddedea615.png": "d93ea68c9e873f960e69f3ba49e6e9d98c0414c78232f9cd93fa29bddedea615",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/11d99316abb85ef663c6bd18f0474d295f83949cefecbbb6f7d597a64cd3918a.png": "11d99316abb85ef663c6bd18f0474d295f83949cefecbbb6f7d597a64cd3918a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1141d15c8902dbae362a9340c49b36973be05712a30cc424379372c75f869d57.png": "1141d15c8902dbae362a9340c49b36973be05712a30cc424379372c75f869d57",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/50640ab74eb49b4aa88c0b8eeb5ace093604eb5419a58221174c78d8e12e0572.png": "50640ab74eb49b4aa88c0b8eeb5ace093604eb5419a58221174c78d8e12e0572",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/31310d268aee2b6746446069faf2415c6c32e7734640f3189408cd3afee65f89.png": "31310d268aee2b6746446069faf2415c6c32e7734640f3189408cd3afee65f89",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/6d3e2235a04a0ec53720d34da40dd873acaec0a066c15fbaf0db9c2be0c58376.png": "6d3e2235a04a0ec53720d34da40dd873acaec0a066c15fbaf0db9c2be0c58376",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/17e8320144c6fb58973871fb15f958e470e7d5e912fe3c95bc6aa3a9e715e07f.png": "17e8320144c6fb58973871fb15f958e470e7d5e912fe3c95bc6aa3a9e715e07f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4e6bdfe12d8f9384ada2e9b22de12bcc2472ca788604940ad5d0d92d452fa003.png": "4e6bdfe12d8f9384ada2e9b22de12bcc2472ca788604940ad5d0d92d452fa003",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/07dfc1b34de48f8b20fe6d64ad1314fa41a49b3964a0b01b9c9253cfbf87de74.png": "07dfc1b34de48f8b20fe6d64ad1314fa41a49b3964a0b01b9c9253cfbf87de74",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/81f3327a05b6e4f937761cbb861c4f7e505fab59b27f5438ca0282830637532b.png": "81f3327a05b6e4f937761cbb861c4f7e505fab59b27f5438ca0282830637532b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f8ea5016bf2923e18abfa220e7d54915e76f712e7b19fb65d92466cfc3320861.png": "f8ea5016bf2923e18abfa220e7d54915e76f712e7b19fb65d92466cfc3320861",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/30f959c316f5d6448052eb46e89945c2cfeb954d5175616a05c87260a101f2b9.png": "30f959c316f5d6448052eb46e89945c2cfeb954d5175616a05c87260a101f2b9",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/de1c6353e67e740eccd73b7d88dbf9bc72934188d9b6792587c4e412dd82fb49.png": "de1c6353e67e740eccd73b7d88dbf9bc72934188d9b6792587c4e412dd82fb49",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/1d12b1135427a9ee05da67d62540812ce725217a11b32ca13fe5090909bac636.png": "1d12b1135427a9ee05da67d62540812ce725217a11b32ca13fe5090909bac636",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/40faa7f1bd264b505e07d48235a46448f1c898e660519757a7b43cc198b01111.png": "40faa7f1bd264b505e07d48235a46448f1c898e660519757a7b43cc198b01111",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/14f0cd1c44162ca48a29a4d528836a8b6eff78e099c30f9fc419153a990b1fce.png": "14f0cd1c44162ca48a29a4d528836a8b6eff78e099c30f9fc419153a990b1fce",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/78aa96b22546149fed1a1234e25c575dc0c855cdfc6e07fedcb05f4a4883862d.png": "78aa96b22546149fed1a1234e25c575dc0c855cdfc6e07fedcb05f4a4883862d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/bbfb214b3351e0a7604a67a121621de693cbbce762ff89e5d30b7a078e489c49.png": "bbfb214b3351e0a7604a67a121621de693cbbce762ff89e5d30b7a078e489c49",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a5c0804a960fc83d5b03c725c39a1f728da03e73a4a975ee55d278d81261859d.png": "a5c0804a960fc83d5b03c725c39a1f728da03e73a4a975ee55d278d81261859d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/72196eff70dbba62cd2dc4035845d382df7e28761881d0657c177aac65cda4ac.png": "72196eff70dbba62cd2dc4035845d382df7e28761881d0657c177aac65cda4ac",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/df00105854adaaf3ca0993729da5bea3912c8c7f1b8555bdbbb4d1adbba7f321.png": "df00105854adaaf3ca0993729da5bea3912c8c7f1b8555bdbbb4d1adbba7f321",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/9e4e7f7477397b14a9d1cee38cf6cc78b2ab71d2d67284daa1b34523bafdad1a.png": "9e4e7f7477397b14a9d1cee38cf6cc78b2ab71d2d67284daa1b34523bafdad1a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7320ea14836124485f8ed3ef3a872d1b95789808a04f5b2430361ae05f665bf2.png": "7320ea14836124485f8ed3ef3a872d1b95789808a04f5b2430361ae05f665bf2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/396605df47a331cd43cf71e44216b73e7d05065d280d1a7881ccfead8878b4d7.png": "396605df47a331cd43cf71e44216b73e7d05065d280d1a7881ccfead8878b4d7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/cf43caf9e611991515226368f123af72ac31831a656472589f1b5f65f1a7dcf0.png": "cf43caf9e611991515226368f123af72ac31831a656472589f1b5f65f1a7dcf0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/e2069bb5691c3588721966de5443c9bb43655879cb43d85483dcfcbe3cff3409.png": "e2069bb5691c3588721966de5443c9bb43655879cb43d85483dcfcbe3cff3409",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/3937fd5e25af6c11db54691f2f32f6ccbeb28591fee5ac941633fe3ae42e812f.png": "3937fd5e25af6c11db54691f2f32f6ccbeb28591fee5ac941633fe3ae42e812f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/a25e5ab113565bd9df73287f3e1aa38e342c908975789eaa5457c8e686410688.png": "a25e5ab113565bd9df73287f3e1aa38e342c908975789eaa5457c8e686410688",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/e49a2cbb6f04f2158e28034cf3d5067ff3f28bffca1be398b94366345f81b9d2.png": "e49a2cbb6f04f2158e28034cf3d5067ff3f28bffca1be398b94366345f81b9d2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/dce8fc767c11b97ca4c66ad08da26d68809ba695372039e3be16dd1b1f689dc5.png": "dce8fc767c11b97ca4c66ad08da26d68809ba695372039e3be16dd1b1f689dc5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/319ad686c36f6d6ab72c677bc118b517607723b6a2ce0c195f60b51eee4b8409.png": "319ad686c36f6d6ab72c677bc118b517607723b6a2ce0c195f60b51eee4b8409",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ddc10d39cc2b07d83f1176944ab1efb09f5f3c2a354b91703b6fc554a45e3c13.png": "ddc10d39cc2b07d83f1176944ab1efb09f5f3c2a354b91703b6fc554a45e3c13",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/919957698893dd34bd3d7206c62c3e55825e2e8a2dcc5a5df31b314662b00f4b.png": "919957698893dd34bd3d7206c62c3e55825e2e8a2dcc5a5df31b314662b00f4b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ceb9ea970e5bcecefc4df120ee609ab943ac8251816042f2a1acf085e544b8ab.png": "ceb9ea970e5bcecefc4df120ee609ab943ac8251816042f2a1acf085e544b8ab",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7283c2242e9888e45e0131f9d1479ae49a7b089a67b9b08c1fdd9bfc8737707e.png": "7283c2242e9888e45e0131f9d1479ae49a7b089a67b9b08c1fdd9bfc8737707e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/11ee2cd022e9ddc44513a41cc06a2a7fc0796900542af01c6e18d1d463798101.png": "11ee2cd022e9ddc44513a41cc06a2a7fc0796900542af01c6e18d1d463798101",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4ae02bc5d38f924e6802911f28e70175e96c9bdc741bdf512b43c42249ca0b84.png": "4ae02bc5d38f924e6802911f28e70175e96c9bdc741bdf512b43c42249ca0b84",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/42f38aa655b238738b44eb42f790ed6947c46d616c4250d4eb2ec1a61b8286d3.png": "42f38aa655b238738b44eb42f790ed6947c46d616c4250d4eb2ec1a61b8286d3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/9d382f79e46ddb40ca45b5b6880e3788f0075822b56aa1c4773e5187b4bdcfbd.png": "9d382f79e46ddb40ca45b5b6880e3788f0075822b56aa1c4773e5187b4bdcfbd",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/ddd5152c525e7dccadf03250679aebac9c91ba2a34e53c6cbfb9f7a25aa7b11c.png": "ddd5152c525e7dccadf03250679aebac9c91ba2a34e53c6cbfb9f7a25aa7b11c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/b1a0f57839d41b3f5f416628711649d7cbda9e0d4048f113a86fbd8c5b2cf45d.png": "b1a0f57839d41b3f5f416628711649d7cbda9e0d4048f113a86fbd8c5b2cf45d",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/54c42886ba6ed952e0dc68642a4ce310518c2daee14afbb1cea6b44ca1d5ed13.png": "54c42886ba6ed952e0dc68642a4ce310518c2daee14afbb1cea6b44ca1d5ed13",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/4cfa58ee05be8d4d30ba9ad71a53f18f3b342f4f6d0da4131efed9cd38c4d5d2.png": "4cfa58ee05be8d4d30ba9ad71a53f18f3b342f4f6d0da4131efed9cd38c4d5d2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/698d2637a91d9687d7af871eb940921a7bf70ec8963c4e8f0f8f305669333401.png": "698d2637a91d9687d7af871eb940921a7bf70ec8963c4e8f0f8f305669333401",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/887d61340bc64b16a958da28c052c1e23b6b10a70cdd3e17b07e4f57d73bfd6f.png": "887d61340bc64b16a958da28c052c1e23b6b10a70cdd3e17b07e4f57d73bfd6f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/859c85a10c9e07d6933f1472459561b08764ee08d0e01f8730eb4531b1af562c.png": "859c85a10c9e07d6933f1472459561b08764ee08d0e01f8730eb4531b1af562c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/c64ab31a322280df547b9cba818d0f6cdc244e7d58c51a0e9ae5cc23035616c4.png": "c64ab31a322280df547b9cba818d0f6cdc244e7d58c51a0e9ae5cc23035616c4",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f954618e31ae82cb3e3f13ef0e6b33ffc5ebc2745ec0cd3c428f9406624df66b.png": "f954618e31ae82cb3e3f13ef0e6b33ffc5ebc2745ec0cd3c428f9406624df66b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/f4bc52dfb5c38262be732c48ab49ccc6ae69e2b0e285522ff7806f0c5079e7e5.png": "f4bc52dfb5c38262be732c48ab49ccc6ae69e2b0e285522ff7806f0c5079e7e5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/790815871534a3b9aa4d81e9ec64e78175dac44ae21e40190d9d91e1b6970851.png": "790815871534a3b9aa4d81e9ec64e78175dac44ae21e40190d9d91e1b6970851",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/76e5440fde366cd1087deea582752ad1c83fcc999d553dc847e443823a2209b7.png": "76e5440fde366cd1087deea582752ad1c83fcc999d553dc847e443823a2209b7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/761f873cb05a79cde9dea0d9122028af2a739a3c3f4847651440bce935a76025.png": "761f873cb05a79cde9dea0d9122028af2a739a3c3f4847651440bce935a76025",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/01d146ef17d34c2f3768a0fe3315280423a0af82ca319ac81005dd6e0820c73c.png": "01d146ef17d34c2f3768a0fe3315280423a0af82ca319ac81005dd6e0820c73c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-body-v26/native-context/7538953ab70e6f7e9e40fb40859cf57263129997f6b47f69ba2e42870e30f932.png": "7538953ab70e6f7e9e40fb40859cf57263129997f6b47f69ba2e42870e30f932",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-00.png": "268aecdf7558bdbedfa190fc50e576d24bd7d58b82c778146213ddd55e633992",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.png": "e0fdee57d00db6d420f2fd5f56bec464171da7727354bdf14ef54d202416f4e4",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.depth.png": "4a6f8ce0d819b43fdfde391564c2f7aa30d38747e075c833cbc15a29b2b1cba5",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.png": "0c2cffe07c1e17ae02248ce4bc32f80218dd1b4ded011511ec95a06cd40508a6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.depth.png": "5ff84ba762c9e8bb3607b8af4287415cc1e4f3d3ca587a78f22df70e579b1381",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-01.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-1/row-0-frame-0.png": "68c7ea173b9f54b7e52a5af563a16a0b9c8f9e14f0352830e29706181a3cae85",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-1/row-0-frame-0.depth.png": "d349036081e9484114216709eb9fb4301cfa0f67c6a0585edf1badabe0ed2400",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-1/row-0-frame-0.png": "9fa746432b97623886e633e166f7006d9925f3be95639a83619d346436a97d69",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-1/row-0-frame-0.depth.png": "77292afef02a74ce382a6e433496c7545728ec114a59d048eb874a80c4a801a2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-02.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-2/row-0-frame-0.png": "efedb3c4e931e6687e5276d451c074a4ecc8486944e64b997f5e693f4219a09c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-2/row-0-frame-0.depth.png": "61c25a0be4be06e2090221e9d428a0e8df6e1e19b8c520b943d27b7134466a5c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-2/row-0-frame-0.png": "592430b50599629769559010b505da0b594ab6c0f9cbae75065ee02bcbcc83b2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-2/row-0-frame-0.depth.png": "36549251e3b0f35b550b66c6d616a2c5fe7110be40366886c6275fad7db18f18",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-03.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-3/row-0-frame-0.png": "a21ec8c50ee54886abcbd511cfe32a797c09e6170d761e8d2ac7f5f1c8662cba",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-3/row-0-frame-0.depth.png": "73aa0c502945af1d5ec2137fc2d0ce8cd83178d157350986d44ec323a9257f94",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-3/row-0-frame-0.png": "b1ca99dced13bea343f3a65a165c0f6bdb40a0d6bb9f0d6f7ff2e3b349b4d783",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-3/row-0-frame-0.depth.png": "ee2bc621702ab453689dbb55174d1e2b46b57845ebfbdbf548e7094bbde3e1f3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-04.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-4/row-0-frame-0.png": "02b7fa89ee081d04bd89ee1d63cb9a7c67ed9efb86f673f2696002187265aa47",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-4/row-0-frame-0.depth.png": "7298d11867504b96938c5bc5e6a37282c0022ba533ef897024f9b3a3f6f24991",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-4/row-0-frame-0.png": "b8c92befb0ba378e3896449d53334fc6449eba726fc87179f89165de16f76927",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-4/row-0-frame-0.depth.png": "11dc497a7d856a4c6d88a0e764ba3e73d8df859ff7da44fb9d9ba76775c49083",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-05.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-5/row-0-frame-0.png": "50406cf9e471c0990c2b402077e42456ba2f858aad42cb84f4590c17bc5c6e98",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-5/row-0-frame-0.depth.png": "e0850dcd9a1a052e28b5a1a1362be77d7e5529cd012afb70286b23208518418f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-5/row-0-frame-0.png": "a3cc85c79756bd1292500ae6250d863ac1e669649eb4d048891b70c9d1b54596",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-5/row-0-frame-0.depth.png": "41f04702d7eb888e063aca788d343a5ee5b343d65d6c2d5beda4b5b19a241baf",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-06.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-6/row-0-frame-0.png": "cab53d923b82e400861ddc6d675a081ac687c0bd127044fa5fc5d77e12f31361",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-6/row-0-frame-0.depth.png": "69c9baddd1184c4a7388d396f931bbf8b08defe7a1d3eb3edbd8b646a8201643",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-6/row-0-frame-0.png": "b138bf0f50f11722e39463d0c6bfa8f067e9291408a36948106aad88efd3c1a0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-6/row-0-frame-0.depth.png": "67a010e34889bdaa19726c3c1f702e6cd7e33d0ab37a881ad2d627bb0eace072",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-07.png": "4bd03efbd60e1bbdb58fae72c6d2a6850ead95a159bb0950268dbe1fc588f58e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-7/row-0-frame-0.png": "1e408c129bc0b6c07188a4b244a589777a621c3f2fdc1cb7e0bd8830fb3ef242",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-7/row-0-frame-0.depth.png": "c0583f446568a02fedea395b4f09700997e4560ca0a604f384b267e37b0b93d7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-7/row-0-frame-0.png": "261c9549be4ffc50eae28dbcccce52e2b1b9644d8a9fbea0c15cc0f0a03a0466",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-7/row-0-frame-0.depth.png": "d64570e18c00468ffdb088d34526e2b0a76d99c9894a65408bd771b3ccde1cf7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-08.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-8/row-0-frame-0.png": "cab53d923b82e400861ddc6d675a081ac687c0bd127044fa5fc5d77e12f31361",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-8/row-0-frame-0.depth.png": "69c9baddd1184c4a7388d396f931bbf8b08defe7a1d3eb3edbd8b646a8201643",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-8/row-0-frame-0.png": "b138bf0f50f11722e39463d0c6bfa8f067e9291408a36948106aad88efd3c1a0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-8/row-0-frame-0.depth.png": "67a010e34889bdaa19726c3c1f702e6cd7e33d0ab37a881ad2d627bb0eace072",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-09.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-9/row-0-frame-0.png": "50406cf9e471c0990c2b402077e42456ba2f858aad42cb84f4590c17bc5c6e98",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-9/row-0-frame-0.depth.png": "e0850dcd9a1a052e28b5a1a1362be77d7e5529cd012afb70286b23208518418f",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-9/row-0-frame-0.png": "a3cc85c79756bd1292500ae6250d863ac1e669649eb4d048891b70c9d1b54596",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-9/row-0-frame-0.depth.png": "41f04702d7eb888e063aca788d343a5ee5b343d65d6c2d5beda4b5b19a241baf",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-10.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-10/row-0-frame-0.png": "02b7fa89ee081d04bd89ee1d63cb9a7c67ed9efb86f673f2696002187265aa47",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-10/row-0-frame-0.depth.png": "7298d11867504b96938c5bc5e6a37282c0022ba533ef897024f9b3a3f6f24991",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-10/row-0-frame-0.png": "b8c92befb0ba378e3896449d53334fc6449eba726fc87179f89165de16f76927",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-10/row-0-frame-0.depth.png": "11dc497a7d856a4c6d88a0e764ba3e73d8df859ff7da44fb9d9ba76775c49083",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-11.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-11/row-0-frame-0.png": "a21ec8c50ee54886abcbd511cfe32a797c09e6170d761e8d2ac7f5f1c8662cba",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-11/row-0-frame-0.depth.png": "73aa0c502945af1d5ec2137fc2d0ce8cd83178d157350986d44ec323a9257f94",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-11/row-0-frame-0.png": "b1ca99dced13bea343f3a65a165c0f6bdb40a0d6bb9f0d6f7ff2e3b349b4d783",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-11/row-0-frame-0.depth.png": "ee2bc621702ab453689dbb55174d1e2b46b57845ebfbdbf548e7094bbde3e1f3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-12.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-12/row-0-frame-0.png": "efedb3c4e931e6687e5276d451c074a4ecc8486944e64b997f5e693f4219a09c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-12/row-0-frame-0.depth.png": "61c25a0be4be06e2090221e9d428a0e8df6e1e19b8c520b943d27b7134466a5c",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-12/row-0-frame-0.png": "592430b50599629769559010b505da0b594ab6c0f9cbae75065ee02bcbcc83b2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-12/row-0-frame-0.depth.png": "36549251e3b0f35b550b66c6d616a2c5fe7110be40366886c6275fad7db18f18",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-13.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-13/row-0-frame-0.png": "68c7ea173b9f54b7e52a5af563a16a0b9c8f9e14f0352830e29706181a3cae85",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/prototype-proof-v3/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-13/row-0-frame-0.depth.png": "d349036081e9484114216709eb9fb4301cfa0f67c6a0585edf1badabe0ed2400",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-13/row-0-frame-0.png": "9fa746432b97623886e633e166f7006d9925f3be95639a83619d346436a97d69",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-13/row-0-frame-0.depth.png": "77292afef02a74ce382a6e433496c7545728ec114a59d048eb874a80c4a801a2"
+  },
+  "native_reference": "Decoded native source1 and original background. Other native contributor opacity is unioned over every intersecting state; ambiguous pixels are not asserted background-only.",
+  "ground": "Previously approved exact saved color/depth; composition picks the larger encoded depth. This is a deterministic diagnostic using actual captures, not a new whole-mission GPU render.",
+  "limits": [
+    "Broader original-baseline RGBA/depth preservation still FAILS and is not waived.",
+    "A source1-native PASS is not full native-scene or actor-sorting qualification.",
+    "Exposed approved inferred ground can intentionally differ from original removed tree artwork; geometry/appearance regrouping requires explicit review.",
+    "Opaque wood provenance must be checked separately; unchanged wood geometry alone does not establish original-background RGB identity."
+  ]
+}
