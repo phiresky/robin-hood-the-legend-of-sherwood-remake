@@ -1,0 +1,155 @@
+{
+  "status": "PASS_16_REAL_GLTFLOADER_MORPH_AND_PRODUCTION_FRAME_ORBITS",
+  "request_sha256": "283f0ef8447f0877c0d46c0e6d7edb6f924f61d40eadecdf43724dea18f8dd8f",
+  "productionFrame": "Exact quaternion(-SQRT1_2,0,0,SQRT1_2) from map-bake-render.ts",
+  "rows": [
+    {
+      "view": 0,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 0,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.60088529504773,
+      "minimumPixelMargin": 14.548002287914073
+    },
+    {
+      "view": 1,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 3.979039320256561e-13,
+      "trunkScreenTopMinusBaseY": -218.39274392659243,
+      "minimumPixelMargin": 12.60489075935925
+    },
+    {
+      "view": 2,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.56965597464927,
+      "minimumPixelMargin": 17.912783226092415
+    },
+    {
+      "view": 3,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 3.126388037344441e-13,
+      "trunkScreenTopMinusBaseY": -186.7777973431026,
+      "minimumPixelMargin": 12.31083894255977
+    },
+    {
+      "view": 4,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 0,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.60088529504773,
+      "minimumPixelMargin": 14.548002287914073
+    },
+    {
+      "view": 5,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 3.979039320256561e-13,
+      "trunkScreenTopMinusBaseY": -218.39274392659243,
+      "minimumPixelMargin": 12.60489075935925
+    },
+    {
+      "view": 6,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.56965597464927,
+      "minimumPixelMargin": 12.039315817705187
+    },
+    {
+      "view": 7,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 3.126388037344441e-13,
+      "trunkScreenTopMinusBaseY": -186.7777973431026,
+      "minimumPixelMargin": 12.31083894255977
+    },
+    {
+      "view": 8,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 0,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.60088529504773,
+      "minimumPixelMargin": 14.548002287914073
+    },
+    {
+      "view": 9,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 3.979039320256561e-13,
+      "trunkScreenTopMinusBaseY": -218.39274392659243,
+      "minimumPixelMargin": 12.549837059597621
+    },
+    {
+      "view": 10,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.56965597464927,
+      "minimumPixelMargin": 18.345344783613598
+    },
+    {
+      "view": 11,
+      "vertices": 71946,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 2.8421709430404007e-13,
+      "trunkScreenTopMinusBaseY": -186.7777973431026,
+      "minimumPixelMargin": 12.25578524279814
+    },
+    {
+      "view": 12,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 0,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.60088529504773,
+      "minimumPixelMargin": 14.548002287914073
+    },
+    {
+      "view": 13,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 3.979039320256561e-13,
+      "trunkScreenTopMinusBaseY": -218.39274392659243,
+      "minimumPixelMargin": 12.60489075935925
+    },
+    {
+      "view": 14,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 0,
+      "trunkScreenTopMinusBaseY": -202.56965597464927,
+      "minimumPixelMargin": 12.056704845791273
+    },
+    {
+      "view": 15,
+      "vertices": 96630,
+      "woodVertices": 14784,
+      "maxVerticalChange": 1.7763568394002505e-15,
+      "maxRadiusChange": 3.126388037344441e-13,
+      "trunkScreenTopMinusBaseY": -186.7777973431026,
+      "minimumPixelMargin": 12.31083894255977
+    }
+  ],
+  "limits": [
+    "CPU only; actual captured orbit remains pending",
+    "No geometry or texture change"
+  ]
+}

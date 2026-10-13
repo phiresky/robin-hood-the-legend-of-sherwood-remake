@@ -1,0 +1,432 @@
+{
+  "status": "PASS_BAKE_WORLD_Y_ORBIT",
+  "axis": [
+    0,
+    1,
+    0
+  ],
+  "axis_space": "After production bake frame, before camera projection",
+  "pivot": [
+    789.3529740916002,
+    0.0,
+    1684.0591832103348
+  ],
+  "base_trunk_anchor": [
+    789.3529740916002,
+    -4.32511655356221,
+    1684.0591832103348
+  ],
+  "top_trunk_anchor": [
+    816.9340168720967,
+    242.9698906460325,
+    1684.0489077181433
+  ],
+  "bounds": {
+    "minimum": [
+      487.25578524279814,
+      486.0393158177052
+    ],
+    "maximum": [
+      1091.4501629404024,
+      1016.3421336072371
+    ],
+    "crop": [
+      475,
+      474,
+      629,
+      555
+    ],
+    "minimum_pixel_margin": 12.039315817705187
+  },
+  "rows": [
+    {
+      "index": 0,
+      "phase": 0,
+      "model": "original",
+      "azimuth": 0,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        816.9340168720967,
+        242.9698906460325,
+        1684.0489077181433
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.57810447020194,
+      "original_placement_exact": true
+    },
+    {
+      "index": 1,
+      "phase": 0,
+      "model": "original",
+      "azimuth": 90,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103355
+      ],
+      "trunk_top": [
+        789.3426985994087,
+        242.9698906460325,
+        1656.478140429839
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -218.3920469188919,
+      "original_placement_exact": null
+    },
+    {
+      "index": 2,
+      "phase": 0,
+      "model": "original",
+      "azimuth": 180,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        761.7719313111038,
+        242.9698906460325,
+        1684.0694587025264
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.56631690981595,
+      "original_placement_exact": null
+    },
+    {
+      "index": 3,
+      "phase": 0,
+      "model": "original",
+      "azimuth": 270,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916003,
+        -4.32511655356221,
+        1684.0591832103346
+      ],
+      "trunk_top": [
+        789.3632495837919,
+        242.9698906460325,
+        1711.6402259908311
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -186.75237446112598,
+      "original_placement_exact": null
+    },
+    {
+      "index": 4,
+      "phase": 0,
+      "model": "candidate",
+      "azimuth": 0,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        816.9340168720967,
+        242.9698906460325,
+        1684.0489077181433
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.57810447020194,
+      "original_placement_exact": true
+    },
+    {
+      "index": 5,
+      "phase": 0,
+      "model": "candidate",
+      "azimuth": 90,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103355
+      ],
+      "trunk_top": [
+        789.3426985994087,
+        242.9698906460325,
+        1656.478140429839
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -218.3920469188919,
+      "original_placement_exact": null
+    },
+    {
+      "index": 6,
+      "phase": 0,
+      "model": "candidate",
+      "azimuth": 180,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        761.7719313111038,
+        242.9698906460325,
+        1684.0694587025264
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.56631690981595,
+      "original_placement_exact": null
+    },
+    {
+      "index": 7,
+      "phase": 0,
+      "model": "candidate",
+      "azimuth": 270,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916003,
+        -4.32511655356221,
+        1684.0591832103346
+      ],
+      "trunk_top": [
+        789.3632495837919,
+        242.9698906460325,
+        1711.6402259908311
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -186.75237446112598,
+      "original_placement_exact": null
+    },
+    {
+      "index": 8,
+      "phase": 7,
+      "model": "original",
+      "azimuth": 0,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        816.9340168720967,
+        242.9698906460325,
+        1684.0489077181433
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.57810447020194,
+      "original_placement_exact": true
+    },
+    {
+      "index": 9,
+      "phase": 7,
+      "model": "original",
+      "azimuth": 90,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103355
+      ],
+      "trunk_top": [
+        789.3426985994087,
+        242.9698906460325,
+        1656.478140429839
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -218.3920469188919,
+      "original_placement_exact": null
+    },
+    {
+      "index": 10,
+      "phase": 7,
+      "model": "original",
+      "azimuth": 180,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        761.7719313111038,
+        242.9698906460325,
+        1684.0694587025264
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.56631690981595,
+      "original_placement_exact": null
+    },
+    {
+      "index": 11,
+      "phase": 7,
+      "model": "original",
+      "azimuth": 270,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916003,
+        -4.32511655356221,
+        1684.0591832103346
+      ],
+      "trunk_top": [
+        789.3632495837919,
+        242.9698906460325,
+        1711.6402259908311
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -186.75237446112598,
+      "original_placement_exact": null
+    },
+    {
+      "index": 12,
+      "phase": 7,
+      "model": "candidate",
+      "azimuth": 0,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        816.9340168720967,
+        242.9698906460325,
+        1684.0489077181433
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.57810447020194,
+      "original_placement_exact": true
+    },
+    {
+      "index": 13,
+      "phase": 7,
+      "model": "candidate",
+      "azimuth": 90,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103355
+      ],
+      "trunk_top": [
+        789.3426985994087,
+        242.9698906460325,
+        1656.478140429839
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -218.3920469188919,
+      "original_placement_exact": null
+    },
+    {
+      "index": 14,
+      "phase": 7,
+      "model": "candidate",
+      "azimuth": 180,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916002,
+        -4.32511655356221,
+        1684.0591832103348
+      ],
+      "trunk_top": [
+        761.7719313111038,
+        242.9698906460325,
+        1684.0694587025264
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -202.56631690981595,
+      "original_placement_exact": null
+    },
+    {
+      "index": 15,
+      "phase": 7,
+      "model": "candidate",
+      "azimuth": 270,
+      "world_up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "trunk_base": [
+        789.3529740916003,
+        -4.32511655356221,
+        1684.0591832103346
+      ],
+      "trunk_top": [
+        789.3632495837919,
+        242.9698906460325,
+        1711.6402259908311
+      ],
+      "trunk_vertical_height": 247.2950071995947,
+      "trunk_screen_top_minus_base_y": -186.75237446112598,
+      "original_placement_exact": null
+    }
+  ],
+  "limits": [
+    "CPU matrix/bounds proof; actual rendered views remain pending",
+    "Original angle0 placement bytes and camera are unchanged; only common review crop is wider",
+    "Geometry/artwork approval remains HOLD"
+  ]
+}
