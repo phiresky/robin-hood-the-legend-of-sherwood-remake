@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "model_sha256": "89d9f80b98a94e33274c8073dd4fcaf9f41b40d2d2642a4056e4be1e4222ced5",
+  "owner": {
+    "kind": "map-animation",
+    "index": 1
+  },
+  "components": [
+    {
+      "node": 0,
+      "role": "source-owner"
+    },
+    {
+      "node": 1,
+      "role": "static-receiver"
+    },
+    {
+      "node": 3,
+      "role": "static-receiver"
+    },
+    {
+      "node": 7,
+      "role": "static-receiver"
+    }
+  ]
+}

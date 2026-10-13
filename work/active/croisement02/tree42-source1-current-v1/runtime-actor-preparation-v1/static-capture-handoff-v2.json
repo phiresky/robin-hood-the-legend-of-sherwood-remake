@@ -1,0 +1,22 @@
+{
+  "status": "STATIC_CAPTURE_READY_ROOT_ONLY",
+  "cwd": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery",
+  "command": "python3 work/active/croisement02/tree42-source1-current-v1/runtime-static-receiver-proof-v2/admit.py",
+  "packet_pins_sha256": "7d2902a040f998fabc914f7dede7a8aad1b096ee3bebc75e8b88d187c3b1f6bd",
+  "verified_packet_pins": 15,
+  "captured_frames_expected": 1,
+  "source_owner_excluded_node": 0,
+  "static_receiver_nodes": [
+    1,
+    3,
+    7
+  ],
+  "scope": "Prerequisite static component image, not actor-runtime qualification or user approval.",
+  "supersedes": "runtime-static-receiver-proof-v1 (inherited labels/count only; V1 unchanged)",
+  "next": [
+    "Verify saved actual static RGBA/depth and component-role manifest.",
+    "Reconstruct all14 full V27 outputs with independent original source masks; investigate any omitted hidden/static contribution.",
+    "Run unchanged actor compositor with native actor pixels and exact mask/order cases after binding full audited S03 authority.",
+    "Emb05 actor authority remains a separate unsupported scope; event-clock updates do not establish it."
+  ]
+}
