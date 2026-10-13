@@ -2054,3 +2054,6 @@ impl Deref for Engine {
 #[cfg(test)]
 #[path = "rollback_safe/tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod croisement01_net_trace_tests;
