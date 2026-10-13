@@ -1,4 +1,5 @@
 """Infer an axle-aligned approach while preserving measured source projection."""
+import argparse
 import hashlib
 import json
 import math
@@ -14,6 +15,10 @@ def sha(data):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--ground-contact', action='store_true')
+    args = parser.parse_args()
+    clip_name = 'Private ground-plane rolling approach' if args.ground_contact else 'Private axle-aligned rolling approach'
     scope = json.loads((OUT / 'inputs/cart-scoped-inputs.json').read_text())['rows'][0]
     binding = scope['family']['physical']['initial'][0]
     raw = (LIB / binding['model']).read_bytes()
@@ -63,9 +68,13 @@ def main():
     keys = []
     for sample, tick in zip(source['samples'], native_clocks[0]['ticks']):
         sx, sy = sample['source_pixel_translation']
-        distance = sx / travel[0]
-        translation = travel * distance
-        translation[1] = (translation[2] * SIN - sy) / COS
+        if args.ground_contact:
+            translation = np.array([sx, 0, sy / SIN])
+            distance = float(translation @ travel)
+        else:
+            distance = sx / travel[0]
+            translation = travel * distance
+            translation[1] = (translation[2] * SIN - sy) / COS
         assert np.allclose([translation[0], translation[2] * SIN - translation[1] * COS], [sx, sy])
         keys.append(dict(native_frame=sample['tick'], local_tick=tick,
                          translation=translation.tolist(), signed_roll_distance=float(distance)))
@@ -97,7 +106,7 @@ def main():
         samplers.append(dict(input=times, output=output, interpolation='LINEAR'))
 
     root = len(doc['nodes'])
-    doc['nodes'].append(dict(name='Private axle-aligned rolling approach', children=[origin_node]))
+    doc['nodes'].append(dict(name=clip_name, children=[origin_node]))
     doc['scenes'][0]['nodes'] = [root]
     channel(root, 'translation', [key['translation'] for key in keys], 'VEC3')
     wheel_records = []
@@ -125,7 +134,7 @@ def main():
                                   final_rotation_degrees=keys[-1]['signed_roll_distance'] / radius * 180 / math.pi))
     assert bytes(binary[:len(frozen_binary)]) == frozen_binary
     assert sha(json.dumps({key: doc.get(key) for key in preserved}, sort_keys=True).encode()) == schema_hash
-    doc['animations'] = [dict(name='Private axle-aligned rolling approach', samplers=samplers, channels=channels)]
+    doc['animations'] = [dict(name=clip_name, samplers=samplers, channels=channels)]
     doc['buffers'][0]['byteLength'] = len(binary)
     encoded = json.dumps(doc, separators=(',', ':')).encode()
     encoded += b' ' * (-len(encoded) % 4)
@@ -133,15 +142,17 @@ def main():
     result = (struct.pack('<4sII', b'glTF', 2, 28 + len(encoded) + len(binary)) +
               struct.pack('<I4s', len(encoded), b'JSON') + encoded +
               struct.pack('<I4s', len(binary), b'BIN\0') + binary)
-    folder = OUT / 'south-cart/rolling-approach-prototype-v2'
+    folder = OUT / 'south-cart' / ('rolling-approach-ground-v3' if args.ground_contact else 'rolling-approach-prototype-v2')
     folder.mkdir(exist_ok=True)
     (folder / 'candidate.glb').write_bytes(result)
-    report = dict(status='PRIVATE inferred rolling approach; terrain and source wheel phase unqualified',
-                  model_sha256=sha(result), source_model_sha256=binding['model_sha256'], position=binding['position'],
+    report = dict(status='PRIVATE inferred rolling approach; source wheel phase unqualified',
+                  path_kind='ground-plane with disclosed axial slide' if args.ground_contact else 'axle-aligned inferred rise',
+                  final_axial_displacement=float(np.array(keys[-1]['translation']) @ axis),
+                  model_sha256=sha(result), source_model_sha256=binding['model_sha256'], position=binding['position'], clip=clip_name,
                   source_pose_sha256=sha(source_path.read_bytes()), native_clocks=native_clocks, keys=keys,
                   wheels=wheel_records, geometry_texture_payload_preserved=True,
                   maximum_inferred_vertical_rise=max(key['translation'][1] for key in keys),
-                  limits=['Axle-aligned horizontal motion and wheel phase are inferred, not observed.',
+                  limits=['Wheel phase is inferred, not observed. Ground-plane variant retains axial slide from frozen cart shape and measured source path.',
                           'Vertical displacement preserves measured source projection but requires terrain contact validation.',
                           'Roll angle uses horizontal travel; slope-correct contact and source wheel phase remain unresolved.',
                           'Initial pose exactly preserved; frames after60 and breakup are not represented.',

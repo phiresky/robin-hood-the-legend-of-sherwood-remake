@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../../app/node_modules/three/build/three.module.js';
 import {GLTFLoader} from '../../app/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import {captureStateAppearance,StateAppearancePlayer} from '../../app/src/state-appearance-player.ts';
-const folder='level-editor/work/active/croisement02/cart-motion-completion-oct13-v1/south-cart/rolling-approach-prototype-v2';
+const folder='level-editor/work/active/croisement02/cart-motion-completion-oct13-v1/south-cart/'+(process.argv.includes('--ground-contact')?'rolling-approach-ground-v3':'rolling-approach-prototype-v2');
 const bytes=fs.readFileSync(folder+'/candidate.glb');
 const m=JSON.parse(fs.readFileSync(folder+'/manifest.json'));
 const loader=new GLTFLoader();
@@ -11,9 +11,9 @@ loader.register(()=>({name:'CPU_GEOMETRY_ONLY',loadMaterial:async()=>new THREE.M
 const gltf=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
 const player=new StateAppearancePlayer(captureStateAppearance(gltf.scene,gltf.animations),true);
 const terminal=m.keys.at(-1).local_tick;
-player.select('Private axle-aligned rolling approach',{mode:'clamp',terminalTick:terminal});
+player.select(m.clip??'Private axle-aligned rolling approach',{mode:'clamp',terminalTick:terminal});
 const named=(name)=>{let result;player.content.traverse(o=>{if(o.name===name.replaceAll(' ','_'))result=o});assert.ok(result,name);return result;};
-const root=named('Private axle-aligned rolling approach');
+const root=named(m.clip??'Private axle-aligned rolling approach');
 let maximumCenterError=0;
 for(let tick=0;tick<=terminal;tick+=1){
  player.sampleExternalTick(tick);player.content.updateMatrixWorld(true);
