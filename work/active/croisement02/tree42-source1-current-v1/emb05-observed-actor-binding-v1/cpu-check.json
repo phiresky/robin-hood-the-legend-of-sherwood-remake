@@ -1,0 +1,2809 @@
+{
+  "status": "ALL142_NATIVE_MASK_BITMAPS_AND228_REAL_QUERIES_MATCH_ALL57_PREPARE_PASS",
+  "observed_creation_inventory": 127,
+  "frames": 57,
+  "results": [
+    {
+      "tick": 0,
+      "source_frame": 0,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 187
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 32
+            }
+          ],
+          "shadowPixels": 158
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 124
+        }
+      ]
+    },
+    {
+      "tick": 1,
+      "source_frame": 0,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 180
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 49
+            }
+          ],
+          "shadowPixels": 134
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 116
+        }
+      ]
+    },
+    {
+      "tick": 2,
+      "source_frame": 0,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 164
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 58
+            }
+          ],
+          "shadowPixels": 109
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 103
+        }
+      ]
+    },
+    {
+      "tick": 3,
+      "source_frame": 0,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 167
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 69
+            }
+          ],
+          "shadowPixels": 109
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 109
+        }
+      ]
+    },
+    {
+      "tick": 4,
+      "source_frame": 1,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 167
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 63
+            }
+          ],
+          "shadowPixels": 115
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 109
+        }
+      ]
+    },
+    {
+      "tick": 5,
+      "source_frame": 1,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 177
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 62
+            }
+          ],
+          "shadowPixels": 128
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 125
+        }
+      ]
+    },
+    {
+      "tick": 6,
+      "source_frame": 1,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 163
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 51
+            }
+          ],
+          "shadowPixels": 125
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 130
+        }
+      ]
+    },
+    {
+      "tick": 7,
+      "source_frame": 1,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 189
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 48
+            }
+          ],
+          "shadowPixels": 153
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 144
+        }
+      ]
+    },
+    {
+      "tick": 8,
+      "source_frame": 2,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 224
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 46
+            }
+          ],
+          "shadowPixels": 191
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 166
+        }
+      ]
+    },
+    {
+      "tick": 9,
+      "source_frame": 2,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 236
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 52
+            }
+          ],
+          "shadowPixels": 200
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 187
+        }
+      ]
+    },
+    {
+      "tick": 10,
+      "source_frame": 2,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 257
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 43
+            }
+          ],
+          "shadowPixels": 227
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 185
+        }
+      ]
+    },
+    {
+      "tick": 11,
+      "source_frame": 2,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 257
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 55
+            }
+          ],
+          "shadowPixels": 217
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 192
+        }
+      ]
+    },
+    {
+      "tick": 12,
+      "source_frame": 3,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 234
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 74
+            }
+          ],
+          "shadowPixels": 175
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 192
+        }
+      ]
+    },
+    {
+      "tick": 13,
+      "source_frame": 3,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 204
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 66
+            }
+          ],
+          "shadowPixels": 143
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 150
+        }
+      ]
+    },
+    {
+      "tick": 14,
+      "source_frame": 3,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 187
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 62
+            }
+          ],
+          "shadowPixels": 130
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 141
+        }
+      ]
+    },
+    {
+      "tick": 15,
+      "source_frame": 3,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 185
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 60
+            }
+          ],
+          "shadowPixels": 137
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 124
+        }
+      ]
+    },
+    {
+      "tick": 16,
+      "source_frame": 4,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 170
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 60
+            }
+          ],
+          "shadowPixels": 122
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 111
+        }
+      ]
+    },
+    {
+      "tick": 17,
+      "source_frame": 4,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 170
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 52
+            }
+          ],
+          "shadowPixels": 123
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 1
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 110
+        }
+      ]
+    },
+    {
+      "tick": 18,
+      "source_frame": 4,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 190
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 46
+            }
+          ],
+          "shadowPixels": 147
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 148
+        }
+      ]
+    },
+    {
+      "tick": 19,
+      "source_frame": 4,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 247
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 66
+            }
+          ],
+          "shadowPixels": 203
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 171
+        }
+      ]
+    },
+    {
+      "tick": 20,
+      "source_frame": 5,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 261
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 54
+            }
+          ],
+          "shadowPixels": 233
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 1
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 215
+        }
+      ]
+    },
+    {
+      "tick": 21,
+      "source_frame": 5,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 271
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 55
+            }
+          ],
+          "shadowPixels": 245
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 200
+        }
+      ]
+    },
+    {
+      "tick": 22,
+      "source_frame": 5,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 271
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 65
+            }
+          ],
+          "shadowPixels": 231
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 185
+        }
+      ]
+    },
+    {
+      "tick": 23,
+      "source_frame": 5,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 266
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 82
+            }
+          ],
+          "shadowPixels": 214
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 185
+        }
+      ]
+    },
+    {
+      "tick": 24,
+      "source_frame": 6,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 209
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 76
+            }
+          ],
+          "shadowPixels": 161
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 142
+        }
+      ]
+    },
+    {
+      "tick": 25,
+      "source_frame": 6,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 168
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 66
+            }
+          ],
+          "shadowPixels": 125
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 115
+        }
+      ]
+    },
+    {
+      "tick": 26,
+      "source_frame": 6,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 167
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 62
+            }
+          ],
+          "shadowPixels": 131
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 109
+        }
+      ]
+    },
+    {
+      "tick": 27,
+      "source_frame": 6,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 177
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 57
+            }
+          ],
+          "shadowPixels": 141
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 125
+        }
+      ]
+    },
+    {
+      "tick": 28,
+      "source_frame": 7,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 163
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 54
+            }
+          ],
+          "shadowPixels": 134
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 130
+        }
+      ]
+    },
+    {
+      "tick": 29,
+      "source_frame": 7,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 189
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 43
+            }
+          ],
+          "shadowPixels": 170
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 144
+        }
+      ]
+    },
+    {
+      "tick": 30,
+      "source_frame": 7,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 224
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 48
+            }
+          ],
+          "shadowPixels": 200
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 166
+        }
+      ]
+    },
+    {
+      "tick": 31,
+      "source_frame": 7,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 236
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 44
+            }
+          ],
+          "shadowPixels": 211
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 187
+        }
+      ]
+    },
+    {
+      "tick": 32,
+      "source_frame": 8,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 257
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 38
+            }
+          ],
+          "shadowPixels": 231
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 185
+        }
+      ]
+    },
+    {
+      "tick": 33,
+      "source_frame": 8,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 257
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 54
+            }
+          ],
+          "shadowPixels": 211
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 192
+        }
+      ]
+    },
+    {
+      "tick": 34,
+      "source_frame": 8,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 234
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 59
+            }
+          ],
+          "shadowPixels": 176
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 192
+        }
+      ]
+    },
+    {
+      "tick": 35,
+      "source_frame": 8,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 204
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 52
+            }
+          ],
+          "shadowPixels": 152
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 150
+        }
+      ]
+    },
+    {
+      "tick": 36,
+      "source_frame": 9,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 187
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 46
+            }
+          ],
+          "shadowPixels": 141
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 141
+        }
+      ]
+    },
+    {
+      "tick": 37,
+      "source_frame": 9,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 185
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 48
+            }
+          ],
+          "shadowPixels": 146
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 124
+        }
+      ]
+    },
+    {
+      "tick": 38,
+      "source_frame": 9,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 170
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 37
+            }
+          ],
+          "shadowPixels": 133
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 111
+        }
+      ]
+    },
+    {
+      "tick": 39,
+      "source_frame": 9,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 170
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 35
+            }
+          ],
+          "shadowPixels": 135
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 111
+        }
+      ]
+    },
+    {
+      "tick": 40,
+      "source_frame": 10,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 190
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 0
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 32
+            }
+          ],
+          "shadowPixels": 158
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 148
+        }
+      ]
+    },
+    {
+      "tick": 41,
+      "source_frame": 10,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 247
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 23
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 26
+            }
+          ],
+          "shadowPixels": 220
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 171
+        }
+      ]
+    },
+    {
+      "tick": 42,
+      "source_frame": 10,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 261
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 34
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 21
+            }
+          ],
+          "shadowPixels": 243
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 216
+        }
+      ]
+    },
+    {
+      "tick": 43,
+      "source_frame": 10,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 271
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 58
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 16
+            }
+          ],
+          "shadowPixels": 257
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 200
+        }
+      ]
+    },
+    {
+      "tick": 44,
+      "source_frame": 11,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 271
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 78
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 21
+            }
+          ],
+          "shadowPixels": 254
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 185
+        }
+      ]
+    },
+    {
+      "tick": 45,
+      "source_frame": 11,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 266
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 73
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 35
+            }
+          ],
+          "shadowPixels": 233
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 185
+        }
+      ]
+    },
+    {
+      "tick": 46,
+      "source_frame": 11,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 209
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 70
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 48
+            }
+          ],
+          "shadowPixels": 159
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 142
+        }
+      ]
+    },
+    {
+      "tick": 47,
+      "source_frame": 11,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 0
+            }
+          ],
+          "shadowPixels": 168
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 91
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 43
+            }
+          ],
+          "shadowPixels": 100
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 115
+        }
+      ]
+    },
+    {
+      "tick": 48,
+      "source_frame": 12,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 167
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 117
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 32
+            }
+          ],
+          "shadowPixels": 82
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 109
+        }
+      ]
+    },
+    {
+      "tick": 49,
+      "source_frame": 12,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 177
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 126
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 26
+            }
+          ],
+          "shadowPixels": 85
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 125
+        }
+      ]
+    },
+    {
+      "tick": 50,
+      "source_frame": 12,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 163
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 128
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 14
+            }
+          ],
+          "shadowPixels": 75
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 130
+        }
+      ]
+    },
+    {
+      "tick": 51,
+      "source_frame": 12,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 189
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 126
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 12
+            }
+          ],
+          "shadowPixels": 96
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 144
+        }
+      ]
+    },
+    {
+      "tick": 52,
+      "source_frame": 13,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 224
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 112
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 8
+            }
+          ],
+          "shadowPixels": 149
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 166
+        }
+      ]
+    },
+    {
+      "tick": 53,
+      "source_frame": 13,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 236
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 98
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 8
+            }
+          ],
+          "shadowPixels": 168
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 187
+        }
+      ]
+    },
+    {
+      "tick": 54,
+      "source_frame": 13,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 257
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 70
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 12
+            }
+          ],
+          "shadowPixels": 210
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 185
+        }
+      ]
+    },
+    {
+      "tick": 55,
+      "source_frame": 13,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 257
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 55
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 15
+            }
+          ],
+          "shadowPixels": 224
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 192
+        }
+      ]
+    },
+    {
+      "tick": 56,
+      "source_frame": 0,
+      "identities": [
+        "soldiers:25",
+        "soldiers:23",
+        "soldiers:24",
+        "map-animation:1"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:23",
+          "applied": [],
+          "shadowPixels": 234
+        },
+        {
+          "identity": "soldiers:24",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 45
+            },
+            {
+              "id": "mask:98",
+              "outlined": 0,
+              "cleared": 14
+            }
+          ],
+          "shadowPixels": 200
+        },
+        {
+          "identity": "soldiers:25",
+          "applied": [],
+          "shadowPixels": 192
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "This verifies a private exact-observation authority adapter; the production S03-only binder was not modified or bypassed in the application.",
+    "Host rendering policy branches are still conditional; no observed host policy claimed."
+  ]
+}

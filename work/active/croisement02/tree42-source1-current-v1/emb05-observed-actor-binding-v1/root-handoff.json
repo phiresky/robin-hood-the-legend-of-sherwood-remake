@@ -1,0 +1,34 @@
+{
+  "status": "CPU_VERIFIED_PRIVATE_ACTUAL_OBSERVATION_GPU_PACKET_READY",
+  "command": "python3 work/active/croisement02/tree42-source1-current-v1/emb05-observed-actor-gpu-proof-v1/admit.py",
+  "cwd": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery",
+  "packet_pins_sha256": "15eb2052ea6568c74f2d8d779da79ce1398c65bf785feaf65899d89dfe9df843",
+  "binding_sha256": "00185fbedda63b2177a5fd1d1191e8ca848296690f5c14420a7718deaf1cb3bd",
+  "cpu_check_sha256": "411b1c5fecc79a755cf802209260d559330bc5359dfbdb855d4cef8d16cc0de0",
+  "native_observation_sha256": "e6837dacaa287f014fcc4d4aebad85245cb59c13da3cc56e430794855dc3ac70",
+  "geometry_appearance": "User approved scoped V27 card in grouped36; runtime integration remains separate.",
+  "expected_output_frames": 114,
+  "native_ticks": [
+    0,
+    56
+  ],
+  "native_source_unique_frames": 14,
+  "real_active_actors": [
+    "soldiers:23",
+    "soldiers:24",
+    "soldiers:25"
+  ],
+  "actual_inactive_control": "soldiers:9",
+  "production_edits": false,
+  "conditional_policies": [
+    "drawHiddenfalse",
+    "drawHiddentrue",
+    "RGB565 key31 shadow40percent explicit diagnostic policy"
+  ],
+  "remaining_after_gpu": [
+    "Review all actual images and file hashes.",
+    "Resolve host policy and native compressed-bank pixel equivalence before claiming exact original game pixels.",
+    "Qualify full native scene contributors and delivery consumer separately."
+  ],
+  "review_background": "Contrasting blue/purple checker; source PNG transparency untouched."
+}
