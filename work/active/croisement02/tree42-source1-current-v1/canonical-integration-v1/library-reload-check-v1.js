@@ -1,0 +1,4 @@
+(async()=>{
+ const v=window.reviewViewport,e=JSON.parse(sessionStorage.getItem('tree42-library-expected')),d=v.bindings.document(),checks=[],check=(name,pass)=>{checks.push({name,pass});if(!pass)throw Error(name)};
+ check('Full reload restores saved group count',d.groups.length===e.groups);check('Full reload restores saved part count',d.objects.length===e.parts);check('Inserted Tree42 remains separate',d.groups.some(g=>g.id===e.inserted_id));check('Reload retains exact reusable asset hash',d.assetSources.some(s=>s.id==='croisement02-tree-42'&&s.model_sha256===e.source_sha256));const parts=d.objects.filter(p=>p.group===e.inserted_id);check('Reloaded inserted Tree42 has both parts',parts.length===2&&parts.every(p=>p.node.startsWith('asset:croisement02-tree-42:')));return{status:'TREE42_LIBRARY_RELOAD_PASS',checks,expected:e};
+})()
