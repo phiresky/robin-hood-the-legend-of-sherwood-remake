@@ -68,12 +68,16 @@ def main():
    cuts=[cut(a,b)for a in inside for b in outside]
    if len(cuts)==3:faces.append(cuts)
    else:faces.extend([[cuts[0],cuts[1],cuts[3]],[cuts[0],cuts[3],cuts[2]]])
- v=np.array(vertices);t=np.array(faces);tri=v[t];norm=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);area=np.linalg.norm(norm,axis=1);assert area.min()>1e-12
+ v=np.array(vertices);t=np.array(faces)
+ # Tetrahedra meeting an almost-zero grid sample can name the same crossing
+ # through different grid edges. Weld only sub-microunit numerical coincidences.
+ original_vertex_count=len(v);_,first,inverse=np.unique(np.round(v,6),axis=0,return_index=True,return_inverse=True);welded=v[first];maximum_weld_distance=float(np.linalg.norm(v-welded[inverse],axis=1).max());assert maximum_weld_distance<2e-6;t=inverse[t];keep=(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,2]!=t[:,0]);collapsed_faces=int((~keep).sum());t=t[keep];v=welded
+ tri=v[t];norm=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);area=np.linalg.norm(norm,axis=1);assert area.min()>1e-12
  norm/=area[:,None];centers=tri.mean(1);flip=field(centers+norm*.01)<field(centers-norm*.01);t[flip]=t[flip][:,[0,2,1]]
  edges=Counter(tuple(sorted((int(a),int(b))))for face in t for a,b in zip(face,np.roll(face,-1)));assert set(edges.values())=={2}
  adj=defaultdict(set)
  for a,b in edges:adj[a].add(b);adj[b].add(a)
- seen=set();components=0;component_vertices=[]
+ seen=set();components=0;component_vertices=[];pruned_numerical_islands=[]
  for a in range(len(v)):
   if a in seen:continue
   components+=1;stack=[a];seen.add(a);members=[a]
@@ -87,6 +91,18 @@ def main():
    labels[members]=i;points=v[members];parts.append(dict(index=i,vertices=len(members),bounds=[points.min(0).tolist(),points.max(0).tolist()]))
   np.savez(OUT/'failed-disconnected-mesh.npz',art_depth_vertices=v,triangles=t,component_ids=labels)
   (OUT/'failure-topology.json').write_text(json.dumps(dict(status='FAIL_DISCONNECTED_COMPONENTS',components=parts),indent=2)+'\n')
+ if components!=1 and spec and spec.get('prune_subvoxel_islands',False):
+  main=max(range(len(component_vertices)),key=lambda i:len(component_vertices[i]))
+  for i,members in enumerate(component_vertices):
+   if i==main:continue
+   extent=np.ptp(v[members],axis=0)
+   assert len(members)<=32 and np.linalg.norm(extent)<=3*step
+   pruned_numerical_islands.append(parts[i])
+  assert sum(p['vertices']for p in pruned_numerical_islands)/len(v)<.001
+  selected=np.zeros(len(v),dtype=bool);selected[component_vertices[main]]=True
+  assert np.all(selected[t].all(1)|(~selected[t]).all(1))
+  t=t[selected[t].all(1)];remap=np.full(len(v),-1,int);remap[selected]=np.arange(selected.sum());v=v[selected];t=remap[t]
+  edges=Counter(tuple(sorted((int(a),int(b))))for face in t for a,b in zip(face,np.roll(face,-1)));assert set(edges.values())=={2};components=1
  assert components==1
  # Convert to glTF/world axes. This conversion does not change physical shape.
  angle=np.deg2rad(35);world=np.c_[v[:,0],-np.cos(angle)*v[:,1]+np.sin(angle)*v[:,2],np.sin(angle)*v[:,1]+np.cos(angle)*v[:,2]]
@@ -100,7 +116,7 @@ def main():
   for setter,j in [(ax.set_xlim,0),(ax.set_ylim,1),(ax.set_zlim,2)]:setter(mid[j]-span[j]/2,mid[j]+span[j]/2)
   ax.set_box_aspect(span);ax.view_init(elev,azim);ax.set_xlabel('Art X');ax.set_ylabel('Art Y');ax.set_zlabel('Inferred depth');ax.set_title(title)
  fig.tight_layout();fig.savefig(OUT/'solid-oblique-cpu.png',dpi=150);plt.close(fig)
- report=dict(status='PRIVATE_SOLID_PROTOTYPE_REQUIRES_VISUAL_REVIEW',vertices=len(v),triangles=len(t),closed_components=components,boundary_edges=0,nonmanifold_edges=0,minimum_double_triangle_area=float(area.min()),art_depth_bounds=[v.min(0).tolist(),v.max(0).tolist()],controls=[dict(name=n,start=a,end=b,half_width=w,half_depth=d)for n,a,b,w,d in controls],method='Smooth implicit union of tapered stem and cambered volumetric leaf lobes, extracted with conforming shared-edge tetrahedra. No independent pixel geometry.',receiver='Not modified or re-exported. Existing immutable comparator remains separate; integration deferred until shape review.',source_interpretation='Upper diagonal leafy tip and lower-right leafy sprig join near art (503,20). Dither holes are artwork, not topological holes. Attachment and 3D depth are inferred from nearby receiver envelope; exact branch attachment is not proven.',limitations=['Solid prototype only; no texture or 14-frame fidelity qualification.','Depth is inferred, changes original depth diagnostic, and requires geometry review.','Receiver contact and intersections not yet audited.','No claim of exact native owner coverage until approved material and pose integration.'],references=['leicester-southeast-cottage-tree','leicester-moat-bank-tree'])
+ report=dict(status='PRIVATE_SOLID_PROTOTYPE_REQUIRES_VISUAL_REVIEW',pruned_numerical_islands=pruned_numerical_islands,numerical_weld=dict(original_vertices=original_vertex_count,vertices_after=len(v),collapsed_zero_width_faces=collapsed_faces,maximum_position_delta=maximum_weld_distance),vertices=len(v),triangles=len(t),closed_components=components,boundary_edges=0,nonmanifold_edges=0,minimum_double_triangle_area=float(area.min()),art_depth_bounds=[v.min(0).tolist(),v.max(0).tolist()],controls=[dict(name=n,start=a,end=b,half_width=w,half_depth=d)for n,a,b,w,d in controls],method='Smooth implicit union of tapered stem and cambered volumetric leaf lobes, extracted with conforming shared-edge tetrahedra. No independent pixel geometry.',receiver='Not modified or re-exported. Existing immutable comparator remains separate; integration deferred until shape review.',source_interpretation='Upper diagonal leafy tip and lower-right leafy sprig join near art (503,20). Dither holes are artwork, not topological holes. Attachment and 3D depth are inferred from nearby receiver envelope; exact branch attachment is not proven.',limitations=['Solid prototype only; no texture or 14-frame fidelity qualification.','Depth is inferred, changes original depth diagnostic, and requires geometry review.','Receiver contact and intersections not yet audited.','No claim of exact native owner coverage until approved material and pose integration.'],references=['leicester-southeast-cottage-tree','leicester-moat-bank-tree'])
  if spec:report.update(source_interpretation=spec['source_interpretation'],specification=spec,receiver='Scoped foliage receiver reconstruction separately pending; unchanged source remains immutable. This owner-cluster solid is not yet integrated.')
  (OUT/'topology-and-interpretation.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()
