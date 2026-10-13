@@ -10,7 +10,7 @@ import {
 const [contractPath, libraryPath, reportPath] = process.argv.slice(2);
 assert.ok(
   contractPath && libraryPath && reportPath,
-  "Usage: node net_material_preflight.ts CONTRACT PRIVATE_LIBRARY REPORT",
+  "Usage: node net_material_preflight.mts CONTRACT PRIVATE_LIBRARY REPORT",
 );
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const contract = JSON.parse(await readFile(contractPath, "utf8")) as StateDeliveryContract;
@@ -63,8 +63,33 @@ for (const family of contract.families) {
       for (const c of n.children ?? []) visit(c);
     };
     selected.nodes.forEach(visit);
-    assert.equal(doc.animations.length, 1);
-    assert.equal(doc.animations[0].name, phase.clip);
+    const clips = (doc.animations ?? []).filter((clip: { name?: string }) => clip.name === phase.clip);
+    assert.equal(clips.length, 1, `Missing or ambiguous phase clip ${phase.clip}`);
+    const clip = clips[0];
+    const channels = clip.channels.filter((channel: any) => nodes.includes(doc.nodes[channel.target.node]));
+    assert.ok(channels.length, "Selected phase clip has no channels in the selected scene");
+    for (const channel of channels) {
+      const sampler = clip.samplers[channel.sampler];
+      const accessor = doc.accessors[sampler.input];
+      assert.equal(accessor.componentType, 5126, "Animation times must be FLOAT");
+      assert.equal(accessor.type, "SCALAR");
+      assert.ok(!accessor.sparse, "Net exporter uses dense timing accessors");
+      const view = doc.bufferViews[accessor.bufferView];
+      assert.equal(view.buffer, 0, "Net timing accessor must use embedded buffer");
+      const offset = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+      const stride = view.byteStride ?? 4;
+      assert.ok(accessor.count > 0);
+      let previous = -1;
+      for (let index = 0; index < accessor.count; index++) {
+        const scaled = bin.readFloatLE(offset + index * stride) * 25;
+        const nearest = Math.round(scaled);
+        const tick = Math.fround(Math.abs(scaled - nearest) <= Math.max(1, Math.abs(scaled)) * 2 ** -24 ? nearest : scaled);
+        assert.ok(Number.isFinite(tick) && tick > previous && tick >= 0 && tick <= 2 ** 24 - 1, "Invalid clip knot");
+        if (index === 0) assert.equal(tick, 0, "Clip must start at zero");
+        previous = tick;
+      }
+      assert.ok(previous >= phase.duration_ticks, "Selected clip track does not cover phase duration");
+    }
     const textures = new Map<number, unknown>(),
       targets = new Set<string>();
     let ticks = 0;
@@ -74,7 +99,9 @@ for (const family of contract.families) {
         const matches = nodes.filter((n) => n.name === b.node && n.mesh !== undefined);
         assert.equal(matches.length, 1, `Mesh ${b.node}`);
         const primitives = doc.meshes[matches[0].mesh].primitives;
-        assert.equal(primitives.length, 1, "Named single-primitive mesh required");
+        // This private preflight targets the net export shape confirmed by its author:
+        // one primitive per named mesh. It is not a restriction on all runtime assets.
+        assert.equal(primitives.length, 1, "Net export shape changed: expected single primitive");
         assert.equal(b.slot, 0);
         const primitive = primitives[0];
         assert.ok(
