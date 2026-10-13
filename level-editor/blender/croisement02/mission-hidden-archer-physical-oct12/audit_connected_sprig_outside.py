@@ -1,10 +1,10 @@
 """Check whether retained outer triangles cover the receiver's diagnosed gaps."""
 from pathlib import Path
-import json, numpy as np
+import json, sys, numpy as np
 from build_retained_receiver_leaf_proof import load, arr
 from qualify import matrix
 ROOT=Path(__file__).resolve().parents[4]
-BASE=ROOT/'level-editor/work/active/croisement02/connected-sprig-candidate-v2'
+BASE=ROOT/'level-editor/work/active/croisement02'/(sys.argv[1] if len(sys.argv)>1 else 'connected-sprig-candidate-v2')
 def cross(a,b): return a[...,0]*b[...,1]-a[...,1]*b[...,0]
 def covered(triangles,points):
     hit=np.zeros(len(points),bool)
