@@ -29,7 +29,7 @@ def orient_faces(vertices,faces):
  return faces
 def main():
  global OUT
- parser=argparse.ArgumentParser();parser.add_argument('--output');parser.add_argument('--owner',default='connected-sprig-owner-v4');parser.add_argument('--receiver',default='connected-sprig-receiver-v1');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--output');parser.add_argument('--native-background-receiver',action='store_true');parser.add_argument('--owner',default='connected-sprig-owner-v4');parser.add_argument('--receiver',default='connected-sprig-receiver-v1');args=parser.parse_args()
  if args.output:OUT=BASE/args.output
  OUT.mkdir(exist_ok=False);source=INPUT/'untouched-bounded-comparator.glb';d,b=load(source);original_sha=sha(source);front,back=d['meshes'][0]['primitives']
  owner=np.load(BASE/args.owner/'solid-mesh.npz');receiver=np.load(BASE/args.receiver/'solid-mesh.npz');q=owner['art_depth_vertices'];W=np.array(d['nodes'][0]['matrix']).reshape(4,4).T
@@ -91,6 +91,16 @@ def main():
     field['index']=cache[ti]
    out['materials'].append(mat);return len(out['materials'])-1
   observed=material(d,b,front['material']);inferred=material(d,b,back['material']);native_mat=material(native,nb,native['meshes'][0]['primitives'][0]['material'])
+  receiver_mat=observed
+  if args.native_background_receiver:
+   background=ROOT/'level-editor/library/mission-states/croisement02/resources/df7939d17d06ef4a9a930aeefafb8c9571b9bfc5dd982c2b39f4c04b0e2b58d2.png'
+   assert sha(background)==background.stem
+   out['images'].append(dict(bufferView=blob(background.read_bytes()),mimeType='image/png'))
+   old=out['materials'][observed];texture=copy.deepcopy(out['textures'][old['pbrMetallicRoughness']['baseColorTexture']['index']]);texture['source']=len(out['images'])-1;out['textures'].append(texture)
+   new=copy.deepcopy(old)
+   new['pbrMetallicRoughness']['baseColorTexture']['index']=len(out['textures'])-1
+   if 'emissiveTexture'in new:new['emissiveTexture']['index']=len(out['textures'])-1
+   new['name']='Exact native background artwork on reconstructed receiver';out['materials'].append(new);receiver_mat=len(out['materials'])-1
   def body(vertices,faces,frontmat,frontuv,backuv,morph=None):
    faces=orient_faces(vertices,faces);tri=vertices[faces];n=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);normal=np.zeros_like(vertices)
    for j in range(3):np.add.at(normal,faces[:,j],n)
@@ -103,16 +113,17 @@ def main():
    if morph:result['weights']=[0]*len(morph)
    return result
   backuv=np.c_[(q[:,0]-140)/756,q[:,1]/570];out['meshes'].append(body(owner_pos,owner['triangles'],native_mat,posed[frame][:,:2]/[1792,1152],backuv,owner_morph))
-  rq=receiver['art_depth_vertices'];out['meshes'].append(body(world(rq)-origin,receiver['triangles'],observed,np.c_[(rq[:,0]-140)/756,rq[:,1]/570],np.c_[(rq[:,0]-140)/756,rq[:,1]/570]))
+  rq=receiver['art_depth_vertices'];out['meshes'].append(body(world(rq)-origin,receiver['triangles'],receiver_mat,(rq[:,:2]/[1792,1152] if args.native_background_receiver else np.c_[(rq[:,0]-140)/756,rq[:,1]/570]),np.c_[(rq[:,0]-140)/756,rq[:,1]/570]))
   exterior=[]
   for i,(attrs,morph,mat)in enumerate(outside):
    p=dict(mode=4,material=observed if i==0 else inferred,attributes={name:values(a,'VEC'+str(a.shape[1]))for name,a in attrs.items()},targets=[{'POSITION':values(m,'VEC3')}for m in morph]);exterior.append(p)
   out['meshes'].append(dict(primitives=exterior,weights=d['meshes'][0]['weights']))
-  out['nodes']=[dict(name='Connected source-owned foliage cluster',mesh=0,translation=origin.tolist(),extras=dict(source_role='source-owner')),dict(name='Reconstructed complementary crown receiver',mesh=1,translation=origin.tolist(),extras=dict(source_role='static-receiver',native_identity='unresolved existing crown complement')),dict(copy.deepcopy(d['nodes'][0]),name='Exact outside barycentric source pieces',mesh=2,extras=dict(source_role='static-receiver'))]
+  out['nodes']=[dict(name='Connected source-owned foliage cluster',mesh=0,translation=origin.tolist(),extras=dict(source_role='source-owner')),dict(name='Reconstructed complementary crown receiver',mesh=1,translation=origin.tolist(),extras=dict(source_role='static-receiver',native_identity=('independently verified native background layer' if args.native_background_receiver else 'unresolved existing crown complement'))),dict(copy.deepcopy(d['nodes'][0]),name='Exact outside barycentric source pieces',mesh=2,extras=dict(source_role='static-receiver'))]
   ins=values(times,'SCALAR');outs=values(phaseweights.reshape(-1),'SCALAR');out['animations']=[dict(name=animation['name'],samplers=[dict(input=ins,output=outs,interpolation='STEP')],channels=[dict(sampler=0,target=dict(node=node,path='weights'))for node in [0,2]])]
   binary.extend(b'\0'*((-len(binary))%4));out['buffers'][0]['byteLength']=len(binary);payload=json.dumps(out,separators=(',',':')).encode();payload+=b' '*((-len(payload))%4);target=OUT/f'frame-{frame:02}.glb';target.write_bytes(struct.pack('<III',0x46546c67,2,28+len(payload)+len(binary))+struct.pack('<II',len(payload),0x4e4f534a)+payload+struct.pack('<II',len(binary),0x004e4942)+binary)
   rows.append(dict(frame=frame,path=str(target),sha256=sha(target),clip_time=float(times[frame]),bytes=target.stat().st_size))
  assert sha(source)==original_sha
  report=dict(status='PRIVATE_COMPLETE_BOUNDED_CANDIDATE_REQUIRES_SAVED_AUDIT_AND_GEOMETRY_REVIEW',frames=rows,original_sha256=original_sha,source_texture_bytes='Copied unchanged; native14, observed receiver front and existing inferred backs.',pose_inference=dict(method='Three source-region alpha centroid shifts, blended spatially over the connected branch mesh. Not individual leaf tracking or observed depth.',regions=regions,centroid_shifts=shifts.tolist()),receiver='Scoped reconstructed crown appearance; complement native identity unresolved. Protected wood absent from bounded scope and untouched.',outside='Original bounded geometry outside [497,14,515,29] subdivided barycentrically with original UV/colors/morphs. Full parent immutable; whole-tree integration deferred.',limits=['No actual browser/source fidelity pass claimed.','Two new closed bodies and intended common attachment need contact review.','Unknown back appearance reuses prior same-asset material, not a new approved fill.','Old exact-depth diagnostic must record intentional inferred-depth change.','No whole-map/native qualification or canonical publication.'])
+ if args.native_background_receiver:report.update(receiver='Exact native background artwork on reconstructed receiver front; physical depth still inferred.',native_background_receiver=True,background_sha256=sha(background),source_texture_bytes='Native owner frames unchanged; receiver front uses exact independently attributed background PNG; outside and inferred back materials unchanged.')
  (OUT/'construction.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(models=len(rows),bytes=sum(x['bytes']for x in rows),out=str(OUT))))
 if __name__=='__main__':main()

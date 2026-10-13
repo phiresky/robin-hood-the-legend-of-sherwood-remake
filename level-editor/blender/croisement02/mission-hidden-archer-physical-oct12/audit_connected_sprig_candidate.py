@@ -28,9 +28,13 @@ for entry in construction['frames']:
   assert not bad and not unbalanced and (areas>0).all(),topology[-1]
   world=pos+np.array(d['nodes'][meshid]['translation']);screen=np.c_[world[:,0],world[:,2]*np.sin(r)-world[:,1]*np.cos(r)];covers.append(coverage(screen[indices],points))
  native,nb=load(INPUT/f'temporal-native-materials-v3/frame-{frame:02}.glb');assert image_bytes(native,nb,native['meshes'][0]['primitives'][0]['material'])==image_bytes(d,b,d['meshes'][0]['primitives'][0]['material'])
- assert image_bytes(source,sourcebin,source['meshes'][0]['primitives'][0]['material'])==image_bytes(d,b,d['meshes'][1]['primitives'][0]['material'])
- assert material_semantics(source,source['meshes'][0]['primitives'][0]['material'])==material_semantics(d,d['meshes'][1]['primitives'][0]['material'])
+ if construction.get('native_background_receiver'):
+  background=ROOT/'level-editor/library/mission-states/croisement02/resources'/f"{construction['background_sha256']}.png"
+  assert sha(background)==construction['background_sha256'];assert background.read_bytes()==image_bytes(d,b,d['meshes'][1]['primitives'][0]['material'])
+ else:
+  assert image_bytes(source,sourcebin,source['meshes'][0]['primitives'][0]['material'])==image_bytes(d,b,d['meshes'][1]['primitives'][0]['material'])
+  assert material_semantics(source,source['meshes'][0]['primitives'][0]['material'])==material_semantics(d,d['meshes'][1]['primitives'][0]['material'])
  original=np.array(Image.open(INPUT.parent/'original/browser-v1'/manifest['rows'][0]['frames'][frame]['color']['path']));scope=original[9:40,490-104:526-104,3].ravel()>0;alpha=np.array(Image.open(INPUT/f'independent-native-windows/frame-{frame:02}-source-window.png'))[:,:,3].ravel()>0;owner=scope&alpha;receiver=scope&~alpha
- rows.append(dict(frame=frame,topology=topology,native_image_exact=True,observed_receiver_image_and_material_exact=True,expected_owner=int(owner.sum()),owner_geometry_missing=int((owner&~covers[0]).sum()),owner_missing_positions=points[owner&~covers[0]].tolist(),receiver_body_missing=int((receiver&~covers[1]).sum()),receiver_missing_positions=points[receiver&~covers[1]].tolist()))
+ rows.append(dict(frame=frame,topology=topology,native_image_exact=True,receiver_front_source_image_exact=True,receiver_uses_native_background=bool(construction.get('native_background_receiver')),expected_owner=int(owner.sum()),owner_geometry_missing=int((owner&~covers[0]).sum()),owner_missing_positions=points[owner&~covers[0]].tolist(),receiver_body_missing=int((receiver&~covers[1]).sum()),receiver_missing_positions=points[receiver&~covers[1]].tolist()))
 report=dict(status='PASS_SAVED_NEW_BODY_TOPOLOGY_AND_SOURCE_TEXTURE_BYTES_COVERAGE_DIAGNOSTIC_ONLY',rows=rows,limits=['Geometry coverage is CPU projected silhouette only; no material alpha, draw-order, depth or actual appearance pass.','Receiver missing count excludes unchanged outside source pieces; classify exact locations before judging failure.','New inferred depth deliberately differs from original comparator.','No native receiver identity proof.'])
 (OUT/'saved-topology-material-pose-audit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps([(r['frame'],r['owner_geometry_missing'],r['receiver_body_missing'])for r in rows]))
