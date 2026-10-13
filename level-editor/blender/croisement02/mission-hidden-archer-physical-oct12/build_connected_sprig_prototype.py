@@ -28,7 +28,12 @@ def main():
    side=np.cross(tangent,[0,0,1]);side/=np.linalg.norm(side);normal=np.cross(tangent,side)
    delta=points-mid
    definition=next((r for r in spec['controls'] if r['name']==name),{}) if spec else {}
-   if definition.get('kind')=='tapered-leaf':
+   if definition.get('kind')=='tapered-branch':
+    fraction=np.clip(((points-a)@tangent)/length,0,1)
+    closest=a+fraction[:,None]*(b-a)
+    radius=width+(definition.get('end_radius',width)-width)*fraction
+    ds.append(np.linalg.norm(points-closest,axis=1)-radius)
+   elif definition.get('kind')=='tapered-leaf':
     roll=np.deg2rad(definition.get('roll_deg',0));side,normal=side*np.cos(roll)+normal*np.sin(roll),normal*np.cos(roll)-side*np.sin(roll)
     along=delta@tangent/(length/2);taper=np.maximum(0,1-np.abs(along))**.7
     camber=definition.get('camber',.2)*np.maximum(0,1-along**2)
