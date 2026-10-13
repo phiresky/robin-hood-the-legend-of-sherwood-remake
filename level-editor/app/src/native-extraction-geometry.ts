@@ -141,6 +141,11 @@ export function verifyNativeExtractionGeometry(
     });
   }
   const geometry = mesh.geometry;
+  const relativeMorphs = geometry.morphTargetsRelative;
+  checks.push(() => {
+    if (geometry.morphTargetsRelative !== relativeMorphs)
+      throw new Error("Native extraction morph semantics changed");
+  });
   for (const [semantic, index] of Object.entries(primitive.attributes)) {
     const name = attributeNames[semantic];
     if (!name) throw new Error("Native extraction unsupported attribute semantic");

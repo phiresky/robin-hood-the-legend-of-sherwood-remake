@@ -82,6 +82,7 @@ export async function bindNativeExtractionContext(input: {
   const meshRoles = new Map<THREE.Object3D, Role>(),
     seen = new Set<number>();
   const geometryChecks: Array<() => void> = [];
+  const seenPrimitives = new Set<string>();
   object.traverse((mesh) => {
     if (!(mesh instanceof THREE.Mesh)) return;
     if (mesh instanceof THREE.SkinnedMesh)
@@ -96,6 +97,9 @@ export async function bindNativeExtractionContext(input: {
     const primitive = input.associations.get(mesh);
     if (primitive?.meshes !== json.nodes[index].mesh || !Number.isInteger(primitive?.primitives))
       throw new Error("Native extraction context mesh association differs");
+    const key = `${index}:${primitive!.primitives}`;
+    if (seenPrimitives.has(key)) throw new Error("Native extraction duplicate loaded primitive");
+    seenPrimitives.add(key);
     geometryChecks.push(
       verifyNativeExtractionGeometry(bytes, json, mesh, primitive!.meshes!, primitive!.primitives!),
     );
@@ -108,6 +112,12 @@ export async function bindNativeExtractionContext(input: {
     ![...roles.values()].includes("static-receiver")
   )
     throw new Error("Native extraction context incomplete family");
+  for (const node of roles.keys()) {
+    const primitives = json.meshes[json.nodes[node].mesh].primitives;
+    for (let primitive = 0; primitive < primitives.length; primitive++)
+      if (!seenPrimitives.has(`${node}:${primitive}`))
+        throw new Error("Native extraction missing loaded primitive");
+  }
   const pinnedBinding = JSON.stringify(binding);
   const geometries = new Map(
     [...meshRoles.keys()].map((node) => [node, (node as THREE.Mesh).geometry]),

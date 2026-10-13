@@ -9,7 +9,7 @@ import {
 } from "./native-extraction-context.ts";
 import type { MissionStateContract } from "../../shared/src/mission-state.ts";
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-async function fixture() {
+async function fixture(multiplePrimitives = false) {
   const plane = new THREE.PlaneGeometry(2, 2);
   const chunks: Buffer[] = [],
     views: object[] = [],
@@ -51,7 +51,10 @@ async function fixture() {
       { mesh: 0, translation: [0, 0, 1] },
       { mesh: 1, translation: [0, 0, 2] },
     ],
-    meshes: [{ primitives: [primitive] }, { primitives: [primitive] }],
+    meshes: [
+      { primitives: multiplePrimitives ? [primitive, structuredClone(primitive)] : [primitive] },
+      { primitives: [primitive] },
+    ],
     buffers: [{ byteLength }],
     bufferViews: views,
     accessors,
@@ -276,4 +279,27 @@ test("actual GLTFLoader accessors reject geometry mismatches and in-place mutati
   const h = await fixture();
   h.input.associations.get(h.receiver)!.primitives = 8;
   await assert.rejects(bindNativeExtractionContext(h.input), /unsupported primitive association/);
+});
+
+test("every primitive of a real multi-primitive GLB node must load exactly once", async () => {
+  const f = await fixture(true);
+  const node = f.object.children[0]!;
+  assert.equal(node.children.length, 2);
+  node.remove(node.children[1]!);
+  await assert.rejects(bindNativeExtractionContext(f.input), /missing loaded primitive/);
+  const g = await fixture(true),
+    group = g.object.children[0]!;
+  const duplicate = group.children[0]!.clone();
+  g.input.associations.set(duplicate, { ...g.input.associations.get(group.children[0]!)! });
+  group.add(duplicate);
+  await assert.rejects(bindNativeExtractionContext(g.input), /duplicate loaded primitive/);
+});
+test("morph weights may animate but relative morph semantics are immutable", async () => {
+  const f = await fixture(),
+    context = await bindNativeExtractionContext(f.input);
+  f.receiver.geometry.morphTargetsRelative = false;
+  assert.throws(
+    () => prepareNativeExtractionContext(context, f.object, f.input.binding),
+    /morph semantics changed/,
+  );
 });
