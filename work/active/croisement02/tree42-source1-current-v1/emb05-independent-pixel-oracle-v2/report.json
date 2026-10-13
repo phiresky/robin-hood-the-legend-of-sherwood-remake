@@ -1,0 +1,489 @@
+{
+  "shadow_key_final_pixel_equivalence_to_raw_marker_oracle": true,
+  "status": "INDEPENDENT57_NATIVE_DEFAULT_POLICY_ORACLES_READY",
+  "rows": [
+    {
+      "tick": 0,
+      "phase": 0,
+      "draw_hidden": true,
+      "path": "case-000.png",
+      "png_sha256": "a3a4983bf80d25bd1c30a12bfc55fbb3fed4fdb323af511c7124b6ed339769c9",
+      "rgba_sha256": "6d2dcfccb6fb26ff3b189250b8a987ae73bcd074ad02c7189c0d7bfd04d16f32"
+    },
+    {
+      "tick": 1,
+      "phase": 0,
+      "draw_hidden": true,
+      "path": "case-001.png",
+      "png_sha256": "79b87d0511283c9ba35ee2fe795c0ccb594cd8888d3383384e23babd762c2e09",
+      "rgba_sha256": "5a11d232b5cc2895dc2523475dc4e2dae8256e3b308e591ed042d8bb572829be"
+    },
+    {
+      "tick": 2,
+      "phase": 0,
+      "draw_hidden": true,
+      "path": "case-002.png",
+      "png_sha256": "463c79357ac00cb9fa74bb898dad8f9a1e7a48e61d119e7c21e98ef6425bc478",
+      "rgba_sha256": "45ea040e63062a17e66eeff8d9c31bb8290500a7b58d1df493c805dbf89d292e"
+    },
+    {
+      "tick": 3,
+      "phase": 0,
+      "draw_hidden": true,
+      "path": "case-003.png",
+      "png_sha256": "609bef195374c9cf8389ee0e4975bc280dd3c46444b3e6fb78824e76ee0f85a3",
+      "rgba_sha256": "f64cb273806485bb7190ad43d0cbafa65e5a1c0661e497c60d23bb2ad37e502b"
+    },
+    {
+      "tick": 4,
+      "phase": 1,
+      "draw_hidden": true,
+      "path": "case-004.png",
+      "png_sha256": "1d29d38ec52b6d96bef8c051a4767ccf331aa6a0b13b72082a99ec33ba879fcd",
+      "rgba_sha256": "c278d2c98fc7002070304f98caf9fc11dbb5593540c8ce6bebdc403c0903a9bc"
+    },
+    {
+      "tick": 5,
+      "phase": 1,
+      "draw_hidden": true,
+      "path": "case-005.png",
+      "png_sha256": "1ed3ab10abc98d3677332ac69f3caf6f1f4b432375e48ca292f8b1269ca79ac0",
+      "rgba_sha256": "f47572a73bd6cb76183690a03e57b3ad9450e11cfb7b458bd2d737092c875849"
+    },
+    {
+      "tick": 6,
+      "phase": 1,
+      "draw_hidden": true,
+      "path": "case-006.png",
+      "png_sha256": "4431e3d17a47c05f04dfb6c20838f282c6850621798f3b214ec95ca7ded8d4e3",
+      "rgba_sha256": "329704268af0466b13cb90c2e2bdeed106cfee32ee21c2228c35a41bb2f69af8"
+    },
+    {
+      "tick": 7,
+      "phase": 1,
+      "draw_hidden": true,
+      "path": "case-007.png",
+      "png_sha256": "158e41e3a323a2fe0fd0a1dc09c99dcfc0197443edf503b4435473e767b34438",
+      "rgba_sha256": "fff38a9c595859b82b6b37c3443ba24c2da179db4662d222e0a586c7cb6f4ffa"
+    },
+    {
+      "tick": 8,
+      "phase": 2,
+      "draw_hidden": true,
+      "path": "case-008.png",
+      "png_sha256": "aa995ae67c41921e649195287fc542967f833445c0130a60b0dd2ece62acc97f",
+      "rgba_sha256": "74b320504363184ebaa9803f38377e1d7ca16ebec6ad55db3ecb807620620d43"
+    },
+    {
+      "tick": 9,
+      "phase": 2,
+      "draw_hidden": true,
+      "path": "case-009.png",
+      "png_sha256": "f37ffee7e2763ca007df385fadf3c0d3f064ed81fcb95be4f572f9420c440ec9",
+      "rgba_sha256": "62c078f3c314e94ebcef655f9b3a74483bd582f3735c95c1d642ccb0378c6e84"
+    },
+    {
+      "tick": 10,
+      "phase": 2,
+      "draw_hidden": true,
+      "path": "case-010.png",
+      "png_sha256": "1e6cb9715c55921af5921df42faed20ba37dc5a39e9ed1acfb8e3e37601c3501",
+      "rgba_sha256": "a495a7f7a84eb39d58ddf31416494050f3e0fe0dc32c275361eabde9be86f5f3"
+    },
+    {
+      "tick": 11,
+      "phase": 2,
+      "draw_hidden": true,
+      "path": "case-011.png",
+      "png_sha256": "4ae93b5d026eee78dbb679f1b36e4fa58ccbd1f07b9836b3a1d67c9268e8e889",
+      "rgba_sha256": "9100587ddcfeaa67d0a2ea418bfcade333377ca4a33f373a0a138d3ae87f31c4"
+    },
+    {
+      "tick": 12,
+      "phase": 3,
+      "draw_hidden": true,
+      "path": "case-012.png",
+      "png_sha256": "702ae652d6b1e98941a445110bf6daaa34516f6c32554803c4e7bfcc10815090",
+      "rgba_sha256": "f3062f1c5d440c7a6d829d5e39cb014e131344ee2db5d0e8f49c0f39781eb9dc"
+    },
+    {
+      "tick": 13,
+      "phase": 3,
+      "draw_hidden": true,
+      "path": "case-013.png",
+      "png_sha256": "c2db1213d827dcdcea17b233f4e6911bf364daf829c2b54c28c760d689945330",
+      "rgba_sha256": "1449e25d552a795b5606ae980eedf351cb51b2dfa7ae5a298bac7586e9b1ac67"
+    },
+    {
+      "tick": 14,
+      "phase": 3,
+      "draw_hidden": true,
+      "path": "case-014.png",
+      "png_sha256": "343202db3479448fea1bad4ddd2df90b4b1b621a52372d6680f30bd60d4b6cb3",
+      "rgba_sha256": "dd164db20dacae5cce58abf3da404db1d3ac093a1ebec56a8ee05fc5b1816cd3"
+    },
+    {
+      "tick": 15,
+      "phase": 3,
+      "draw_hidden": true,
+      "path": "case-015.png",
+      "png_sha256": "e5d6af7bf53cbdcf7be0465a1d601bc400071480d0674800e592a4be0e2f2651",
+      "rgba_sha256": "6c30fce2263fcacc8cbf6d6d5a860d9311142a6b23be7410c32425e157f4dae3"
+    },
+    {
+      "tick": 16,
+      "phase": 4,
+      "draw_hidden": true,
+      "path": "case-016.png",
+      "png_sha256": "ffc6fcd5169a737d5bd74e8be4dc515dceba9fb1573868329f31aff110a8cbbc",
+      "rgba_sha256": "61dfab3742f3aef7fd3c8c39aa278d3140b03d5e388d131b5e87e32ee85a631d"
+    },
+    {
+      "tick": 17,
+      "phase": 4,
+      "draw_hidden": true,
+      "path": "case-017.png",
+      "png_sha256": "81c7a02b83b6d79124f5b1f0ac2a29e71981a9920a99b766a3b305fcd874f760",
+      "rgba_sha256": "5d2fb2243d4cdcc4213062da4ea8ed2e523075b478006739f6b834137881f3b8"
+    },
+    {
+      "tick": 18,
+      "phase": 4,
+      "draw_hidden": true,
+      "path": "case-018.png",
+      "png_sha256": "dc75d6f19419624c9e9dba28d151f5a1f0f261eedf2376e3c8544be12344fb8a",
+      "rgba_sha256": "2ec38f27a0a5a9e167f2be65906a6ef1c9f1da7dba184294d6c7b928e617522b"
+    },
+    {
+      "tick": 19,
+      "phase": 4,
+      "draw_hidden": true,
+      "path": "case-019.png",
+      "png_sha256": "d3ceb5856a9a126e1ee1a2868651adcd5b8971fe68deda43ebb3f5bfeee0ef74",
+      "rgba_sha256": "f873092d31bf149a745dc27f27b360d8dcbfba333a0d66c16c885a843ff1fcf8"
+    },
+    {
+      "tick": 20,
+      "phase": 5,
+      "draw_hidden": true,
+      "path": "case-020.png",
+      "png_sha256": "c0bc385b1a0cfc255a1458fc5be5eee2345ac024d7a91cad2609cdd2d526bb0d",
+      "rgba_sha256": "de5deda2fd58f3228f428c19fa825b904ea952008ac7d8c74a8078c1ca4822ef"
+    },
+    {
+      "tick": 21,
+      "phase": 5,
+      "draw_hidden": true,
+      "path": "case-021.png",
+      "png_sha256": "7ae0fd675e9900de07347bcf6cdf4342a809ce366fcd48b94bba1bed3c385882",
+      "rgba_sha256": "c93db2174bb5dae111581d5f1d39cef84385a5f17dc15d81a82fff85c615e4ae"
+    },
+    {
+      "tick": 22,
+      "phase": 5,
+      "draw_hidden": true,
+      "path": "case-022.png",
+      "png_sha256": "18065a42192bfc55352341f1f1b497d43bb308d03139260f644a46a8bc657697",
+      "rgba_sha256": "6bfd18d452a635ae85cfef95fdc813bf7312a6b0ec541652ed6d44f683cf0346"
+    },
+    {
+      "tick": 23,
+      "phase": 5,
+      "draw_hidden": true,
+      "path": "case-023.png",
+      "png_sha256": "f85818e648116513c23212b3ec019291bf717db9a956a27d9bc5f7d5a54d43fc",
+      "rgba_sha256": "a88170acd784e5aca5eee115906651fd3b1cc4c84d46761a00c704a6653298b5"
+    },
+    {
+      "tick": 24,
+      "phase": 6,
+      "draw_hidden": true,
+      "path": "case-024.png",
+      "png_sha256": "7670da6fd2e1c69d5cb81bc415434237618a74fd067991bcc76f56b132de77b9",
+      "rgba_sha256": "30ed6f3e04d96eaf3c5e06745f97db22f4723d8eff8a45e4b324f9ad74c4eae8"
+    },
+    {
+      "tick": 25,
+      "phase": 6,
+      "draw_hidden": true,
+      "path": "case-025.png",
+      "png_sha256": "d04aa837806fa53cbbd1ab409e4fee73af0d29a4c41f1471caeb58e672c70f86",
+      "rgba_sha256": "cdd3fe7a62a7a90638e82e5bc82c9eaa2ebaee0adf8cc8e232252a60135df221"
+    },
+    {
+      "tick": 26,
+      "phase": 6,
+      "draw_hidden": true,
+      "path": "case-026.png",
+      "png_sha256": "4b3545fc7469bee4f9e4ac8291086faee34444f5079f745aba2e560d43afd854",
+      "rgba_sha256": "c9740ad6b012ff0c1384af83f05b1415f52d981228f13945e008fb200847bf4a"
+    },
+    {
+      "tick": 27,
+      "phase": 6,
+      "draw_hidden": true,
+      "path": "case-027.png",
+      "png_sha256": "8229f059175b0f9f12a4199b00d129aebf0d672d426363d8873a20c695b214cd",
+      "rgba_sha256": "6c1a2280edae9d526b112510dc7a44ac31ca7a2133154ef9bf1f7933fe6b7e9d"
+    },
+    {
+      "tick": 28,
+      "phase": 7,
+      "draw_hidden": true,
+      "path": "case-028.png",
+      "png_sha256": "cc26c5086126ce7867118cd5bb9b36987fe254f35f075161f188c34ddd31b3e4",
+      "rgba_sha256": "af15887bc97e2e7000091d5f68ddb1e21073accc7257ac0f03b5dc6b080a4e43"
+    },
+    {
+      "tick": 29,
+      "phase": 7,
+      "draw_hidden": true,
+      "path": "case-029.png",
+      "png_sha256": "b0e8367501fd37ef8cabce84ac0418b000ca1c20eb030b51bf0623bef950fe9e",
+      "rgba_sha256": "df4801c863a8e912e9fb0affd64b897b6e4508ec455fb8571d60425ebfd54d4d"
+    },
+    {
+      "tick": 30,
+      "phase": 7,
+      "draw_hidden": true,
+      "path": "case-030.png",
+      "png_sha256": "e35d14727b297e5f6d13c4feec81cee589f4c5be0e10f2204e3dd85450d79cc1",
+      "rgba_sha256": "4d0b9644ceee9b49b0ed307e1a7e45ce0a980b80ca42be2f73d9500a42b3d30a"
+    },
+    {
+      "tick": 31,
+      "phase": 7,
+      "draw_hidden": true,
+      "path": "case-031.png",
+      "png_sha256": "6423b64438b72d7128e9d571da988ac59a8338dae97cd2c2055b99cf0aef1ad6",
+      "rgba_sha256": "bcf858e48fec877a47d78f7610ed08f6685f47ec973fa13255e2ce029f6279d8"
+    },
+    {
+      "tick": 32,
+      "phase": 8,
+      "draw_hidden": true,
+      "path": "case-032.png",
+      "png_sha256": "dba6664fa28360ed375e0258ae2278704054e44ff2e33af986ed4198881be4fd",
+      "rgba_sha256": "fcba38aec85ffd62322bf5f039df5698b6f1756e4074423309f2c89184fc0f7b"
+    },
+    {
+      "tick": 33,
+      "phase": 8,
+      "draw_hidden": true,
+      "path": "case-033.png",
+      "png_sha256": "24cac41c7b8730527e2e98d3293fee2649e79d033b9375ba7aaa06a9f62f7e13",
+      "rgba_sha256": "1dbeb0affa5cee1530c46922e85b7d367ee821e2aed272b69d619d7bd1b30f90"
+    },
+    {
+      "tick": 34,
+      "phase": 8,
+      "draw_hidden": true,
+      "path": "case-034.png",
+      "png_sha256": "cc4e5ffbb3759f821804aa8b29aaf6dd534424194d79be54d7a27eedf1436d73",
+      "rgba_sha256": "f107fb1c5e21e8a08e8a74f715c434f93ec64e10b406bd728001e623f673d726"
+    },
+    {
+      "tick": 35,
+      "phase": 8,
+      "draw_hidden": true,
+      "path": "case-035.png",
+      "png_sha256": "11da322f25769aae7a61b359c7f79f4ad1c573c5a1b1ba656d1365353e0b7a8e",
+      "rgba_sha256": "6ba812ed2250ed1936c78bb9decaac77703d5029fa1ddfe8cde12233cc4465af"
+    },
+    {
+      "tick": 36,
+      "phase": 9,
+      "draw_hidden": true,
+      "path": "case-036.png",
+      "png_sha256": "4c16b9ad92cb05b3605515468bb5571843c442fe7961bb7ede8039cbc7655ac4",
+      "rgba_sha256": "8cedb9113898a55ffc24e9de0a41fbdfaaa90506bb87f5c62b6ff626396b5299"
+    },
+    {
+      "tick": 37,
+      "phase": 9,
+      "draw_hidden": true,
+      "path": "case-037.png",
+      "png_sha256": "b9498c1f96d6f86f8bd8ff7c5926177af67cb5d46e3495761cd2657eb2ac39dd",
+      "rgba_sha256": "97cb33deddfeb33504e5d00fad02d0899830add8947dd919503dc5d39ad2f967"
+    },
+    {
+      "tick": 38,
+      "phase": 9,
+      "draw_hidden": true,
+      "path": "case-038.png",
+      "png_sha256": "c3ee024bfc0b5cc7e5c22c088f7afb9d1743af44d8e0363b62d2a54584db6a82",
+      "rgba_sha256": "9033f59d7b0b172fc63ff5526b79aca25a0ceec8d823e719c5896974b82559ab"
+    },
+    {
+      "tick": 39,
+      "phase": 9,
+      "draw_hidden": true,
+      "path": "case-039.png",
+      "png_sha256": "e07953508659e7f9f09410133c36a2451f66272b78687a004ed3ad3c5fcd395b",
+      "rgba_sha256": "ae4f69c31462c9677402b37770dee76c49a9e439fd408d8d02b72cffcb06204d"
+    },
+    {
+      "tick": 40,
+      "phase": 10,
+      "draw_hidden": true,
+      "path": "case-040.png",
+      "png_sha256": "e8c4aab7d36f8c709ce2e2974a0dc9ba644ba2f9473535dd675f11e0a1b024e5",
+      "rgba_sha256": "3223e4fe69d81ec2f897d8199147f0212c3a7538d8766b1721f8b638c921acc6"
+    },
+    {
+      "tick": 41,
+      "phase": 10,
+      "draw_hidden": true,
+      "path": "case-041.png",
+      "png_sha256": "011026e8b630c64903939ae4c01b97d12790bacdd98da6450b769f39bfb39b2a",
+      "rgba_sha256": "71c5031400cd4fe5fe37d215223993bfda1fd40207f81a3e01ae88c58574b19d"
+    },
+    {
+      "tick": 42,
+      "phase": 10,
+      "draw_hidden": true,
+      "path": "case-042.png",
+      "png_sha256": "dccbd6ad51ebe52be66b4cee0c79e82a20458178921bccb1bbbbe4ac0f6ad8cd",
+      "rgba_sha256": "8d90bb57b30e41a2970ee20c5de4f9d93930cf1775db40b8f6dac10794fb421d"
+    },
+    {
+      "tick": 43,
+      "phase": 10,
+      "draw_hidden": true,
+      "path": "case-043.png",
+      "png_sha256": "c2829288c7dfb1a6dae50b1b13f2ef8a6f2afb4fcc37a8b109d8dc9de586f048",
+      "rgba_sha256": "86c7a8dd595a5e107c7fb1aa1b86f443e6255e0e91a25399658ec1e82ba07a81"
+    },
+    {
+      "tick": 44,
+      "phase": 11,
+      "draw_hidden": true,
+      "path": "case-044.png",
+      "png_sha256": "ccd5834255a71d97cc7035de013a251e3263829b83b372e508980a106f44fb3b",
+      "rgba_sha256": "995e8a1b24c47970f10ee497748922de60445655711dffa098de561a06a79ebe"
+    },
+    {
+      "tick": 45,
+      "phase": 11,
+      "draw_hidden": true,
+      "path": "case-045.png",
+      "png_sha256": "6d116daee5340a968821bbd65507773f5a1fa037a2620d901b5f79d613d4a115",
+      "rgba_sha256": "3f5fa7268268031bc6de348fde351ad448526ca9a5c505a04a276ce97bd3fec3"
+    },
+    {
+      "tick": 46,
+      "phase": 11,
+      "draw_hidden": true,
+      "path": "case-046.png",
+      "png_sha256": "aee9c48921590dd34980eefcd3d6a6ba38a509e6cbf6d693690a9a7a25efa5a3",
+      "rgba_sha256": "0acf710918d9c8d020c9069f3ad47c021993722fb9711e5a46b2dd1bce2576e6"
+    },
+    {
+      "tick": 47,
+      "phase": 11,
+      "draw_hidden": true,
+      "path": "case-047.png",
+      "png_sha256": "5e3e24773aaf89514cdf7f0b67d3717d4c8a41ce1a35c08997fac6225273c89d",
+      "rgba_sha256": "f9aa5d5e25e777cf13c3ac2c723c6d6198d0fb4471ffeae4ff0e1c8aa8c0f91b"
+    },
+    {
+      "tick": 48,
+      "phase": 12,
+      "draw_hidden": true,
+      "path": "case-048.png",
+      "png_sha256": "9505a40fb4444c08092a61b6138b53583c1732f7c006ab9b99231e87a4279b18",
+      "rgba_sha256": "ffc0f0701688a97460b30df071da60f8015fad6b08f5361e69601816c161d26d"
+    },
+    {
+      "tick": 49,
+      "phase": 12,
+      "draw_hidden": true,
+      "path": "case-049.png",
+      "png_sha256": "8603dd7b032ef6e602a63f63c316403d1c5a2887548fe188bd15043181399322",
+      "rgba_sha256": "9a7ad5c61065f48c3f085245398ca054c43890dabd4d0fb913fbe5c6d60f1e47"
+    },
+    {
+      "tick": 50,
+      "phase": 12,
+      "draw_hidden": true,
+      "path": "case-050.png",
+      "png_sha256": "33f03d683ea4c59c18e9f100116a10ec6f7164dd3703f5ec22fe599cb0c1520b",
+      "rgba_sha256": "4177f4550db851583b32c56b32e78f0d5e87b00960b2a146a11e8bd9db63c90b"
+    },
+    {
+      "tick": 51,
+      "phase": 12,
+      "draw_hidden": true,
+      "path": "case-051.png",
+      "png_sha256": "2fd04d5cce3c6d8fdfb4cc67f12fc72dc199c265e1695d1b67897f4a850e6bea",
+      "rgba_sha256": "9c83bbfc9a277f1261f151d31c94741f249f6f7480ca298dceae416eaa9b78fd"
+    },
+    {
+      "tick": 52,
+      "phase": 13,
+      "draw_hidden": true,
+      "path": "case-052.png",
+      "png_sha256": "290d0047ca4932854a42840c897697ffe6c1d923d85680eb0aeabae91027ac0e",
+      "rgba_sha256": "80977b7e540265926e5445338d47598dd63b7344791df9b3c39006ddb88cedc3"
+    },
+    {
+      "tick": 53,
+      "phase": 13,
+      "draw_hidden": true,
+      "path": "case-053.png",
+      "png_sha256": "e716ee6e527c130cc859a246b27652ca9c58cbeeb9b2cba88e93d15a5810293e",
+      "rgba_sha256": "5e7f79dde3d1a811a3d366cb700f545499f87ddd5fda5bf57849ca6211c5fd9f"
+    },
+    {
+      "tick": 54,
+      "phase": 13,
+      "draw_hidden": true,
+      "path": "case-054.png",
+      "png_sha256": "8b18c737d8bf4230c6ad71b75fd79346901fb6a7893c6762b839c9ba3e84a4a1",
+      "rgba_sha256": "a596c3e43e0168f70a1faac6a3523aed98880da7e76286628c625dc0b41a980c"
+    },
+    {
+      "tick": 55,
+      "phase": 13,
+      "draw_hidden": true,
+      "path": "case-055.png",
+      "png_sha256": "bb1ef954710bd8309dff9992bba3d1054bfb7b418ef6750810e31240abe1b01c",
+      "rgba_sha256": "36b1b418400c2f28f3d69742008aa690f2964c7df5392ee107f3025e046cac48"
+    },
+    {
+      "tick": 56,
+      "phase": 0,
+      "draw_hidden": true,
+      "path": "case-056.png",
+      "png_sha256": "e5d63673e6f29f74b3c895dd4178a56f09517b913d9c28dfb8684bfa4c4f1e25",
+      "rgba_sha256": "7f34cf847ebce3fc7b32475c6b3a20d84af456eb26f85e64d29558f9f0fc5dd5"
+    }
+  ],
+  "pins": {
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-observed-actor-binding-v1/binding.json": "00185fbedda63b2177a5fd1d1191e8ca848296690f5c14420a7718deaf1cb3bd",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-native-observation-input-v1/native-v106-emb05-actors.json": "e6837dacaa287f014fcc4d4aebad85245cb59c13da3cc56e430794855dc3ac70",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-native-observation-input-v1/Croisement02.rhp.json": "84b938e58fb6b44dda997234262172f7e7b265d51b9a1b6e2a9b87cc262a10f7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/runtime-static-receiver-proof-v2/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.png": "5b7de2fced2f6f9544bcd9e29cf53735c978c9efa894992669b2a47802328522",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-00.png": "268aecdf7558bdbedfa190fc50e576d24bd7d58b82c778146213ddd55e633992",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-01.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-02.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-03.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-04.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-05.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-06.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-07.png": "4bd03efbd60e1bbdb58fae72c6d2a6850ead95a159bb0950268dbe1fc588f58e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-08.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-09.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-10.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-11.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-12.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-13.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/emb05-production-binding-v2/report.json": "759d20952e68a12ea3f734edbf5f8bd0b87afa7d238f13016c421c44de438e2b"
+  },
+  "reference": "Original packed16 mask and byte-space blit rules, decoded source PNGs, observed native mask query order and observed actor position/creation order. Does not call editor mask preparation or composition.",
+  "limits": [
+    "Current default host policy binds drawHiddentrue, Day, shadow10596 and40percent RGB565 for observed57ticks; no custom user-toggle state asserted.",
+    "Independent native50bank RGB565 equivalence is bound by emb05-production-binding-v2/report.json.",
+    "Static Tree42/source1 and three real actors only; no blanket full-scene parity."
+  ]
+}
