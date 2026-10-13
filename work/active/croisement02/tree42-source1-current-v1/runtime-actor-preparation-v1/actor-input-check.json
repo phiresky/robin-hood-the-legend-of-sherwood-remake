@@ -1,0 +1,1506 @@
+{
+  "status": "CPU_ALL84_ACTOR_PREPARE_PASS",
+  "ranks": 109,
+  "source_rank": 1,
+  "actor_rank": 40,
+  "cases": [
+    {
+      "phase": 0,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 0,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 0,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 0,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 0,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 0,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 1,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 2,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 3,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 4,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 5,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 6,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 7,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 8,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 9,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 9,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 10,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 10,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 11,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 11,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 12,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 12,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    },
+    {
+      "phase": 13,
+      "label": "behind-hidden",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 0,
+              "cleared": 161
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "label": "behind-outline",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [
+            {
+              "id": "mask:42",
+              "outlined": 46,
+              "cleared": 127
+            }
+          ],
+          "shadowPixels": 143
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "label": "on-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "label": "ahead-display-line",
+      "identities": [
+        "map-animation:1",
+        "soldiers:0"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "label": "other-layer",
+      "identities": [
+        "soldiers:0",
+        "map-animation:1"
+      ],
+      "masks": [],
+      "actor_receipts": [
+        {
+          "identity": "soldiers:0",
+          "applied": [],
+          "shadowPixels": 170
+        }
+      ]
+    },
+    {
+      "phase": 13,
+      "label": "inactive-actor",
+      "identities": [
+        "map-animation:1"
+      ],
+      "masks": [
+        "mask:42"
+      ],
+      "actor_receipts": []
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "status": "PASS_EXACT_FULL14_RECONSTRUCTION",
+  "rows": [
+    {
+      "phase": 0,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 1,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 2,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 3,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 4,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 5,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 6,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 7,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 8,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 9,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 10,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 11,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 12,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    },
+    {
+      "phase": 13,
+      "rgba_mismatches": 0,
+      "depth_mismatches": 0,
+      "source_native_rgba_mismatches": 0,
+      "source_behind_static": 0,
+      "residuals": []
+    }
+  ],
+  "pins": {
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/runtime-static-receiver-proof-v2/browser-v1/manifest.json": "9db009a9d58829ceff399f2daf35f31426df428c13e16612553fde167a16eab8",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/manifest.json": "3db3eb12b08f27595fd522a4bc075bb5b4bd16d5973d35bba498cb7a71552889",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/runtime-static-receiver-proof-v2/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.png": "5b7de2fced2f6f9544bcd9e29cf53735c978c9efa894992669b2a47802328522",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/runtime-static-receiver-proof-v2/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.depth.png": "2149db25d7cdff801e9d2e2d04bbdf6d527702183656e6f3ab400aa1c4565f32",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.png": "0c2cffe07c1e17ae02248ce4bc32f80218dd1b4ded011511ec95a06cd40508a6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-0/row-0-frame-0.depth.png": "5ff84ba762c9e8bb3607b8af4287415cc1e4f3d3ca587a78f22df70e579b1381",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-1/row-0-frame-0.png": "9fa746432b97623886e633e166f7006d9925f3be95639a83619d346436a97d69",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-1/row-0-frame-0.depth.png": "77292afef02a74ce382a6e433496c7545728ec114a59d048eb874a80c4a801a2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-2/row-0-frame-0.png": "592430b50599629769559010b505da0b594ab6c0f9cbae75065ee02bcbcc83b2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-2/row-0-frame-0.depth.png": "36549251e3b0f35b550b66c6d616a2c5fe7110be40366886c6275fad7db18f18",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-3/row-0-frame-0.png": "b1ca99dced13bea343f3a65a165c0f6bdb40a0d6bb9f0d6f7ff2e3b349b4d783",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-3/row-0-frame-0.depth.png": "ee2bc621702ab453689dbb55174d1e2b46b57845ebfbdbf548e7094bbde3e1f3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-4/row-0-frame-0.png": "b8c92befb0ba378e3896449d53334fc6449eba726fc87179f89165de16f76927",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-4/row-0-frame-0.depth.png": "11dc497a7d856a4c6d88a0e764ba3e73d8df859ff7da44fb9d9ba76775c49083",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-5/row-0-frame-0.png": "a3cc85c79756bd1292500ae6250d863ac1e669649eb4d048891b70c9d1b54596",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-5/row-0-frame-0.depth.png": "41f04702d7eb888e063aca788d343a5ee5b343d65d6c2d5beda4b5b19a241baf",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-6/row-0-frame-0.png": "b138bf0f50f11722e39463d0c6bfa8f067e9291408a36948106aad88efd3c1a0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-6/row-0-frame-0.depth.png": "67a010e34889bdaa19726c3c1f702e6cd7e33d0ab37a881ad2d627bb0eace072",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-7/row-0-frame-0.png": "261c9549be4ffc50eae28dbcccce52e2b1b9644d8a9fbea0c15cc0f0a03a0466",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-7/row-0-frame-0.depth.png": "d64570e18c00468ffdb088d34526e2b0a76d99c9894a65408bd771b3ccde1cf7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-8/row-0-frame-0.png": "b138bf0f50f11722e39463d0c6bfa8f067e9291408a36948106aad88efd3c1a0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-8/row-0-frame-0.depth.png": "67a010e34889bdaa19726c3c1f702e6cd7e33d0ab37a881ad2d627bb0eace072",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-9/row-0-frame-0.png": "a3cc85c79756bd1292500ae6250d863ac1e669649eb4d048891b70c9d1b54596",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-9/row-0-frame-0.depth.png": "41f04702d7eb888e063aca788d343a5ee5b343d65d6c2d5beda4b5b19a241baf",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-10/row-0-frame-0.png": "b8c92befb0ba378e3896449d53334fc6449eba726fc87179f89165de16f76927",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-10/row-0-frame-0.depth.png": "11dc497a7d856a4c6d88a0e764ba3e73d8df859ff7da44fb9d9ba76775c49083",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-11/row-0-frame-0.png": "b1ca99dced13bea343f3a65a165c0f6bdb40a0d6bb9f0d6f7ff2e3b349b4d783",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-11/row-0-frame-0.depth.png": "ee2bc621702ab453689dbb55174d1e2b46b57845ebfbdbf548e7094bbde3e1f3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-12/row-0-frame-0.png": "592430b50599629769559010b505da0b594ab6c0f9cbae75065ee02bcbcc83b2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-12/row-0-frame-0.depth.png": "36549251e3b0f35b550b66c6d616a2c5fe7110be40366886c6275fad7db18f18",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-13/row-0-frame-0.png": "9fa746432b97623886e633e166f7006d9925f3be95639a83619d346436a97d69",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/coherent-owner-proof-v27/browser-v1/Data/Levels/editor-croisement02-tree42-source1-prototype-frames/map-animation-1/pose-13/row-0-frame-0.depth.png": "77292afef02a74ce382a6e433496c7545728ec114a59d048eb874a80c4a801a2",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-00.png": "268aecdf7558bdbedfa190fc50e576d24bd7d58b82c778146213ddd55e633992",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-01.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-02.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-03.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-04.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-05.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-06.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-07.png": "4bd03efbd60e1bbdb58fae72c6d2a6850ead95a159bb0950268dbe1fc588f58e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-08.png": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-09.png": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-10.png": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-11.png": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-12.png": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/croisement02/tree42-source1-current-v1/review-v1/native-13.png": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960"
+  },
+  "scope": "Static-only actual GPU capture plus independently decoded native owner pixels; source depth sampled from already-qualified full actual capture, so not an independent source-depth proof. No actor composition qualification."
+}

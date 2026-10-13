@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "scope": "Private GPU diagnostic of unchanged actor composition with exact Tree42 source/static images. Explicit translated actor probes use S03 full construction ranks; they are not recorded actor positions or Emb05 qualification.",
+  "limits": [
+    "V27 geometry pending user approval.",
+    "Actor fixture pixels are unchanged Archer art; soldiers:0 provides an audited preview identity/rank, not a claim that its current live sprite equals the fixture.",
+    "Source ticks are explicitly supplied phase probes, not delivered native event-clock qualification.",
+    "Pixel blend oracle is independent; actor masking is covered by the prior independent packed fixture and explicit boundary checks, not a new independent whole-mission actor oracle.",
+    "No live actor AI, shadow policy selection, epoch synchronization or mission-wide composition completion claimed."
+  ],
+  "inputs": {
+    "level": {
+      "path": "actor-input-level",
+      "sha256": "12ce603eaeaafd4ec5a27ab5ec330b3e55f5065251dfaba9f190675294e15aa7"
+    },
+    "mission": {
+      "path": "actor-input-mission",
+      "sha256": "22fa519d152704a4574a1117c5ac3a1e08450e69db4062f2e7d0e7b8d7f18a96"
+    },
+    "contract": {
+      "path": "actor-input-contract",
+      "sha256": "c7289c5a0944a03816c63e0917d162108e547aa65f6c0e00f710f50cfd6be7ab"
+    },
+    "fixture": {
+      "path": "actor-input-fixture",
+      "sha256": "152e0a3af1d0062e4c7af257dbcc00c6a560f8f33a091af4e46aaecaf71f7e2a"
+    },
+    "static": {
+      "path": "actor-input-static",
+      "sha256": "5b7de2fced2f6f9544bcd9e29cf53735c978c9efa894992669b2a47802328522"
+    },
+    "native0": {
+      "path": "actor-input-native0",
+      "sha256": "268aecdf7558bdbedfa190fc50e576d24bd7d58b82c778146213ddd55e633992"
+    },
+    "native1": {
+      "path": "actor-input-native1",
+      "sha256": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960"
+    },
+    "native2": {
+      "path": "actor-input-native2",
+      "sha256": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0"
+    },
+    "native3": {
+      "path": "actor-input-native3",
+      "sha256": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e"
+    },
+    "native4": {
+      "path": "actor-input-native4",
+      "sha256": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae"
+    },
+    "native5": {
+      "path": "actor-input-native5",
+      "sha256": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b"
+    },
+    "native6": {
+      "path": "actor-input-native6",
+      "sha256": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a"
+    },
+    "native7": {
+      "path": "actor-input-native7",
+      "sha256": "4bd03efbd60e1bbdb58fae72c6d2a6850ead95a159bb0950268dbe1fc588f58e"
+    },
+    "native8": {
+      "path": "actor-input-native8",
+      "sha256": "8ba84d593b5ac43fac51ee79bddee071ed9987cffb7cc416efea478c277d9f0a"
+    },
+    "native9": {
+      "path": "actor-input-native9",
+      "sha256": "8135f6a36b16124b677663c848bb9ce737a14593fb83d070a6b78bf471ec158b"
+    },
+    "native10": {
+      "path": "actor-input-native10",
+      "sha256": "f4483b34e316c9105b63f827e28bdd3dbbe36a01f45e4ad2ad216b6edcaffdae"
+    },
+    "native11": {
+      "path": "actor-input-native11",
+      "sha256": "81044d022421a399a8d13396ebb8c2ea4f9c0544eacafc636338d6de91f6252e"
+    },
+    "native12": {
+      "path": "actor-input-native12",
+      "sha256": "a524efe5801ecc7e32668c0984a6f6e7301f1a4903aa1a50f40f8f49657a7bd0"
+    },
+    "native13": {
+      "path": "actor-input-native13",
+      "sha256": "95033aac5ca4108bde9fb09ba33913bae506075e4b256ca01cd782dfa77f9960"
+    }
+  }
+}
