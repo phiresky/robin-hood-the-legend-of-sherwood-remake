@@ -73,12 +73,20 @@ def main():
  edges=Counter(tuple(sorted((int(a),int(b))))for face in t for a,b in zip(face,np.roll(face,-1)));assert set(edges.values())=={2}
  adj=defaultdict(set)
  for a,b in edges:adj[a].add(b);adj[b].add(a)
- seen=set();components=0
+ seen=set();components=0;component_vertices=[]
  for a in range(len(v)):
   if a in seen:continue
-  components+=1;stack=[a];seen.add(a)
+  components+=1;stack=[a];seen.add(a);members=[a]
   while stack:
-   for b in adj[stack.pop()]-seen:seen.add(b);stack.append(b)
+   for b in adj[stack.pop()]-seen:seen.add(b);stack.append(b);members.append(b)
+  component_vertices.append(members)
+ if components!=1:
+  labels=np.empty(len(v),dtype=int)
+  parts=[]
+  for i,members in enumerate(component_vertices):
+   labels[members]=i;points=v[members];parts.append(dict(index=i,vertices=len(members),bounds=[points.min(0).tolist(),points.max(0).tolist()]))
+  np.savez(OUT/'failed-disconnected-mesh.npz',art_depth_vertices=v,triangles=t,component_ids=labels)
+  (OUT/'failure-topology.json').write_text(json.dumps(dict(status='FAIL_DISCONNECTED_COMPONENTS',components=parts),indent=2)+'\n')
  assert components==1
  # Convert to glTF/world axes. This conversion does not change physical shape.
  angle=np.deg2rad(35);world=np.c_[v[:,0],-np.cos(angle)*v[:,1]+np.sin(angle)*v[:,2],np.sin(angle)*v[:,1]+np.cos(angle)*v[:,2]]
