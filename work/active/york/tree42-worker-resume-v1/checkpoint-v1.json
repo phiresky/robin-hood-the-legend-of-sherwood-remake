@@ -1,10 +1,17 @@
 {
-  "status": "TWO_YORK_GEOMETRY_CANDIDATES_READY_FOR_ROOT_REVIEW",
+  "status": "YORK_GEOMETRY_CARDS_HELD_FOR_NEIGHBOR_GROUND_AND_EAVE_QUALIFICATION",
   "candidate_sha256": "e0bf82428c7954b2a191ef5ceece70b7a9f3efc6ff6697f32e327b45e62b1e83",
   "owner": "/root/tree42_resume_v90",
   "source650_owner": "/root/york650_owner_contract (historical; root reconciliation required)",
   "source650_modified": false,
-  "live_jobs": [],
+  "live_jobs": [
+    {
+      "session": 82677,
+      "ticket": "01791938250749966410-e765d0a37a824b16949f5c84697f61bb.ticket",
+      "scope": "Read-only v101 neighborhood mesh extraction, source650 excluded",
+      "output": "contact-context-v1"
+    }
+  ],
   "last_worker_job": {
     "session": 94010,
     "exit_code": 0,
@@ -21,8 +28,9 @@
     "geometry-review-v1/cards.json"
   ],
   "next_command": null,
-  "next_job_state": "No live job; root review then grouped user geometry decision",
+  "next_job_state": "Shared FIFO queued; existing cards not approved or ready for user handoff",
   "remaining": [
+    "Root requested actual neighbor/ground qualification for inferred lower walls and eave thickness/overhang comparison",
     "Root review and grouped user geometry decision for these two candidates",
     "Texture-fill input qualification and approval before synthesis",
     "Source650 ownership remains separate",
