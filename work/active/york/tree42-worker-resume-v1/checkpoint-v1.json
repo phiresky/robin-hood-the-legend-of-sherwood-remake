@@ -1,35 +1,32 @@
 {
-  "status": "YORK_SAVED_FROZEN_CAMERA_READBACK_QUEUED",
+  "status": "TWO_YORK_GEOMETRY_CANDIDATES_READY_FOR_ROOT_REVIEW",
   "candidate_sha256": "e0bf82428c7954b2a191ef5ceece70b7a9f3efc6ff6697f32e327b45e62b1e83",
   "owner": "/root/tree42_resume_v90",
   "source650_owner": "/root/york650_owner_contract (historical; root reconciliation required)",
   "source650_modified": false,
-  "live_jobs": [
-    {
-      "session": 94010,
-      "ticket": "01791936310897130727-bbd45fc1924a4f5782e0b3a01e353293.ticket",
-      "slots": 4,
-      "output": "saved-readback-v1"
-    }
-  ],
+  "live_jobs": [],
   "last_worker_job": {
-    "session": 70110,
+    "session": 94010,
     "exit_code": 0,
-    "kind": "read-only whole-scene Blender geometry audit",
-    "peak_rss": "not captured; subsequent whole-scene loads require shared admission"
+    "peak_rss_kib": 975932,
+    "kind": "admitted saved readback; five closed source parts, sixteen exact frozen views"
   },
   "proofs": [
     "cpu-source-audit-v1/report.json",
     "saved-geometry-cpu-v1/report.json",
     "source-frame-audit-v2/report.json",
-    "source-frame-audit-v2/camera-drift-pixels.json"
+    "source-frame-audit-v2/camera-drift-pixels.json",
+    "saved-readback-v1/result.json",
+    "saved-readback-pixel-audit-v1/report.json",
+    "geometry-review-v1/cards.json"
   ],
-  "next_command": "python3 work/active/york/tree42-worker-resume-v1/recipes/compare-readback-v1.py after successful saved readback",
-  "next_job_state": "Root released exactly one shared-pool readback; waiting FIFO",
+  "next_command": null,
+  "next_job_state": "No live job; root review then grouped user geometry decision",
   "remaining": [
-    "Actual saved frozen-camera readback and pixel/receiver comparison",
-    "Resolve source650 separately before any affected ownership split",
-    "Known-material qualification and grouped geometry/input approval before synthesis"
+    "Root review and grouped user geometry decision for these two candidates",
+    "Texture-fill input qualification and approval before synthesis",
+    "Source650 ownership remains separate",
+    "Ground-contact and installed scene proof remain separate"
   ],
   "canonical_writes": false,
   "new_approval_assumed": false
