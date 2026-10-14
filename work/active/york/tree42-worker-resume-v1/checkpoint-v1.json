@@ -1,10 +1,17 @@
 {
-  "status": "YORK_LATEST_TWO_HOUSE_SCOPE_RECONCILED_CPU_CHECKS_COMPLETE_RENDER_READBACK_PENDING",
+  "status": "YORK_SAVED_FROZEN_CAMERA_READBACK_QUEUED",
   "candidate_sha256": "e0bf82428c7954b2a191ef5ceece70b7a9f3efc6ff6697f32e327b45e62b1e83",
   "owner": "/root/tree42_resume_v90",
   "source650_owner": "/root/york650_owner_contract (historical; root reconciliation required)",
   "source650_modified": false,
-  "live_jobs": [],
+  "live_jobs": [
+    {
+      "session": 94010,
+      "ticket": "01791936310897130727-bbd45fc1924a4f5782e0b3a01e353293.ticket",
+      "slots": 4,
+      "output": "saved-readback-v1"
+    }
+  ],
   "last_worker_job": {
     "session": 70110,
     "exit_code": 0,
@@ -17,8 +24,8 @@
     "source-frame-audit-v2/report.json",
     "source-frame-audit-v2/camera-drift-pixels.json"
   ],
-  "next_command": "python3 work/active/york/tree42-worker-resume-v1/recipes/admit-readback-v1.py",
-  "next_job_state": "Prepared and --verify-only passed; do not queue until root releases C02 priority",
+  "next_command": "python3 work/active/york/tree42-worker-resume-v1/recipes/compare-readback-v1.py after successful saved readback",
+  "next_job_state": "Root released exactly one shared-pool readback; waiting FIFO",
   "remaining": [
     "Actual saved frozen-camera readback and pixel/receiver comparison",
     "Resolve source650 separately before any affected ownership split",
