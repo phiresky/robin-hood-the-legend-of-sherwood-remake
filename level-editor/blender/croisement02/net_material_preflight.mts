@@ -1,5 +1,6 @@
 /** CPU-only private net export preflight; never rewrites assets. */
 import assert from "node:assert/strict";
+import { decodeNativeResource } from "../../app/src/native-state-presentation.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { createHash } from "node:crypto";
@@ -28,6 +29,15 @@ for (const family of contract.families) {
   const motion = family.physical.motion;
   if (motion?.kind !== "native-patch-clips") continue;
   const patch = contract.native.patch_states!.find((p) => p.id === motion.patch_id)!;
+  if (motion.transparent_initial_frames) {
+    for (const frame of motion.transparent_initial_frames) {
+      const pixels = await decodeNativeResource(frame, (resource) =>
+        pinned(resource.path, resource.sha256),
+      );
+      for (let offset = 3; offset < pixels.data.length; offset += 4)
+        assert.equal(pixels.data[offset], 0, `Nontransparent initial frame ${frame.path}`);
+    }
+  }
   for (const phaseName of ["transition", "final"] as const) {
     const phase = motion[phaseName];
     if ("kind" in phase) continue;
