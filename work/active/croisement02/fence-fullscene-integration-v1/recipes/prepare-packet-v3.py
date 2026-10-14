@@ -7,6 +7,12 @@ def h(p):
 D.mkdir(exist_ok=False)
 for name in json.loads((S/'packet-pins.json').read_text()):
  p=D/name;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(S/name,p)
+comparison=json.loads((L/'root-input/catalog-current-v3/comparison.json').read_text())
+assert comparison['status']=='PASS_SCOPE_UNCHANGED' and comparison['headers_unchanged'] and not comparison['protected_changed_ids']
+assert h(L/'root-input/catalog-current-v3/index.json')==comparison['current_sha256']
+depfile=D/'root-input/dependencies.json';deps=json.loads(depfile.read_text());assert deps['3d-assets/index.json']['sha256']==comparison['old_sha256']
+deps['3d-assets/index.json']['sha256']=comparison['current_sha256'];depfile.write_text(json.dumps(deps,indent=2)+'\n')
+shutil.copyfile(L/'root-input/catalog-current-v3/comparison.json',D/'root-input/catalog-comparison.json')
 shutil.copyfile(L/'recipes/catalog-http.mjs',D/'catalog-http.mjs')
 p=D/'run.mjs';s=p.read_text();s="import{checkCatalogHTTP}from'./catalog-http.mjs';\n"+s
 needle="let sceneReceipt;try{sceneReceipt=await checkSceneHTTP(origin,discovery);"
