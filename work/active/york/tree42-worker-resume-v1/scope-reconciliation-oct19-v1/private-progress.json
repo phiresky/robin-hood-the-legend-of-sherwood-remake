@@ -1,0 +1,184 @@
+{
+  "status": "PRIVATE_PROGRESS_SEPARATE_FROM_INSTALLED_AND_RETAINED",
+  "approved_private_house_stage": [
+    {
+      "asset_id": "york-southwest-market-corner-house",
+      "private_stage_model_sha256": "97a94ce2815111f1dcffb8ee62f350c92984e5e7846d315cc88fe6e9f20a54d4",
+      "current_model_sha256": "5b833a3910f574fd9622acb5c9b0ff6e943ad8e2fb657ec3a059a97515582ace",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    },
+    {
+      "asset_id": "york-southwest-market-north-house",
+      "private_stage_model_sha256": "c13f8bf4d24bd8cc59880194d72e666bef7349e12a47ef2196298610ea45b614",
+      "current_model_sha256": "31a67ae98fbc8b873b766642b7292e8fc033b9d88d7d1ab7e7453b6ff33432b5",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    },
+    {
+      "asset_id": "york-southwest-market-northwest-house",
+      "private_stage_model_sha256": "0b8e28541f2f10937daa8df944a5675e45117f601453868afec7c7993bf928f7",
+      "current_model_sha256": "db87d1a20c8711afa48529dd986a8910ffd9b3aaf1d5310f9fba3a3b0f8263f6",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    },
+    {
+      "asset_id": "york-southwest-market-west-low-house",
+      "private_stage_model_sha256": "0ac2aa4b730a1f381714ad7ac2a794d186fe3e97705c568f9434edec2058691a",
+      "current_model_sha256": "fdc8bb6cc4f0fb3065a27d1a2bbbf34dd7fb4638a0b9c36d9fc89a02fe4ed9d5",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    },
+    {
+      "asset_id": "york-southwest-square-corner-house",
+      "private_stage_model_sha256": "70577fa394bfc14d2d1f2f110bd8d1862aa3f1f1a1a10251f2d44aefba97e537",
+      "current_model_sha256": "c830b6f02ca5f1a43800ddebd7cba5141c9d08a6c8bca289538a23ea1e8a3cbf",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    },
+    {
+      "asset_id": "york-southwest-square-narrow-gable-house",
+      "private_stage_model_sha256": "a8b3d2f55111a9b92cec2e93fd62a7b88ec5ef2ee7e1de07b2b9fd7c1e1438a2",
+      "current_model_sha256": "f18c252ce573ae1ef68404d89452ad448a38caf7036d04ef8b1e92d9f69ec2ff",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    },
+    {
+      "asset_id": "york-southwest-square-rear-house",
+      "private_stage_model_sha256": "f2496f547f0dcb642d121ff428f1fbd12302a9ad17d7fcdd7e078fb9e3f3d6a6",
+      "current_model_sha256": "4bc96948e2b3280285a44a2899ffd555d461c77ddfa964411e3499dd20e44ad8",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    },
+    {
+      "asset_id": "york-southwest-square-east-timber-house",
+      "private_stage_model_sha256": "7dddc51296b372cbcfd0dbcfcf5acbccedf02f1f4e1a3856c174bb07cad5c381",
+      "current_model_sha256": "ffbb5d23fe5b12a6130c419ee515cc28f7ddde5895c6bbad7f4332ae07cab416",
+      "exact_private_candidate_current": false,
+      "approval_evidence": "handoff-v2 records approved worker; original approval receipt still needs independent binding",
+      "remaining": "root browser/publication or explicit later supersession"
+    }
+  ],
+  "geometry_approved_house_texture_work": [
+    {
+      "asset_id": "york-east-bridge-street-central-timber-house",
+      "revision_sha256": "acc14301dc064e4700a17d8b655b486e402781e486bc9df2e3293a9e1f16078a",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-east-bridge-street-stair-side-timber-house",
+      "revision_sha256": "438fd9ad9695514f36c9516aa0b150d71c814775f935b38ecf576c5ef3b026d1",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-east-quay-front-timber-house",
+      "revision_sha256": "848975c83f0cd18d39f4509289f0f874868e7e112108f43fdc582bab4663c81c",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-east-bridge-street-stone-fronted-house",
+      "revision_sha256": "f6a2068cf8fbe1992573bf83e6d0e07e4d1d3c46d36428164184304d00110d12",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-east-riverside-rear-house",
+      "revision_sha256": "46ee727f19f3200a669cc524dba7c2ed097dd99695b16109869ef90031b0a0ab",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-east-riverside-corner-house",
+      "revision_sha256": "38d5ae86877fc2bc4b63442e3ba74009e9c60525b9d9ba49e574c57ba5bae7f6",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-east-bridge-street-narrow-gable-house",
+      "revision_sha256": "c31459067435edd072a1d4450e5ffe6cc5b45d294ce5a3a3693f455f90d7df14",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-north-river-lane-stone-house",
+      "revision_sha256": "dd9e420d9be77c31f9e5a72a500ca4daa46a3eef6cd2b3412236f57bce3c152e",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-north-river-lane-round-tower",
+      "revision_sha256": "a7f329e383064d927843199d798e288377f21f73d9397a1ea4b8266ad2b59f33",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-north-river-lane-west-low-house",
+      "revision_sha256": "6b687e65f668e53fd13c0a9cacd4e158d4ad7be862b46ef74eb30ea6707b35fe",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-north-river-lane-northwest-house",
+      "revision_sha256": "dcd7c19a6acf96e1a1fa116ef847121be7e49d761b1b61005f4a8e12f0bce25a",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    },
+    {
+      "asset_id": "york-north-river-lane-rear-timber-house",
+      "revision_sha256": "5a2391304ab56687d514b4d9cc79f719849ba3a4088ff6fe51f0a519d7a21dac",
+      "scope": "geometry",
+      "decision": "approved",
+      "source_receipt_sha256": "56d52a0fc5b395a4212427194b4e2f13332d85ee0b98f9075a4acadb7f2ddefb",
+      "remaining": "Latest supplied checkpoint: supplementary input approval, final appearance and reverse/grazing coverage"
+    }
+  ],
+  "not_counted_twice": "restart208/209/211 geometry preparation is superseded where exact asset IDs appear in restart213 decisions, not counted as additional assets.",
+  "fog_doors": {
+    "endpoints": 4,
+    "latest_two_applied_supplementary_inputs": "remaining-input-v5-contrast-v88",
+    "final_appearance_and_runtime": "not established"
+  },
+  "private_house_pair": {
+    "assets": 2,
+    "status": "geometry correction and independent contact/eave proof active; no geometry approval"
+  },
+  "whole_map_complete": false,
+  "limits": [
+    "Metadata transferred, not candidate model bytes; no new artwork or model review claimed.",
+    "Eight staged hashes not matching current scene does not rule out a later independently approved replacement.",
+    "These are evidenced categories, not a whole-map missing-asset total."
+  ],
+  "canonical_writes": false
+}
