@@ -1,0 +1,59 @@
+{
+  "status": "RECOVERED_MISSING_HANDLES_NORMAL_FIFO_WAIT",
+  "owner": "/root/resume_york_oct19b",
+  "time": 1792441811.1770008,
+  "previous_handles": [
+    91310,
+    94614
+  ],
+  "recovery_evidence": "Both handles unknown; host ps found no Python or Blender processes; old outputs admission-only. No lock reset.",
+  "live_jobs": [
+    {
+      "session": 24437,
+      "output": "foundation-verification-oct19-retry-v1"
+    },
+    {
+      "session": 38929,
+      "output": "eave-continuation-oct19-retry-v1"
+    }
+  ],
+  "next_after_eave_success": "recipes/admit-eave-verification-oct19-retry-v1.py",
+  "next_after_roof_and_contact_pass": "recipes/admit-eave-projection-review-oct19-v1.py",
+  "prepared_recipes": [
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/admit-eave-continuation-oct19-retry-v1.py",
+      "sha256": "856edde5c9f1c4cd89a4b2592cf65dd7dc27db3f95182b036ca0bed0f9236659"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/admit-eave-verification-oct19-retry-v1.py",
+      "sha256": "fe585f0c8dc908a51119dfbf2c35da71d82ed6fa231242a450113e4483087d38"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/admit-foundation-verification-oct19-retry-v1.py",
+      "sha256": "9c2945dc281b798454cba97735e441dfefdd38f85659db2308db99d20a9f1f8d"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/eave-continuation-oct19-retry-v1.py",
+      "sha256": "68fb25ab0d06df9a4da8bfea65e178452ce2f9b188b8f8b200cd0ce87420f828"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/verify-eave-contact-oct19-retry-v1.py",
+      "sha256": "d7838e7e3d1ad6b2614765576ac695559b903c3aaed00ee3888a517a50046c76"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/verify-foundation-oct19-retry-v1.py",
+      "sha256": "9377f1b61e4ae34937e6a1eed4dd3890f581c185a15bc49910290c16bad668d9"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/bake-eave-review-oct19-v1.py",
+      "sha256": "313e32cc69c057c609e100fe2794cb5ab4b7d4d9f76ac1cf1bc9aaede26ef7a5"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/recipes/admit-eave-projection-review-oct19-v1.py",
+      "sha256": "59d984e207ba9d1c6d84d9ebdf195358512bf29e1f28fe7d3f626a6467185c7a"
+    }
+  ],
+  "browser_launched": false,
+  "canonical_writes": false,
+  "approval_assumed": false
+}
