@@ -1,0 +1,36 @@
+{
+  "time": "2026-10-19T20:29:38.025601+00:00",
+  "owner": "resume_c1_oct19b",
+  "canonical_changes": false,
+  "previous_handles": {
+    "21850": "missing; output absent",
+    "92176": "missing; output absent",
+    "58256": "missing; output absent"
+  },
+  "jobs": [
+    {
+      "session_id": 5237,
+      "task": "Tree16 saved contact and private authored-scenery export",
+      "status": "live FIFO waiting"
+    },
+    {
+      "session_id": 14460,
+      "task": "Tree17 common-pivot private export",
+      "status": "live FIFO waiting"
+    },
+    {
+      "session_id": 12633,
+      "task": "Tree23 approved-geometry wood/crown input preparation",
+      "status": "live FIFO waiting"
+    }
+  ],
+  "review": {
+    "tree16_ground": "Viewed original source and existing terrain crops. Large trunk removed but thin source-like vertical traces remain around left edge. Preserve existing terrain bytes; require final native composite and actual contact proof.79 classified-known pixels remain a visual integration question, not automatic source ownership."
+  },
+  "approval_limits": {
+    "tree17": "appearance pending Next41",
+    "tree23": "geometry approved Next36; texture-input approval still required",
+    "tree16": "appearance approved Next36; no guessed native obstacle16"
+  },
+  "remaining_map_input_request": "Current ready manifests, exact selected dependencies and approvals for trees09/10/12/13/15 requested from root. Historical Oct13 checkpoint cannot establish current completion."
+}

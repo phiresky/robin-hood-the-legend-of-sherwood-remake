@@ -1,0 +1,30 @@
+{
+  "time": "2026-10-19T20:34:29.989123+00:00",
+  "status": "APPROVED_GEOMETRY_INPUT_PREPARATION_LIVE_FIFO",
+  "jobs": [
+    {
+      "session_id": 34692,
+      "scope": "five crowns",
+      "status": "live waiting"
+    },
+    {
+      "session_id": 84103,
+      "scope": "five wood regions",
+      "status": "live waiting"
+    }
+  ],
+  "recipe_pins": {
+    "approved-cases.json": "35138dc6d860a26f5db37d05b52e6770419f392e11ba7e794457be8c02536021",
+    "prepare_crown.py": "0a9ab151433e67038b969d09c53fc6522a5e6b42ba01e02a90cd33bd8c10c26d",
+    "prepare_wood.py": "5995f322f49028eb068c778a4c3f28e644104e7d9b7061f5e7034ae516b57efa",
+    "launch_crowns.py": "fbd7cd3b4074e9104fa3aadb19e12fad7fbde641bc5bbb8151480c3f50d2b8dd",
+    "launch_wood.py": "c23cdde976a7c5447bc0db8ed135212ade1d9d4c9331d5ca3ba9144742f36026",
+    "finish_contrasting.py": "f7bfacf704ec7f25ae476d99fe0817afcdd287b9d7ac7423d0853dace3203fb0"
+  },
+  "next": "After both producers exit0, finish_contrasting.py <tree-number>, inspect saved8view sheets and explicit masks, prepare grouped input approval cards. Do not synthesize before approval.",
+  "canonical_changes": false,
+  "prior_geometry_review": {
+    "images": 40,
+    "status": "Reviewed existing exact-approved five eight-view sheets. All full crowns and feet framed. Large gray hidden regions confirm supplementary tree references necessary. These older gray backgrounds will not be used for synthesis."
+  }
+}

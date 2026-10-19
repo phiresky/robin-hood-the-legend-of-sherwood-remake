@@ -1,0 +1,42 @@
+{
+  "13": {
+    "model": "level-editor/work/active/croisement01/recovery-oct12-v1/tree13-leaf-cluster-crown-zup-v3/model.blend",
+    "model_sha256": "9aa216df0f2c0ff49a6ef1c25578198fa7f0beac86dc3941799c54384c4aa848",
+    "card_id": "croisement01-tree-13--complete-geometry",
+    "ready_sha256": "9209f5999760f9b6c85889969183ffedfad1991fb03ab5caeb0817ca0ed74d33",
+    "approved_scope": "Tree13 geometry only: complete wood, inferred upper fork/crown and hidden root support. The 195 provisional bark texels are preserved. The 1286 held source pixels, foliage/terrain ownership transfer, appearance, animations and publication are excluded.",
+    "approval_manifest_sha256": "1e104392673bac132911d6afba390900f46c13334f64a1873d15e0760e318f79"
+  },
+  "12": {
+    "model": "level-editor/work/active/croisement01/recovery-oct12-v1/tree12-leaf-cluster-crown-v1/model.blend",
+    "model_sha256": "8c478738e4dfcbdc8dbbbe5c285db71d62dda1e93a4a74f07baca53ba814fadf",
+    "card_id": "croisement01-tree-12--complete-geometry",
+    "ready_sha256": "2bfe679793349498b88bdd11de487991824fe4520cedf8c8c903228936f8946d",
+    "approved_scope": "Tree12 wood geometry, inferred off-map fork/crown and hidden root support only. 1896 qualified bark texels preserved. The1179 held lower native pixels, foliage/ground ownership transfer, textures, animation integration and publication remain excluded.",
+    "approval_manifest_sha256": "1e104392673bac132911d6afba390900f46c13334f64a1873d15e0760e318f79"
+  },
+  "10": {
+    "model": "level-editor/work/active/croisement01/recovery-oct12-v1/tree10-leaf-cluster-crown-v2/model.blend",
+    "model_sha256": "998d8f35d245940179edef1d72224be6367960268c4d5a9529223d68b0a2034c",
+    "card_id": "croisement01-tree-10--complete-geometry",
+    "ready_sha256": "22ce8a01dd13141159d5786f618eb77a69c5015296957e4098162dd0e005eec4",
+    "approved_scope": "Complete Tree10 wood and inferred off-map crown geometry, including hidden rear root ground support. Source-facing bark domain of 1089 pixels preserved. Appearance, terrain removal/source ownership integration, three held native speckles, export and publication are excluded.",
+    "approval_manifest_sha256": "1e104392673bac132911d6afba390900f46c13334f64a1873d15e0760e318f79"
+  },
+  "9": {
+    "model": "level-editor/work/active/croisement01/recovery-oct12-v1/tree09-hidden-root-contact-v5/model.blend",
+    "model_sha256": "9e1339ac62da866eaddeef676b73bf2974792c4b93daf0f9928010e410701570",
+    "card_id": "croisement01-tree-09--complete-geometry",
+    "ready_sha256": "bb7ff9542287bbd18d39f3ceb8951920af28f4b82fde4dbb0fea12348b63c96b",
+    "approved_scope": "Complete Tree09 wood and inferred off-map crown geometry, including hidden rear root ground support. Provisional source-facing bark domain of 2303 pixels preserved. Appearance, terrain removal/source ownership integration, nine held native speckles, export and publication are excluded.",
+    "approval_manifest_sha256": "1e104392673bac132911d6afba390900f46c13334f64a1873d15e0760e318f79"
+  },
+  "15": {
+    "model": "level-editor/work/active/croisement01/recovery-oct12-v1/tree15-hidden-root-contact-v4/metadata-corrected-v1/model.blend",
+    "model_sha256": "89822fb0889df467a9b4fc12bb9ff24e078b52670de15fd390dd7934a7e183d1",
+    "card_id": "croisement01-tree-15--complete-geometry",
+    "ready_sha256": "cd864e500ce6f86039a3ad68db258194683d4531eba7d358196e42931430bd46",
+    "approved_scope": "Complete Tree15 wood and inferred off-map crown geometry, including hidden rear root ground support. Source-facing bark domain of 4594 pixels preserved. Appearance, terrain removal/source ownership integration, seven held native speckles, export and publication are excluded.",
+    "approval_manifest_sha256": "1e104392673bac132911d6afba390900f46c13334f64a1873d15e0760e318f79"
+  }
+}
