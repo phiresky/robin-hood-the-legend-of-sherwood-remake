@@ -45,6 +45,14 @@ def run(model, output, phase):
             images[image_index] = np.array(Image.open(io.BytesIO(blob[offset:offset + view['byteLength']])).convert('RGBA'))
         im = images[image_index]
         h, w = im.shape[:2]
+        rgb_image = im
+        if 'emissiveTexture' in material:
+            rgb_index = doc['textures'][material['emissiveTexture']['index']]['source']
+            if rgb_index not in images:
+                view = doc['bufferViews'][doc['images'][rgb_index]['bufferView']]
+                offset = view.get('byteOffset', 0)
+                images[rgb_index] = np.array(Image.open(io.BytesIO(blob[offset:offset + view['byteLength']])).convert('RGBA'))
+            rgb_image = images[rgb_index]
         for indices in array(primitive['indices']).reshape(-1, 3):
             t = xy[indices]
             lo = np.maximum(np.floor(t.min(0) - .5).astype(int), [0, 0])
@@ -66,6 +74,12 @@ def run(model, output, phase):
             tx = np.clip(np.floor(coords[:, 0] * w).astype(int), 0, w - 1)
             ty = np.clip(np.floor(coords[:, 1] * h).astype(int), 0, h - 1)
             rgba = im[ty, tx]
+            if rgb_image is not im:
+                rh, rw = rgb_image.shape[:2]
+                rx = np.clip(np.floor(coords[:, 0] * rw).astype(int), 0, rw - 1)
+                ry = np.clip(np.floor(coords[:, 1] * rh).astype(int), 0, rh - 1)
+                rgba = rgba.copy()
+                rgba[:, :3] = rgb_image[ry, rx, :3]
             valid &= rgba[:, 3] >= 128
             depth = bary @ z[indices]
             valid &= depth > depths[category][y, x]
