@@ -1,0 +1,99 @@
+{
+  "status": "ALL_EIGHT_FINAL_APPEARANCE_APPROVALS_BOUND_TO_EXACT_STAGE_CHAIN",
+  "rows": [
+    {
+      "asset_id": "york-southwest-market-corner-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/pending-next24-next25-hub-v1/user-approval.json",
+      "approval_receipt_sha256": "2c2f0a3396032cabbbf1bc7383d3381973c3270ebd2fa8502fdb851ef6981020",
+      "scope_manifest_sha256": "efbbc6b32a3bea84ae54f17790cdeabab8753ae05de7adb24609e6a7f8c6ce99",
+      "card_id": "york-southwest-market-corner-house--texture",
+      "approved_scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+      "worker_sha256": "3bf14dd11be992da59c2887bb392962e57829a138154c3f1910e7afb5e817f9e",
+      "raw_export_sha256": "dd2ded322cf85c825786b3685fbf1de66d8ee2f5b6a528a1b33d37edfe5c7f12",
+      "staged_model_sha256": "97a94ce2815111f1dcffb8ee62f350c92984e5e7846d315cc88fe6e9f20a54d4"
+    },
+    {
+      "asset_id": "york-southwest-market-north-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/pending-next24-next25-hub-v1/user-approval.json",
+      "approval_receipt_sha256": "2c2f0a3396032cabbbf1bc7383d3381973c3270ebd2fa8502fdb851ef6981020",
+      "scope_manifest_sha256": "efbbc6b32a3bea84ae54f17790cdeabab8753ae05de7adb24609e6a7f8c6ce99",
+      "card_id": "york-southwest-market-north-house--texture",
+      "approved_scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+      "worker_sha256": "dd6b3afcc501a13853c2d8b0f46702f2258e9e70f0241bc71f4b600b8d1604cb",
+      "raw_export_sha256": "0232521aa2d3a7002532fa1d28b1f505ce8c002f472f8af7ee7cc06129340119",
+      "staged_model_sha256": "c13f8bf4d24bd8cc59880194d72e666bef7349e12a47ef2196298610ea45b614"
+    },
+    {
+      "asset_id": "york-southwest-market-northwest-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/pending-next24-next25-hub-v1/user-approval.json",
+      "approval_receipt_sha256": "2c2f0a3396032cabbbf1bc7383d3381973c3270ebd2fa8502fdb851ef6981020",
+      "scope_manifest_sha256": "efbbc6b32a3bea84ae54f17790cdeabab8753ae05de7adb24609e6a7f8c6ce99",
+      "card_id": "york-southwest-market-northwest-house--texture",
+      "approved_scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+      "worker_sha256": "4be7155beb87fd5322ff5b6b3c2131c8313bd7d44a4368ec5e876dddf4e7c558",
+      "raw_export_sha256": "1b23ad71f35912bb4c8411c85fc45a2a0291b4013fbfb7ac19f3170be768d3e1",
+      "staged_model_sha256": "0b8e28541f2f10937daa8df944a5675e45117f601453868afec7c7993bf928f7"
+    },
+    {
+      "asset_id": "york-southwest-market-west-low-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/pending-next24-next25-hub-v1/user-approval.json",
+      "approval_receipt_sha256": "2c2f0a3396032cabbbf1bc7383d3381973c3270ebd2fa8502fdb851ef6981020",
+      "scope_manifest_sha256": "efbbc6b32a3bea84ae54f17790cdeabab8753ae05de7adb24609e6a7f8c6ce99",
+      "card_id": "york-southwest-market-west-low-house--texture",
+      "approved_scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+      "worker_sha256": "9df148273d19c07fc379cf13573168583b7632190dd7eb99edaae8182b0dfe16",
+      "raw_export_sha256": "9c610b0eb63a287df5abfdc4a71a3db4dc590d5a7ef6a446984f606791cd5b34",
+      "staged_model_sha256": "0ac2aa4b730a1f381714ad7ac2a794d186fe3e97705c568f9434edec2058691a"
+    },
+    {
+      "asset_id": "york-southwest-square-corner-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/pending-next24-next25-hub-v1/user-approval.json",
+      "approval_receipt_sha256": "2c2f0a3396032cabbbf1bc7383d3381973c3270ebd2fa8502fdb851ef6981020",
+      "scope_manifest_sha256": "efbbc6b32a3bea84ae54f17790cdeabab8753ae05de7adb24609e6a7f8c6ce99",
+      "card_id": "york-southwest-square-corner-house--texture",
+      "approved_scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+      "worker_sha256": "403d94e703c060c15f8891b07d0d82db6e9439ff0625b49996a84cc9a2601fd8",
+      "raw_export_sha256": "23924ab376e0cbd53887bf2827582f8e592478ddc5e8e856370ce72d59b604e0",
+      "staged_model_sha256": "70577fa394bfc14d2d1f2f110bd8d1862aa3f1f1a1a10251f2d44aefba97e537"
+    },
+    {
+      "asset_id": "york-southwest-square-narrow-gable-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/pending-next24-next25-hub-v1/user-approval.json",
+      "approval_receipt_sha256": "2c2f0a3396032cabbbf1bc7383d3381973c3270ebd2fa8502fdb851ef6981020",
+      "scope_manifest_sha256": "efbbc6b32a3bea84ae54f17790cdeabab8753ae05de7adb24609e6a7f8c6ce99",
+      "card_id": "york-southwest-square-narrow-gable-house--texture",
+      "approved_scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+      "worker_sha256": "14fc12668012d67ce0b61a200cdd4079ddd239080c157577097c88868615b4b5",
+      "raw_export_sha256": "397b7a9c33d01532fcd43c08ecf67112451f64cb288faf191f5462cd7648a854",
+      "staged_model_sha256": "a8b3d2f55111a9b92cec2e93fd62a7b88ec5ef2ee7e1de07b2b9fd7c1e1438a2"
+    },
+    {
+      "asset_id": "york-southwest-square-rear-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/pending-next24-next25-hub-v1/user-approval.json",
+      "approval_receipt_sha256": "2c2f0a3396032cabbbf1bc7383d3381973c3270ebd2fa8502fdb851ef6981020",
+      "scope_manifest_sha256": "efbbc6b32a3bea84ae54f17790cdeabab8753ae05de7adb24609e6a7f8c6ce99",
+      "card_id": "york-southwest-square-rear-house--texture",
+      "approved_scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+      "worker_sha256": "7e8f79cd6bc0061938df5f7c86a7267dfd060d7d8c9abbad5a21fdb92d177359",
+      "raw_export_sha256": "04f015b3bec5abb9853fe2bcc4ff907b90a3749f921f5c66bfce8649cf26c941",
+      "staged_model_sha256": "f2496f547f0dcb642d121ff428f1fbd12302a9ad17d7fcdd7e078fb9e3f3d6a6"
+    },
+    {
+      "asset_id": "york-southwest-square-east-timber-house",
+      "approval_receipt": "work/active/york/tree42-worker-resume-v1/root-approvals-oct20-v1/level-editor/work/active/croisement02/restart3-review-batches/next28-draft-v1/user-approval-oct13-v1.json",
+      "approval_receipt_sha256": "04c2b5fbbf0090bf05abd63e6827e397275de33ac5be8affeafb0e6186020d98",
+      "scope_manifest_sha256": "7399a8bee8bfaef51ab85d54c6efd5e440ef1d223df8e8ebe07c10bb0f609572",
+      "card_id": "york-southwest-square-east-timber-house--final-appearance",
+      "approved_scope": "Final appearance of the complete shown house, including previously reviewed roof and newly inferred eave/foundation undersides. Geometry unchanged.",
+      "worker_sha256": "aa12b8eb9a24669a241b2466aae81de67996d1635ea44b702be7d21955909275",
+      "raw_export_sha256": "944a3eafb7e7a305260fe33549d6ef40c811a296da578bcd89991f321bece8de",
+      "staged_model_sha256": "7dddc51296b372cbcfd0dbcfcf5acbccedf02f1f4e1a3856c174bb07cad5c381"
+    }
+  ],
+  "limits": [
+    "Recorded stage surface equivalence still requires binary revalidation before publication.",
+    "Approval covers shown appearance; browser/runtime integration remains separate.",
+    "Earlier east-house input-only approval is superseded by next28 final appearance decision."
+  ],
+  "canonical_writes": false
+}

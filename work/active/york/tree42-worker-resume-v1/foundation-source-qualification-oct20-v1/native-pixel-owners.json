@@ -1,0 +1,22 @@
+[
+  {
+    "pixel": [
+      580,
+      699
+    ],
+    "covering_masks": [
+      {
+        "index": 467,
+        "layer": 0,
+        "obstacle_indices": []
+      }
+    ]
+  },
+  {
+    "pixel": [
+      577,
+      703
+    ],
+    "covering_masks": []
+  }
+]
