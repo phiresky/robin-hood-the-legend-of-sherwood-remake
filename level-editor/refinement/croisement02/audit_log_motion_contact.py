@@ -1,4 +1,5 @@
 """Report sampled contact and source-fit evidence without claiming continuous safety."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -9,7 +10,10 @@ from scipy.spatial import ConvexHull
 
 ROOT = Path(__file__).resolve().parents[3]
 D = ROOT / 'level-editor/work/active/croisement02/log-trap-completion-oct13-v1'
-OUT = D / 'source-motion-full-contact-v7'
+parser = argparse.ArgumentParser()
+parser.add_argument('--version', choices=('v7', 'v8'), default='v7')
+args = parser.parse_args()
+OUT = D / f'source-motion-full-contact-{args.version}'
 candidate = json.loads((OUT / 'motion.json').read_text())
 seed = json.loads((D / 'source-motion-full-roll-v7/motion.json').read_text())
 base = json.loads((D.parent / 'physical-trap-motion-oct13-v1/baseline/log-applied-geometry.json').read_text())
