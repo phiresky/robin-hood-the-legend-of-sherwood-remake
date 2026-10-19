@@ -1,0 +1,147 @@
+{
+  "status": "PRIVATE_EXACT_EIGHT_ASSET_PIN_PATCH",
+  "baseline_sha256": "b5d202f9c67012405e32e43c055d23793537a7bf345cd3ee48d7ea4da1cea45a",
+  "proposed_sha256": "79277b6bc190ad84cf6ecd4723bb5575c19f5ff8457b8afaa68a0c58b63ed385",
+  "patch": [
+    {
+      "asset_id": "york-southwest-market-corner-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-market-corner-house/model.glb",
+        "model_sha256": "5b833a3910f574fd9622acb5c9b0ff6e943ad8e2fb657ec3a059a97515582ace",
+        "descriptor": "3d-assets/york/york-southwest-market-corner-house/asset.json",
+        "descriptor_sha256": "e2e5d88cfd9e259275d608594cb3ffdcfde992d0174ace90035aa76964a45a48",
+        "id": "york-southwest-market-corner-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-market-corner-house/model.glb",
+        "model_sha256": "97a94ce2815111f1dcffb8ee62f350c92984e5e7846d315cc88fe6e9f20a54d4",
+        "descriptor": "3d-assets/york/york-southwest-market-corner-house/asset.json",
+        "descriptor_sha256": "12fa63d45c95679df1094c37841c939453bb73bfd97c02355c6adaf96e2b16fa",
+        "id": "york-southwest-market-corner-house"
+      }
+    },
+    {
+      "asset_id": "york-southwest-market-north-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-market-north-house/model.glb",
+        "model_sha256": "31a67ae98fbc8b873b766642b7292e8fc033b9d88d7d1ab7e7453b6ff33432b5",
+        "descriptor": "3d-assets/york/york-southwest-market-north-house/asset.json",
+        "descriptor_sha256": "6b67216c621a450e882ad4ee3bb0a0113300f6a9effdff15d442a392f554893f",
+        "id": "york-southwest-market-north-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-market-north-house/model.glb",
+        "model_sha256": "c13f8bf4d24bd8cc59880194d72e666bef7349e12a47ef2196298610ea45b614",
+        "descriptor": "3d-assets/york/york-southwest-market-north-house/asset.json",
+        "descriptor_sha256": "ca43490b69153f6a35899192f9b9c3cd0b4d658e8c577e4b3b48cc28526df1aa",
+        "id": "york-southwest-market-north-house"
+      }
+    },
+    {
+      "asset_id": "york-southwest-market-northwest-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-market-northwest-house/model.glb",
+        "model_sha256": "db87d1a20c8711afa48529dd986a8910ffd9b3aaf1d5310f9fba3a3b0f8263f6",
+        "descriptor": "3d-assets/york/york-southwest-market-northwest-house/asset.json",
+        "descriptor_sha256": "e1872eeb86da64b5ac10f7591ab900355ded92735ea7c75c134af3919aeb4ff5",
+        "id": "york-southwest-market-northwest-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-market-northwest-house/model.glb",
+        "model_sha256": "0b8e28541f2f10937daa8df944a5675e45117f601453868afec7c7993bf928f7",
+        "descriptor": "3d-assets/york/york-southwest-market-northwest-house/asset.json",
+        "descriptor_sha256": "c2e3b8f481558c3584834ed85159a9a3bf825a0acf08863cb75edf83f60c8384",
+        "id": "york-southwest-market-northwest-house"
+      }
+    },
+    {
+      "asset_id": "york-southwest-market-west-low-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-market-west-low-house/model.glb",
+        "model_sha256": "fdc8bb6cc4f0fb3065a27d1a2bbbf34dd7fb4638a0b9c36d9fc89a02fe4ed9d5",
+        "descriptor": "3d-assets/york/york-southwest-market-west-low-house/asset.json",
+        "descriptor_sha256": "76bf7bfb428f7c36e5be65b0867c9e13c7fe4aa57e686b54dcecf29650689a7b",
+        "id": "york-southwest-market-west-low-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-market-west-low-house/model.glb",
+        "model_sha256": "0ac2aa4b730a1f381714ad7ac2a794d186fe3e97705c568f9434edec2058691a",
+        "descriptor": "3d-assets/york/york-southwest-market-west-low-house/asset.json",
+        "descriptor_sha256": "88848b701a873b09a8c27bffc4aee626484b3601a08bbbe00a820f05beba7d71",
+        "id": "york-southwest-market-west-low-house"
+      }
+    },
+    {
+      "asset_id": "york-southwest-square-corner-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-square-corner-house/model.glb",
+        "model_sha256": "c830b6f02ca5f1a43800ddebd7cba5141c9d08a6c8bca289538a23ea1e8a3cbf",
+        "descriptor": "3d-assets/york/york-southwest-square-corner-house/asset.json",
+        "descriptor_sha256": "410411401cd1f65b3b2adcb9571fb358dd5b4e9ff344631cd2c84c058ab3775a",
+        "id": "york-southwest-square-corner-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-square-corner-house/model.glb",
+        "model_sha256": "70577fa394bfc14d2d1f2f110bd8d1862aa3f1f1a1a10251f2d44aefba97e537",
+        "descriptor": "3d-assets/york/york-southwest-square-corner-house/asset.json",
+        "descriptor_sha256": "448111eb23fb3f2ecbe29b2882d6bbc2074f0dac5e7d610314a5782018b888f1",
+        "id": "york-southwest-square-corner-house"
+      }
+    },
+    {
+      "asset_id": "york-southwest-square-narrow-gable-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-square-narrow-gable-house/model.glb",
+        "model_sha256": "f18c252ce573ae1ef68404d89452ad448a38caf7036d04ef8b1e92d9f69ec2ff",
+        "descriptor": "3d-assets/york/york-southwest-square-narrow-gable-house/asset.json",
+        "descriptor_sha256": "e5a781abe25298a94751379df8a223b2c52f8bfd857497bead6ad99ec4a652d6",
+        "id": "york-southwest-square-narrow-gable-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-square-narrow-gable-house/model.glb",
+        "model_sha256": "a8b3d2f55111a9b92cec2e93fd62a7b88ec5ef2ee7e1de07b2b9fd7c1e1438a2",
+        "descriptor": "3d-assets/york/york-southwest-square-narrow-gable-house/asset.json",
+        "descriptor_sha256": "c4c1c4f87a04b5063a4609e76107b4463a8c43685f27c1fd0c05d0983543eefe",
+        "id": "york-southwest-square-narrow-gable-house"
+      }
+    },
+    {
+      "asset_id": "york-southwest-square-rear-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-square-rear-house/model.glb",
+        "model_sha256": "4bc96948e2b3280285a44a2899ffd555d461c77ddfa964411e3499dd20e44ad8",
+        "descriptor": "3d-assets/york/york-southwest-square-rear-house/asset.json",
+        "descriptor_sha256": "bc20c5a1b784933301867764a3fdaf0dd8dce7a6dfd9d034dbf57c482cd50cec",
+        "id": "york-southwest-square-rear-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-square-rear-house/model.glb",
+        "model_sha256": "f2496f547f0dcb642d121ff428f1fbd12302a9ad17d7fcdd7e078fb9e3f3d6a6",
+        "descriptor": "3d-assets/york/york-southwest-square-rear-house/asset.json",
+        "descriptor_sha256": "089b474f95d19bb95474ffa5e2d76d2af075d585bdbac5216af7c19924c3f644",
+        "id": "york-southwest-square-rear-house"
+      }
+    },
+    {
+      "asset_id": "york-southwest-square-east-timber-house",
+      "before": {
+        "model": "3d-assets/york/york-southwest-square-east-timber-house/model.glb",
+        "model_sha256": "ffbb5d23fe5b12a6130c419ee515cc28f7ddde5895c6bbad7f4332ae07cab416",
+        "descriptor": "3d-assets/york/york-southwest-square-east-timber-house/asset.json",
+        "descriptor_sha256": "ca2af1f74ee37cc2851f98f13d56a4ada2bb6ce172bd9ae896457f97bc6c775a",
+        "id": "york-southwest-square-east-timber-house"
+      },
+      "after": {
+        "model": "3d-assets/york/york-southwest-square-east-timber-house/model.glb",
+        "model_sha256": "7dddc51296b372cbcfd0dbcfcf5acbccedf02f1f4e1a3856c174bb07cad5c381",
+        "descriptor": "3d-assets/york/york-southwest-square-east-timber-house/asset.json",
+        "descriptor_sha256": "188ece3a223888823e2e5d21a9bfbdbf369948c4e5d8951a801b511bd84cc395",
+        "id": "york-southwest-square-east-timber-house"
+      }
+    }
+  ],
+  "unchanged": "All placements, terrain, market-state assembly/remainder asset references, camera, provenance, and other fields exactly preserved.",
+  "publication": false,
+  "browser_launched": false,
+  "limits": "Rebase the same patch against live root scene under guards; this file is not authority to overwrite later unrelated changes."
+}
