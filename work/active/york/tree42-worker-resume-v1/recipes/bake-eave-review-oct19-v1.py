@@ -12,7 +12,7 @@ bake('york',source,O/'projection.json',receiver_nodes=nodes,projection_label='ex
 bpy.ops.wm.save_as_mainfile(filepath=str(O/'candidate.blend'));sha=h(O/'candidate.blend');bpy.ops.wm.open_mainfile(filepath=str(O/'candidate.blend'));bpy.context.window.scene=bpy.data.scenes['york Refinement'];scene=bpy.context.scene
 records=[]
 for short in ['red-roof-house','rear-gable-house']:
- asset='york-west-market-frontage-'+short;d=O/short;render_review(d,scene_name='york Refinement',collection_name='york Working',asset_id=asset,source_path=source,source_mask_manifest=mask,framing_padding=1.18)
+ asset='york-west-market-frontage-'+short;d=O/short;frozen_views=json.loads((B/'two-houses-closed-v101'/short/'views.json').read_text());render_review(d,scene_name='york Refinement',collection_name='york Working',asset_id=asset,source_path=source,source_mask_manifest=mask,lighting=frozen_views['lighting'],framing_padding=1.18)
  views=json.loads((d/'views.json').read_text());camera=bpy.data.objects.new('Saved material camera '+short,bpy.data.cameras.new('Saved material camera '+short));scene.collection.objects.link(camera);scene.camera=camera;camera.data.type='ORTHO';scene.render.resolution_percentage=100;scene.render.resolution_x=views['tile_size'][0];scene.render.resolution_y=views['tile_size'][1];scene.render.image_settings.file_format='PNG';scene.render.film_transparent=False
  scene.world.use_nodes=True
  for node in scene.world.node_tree.nodes:
@@ -23,7 +23,7 @@ for short in ['red-roof-house','rear-gable-house']:
  from mathutils import Matrix
  for v in views['views']:
   camera.matrix_world=Matrix(v['camera_matrix_world']);camera.data.ortho_scale=v['ortho_scale'];scene.render.filepath=str(d/'views'/f"view-{v['index']}-saved-material.png");bpy.ops.render.render(write_still=True)
- records.append({'asset':asset,'views':str(d/'views.json'),'saved_material_views':8})
+ records.append({'asset':asset,'views':str(d/'views.json'),'saved_material_views':8,'lighting_scope':'Retained historical comparison lighting only; not new York artwork calibration or approved synthesis input'})
  # Restore the complete saved scene before generating the next asset's source ownership views.
  bpy.ops.wm.open_mainfile(filepath=str(O/'candidate.blend'));bpy.context.window.scene=bpy.data.scenes['york Refinement'];scene=bpy.context.scene
 assert h(O/'candidate.blend')==sha
