@@ -4,19 +4,11 @@
   "owner": "/root/tree42_resume_v90",
   "source650_owner": "/root/york650_owner_contract (historical; root reconciliation required)",
   "source650_modified": false,
-  "live_jobs": [
-    {
-      "session": 82677,
-      "ticket": "01791938250749966410-e765d0a37a824b16949f5c84697f61bb.ticket",
-      "scope": "Read-only v101 neighborhood mesh extraction, source650 excluded",
-      "output": "contact-context-v1"
-    }
-  ],
+  "live_jobs": [],
   "last_worker_job": {
-    "session": 94010,
-    "exit_code": 0,
-    "peak_rss_kib": 975932,
-    "kind": "admitted saved readback; five closed source parts, sixteen exact frozen views"
+    "session": 82677,
+    "exit_code": 143,
+    "kind": "FIFO interrupted before admission; no Blender scene loaded and no contact output"
   },
   "proofs": [
     "cpu-source-audit-v1/report.json",
@@ -27,8 +19,8 @@
     "saved-readback-pixel-audit-v1/report.json",
     "geometry-review-v1/cards.json"
   ],
-  "next_command": null,
-  "next_job_state": "Shared FIFO queued; existing cards not approved or ready for user handoff",
+  "next_command": "python3 work/active/york/tree42-worker-resume-v1/recipes/admit-contact-context-v2.py",
+  "next_job_state": "Fresh contact-context-v2 prepared, not queued; disk9.2GiB below10GiB reserve",
   "remaining": [
     "Root requested actual neighbor/ground qualification for inferred lower walls and eave thickness/overhang comparison",
     "Root review and grouped user geometry decision for these two candidates",
