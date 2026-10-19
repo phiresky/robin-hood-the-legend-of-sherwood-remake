@@ -10,6 +10,9 @@ phase=sys.argv[1];model=B/'initial-saved-model-v27/model.glb' if phase=='initial
 frame=next(r['frame'] for r in json.loads((B/'four-reference-state-inputs-v26/inputs.json').read_text())['rows'] if r['phase']==phase)
 source=B/f'four-reference-state-inputs-v26/{phase}-known-source.png';rgba=np.array(Image.open(source).convert('RGBA'));h,w=rgba.shape[:2];ox,oy=np.array(frame['top_left'])-1
 s,c=math.sin(math.radians(35)),math.cos(math.radians(35));d,z=load(model);depth=np.full((h,w),-np.inf);owner=np.full((h,w),-1);sample=np.zeros_like(rgba);yy,xx=np.mgrid[:h,:w];xy=np.c_[xx.ravel()+ox+.5,yy.ravel()+oy+.5]
+assert all(not any(k in node for k in ['translation','rotation','scale','matrix']) for node in d['nodes'])
+assert all(sm.get('magFilter')==9728 and sm.get('minFilter')==9728 and sm.get('wrapS')==33071 and sm.get('wrapT')==33071 for sm in d['samplers'])
+assert all(not mat.get('doubleSided',False) and mat['alphaMode'] in ['OPAQUE','MASK'] for mat in d['materials'])
 for mesh in d['meshes']:
  for prim in mesh['primitives']:
   mid=prim['material'];mat=d['materials'][mid];pbr=mat['pbrMetallicRoughness'];p=arr(d,z,prim['attributes']['POSITION']);q=np.c_[p[:,0],s*p[:,2]-c*p[:,1],c*p[:,2]+s*p[:,1]];uv=arr(d,z,prim['attributes']['TEXCOORD_0']);ids=arr(d,z,prim['indices']) if 'indices' in prim else np.arange(len(q));tris=q[ids.reshape(-1,3)];uvs=uv[ids.reshape(-1,3)];tex=None
