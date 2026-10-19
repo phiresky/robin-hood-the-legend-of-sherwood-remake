@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../../app/node_modules/three/build/three.module.js';
 import {GLTFLoader} from '../../app/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import {captureStateAppearance,StateAppearancePlayer} from '../../app/src/state-appearance-player.ts';
-const folder='level-editor/work/active/croisement02/cart-motion-completion-oct13-v1/south-cart/window-panel-motion-v1';
+const folder=process.argv[2] ?? 'level-editor/work/active/croisement02/cart-motion-completion-oct13-v1/south-cart/window-panel-motion-v1';
 const manifest=JSON.parse(fs.readFileSync(folder+'/manifest.json'));
 const bytes=fs.readFileSync(folder+'/candidate.glb');
 const loader=new GLTFLoader();
@@ -22,7 +22,7 @@ for(const key of manifest.keys){
  player.sampleExternalTick(key.local_tick);player.content.updateMatrixWorld(true);
  const translation=new THREE.Vector3().fromArray(key.translation),rotation=new THREE.Quaternion().fromArray(key.rotation);
  assert.ok(rig.position.distanceTo(translation)<.0002);
- assert.ok(rig.quaternion.angleTo(rotation)<.0002);
+ assert.ok(rig.quaternion.clone().normalize().angleTo(rotation.clone().normalize())<.0002);
  for(const mesh of meshes){
   const positions=mesh.geometry.attributes.position;
   for(let index=0;index<positions.count;index+=Math.max(1,Math.floor(positions.count/17))){
