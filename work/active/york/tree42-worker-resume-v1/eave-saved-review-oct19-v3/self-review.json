@@ -1,0 +1,93 @@
+{
+  "status": "SELF_REVIEWED_WITH_TWO_PIXEL_SOURCE_OWNERSHIP_HOLD",
+  "geometry_model_sha256": "3d8d4b8c3f227d0b958664ca2a11fe46fed8364fd9c7d64ba8199a0563ba0808",
+  "source_baked_model_sha256": "c9ac05bc8c6ed73114ec7e26602022e566816c3179aa5f7dbf74f3a0d28a3d6d",
+  "saved_contact_verification": "eave-contact-verification-oct19-retry-v1/report.json",
+  "source_ownership_hold": "Two inferred foundation side pixels of building634 at580,699 and577,703 lie outside mask465; original upper target rays unchanged. No small foot/shoulder trial cleared them, no trial model saved.",
+  "rows": [
+    {
+      "asset": "york-west-market-frontage-red-roof-house",
+      "saved_material_views": [
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-0-saved-material.png",
+          "sha256": "ccdbd2199fabbaa6a003a11790e6464e6bde7ae3284e31872838d8f63b0ddc08"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-1-saved-material.png",
+          "sha256": "c8b9e9120d16bbe345c38327ffb62ba38fd3d2321d63be23fa8e3d204bc46870"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-2-saved-material.png",
+          "sha256": "ee695856cb71d203c7a5bb2eb563cdaa7e996c82309f953b93a1dc6484488b61"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-3-saved-material.png",
+          "sha256": "08fcf63fafe5a5eba6d1bf4c3b6e7b3086d1bc885e540793533a57a9b72eacb4"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-4-saved-material.png",
+          "sha256": "e5d4c5de9d15ce0a009dee217ab14131e3f0925e5f449cb968856878c91294bb"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-5-saved-material.png",
+          "sha256": "4b5abc8f9e609531a17075268108cdbdb5a1606657683d31e43359fde529933d"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-6-saved-material.png",
+          "sha256": "7bd16f8b1b932497d04b4bf010ed12498a592d36972cc4dc83e90dc23986f347"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/red-roof-house/views/view-7-saved-material.png",
+          "sha256": "6aecaaa7d5e12c70cdd0e0d238544a5529c70439068211f7ace9b3ede595869f"
+        }
+      ],
+      "review": "All eight saved-material views personally inspected. Full foot and roof framing, inferred gray surfaces and retained source roofing visible. Source camera is manifest view0."
+    },
+    {
+      "asset": "york-west-market-frontage-rear-gable-house",
+      "saved_material_views": [
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-0-saved-material.png",
+          "sha256": "26c9fd2a8d2b625d267253cc6d424cca5a52041a61b993124462eaa308704ccc"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-1-saved-material.png",
+          "sha256": "0522e761c1433cc5423ea3d21ba66de399e5e9398f7c70c52e9d95ab8e50054c"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-2-saved-material.png",
+          "sha256": "a845a75d3fbf3ccae9b873645b4897cbb348a46279193a6993f6b45270b71b2a"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-3-saved-material.png",
+          "sha256": "8baedddb10f6fbd0cd0b2cccd4511a18a65b01e4837f89b58a823112c24ca342"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-4-saved-material.png",
+          "sha256": "6019426b77ace001a843cfefe8f8f73d94d4a70f39a2730b6b9418e3e507584e"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-5-saved-material.png",
+          "sha256": "a4509c40cb25fad1eab41beeb40ddae291b369a81c3f3283817fe95245600e6f"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-6-saved-material.png",
+          "sha256": "4de3289410e1608f44f719586cb160089b1ad3d915548cac059a3e634bd0a00b"
+        },
+        {
+          "path": "work/active/york/tree42-worker-resume-v1/eave-saved-review-oct19-v3/rear-gable-house/views/view-7-saved-material.png",
+          "sha256": "f313be32d5578fc958c4f08a9a372a1151b22dc2b8a2919c3e9d628b577f9ddc"
+        }
+      ],
+      "review": "All eight saved-material views personally inspected. Full foot and roof framing, inferred gray surfaces and retained source roofing visible. Source camera is manifest view0."
+    }
+  ],
+  "limitations": [
+    "Lower walls and eave undersides inferred; gray unknown materials require later approved texture fill.",
+    "Historical comparison lighting retained, not new York synthesis calibration.",
+    "Blank V2 saved-material images are rejected; V3 corrects camera clipping.",
+    "Source650 remains unchanged and owned separately in canonical catalog."
+  ],
+  "user_approval_assumed": false,
+  "canonical_writes": false
+}

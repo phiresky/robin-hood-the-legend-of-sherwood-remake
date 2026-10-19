@@ -1,0 +1,27 @@
+{
+  "status": "HOUSE_SUPPORT_EAVES_VERIFIED_SOURCE_PIXEL_HOLD",
+  "time": 1792445410.4168975,
+  "owner": "/root/resume_york_oct19b",
+  "live_jobs": [],
+  "terminal_sessions": {
+    "24437": 0,
+    "38929": 0,
+    "32487": 0,
+    "92128": 1,
+    "62164": 0,
+    "4555": 0,
+    "72675": 0,
+    "89946": 0,
+    "16445": 0,
+    "94448": 0
+  },
+  "valid_review": "eave-saved-review-oct19-v3/self-review.json",
+  "rejected_review": "eave-saved-review-oct19-v2: blank actual renders despite process exit0",
+  "remaining": [
+    "Resolve or explicitly disclose two outside-mask inferred-foot pixels for root review",
+    "Root review then grouped geometry approval",
+    "Qualified texture inputs and approval before synthesis",
+    "Final export/browser/retention integration"
+  ],
+  "canonical_writes": false
+}
