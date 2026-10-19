@@ -1,0 +1,113 @@
+{
+  "status": "FOUR_YORK_SHARED_SIGN_USES_IDENTIFIED_BINDINGS_UNQUALIFIED",
+  "inventory_sha256": "8039bbc0929ba913d683228434f8b7afa60272cde653aebf269e9a7c567d107c",
+  "shared_native_model_sha256": "9c14d06cf0612ff47c9af1982eaf363f92dc4fe358d6945182c3dbde5af747f5",
+  "shared_publication_pending": true,
+  "uses": [
+    {
+      "mission": "H10_Yor_VL",
+      "map": "york",
+      "ambiance": 4,
+      "target_index": 8,
+      "filename": "TG_Panel",
+      "profile_name": "Panneau",
+      "action": 0,
+      "direction": 0,
+      "position": [
+        3116,
+        2142,
+        -1
+      ],
+      "interaction": [
+        3116,
+        2145
+      ],
+      "layer": 0,
+      "obstacle_index": 65535,
+      "polyline": []
+    },
+    {
+      "mission": "H10_Yor_VL",
+      "map": "york",
+      "ambiance": 4,
+      "target_index": 9,
+      "filename": "TG_Panel",
+      "profile_name": "Panneau",
+      "action": 0,
+      "direction": 0,
+      "position": [
+        256,
+        2263,
+        -1
+      ],
+      "interaction": [
+        257,
+        2264
+      ],
+      "layer": 0,
+      "obstacle_index": 99,
+      "polyline": []
+    },
+    {
+      "mission": "S05_Yrk_EC",
+      "map": "york",
+      "ambiance": 1,
+      "target_index": 3,
+      "filename": "TG_Panel",
+      "profile_name": "Panneau",
+      "action": 0,
+      "direction": 0,
+      "position": [
+        304,
+        2212,
+        -1
+      ],
+      "interaction": [
+        306,
+        2213
+      ],
+      "layer": 0,
+      "obstacle_index": 550,
+      "polyline": []
+    },
+    {
+      "mission": "S05_Yrk_EC",
+      "map": "york",
+      "ambiance": 1,
+      "target_index": 4,
+      "filename": "TG_Panel",
+      "profile_name": "Panneau",
+      "action": 0,
+      "direction": 0,
+      "position": [
+        2827,
+        2074,
+        -1
+      ],
+      "interaction": [
+        2829,
+        2074
+      ],
+      "layer": 0,
+      "obstacle_index": 65535,
+      "polyline": []
+    }
+  ],
+  "qualified_binding_count": 0,
+  "remaining_use_count": 4,
+  "placement_rules": [
+    "Preserve mission target index, source hashes, physical position, action anchor, layer, projection-obstacle ordering, polyline and independent clock.",
+    "All four source z values are -1: resolve original physical placement; do not substitute differing interaction coordinates.",
+    "H10 projection obstacle99 and S05 projection obstacle550 require their own native order/placement proof.",
+    "Static converted sprite atlas equality does not qualify all native animation frames across ambiance4 and1."
+  ],
+  "missing_inputs": [
+    "Current York mission-state entries and referenced sign contracts, or explicit absence receipt",
+    "Exact shared9c14 and paletteca09 published binding descriptors",
+    "Native32-frame appearance/source metadata for ambiance4 and1",
+    "Current York scene and native obstacle99/550 placement/order evidence"
+  ],
+  "canonical_writes": false,
+  "new_model_created": false,
+  "approval_assumed": false
+}

@@ -36,5 +36,11 @@
     "Ground-contact and installed scene proof remain separate"
   ],
   "canonical_writes": false,
-  "new_approval_assumed": false
+  "new_approval_assumed": false,
+  "shared_sign_scope": {
+    "uses": 4,
+    "qualified": 0,
+    "pending": 4,
+    "audit": "sign-binding-audit-v1/inventory-audit.json"
+  }
 }
