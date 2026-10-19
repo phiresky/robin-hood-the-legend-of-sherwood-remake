@@ -11,7 +11,7 @@ from scipy.spatial import ConvexHull
 ROOT = Path(__file__).resolve().parents[3]
 D = ROOT / 'level-editor/work/active/croisement02/log-trap-completion-oct13-v1'
 parser = argparse.ArgumentParser()
-parser.add_argument('--version', choices=('v7', 'v8'), default='v7')
+parser.add_argument('--version', choices=('v7', 'v8', 'v9'), default='v7')
 args = parser.parse_args()
 OUT = D / f'source-motion-full-contact-{args.version}'
 candidate = json.loads((OUT / 'motion.json').read_text())
