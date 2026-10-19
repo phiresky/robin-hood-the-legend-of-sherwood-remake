@@ -4,7 +4,14 @@
   "owner": "/root/tree42_resume_v90",
   "source650_owner": "/root/york650_owner_contract (historical; root reconciliation required)",
   "source650_modified": false,
-  "live_jobs": [],
+  "live_jobs": [
+    {
+      "session": 72029,
+      "ticket": "01792431082359933253-d2e0f8d8a6ea4f82853eb4cbdb50e6c9.ticket",
+      "output": "contact-context-v2",
+      "scope": "Read-only saved neighborhood extraction; four-slot shared admission"
+    }
+  ],
   "last_worker_job": {
     "session": 82677,
     "exit_code": 143,
@@ -20,7 +27,7 @@
     "geometry-review-v1/cards.json"
   ],
   "next_command": "python3 work/active/york/tree42-worker-resume-v1/recipes/admit-contact-context-v2.py",
-  "next_job_state": "Fresh contact-context-v2 prepared, not queued; disk9.2GiB below10GiB reserve",
+  "next_job_state": "Queued once after root restored disk reserve; do not duplicate",
   "remaining": [
     "Root requested actual neighbor/ground qualification for inferred lower walls and eave thickness/overhang comparison",
     "Root review and grouped user geometry decision for these two candidates",
