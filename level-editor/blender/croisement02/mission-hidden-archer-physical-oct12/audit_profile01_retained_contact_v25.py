@@ -1,0 +1,17 @@
+"""Measure inferred attachment endpoint against retained saved wood geometry."""
+from pathlib import Path
+import sys,json,math,hashlib,io
+from PIL import Image
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from build_retained_receiver_leaf_proof import load,arr
+ROOT=Path(__file__).resolve().parents[4];B=ROOT/'level-editor/work/active/croisement02/profile01-current-input-v1';OUT=B/'grazing-wood-lobes-v25';p=B/'source-role-components-v1/tree00-source-components.glb';d,z=load(p);anchor=np.array(json.loads((OUT/'support-spec.json').read_text())['controls'][0]['start']);s,c=math.sin(math.radians(35)),math.cos(math.radians(35));rows=[]
+for node in d['nodes']:
+ if 'wood' not in node['name']:continue
+ matrix=np.array(node['matrix']).reshape(4,4).T
+ for primitive in d['meshes'][node['mesh']]['primitives']:
+  pos=arr(d,z,primitive['attributes']['POSITION']);g=(np.c_[pos,np.ones(len(pos))]@matrix.T)[:,:3];bl=np.c_[g[:,0],-g[:,2],g[:,1]];q=np.c_[bl[:,0],-s*bl[:,1]-c*bl[:,2],-c*bl[:,1]+s*bl[:,2]];f=arr(d,z,primitive['indices']).reshape(-1,3);tri=q[f];a=tri[:,0];u=tri[:,1]-a;v=tri[:,2]-a;normal=np.cross(u,v);n2=np.einsum('ij,ij->i',normal,normal);proj=anchor-normal*np.divide(np.einsum('ij,ij->i',anchor-a,normal),n2,out=np.zeros(len(n2)),where=n2>1e-16)[:,None];w=proj-a;uu=np.einsum('ij,ij->i',u,u);vv=np.einsum('ij,ij->i',v,v);uv=np.einsum('ij,ij->i',u,v);wu=np.einsum('ij,ij->i',w,u);wv=np.einsum('ij,ij->i',w,v);den=uu*vv-uv*uv;x=np.divide(wu*vv-wv*uv,den,out=np.full(len(den),np.inf),where=np.abs(den)>1e-16);y=np.divide(wv*uu-wu*uv,den,out=np.full(len(den),np.inf),where=np.abs(den)>1e-16);inside=(x>=0)&(y>=0)&(x+y<=1);candidates=[proj];distances=[np.where(inside,np.linalg.norm(proj-anchor,axis=1),np.inf)]
+  for ia,ib in [(0,1),(1,2),(2,0)]:
+   ea=tri[:,ia];edge=tri[:,ib]-ea;length=np.einsum('ij,ij->i',edge,edge);t=np.clip(np.divide(np.einsum('ij,ij->i',anchor-ea,edge),length,out=np.zeros(len(length)),where=length>1e-16),0,1);point=ea+t[:,None]*edge;candidates.append(point);distances.append(np.linalg.norm(point-anchor,axis=1))
+  distances=np.array(distances);kind,index=np.unravel_index(distances.argmin(),distances.shape);closest=candidates[kind][index];delta=closest-a[index];du=float(delta@u[index]);dv=float(delta@v[index]);bx=(du*vv[index]-dv*uv[index])/den[index];by=(dv*uu[index]-du*uv[index])/den[index];uvs=arr(d,z,primitive['attributes']['TEXCOORD_0'])[f[index]];texcoord=(1-bx-by)*uvs[0]+bx*uvs[1]+by*uvs[2];material=d['materials'][primitive['material']];image=d['images'][d['textures'][material['pbrMetallicRoughness']['baseColorTexture']['index']]['source']];view=d['bufferViews'][image['bufferView']];off=view.get('byteOffset',0);rgba=Image.open(io.BytesIO(z[off:off+view['byteLength']])).convert('RGBA');tx=min(rgba.width-1,max(0,int(np.floor(texcoord[0]*rgba.width))));ty=min(rgba.height-1,max(0,int(np.floor(texcoord[1]*rgba.height))));alpha=rgba.getpixel((tx,ty))[3];rows.append(dict(node=node['name'],distance=float(distances[kind,index]),closest=closest.tolist(),triangle=int(index),uv=texcoord.tolist(),texture_alpha=alpha,alpha_mode=material.get('alphaMode','OPAQUE')))
+r=dict(scope='Actual retained saved wood surface distance to inferred attachment-axis endpoint; geometry and nearest source texel alpha, not filtered GPU or runtime qualification.',context_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),anchor=anchor.tolist(),rows=rows);(OUT/'retained-wood-contact.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))
