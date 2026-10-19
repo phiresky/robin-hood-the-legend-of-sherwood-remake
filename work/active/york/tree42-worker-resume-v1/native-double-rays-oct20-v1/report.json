@@ -1,0 +1,265 @@
+{
+  "status": "INDEPENDENT_FLOAT64_TRIANGLE_RAY_DIAGNOSTIC",
+  "rows": [
+    {
+      "model": "baseline",
+      "pixel": [
+        580,
+        699
+      ],
+      "hits": [
+        {
+          "source": "building-086",
+          "polygon": 114,
+          "toward_depth": 1190.333166739379,
+          "barycentric": [
+            0.7122367659002611,
+            0.11476607092785565,
+            0.17299716317188332
+          ]
+        },
+        {
+          "source": "ground",
+          "polygon": 1,
+          "toward_depth": 998.9898163905939,
+          "barycentric": [
+            0.6982312047662687,
+            0.11666037686638443,
+            0.18510841836734693
+          ]
+        }
+      ]
+    },
+    {
+      "model": "baseline",
+      "pixel": [
+        577,
+        703
+      ],
+      "hits": [
+        {
+          "source": "building-086",
+          "polygon": 114,
+          "toward_depth": 1196.045760491207,
+          "barycentric": [
+            0.7627227283941926,
+            0.07417868745189786,
+            0.1630985841539095
+          ]
+        },
+        {
+          "source": "ground",
+          "polygon": 1,
+          "toward_depth": 1004.7024100511549,
+          "barycentric": [
+            0.6965055790608577,
+            0.11934263522485655,
+            0.1841517857142857
+          ]
+        }
+      ]
+    },
+    {
+      "model": "foundation",
+      "pixel": [
+        580,
+        699
+      ],
+      "hits": [
+        {
+          "source": "building-634",
+          "polygon": 15,
+          "toward_depth": 1305.1050693243023,
+          "barycentric": [
+            0.8170157178883963,
+            0.17541250023122587,
+            0.007571781880377816
+          ]
+        },
+        {
+          "source": "building-634",
+          "polygon": 22,
+          "toward_depth": 1299.8310217592368,
+          "barycentric": [
+            0.029971729082591797,
+            0.908792454671833,
+            0.0612358162455752
+          ]
+        },
+        {
+          "source": "building-086",
+          "polygon": 114,
+          "toward_depth": 1190.333166739379,
+          "barycentric": [
+            0.7122367659002611,
+            0.11476607092785565,
+            0.17299716317188332
+          ]
+        },
+        {
+          "source": "ground",
+          "polygon": 1,
+          "toward_depth": 998.9898163905939,
+          "barycentric": [
+            0.6982312047662687,
+            0.11666037686638443,
+            0.18510841836734693
+          ]
+        }
+      ]
+    },
+    {
+      "model": "foundation",
+      "pixel": [
+        577,
+        703
+      ],
+      "hits": [
+        {
+          "source": "building-634",
+          "polygon": 15,
+          "toward_depth": 1308.777364811363,
+          "barycentric": [
+            0.5197607542651177,
+            0.47174313151068725,
+            0.008496114224195071
+          ]
+        },
+        {
+          "source": "building-634",
+          "polygon": 22,
+          "toward_depth": 1294.9357135209414,
+          "barycentric": [
+            0.07866031115839456,
+            0.7713680878522334,
+            0.149971600989372
+          ]
+        },
+        {
+          "source": "building-086",
+          "polygon": 114,
+          "toward_depth": 1196.045760491207,
+          "barycentric": [
+            0.7627227283941926,
+            0.07417868745189786,
+            0.1630985841539095
+          ]
+        },
+        {
+          "source": "ground",
+          "polygon": 1,
+          "toward_depth": 1004.7024100511549,
+          "barycentric": [
+            0.6965055790608577,
+            0.11934263522485655,
+            0.1841517857142857
+          ]
+        }
+      ]
+    },
+    {
+      "model": "eave",
+      "pixel": [
+        580,
+        699
+      ],
+      "hits": [
+        {
+          "source": "building-634",
+          "polygon": 15,
+          "toward_depth": 1305.1050693243023,
+          "barycentric": [
+            0.8170157178883963,
+            0.17541250023122587,
+            0.007571781880377816
+          ]
+        },
+        {
+          "source": "building-634",
+          "polygon": 22,
+          "toward_depth": 1299.8310217592368,
+          "barycentric": [
+            0.029971729082591797,
+            0.908792454671833,
+            0.0612358162455752
+          ]
+        },
+        {
+          "source": "building-086",
+          "polygon": 114,
+          "toward_depth": 1190.333166739379,
+          "barycentric": [
+            0.7122367659002611,
+            0.11476607092785565,
+            0.17299716317188332
+          ]
+        },
+        {
+          "source": "ground",
+          "polygon": 1,
+          "toward_depth": 998.9898163905939,
+          "barycentric": [
+            0.6982312047662687,
+            0.11666037686638443,
+            0.18510841836734693
+          ]
+        }
+      ]
+    },
+    {
+      "model": "eave",
+      "pixel": [
+        577,
+        703
+      ],
+      "hits": [
+        {
+          "source": "building-634",
+          "polygon": 15,
+          "toward_depth": 1308.777364811363,
+          "barycentric": [
+            0.5197607542651177,
+            0.47174313151068725,
+            0.008496114224195071
+          ]
+        },
+        {
+          "source": "building-634",
+          "polygon": 22,
+          "toward_depth": 1294.9357135209414,
+          "barycentric": [
+            0.07866031115839456,
+            0.7713680878522334,
+            0.149971600989372
+          ]
+        },
+        {
+          "source": "building-086",
+          "polygon": 114,
+          "toward_depth": 1196.045760491207,
+          "barycentric": [
+            0.7627227283941926,
+            0.07417868745189786,
+            0.1630985841539095
+          ]
+        },
+        {
+          "source": "ground",
+          "polygon": 1,
+          "toward_depth": 1004.7024100511549,
+          "barycentric": [
+            0.6965055790608577,
+            0.11934263522485655,
+            0.1841517857142857
+          ]
+        }
+      ]
+    }
+  ],
+  "models": {
+    "baseline": "e0bf82428c7954b2a191ef5ceece70b7a9f3efc6ff6697f32e327b45e62b1e83",
+    "foundation": "5cbf52769d3d0cfb15a21c8ebd08959ccc4e5a09c1a82ecb5b56a03095c1fa96",
+    "eave": "3d8d4b8c3f227d0b958664ca2a11fe46fed8364fd9c7d64ba8199a0563ba0808"
+  },
+  "canonical_writes": false
+}
