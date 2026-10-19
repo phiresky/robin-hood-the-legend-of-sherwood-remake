@@ -1,5 +1,5 @@
 {
-  "time": "2026-10-19T23:52:24.559619+00:00",
+  "time": "2026-10-19T23:55:59.827359+00:00",
   "owner": "resume_c1_oct19b",
   "completed_jobs": {
     "5237": "Tree16 min-Z guard failed; no export",
@@ -7,17 +7,18 @@
     "12633": "Tree23 wood/crown input render exit0",
     "34692": "Five crowns exit0",
     "84103": "terminal143 before admission/output",
-    "53588": "Tree16 diagnostic exit0; V1 visual invalid glTF V-coordinate orientation"
+    "53588": "Tree16 diagnostic exit0; V1 visual invalid glTF V-coordinate orientation",
+    "21102": "terminal0 exact terrain triangle andUV diagnostic; native/rear/side reviewed"
   },
   "live_jobs": {
-    "19416": "Wood input controller09/10 done;12/13/15 remain; live queued",
-    "21102": "Corrected Tree16 native terrain UV+actual index-buffer diagnostic; live queued"
+    "19416": "Wood09/10/12 done;13/15 remain; live queued",
+    "61041": "Tree16 foot atlas/material provenance diagnostic; live queued"
   },
   "ready_input_cards": [
-    "tree23-texture-preparation-oct19-v1/ready-cards-oct20-v1.json",
-    "five-tree-texture-preparation-oct19-v1/ready-trees09-10-inputs-oct20-v1.json"
+    "tree23-texture-preparation-oct19-v1/ready-cards-oct20-v2.json",
+    "five-tree-texture-preparation-oct19-v1/ready-trees09-10-12-inputs-oct20-v1.json"
   ],
-  "tree16": "Actual component intersects plane via76 triangles;71 vertices belowZ0, min\u22122.176. Need corrected contact views and geometry/source review before export; no shape change. Prior min-Z condition conflated penetration with floating.",
+  "tree16": "Actual plane intersection76triangles over11.606x4.879contour. Thin teal rim and stretched bark in groundcloseups; foot material diagnostic needed before correction/export. No geometry change; preserve terrain.",
   "tree17": "Export model21b73a279cba45732cd2aa7d5e191ae092485bc7888a01af7db05658bb83d186; exact group009 pivot. Appearance still pendingNext41.",
   "remaining": "12/13/15 inputs and review; allsixinput cards require grouped input approval before synthesis. Tree16 contact/integration;Tree17 appearance approval/integration; previous canonically seeded assets need source/terrain ownership and runtime integration. No wholemap completion claim.",
   "canonical_changes": false
