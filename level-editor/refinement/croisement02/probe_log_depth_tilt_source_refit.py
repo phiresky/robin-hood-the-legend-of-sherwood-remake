@@ -46,7 +46,8 @@ try:
     if lost or missing>int((alpha&~prior).sum()):continue
     gap=terrain.clearance(v,body['triangles'])
     if gap<.001:continue
-    rows.append(dict(candidate,center=center.tolist(),native_refit=[float(dx),float(dy)],bank_clearance=gap,source_missing=missing,source_extra=extra,lost_prior_native_pixels=lost))
+    delta=(v-original[index])@projection.T
+    rows.append(dict(candidate,center=center.tolist(),native_refit=[float(dx),float(dy)],bank_clearance=gap,source_missing=missing,source_extra=extra,lost_prior_native_pixels=lost,changed_silhouette_pixels=int((mask!=prior).sum()),projected_vertex_rms=float(np.sqrt(np.square(delta).mean())),projected_vertex_max=float(np.linalg.norm(delta,axis=1).max())))
  result={'scope':'Single-body geometry hypothesis only; native mask union test does not establish per-log ownership or pair contact','candidates':len(rows),'original_missing':int((alpha&~prior).sum()),'original_extra':int((prior&~alpha).sum())}
  if rows:
   best=min(rows,key=lambda r:(r['source_missing'],r['source_extra'],abs(r['angle']),np.linalg.norm(r['native_refit'])));result['best']=best
