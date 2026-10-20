@@ -1,0 +1,595 @@
+{
+  "scope": "Input visual review only; verify no superseding approval before presenting",
+  "cards": [
+    {
+      "id": "york-east-bridge-street-central-timber-house--hidden-input-v88",
+      "asset": "york-east-bridge-street-central-timber-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "917c02579a2e32030335f8e2bd2152d389f023d3b9146e5b03caf98ae8d61a67"
+    },
+    {
+      "id": "york-east-bridge-street-narrow-gable-house--hidden-input-v88",
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "56fd57d3c35c154621ffe3fabd45597ed5e32469d1ca8eee573b23d4db29beb8"
+    },
+    {
+      "id": "york-east-bridge-street-stair-side-timber-house--hidden-input-v88",
+      "asset": "york-east-bridge-street-stair-side-timber-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "2f964ac325d98149836b46ef7656526aa31f17bf250af3ef52b1cf36c197c25c"
+    },
+    {
+      "id": "york-east-bridge-street-stone-fronted-house--hidden-input-v88",
+      "asset": "york-east-bridge-street-stone-fronted-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "d6177a2454ab928ddf59425c7c11768b886b208c133e63e93af78767b54a2555"
+    },
+    {
+      "id": "york-east-quay-front-timber-house--hidden-input-v88",
+      "asset": "york-east-quay-front-timber-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "da93e2d65f857ce69408914bf0e5c4977a26bf481300e2f3f26481b7fb98bb28"
+    },
+    {
+      "id": "york-east-riverside-corner-house--hidden-input-v88",
+      "asset": "york-east-riverside-corner-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "cdf260bb20819af8f1ec6f42b98496d79a004e02d9a010c5e37078c6f46e032f"
+    },
+    {
+      "id": "york-east-riverside-rear-house--hidden-input-v88",
+      "asset": "york-east-riverside-rear-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "6619f291c4da8b04ddbb5ac84dde4ff263f54baee25496238487fe4be8f0e699"
+    },
+    {
+      "id": "york-north-river-lane-northwest-house--hidden-input-v88",
+      "asset": "york-north-river-lane-northwest-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "84eb78b5d40b93ef45c6bf972c28f0197b17c38c599fd35c9ed0fefafb7a4a8c"
+    },
+    {
+      "id": "york-north-river-lane-rear-timber-house--hidden-input-v88",
+      "asset": "york-north-river-lane-rear-timber-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "794898a3c1767fc17196f1fee39a58c6067769e795883302ea3d38d433d02aa8"
+    },
+    {
+      "id": "york-north-river-lane-round-tower--hidden-input-v88",
+      "asset": "york-north-river-lane-round-tower",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "6d74a90e3f74c9e07ae0e1f04384bed2d77fa82ab1a5b4d8340b1df78b533cd7"
+    },
+    {
+      "id": "york-north-river-lane-stone-house--hidden-input-v88",
+      "asset": "york-north-river-lane-stone-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "9375076d69c0a1ffd38fb03d466a864bde653306ca2be2a2a310db73313852f8"
+    },
+    {
+      "id": "york-north-river-lane-west-low-house--hidden-input-v88",
+      "asset": "york-north-river-lane-west-low-house",
+      "scope": "Supplemental texture-fill INPUT only: orange unfilled underside/eave/bottom physical surfaces; source and previously generated texels protected. Geometry unchanged. Existing appearance is not approved by this card.",
+      "model_sha256": "811f1f23d6e3bdba872f060f6b462ded8323cc0b952d06b82e41173f704d89df"
+    },
+    {
+      "id": "york-fog-door01-applied--hidden-completion-v88",
+      "asset": "york-fog-door01-applied",
+      "scope": "Texture-fill input only: remaining unfilled underside and recess surfaces. Geometry unchanged; source and earlier generated pixels remain protected. Does not approve final appearance.",
+      "model_sha256": "994511d6d42340dd2cb2bbe6a65347821d468a38e60b5902c1a13f8b88c9549e"
+    },
+    {
+      "id": "york-fog-door02-applied--hidden-completion-v88",
+      "asset": "york-fog-door02-applied",
+      "scope": "Texture-fill input only: remaining unfilled underside and recess surfaces. Geometry unchanged; source and earlier generated pixels remain protected. Does not approve final appearance.",
+      "model_sha256": "dc18220402f018b44281088ea8c999a6c949a7a3403917c663639303a9913649"
+    }
+  ],
+  "files": [
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/input.png",
+      "sha256": "62273d6c7dab6493deaabdd2811727cac97b1546fb3ebd50b6c9117e74ffe1af"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/lighting-reference.png",
+      "sha256": "f4b26f74111e8e3f870e9e5a5e9931a2956198551867f3220b3c5b1c1adb4407"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/views.json",
+      "sha256": "0d98234c8945611f11265dce884a6708d8edf2fb6c4e592485f57cdbdf9ea0ef"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/solid.png",
+      "sha256": "2621295dba04b13ac2b964bf4311d2931713ae99249a1516443a6e57261a9cf0"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/region-guide.png",
+      "sha256": "9411b006f9e1c0cfdfa4830e5f733dbb97e84ca8e1bc24ebc1aa7f02c5f068e3"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/contrast-evidence.json",
+      "sha256": "8b5fd63cf447ac76a78b9c9535e6931103622e7c71b3bfcf07c2b07f9c2b8e31"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/auxiliary-references.json",
+      "sha256": "df0a951af1a97dfa1df7bda3a607d76e90a315743d11cce822dd59210dcac32a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/edit-mask.png",
+      "sha256": "8a173d25cf71a59781da384da1f9fa6e1ae2b42e690cf8bc76132b430dd90919"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/mask.png",
+      "sha256": "46c884e7970220b17c7a8b347809deb69a663927b1de3712071d7c9ae1d9d768"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/input.png",
+      "sha256": "66343fea62ca2be9a8cffc2813a496b0365887d33c8d83375edb067a387a4f0c"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/lighting-reference.png",
+      "sha256": "ecc83757844ccd031a74d1c2e2647ac17840d6a338c236b2a5d5416f18a5878d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/views.json",
+      "sha256": "3c8f78d90a64ad14c083da034ccde97f9b76fd5a8f0faee5d5ce45abb7029e88"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/solid.png",
+      "sha256": "012bfa35a7cc756c96101ea571a00730e20c3bf49db08c0f3444b10e8abf9341"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/region-guide.png",
+      "sha256": "e813f07af8b0d5af31f4bb58ce4123004f6a05f5c522d9663673a062ac1ea134"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/contrast-evidence.json",
+      "sha256": "851a87ed2ed82ffaeaba5316fcda7a96a5cdc69720efe71955f0440317d196ab"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/auxiliary-references.json",
+      "sha256": "a5aa07dd93944c3d5baf66ca1df8749d63df771a73c4e6139614326461e997ac"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/edit-mask.png",
+      "sha256": "4ebc6c4eb60b2f25d87a933dabff602cc1c42c364b8546629ceb03f802cbf6c6"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/mask.png",
+      "sha256": "147ed0186b87ae630dedf6d0262584b402b51f47149d248dc499a3e59cbdfb03"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/input.png",
+      "sha256": "a89d4a4c5beb695e8cdd5e1b6741d38898989568a8c2ee0042f3af1239e2267b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/lighting-reference.png",
+      "sha256": "f6c83623fac7be932307dc6345f9e80aaf7ed470c6eda905fd6863758bf5408a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/views.json",
+      "sha256": "70254b30ca6a579fade158987b6a805bb34456460cd2111694f9174bee8bca6c"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/solid.png",
+      "sha256": "c0c4637f4487c23796694819c301530122c54e1f050c7346b7b9ad4961479800"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/region-guide.png",
+      "sha256": "64449a5291bfa4c34ac6303b2b8715283c14d4ade842eec428801d14983ae790"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/contrast-evidence.json",
+      "sha256": "bf5bca577aac5e850b3391d76f1d63c9c2ca0b3cbb2059747fcd0df3646cf77f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/auxiliary-references.json",
+      "sha256": "01a1e47b32a3128eadd6c341aaeeb0688096226fd3faeb6696feb536db7c29ae"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/edit-mask.png",
+      "sha256": "7a0672c8875d3a7782240d1ffbc4b6d95f871d0da652ee7bd4fb1f486847a2c9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stair-side-timber-house/mask.png",
+      "sha256": "e183e824faedb19bb7dde7c94961af85d0c67fef4665879e629b9b08caaf3906"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/input.png",
+      "sha256": "b3307208160fbc751298dc35aa152092e16c4354670bad5f2f6b10cb991b9a9b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/lighting-reference.png",
+      "sha256": "86e3eaafba2672869c526d9da1ef591ea664bd87431bcfa4291adc5c56fdbc81"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/views.json",
+      "sha256": "ae33a0ce0e083b23090701f036c91d1364c38227bf8339524a0307d814183ee9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/solid.png",
+      "sha256": "a94f8d2220fbe0766ed11a47b9984d85f4fa57053432e86ce385e5dcba3b371d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/region-guide.png",
+      "sha256": "8a0c7a48b47581707ca6164f131d6ba6959b05fe685809552863ba2031fd9920"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/contrast-evidence.json",
+      "sha256": "3c164e6b11717cc65e3c10be8803c57d053c3375091ffe0cd7b55005ff18d496"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/auxiliary-references.json",
+      "sha256": "918e989868d5178ec233d3df993db2f5eb3a056e69aedc038b25a7e23a9b95e7"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/edit-mask.png",
+      "sha256": "d2c74613ba09388730d8ca48f1acccc16a388a9874522c50d11fe0db963d70a1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-stone-fronted-house/mask.png",
+      "sha256": "3924911464e0f09a46162da87fafe09420f6a3c7c00c034aa9c9406aa927562d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/input.png",
+      "sha256": "3fcfee9114db0bbd64ada897d75fcaec6f2730de8308e44f347fd444ce0d5462"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/lighting-reference.png",
+      "sha256": "4984d01bb2500c97cca6a0c2b466451041d8d88af8951e02eaf8493fc0285c06"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/views.json",
+      "sha256": "86dcbc0bab5e6840698f324f595c9621eb0ef4f7044a72174d22de40e6dcce54"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/solid.png",
+      "sha256": "ce9a3f3a7176a198a1e75caad5088df9f0963c6799ca166f1ffc31662f94f18c"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/region-guide.png",
+      "sha256": "6cc6ef04eebc725bf038648d6f23bbdc5fe0350f79eeb9802e96013ca3df6c40"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/contrast-evidence.json",
+      "sha256": "06f93e041869e9f5cef001720100cb801d7406a1c671261aa1af449a1784938d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/auxiliary-references.json",
+      "sha256": "40e37322d1eed50143ab31c7b80b0faec2afe46385ebba46faa9a5dc35a3080f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/edit-mask.png",
+      "sha256": "095796dee2f9f1fff76810fe285366a01fff38ee5af8c30140ce36cac4c35516"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-quay-front-timber-house/mask.png",
+      "sha256": "6dcb446686bf86540baf4cf8ed5c840dfa606eaec06ce1e2b914be93606a183d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/input.png",
+      "sha256": "9a69ac6b2d7f633d047f6aed2d6c58966f5858b0a0fbbb8542702a2f2fd95c34"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/lighting-reference.png",
+      "sha256": "4fb5b2bf866cda08c7fb4a51ab369554162a3d580cde707f4d73b0b8e6e7fe30"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/views.json",
+      "sha256": "8a1e7f5567eca46a37aa311ba359dacb0b7e97479a164564c5cff98d7582e6b9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/solid.png",
+      "sha256": "2f4c8cf09bc6b32ff2d13c30fa366be0542c99d46d96e64c32e020b4249b1196"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/region-guide.png",
+      "sha256": "0b16d5abeec56f197694232957976d278561fc793a8b7ef732b7481d9f2df4c6"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/contrast-evidence.json",
+      "sha256": "bcf20865bf2d6d71b6008dddb26339d9a3e45a4835c75f9eb940b87a7de8b586"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/auxiliary-references.json",
+      "sha256": "d40f41efe9dc89b8e90a468a9999cb33ed9036291d04b6c572d25f6f00376c9f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/edit-mask.png",
+      "sha256": "39ec30afcb542fd865ac60399ef7673506af1b6f2a42041e13d5c7daef06ac98"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-corner-house/mask.png",
+      "sha256": "12941352637d7ad94f46abf1b079ebc936d2c57eef98054e9b6d21a1f6a7c2f4"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/input.png",
+      "sha256": "4e69619bbeab4fd13056d88edfdedc04c5f06bfef181f833091e71cfc8cda80f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/lighting-reference.png",
+      "sha256": "ceb0a52157259953d439ed041f29dfa4a10d013e8d2fc4b67ef2db28ff356fc6"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/views.json",
+      "sha256": "7e616994d4692264e4ecdefa428fca12503b06830570fc40beec0896e7f74783"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/solid.png",
+      "sha256": "a0123e5720588c9d46cd26c89be337038c80c12c00741a3189b4a4b97d9195a8"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/region-guide.png",
+      "sha256": "284f263b74ce0877c72903b34078eadd3b01af81481bfdc1387d555be0dd3d5d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/contrast-evidence.json",
+      "sha256": "1d2934e61d14c94f34debb9980f696f803d3f7c236fdc5de7db3b2354ae386b2"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/auxiliary-references.json",
+      "sha256": "9aba893a3d8c6d81219c3bca664754c36e6ca39a4fc24eb497382b16aba10dd6"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/edit-mask.png",
+      "sha256": "a3ffda3adceec33f713b480c70b1666deb826f7cf9f528ab70faeb0fea09f93b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/mask.png",
+      "sha256": "b04de55fb016a2cf7976f814c3172a9c8163c75c0779b935ca63ae9df0a047b8"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/input.png",
+      "sha256": "208a5d6dd48dabb34c60ae25c15b53e53884d6d044bfe08b773f7eeaa3dbb8db"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/lighting-reference.png",
+      "sha256": "fe1433ec618050763fdf5cdd1cff3da4a9562ede9141d03f073324d17cd9a6d9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/views.json",
+      "sha256": "386c28d9fe64fdcf6ad33ce10edb38f6df69b77cf229f286039b5d59bd9dae63"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/solid.png",
+      "sha256": "ed39159acce31076054b26c707fcc60d4d7b55b06a4c095ca110b4438428203c"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/region-guide.png",
+      "sha256": "6db5ccc36afa04a4ffc79c09707ad03833c8d8dd428a7efc1fed69042f55ffc7"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/contrast-evidence.json",
+      "sha256": "6cd02627cbc92e14b135e2e1e26a89aa9da86790a497cba5a2ae1eefc0154efe"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/auxiliary-references.json",
+      "sha256": "8cefcd5b406b16f13ba85a3db6c2e092d5ef18bf1bf62b74a2475d70f775b7e8"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/edit-mask.png",
+      "sha256": "904bc21ddc21352de3f97aef8c1bcf2805221c345ee4d0a1f70d43007d70eb00"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-northwest-house/mask.png",
+      "sha256": "7774ce056a93dfa5a8db623ed2b98de53e98c88c69e55256972865b689a8bf0a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/input.png",
+      "sha256": "a98ff21e97a6e090316b998db43bf97d564c843a49c7196cc3478e312495733e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/lighting-reference.png",
+      "sha256": "e4aca6ad535307d362922fa577849706dba2c1affcd24177170ab3b28c4b40c2"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/views.json",
+      "sha256": "80025b74aa56c85876356766022c4d0f89a12790bf92415366c669e1d61c6422"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/solid.png",
+      "sha256": "c90063456400a715cb53f013e38b0f7071c40fbef6a168c4682676a3ca07bb95"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/region-guide.png",
+      "sha256": "91bbdd397c2315246ccfcb828fb144ea161e6235ac3602dd74732cb40cef4b70"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/contrast-evidence.json",
+      "sha256": "0101a31178861b9e605cca294ec7da8466f3b6551273e26787d766b2958768d9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/auxiliary-references.json",
+      "sha256": "afb9b1270235e0d039ae171bb1ef540d5e24c8461d2b1a56652cd4c68d5e8625"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/edit-mask.png",
+      "sha256": "557392c0c1b7184d8b69ab46b3f43cc7507887c4eb6e055dbac3c216da8c1791"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-rear-timber-house/mask.png",
+      "sha256": "b019d1f24278dd9115125eae9127d9bbc7c4b37f736b4f3f93072cb6e62ae59b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/input.png",
+      "sha256": "f9d54bd0157ff242d3d915a49c59d87fda500056e573bb3bfc7d4d223b3ea4ce"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/lighting-reference.png",
+      "sha256": "e5c78462825f2d68187bf799d3ed4ef143951ccd645890587421265adc1f9503"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/views.json",
+      "sha256": "3c8bacb72039f2b062306b2823d2787514656f2d9f552ee59f69aa71ffb440e3"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/solid.png",
+      "sha256": "5e0f4a04435f73af22031773fe2bcdb13ac78d61ed416e6443617cf0e3ce778e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/region-guide.png",
+      "sha256": "ad8c53222c4af20237349a87033de19ff5103746f28b6a44628ab5712bd3085f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/contrast-evidence.json",
+      "sha256": "92c305f7abd648a058f7268ae6aa938c824940811f855ac0ef3a0f46dcebd5ed"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/auxiliary-references.json",
+      "sha256": "7b6f206a9019feb76c31a4e9e81ebc3fd666f7c05da93767847441b811947c2f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/edit-mask.png",
+      "sha256": "deb873a4c2e8598802ecca8cebe98c7c1cf5bf29e5fe3628743170ec4b6070b3"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-round-tower/mask.png",
+      "sha256": "a4b18610d797167c680987dee3f6bed3fda52c4e89c147357c84b95aa70ceac2"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/input.png",
+      "sha256": "44b2e7d8651c294bd510aee6278a723e2f8b58e1d3befd31bc7d8435c41a015b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/lighting-reference.png",
+      "sha256": "1e9cad39994344feb43dbb48c7b15ad46bf72a7a38a72c4f548f0c70fa70ef7e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/views.json",
+      "sha256": "379f7a268c6276697634de7cb52ead7d70153606f26d08441a659f0bbfd98ecf"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/solid.png",
+      "sha256": "900cff9a34ea9a08f1862aa8725255faac903740710b5b7eb883c70e5e50dbfb"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/region-guide.png",
+      "sha256": "737b2473f9f738daa7ca6041874e2312e33362f7c44f22861a790ded5fdcf0db"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/contrast-evidence.json",
+      "sha256": "36dd0d6deb36dc3a6d1095c22b86587d166c1b4ee171bfa784e57238030bace6"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/auxiliary-references.json",
+      "sha256": "9cc583f378d14480fb8bbea5d18edc06d568571f8ab999937440bafb0e335bdd"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/edit-mask.png",
+      "sha256": "97f133c28eee625e1be273e0dacd382d4faa5dd96211711fde4c734d21312b34"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-stone-house/mask.png",
+      "sha256": "23557c6d0f92e77b6ba4bd02e3ad8e27ce6469495f2b341aca28e1a8302408e4"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/input.png",
+      "sha256": "1caa506ae4000dba40fe3459f3ad1cfad72fa22afb5cee84d6f303f8363ae3b9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/lighting-reference.png",
+      "sha256": "9ae541b3810e64e747928feeeb876b9c8399e6b936ec2b0c37cd9e3d4e105c6b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/views.json",
+      "sha256": "92430b23199dd1e5058951cba1853e5777f8ca5c4e2df9f4cd1d13d0fea5c9c2"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/solid.png",
+      "sha256": "520daefe6d572a3c37dfa11d73879a9b73253b92da557cd9d0ae9c4bd979857e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/region-guide.png",
+      "sha256": "d9921b5c91f6022503de21fe03b89163abc81655c3aa93009d90c96c3356a537"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/contrast-evidence.json",
+      "sha256": "be8027e2356f9e44a9806b77c6722e7e0e0d1bf5407e6b33e57abe9a6c0a4308"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/auxiliary-references.json",
+      "sha256": "eb0bb5bc7e1f238013a50e15929a27eeed4736cfa934d688366d8c408ee3ba00"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/edit-mask.png",
+      "sha256": "051ce5129cfe397e8f854742b24ae592ac2a0a3c37f41db438653e3e0d43f78e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-north-river-lane-west-low-house/mask.png",
+      "sha256": "64773ef523ba84ce54dda8526b613ebfc7c7f8a9922df790e6c6ac3bdac6aa2e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/input.png",
+      "sha256": "ddbdfd2ef962f979f67c0e5508c9a3c6d2b97e0cf2725c7144c1a9b9d98afc74"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/lighting-reference.png",
+      "sha256": "eb3d579076e17c6b730c4f978b803071afa7b863c49969e978bdef9f40c963ed"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views.json",
+      "sha256": "e75f81dee2b69f409d35954316b74d3e3dfb46648f9e7a3c562e45fe9ae77e6d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/solid.png",
+      "sha256": "48411511479e3fefb6aedc9e8a589a2418d8498421aaf3269cf74dd674e7ee02"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/region-guide.png",
+      "sha256": "f1938e6ac8d5b8818014bae02a8d12d3d13770e7ccf58724ccd737f272bd2db1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/contrast-evidence.json",
+      "sha256": "7f0faf2927ef3502e906453211eb88f86926fe3a5893d919a4c60b580935c449"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/auxiliary-references.json",
+      "sha256": "6e9a83725faf8ce4b4bfdccb0b1f7b6bf62c892b870ab2259bfbfd77ee49909d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/edit-mask.png",
+      "sha256": "e8ea71735c99016dc1d418a58f2234efb88988e8c200907c990af5e6792e6694"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/mask.png",
+      "sha256": "9ec7f7efa5bb6d1c225eaa31bb65164e422269177efd94f1536bf26504421196"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/input.png",
+      "sha256": "ef86d0048c691b0b4f25449327967fa2d9efe8e93b9c42012fd35135ccb9cfa4"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/lighting-reference.png",
+      "sha256": "bb53c8f3338b66c32a8ad44e6e8ad6fd984fe43dd640148e1846dccd42c097d4"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views.json",
+      "sha256": "491c2e9f2921d5295423e94d6b7e04b061ac9c3c4b6fe8e22aafc7e7e39be415"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/solid.png",
+      "sha256": "1bb464dd09f6ce0a19899ebb8f454d7446df552bd621c3afe086c0a02c762edd"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/region-guide.png",
+      "sha256": "338e3cba4c899865b4e7cbee96c2e0eace0b350094d477424939ac9390236218"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/contrast-evidence.json",
+      "sha256": "25ed844e5658e5752a43aa82711104eaa5e477267315e3e0b557e390f8b41834"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/auxiliary-references.json",
+      "sha256": "a8d27110e247cc908719653e07f696bc5ffa8d7d137de270be9d8cb09088aa79"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/edit-mask.png",
+      "sha256": "c7cfa40c697ee810c6388380ef5868e2d73a0da48f3a5fab57dc162f97741e86"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/mask.png",
+      "sha256": "be64de7cbfabebb9744ac2eb382db3db3f48b17257fb855ac464edceafe0ae6f"
+    }
+  ]
+}

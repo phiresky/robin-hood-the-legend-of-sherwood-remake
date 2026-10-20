@@ -1,0 +1,245 @@
+{
+  "files": [
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/object-mask.png",
+      "sha256": "269ea4d104e773b134a7868f06b44b4503a5c3bfbe82f1277b3fd2b949f4f4c4"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/pending-approval.json",
+      "sha256": "82b575a5d84a8f29929345a9d232d57ced0fc69f38530253668a7afdf859dcd4"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/preparation.json",
+      "sha256": "0edea16a60aa8d008b144a45a85c141715942594532063820e37d765b7c14219"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-7-solid.png",
+      "sha256": "3efeac5c6d4427f44bb5d0639fdfe9a595ed0152e1d84b3f4f080ad7ad8e86a9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-6-mask.png",
+      "sha256": "c43b177e632eeff9cf71690a491d49a982279657e9103a852aca84a3c827216a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-4-input.png",
+      "sha256": "b583a0764942b9e8ba85ca6657930d758789c8c5e902df1be216beb56185dd75"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-6-solid.png",
+      "sha256": "9f9b0177a16263a4d8a4607e5beba60e99f51d40bc726eb3074a5a4692969a6f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-5-input.png",
+      "sha256": "a67d890393c6b3c7dae9b3c6f142d325226f6c3edc99613efb19e21654684e72"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-3-solid.png",
+      "sha256": "e7e8a6227b21f86e3e23023327e865e575a685b986229b77bf280e22eec55b96"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-4-mask.png",
+      "sha256": "e36e39efa0b1e0c5cd41927bcdb2f733308a526cba96834f5115eac8fbb785d3"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-5-solid.png",
+      "sha256": "f0b96816fe6b42d18794753bd326b70e2326effdc823a90af9950a53f9078d09"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-7-mask.png",
+      "sha256": "8bc414faf086d7d5549030928128d0cae81b836e746cc1b7d4225fcd29f24a2e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-2-input.png",
+      "sha256": "16dbe94d0d5448a43de18dd51006af257d566ae12f8de828830294715dae8928"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-3-input.png",
+      "sha256": "cd7f086751b3917081764409db9ae17d56a5f112472beff5013b89ac917eabe0"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-0-input.png",
+      "sha256": "e29cd7498c00106e65723041c6c5e648af48d30d2de194dde5520f502e1e7eee"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-0-mask.png",
+      "sha256": "e00d6c20ef8576130a8724c01e692f09211a9987dd09f7d4f0e0d0b784b37700"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-7-input.png",
+      "sha256": "bc79135f235d841b8486c656947e211a28f4e1f996491705e91f38a0b05f3e9a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-0-solid.png",
+      "sha256": "bf2fb01425fadf05406cf99d05ac817f61b1c9f697a9ef668450a122c455f330"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-3-mask.png",
+      "sha256": "50b2af6502ffcbb611d60dd6d534c8b5da4fa084493faf8ac233e550a25fdfdb"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-1-mask.png",
+      "sha256": "56be51d1418adebaf14eb549e1e7cd2c5f60a1526ca5af94d996da8e7976955e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-5-mask.png",
+      "sha256": "31651c4686cd106471e34eea1588634aa4b9cd368007f3380eeec73299c1ba60"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-6-input.png",
+      "sha256": "e1444ea010572edb428916b0dce37fef643fb25135041920b82fcd025ae50ab7"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-1-input.png",
+      "sha256": "75b6d614b1c03af53a0e02acc2542d4e9c82bc589ee89626b79dd4b610670d57"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-2-solid.png",
+      "sha256": "1786cf358efd9c03105d38b30e957f549662f88aec32d6ac287bbe645ca91ff5"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-4-solid.png",
+      "sha256": "0e57a933b5e8e9d5eb7f3a2b59c12fb97dd0e98619154d27cfa9d310c34ecbaf"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-1-solid.png",
+      "sha256": "845b2f4fc9dce409e75a86946acf81fcbb91997c82146e57fdda1f3c75a31d06"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/views/view-2-mask.png",
+      "sha256": "a136195d540ea5065fbcb7ac76b0d8fd1366a484aea7a890aeb069345f06c3d9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/supplemental-seams-v2/york-fog-door01-applied/worker.blend",
+      "sha256": "994511d6d42340dd2cb2bbe6a65347821d468a38e60b5902c1a13f8b88c9549e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/source-domains-v1/porte01/applied-source.png",
+      "sha256": "04c392c90430f95044203c70f0a50a2186e65798c5a5fadac14133205037057e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door01-applied/region-guide.png",
+      "sha256": "f1938e6ac8d5b8818014bae02a8d12d3d13770e7ccf58724ccd737f272bd2db1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/object-mask.png",
+      "sha256": "bc4ded9984edca3eb69569825c6bd431336d0e221ab8a2c27dcbd5603599c615"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/pending-approval.json",
+      "sha256": "52af88e2fedef7e357f494e0e6e8ebb0124fab41de883473660dac0086a9dc0f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/preparation.json",
+      "sha256": "3f5afd9110fddce757c9f0ae96c04c300861532beb201a71aaef63142f6e337c"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-7-solid.png",
+      "sha256": "b436156767b93c71e568f2d455187d20dacd804908835b69c36baa836b0b0244"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-6-mask.png",
+      "sha256": "8b671ed1e1a6e45d5756526866eaa12f23cb84d0f82c35f12eae469cba0192f0"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-4-input.png",
+      "sha256": "a1826fad952eb340b6201ccfa4be14e7551ca18a8138c328daa6e8ccfb1e5656"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-6-solid.png",
+      "sha256": "230bd0ec3ffcf60ed7d0b5789c02e3f2a6abedd19e971eb4fba782f32fda4fe1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-5-input.png",
+      "sha256": "4a77ab970975688e95e5ba2ddc16648a30e0bd5bd7e967d467037b72b5aa58b1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-3-solid.png",
+      "sha256": "bfbc18ddfb29d8991544cd0b62d57c159b0eb3f4880cfb3d0076c9836759f0cf"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-4-mask.png",
+      "sha256": "aef7757c0c680c0eb6c83177c03950b06f81b9712ba0ee9bbe3265b6b355afa7"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-5-solid.png",
+      "sha256": "b446826995d79096007c9e09b0b2c2a259ba5267f81b5c999ec5ad1b81867648"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-7-mask.png",
+      "sha256": "22f50779c3fef2e42b2065ca5b775aef468010e85d545f39e23bee9aff714ce5"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-2-input.png",
+      "sha256": "306d573045406737f711db5a4e2690ddb469e50abeb06b366d019ca7985460fb"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-3-input.png",
+      "sha256": "bff8a0708a02e71578c5020f6952d686b215f7ab5c56e68ba4dc5597db301743"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-0-input.png",
+      "sha256": "60e6eaddc98dd34aca7d60b3e4c383fe190b3cc562a818577955d16858161dc4"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-0-mask.png",
+      "sha256": "e4d8e573778bcae1b7a5049e9e412c63b4685a5577007b1b1dae28a4cb657616"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-7-input.png",
+      "sha256": "6e8cd20c876c38a61387206305e2777ff143ec100f95a897424ac758b5c8609f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-0-solid.png",
+      "sha256": "75e83455bc7d4051fe2a0fae7253ca690f0bb847d352cd7930d76f3df5014cb5"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-3-mask.png",
+      "sha256": "b8422223bf48b658fe0bd42750a105397b1aaef7978aac57e0f7990a42cd7645"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-1-mask.png",
+      "sha256": "10cee865b7b0b7e8b8ab83ee1986f0f042f03182b8aff90502c3974fa6e859cc"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-5-mask.png",
+      "sha256": "e7391d810c7aa7d56494cf06243aaad317757a6cd03cc594431e29da46acdf1c"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-6-input.png",
+      "sha256": "a727995df4bd624df820e5c6f51972fffe5f1f902aa1db6d19054df849aebf8b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-1-input.png",
+      "sha256": "d0b6a7dd487f8ab0f537ec94551ccd629c5c5c4d2bdee8f0a3349380c72e1f35"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-2-solid.png",
+      "sha256": "e2ac3ddbd4844c919a02f302a5f604f05df3c92ce0859e16de43eaa2ad222405"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-4-solid.png",
+      "sha256": "07dafacacc52f51c740cea701f4d481dc53adbf1683d1050bff84253ff004008"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-1-solid.png",
+      "sha256": "f83afee1ca7f7ba3838557cccdc77fbedcba39ad635abf85b7d6bbe9b4c62d17"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/views/view-2-mask.png",
+      "sha256": "6032e4d4f94c5c377cb43df1d518883f0d19f30008184794a6826ac416b6f3c5"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/supplemental-seams-v2/york-fog-door02-applied/worker.blend",
+      "sha256": "dc18220402f018b44281088ea8c999a6c949a7a3403917c663639303a9913649"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/source-domains-v1/porte02/applied-source.png",
+      "sha256": "cfdd5df6321884bbaf6597ca31d5b6e91e0a8a909c693f188afd2209eca34afd"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/remaining-input-v5-contrast-v88/york-fog-door02-applied/region-guide.png",
+      "sha256": "338e3cba4c899865b4e7cbee96c2e0eace0b350094d477424939ac9390236218"
+    }
+  ],
+  "prior_result_search": "Check generation/combine/validation records under remaining-input-v5-contrast-v88 and any later fog-bake outputs before duplicate synthesis."
+}

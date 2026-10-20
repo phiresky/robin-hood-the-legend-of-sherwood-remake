@@ -1,0 +1,148 @@
+{
+  "status": "ALL_14_INPUT_SHEETS_REVIEWED_WITH_THREE_CLEAR_PROTECTED_TEXTURE_HOLDS",
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "input_sha256": "62273d6c7dab6493deaabdd2811727cac97b1546fb3ebd50b6c9117e74ffe1af",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "SOURCE_PROJECTION_REPAIR_REQUIRED_BEFORE_SYNTHESIS",
+      "note": "Repeated stretched dark rear-wall patches in views3/4; preserved regions would remain defective after a gray-only fill.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "input_sha256": "66343fea62ca2be9a8cffc2813a496b0365887d33c8d83375edb067a387a4f0c",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "SOURCE_PROJECTION_REPAIR_REQUIRED_BEFORE_SYNTHESIS",
+      "note": "Strong black/blue streaks on reverse roof/side planes in views3/4/5; outside editable gray scope.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-east-bridge-street-stair-side-timber-house",
+      "input_sha256": "a89d4a4c5beb695e8cdd5e1b6741d38898989568a8c2ee0042f3af1239e2267b",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-east-bridge-street-stone-fronted-house",
+      "input_sha256": "b3307208160fbc751298dc35aa152092e16c4354670bad5f2f6b10cb991b9a9b",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-east-quay-front-timber-house",
+      "input_sha256": "3fcfee9114db0bbd64ada897d75fcaec6f2730de8308e44f347fd444ce0d5462",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-east-riverside-corner-house",
+      "input_sha256": "9a69ac6b2d7f633d047f6aed2d6c58966f5858b0a0fbbb8542702a2f2fd95c34",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "input_sha256": "4e69619bbeab4fd13056d88edfdedc04c5f06bfef181f833091e71cfc8cda80f",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "SOURCE_PROJECTION_REPAIR_REQUIRED_BEFORE_SYNTHESIS",
+      "note": "Stretched dark patches on reverse upper wall and eave regions in views4/5/6; outside editable gray scope.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-north-river-lane-northwest-house",
+      "input_sha256": "208a5d6dd48dabb34c60ae25c15b53e53884d6d044bfe08b773f7eeaa3dbb8db",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-north-river-lane-rear-timber-house",
+      "input_sha256": "a98ff21e97a6e090316b998db43bf97d564c843a49c7196cc3478e312495733e",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-north-river-lane-round-tower",
+      "input_sha256": "f9d54bd0157ff242d3d915a49c59d87fda500056e573bb3bfc7d4d223b3ea4ce",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-north-river-lane-stone-house",
+      "input_sha256": "44b2e7d8651c294bd510aee6278a723e2f8b58e1d3befd31bc7d8435c41a015b",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-north-river-lane-west-low-house",
+      "input_sha256": "1caa506ae4000dba40fe3459f3ad1cfad72fa22afb5cee84d6f303f8363ae3b9",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "NOT_FOUND"
+    },
+    {
+      "asset": "york-fog-door01-applied",
+      "input_sha256": "ddbdfd2ef962f979f67c0e5508c9a3c6d2b97e0cf2725c7144c1a9b9d98afc74",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "EXACT_NEXT36_RECOVERED"
+    },
+    {
+      "asset": "york-fog-door02-applied",
+      "input_sha256": "ef86d0048c691b0b4f25449327967fa2d9efe8e93b9c42012fd35135ccb9cfa4",
+      "views_personally_inspected": 8,
+      "background": "navy; distinguishable from neutral-gray missing surfaces",
+      "original_art_camera_top_left": true,
+      "status": "INPUT_CONTRAST_AND_FRAMING_REVIEWED_NOT_FINAL_APPEARANCE",
+      "note": "Missing regions and existing textures are visually distinguishable. Existing texture/source provenance and final appearance remain separate checks.",
+      "input_approval": "EXACT_NEXT36_RECOVERED"
+    }
+  ],
+  "house_batch_ready": false,
+  "fog_inputs_approved_separately": true,
+  "canonical_writes": false
+}

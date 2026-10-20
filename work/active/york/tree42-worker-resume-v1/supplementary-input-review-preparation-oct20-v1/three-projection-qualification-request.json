@@ -1,0 +1,149 @@
+{
+  "scope": "Inspect three exact existing workers and provenance to qualify stretched protected reverse textures; no synthesis or geometry change",
+  "files": [
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/object-mask.png",
+      "sha256": "2feb0519458657f29dafd6b09682cb8b1c6bb83e8bd62607d6448cb22291178a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/pending-approval.json",
+      "sha256": "a384efa94b66f5bdad996092f33d4a65b74ace299443d516641ce286e85ca0a5"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-central-timber-house/preparation.json",
+      "sha256": "b317f9beaa467f130d32dbc0ff905f77b98947725c23fea0ad1b6c8101508f11"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/worker.blend",
+      "sha256": "917c02579a2e32030335f8e2bd2152d389f023d3b9146e5b03caf98ae8d61a67"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/validation.json",
+      "sha256": "048edce5a9993e9b66c2261e1f091d6478b11d117ee931f8159cc58311fd2ac5"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/9dff325e64ad0d4cb16b.npz",
+      "sha256": "e3d42e230fb907e04629fd33513dd28a0a7e8da9f0d2d2c8e6998dcc5f9d3ae1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/5c41edd9ac8b14d84bf6.npz",
+      "sha256": "21e0c0fba5f23d3c5f62bae28248d211c57339b9a53d3f86ba24c8aefc493153"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/fe2fd205a14b6dccce98.npz",
+      "sha256": "db5a68d3db11f743f2f99e93a5033e6cfef07a33f60c65b5c2d0b19fbef026b6"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/b88c9af6aa40a0413024.npz",
+      "sha256": "01f782d747aef2720082a85c9a0b3e491a41ba41704802de28ddc9f68a047d9e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/a40982ae4490273a144e.npz",
+      "sha256": "395e73f1e39b511917f2c69ee46694b1cc1aa621a4bdf139e6f2d512e737da4a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/0792fcea468035b5be25.npz",
+      "sha256": "f85f83e09069088a78bc2f2b0cfb4972adb0c2b78a7c2a3e24fe33972db9c978"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/e348f6e81779041628d5.npz",
+      "sha256": "56f2dcf44484b36294b0cbfe4515b2f5b850bac0068beb5b052be1e28f53a21e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/5d8da006595e2292f887.npz",
+      "sha256": "5e215a8f7473d324d6f247b3d9717f1ce042c4cb15d1d9a07e440cff1465d6a1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-central-timber-house/provenance-0/527601ad8af5adea66c4.npz",
+      "sha256": "987bd4c9937ed75e1d12d756b5356d57559c3e9130df5086ae32e681366bbeb6"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/qualified-v2/york-east-bridge-street-central-timber-house/input/context.png",
+      "sha256": "8fe347c0eea42276d13897f6499c1e2df7543cfaa084ecf8ed3d0766de228f15"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/object-mask.png",
+      "sha256": "e758934bf4889ca3b8c96b37274281a3d2fc2c340a0b9e54a26f927e6e9953fc"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/pending-approval.json",
+      "sha256": "b7f9a3a22d16848ed245341e5eb9ba5f74b1b738d5d71e74fdaa6672a26ed179"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-bridge-street-narrow-gable-house/preparation.json",
+      "sha256": "8e0d93d63cc6c8aee8febcc448146d85074dda6719523c4d447813fda74cb58c"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-narrow-gable-house/worker.blend",
+      "sha256": "56fd57d3c35c154621ffe3fabd45597ed5e32469d1ca8eee573b23d4db29beb8"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-narrow-gable-house/validation.json",
+      "sha256": "48b2fc2a615e56410089811979dcb4afceaf4416c6607e4810e8ab10650a405d"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-narrow-gable-house/provenance-0/3e0c78b55b879b3c3dcd.npz",
+      "sha256": "ef58e7117302694ecfb88964f33ab5c1101a7e14bed10b0a3d24e2465e3599fe"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-narrow-gable-house/provenance-0/2d2056960a76f3c63d12.npz",
+      "sha256": "1425896d307be7ccd1c7a8200cba0272baffb4cd9d36d32481dfaab0714f143f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-narrow-gable-house/provenance-0/59c78eb44ddd1073705a.npz",
+      "sha256": "99aef7775f5517e64ba285bdd5e065c17c7be193acc40e86399a3ca6cb66c9aa"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-bridge-street-narrow-gable-house/provenance-0/cb374bf4db6752fc512c.npz",
+      "sha256": "481bcd8d305f748a7d5a4b5513a7248c59a899636c097a0ad584ff608c11e3a7"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/paired-qualified-v1/york-east-bridge-street-narrow-gable-house/input/context.png",
+      "sha256": "bcdb409b6dccf0ed4aa524d604f54d48a4b74af6fec6a447efe7603ab1aa7c14"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/object-mask.png",
+      "sha256": "9f2412fc64162d6521f53cd01fb56fa0634485724c525bbd5447bcffa45ff782"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/pending-approval.json",
+      "sha256": "3609260ebc4b4225a491b5e0e67066ea75ec6ca8bf3883f0f3651dd8fa0b478f"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/hidden-input-contrast-v88/york-east-riverside-rear-house/preparation.json",
+      "sha256": "a5ef55d23855057a2628cd72dc596af78319d261d9cfebb6b8802b95df1dc240"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-riverside-rear-house/worker.blend",
+      "sha256": "6619f291c4da8b04ddbb5ac84dde4ff263f54baee25496238487fe4be8f0e699"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-riverside-rear-house/validation.json",
+      "sha256": "be208b7050de113ba6715d632a9b8895d5e6fa544e0d0522c9c937965f6b203a"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-riverside-rear-house/provenance-0/0f434b2a06d6491dc96a.npz",
+      "sha256": "02072a65fa1215c46b383d0640d2b81721c030cf2e1bec9071797a428942afdc"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-riverside-rear-house/provenance-0/43c4b6b7a779e4993b88.npz",
+      "sha256": "15fa94cd5e17a5c84f3a9ffe1dbe6293b7e983430254c95e7e9da6468b94d35e"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-riverside-rear-house/provenance-0/331e9296cf6cae070c34.npz",
+      "sha256": "fcecd0f26c0019575d0cf19982306c5e77c86da070080fe588a07403923e22bd"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-riverside-rear-house/provenance-0/6843eb693fa9bd05fe70.npz",
+      "sha256": "9f3dca3b81199d641529948f6ba659a610002b9ba4144d44f6034d14f0717dfe"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/baked-v1/york-east-riverside-rear-house/provenance-0/22bcd5ca1447c2e4e208.npz",
+      "sha256": "df247c75602e474a3cd82612030accacb1ac44e235ca4ae727ceab0ad6d80219"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/qualified-v1/york-east-riverside-rear-house/input/context.png",
+      "sha256": "2c8bd0401874256e543910f666b5101ee63c811f0a32de465ea5b7140ffbd1bc"
+    }
+  ]
+}
