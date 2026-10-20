@@ -30,7 +30,7 @@ try:
   cap=min(max(initial[i]['center'][1],terminal[i]['center'][1])+4,initial[i]['center'][1]+1.6)
   for progress in np.linspace(0,1,5):
    for tilt in [float(value) for value in args.depth_tilts.split(',')]:
-    center=(1-progress)*np.array(initial[i]['center'])+progress*np.array(target[i]['center']);rot=interpolate([progress]).as_matrix()[0];axis=np.array(b['principal_axes'])[0]@rot.T;screen_axis=P@axis;tilt_axis=np.cross(ray,axis);tilt_axis/=np.linalg.norm(tilt_axis);rot=Rotation.from_rotvec(tilt_axis*np.deg2rad(tilt)).as_matrix()@rot;v=local@rot.T+center;maximum=cap-center[1]
+    center=(1-progress)*np.array(initial[i]['center'])+progress*np.array(target[i]['center']);rot=interpolate([progress]).as_matrix()[0];axis=np.array(b['principal_axes'])[0]@rot.T;tilt_axis=np.cross(ray,axis);tilt_axis/=np.linalg.norm(tilt_axis);rot=Rotation.from_rotvec(tilt_axis*np.deg2rad(tilt)).as_matrix()@rot;v=local@rot.T+center;maximum=cap-center[1]
     lowering=min(0.,float(maximum))
     if lowering<0:center=center+lowering*direction;v=v+lowering*direction;maximum=0.
     clearance=terrain.clearance(v,b['triangles']);offset=0.
@@ -66,5 +66,5 @@ try:
  if result.success:
   selected=[q for i,q in enumerate(candidates)if result.x[i]>.5];selected.sort(key=lambda q:q['body']);assert len(selected)==10;union=np.logical_or.reduce([q['mask']for q in selected]);lost=int((required&~union).sum());assert lost==0;report['selected']=[{k:v for k,v in q.items()if k not in ('vertices','shape','mask')}for q in selected];report['native_missing']=int((alpha&~union).sum());report['native_extra_outside_foreground']=int((union&~alpha&~foreground).sum());report['lost_prior_native_pixels']=lost;report['minimum_bank']=min(q['bank_clearance']for q in selected);report['minimum_pair_gap']=min(gap(a['shape'],b['shape'])for i,a in enumerate(selected)for b in selected[:i]);report['status']='CONTACT_AND_UNION_COVERAGE_PASS_REQUIRES_INDIVIDUAL_OWNERSHIP_AND_TEMPORAL_REVIEW'
  else:report['status']='NO_DISCRETE_CANDIDATE_SOLUTION_WITH_REQUIRED_NATIVE_COVERAGE'
- (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({k:v for k,v in report.items()if k not in ('candidates','selected')}))
+ (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({k:v for k,v in report.items()if k not in ('candidates','selected','incompatible_candidate_pairs')}))
 finally:render_slots.release()
