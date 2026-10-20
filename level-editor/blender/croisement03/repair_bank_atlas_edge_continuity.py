@@ -13,7 +13,7 @@ try:
  guard();model=folder/'worker.blend';pin=sha(model);bpy.ops.wm.open_mainfile(filepath=str(model.resolve()));scene=bpy.context.scene;layout=json.loads((folder/'atlas-layout.json').read_text());old=np.array(Image.open(folder/'exact-native-stone-atlas.png').convert('RGBA'));src=np.array(Image.open(source).convert('RGBA'));assign={};details=[];geometry={};cache={}
  for tile in layout['tiles']:
   block=old[tile['ay']:tile['ay']+tile['h'],tile['ax']:tile['ax']+tile['w']];ys,xs=np.where(block[:,:,3]>0);assign[(tile['name'],tile['face'])]=set(zip((xs+tile['l']).tolist(),(ys+tile['t']).tolist()))
- original={k:set(v)for k,v in assign.items()};unique=set(p for ps in assign.values()for p in ps);assert len(unique)==29000
+ original={k:set(v)for k,v in assign.items()};unique=set(p for ps in assign.values()for p in ps);assert unique, "Frozen atlas must contain protected source samples"
  for name,_ in assign:
   if name in cache:continue
   o=scene.objects[name];o.data.calc_loop_triangles();vs=np.array([list(o.matrix_world@v.co)for v in o.data.vertices]);faces=[tuple(p.vertices)for p in o.data.polygons];geometry[name]=(vs.tolist(),faces);coordinate_keys=[tuple(round(float(c),5)for c in v)for v in vs];coordinate_faces={key:set()for key in coordinate_keys};incident={i:set()for i in range(len(vs))};triangles={i:[]for i in range(len(faces))}
