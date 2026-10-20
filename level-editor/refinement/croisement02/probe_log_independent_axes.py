@@ -1,0 +1,17 @@
+"""Test independent measured shaft directions without imposing a shared log axis."""
+from pathlib import Path
+import json,copy,hashlib
+import numpy as np
+from scipy.spatial.transform import Rotation
+from scipy.spatial import ConvexHull
+from PIL import Image,ImageDraw
+R=Path(__file__).resolve().parents[3];D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';old=D/'static-ready-source-placement-v5';out=D/'static-ready-independent-axis-probe-v1';out.mkdir(exist_ok=True);assert not(out/'fit.json').exists()
+f=json.loads((old/'fit.json').read_text());base=json.loads((D.parent/'physical-trap-motion-oct13-v1/baseline/log-applied-geometry.json').read_text())['bodies'];trace=json.loads((D/'independent-static-shaft-oct20-v1/observations.json').read_text());caps=json.loads((D/'independent-static-trace-oct20-v1/review.json').read_text());cap_targets={q['id']:np.array(q['map_center_px'])for q in caps['observations']};owners={q['cap']:q['center_owner']for q in f['visible_endcap_evidence']};S=np.sin(np.deg2rad(35));C=np.cos(np.deg2rad(35));view=np.array([0,S,C]);P=np.array([[1,0,0],[0,-C,S]]);axis=np.array(f['common_axis']);rows=[]
+for row in trace['observations']:
+ if row['id']not in ('shaft_A','shaft_B','shaft_D'):continue
+ i=owners[row['associated_cap']];q=f['poses'][i];vertices=(np.array(base[i]['vertices'])-base[i]['center'])@np.array(q['rotation']).T+q['center'];axial=vertices@axis;cap=vertices[axial>axial.max()-.3].mean(0);ends=np.array(row['map_coordinates']['axis_visible']);screen=ends[1]-ends[0];theta=np.arctan2(screen[1],screen[0]);existing=P@axis;delta=theta-np.arctan2(existing[1],existing[0]);rot=Rotation.from_rotvec(-delta*view).as_matrix();newcap=cap+P.T@(cap_targets[row['associated_cap']]-P@cap)
+ q['center']=(newcap+rot@(np.array(q['center'])-cap)).tolist();q['rotation']=(rot@np.array(q['rotation'])).tolist();rows.append({'shaft':row['id'],'body':i,'observed_screen_angle_deg':float(np.rad2deg(theta)),'rotation_about_source_ray_deg':float(-np.rad2deg(delta)),'cap_translation_screen_px':(P@newcap-P@cap).tolist(),'uncertainty_px':row['uncertainty_px']})
+vertices=[(np.array(b['vertices'])-b['center'])@np.array(q['rotation']).T+q['center']for b,q in zip(base,f['poses'])];source=Image.open(f['source_image']).convert('RGBA');alpha=np.array(source)[:,:,3]>0;mask=Image.new('1',source.size);dr=ImageDraw.Draw(mask)
+for v in vertices:
+ uv=v@P.T-np.array([390,441]);hull=uv[ConvexHull(uv).vertices];dr.polygon([tuple(p)for p in hull],fill=1)
+m=np.array(mask);f['status']='PRIVATE_INDEPENDENT_AXIS_PROBE_REQUIRES_NEW_CONTACT_AND_OWNERSHIP_AUDIT';f['independent_axis_changes']=rows;f['missing_source_alpha']=int((alpha&~m).sum());f['extra_projected_pixels']=int((m&~alpha).sum());f['source_parent_sha256']=hashlib.sha256((old/'fit.json').read_bytes()).hexdigest();f['inherited_end_and_shaft_evidence_invalidated']=True;f['visible_endcap_evidence']=[];f['shaft_owner_evidence']=[];f['limits']=['Independent A/B/D axes follow source medial observations within stated uncertainty; not proof of exact 3D axes.','Ten existing log shapes retained only for this diagnostic, not asserted as required static count.','No support, collision, ownership, geometry approval or motion claim.','New transforms invalidate all old contact and first-hit evidence.'];(out/'fit.json').write_text(json.dumps(f,indent=2)+'\n');print(json.dumps({'missing':f['missing_source_alpha'],'extra':f['extra_projected_pixels'],'changes':rows},indent=2))
