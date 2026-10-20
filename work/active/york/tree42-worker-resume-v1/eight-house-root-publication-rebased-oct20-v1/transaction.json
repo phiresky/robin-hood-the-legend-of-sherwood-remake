@@ -1,0 +1,1192 @@
+{
+  "status": "REBASED_READY_FOR_ROOT_REVIEW",
+  "assets": [
+    "york-southwest-market-corner-house",
+    "york-southwest-market-north-house",
+    "york-southwest-market-northwest-house",
+    "york-southwest-market-west-low-house",
+    "york-southwest-square-corner-house",
+    "york-southwest-square-narrow-gable-house",
+    "york-southwest-square-rear-house",
+    "york-southwest-square-east-timber-house"
+  ],
+  "writes": [
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/preview.glb",
+      "source_sha256": "d8300d96c31a2eba0db0bdf8486fca4693ca878224468f9a023d7d034041c755",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-corner-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/preview.glb.receipt.json",
+      "source_sha256": "569241d766ec6cd254a2db621da7bc4401a471187e96fb8476c7c29a4bdae9b4",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-corner-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/model.glb",
+      "source_sha256": "97a94ce2815111f1dcffb8ee62f350c92984e5e7846d315cc88fe6e9f20a54d4",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-corner-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/lossy.glb",
+      "source_sha256": "4b688ac456844f1f3b679f0e87567da1e4ee392af20556ddc704a89ddbbfa9e5",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-corner-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/lossy.glb.receipt.json",
+      "source_sha256": "4632eed05618658d24230e7f5c3f4c5947276074612a054c1c9a74bf85972269",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-corner-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/asset.json",
+      "source_sha256": "12fa63d45c95679df1094c37841c939453bb73bfd97c02355c6adaf96e2b16fa",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-corner-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-corner-house/asset.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/preview.glb",
+      "source_sha256": "41c582dd2fa0ca88a5853450b2ae005540ff38609f672d754ba5cd85d10f0779",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-north-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/preview.glb.receipt.json",
+      "source_sha256": "1015b1d1043d139291a3842a35c02c0fabb734275a3101917dbc1382849b78d8",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-north-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/model.glb",
+      "source_sha256": "c13f8bf4d24bd8cc59880194d72e666bef7349e12a47ef2196298610ea45b614",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-north-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/lossy.glb",
+      "source_sha256": "3e38c8f776c3156237aaa067399fa95e229aa110041e64b8ce2bf7f08f3bcbc7",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-north-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/lossy.glb.receipt.json",
+      "source_sha256": "7f8ac2337d914014e2b10bf384a0d515d386a0bb79dcdb632747fa7e03ed85de",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-north-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/asset.json",
+      "source_sha256": "ca43490b69153f6a35899192f9b9c3cd0b4d658e8c577e4b3b48cc28526df1aa",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-north-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-north-house/asset.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/preview.glb",
+      "source_sha256": "bf76c4e0ec9fd5f7a179bf0238e51f319fe1a3f581170aed645e288893a731cf",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/preview.glb.receipt.json",
+      "source_sha256": "ed8d5256a9597291e5d43a53c541a1c7981efae4b714453c93fa61457b7bd026",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/model.glb",
+      "source_sha256": "0b8e28541f2f10937daa8df944a5675e45117f601453868afec7c7993bf928f7",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/lossy.glb",
+      "source_sha256": "0f79fbb60607eaf8e3b99eab4b98ed6d61bf732948985118667e0330c1dcf56f",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/lossy.glb.receipt.json",
+      "source_sha256": "aef0888e12bcfc1232835a33427a42dd4675c3c649019162bb4a821e99168f05",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/asset.json",
+      "source_sha256": "c2e3b8f481558c3584834ed85159a9a3bf825a0acf08863cb75edf83f60c8384",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-northwest-house/asset.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/preview.glb",
+      "source_sha256": "08c0c4cca9de8e5f3404dc8b1fd898ee426edf1c1f6af617f3f58427ae940050",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/preview.glb.receipt.json",
+      "source_sha256": "96e85a8d5c5b531790b9c8015fb6696850de80768cbcf3fc754abdd5d5db9b1c",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/model.glb",
+      "source_sha256": "0ac2aa4b730a1f381714ad7ac2a794d186fe3e97705c568f9434edec2058691a",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/lossy.glb",
+      "source_sha256": "49c22217f47111384ea750c690dd8cb906ce96a6d87e4356e2b5a460567264d9",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/lossy.glb.receipt.json",
+      "source_sha256": "378659b3b6eea21411174f624a1a58b8e16233e4b53c81a40405fe4d28e55736",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/asset.json",
+      "source_sha256": "88848b701a873b09a8c27bffc4aee626484b3601a08bbbe00a820f05beba7d71",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-market-west-low-house/asset.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/preview.glb",
+      "source_sha256": "6b591371f2f54199756b1b52f378a0462aa7ba33229e8e16d844e865b5c3909e",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-corner-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/preview.glb.receipt.json",
+      "source_sha256": "034e26f1a98531d1ff8dd487d44355ca54fb820efcaa2bf0e69c2887f97dba53",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-corner-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/model.glb",
+      "source_sha256": "70577fa394bfc14d2d1f2f110bd8d1862aa3f1f1a1a10251f2d44aefba97e537",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-corner-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/lossy.glb",
+      "source_sha256": "2d0ab4834985c35eef86af58d36eb34481f150f6d26b5d27520a97d9ef3bc3aa",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-corner-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/lossy.glb.receipt.json",
+      "source_sha256": "8975a23706e8f8dbed5eb58db1ee10991c1faa79db9592ee95af85f117458175",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-corner-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/asset.json",
+      "source_sha256": "448111eb23fb3f2ecbe29b2882d6bbc2074f0dac5e7d610314a5782018b888f1",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-corner-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-corner-house/asset.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/preview.glb",
+      "source_sha256": "2acdc0958f57d668ff9a8b0d5756aae17bdfb79cf78f660c1f9d194ac1ef3314",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/preview.glb.receipt.json",
+      "source_sha256": "25a2f26cff5801a8dcb7f5e1f7d569bfe4c4a732f352ffff81096e8564323a97",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/model.glb",
+      "source_sha256": "a8b3d2f55111a9b92cec2e93fd62a7b88ec5ef2ee7e1de07b2b9fd7c1e1438a2",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/lossy.glb",
+      "source_sha256": "8dd48a90227d66f843ab9a1c4365bc36eb7f2b37302d34cc3b5d1ecbc8ecfa5b",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/lossy.glb.receipt.json",
+      "source_sha256": "9601c8f8b0fd651ef34572cf0de848b1a7c0b5771f649f1df5f9baf5af1e661f",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/asset.json",
+      "source_sha256": "c4c1c4f87a04b5063a4609e76107b4463a8c43685f27c1fd0c05d0983543eefe",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-narrow-gable-house/asset.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/preview.glb",
+      "source_sha256": "a6951fd78b6d2b1f7ebf31dff7a5aafd5b497a862045c774000b0c8e5fd40cfd",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-rear-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/preview.glb.receipt.json",
+      "source_sha256": "407e85f3f824a4e6cf8d0394968d1eb2361f5a7d3634ea79410c925263203d2b",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-rear-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/model.glb",
+      "source_sha256": "f2496f547f0dcb642d121ff428f1fbd12302a9ad17d7fcdd7e078fb9e3f3d6a6",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-rear-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/lossy.glb",
+      "source_sha256": "09d3d6d2a1f58db7518293e3f81967b0d74ab36ef5a6eb24cf268c5e5ab0ef6d",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-rear-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/lossy.glb.receipt.json",
+      "source_sha256": "6cc8270765380053c5adb1117266e880ea392efea7ffd9ddbb15b9976f4ba51d",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-rear-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/asset.json",
+      "source_sha256": "089b474f95d19bb95474ffa5e2d76d2af075d585bdbac5216af7c19924c3f644",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-rear-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-rear-house/asset.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/preview.glb",
+      "source_sha256": "496ed3d99d0abc11f9544d01bde2b23c9ed0d5be1debb41f4cae9a62d002942b",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/preview.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/preview.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/preview.glb.receipt.json",
+      "source_sha256": "842c3e8ea85b12ed30bef3579baf6f74c4f70d4377f588f59b14a6642c15c796",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/preview.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/preview.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/model.glb",
+      "source_sha256": "7dddc51296b372cbcfd0dbcfcf5acbccedf02f1f4e1a3856c174bb07cad5c381",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/model.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/model.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/lossy.glb",
+      "source_sha256": "637b31512c8a1c70c94aa3c19d81160463a81291c0bb3843d2d84ba1d3c3c031",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/lossy.glb",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/lossy.glb"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/lossy.glb.receipt.json",
+      "source_sha256": "42f1025f8990ffb4a4c51df8681f9bd6e616d6c17160dd1472f8e2ca988264cc",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/lossy.glb.receipt.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/lossy.glb.receipt.json"
+    },
+    {
+      "source": "level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/asset.json",
+      "source_sha256": "188ece3a223888823e2e5d21a9bfbdbf369948c4e5d8951a801b511bd84cc395",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/asset.json",
+      "verified_worktree_source": "work/active/york/tree42-worker-resume-v1/eight-house-binaries-oct20-v1/level-editor/work/active/york/restart2/restart207-approved-static-integration-v1/house-stage-v1/3d-assets/york-southwest-square-east-timber-house/asset.json"
+    }
+  ],
+  "canonical_before": {
+    "level-editor/library/3d-assets/york/york-southwest-market-corner-house/asset.json": "e2e5d88cfd9e259275d608594cb3ffdcfde992d0174ace90035aa76964a45a48",
+    "level-editor/library/3d-assets/york/york-southwest-market-corner-house/model.glb": "5b833a3910f574fd9622acb5c9b0ff6e943ad8e2fb657ec3a059a97515582ace",
+    "level-editor/library/3d-assets/york/york-southwest-market-north-house/asset.json": "6b67216c621a450e882ad4ee3bb0a0113300f6a9effdff15d442a392f554893f",
+    "level-editor/library/3d-assets/york/york-southwest-market-north-house/model.glb": "31a67ae98fbc8b873b766642b7292e8fc033b9d88d7d1ab7e7453b6ff33432b5",
+    "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/asset.json": "e1872eeb86da64b5ac10f7591ab900355ded92735ea7c75c134af3919aeb4ff5",
+    "level-editor/library/3d-assets/york/york-southwest-market-northwest-house/model.glb": "db87d1a20c8711afa48529dd986a8910ffd9b3aaf1d5310f9fba3a3b0f8263f6",
+    "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/asset.json": "76bf7bfb428f7c36e5be65b0867c9e13c7fe4aa57e686b54dcecf29650689a7b",
+    "level-editor/library/3d-assets/york/york-southwest-market-west-low-house/model.glb": "fdc8bb6cc4f0fb3065a27d1a2bbbf34dd7fb4638a0b9c36d9fc89a02fe4ed9d5",
+    "level-editor/library/3d-assets/york/york-southwest-square-corner-house/asset.json": "410411401cd1f65b3b2adcb9571fb358dd5b4e9ff344631cd2c84c058ab3775a",
+    "level-editor/library/3d-assets/york/york-southwest-square-corner-house/model.glb": "c830b6f02ca5f1a43800ddebd7cba5141c9d08a6c8bca289538a23ea1e8a3cbf",
+    "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/asset.json": "e5a781abe25298a94751379df8a223b2c52f8bfd857497bead6ad99ec4a652d6",
+    "level-editor/library/3d-assets/york/york-southwest-square-narrow-gable-house/model.glb": "f18c252ce573ae1ef68404d89452ad448a38caf7036d04ef8b1e92d9f69ec2ff",
+    "level-editor/library/3d-assets/york/york-southwest-square-rear-house/asset.json": "bc20c5a1b784933301867764a3fdaf0dd8dce7a6dfd9d034dbf57c482cd50cec",
+    "level-editor/library/3d-assets/york/york-southwest-square-rear-house/model.glb": "4bc96948e2b3280285a44a2899ffd555d461c77ddfa964411e3499dd20e44ad8",
+    "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/asset.json": "ca2af1f74ee37cc2851f98f13d56a4ada2bb6ce172bd9ae896457f97bc6c775a",
+    "level-editor/library/3d-assets/york/york-southwest-square-east-timber-house/model.glb": "ffbb5d23fe5b12a6130c419ee515cc28f7ddde5895c6bbad7f4332ae07cab416"
+  },
+  "scene_patch": {
+    "status": "PRIVATE_EXACT_EIGHT_ASSET_PIN_PATCH",
+    "baseline_sha256": "68dc073b301d3846ea532ef72aa41804aa295902559782e93614be11e156a9c4",
+    "proposed_sha256": "0660fdbb2f8b928e6abde7431babe0ae9dcc49fed78824629d335eab3946d6d8",
+    "patch": [
+      {
+        "asset_id": "york-southwest-market-corner-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-market-corner-house/model.glb",
+          "model_sha256": "5b833a3910f574fd9622acb5c9b0ff6e943ad8e2fb657ec3a059a97515582ace",
+          "descriptor": "3d-assets/york/york-southwest-market-corner-house/asset.json",
+          "descriptor_sha256": "e2e5d88cfd9e259275d608594cb3ffdcfde992d0174ace90035aa76964a45a48",
+          "id": "york-southwest-market-corner-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-market-corner-house/model.glb",
+          "model_sha256": "97a94ce2815111f1dcffb8ee62f350c92984e5e7846d315cc88fe6e9f20a54d4",
+          "descriptor": "3d-assets/york/york-southwest-market-corner-house/asset.json",
+          "descriptor_sha256": "12fa63d45c95679df1094c37841c939453bb73bfd97c02355c6adaf96e2b16fa",
+          "id": "york-southwest-market-corner-house"
+        }
+      },
+      {
+        "asset_id": "york-southwest-market-north-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-market-north-house/model.glb",
+          "model_sha256": "31a67ae98fbc8b873b766642b7292e8fc033b9d88d7d1ab7e7453b6ff33432b5",
+          "descriptor": "3d-assets/york/york-southwest-market-north-house/asset.json",
+          "descriptor_sha256": "6b67216c621a450e882ad4ee3bb0a0113300f6a9effdff15d442a392f554893f",
+          "id": "york-southwest-market-north-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-market-north-house/model.glb",
+          "model_sha256": "c13f8bf4d24bd8cc59880194d72e666bef7349e12a47ef2196298610ea45b614",
+          "descriptor": "3d-assets/york/york-southwest-market-north-house/asset.json",
+          "descriptor_sha256": "ca43490b69153f6a35899192f9b9c3cd0b4d658e8c577e4b3b48cc28526df1aa",
+          "id": "york-southwest-market-north-house"
+        }
+      },
+      {
+        "asset_id": "york-southwest-market-northwest-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-market-northwest-house/model.glb",
+          "model_sha256": "db87d1a20c8711afa48529dd986a8910ffd9b3aaf1d5310f9fba3a3b0f8263f6",
+          "descriptor": "3d-assets/york/york-southwest-market-northwest-house/asset.json",
+          "descriptor_sha256": "e1872eeb86da64b5ac10f7591ab900355ded92735ea7c75c134af3919aeb4ff5",
+          "id": "york-southwest-market-northwest-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-market-northwest-house/model.glb",
+          "model_sha256": "0b8e28541f2f10937daa8df944a5675e45117f601453868afec7c7993bf928f7",
+          "descriptor": "3d-assets/york/york-southwest-market-northwest-house/asset.json",
+          "descriptor_sha256": "c2e3b8f481558c3584834ed85159a9a3bf825a0acf08863cb75edf83f60c8384",
+          "id": "york-southwest-market-northwest-house"
+        }
+      },
+      {
+        "asset_id": "york-southwest-market-west-low-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-market-west-low-house/model.glb",
+          "model_sha256": "fdc8bb6cc4f0fb3065a27d1a2bbbf34dd7fb4638a0b9c36d9fc89a02fe4ed9d5",
+          "descriptor": "3d-assets/york/york-southwest-market-west-low-house/asset.json",
+          "descriptor_sha256": "76bf7bfb428f7c36e5be65b0867c9e13c7fe4aa57e686b54dcecf29650689a7b",
+          "id": "york-southwest-market-west-low-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-market-west-low-house/model.glb",
+          "model_sha256": "0ac2aa4b730a1f381714ad7ac2a794d186fe3e97705c568f9434edec2058691a",
+          "descriptor": "3d-assets/york/york-southwest-market-west-low-house/asset.json",
+          "descriptor_sha256": "88848b701a873b09a8c27bffc4aee626484b3601a08bbbe00a820f05beba7d71",
+          "id": "york-southwest-market-west-low-house"
+        }
+      },
+      {
+        "asset_id": "york-southwest-square-corner-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-square-corner-house/model.glb",
+          "model_sha256": "c830b6f02ca5f1a43800ddebd7cba5141c9d08a6c8bca289538a23ea1e8a3cbf",
+          "descriptor": "3d-assets/york/york-southwest-square-corner-house/asset.json",
+          "descriptor_sha256": "410411401cd1f65b3b2adcb9571fb358dd5b4e9ff344631cd2c84c058ab3775a",
+          "id": "york-southwest-square-corner-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-square-corner-house/model.glb",
+          "model_sha256": "70577fa394bfc14d2d1f2f110bd8d1862aa3f1f1a1a10251f2d44aefba97e537",
+          "descriptor": "3d-assets/york/york-southwest-square-corner-house/asset.json",
+          "descriptor_sha256": "448111eb23fb3f2ecbe29b2882d6bbc2074f0dac5e7d610314a5782018b888f1",
+          "id": "york-southwest-square-corner-house"
+        }
+      },
+      {
+        "asset_id": "york-southwest-square-narrow-gable-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-square-narrow-gable-house/model.glb",
+          "model_sha256": "f18c252ce573ae1ef68404d89452ad448a38caf7036d04ef8b1e92d9f69ec2ff",
+          "descriptor": "3d-assets/york/york-southwest-square-narrow-gable-house/asset.json",
+          "descriptor_sha256": "e5a781abe25298a94751379df8a223b2c52f8bfd857497bead6ad99ec4a652d6",
+          "id": "york-southwest-square-narrow-gable-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-square-narrow-gable-house/model.glb",
+          "model_sha256": "a8b3d2f55111a9b92cec2e93fd62a7b88ec5ef2ee7e1de07b2b9fd7c1e1438a2",
+          "descriptor": "3d-assets/york/york-southwest-square-narrow-gable-house/asset.json",
+          "descriptor_sha256": "c4c1c4f87a04b5063a4609e76107b4463a8c43685f27c1fd0c05d0983543eefe",
+          "id": "york-southwest-square-narrow-gable-house"
+        }
+      },
+      {
+        "asset_id": "york-southwest-square-rear-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-square-rear-house/model.glb",
+          "model_sha256": "4bc96948e2b3280285a44a2899ffd555d461c77ddfa964411e3499dd20e44ad8",
+          "descriptor": "3d-assets/york/york-southwest-square-rear-house/asset.json",
+          "descriptor_sha256": "bc20c5a1b784933301867764a3fdaf0dd8dce7a6dfd9d034dbf57c482cd50cec",
+          "id": "york-southwest-square-rear-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-square-rear-house/model.glb",
+          "model_sha256": "f2496f547f0dcb642d121ff428f1fbd12302a9ad17d7fcdd7e078fb9e3f3d6a6",
+          "descriptor": "3d-assets/york/york-southwest-square-rear-house/asset.json",
+          "descriptor_sha256": "089b474f95d19bb95474ffa5e2d76d2af075d585bdbac5216af7c19924c3f644",
+          "id": "york-southwest-square-rear-house"
+        }
+      },
+      {
+        "asset_id": "york-southwest-square-east-timber-house",
+        "before": {
+          "model": "3d-assets/york/york-southwest-square-east-timber-house/model.glb",
+          "model_sha256": "ffbb5d23fe5b12a6130c419ee515cc28f7ddde5895c6bbad7f4332ae07cab416",
+          "descriptor": "3d-assets/york/york-southwest-square-east-timber-house/asset.json",
+          "descriptor_sha256": "ca2af1f74ee37cc2851f98f13d56a4ada2bb6ce172bd9ae896457f97bc6c775a",
+          "id": "york-southwest-square-east-timber-house"
+        },
+        "after": {
+          "model": "3d-assets/york/york-southwest-square-east-timber-house/model.glb",
+          "model_sha256": "7dddc51296b372cbcfd0dbcfcf5acbccedf02f1f4e1a3856c174bb07cad5c381",
+          "descriptor": "3d-assets/york/york-southwest-square-east-timber-house/asset.json",
+          "descriptor_sha256": "188ece3a223888823e2e5d21a9bfbdbf369948c4e5d8951a801b511bd84cc395",
+          "id": "york-southwest-square-east-timber-house"
+        }
+      }
+    ],
+    "unchanged": "All placements, terrain, market-state assembly/remainder asset references, camera, provenance, and other fields exactly preserved.",
+    "publication": false,
+    "browser_launched": false,
+    "limits": "Rebase the same patch against live root scene under guards; this file is not authority to overwrite later unrelated changes."
+  },
+  "proposed_scene": {
+    "path": "work/active/york/tree42-worker-resume-v1/eight-house-root-publication-rebased-oct20-v1/proposed-york.rhlos-map.json",
+    "sha256": "0660fdbb2f8b928e6abde7431babe0ae9dcc49fed78824629d335eab3946d6d8",
+    "bytes": 199878
+  },
+  "index_patch": {
+    "path": "work/active/york/tree42-worker-resume-v1/eight-house-root-publication-oct20-v1/index-eight-entry-patch.json",
+    "sha256": "e494d77401041454e612173fa4f18ea7b5579b23c3a4f08f33b0c7a2a8d4c082",
+    "bytes": 3825276
+  },
+  "retention_closure": {
+    "path": "work/active/york/tree42-worker-resume-v1/eight-house-root-publication-oct20-v1/retention-closure.json",
+    "sha256": "1e77f6a05efc1f5bf00e8af7dae2f2436166ea3a500bf3ca63e44c2992ef35d3",
+    "bytes": 254781
+  },
+  "proofs": [
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/eight-house-browser-packet-oct20-v1/result.json",
+      "sha256": "a96808489eb18f9b41fbba1c07b4e353d89fedbd08adcbfec608f19995f470b0",
+      "bytes": 178034
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/eight-house-retained-export-oct20-v1/surface-equivalence.json",
+      "sha256": "a5b5556579cc4cf213ac298308b6fb497e3095a58ea3d71fab2604048c09cb6b",
+      "bytes": 3134
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/eight-house-integration-scope-oct20-v1/seven-retained-pixel-validation.json",
+      "sha256": "20d88cd7ba0eb57e62b5c802a4144d77c594ecbebd867478b026215d1521b049",
+      "bytes": 1981
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/eight-house-integration-scope-oct20-v1/east-retained-pixel-validation.json",
+      "sha256": "223ce4994434b330d7b2f4e3325bd7aa8cb14fca6943b7219cd15ee404da0b75",
+      "bytes": 4733
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/eight-house-integration-scope-oct20-v1/approval-bindings.json",
+      "sha256": "17fd9ad9abd40983529af39579351a1a6bcdc61da340f67aca2a1e9bbc5eb324",
+      "bytes": 8143
+    }
+  ],
+  "root_transaction": [
+    "Acquire existing publication ownership/lock and verify every candidate SHA.",
+    "Verify current canonical scene SHA equals scene_patch.baseline_sha256, all 16 canonical_before pins, and eight current index entries equal before. If drift, stop and reconcile; no overwrite.",
+    "Create scoped rollback copies of only destinations to change plus scene/index; record previous existence for derivative paths.",
+    "Install 48 exact candidate files with atomic replace; patch only eight index entries; install exact 16-field scene hash patch. Preserve all other scene/index data.",
+    "Verify all installed hashes, eight descriptor/model source chains, derivative receipts, index/editor descriptors and unchanged scene remainder.",
+    "Retain exact closure and root screenshot review, then record publication receipt. Candidate browser PASS is scoped static editor proof, not full York mission completion."
+  ],
+  "excluded": [
+    "three unrelated stale preview repairs",
+    "foundation/eave house revisions",
+    "fog inputs/results",
+    "other pending York assets"
+  ],
+  "canonical_writes_performed": false,
+  "context_drift": {
+    "changes": [
+      {
+        "asset": "york-precinct-stone-causeway",
+        "descriptor_changes": [
+          [
+            "/gameplay/doors/0/outside/2",
+            157.9873689671029,
+            157.98770217463948
+          ],
+          [
+            "/gameplay/doors/1/outside/2",
+            158.1147397982912,
+            158.11503318472674
+          ],
+          [
+            "/gameplay/doors/2/outside/2",
+            157.82580027598652,
+            157.82605173681824
+          ],
+          [
+            "/gameplay/doors/3/outside/2",
+            158.11831684980672,
+            158.11853058890105
+          ],
+          [
+            "/gameplay/doors/4/outside/2",
+            157.83626932132856,
+            157.8364348470063
+          ],
+          [
+            "/gameplay/doors/5/outside/2",
+            157.79160241605845,
+            157.79173230908424
+          ],
+          [
+            "/gameplay/doors/6/outside/2",
+            157.99120812782294,
+            157.9913086811486
+          ]
+        ],
+        "before_sha256": "d6098e7c20c535cc6cfbc3d058beeeff11463a8ede88329aa82dcfd38a362584",
+        "after_sha256": "ecff12a4bf721915fc4cd47c91298278cf3fce28b300880b9c04ae61c2128f98"
+      },
+      {
+        "asset": "york-west-market-frontage-dormer-house",
+        "descriptor_changes": [
+          [
+            "/gameplay/interiors/0/doors/0/outside/2",
+            7.242447906805302,
+            7.242826426691138
+          ]
+        ],
+        "before_sha256": "9af2ffb840221addf76857a60f2949834073283840c9d8622403ead67fa97c68",
+        "after_sha256": "46e364213be8496c5412e890e30a9f74dfcc5a3344cb65bdc411a50a69ea252d"
+      },
+      {
+        "asset": "york-west-market-frontage-gabled-house",
+        "descriptor_changes": [
+          [
+            "/gameplay/interiors/0/doors/0/outside/2",
+            15.802699327607604,
+            15.803054523232447
+          ]
+        ],
+        "before_sha256": "06971849d612c5842a9cc262143d1d701cb10cc0949f6a5f0577fdc17eb68c14",
+        "after_sha256": "6004909ea798e7c370a4204cb7b32f7ab27a12fc6f4b75d1eb3e370ae293201c"
+      },
+      {
+        "asset": "york-west-market-frontage-north-end-house",
+        "descriptor_changes": [
+          [
+            "/gameplay/interiors/0/doors/0/outside/2",
+            6.830154375966986,
+            6.830544009366292
+          ]
+        ],
+        "before_sha256": "edd10fa337831b7e9277d7f50faabfbb99b854b2fdca5e23b85e5adf9b6604fe",
+        "after_sha256": "58fbdaab136197e77ae43a9f72d1ede8626825d5a3812afbf41ef602d29af72e"
+      },
+      {
+        "asset": "york-west-market-frontage-red-roof-house",
+        "descriptor_changes": [
+          [
+            "/gameplay/interiors/0/doors/0/outside/2",
+            8.131779900107965,
+            8.13219441238465
+          ]
+        ],
+        "before_sha256": "2e281669a11e58d1e20ae056d74d168da6c1a9fecc1c6946e9cc3562f617657d",
+        "after_sha256": "401fb5a8bee880bfd20abe01bf74f9e60fabbbd1d438e666651ed98f77c3ef3e"
+      },
+      {
+        "asset": "york-west-town-raised-lane",
+        "descriptor_changes": [
+          [
+            "/gameplay/draft/issues",
+            [
+              "Incomplete gameplay recovery; full parity is not certified.",
+              "Geometry seeded from asset parts; verify recovered movement clearances and feature coverage before publication",
+              "Review lift surface coverage and endpoint ownership before publishing",
+              "Review movement contour ownership: footprint intersections can split exclusions shared by adjacent assets",
+              "Review cross-asset jump sockets and landing ownership before publication",
+              "Review jump ownership inferred from projection surfaces, landing anchors and click-region height"
+            ],
+            [
+              "Incomplete gameplay recovery; full parity is not certified.",
+              "Geometry seeded from asset parts; verify recovered movement clearances and feature coverage before publication",
+              "Review lift surface coverage and endpoint ownership before publishing",
+              "Review movement contour ownership: footprint intersections can split exclusions shared by adjacent assets",
+              "Review cross-asset jump sockets and landing ownership before publication",
+              "Review jump ownership inferred from projection surfaces, landing anchors and click-region height",
+              "Staged sloped lane receiver restoration; verify moved entrances, neighboring floor joins and rendered contact before publication."
+            ]
+          ],
+          [
+            "/gameplay/projectionReceivers",
+            [
+              {
+                "id": "building-088-receiver",
+                "node": "building-088",
+                "volume": "building-088",
+                "anchor": [
+                  -107,
+                  -152.4011199792259,
+                  -0.0001558576535046001
+                ]
+              }
+            ],
+            []
+          ],
+          [
+            "/gameplay/jumpZones/1/anchor/2",
+            144.16639835548253,
+            144.16673756817994
+          ],
+          [
+            "/gameplay/surfaces",
+            [
+              {
+                "id": "building-613-walk-0",
+                "node": "building-613",
+                "navigationRegion": "walk-region-68",
+                "projectionMaterials": {
+                  "defaultMaterial": 2,
+                  "regions": [],
+                  "planePoints": [
+                    [
+                      89.57825000000003,
+                      -22.650819979225965,
+                      175.0008441423465
+                    ],
+                    [
+                      2.4184999999999945,
+                      42.7791200207741,
+                      175.0008441423465
+                    ],
+                    [
+                      215.2527,
+                      -98.95921997922594,
+                      175.0008441423465
+                    ]
+                  ],
+                  "priority": -613,
+                  "footprint": [
+                    [
+                      215.2527,
+                      -98.95921997922594,
+                      175.0008441423465
+                    ],
+                    [
+                      89.57825000000003,
+                      -22.650819979225965,
+                      175.0008441423465
+                    ],
+                    [
+                      2.4184999999999945,
+                      42.7791200207741,
+                      175.0008441423465
+                    ],
+                    [
+                      -14.586400000000026,
+                      30.66728002077402,
+                      175.0008441423465
+                    ],
+                    [
+                      78.26559999999995,
+                      -39.13301997922598,
+                      175.0008441423465
+                    ],
+                    [
+                      197.39544999999998,
+                      -108.244919979226,
+                      175.0008441423465
+                    ]
+                  ],
+                  "priorityHeight": 175.0008441423465
+                },
+                "polygon": [
+                  [
+                    -4,
+                    22.59988002077406
+                  ],
+                  [
+                    78,
+                    -39.40011997922597
+                  ],
+                  [
+                    141,
+                    -75.40011997922603
+                  ],
+                  [
+                    157,
+                    -63.40011997922601
+                  ],
+                  [
+                    90,
+                    -22.40011997922596
+                  ],
+                  [
+                    19,
+                    30.599880020773988
+                  ]
+                ],
+                "height": [
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465
+                ],
+                "holes": []
+              },
+              {
+                "id": "building-110-walk-0",
+                "node": "building-110",
+                "projectionMaterials": {
+                  "defaultMaterial": 4,
+                  "regions": [],
+                  "planePoints": [
+                    [
+                      178.06433000000004,
+                      -71.85387997922601,
+                      90.0008541423465
+                    ],
+                    [
+                      93.45579999999995,
+                      -21.142319979226073,
+                      90.0008541423465
+                    ],
+                    [
+                      174.2278,
+                      -73.95971997922595,
+                      174.7368541423465
+                    ]
+                  ],
+                  "priority": -110,
+                  "footprint": [
+                    [
+                      174.2278,
+                      -73.95971997922595,
+                      174.7368541423465
+                    ],
+                    [
+                      178.06433000000004,
+                      -71.85387997922601,
+                      90.0008541423465
+                    ],
+                    [
+                      93.45579999999995,
+                      -21.142319979226073,
+                      90.0008541423465
+                    ],
+                    [
+                      89.61926000000005,
+                      -23.24816997922588,
+                      174.7368541423465
+                    ]
+                  ],
+                  "priorityHeight": 174.7368541423465
+                },
+                "polygon": [
+                  [
+                    103,
+                    -31.287697131589955
+                  ],
+                  [
+                    173,
+                    -73.2455762847987
+                  ],
+                  [
+                    173,
+                    -68.89665089661939
+                  ],
+                  [
+                    112,
+                    -32.31358836329263
+                  ]
+                ],
+                "height": [
+                  175.1132669899825,
+                  175.1553878367738,
+                  91.50431322495312,
+                  91.08737575827989
+                ],
+                "holes": []
+              }
+            ],
+            [
+              {
+                "id": "building-613-walk-0",
+                "node": "building-613",
+                "navigationRegion": "walk-region-68",
+                "projectionMaterials": {
+                  "defaultMaterial": 2,
+                  "regions": [],
+                  "planePoints": [
+                    [
+                      89.57825000000003,
+                      -22.650819979225965,
+                      175.0008441423465
+                    ],
+                    [
+                      2.4184999999999945,
+                      42.7791200207741,
+                      175.0008441423465
+                    ],
+                    [
+                      215.2527,
+                      -98.95921997922594,
+                      175.0008441423465
+                    ]
+                  ],
+                  "priority": -613,
+                  "footprint": [
+                    [
+                      215.2527,
+                      -98.95921997922594,
+                      175.0008441423465
+                    ],
+                    [
+                      89.57825000000003,
+                      -22.650819979225965,
+                      175.0008441423465
+                    ],
+                    [
+                      2.4184999999999945,
+                      42.7791200207741,
+                      175.0008441423465
+                    ],
+                    [
+                      -14.586400000000026,
+                      30.66728002077402,
+                      175.0008441423465
+                    ],
+                    [
+                      78.26559999999995,
+                      -39.13301997922598,
+                      175.0008441423465
+                    ],
+                    [
+                      197.39544999999998,
+                      -108.244919979226,
+                      175.0008441423465
+                    ]
+                  ],
+                  "priorityHeight": 175.0008441423465
+                },
+                "polygon": [
+                  [
+                    -4,
+                    22.59988002077406
+                  ],
+                  [
+                    78,
+                    -39.40011997922597
+                  ],
+                  [
+                    141,
+                    -75.40011997922603
+                  ],
+                  [
+                    157,
+                    -63.40011997922601
+                  ],
+                  [
+                    90,
+                    -22.40011997922596
+                  ],
+                  [
+                    19,
+                    30.599880020773988
+                  ]
+                ],
+                "height": [
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465,
+                  175.0008441423465
+                ],
+                "holes": []
+              },
+              {
+                "id": "building-110-walk-0",
+                "node": "building-110",
+                "projectionMaterials": {
+                  "defaultMaterial": 4,
+                  "regions": [],
+                  "planePoints": [
+                    [
+                      178.06433000000004,
+                      -71.85387997922601,
+                      90.0008541423465
+                    ],
+                    [
+                      93.45579999999995,
+                      -21.142319979226073,
+                      90.0008541423465
+                    ],
+                    [
+                      174.2278,
+                      -73.95971997922595,
+                      174.7368541423465
+                    ]
+                  ],
+                  "priority": -110,
+                  "footprint": [
+                    [
+                      174.2278,
+                      -73.95971997922595,
+                      174.7368541423465
+                    ],
+                    [
+                      178.06433000000004,
+                      -71.85387997922601,
+                      90.0008541423465
+                    ],
+                    [
+                      93.45579999999995,
+                      -21.142319979226073,
+                      90.0008541423465
+                    ],
+                    [
+                      89.61926000000005,
+                      -23.24816997922588,
+                      174.7368541423465
+                    ]
+                  ],
+                  "priorityHeight": 174.7368541423465
+                },
+                "polygon": [
+                  [
+                    103,
+                    -31.287697131589955
+                  ],
+                  [
+                    173,
+                    -73.2455762847987
+                  ],
+                  [
+                    173,
+                    -68.89665089661939
+                  ],
+                  [
+                    112,
+                    -32.31358836329263
+                  ]
+                ],
+                "height": [
+                  175.1132669899825,
+                  175.1553878367738,
+                  91.50431322495312,
+                  91.08737575827989
+                ],
+                "holes": []
+              },
+              {
+                "id": "building-088-walk-0",
+                "node": "building-088",
+                "navigationRegion": "raised-lane-floor",
+                "polygon": [
+                  [
+                    173.99207,
+                    -73.54167997922605
+                  ],
+                  [
+                    87.32529999999997,
+                    -33.22435997922605
+                  ],
+                  [
+                    -104.59264999999999,
+                    134.50308002077395
+                  ],
+                  [
+                    -214.65326,
+                    77.17798002077404
+                  ],
+                  [
+                    -32.926399999999944,
+                    -104.22441997922601
+                  ],
+                  [
+                    59.36099999999999,
+                    -133.96461997922597
+                  ]
+                ],
+                "height": [
+                  159.8588541423465,
+                  142.95391551156357,
+                  90.00085414234647,
+                  90.00085414234647,
+                  144.60903084555258,
+                  160.00075071749683
+                ],
+                "holes": [],
+                "preserveMovementPrecision": true
+              }
+            ]
+          ]
+        ],
+        "before_sha256": "c4810e1c65c8e94f006129f37c445d7723e63e49b080223dad5109e89dfccf96",
+        "after_sha256": "a71822cfcd77d5e359e20802a958ecefe4eac63dea61d396c989b1f476832ba7"
+      },
+      {
+        "asset": "york-light-region-18",
+        "descriptor_changes": [
+          [
+            "/gameplay/lights",
+            [
+              {
+                "id": "light-18",
+                "node": "scenery-light",
+                "ambiences": 4,
+                "polygon": [
+                  [
+                    0,
+                    90.00100999999994,
+                    90.00101
+                  ],
+                  [
+                    32,
+                    138.0010099999999,
+                    90.00101
+                  ],
+                  [
+                    0,
+                    203.00100999999998,
+                    90.00101
+                  ],
+                  [
+                    -83,
+                    213.00100999999998,
+                    90.00101
+                  ],
+                  [
+                    -118,
+                    143.0010099999999,
+                    90.00101
+                  ]
+                ],
+                "receivers": [
+                  [
+                    -15.757397651672363,
+                    205.9501992992189,
+                    147.0862959356731
+                  ],
+                  [
+                    3.6503597895303983,
+                    5.626448949178139,
+                    0
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "id": "light-18",
+                "node": "scenery-light",
+                "ambiences": 4,
+                "polygon": [
+                  [
+                    0,
+                    158.16318840988717,
+                    158.16318840988723
+                  ],
+                  [
+                    32,
+                    200.98865647146295,
+                    152.98865647146303
+                  ],
+                  [
+                    0,
+                    252.5015214420152,
+                    139.50152144201522
+                  ],
+                  [
+                    -83,
+                    253.71062554067657,
+                    130.71062554067657
+                  ],
+                  [
+                    -118,
+                    192.26035101591873,
+                    139.26035101591884
+                  ]
+                ],
+                "receivers": [
+                  [
+                    -15.757397651672363,
+                    205.9501992992189,
+                    147.08660773707788
+                  ]
+                ]
+              },
+              {
+                "id": "light-18-lower-floor",
+                "node": "scenery-light",
+                "ambiences": 4,
+                "polygon": [
+                  [
+                    0,
+                    -5.684341886080802e-14,
+                    0
+                  ],
+                  [
+                    32,
+                    47.9999999999999,
+                    0
+                  ],
+                  [
+                    0,
+                    112.99999999999999,
+                    0
+                  ],
+                  [
+                    -83,
+                    122.99999999999999,
+                    0
+                  ],
+                  [
+                    -118,
+                    52.9999999999999,
+                    0
+                  ]
+                ],
+                "receivers": [
+                  [
+                    3.6503597895303983,
+                    5.626448949178139,
+                    0
+                  ]
+                ]
+              }
+            ]
+          ]
+        ],
+        "before_sha256": "488b37dd3a6ef8caf3ad44c00c4c76d222cfb4ee728e19b1fdd43ef4980b04d9",
+        "after_sha256": "7ad2e04eb5e6b7d526a683563889f7f1e2c0089e04462fe4f36ebf9db0d01c4b"
+      }
+    ],
+    "preserved": true,
+    "scope": "All seven changes are gameplay descriptors; no GLB, geometry, UV, material or transform change. Existing browser proves eight-house static candidate interactions only. Changed lane/light gameplay semantics require separate installed/runtime proof, not inferred from earlier browser."
+  },
+  "original_candidate_browser_result_sha256": "a96808489eb18f9b41fbba1c07b4e353d89fedbd08adcbfec608f19995f470b0"
+}
