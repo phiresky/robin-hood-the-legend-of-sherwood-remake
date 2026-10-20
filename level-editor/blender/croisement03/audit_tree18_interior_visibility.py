@@ -12,15 +12,16 @@ import numpy as np
 from PIL import Image
 
 
-def run(model, output, phase):
+def run(model, output, phase, include_wood=False):
     raw = model.read_bytes()
     size = struct.unpack_from('<I', raw, 12)[0]
     doc = json.loads(raw[20:20 + size])
     blob = raw[28 + size:]
     images = {}
     sine, cosine = math.sin(math.radians(35)), math.cos(math.radians(35))
-    depths = {key: np.full((960, 1408), -np.inf) for key in ('source', 'interior')}
+    depths = {key: np.full((960, 1408), -np.inf) for key in ('source', 'interior', 'wood')}
     colors = np.zeros((960, 1408, 4), dtype=np.uint8)
+    wood_colors = np.zeros_like(colors)
 
     def array(index):
         a = doc['accessors'][index]
@@ -91,6 +92,8 @@ def run(model, output, phase):
             depths[category][y[valid], x[valid]] = depth[valid]
             if category == 'source':
                 colors[y[valid], x[valid]] = rgba[valid]
+            elif category == 'wood':
+                wood_colors[y[valid], x[valid]] = rgba[valid]
 
     def walk(index, parent):
         node = doc['nodes'][index]
@@ -113,6 +116,8 @@ def run(model, output, phase):
                     raster(primitive, m, 'source')
                 elif material in ('EXPLICIT_UNKNOWN_LEAF_INTERIOR', 'Tree18 local leaf clusters UNKNOWN', 'Tree18 observed patch UNKNOWN reverse'):
                     raster(primitive, m, 'interior')
+                elif include_wood and (name.startswith('Physical inferred Tree18') or name == 'scenery-tree18-united-forks-approved-triangles' or name in ('building-033', 'building-034')):
+                    raster(primitive, m, 'wood')
         for child in node.get('children', []):
             walk(child, m)
 
@@ -137,7 +142,15 @@ def run(model, output, phase):
               'interior_outside_accepted_source_pixels': int((inferred & ~known).sum()),
               'limits': ['Nearest texture sampling at native pixel centers; not GPU filtering proof.',
                          'Accepted source-front domain only: independent native ownership audit still required.',
-                         'Crown source/front comparison excludes wood and foreign occluders.']}
+                         ('Crown comparison excludes foreign occluders; retained wood checked separately.' if include_wood else 'Crown source/front comparison excludes wood and foreign occluders.')]}
+    if include_wood:
+        wood_front = np.isfinite(depths['wood']) & (depths['wood'] > depths['source'])
+        combined = colors.copy()
+        combined[wood_front] = wood_colors[wood_front]
+        Image.fromarray(combined).save(output / 'crown-with-wood.png')
+        np.save(output / 'wood-depth-native.npy', (depths['wood'] + 869 * cosine).astype(np.float32))
+        result['wood_in_front_of_source_pixels'] = int((wood_front & known).sum())
+        result['wood_scope'] = 'Retained united forks, eight inferred supports, building033/034; no terrain/foreign objects.'
     (output / 'report.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result))
 
@@ -147,5 +160,6 @@ if __name__ == '__main__':
     parser.add_argument('model', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--phase', type=int, default=0)
+    parser.add_argument('--include-wood', action='store_true')
     args = parser.parse_args()
-    run(args.model, args.output, args.phase)
+    run(args.model, args.output, args.phase, args.include_wood)
