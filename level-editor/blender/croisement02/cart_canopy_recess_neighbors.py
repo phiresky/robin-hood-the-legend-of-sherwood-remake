@@ -1,11 +1,15 @@
 """Check all unchanged endpoint neighbors that overlap the changed canopy region."""
-import json
+import argparse,json
 import numpy as np
 from cart_motion_glb_survey import OUT,load
 from cart_panel_receiver_surface_contact import crossings
 
 def main():
- dest=OUT/'south-cart/canopy-recess-candidate-v7';m=json.loads((dest/'manifest.json').read_text());scope=json.loads((OUT/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];old={n:(v,f)for n,v,f in load(scope['family']['physical']['applied'][0])};new={n:(v,f)for n,v,f in load(dict(model=str((dest/'candidate.glb').resolve()),model_sha256=m['model_sha256'],position=m['position']))};v,f=new['Tipped barrel canopy shell'];pre=np.load(dest/'prewarp-vertices.npy');changed=np.linalg.norm(v-pre,axis=1)>1e-4;lo=np.minimum(v[changed],pre[changed]).min(0);hi=np.maximum(v[changed],pre[changed]).max(0);excluded={'Tipped barrel canopy shell','Broken cabin panel','Physical window frame','Window crossbar 0','Window crossbar 1'};rows=[];separated=[]
+ p=argparse.ArgumentParser();p.add_argument('--folder',default='canopy-recess-candidate-v7');p.add_argument('--full',action='store_true');args=p.parse_args();dest=OUT/'south-cart'/args.folder;m=json.loads((dest/'manifest.json').read_text());scope=json.loads((OUT/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];old={n:(v,f)for n,v,f in load(scope['family']['physical']['applied'][0])};new={n:(v,f)for n,v,f in load(dict(model=str((dest/'candidate.glb').resolve()),model_sha256=m['model_sha256'],position=m['position']))};v,f=new['Tipped barrel canopy shell'];
+ if args.full:lo=v.min(0);hi=v.max(0)
+ else:
+  pre=np.load(dest/'prewarp-vertices.npy');changed=np.linalg.norm(v-pre,axis=1)>1e-4;lo=np.minimum(v[changed],pre[changed]).min(0);hi=np.maximum(v[changed],pre[changed]).max(0)
+ excluded={'Tipped barrel canopy shell','Broken cabin panel','Physical window frame','Window crossbar 0','Window crossbar 1'};rows=[];separated=[]
  for name,(other,of)in new.items():
   if name in excluded:continue
   if not((other.max(0)>=lo).all()and(other.min(0)<=hi).all()):separated.append(name);continue
