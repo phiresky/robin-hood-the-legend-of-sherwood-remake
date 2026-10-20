@@ -20,9 +20,11 @@ def load(binding):
             x,y,z,w=n.get('rotation',[0,0,0,1]);m[:3,:3]=[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];m[:3,:3]=m[:3,:3]@np.diag(n.get('scale',[1,1,1]));m[:3,3]=n.get('translation',[0,0,0])
         m=parent@m
         if 'mesh'in n:
+            node_vertices=[];node_faces=[];vertex_offset=0
             for primitive in g['meshes'][n['mesh']]['primitives']:
                 assert primitive.get('mode',4)==4
-                v=acc(primitive['attributes']['POSITION']);v=(np.c_[v,np.ones(len(v))]@m.T)[:,:3]+binding['position'];f=acc(primitive['indices']).reshape(-1,3);out.append((n.get('name',str(i)),v,f))
+                v=acc(primitive['attributes']['POSITION']);v=(np.c_[v,np.ones(len(v))]@m.T)[:,:3]+binding['position'];f=acc(primitive['indices']).reshape(-1,3);node_vertices.append(v);node_faces.append(f+vertex_offset);vertex_offset+=len(v)
+            out.append((n.get('name',str(i)),np.concatenate(node_vertices),np.concatenate(node_faces)))
         for j in n.get('children',[]):visit(j,m)
     for i in g['scenes'][g.get('scene',0)]['nodes']:visit(i,np.eye(4))
     return out
