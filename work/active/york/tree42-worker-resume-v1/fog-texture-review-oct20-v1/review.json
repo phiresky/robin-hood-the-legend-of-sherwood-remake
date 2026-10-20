@@ -1,0 +1,96 @@
+{
+  "status": "SELF_REVIEW_PASS_TEXTURE_ONLY_PENDING_USER_APPROVAL",
+  "cards": [
+    {
+      "id": "york-fog-door01-applied--texture-v88-complete",
+      "asset_id": "york-fog-door01-applied",
+      "scope": "Appearance only: complete previously approved hidden physical stone surfaces for applied fog-door endpoint. Geometry, protected source and prior fill pixels unchanged.",
+      "model": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v11/york-fog-door01-applied/worker.blend",
+        "sha256": "2143e0e0e76fd27015191af7b6fdafbffde4a8d0184b2ac366eb525bb526409a",
+        "bytes": 870984
+      },
+      "eight_saved_views": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v11/york-fog-door01-applied/renders/york-fog-door01-applied/textured-navy.png",
+        "sha256": "630a3e81f02a4b2c373bf285d0c12a337be3dee7128ca624d6638ea9250bc6bb",
+        "bytes": 743712
+      },
+      "source_art": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-dependent-inputs-oct20-v1/level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/source-domains-v1/porte01/applied-source.png",
+        "sha256": "04c392c90430f95044203c70f0a50a2186e65798c5a5fadac14133205037057e",
+        "bytes": 71537
+      },
+      "views": {
+        "path": "work/active/york/tree42-worker-resume-v1/fog-v88-authorized-generation-oct20-v1/york-fog-door01-applied/views.json",
+        "sha256": "e75f81dee2b69f409d35954316b74d3e3dfb46648f9e7a3c562e45fe9ae77e6d",
+        "bytes": 12580
+      },
+      "approval": "pending",
+      "limitations": [
+        "Fog-tinted pale source walls and doors remain preserved; they are not neutral placeholders.",
+        "Reverse walls and undersides are inferred. These eight views include underside views and do not constitute whole-map runtime proof.",
+        "Final marginal samples use exact visible subsamples from the approved editable synthesis pixels, including grazing views; no new synthesis or expanded mask."
+      ]
+    },
+    {
+      "id": "york-fog-door02-applied--texture-v88-complete",
+      "asset_id": "york-fog-door02-applied",
+      "scope": "Appearance only: complete previously approved hidden physical stone surfaces for applied fog-door endpoint. Geometry, protected source and prior fill pixels unchanged.",
+      "model": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v11/york-fog-door02-applied/worker.blend",
+        "sha256": "a489a25391955c2e1bbb2a21d61207ccbc9668029cc9530b7d858780ba36a9c0",
+        "bytes": 995127
+      },
+      "eight_saved_views": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v11/york-fog-door02-applied/renders/york-fog-door02-applied/textured-navy.png",
+        "sha256": "dd7858bf752401cde6104bbccbd85bd987eb8dee768e5f3fd85af7be246d8623",
+        "bytes": 803621
+      },
+      "source_art": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-dependent-inputs-oct20-v1/level-editor/work/active/york/restart2/restart206-fog-door-texture-preparation-v1/source-domains-v1/porte02/applied-source.png",
+        "sha256": "cfdd5df6321884bbaf6597ca31d5b6e91e0a8a909c693f188afd2209eca34afd",
+        "bytes": 77528
+      },
+      "views": {
+        "path": "work/active/york/tree42-worker-resume-v1/fog-v88-authorized-generation-oct20-v1/york-fog-door02-applied/views.json",
+        "sha256": "491c2e9f2921d5295423e94d6b7e04b061ac9c3c4b6fe8e22aafc7e7e39be415",
+        "bytes": 12447
+      },
+      "approval": "pending",
+      "limitations": [
+        "Fog-tinted pale source walls and doors remain preserved; they are not neutral placeholders.",
+        "Reverse walls and undersides are inferred. These eight views include underside views and do not constitute whole-map runtime proof.",
+        "Final marginal samples use exact visible subsamples from the approved editable synthesis pixels, including grazing views; no new synthesis or expanded mask."
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/fog-v88-authorized-generation-oct20-v1/protected-pixel-audit.json",
+      "sha256": "d5dbea9e94fb30301f1883571b732c4026072a640f072b767983fdae8fecbc75",
+      "bytes": 912
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/fog-v88-saved-bake-oct20-v3/report.json",
+      "sha256": "716639207a47928b0b4bd081d855133656cb67957e6826dca18275b93a652eb2",
+      "bytes": 35777
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/fog-v88-seam-completion-oct20-v5/report.json",
+      "sha256": "a3a9015ffabcadea996da34d13d7f9989811de417abf1a2272fa4d1411214187",
+      "bytes": 146104
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v10/report.json",
+      "sha256": "fffbe1307d1ac123a838bc0d54721153ca31e429e0c6bdaa92a6821f5a050bf3",
+      "bytes": 26060
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v11/report.json",
+      "sha256": "7f39fe190aefa4318cd2768f4264d68468bafd809e11514bdbef7f8e010e8f15",
+      "bytes": 271505
+    }
+  ],
+  "review": "Inspected all sixteen final saved-model material views and both original source crops. Coherent stone returns and backs, source fog palette preserved. Zero remaining visible unknown texels in these approved views after exact visible-subsample replay. All workers reopened with byte-identical packed RGBA and unchanged geometry/UV.",
+  "canonical_writes": false
+}

@@ -1,0 +1,40 @@
+{
+  "status": "ACTIVE_YORK_COMPLETION",
+  "portability": {
+    "root_previous_session": 29876,
+    "result": "failed missing dynamic splitter; no later exports",
+    "additive_plan": "work/active/york/tree42-worker-resume-v1/eight-house-portability-repair-oct20-v2/plan.json",
+    "plan_sha256": "6475fc4c2292ea948b03c6fb52f748ca7cc8f2daf5c53d9cd08099d3d7934f9c",
+    "root_owns_retry": true,
+    "frozen_904_bundle_unchanged": true
+  },
+  "two_geometry_cards": {
+    "gallery": "work/active/york/tree42-worker-resume-v1/two-house-geometry-review-oct20-v2/index.html",
+    "root_self_review": "passed",
+    "user_approval": "pending",
+    "model_sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82"
+  },
+  "owned_jobs": [],
+  "texture_corrections": {
+    "render_session": 92610,
+    "terminal": 0,
+    "self_review": "rejected residual stretched front-facing occluded surfaces",
+    "review": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/self-review.json",
+    "diagnostic": "work/active/york/tree42-worker-resume-v1/three-visible-texel-diagnostic-oct20-v4/report.json",
+    "finding": "Central/narrow visible stretched samples classified protected-source (1); must audit exact source projection, not overwrite under generated-only scope.",
+    "requested_source_inputs": "work/active/york/tree42-worker-resume-v1/three-visible-texel-diagnostic-oct20-v4/source-projection-request.json"
+  },
+  "canonical_writes": false,
+  "further_work": "Root portable eight-house retry pending; grouped two geometry + two fog appearance cards ready for root review/user approval. Await 21 exact source/mask files for remaining three architecture protected-source projection audit. No heavy owned jobs.",
+  "fog": {
+    "status": "SELF_REVIEW_PASS_PENDING_USER_APPEARANCE_APPROVAL",
+    "gallery": "work/active/york/tree42-worker-resume-v1/fog-texture-review-oct20-v1/index.html",
+    "worker_directory": "work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v11",
+    "residual_visible_unknown_texels": [
+      0,
+      0
+    ],
+    "all_source_and_prior_pixels_preserved": true,
+    "terminal_session": 55419
+  }
+}
