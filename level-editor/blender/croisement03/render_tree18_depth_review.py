@@ -35,6 +35,7 @@ for mat in materials:
    for link in list(node.outputs[0].links):clone.node_tree.links.new(diffuse.outputs[0],link.to_socket)
  solid.append((mat,clone))
 substitutes=dict(solid);slots=[(ob,slot,slot.material)for ob in s.objects if ob.type=='MESH'for slot in ob.material_slots]
+views=list(range(8)) if os.environ.get('TREE18_ALL_VIEWS')=='1' else [0,2,4]
 layer_diagnostic=os.environ.get('TREE18_DIAGNOSTIC_LAYERS')=='1'
 for mode in (['source-only','inferred-only'] if layer_diagnostic else ['textured','solid']):
  if layer_diagnostic:
@@ -45,6 +46,6 @@ for mode in (['source-only','inferred-only'] if layer_diagnostic else ['textured
    is_inferred=any(name in ('EXPLICIT_UNKNOWN_LEAF_INTERIOR','Tree18 local leaf clusters UNKNOWN')for name in names)
    ob.hide_render=(is_source if mode=='inferred-only' else is_inferred)
  for ob,slot,mat in slots:slot.material=substitutes.get(mat,mat)if mode=='solid'else mat
- for i in [0,2,4]:
+ for i in views:
   angle=i*math.pi/4;direction=Vector((math.sin(angle)*math.cos(math.radians(35)),-math.cos(angle)*math.cos(math.radians(35)),math.sin(math.radians(35))));cam.location=center+direction*1800;cam.rotation_euler=(-direction).to_track_quat('-Z','Y').to_euler();s.render.filepath=str(output/f'{mode}-{i}.png');bpy.ops.render.render(write_still=True)
-(output/'receipt.json').write_text(json.dumps({'model_sha256':hashlib.sha256(model.read_bytes()).hexdigest(),'views':[0,2,4],'layer_diagnostic':layer_diagnostic,'phase':0,'limits':['Focused diagnostics, not full eight-view approval.','Imported animation cleared only for diagnostic phase selection; model untouched.','Original camera direction at view0; source pixel comparison handled separately.']},indent=2))
+(output/'receipt.json').write_text(json.dumps({'model_sha256':hashlib.sha256(model.read_bytes()).hexdigest(),'views':views,'layer_diagnostic':layer_diagnostic,'phase':0,'limits':['Saved-model review only; geometry approval, source and neighbor guards remain separate.','Imported animation cleared only for diagnostic phase selection; model untouched.','Original camera direction at view0; source pixel comparison handled separately.']},indent=2))
