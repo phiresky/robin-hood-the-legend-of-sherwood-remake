@@ -6378,3 +6378,92 @@ fn replaced_sword_motion_retains_its_zero_distance_initialization() {
         );
     }
 }
+
+#[test]
+fn native_extraction_preserves_full_records_and_inclusive_bounds() {
+    let mut records = Vec::new();
+    for tick in 1..=3 {
+        let mut frame = diagnostic_frame_fixture();
+        frame.frame_before = tick - 1;
+        frame.frame_after = tick;
+        records.push(BinaryTraceRecord::Frame(frame));
+    }
+    let expected = match &records[1] {
+        BinaryTraceRecord::Frame(f) => serde_json::to_value(f).unwrap(),
+        _ => unreachable!(),
+    };
+    records.push(complete_test_end(3, 3));
+    let source = write_test_native_stream_with_policy(
+        &minimal_test_native_header("extract-test"),
+        &records,
+        BinaryTraceFooter {
+            version: TRACE_NATIVE_VERSION,
+            frame_count: 3,
+            final_frame: 3,
+        },
+        NativeStoragePolicy::new(2, 20),
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut options = DumpOptions {
+        path: dir.path().join("selected.jsonl"),
+        from_frame: 2,
+        through_frame: 2,
+        entities: vec![],
+    };
+    super::runner::extract_native_frames(source.path(), &options).unwrap();
+    let bytes = std::fs::read(&options.path).unwrap();
+    let rows: Vec<serde_json::Value> = String::from_utf8(bytes.clone())
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[1], expected);
+    assert_eq!(rows[2]["selected_frames"], 1);
+    assert_eq!(rows[0]["simulation_executed"], false);
+    assert!(super::runner::extract_native_frames(source.path(), &options).is_err());
+    assert_eq!(std::fs::read(&options.path).unwrap(), bytes);
+    options.path = dir.path().join("empty.jsonl");
+    options.from_frame = 4;
+    options.through_frame = 5;
+    super::runner::extract_native_frames(source.path(), &options).unwrap();
+    let empty = std::fs::read_to_string(&options.path).unwrap();
+    assert_eq!(empty.lines().count(), 2);
+    options.path = dir.path().join("invalid.jsonl");
+    options.from_frame = 6;
+    assert!(super::runner::extract_native_frames(source.path(), &options).is_err());
+    assert!(!options.path.exists());
+    options.from_frame = 0;
+    let bad = dir.path().join("truncated.native");
+    std::fs::write(&bad, b"partial").unwrap();
+    assert!(super::runner::extract_native_frames(&bad, &options).is_err());
+    assert!(!options.path.exists());
+}
+
+#[test]
+fn native_extraction_cli_rejects_replay_and_entity_options() {
+    use clap::Parser;
+    let args = super::CliOptions::try_parse_from([
+        "parity",
+        "--extract-native",
+        "--dump-jsonl",
+        "out",
+        "--dump-through",
+        "16",
+        "trace",
+    ])
+    .unwrap();
+    assert!(args.extract_native);
+    for extra in [
+        vec!["--visual"],
+        vec!["--scan-all"],
+        vec!["--convert"],
+        vec!["--dump-entity", "soldier:3"],
+        vec!["--http-server", "8080"],
+    ] {
+        let mut argv = vec!["parity", "--extract-native", "--dump-jsonl", "out", "trace"];
+        argv.extend(extra);
+        assert!(super::CliOptions::try_parse_from(argv).is_err());
+    }
+    assert!(super::CliOptions::try_parse_from(["parity", "--extract-native", "trace"]).is_err());
+}

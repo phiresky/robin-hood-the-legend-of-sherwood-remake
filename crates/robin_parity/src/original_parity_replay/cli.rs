@@ -10,6 +10,7 @@ pub(super) struct Options {
     pub(super) core_datadir: PathBuf,
     pub(super) inspect_capabilities: bool,
     pub(super) inspect_header: bool,
+    pub(super) extract_native: bool,
     pub(super) scan_all: bool,
     pub(super) no_auto_dump: bool,
     pub(super) visual: bool,
@@ -43,6 +44,9 @@ pub(super) struct CliOptions {
     /// Print the recorded startup state and extent without running the simulation.
     #[arg(long, group = "mode")]
     pub(super) inspect_header: bool,
+    /// Export complete recorded frames without constructing or running an engine.
+    #[arg(long, group = "mode", requires = "dump_path", conflicts_with_all = ["dump_entities", "visual", "http_server", "scan_all", "frame_zero_screenshot_dir"])]
+    pub(super) extract_native: bool,
     #[arg(long)]
     pub(super) scan_all: bool,
     #[arg(long)]
@@ -86,6 +90,7 @@ pub(super) fn parse_options() -> Options {
         core_datadir,
         inspect_capabilities,
         inspect_header,
+        extract_native,
         scan_all,
         no_auto_dump,
         visual,
@@ -140,6 +145,7 @@ pub(super) fn parse_options() -> Options {
         usize::from(bench_encodings)
             + usize::from(inspect_capabilities)
             + usize::from(inspect_header)
+            + usize::from(extract_native)
             + usize::from(convert)
             + usize::from(reblock)
             + usize::from(validate_native)
@@ -157,6 +163,7 @@ pub(super) fn parse_options() -> Options {
         core_datadir,
         inspect_capabilities,
         inspect_header,
+        extract_native,
         scan_all,
         no_auto_dump,
         visual,

@@ -875,6 +875,20 @@ ignored), including the stair rotation sweep. Re-running the historical ten-map
 checks in 7.47 seconds. That snapshot predates the latest Derby/Leicester/Wychford
 asset updates and must not be described as a fresh library export.
 
+## Read-only native frame extraction
+
+Use `original_parity_replay --extract-native --dump-jsonl output.jsonl
+--dump-from 0 --dump-through 16 trace.parity.bitcode.zst` to export recorded
+frames without constructing an engine or replaying the simulation. Bounds are
+inclusive on `frame_after`; frame zero is not fabricated if absent. The output
+contains a source SHA-256 and recorded header, complete selected frame records
+(including every source entity and event), and a selected-frame count. It validates
+the complete source container before publishing the subset and refuses to replace
+an existing output. Entity filters and runtime options are rejected. This differs
+from ordinary `--dump-jsonl`, which diagnoses a simulation and only filters its
+output with those bounds. A recorded input remains part of the native evidence;
+extraction does not turn a random-input trace into an idle capture.
+
 ## Fresh-mission random-input corpus
 
 `scripts/capture_fresh_mission_replays.py` inventories playable mission files

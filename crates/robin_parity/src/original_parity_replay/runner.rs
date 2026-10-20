@@ -62,6 +62,14 @@ fn trace_exit_code(result: TraceRunResult<i32>) -> i32 {
 
 fn run_command() -> TraceRunResult<i32> {
     let options = parse_options();
+    if options.extract_native {
+        let native = requested_native_trace_path(&options.trace_path)?;
+        extract_native_frames(
+            &native,
+            options.dump.as_ref().expect("CLI requires dump output"),
+        )?;
+        return Ok(0);
+    }
     if options.inspect_header {
         // Recover capture settings from recorded facts, including input seeds
         // that may differ between shard runs within the same corpus.
@@ -1604,4 +1612,82 @@ pub(super) fn run_replay(
         }
         1
     })
+}
+
+/// Copy observed records only; no reconstruction, input injection or simulation.
+pub(super) fn extract_native_frames(
+    native: &std::path::Path,
+    options: &super::DumpOptions,
+) -> TraceStorageResult<()> {
+    use std::io::Write;
+    if options.from_frame > options.through_frame {
+        return Err("native extraction lower bound exceeds upper bound".to_owned());
+    }
+    if !options.entities.is_empty() {
+        return Err(
+            "native extraction retains all source identities; entity filters are unsupported"
+                .to_owned(),
+        );
+    }
+    // Validate the entire source, including its terminal record, before publishing
+    // a subset. A readable prefix alone must not attest an interrupted trace.
+    validate_standalone_native_trace(native)?;
+    use sha2::Digest;
+    let mut source =
+        File::open(native).map_err(|e| format!("open native extraction source: {e}"))?;
+    let mut digest = sha2::Sha256::new();
+    std::io::copy(&mut source, &mut digest)
+        .map_err(|e| format!("hash native extraction source: {e}"))?;
+    let source_sha256 = format!("{:x}", digest.finalize());
+    let mut reader = BinaryTraceReader::open(native)?;
+    let header = reader.read_header()?;
+    let parent = options
+        .path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| std::path::Path::new("."));
+    let mut temporary = tempfile::NamedTempFile::new_in(parent)
+        .map_err(|e| format!("create native extraction temporary: {e}"))?;
+    let mut write = |value: &serde_json::Value| -> TraceStorageResult<()> {
+        serde_json::to_writer(temporary.as_file_mut(), value)
+            .map_err(|e| format!("write native extraction record: {e}"))?;
+        temporary
+            .as_file_mut()
+            .write_all(b"\n")
+            .map_err(|e| format!("write native extraction newline: {e}"))
+    };
+    write(&serde_json::json!({
+        "type": "native_extraction_header", "schema": 1,
+        "source": native, "source_sha256": source_sha256, "header": header.trace,
+        "from_frame": options.from_frame, "through_frame": options.through_frame,
+        "selection": "inclusive frame_after; complete recorded entities and events",
+        "simulation_executed": false,
+    }))?;
+    let mut selected = 0_u64;
+    loop {
+        match reader.read_record()? {
+            BinaryTraceRecord::Frame(frame) => {
+                if frame.frame_after > options.through_frame {
+                    break;
+                }
+                if frame.frame_after >= options.from_frame {
+                    write(
+                        &serde_json::to_value(&frame)
+                            .map_err(|e| format!("serialize native frame: {e}"))?,
+                    )?;
+                    selected += 1;
+                }
+            }
+            BinaryTraceRecord::End { .. } => break,
+        }
+    }
+    write(&serde_json::json!({"type":"native_extraction_end", "selected_frames":selected}))?;
+    temporary
+        .as_file_mut()
+        .sync_all()
+        .map_err(|e| format!("sync native extraction: {e}"))?;
+    temporary
+        .persist_noclobber(&options.path)
+        .map_err(|e| format!("publish native extraction without overwriting: {e}"))?;
+    Ok(())
 }
