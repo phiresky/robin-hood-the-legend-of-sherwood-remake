@@ -3,7 +3,7 @@
 This is a private depth bound, not permission to move any model. Edge-on
 triangles are excluded; adjacent nondegenerate faces still bound closed solids.
 """
-import hashlib,json
+import argparse,hashlib,json
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
@@ -44,8 +44,8 @@ def maximum_gap(av,af,bv,bf):
  return dict(maximum_receiver_minus_panel_depth=best,witness=witness,candidate_triangle_pairs=pairs,overlap_vertex_samples=overlaps)
 
 def main():
- root=OUT/'south-cart';scope=json.loads((OUT/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];objects={n:(v,f)for n,v,f in load(scope['family']['physical']['applied'][0])};candidate=root/'canopy-structural-cut-v4';cm=json.loads((candidate/'manifest.json').read_text());canopy=next((v,f)for n,v,f in load(dict(model=str((candidate/'candidate.glb').resolve()),model_sha256=cm['model_sha256'],position=cm['position']))if n=='Tipped barrel canopy shell');panel=json.loads((root/'window-panel-motion-early-v2/manifest.json').read_text());receiver=json.loads((root/'receiver-early-trajectory-candidate-v1/manifest.json').read_text());dest=root/'panel-exact-ray-contact-v1';dest.mkdir(exist_ok=False);rows=[]
- for frame in [73,75,78,99]:
+ p=argparse.ArgumentParser();p.add_argument('--all-native',action='store_true');p.add_argument('--folder',default='panel-exact-ray-contact-v1');args=p.parse_args();root=OUT/'south-cart';scope=json.loads((OUT/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];objects={n:(v,f)for n,v,f in load(scope['family']['physical']['applied'][0])};candidate=root/'canopy-structural-cut-v4';cm=json.loads((candidate/'manifest.json').read_text());canopy=next((v,f)for n,v,f in load(dict(model=str((candidate/'candidate.glb').resolve()),model_sha256=cm['model_sha256'],position=cm['position']))if n=='Tipped barrel canopy shell');panel=json.loads((root/'window-panel-motion-early-v2/manifest.json').read_text());receiver=json.loads((root/'receiver-early-trajectory-candidate-v1/manifest.json').read_text());dest=root/args.folder;dest.mkdir(exist_ok=False);rows=[]
+ for frame in (range(73,100) if args.all_native else [73,75,78,99]):
   pk=next(k for k in panel['keys']if k['native_frame']==frame);rk=next(k for k in receiver['keys']if k['native_frame']==frame);cv,cf=canopy;cv=Rotation.from_quat(rk['rotation']).apply(cv-receiver['pivot'])+rk['translation'];pv=[];pf=[];offset=0
   for name in panel['parts']:
    v,f=objects[name];v=Rotation.from_quat(pk['rotation']).apply(v-panel['pivot'])+pk['translation'];pv.append(v);pf.append(f+offset);offset+=len(v)
