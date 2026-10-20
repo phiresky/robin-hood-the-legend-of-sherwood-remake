@@ -1,0 +1,37 @@
+{
+  "status": "PASS_PRIVATE_PLACEMENT_BOUNDS",
+  "source_model_sha256": "11a6375ababe77187244e8359446aad160bfe1ebfd7a013c02cb07865fe7acc3",
+  "glb_sha256": "1148aec3a70b47e2a0664b73ae33bede113f0411be2272e8b803a24f5c5a5a16",
+  "placement_origin_scene": [
+    971.60400390625,
+    -672.7428588867188,
+    -2.1760287284851074
+  ],
+  "source_bounds": {
+    "min": [
+      836.0432739257812,
+      -810.4265747070312,
+      -2.1760287284851074
+    ],
+    "max": [
+      1107.1646728515625,
+      -535.0591430664062,
+      754.1795043945312
+    ]
+  },
+  "components": [
+    {
+      "source_node": "scenery-tree16-wood",
+      "local_bounds_exact_within": 0.0001,
+      "vertices_before_export": 84982,
+      "export_vertices_including_seams": 509880
+    },
+    {
+      "source_node": "foliage-tree16-inferred-crown",
+      "local_bounds_exact_within": 0.0001,
+      "vertices_before_export": 18000,
+      "export_vertices_including_seams": 18750
+    }
+  ],
+  "requirement": "Apply this full XYZ scene pivot; do not snap buried root minimum to ground. Preserve existing terrain."
+}

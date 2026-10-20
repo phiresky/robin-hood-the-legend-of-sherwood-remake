@@ -1,0 +1,36 @@
+{
+  "status": "PASS_PRIVATE_EXPORT_READBACK",
+  "source_model_sha256": "11a6375ababe77187244e8359446aad160bfe1ebfd7a013c02cb07865fe7acc3",
+  "glb_sha256": "1148aec3a70b47e2a0664b73ae33bede113f0411be2272e8b803a24f5c5a5a16",
+  "images": [
+    {
+      "source_node": "scenery-tree16-wood",
+      "source_image": "Tree16 generated wood with six native grazing texels restored",
+      "glb_image": 1,
+      "packed_bytes_identical": true,
+      "rgba_max_error": 0.0,
+      "size": [
+        2048,
+        4222
+      ],
+      "source_packed_sha256": "3e3209154a5757c29b1bb249181db0db3bd0cbf5f225b2fd3e1d59dbe6d78af3",
+      "glb_png_sha256": "3e3209154a5757c29b1bb249181db0db3bd0cbf5f225b2fd3e1d59dbe6d78af3"
+    },
+    {
+      "source_node": "foliage-tree16-inferred-crown",
+      "source_image": "frozen-physical-alpha-input.png.001",
+      "glb_image": 0,
+      "packed_bytes_identical": true,
+      "rgba_max_error": 0.0,
+      "size": [
+        145,
+        93
+      ],
+      "source_packed_sha256": "a3bfa95d1396fae212cef9ca2c33fd89c927592663172567ae9bdfe4635374ad",
+      "glb_png_sha256": "a3bfa95d1396fae212cef9ca2c33fd89c927592663172567ae9bdfe4635374ad"
+    }
+  ],
+  "authored_scenery_not_native_obstacle": true,
+  "canonical_changes": false,
+  "remaining": "Thin inferred foot rim, final native composite and root runtime review"
+}

@@ -1,0 +1,64 @@
+{
+  "status": "SELF_REVIEWED_PENDING_ROOT_AND_USER_APPEARANCE_APPROVAL",
+  "cards": [
+    {
+      "id": "croisement01-tree-16--inferred-foot-texture-repair",
+      "asset_id": "croisement01-tree-16",
+      "kind": "texture",
+      "scope": "Appearance only: replace soft inferred lower-foot texture with nearby bark from this same approved tree and repair 29 contour filter texels. Geometry, UVs, physical alpha and terrain unchanged. All 10849 qualified native bark samples exact. No ground-source transfer or publication approval.",
+      "model": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-contour-filter-repair-oct20-v1/model.blend",
+      "model_sha256": "11a6375ababe77187244e8359446aad160bfe1ebfd7a013c02cb07865fe7acc3",
+      "source_camera_top_left": true,
+      "images": [
+        {
+          "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/eight-view-contrast.png",
+          "caption": "All eight saved-model views, original camera top-left; blue background added using rendered alpha only."
+        },
+        {
+          "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/foot-before-after.png",
+          "caption": "Same original-camera foot detail: previous versus repaired inferred texture."
+        },
+        {
+          "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/native-composite.png",
+          "caption": "Original camera with unchanged current terrain."
+        },
+        {
+          "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-contour-filter-repair-oct20-v1/original-native-context.png",
+          "caption": "Exact original native source used by the 10849 sample audit."
+        }
+      ],
+      "disclosures": [
+        "Lower 35 world units borrow nearby bark from this same tree; hidden colors remain inferred.",
+        "A tiny dark contact edge remains visible in the enlarged foot image; geometry unchanged.",
+        "Current terrain contains a faint source trace. Terrain/source ownership and final runtime integration remain separate."
+      ],
+      "self_review": "Inspected all eight saved-model views and native before/after details. Lower foot now has bark detail instead of the soft gray patch. Historical native audit gives 10849/10849 exact RGB, maximum 0, all six grazing samples exact."
+    }
+  ],
+  "pins": {
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-contour-filter-repair-oct20-v1/model.blend": "11a6375ababe77187244e8359446aad160bfe1ebfd7a013c02cb07865fe7acc3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-contour-filter-repair-oct20-v1/report.json": "0e677b3f11520b56636cead1efa328d70f2bef5a8d7353db4abd76163fe84504",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-contour-filter-repair-oct20-v1/native-source-audit.json": "446fbdc90d6c8dd6e706a4b121ef0dc0ff015e042068405bdabc6f32e17e7ed3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-repair-oct20-v1/report.json": "29323b2e44059915feb0bfe82bcd87fd813c3ca6f137ad04581c1c365c99a0b7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-repair-native-protected-oct20-v1/report.json": "9f9334e5e8e66fd06fafc33ed95bfafaf32819c1e873159e01c1d0ccf9a5ead7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-foot-repair-v1/model.glb": "1148aec3a70b47e2a0664b73ae33bede113f0411be2272e8b803a24f5c5a5a16",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-foot-repair-v1/asset.json": "0002b5ecf3457df822ce3727205b9cce23900a1d2abbd1ed819b4690e2a3aec3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-foot-repair-v1/report.json": "25c65c14476d3508e84acf083cf4bacd993fa5e42bd10c941375300badf94ff1",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/eight-view-contrast.png": "40ecc611b7cb0e7a0a9986f409a769a6b4381ea63804accf9ae5b4c8ed476714",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/foot-before-after.png": "c9957896f45ecf311733fde886c529c162b6ab8f60939d63aad78e131f19df58",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/native-composite.png": "642b9fd65442ef5493bcedba406d8923bb1e22400fc821c15829f2353f1aa203",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/inferred-foot-contour-filter-repair-oct20-v1/original-native-context.png": "bcd2b50f68d63c59781974b3077f6c31eed0762849e705957b58991c2f694da6",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-7.png": "0e642fe042475a24802d41412f738d9b72f0f5671a639bdf0cb5afa12959f7ad",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-2.png": "a424219948174102f43abcc492e06c0f20201953bbd99527dcf4ef8beea9ee11",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-5.png": "940a4cb88b661246387e835f5b8f82202595f46341959a09a8dd57d54414eaa7",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-3.png": "274d382abaa2fccef034b4646b73b7b4adf2e8554707ec8b3957305496e9897b",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-4.png": "cc76a80b78a9b35b7eee137a19ca5cbdc2564ce500a30ae194892d6f59a0ec28",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-0.png": "593d37f9b1eb1a24c982e03f72a986d3d7d1a94187c4b0cb2e8b0b39820978be",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-1.png": "595e216502cea3ade2639eabb7d7038134c501fe483cc3efa8cae611dd0fdb5e",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/view-6.png": "4a152456fe8f3a4962f31d0ac79b2403b83c58cdc589a9e11684f23020827d12",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-repaired-composite-oct20-v2/eight-view-proof.json": "01c6baaf03ba0ecc19022bbba7c26067082bbf0af73718463955e48774bb33de",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-foot-repair-v1/readback-proof.json": "6f9b7bb2e1acd93fdb9418506cb2d8e18b44c3cdc5c992cd728e41fb72b560b3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-foot-repair-v1/placement-proof.json": "2687361835d4679f6e6ed3b9efd267250e209140a7d55e1677e68ef11101b6ae"
+  },
+  "export_verification": "PASS: both packed PNGs and decoded RGBA identical; full XYZ pivot and component bounds verified."
+}

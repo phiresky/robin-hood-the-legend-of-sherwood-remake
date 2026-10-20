@@ -1,5 +1,5 @@
 {
-  "time": "2026-10-20T03:09:53.942435+00:00",
+  "time": "2026-10-20T03:11:40.986102+00:00",
   "owner": "resume_c1_oct19b",
   "completed_jobs": {
     "5237": "Tree16 min-Z guard failed; no export",
@@ -30,20 +30,22 @@
     "80407": "terminal0 contour29texel repair candidateSHA11a6375ababe77187244e8359446aad160bfe1ebfd7a013c02cb07865fe7acc3",
     "67546": "terminal1 original reference context.png unused image absent in derived save; source retained in immutableoriginal",
     "64669": "terminal1 after3native renders completed; eightviews not started due reference image absent",
-    "92213": "terminal0 exact historical auditor10849nativeRGB exact maximum0, sixgrazingexact; original context.png extracted from immutableoriginal"
+    "92213": "terminal0 exact historical auditor10849nativeRGB exact maximum0, sixgrazingexact; original context.png extracted from immutableoriginal",
+    "39003": "terminal0 all8completeviews personally reviewed",
+    "54854": "terminal0 private repairedGLB1148aec3a70b47e2a0664b73ae33bede113f0411be2272e8b803a24f5c5a5a16",
+    "57439": "terminal0 exactRGBA/packedPNG andplacementbounds verified"
   },
-  "live_jobs": {
-    "39003": "Complete8savedmodel views active; sourcecamera first, transparentbackground"
-  },
+  "live_jobs": {},
   "ready_input_cards": [
     "tree23-texture-preparation-oct19-v1/ready-cards-oct20-v2.json",
     "five-tree-texture-preparation-oct19-v1/ready-trees09-10-12-inputs-oct20-v1.json",
     "five-tree-texture-preparation-oct19-v1/ready-trees13-15-inputs-oct20-v1.json"
   ],
-  "tree16": "Original privateGLB exactpixels/placement passed. Inferred foot repaired with same-tree donors; final contourcandidate11a637... has exact10849nativeRGB proof. Native foot composite selfreviewed;8views running. Tiny enlarged darkedge disclosed; baseline groundtrace79source-domain pixels remains rootnativeintegration decision. Original .001 context was wrong reference, corrected originalcontext now retained externally.",
+  "tree16": "Foot texture repair ready: exact10849native RGB andsixgrazing samples, all8view selfreview, privateGLB verified. One appearance card pending grouped user review; originalterrain unchanged, sourcegroundtrace andruntimeintegration remain.",
   "tree17": "Export model21b73a279cba45732cd2aa7d5e191ae092485bc7888a01af7db05658bb83d186; exact group009 pivot. Appearance still pendingNext42.",
   "remaining": "All six tree texture-input cards ready for grouped input approval before synthesis. Tree16 shader conversion and foot rim diagnosis, native integration; Tree17 pending Next42 appearance approval/integration. Source/terrain ownership and runtime integration remain.",
   "canonical_changes": false,
   "root_review": "All six input cards root reviewed and included in frozen Next43; user approval pending. Tree17 pending appearance card included unchanged.",
-  "tree16_provenance": "tree16-foot-provenance-input-oct20-v1/1f761fdd8845cbbb49ba.npz verified SHA5375fe110b365db3d2e614de7280005d2f6fe909643062c0f0f4165647097a32; producer stores direct Blender pixel-row orientation, verified source_projection_bake and audit_texture_source."
+  "tree16_provenance": "tree16-foot-provenance-input-oct20-v1/1f761fdd8845cbbb49ba.npz verified SHA5375fe110b365db3d2e614de7280005d2f6fe909643062c0f0f4165647097a32; producer stores direct Blender pixel-row orientation, verified source_projection_bake and audit_texture_source.",
+  "ready_appearance_card": "tree16-integration-preparation-oct19-v1/ready-foot-texture-repair-oct20-v1.json"
 }
