@@ -4,7 +4,7 @@ import sys,json,argparse,hashlib
 ROOT=Path(__file__).resolve().parents[3]
 OUTBASE=ROOT/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1'
 D=OUTBASE.parent/'physical-trap-motion-oct13-v1'
-p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True,type=Path);p.add_argument('--preflight',action='store_true');p.add_argument('--output',default='visible-endcap-fit-v1');p.add_argument('--axial-probe',action='store_true');p.add_argument('--layers',default='8,7,2,0/9,6,4/5,3/1');p.add_argument('--general-supports',action='store_true');p.add_argument('--yaw-limit',type=float,default=3);p.add_argument('--distinct-observed-ends',action='store_true');p.add_argument('--construct-distinct-caps',action='store_true');p.add_argument('--seed-fit');p.add_argument('--construct-only',action='store_true');p.add_argument('--source-image',type=Path);p.add_argument('--cap-trace',type=Path);p.add_argument('--pose-scope',choices=['transition-frame0','static-ready'],default='transition-frame0');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True,type=Path);p.add_argument('--preflight',action='store_true');p.add_argument('--output',default='visible-endcap-fit-v1');p.add_argument('--axial-probe',action='store_true');p.add_argument('--layers',default='8,7,2,0/9,6,4/5,3/1');p.add_argument('--general-supports',action='store_true');p.add_argument('--yaw-limit',type=float,default=3);p.add_argument('--distinct-observed-ends',action='store_true');p.add_argument('--construct-distinct-caps',action='store_true');p.add_argument('--shaft-trace',type=Path);p.add_argument('--seed-fit');p.add_argument('--construct-only',action='store_true');p.add_argument('--source-image',type=Path);p.add_argument('--cap-trace',type=Path);p.add_argument('--pose-scope',choices=['transition-frame0','static-ready'],default='transition-frame0');args=p.parse_args()
 sys.path.insert(0,str(ROOT/'level-editor/refinement'))
 import render_slots
 import numpy as np
@@ -81,12 +81,24 @@ cap_observations=[q for q in cap_observations if q['confidence']=='visible cap r
 cap_targets=np.array([q['world_image_xy']for q in cap_observations]);cap_uncertainty=np.array([q['uncertainty_pixels']for q in cap_observations])
 view=np.array([0,S,C]);projection=np.array([[1,0,0],[0,-C,S]])
 cap_samples=np.array([target+[dx,dy]for target in cap_targets for dy in(-2,0,2)for dx in(-2,0,2)])
+shaft_rows=[]
+if args.shaft_trace:
+ for row in json.loads(args.shaft_trace.read_text())['observations']:
+  if row['confidence']!='high' or row['associated_cap']not in {q['id']for q in cap_observations}:continue
+  ends=np.array(row['map_coordinates']['axis_visible']);direction=ends[1]-ends[0];normal=np.array([-direction[1],direction[0]])/np.linalg.norm(direction);center=ends[0]+np.linspace(0,1,9)[:,None]*direction
+  samples=np.array([point+normal*d for point in center for d in(-row['uncertainty_px'],0,row['uncertainty_px'])]);shaft_rows.append(dict(id=row['id'],cap=row['associated_cap'],start=len(cap_samples),end=len(cap_samples)+len(samples)));cap_samples=np.concatenate([cap_samples,samples])
+last_shaft_evidence=[]
 triangle_owners=np.concatenate([np.full(len(body['triangles']),i)for i,body in enumerate(base['bodies'])])
 def cap_evidence(points,parameters):
+ global last_shaft_evidence
  effective_axis=Rotation.from_euler('y',parameters[15],degrees=True).as_matrix()@axis
  triangles=np.concatenate([points[i][body['triangles']]for i,body in enumerate(base['bodies'])]);uv=triangles@projection.T;depth=triangles@view;normal=np.cross(triangles[:,1]-triangles[:,0],triangles[:,2]-triangles[:,0]);alignment=abs(normal@effective_axis)/np.maximum(np.linalg.norm(normal,axis=1),1e-12);iscap=alignment>.85
  edge1=uv[:,1]-uv[:,0];edge2=uv[:,2]-uv[:,0];den=edge1[:,0]*edge2[:,1]-edge1[:,1]*edge2[:,0];safe=np.where(abs(den)>1e-10,den,1);delta=cap_samples[:,None,:]-uv[None,:,0,:];u=(delta[:,:,0]*edge2[None,:,1]-delta[:,:,1]*edge2[None,:,0])/safe;v=(edge1[None,:,0]*delta[:,:,1]-edge1[None,:,1]*delta[:,:,0])/safe;w=1-u-v;inside=(u>=-1e-8)&(v>=-1e-8)&(w>=-1e-8)&(abs(den)[None,:]>1e-10);z=w*depth[None,:,0]+u*depth[None,:,1]+v*depth[None,:,2];z=np.where(inside,z,-np.inf);nearest=z.argmax(1);valid=np.isfinite(z.max(1));endgrain=valid&iscap[nearest];owners=np.where(valid,triangle_owners[nearest],-1)
- return [{'cap':observation['id'],'center_is_physical_end':bool(endgrain[i*9+4]),'center_owner':int(owners[i*9+4]),'visible_end_samples':int(endgrain[i*9:(i+1)*9].sum()),'sample_count':9,'sample_owners':owners[i*9:(i+1)*9].tolist()}for i,observation in enumerate(cap_observations)]
+ evidence=[{'cap':observation['id'],'center_is_physical_end':bool(endgrain[i*9+4]),'center_owner':int(owners[i*9+4]),'visible_end_samples':int(endgrain[i*9:(i+1)*9].sum()),'sample_count':9,'sample_owners':owners[i*9:(i+1)*9].tolist()}for i,observation in enumerate(cap_observations)]
+ cap_owners={q['cap']:q['center_owner']for q in evidence};last_shaft_evidence=[]
+ for row in shaft_rows:
+  expected=cap_owners[row['cap']];sample_owners=owners[row['start']:row['end']].reshape(-1,3);matches=np.any(sample_owners==expected,axis=1)&(expected>=0);last_shaft_evidence.append(dict(id=row['id'],cap=row['cap'],owner=expected,matching_medial_samples=int(matches.sum()),sample_count=len(matches),first_hit_owners=sample_owners.tolist()))
+ return evidence
 def cap_cost(points,parameters):
  evidence=cap_evidence(points,parameters)
  # No body identity is assigned from nearest centers. Visible end geometry,
@@ -95,7 +107,7 @@ def cap_cost(points,parameters):
  # Cap06's traced center lies on a bevel/side boundary, but its region already
  # has visible end faces. Preserve that evidence instead of forcing its center.
  distinct_penalty=1500*(len(evidence)-len({q['center_owner']for q in evidence if q['center_is_physical_end']}))if args.distinct_observed_ends else 0
- return distinct_penalty+sum(1500*(center_required[q['cap']] and not q['center_is_physical_end'])+100*max(0,minimum_samples[q['cap']]-q['visible_end_samples'])for q in evidence)
+ return distinct_penalty+400*sum(q['sample_count']-q['matching_medial_samples']for q in last_shaft_evidence)+sum(1500*(center_required[q['cap']] and not q['center_is_physical_end'])+100*max(0,minimum_samples[q['cap']]-q['visible_end_samples'])for q in evidence)
 def construct_cap_offsets(parameters):
  parameters=np.array(parameters).copy();points,_=geometry(parameters)
  if points is None:return parameters
@@ -118,7 +130,7 @@ def coverage(parameters,full=False):
  mask=np.array(im);missing=int((alpha&~mask).sum());extra=int((mask&~alpha).sum());cost=missing*10+(100*max(0,missing-376)if args.pose_scope=='transition-frame0'else 0)+float(np.minimum(outside_distance[mask&~alpha],12).sum())+.001*np.square(parameters[2:12]).sum()+4*cap_cost(points,parameters)
  return (cost,missing,extra,mask,points,c)if full else cost
 # Native original stack bbox is x502..632,y460..566; fit translation and end staggering only.
-bounds=[(552,583),(975,1030)]+[(-28,28)]*10+[(0,12)]*3+[(-args.yaw_limit,args.yaw_limit)]
+bounds=[(552,583),(940,1030)if args.pose_scope=='static-ready'else(975,1030)]+[(-28,28)]*10+[(0,12)]*3+[(-args.yaw_limit,args.yaw_limit)]
 initial_parameters=json.loads((OUTBASE/args.seed_fit if args.seed_fit else OUTBASE/'root-endpoint-input-oct20-v1/source-fit-v1/fit.json').read_text())['fit_parameters']
 if args.preflight:
  checked=coverage(np.array(initial_parameters),True)
@@ -140,4 +152,6 @@ cost,missing,extra,mask,points,c=coverage(result.x,True)
 plane=course_centers(result.x[12:15]);contact=[];yaw=Rotation.from_euler("y",result.x[15],degrees=True).as_matrix();effective_axis=yaw@axis
 for a,b in last_supports:contact.append(dict(pair=[a,b],cross_section_gap=float(np.linalg.norm(plane[a]-plane[b])-r[a]-r[b]),minimum_axial_overlap=float(min((points[a]@effective_axis).max(),(points[b]@effective_axis).max())-max((points[a]@effective_axis).min(),(points[b]@effective_axis).min()))))
 report=dict(constructive_distinct_end_center_assignment=constructed_distinct_caps,distinct_observed_ends_required=args.distinct_observed_ends,pose_scope=args.pose_scope,source_image=str(source_path),source_sha256=hashlib.sha256(source_path.read_bytes()).hexdigest(),cap_trace=str(cap_trace_path),cap_trace_sha256=hashlib.sha256(cap_trace_path.read_bytes()).hexdigest(),all_lower_support_checks=args.general_supports,source_coverage_not_worse_than_frozen_initial=missing<=376 if args.pose_scope=='transition-frame0' else None,visible_endcap_evidence=cap_evidence(points,result.x),status='PRIVATE_VISIBLE_ENDCAP_GEOMETRY_REQUIRES_SAVED_CONTACT_AND_SOURCE_REVIEW',constant_body_count=10,geometry='Exact retained terminal logs rotated and translated; no scaling or fabricated body disappearance',layers=layers,radii=r,bottom_course_gaps=result.x[12:15].tolist(),common_axis=effective_axis.tolist(),initial_yaw_degrees=float(result.x[15]),fit_parameters=result.x.tolist(),source_pixels=int(alpha.sum()),missing_source_alpha=missing,extra_projected_pixels=extra,objective=float(cost),contact_pairs=contact,poses=[dict(index=i,center=c[i].tolist(),rotation=(yaw@rotations[i]).tolist(),baseline_center=centers[i].tolist())for i in range(10)],limits=['A4+3+2+1pile is a private alternative to approved21-body inference; no existing approval applies.','Five visible cap regions constrain actual first-hit end faces, with3pixel tracing uncertainty; ambiguous regions are not forced to distinct bodies.','Exact polygonal two-support intersections are included in every fitting evaluation; saved3D meshes and current finite bank still need independent verification.','Course identities are a declared hidden-depth hypothesis, tested against actual visible end-face ownership; terminal travel order does not establish initial course identity.',f'Whole pile yaw bounded within{args.yaw_limit}degrees; this is a search constraint, not measured source evidence. Contact geometry rigidly invariant before saved-mesh bank recheck.','No source RGB, terminal geometry, or canonical files changed.'])
+report['search_bounds']=bounds
+report['shaft_trace']=str(args.shaft_trace)if args.shaft_trace else None;report['shaft_owner_evidence']=last_shaft_evidence
 (O/'fit.json').write_text(json.dumps(report,indent=2)+'\n');Image.fromarray(mask.astype('uint8')*255).save(O/'candidate-silhouette.png');canvas=Image.new('RGB',(source.width*3,source.height),(35,35,35));canvas.paste(source,(0,0),source);canvas.paste(Image.fromarray(mask.astype('uint8')*180),(source.width,0));overlay=np.zeros((*alpha.shape,3),dtype='uint8');overlay[alpha&mask]=[90,150,90];overlay[alpha&~mask]=[255,70,70];overlay[mask&~alpha]=[70,130,255];canvas.paste(Image.fromarray(overlay),(source.width*2,0));canvas.resize((canvas.width*2,canvas.height*2),Image.Resampling.NEAREST).save(O/'source-silhouette-comparison.png');print(json.dumps({k:report[k]for k in ['missing_source_alpha','extra_projected_pixels','source_pixels','objective','visible_endcap_evidence']}));render_slots.release()
