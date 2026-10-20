@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT/'level-edito
 from render_slots import acquire,release
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--pool',required=True);args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);base=ROOT/'level-editor/work/active/croisement02/cart-motion-completion-oct13-v1/north-cart';inp=base/'box-texture-input-v1';gen=base/'box-approved-texture-generation-v1/generation-short-no-mask-with-lighting-openrouter-with-auxiliary';out=base/'box-texture-bake-v5';out.mkdir(exist_ok=False);sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();scope=json.loads((inp/'scope.json').read_text());assert sha(inp/'input-model.blend')==scope['editable_sha256'];acquire(directory=args.pool)
+ p=argparse.ArgumentParser();p.add_argument('--pool',required=True);args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);base=ROOT/'level-editor/work/active/croisement02/cart-motion-completion-oct13-v1/north-cart';inp=base/'box-texture-input-v1';gen=base/'box-approved-texture-generation-v1/generation-short-no-mask-with-lighting-openrouter-with-auxiliary';out=base/'box-texture-bake-v6';out.mkdir(exist_ok=False);sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();scope=json.loads((inp/'scope.json').read_text());assert sha(inp/'input-model.blend')==scope['editable_sha256'];acquire(directory=args.pool)
  try:
   import bpy,numpy as np
   from PIL import Image
@@ -23,7 +23,7 @@ def main():
     direction,right,up,dist,indices=views[best];px=np.clip(np.floor((pos-center)@right/scale*256+128).astype(int),0,255);py=np.clip(np.floor(128-(pos-center)@up/scale*256).astype(int),0,255);assert np.all(dist[py[unknown],px[unknown]]<=8),(fi,float(dist[py[unknown],px[unknown]].max()));gy=indices[0,py,px];gx=indices[1,py,px];colors[unknown,:3]=filled[gy[unknown]+best//4*256,gx[unknown]+best%4*256,:3]
    else:
     # The underside is absent from the eight elevated cameras; infer its timber from one generated side.
-    gx=np.clip((80+weights[:,1]*80).astype(int),80,160);gy=np.clip((145+weights[:,2]*35).astype(int),145,180);assert np.all(mask[gy+0,gx+512]);colors[unknown,:3]=filled[gy[unknown],gx[unknown]+512,:3];method='inferred underside timber reused from generated view2 side, no source claim'
+    all_world=np.array([list(box.matrix_world@v.co)for v in box.data.vertices]);bottom=all_world[all_world[:,2]<all_world[:,2].min()+.001];bu=np.array([.996222198,-.086841099,0]);bv=np.array([.086841099,.996222198,0]);ur=(pos@bu-(bottom@bu).min())/np.ptp(bottom@bu);vr=(pos@bv-(bottom@bv).min())/np.ptp(bottom@bv);gx=np.clip((80+ur*80).astype(int),80,160);gy=np.clip((145+vr*35).astype(int),145,180);assert np.all(mask[gy+0,gx+512]);colors[unknown,:3]=filled[gy[unknown],gx[unknown]+512,:3];method='inferred underside timber reused from generated view2 side, no source claim'
    colors[unknown,3]=0;tile=np.zeros((128,128,4),np.uint8);tile[valid]=colors;_,near=distance_transform_edt(~valid,return_indices=True);tile[~valid]=tile[near[0,~valid],near[1,~valid]];tx=fi%4*128;ty=fi//4*128;atlas[ty:ty+128,tx:tx+128]=tile
    for li,(x,y)in zip(face.loop_indices,[(4,4),(124,4),(4,124)]):uv.data[li].uv=((tx+x+.5)/512,1-(ty+y+.5)/384)
    records.append(dict(face=fi,known_samples=int(known.sum()),generated_samples=int(unknown.sum()),view=best,method=method,maximum_generated_padding_distance=float(dist[py[unknown],px[unknown]].max())if face.material_index!=0 and scores[best]>.1 and unknown.any()else 0))
