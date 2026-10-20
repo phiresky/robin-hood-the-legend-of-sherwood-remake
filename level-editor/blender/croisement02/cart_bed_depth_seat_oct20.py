@@ -3,7 +3,7 @@ import argparse,json,math,sys,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT/'level-editor/refinement'))
 from render_slots import acquire,release
-p=argparse.ArgumentParser();p.add_argument('--lane',type=Path,required=True);p.add_argument('--pool',required=True);a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);B=a.lane;O=B/'bed-depth-seated-v1';O.mkdir(exist_ok=False)
+p=argparse.ArgumentParser();p.add_argument('--lane',type=Path,required=True);p.add_argument('--pool',required=True);a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);B=a.lane;O=B/'bed-depth-seated-v2';O.mkdir(exist_ok=False)
 if shutil.disk_usage(O).free<10*1024**3:raise RuntimeError('10 GiB free required')
 acquire(directory=a.pool)
 try:
@@ -12,9 +12,17 @@ try:
  from mathutils.bvhtree import BVHTree
  bpy.ops.wm.open_mainfile(filepath=str(B/'bed-fracture-v4/candidate.blend'));scene=bpy.context.scene;scene.frame_set(100);bpy.context.view_layer.update();pieces=[o for o in scene.objects if o.type=='MESH'and not o.hide_render];s=math.sin(math.radians(35));c=math.cos(math.radians(35));ray=np.array([0,-c,s]);proj=np.array([[1,0,0],[0,-s,-c]])
  base={o.name:np.array([list(o.matrix_world@v.co)for v in o.data.vertices])for o in pieces};mats={o.name:o.matrix_world.copy()for o in pieces}
- def box(vertices):
-  center=vertices.mean(0);_,_,axes=np.linalg.svd(vertices-center,full_matrices=False);p=(vertices-center)@axes.T;low=p.min(0);high=p.max(0);return center+(low+high)/2@axes,axes,(high-low)/2
- boxes={name:box(v)for name,v in base.items()}
+ def box(ob,vertices):
+  normals=[];normal_matrix=np.linalg.inv(np.array(ob.matrix_world)[:3,:3]).T
+  for face in sorted(ob.data.polygons,key=lambda f:f.area,reverse=True):
+   n=normal_matrix@np.array(face.normal);length=np.linalg.norm(n)
+   if length<1e-10:continue
+   n/=length
+   if all(abs(n@old)<.99 for old in normals):normals.append(n)
+   if len(normals)==2:break
+  if len(normals)!=2:raise RuntimeError('No rectangular fragment axes '+ob.name)
+  x=normals[0];y=normals[1]-x*(normals[1]@x);y/=np.linalg.norm(y);axes=np.array([x,y,np.cross(x,y)]);center=vertices.mean(0);p=(vertices-center)@axes.T;low=p.min(0);high=p.max(0);return center+((low+high)/2)@axes,axes,(high-low)/2
+ boxes={o.name:box(o,base[o.name])for o in pieces}
  def penetrates(a,b):
   ca,aa,ea=a;cb,ab,eb=b;axes=list(aa)+list(ab)+[np.cross(x,y)for x in aa for y in ab];d=cb-ca
   for axis in axes:
@@ -34,7 +42,7 @@ try:
  # Revert the single provisional hinge before a shared source-ray contact correction.
  hinge=next(o for o in group if o.name=='Retained bed lane 5 piece 2')
  from mathutils import Matrix
- pivot=Vector((1365.5,-593.333333,24));hinge.matrix_world=Matrix.Translation(pivot)@Matrix.Rotation(math.radians(12),4,'X')@Matrix.Translation(-pivot)@hinge.matrix_world;bpy.context.view_layer.update();base[hinge.name]=np.array([list(hinge.matrix_world@v.co)for v in hinge.data.vertices]);mats[hinge.name]=hinge.matrix_world.copy();boxes[hinge.name]=box(base[hinge.name])
+ pivot=Vector((1365.5,-593.333333,24));hinge.matrix_world=Matrix.Translation(pivot)@Matrix.Rotation(math.radians(12),4,'X')@Matrix.Translation(-pivot)@hinge.matrix_world;bpy.context.view_layer.update();base[hinge.name]=np.array([list(hinge.matrix_world@v.co)for v in hinge.data.vertices]);mats[hinge.name]=hinge.matrix_world.copy();boxes[hinge.name]=box(hinge,base[hinge.name])
  def stump_clear(name,t):
   vertices=base[name]+ray*t;tree=BVHTree.FromPolygons([Vector(v)for v in vertices],polys[name]);return all(not tree.overlap(st)for st in stumps)
  tgroup=None
@@ -67,5 +75,5 @@ try:
  scene.render.resolution_x=scene.render.resolution_y=600;scene.render.resolution_percentage=100;scene.render.film_transparent=True;scene.camera.data.ortho_scale=220;target=Vector((1300,-590,20))
  for name,rv in [('native',Vector(ray)),('overhead',Vector((0,-.01,1))),('reverse',Vector((0,c,s)))]:
   scene.camera.location=target+rv*1000;scene.camera.rotation_euler=(target-scene.camera.location).to_track_quat('-Z','Y').to_euler();scene.render.filepath=str(O/f'{name}.png');bpy.ops.render.render(write_still=True)
- (O/'report.json').write_text(json.dumps({'status':'PRIVATE_TERMINAL_DEPTH_SEATING_REQUIRES_SOURCE_AND_CONTACT_REVIEW','bed_group_depth_shift':tgroup,'rows':rows,'obb_penetrations':crossings,'limits':['PCA bounding-box collision check is conservative for these rectangular fragments.','Stump crossing uses triangle intersections; containment needs independent verification.','Source projection preserved, but original terminal shape already a new private hypothesis.','No complete66..99 motion or canopy/body wall completion claim.']},indent=2)+'\n')
+ (O/'report.json').write_text(json.dumps({'status':'PRIVATE_TERMINAL_DEPTH_SEATING_REQUIRES_SOURCE_AND_CONTACT_REVIEW','bed_group_depth_shift':tgroup,'rows':rows,'obb_penetrations':crossings,'limits':['Face-normal orthogonal boxes bound these rectangular fragments; independent containment audit remains required.','Stump crossing uses triangle intersections; containment needs independent verification.','Source projection preserved, but original terminal shape already a new private hypothesis.','No complete66..99 motion or canopy/body wall completion claim.']},indent=2)+'\n')
 finally:release()
