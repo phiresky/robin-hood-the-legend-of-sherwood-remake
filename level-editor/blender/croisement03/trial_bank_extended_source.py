@@ -4,7 +4,7 @@ from pathlib import Path
 import bpy,numpy as np
 from mathutils import Vector
 from PIL import Image
-args=sys.argv[sys.argv.index('--')+1:];folder,source,proposal,out,pool=map(Path,args);assert pool.name=='render-slots'and pool.parent.name=='lincoln-refinement';assert not out.exists();sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'level-editor/refinement'));from render_slots import acquire,release
+args=sys.argv[sys.argv.index('--')+1:];assert len(args) in (5,6);folder,source,proposal,out,pool=map(Path,args[:5]);expected_source_pixels=int(args[5]) if len(args)==6 else 29000;assert pool.name=='render-slots'and pool.parent.name=='lincoln-refinement';assert not out.exists();sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'level-editor/refinement'));from render_slots import acquire,release
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def guard():
  assert int(next(l.split()[1]for l in Path('/proc/meminfo').read_text().splitlines()if l.startswith('MemAvailable:')))*1024>=10*1024**3
@@ -14,7 +14,7 @@ try:
  guard();model=folder/'worker.blend';pin=sha(model);bpy.ops.wm.open_mainfile(filepath=str(model.resolve()));scene=bpy.context.scene;layout=json.loads((folder/'atlas-layout.json').read_text());old=np.array(Image.open(folder/'exact-native-stone-atlas.png').convert('RGBA'));src=np.array(Image.open(source).convert('RGBA'));assign={};details=[];geometry={};cache={}
  for tile in layout['tiles']:
   block=old[tile['ay']:tile['ay']+tile['h'],tile['ax']:tile['ax']+tile['w']];ys,xs=np.where(block[:,:,3]>0);assign[(tile['name'],tile['face'])]=set(zip((xs+tile['l']).tolist(),(ys+tile['t']).tolist()))
- original={k:set(v)for k,v in assign.items()};unique=set(p for ps in assign.values()for p in ps);assert len(unique)==29000
+ original={k:set(v)for k,v in assign.items()};unique=set(p for ps in assign.values()for p in ps);assert len(unique)==expected_source_pixels
  for name,_ in assign:
   if name in cache:continue
   o=scene.objects[name];o.data.calc_loop_triangles();vs=np.array([list(o.matrix_world@v.co)for v in o.data.vertices]);faces=[tuple(p.vertices)for p in o.data.polygons];geometry[name]=(vs.tolist(),faces);coordinate_keys=[tuple(round(float(c),5)for c in v)for v in vs];coordinate_faces={key:set()for key in coordinate_keys};incident={i:set()for i in range(len(vs))};triangles={i:[]for i in range(len(faces))}
