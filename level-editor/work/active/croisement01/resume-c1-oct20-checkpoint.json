@@ -1,5 +1,5 @@
 {
-  "time": "2026-10-20T00:57:20.840869+00:00",
+  "time": "2026-10-20T01:11:33.595613+00:00",
   "owner": "resume_c1_oct19b",
   "completed_jobs": {
     "5237": "Tree16 min-Z guard failed; no export",
@@ -13,18 +13,19 @@
     "61041": "terminal143 before admission/no outputs",
     "72166": "terminal0 Tree13/15 wood inputs complete and personally reviewed",
     "69810": "terminal0 foot material inventory; active UV sampling not authoritative until explicit UV node checked",
-    "98914": "terminal1 foliage export requires linked Principled base-color; no valid GLB"
+    "98914": "terminal1 foliage export requires linked Principled base-color; no valid GLB",
+    "56159": "terminal0 shader graph: crown emission-only link, base color unlinked; wood explicit Owned source / exterior UV",
+    "51155": "terminal0 152plane samples:548unfilled/padding taps60generated;26blue allgenerated,no protected taps"
   },
   "live_jobs": {
-    "56159": "Tree16 shader graph/explicit UV diagnostic, FIFO waiting",
-    "51155": "Tree16 exact shader-bound UV foot crossing and linear-tap provenance diagnostic, FIFO waiting"
+    "61535": "Tree16 private exportV3 guarded temporary emission mapping; FIFO waiting"
   },
   "ready_input_cards": [
     "tree23-texture-preparation-oct19-v1/ready-cards-oct20-v2.json",
     "five-tree-texture-preparation-oct19-v1/ready-trees09-10-12-inputs-oct20-v1.json",
     "five-tree-texture-preparation-oct19-v1/ready-trees13-15-inputs-oct20-v1.json"
   ],
-  "tree16": "Actual plane intersection76triangles over11.606x4.879contour. Thin teal rim and stretched bark in groundcloseups; foot material diagnostic needed before correction/export. No geometry change; preserve terrain.",
+  "tree16": "Support verified. Thin teal rim arises in inferred generated atlas taps adjacent to unfilled padding. No protected-source taps at ground contour. Preserve source model andterrain; private GLB conversion and finalnative review remain.",
   "tree17": "Export model21b73a279cba45732cd2aa7d5e191ae092485bc7888a01af7db05658bb83d186; exact group009 pivot. Appearance still pendingNext42.",
   "remaining": "All six tree texture-input cards ready for grouped input approval before synthesis. Tree16 shader conversion and foot rim diagnosis, native integration; Tree17 pending Next42 appearance approval/integration. Source/terrain ownership and runtime integration remain.",
   "canonical_changes": false,

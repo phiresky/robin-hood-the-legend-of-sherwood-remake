@@ -1,0 +1,229 @@
+[
+  {
+    "object": "Tree16 source-fitted wood",
+    "uv_layers": [
+      "Native source projection",
+      "Owned source / exterior"
+    ],
+    "active_uv": "Native source projection",
+    "materials": [
+      {
+        "name": "Neutral shape diagnostic.001",
+        "properties": {},
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED"
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ]
+        ]
+      },
+      {
+        "name": "Tree16 qualified native bark; no inferred RGB.001",
+        "properties": {},
+        "nodes": [
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          },
+          {
+            "name": "Emission",
+            "type": "EMISSION"
+          },
+          {
+            "name": "Mix (Legacy)",
+            "type": "MIX_RGB"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "context.png.001",
+            "size": [
+              145,
+              443
+            ],
+            "interpolation": "Closest",
+            "extension": "CLIP"
+          },
+          {
+            "name": "Image Texture.001",
+            "type": "TEX_IMAGE",
+            "image": "qualified-mask-crop.png.001",
+            "size": [
+              145,
+              443
+            ],
+            "interpolation": "Closest",
+            "extension": "CLIP"
+          }
+        ],
+        "links": [
+          [
+            "Image Texture",
+            "Color",
+            "Mix (Legacy)",
+            "Color2"
+          ],
+          [
+            "Image Texture.001",
+            "Color",
+            "Mix (Legacy)",
+            "Factor"
+          ],
+          [
+            "Mix (Legacy)",
+            "Color",
+            "Emission",
+            "Color"
+          ],
+          [
+            "Emission",
+            "Emission",
+            "Material Output",
+            "Surface"
+          ]
+        ]
+      },
+      {
+        "name": "Tree16 source-fitted wood / owned exterior",
+        "properties": {
+          "source_ownership_bake": true,
+          "source_ownership_label": "exterior",
+          "source_ownership_fill": "neutral",
+          "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+          "projection_preserve": true,
+          "reprojection_source_sha256": "e6c41651511d5e593c2df079cccbfd4c5c272d79ae662943b1bea74cd6f97ec6",
+          "generated_source_sha256": "6ac2b3f47af85ca7934b71ed3d168303e3af9b504e203f93974e627a9bf2597f",
+          "generated_camera_manifest": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement01/operations/approved-next24-next25-integration-v1/tree16-contrasting-inputs-v3/wood/bake-input-v4/experiment/baked-v1-sampling-views.json",
+          "generated_approved_input_sha256": "afecc1af90f508fa6313ad9fcf4865b1ee710e11534693f5ef25fc8e614eaad2",
+          "generated_source_mask_manifest": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement01/operations/approved-next24-next25-integration-v1/tree16-wood-fill-v2/source-masks.json",
+          "generated_source_mask_evidence_sha256": "5ae6f0c4d7b5c94f34b5e076868c8f536c1a59f38ab381407ed1efa3e1a514c2"
+        },
+        "nodes": [
+          {
+            "name": "UV Map",
+            "type": "UVMAP",
+            "uv_map": "Owned source / exterior"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "Tree16 generated wood with six native grazing texels restored",
+            "size": [
+              2048,
+              4222
+            ],
+            "interpolation": "Linear",
+            "extension": "REPEAT"
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          }
+        ],
+        "links": [
+          [
+            "UV Map",
+            "UV",
+            "Image Texture",
+            "Vector"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Material Output",
+            "Surface"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "object": "Tree16 complete inferred crown; leaf clusters",
+    "uv_layers": [
+      "Foliage UV"
+    ],
+    "active_uv": "Foliage UV",
+    "materials": [
+      {
+        "name": "C1 inferred leaf coverage from permitted Leicester reference.002",
+        "properties": {
+          "foliage_physical_opacity": true,
+          "opacity_semantics": "physical-coverage",
+          "foliage_card_sides": "double-sided",
+          "foliage_alpha_cutoff": 0.5,
+          "foliage_observed": false,
+          "source_ownership_semantics": "separate-mask",
+          "source_ownership_channel": "vertex-color-r",
+          "inferred_reference_alpha": true,
+          "generated_source_sha256": "b0e26cc60283249bfb0b2ab7a7d7970f1a6d0f897f1a6483b87459cfc420825a",
+          "texture_review_status": "candidate-review-pending",
+          "appearance_semantics": "Generated inferred leaf RGB with baked map lighting; original physical alpha unchanged."
+        },
+        "nodes": [
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "frozen-physical-alpha-input.png.001",
+            "size": [
+              145,
+              93
+            ],
+            "interpolation": "Closest",
+            "extension": "CLIP"
+          },
+          {
+            "name": "UV Map",
+            "type": "UVMAP",
+            "uv_map": "Foliage UV"
+          },
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED"
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          }
+        ],
+        "links": [
+          [
+            "UV Map",
+            "UV",
+            "Image Texture",
+            "Vector"
+          ],
+          [
+            "Image Texture",
+            "Alpha",
+            "Principled BSDF",
+            "Alpha"
+          ],
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Principled BSDF",
+            "Emission Color"
+          ]
+        ]
+      }
+    ]
+  }
+]
