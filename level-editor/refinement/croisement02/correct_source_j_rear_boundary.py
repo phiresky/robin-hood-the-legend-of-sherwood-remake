@@ -1,0 +1,5 @@
+"""Restore the source-visible near-J shaft while retaining its observed end face."""
+from pathlib import Path
+import argparse,json
+import numpy as np
+R=Path(__file__).resolve().parents[3];D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';p=argparse.ArgumentParser();p.add_argument('--candidate',required=True);p.add_argument('--output',required=True);p.add_argument('--rear-x-shift',type=float,default=-1);a=p.parse_args();f=json.loads((D/a.candidate/'fit.json').read_text());v=np.array(f['custom_vertices'][16]);axis=np.array(f['axes'][16]);observed=(v@axis)>=(v@axis).max()-1e-5;rear=v[:,0]<580;assert not np.any(rear&observed);v[rear,0]+=a.rear_x_shift;f['custom_vertices'][16]=v.tolist();f['J_medium_shaft_correction']={'rear_x_shift':a.rear_x_shift,'observed_near_cap_unchanged':True,'reason':'Restore first medium-confidence near-J shaft station within existing3px source interval.'};out=D/a.output;out.mkdir(exist_ok=True);assert not(out/'fit.json').exists();(out/'fit.json').write_text(json.dumps(f,indent=2)+'\n')
