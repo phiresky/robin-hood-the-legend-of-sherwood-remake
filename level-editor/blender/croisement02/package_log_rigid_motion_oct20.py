@@ -33,6 +33,6 @@ try:
   assert worst<.001,(sample['tick'],worst);errors.append({'tick':sample['tick'],'max_saved_world_vertex_error':worst})
  objects=[bpy.data.objects[f'Source-sized static log {i:02d}']for i in range(18)];scene.frame_set(1);bpy.ops.object.select_all(action='DESELECT')
  for obj in objects:obj.select_set(True)
- bpy.context.view_layer.objects.active=objects[0];bpy.ops.export_scene.gltf(filepath=str(O/'model.glb'),export_format='GLB',use_selection=True,export_animations=True,export_frame_range=True,export_force_sampling=True,export_yup=True)
+ bpy.context.view_layer.objects.active=objects[0];bpy.ops.export_scene.gltf(filepath=str(O/'model.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='SCENE',export_frame_range=True,export_force_sampling=True,export_yup=True,export_cameras=False,export_lights=False)
  (O/'validation.json').write_text(json.dumps({'status':'PRIVATE_SAVED_RIGID_MOTION_REQUIRES_VISUAL_REVIEW','motion_source_sha256':hashlib.sha256((I/'motion.json').read_bytes()).hexdigest(),'model_sha256':hashlib.sha256((O/'model.blend').read_bytes()).hexdigest(),'glb_sha256':hashlib.sha256((O/'model.glb').read_bytes()).hexdigest(),'pieces':18,'source_clock_hz':25,'key_clock_hz':100,'samples':errors,'limitations':['Inferred kinematic depth and rigid trajectories; no physical-simulator fidelity claimed.','Static appearance retained; newly exposed terminal contact faces need separate texture approval.','GLB playback verification remains separate from saved Blender vertex audit.']},indent=2)+'\n')
 finally:release()

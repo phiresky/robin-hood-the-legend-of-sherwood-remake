@@ -63,6 +63,7 @@ for sample in m['samples']:
      if not valid.any():
       ei=np.array([px[b]-px[a]for face in hulls[i].simplices for a,b in zip(face,np.roll(face,1))]);ej=np.array([py[b]-py[a]for face in hulls[j].simplices for a,b in zip(face,np.roll(face,1))]);cross=np.cross(ei[:,None,:],ej[None,:,:]).reshape(-1,3);length=np.linalg.norm(cross,axis=1);cross=cross[length>1e-7]/length[length>1e-7,None];cross=np.where((((px.mean(0)-py.mean(0))@cross.T)>=0)[:,None],cross,-cross);axes=np.concatenate([axes,cross]);pg=(px@axes.T).min(0)-(py@axes.T).max(0);cg=(x@axes.T).min(0)-(y@axes.T).max(0);valid=pg>=-1e-5
      assert valid.any(),(tick,i,j,'previous separator absent')
+     if np.any(valid&(cg>=clearance-1e-5)):continue
      ids=np.flatnonzero(valid);k=ids[np.argmin((clearance-cg[ids])**2/np.einsum('bi,ij,bj->b',axes[ids],Hi,axes[ids]))];n=axes[k];row=np.zeros((18,3));row[i]=n;row[j]=-n;pair_constraints[j,i]=(row.ravel(),clearance-float(cg[k])+n@(offset[i]-offset[j]));added+=1
   iterations.append({'iteration':iteration,'new_pair_constraints':added,'new_bank_constraints':bank_added,'worst_candidate_axis_gap':worst})
   if not added and not bank_added and all((v+offset[i])[:,1].min()>=-.00001 for i,v in enumerate(vs)):break
