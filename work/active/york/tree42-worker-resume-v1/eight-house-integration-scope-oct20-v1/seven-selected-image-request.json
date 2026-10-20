@@ -1,0 +1,305 @@
+{
+  "status": "METADATA_VERIFIED_BINARY_HASHES_TO_VERIFY",
+  "files": [
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-corner-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": "960cd1efc765c5fbd2b6f131a62f1a7c2b507bdb0ef03a00c52e2ea7cae51fc8",
+      "role": "selected raw generation"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-corner-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "e9d28947a9790a5f2c5dc495fa4e1821d03f3e230d045088184524c7349adda3",
+      "role": "selected protected composite"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-corner-house/input.png",
+      "sha256": "5ec9036d3cfdbc1480379622ddbaa75f358337aa5e746201de0f38afd6862905",
+      "role": "approved synthesis input.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-corner-house/mask.png",
+      "sha256": "044fe629f9af93a15d516f07e16c20fa904d4b618020886316659a5b2dd1c695",
+      "role": "approved synthesis mask.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-corner-house/solid.png",
+      "sha256": "45e61a595dc027b095add9698af3a6b383187446b1f17c29776dc7c9434eaa51",
+      "role": "approved synthesis solid.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/material-references/corner-shingles.png",
+      "sha256": "b63c5c36598e2bb01491894395720caad8d8375e53b0b5e6b82e54559491018a",
+      "role": "supplementary material reference"
+    },
+    {
+      "path": ".worktrees/york-eight-static-refinement-oct12/level-editor/work/active/york/york-eight-static-oct12-v1/assets/york-southwest-square-corner-house/source-covered.png",
+      "sha256": "b52b752a520ffb1b061c697aface9e3d3464cf30d6cf71eb5e1afc89c940fb69",
+      "role": "reference source crop provenance"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/material-references/narrow-stone.png",
+      "sha256": "ba2df14c84525099522196b60b1026bece90b09ecd92858547e744934b99e22f",
+      "role": "supplementary material reference"
+    },
+    {
+      "path": ".worktrees/york-eight-static-refinement-oct12/level-editor/work/active/york/york-eight-static-oct12-v1/assets/york-southwest-square-narrow-gable-house/source-covered.png",
+      "sha256": "31de29b70995b083babdc8c779609819d1812af30c1918d7a22b3edf0b3ad870",
+      "role": "reference source crop provenance"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/material-references/east-plaster-timber.png",
+      "sha256": "8a2ab13fb2c3f63b05c36460f6767f9df8f2a91b4188578c29de15bec1706ba9",
+      "role": "supplementary material reference"
+    },
+    {
+      "path": ".worktrees/york-eight-static-refinement-oct12/level-editor/work/active/york/york-eight-static-oct12-v1/assets/york-southwest-square-east-timber-house/source-covered.png",
+      "sha256": "b0fca7a1d159d4f59d8a8ac26595e2ae466e883b9ed3192b350f682abcfecf96",
+      "role": "reference source crop provenance"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-north-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": "efa59a93ac92defdb4db742f420c1aed576c0ec9f3c06712ec8b5ac8c2a978c6",
+      "role": "selected raw generation"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-north-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "eae0316256f3ced9ac74ceb7fe3041ccad7ccf508671c406c32901fb137f53be",
+      "role": "selected protected composite"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-north-house/input.png",
+      "sha256": "d925297d37270de80651af7b7dab1cb910f7ea93438d5d570244e1c84b98f854",
+      "role": "approved synthesis input.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-north-house/mask.png",
+      "sha256": "82cf538de0351e310374ed445d9445a77a7930a71fbd4e775bd8590e82833979",
+      "role": "approved synthesis mask.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-north-house/solid.png",
+      "sha256": "e28b59d626e3aaeca3863acf9e3a5f1d2f24a26775da924bef57a695332fa695",
+      "role": "approved synthesis solid.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/material-references/corner-timber.png",
+      "sha256": "1105fce5fbb6ecc460dad2736718234659e2a143e299338b7ab0736237399851",
+      "role": "supplementary material reference"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/material-references/corner-stone.png",
+      "sha256": "d4a79e2b6dbad8a5864dfeadae3aa5ddc3f10f3c431ea1a3958b61ee5f96352b",
+      "role": "supplementary material reference"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-northwest-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": "08bd7c2c20629c57ded66fdadd99f1c6d25d9dbb5953a7c5cd21ed6cf21fcb24",
+      "role": "selected raw generation"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-northwest-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "badf2d1e847db0191dc7c94f5beb5782fb8c1a0a0a91e141eee085ea2b580c7f",
+      "role": "selected protected composite"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-northwest-house/input.png",
+      "sha256": "b124e345d9bc691390df5b2f22721986caa76aef27a9697fd9e4c54a27379bd0",
+      "role": "approved synthesis input.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-northwest-house/mask.png",
+      "sha256": "9034ffaa9ff30ebcb91191bfb18535ba7300d39638722373dcf539ea9c774e96",
+      "role": "approved synthesis mask.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-northwest-house/solid.png",
+      "sha256": "5c0bdaa3dc088a2dedebd0c0f176c4080afc4306e841bb951db4d88622a6e3cb",
+      "role": "approved synthesis solid.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/material-references/northwest-terracotta-roof.png",
+      "sha256": "fc50881a8022d7db982f1de1bcf7446ba0ae2e1dc5035bc010d77e1cf4e2c5c4",
+      "role": "supplementary material reference"
+    },
+    {
+      "path": ".worktrees/york-eight-static-refinement-oct12/level-editor/work/active/york/york-eight-static-oct12-v1/assets/york-southwest-market-northwest-house/source-covered.png",
+      "sha256": "f9cb8186e2544b67340d97852a6b4a7842afd981cade8981dd426f19d59863fc",
+      "role": "reference source crop provenance"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-west-low-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": "24c1f5ed51dfa8ea03861f769d4929286eda15057a10e13d931791018675fe5f",
+      "role": "selected raw generation"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-west-low-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "8641bacc81fa6694e87cbcb077b60c49534a8bd3dcc00ba9bbf1466878b18bfd",
+      "role": "selected protected composite"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-west-low-house/input.png",
+      "sha256": "d71678cbe1b16e0a831c2e7daf459099cfdf8d4aad08c62c364a849847f08a75",
+      "role": "approved synthesis input.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-west-low-house/mask.png",
+      "sha256": "00c06178bb65e5c21193a983d7aec70cb26e202e807e012c588164f0ab264621",
+      "role": "approved synthesis mask.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-market-west-low-house/solid.png",
+      "sha256": "06c72b663f4bfb5fc7783a065cd3d308cadb1356f66382d107d50c5aefdca75b",
+      "role": "approved synthesis solid.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/material-references/low-green-roof.png",
+      "sha256": "82cca0720e891db2cff6c097c88f268347046bac985974fc615da1dc17d19376",
+      "role": "supplementary material reference"
+    },
+    {
+      "path": ".worktrees/york-eight-static-refinement-oct12/level-editor/work/active/york/york-eight-static-oct12-v1/assets/york-southwest-market-west-low-house/source-covered.png",
+      "sha256": "fa1eb95457d1345934d1468619cf2003f8f9ce8017b476646402398cafbc0ba0",
+      "role": "reference source crop provenance"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-corner-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": "bbf71a7f5bb0d6eb9a92b19a95dc9c7a9d7157eba54f55eea2ee66a238efea16",
+      "role": "selected raw generation"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-corner-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "86d1ed274803ad26875248831b4bf837281df47045af9ec4f21b7f28dc92704b",
+      "role": "selected protected composite"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-corner-house/input.png",
+      "sha256": "067c5324c1291c17ec7a81b77935fd8aacc7370ec120242d7741d872d90cd88e",
+      "role": "approved synthesis input.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-corner-house/mask.png",
+      "sha256": "9459b23b9ff35120676c19c3af436e173b6af6a34a18f0297751336bf1b18e6e",
+      "role": "approved synthesis mask.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-corner-house/solid.png",
+      "sha256": "83a14e745530690fd6da290daeb3872735fc6df692f0b0e4ba630a9eadceed48",
+      "role": "approved synthesis solid.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-narrow-gable-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": "48a7f4163d9df2da18bea588cdf5d5cf21a629aa91c36466ec3dfd02c3eb94f0",
+      "role": "selected raw generation"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-narrow-gable-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "e189bf78512e8a4af59e1ae19cfe532ed0fcfdc23e43c22fc81866f0d42c562b",
+      "role": "selected protected composite"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-narrow-gable-house/input.png",
+      "sha256": "6b4a2a07aef83c3f1f7ac162cf6374c09c6b6f9673acbea046c62b83f2023d04",
+      "role": "approved synthesis input.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-narrow-gable-house/mask.png",
+      "sha256": "696d8ed3bb0099bd5c17cd91f9156ff61939af10ced1c6ce3e051f9a28fbaaf9",
+      "role": "approved synthesis mask.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-narrow-gable-house/solid.png",
+      "sha256": "8368f7238f26d645584ce214ab45e252d9294246fb08221cf888f892847d277d",
+      "role": "approved synthesis solid.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-rear-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": "0bfd60c2536ca96aad5e3e07fd2ea8e99b7d80d6786489aede6f0502c46d7fd9",
+      "role": "selected raw generation"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-rear-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "133d7888eeb17475fcbf69aebaaf4b66d4fd36e8b484a89b5a98cccc5cfba877",
+      "role": "selected protected composite"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-rear-house/input.png",
+      "sha256": "fbbe8361eb59cdc88d76e0641cdc4eb17c6b3d308648a8e5df1611d988b7ba6e",
+      "role": "approved synthesis input.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-rear-house/mask.png",
+      "sha256": "8a07f741b712829b5abffeefe893ee883acd3b0eb47c13eb46a3b6fc497d3b07",
+      "role": "approved synthesis mask.png"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/packets/york-southwest-square-rear-house/solid.png",
+      "sha256": "1b9ea30144fe3413054971092143fef31f3fdaf9e4dc21495a3059d243922a6c",
+      "role": "approved synthesis solid.png"
+    }
+  ],
+  "bindings": [
+    {
+      "asset": "york-southwest-market-corner-house",
+      "generation_json_sha256": "1beb495a444db5a244b58318ce0c4984606f9046f1125ab3167ddc2d8c57cf6f",
+      "views_sha256": "f451da4e53234e95e72301fdc1c92e93c11e097b2b20110f43cf00fd22da4a47",
+      "input_sha256": "5ec9036d3cfdbc1480379622ddbaa75f358337aa5e746201de0f38afd6862905",
+      "mask_sha256": "044fe629f9af93a15d516f07e16c20fa904d4b618020886316659a5b2dd1c695",
+      "known_pixels_changed_reported": 0,
+      "selection": "exact approved combine + generated-review hashes; unique generation record, not newest retry"
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "generation_json_sha256": "ec9b42f2fb661e42a366a6abcb0081fb3bc45998f1fcfa7d8089abe3646255e6",
+      "views_sha256": "1fc88a1337939ac48771655d8a2732573e5642266d0015cf1f2d18dff82982df",
+      "input_sha256": "d925297d37270de80651af7b7dab1cb910f7ea93438d5d570244e1c84b98f854",
+      "mask_sha256": "82cf538de0351e310374ed445d9445a77a7930a71fbd4e775bd8590e82833979",
+      "known_pixels_changed_reported": 0,
+      "selection": "exact approved combine + generated-review hashes; unique generation record, not newest retry"
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "generation_json_sha256": "da14bb9db04d78f4e1b65edeef4b547579c6f47397c941dea98676515bc49ef2",
+      "views_sha256": "41b48edc8e9e60637052facca6881f3f7e9f18bc88e2465c655583346b1f2afd",
+      "input_sha256": "b124e345d9bc691390df5b2f22721986caa76aef27a9697fd9e4c54a27379bd0",
+      "mask_sha256": "9034ffaa9ff30ebcb91191bfb18535ba7300d39638722373dcf539ea9c774e96",
+      "known_pixels_changed_reported": 0,
+      "selection": "exact approved combine + generated-review hashes; unique generation record, not newest retry"
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "generation_json_sha256": "ad9bcc7a6999a94f0cc789402c99be917953c312a828443a2d0d176f15bd5a8b",
+      "views_sha256": "05698cd75603fdc96bcf326a1bc225e78fa786a963d61e98f5a41e2213323ace",
+      "input_sha256": "d71678cbe1b16e0a831c2e7daf459099cfdf8d4aad08c62c364a849847f08a75",
+      "mask_sha256": "00c06178bb65e5c21193a983d7aec70cb26e202e807e012c588164f0ab264621",
+      "known_pixels_changed_reported": 0,
+      "selection": "exact approved combine + generated-review hashes; unique generation record, not newest retry"
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "generation_json_sha256": "afd83430a4ed1db3706ff22da9404903e10e9437df684855123c71ec38f699e1",
+      "views_sha256": "552fc3f0465d8955c9e76690dc413587fc83db6b277abcece427e0583ff014af",
+      "input_sha256": "067c5324c1291c17ec7a81b77935fd8aacc7370ec120242d7741d872d90cd88e",
+      "mask_sha256": "9459b23b9ff35120676c19c3af436e173b6af6a34a18f0297751336bf1b18e6e",
+      "known_pixels_changed_reported": 0,
+      "selection": "exact approved combine + generated-review hashes; unique generation record, not newest retry"
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "generation_json_sha256": "88da92be5772308de12a943de46115b918e3cfb0997850596c5e2b69f8fbfb66",
+      "views_sha256": "40afceeb35d05245b43bc5728705aade14de67bb45bba2dbfaa958f01087f2b8",
+      "input_sha256": "6b4a2a07aef83c3f1f7ac162cf6374c09c6b6f9673acbea046c62b83f2023d04",
+      "mask_sha256": "696d8ed3bb0099bd5c17cd91f9156ff61939af10ced1c6ce3e051f9a28fbaaf9",
+      "known_pixels_changed_reported": 0,
+      "selection": "exact approved combine + generated-review hashes; unique generation record, not newest retry"
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "generation_json_sha256": "55c33c53f786e6349d582d7105a899b2a7302cd6bde9b77f82c632a5e0fbf783",
+      "views_sha256": "21c0435887452035b79757a0d4a9b5386c3c9bd85dafa8e287c61d276fdf7293",
+      "input_sha256": "fbbe8361eb59cdc88d76e0641cdc4eb17c6b3d308648a8e5df1611d988b7ba6e",
+      "mask_sha256": "8a07f741b712829b5abffeefe893ee883acd3b0eb47c13eb46a3b6fc497d3b07",
+      "known_pixels_changed_reported": 0,
+      "selection": "exact approved combine + generated-review hashes; unique generation record, not newest retry"
+    }
+  ]
+}

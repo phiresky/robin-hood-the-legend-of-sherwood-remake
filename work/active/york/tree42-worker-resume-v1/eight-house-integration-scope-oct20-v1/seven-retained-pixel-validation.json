@@ -1,0 +1,83 @@
+{
+  "status": "PASS_EXACT_SELECTED_IMAGES_AND_LOCAL_PROTECTED_COMPOSITES",
+  "files_verified": 47,
+  "rows": [
+    {
+      "asset": "york-southwest-market-corner-house",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "protected_pixels": 1003149,
+      "editable_pixels": 1094003,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "protected_pixels": 1044954,
+      "editable_pixels": 1052198,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "protected_pixels": 923454,
+      "editable_pixels": 1173698,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "protected_pixels": 1335873,
+      "editable_pixels": 761279,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "protected_pixels": 1340914,
+      "editable_pixels": 756238,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "protected_pixels": 1507205,
+      "editable_pixels": 589947,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "protected_pixels": 719941,
+      "editable_pixels": 1377211,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    }
+  ]
+}

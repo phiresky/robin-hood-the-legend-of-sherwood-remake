@@ -1,0 +1,68 @@
+{
+  "status": "PASS_EXACT_SELECTED_API_IMAGES_AND_PROTECTED_COMPOSITES",
+  "files_verified": 17,
+  "rows": [
+    {
+      "asset": "york-southwest-square-east-timber-house",
+      "composite_sha256": "604cda1239c9af5d9cc1506d480423296df43169c98b7f2f61c0adef6cacff37",
+      "raw_sha256": "0ecae8f9f8d34403a4523c060ccf333182d6f4aeae240bedd0b17b9d076c61df",
+      "api_encoded_image_sha256": "0ecae8f9f8d34403a4523c060ccf333182d6f4aeae240bedd0b17b9d076c61df",
+      "api_response_sha256": "0a8e341fdfc99b7b305d535b6692aac09cd495778e02952ee932c4794c14a6e5",
+      "raw_pixels_match_exact_selected_api": true,
+      "protected_pixels": 1501761,
+      "editable_pixels": 595391,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    },
+    {
+      "asset": "york-southwest-square-east-timber-house--underside-completion",
+      "composite_sha256": "feb0cb27a873911e2e0d73966dbe818c56de5176b7619d90c62cb266471c97e3",
+      "raw_sha256": "7c3828136d0a88acfaffcf6ff5ae2d2accd7c88af397df5816ac7c60e3bde040",
+      "api_encoded_image_sha256": "7c3828136d0a88acfaffcf6ff5ae2d2accd7c88af397df5816ac7c60e3bde040",
+      "api_response_sha256": "6ca53cb87129e37a44ddb4418c423e02c7b732a1a100ae2fe18c3d9145b0134b",
+      "raw_pixels_match_exact_selected_api": true,
+      "protected_pixels": 1960953,
+      "editable_pixels": 136199,
+      "protected_changes": 0,
+      "editable_diff_from_selected_raw": 0
+    }
+  ],
+  "final_worker_chain": [
+    {
+      "record": "work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/adjacency-completed-v1/completion.json",
+      "record_sha256": "ce73857a0a8e67a4ba2f398a24b1c5ad04d60ed245dd0832627efe92b73be0c8",
+      "output_sha256": "aa12b8eb9a24669a241b2466aae81de67996d1635ea44b702be7d21955909275",
+      "input_sha256": "82f5c6570ea7fa456d8a1ced020ebbbf1a7502698c04251f5856d709e16558c5"
+    },
+    {
+      "record": "work/active/york/tree42-worker-resume-v1/selected-generation-metadata-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/underside-seams-v1/completion.json",
+      "record_sha256": "e569a8f8b304629a0a48aac13ffc0fb38a19fdcde8caf08574772ef52b6b854b",
+      "output_sha256": "82f5c6570ea7fa456d8a1ced020ebbbf1a7502698c04251f5856d709e16558c5",
+      "input_sha256": "9bd0f970fcb4c5574ad3d873916631569243238bf9defcf17773af177ac1dc16"
+    },
+    {
+      "record": "work/active/york/tree42-worker-resume-v1/selected-generation-metadata-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/underside-baked-v1/combine.json",
+      "record_sha256": "5d8aef99b22d754fa4cfe3578cef746a9cb091a703d5da7a21722b5c35c8c17d",
+      "output_sha256": "9bd0f970fcb4c5574ad3d873916631569243238bf9defcf17773af177ac1dc16",
+      "input_sha256": "28215ae1b3c564958887a8144b8bad8807338563e154018b76cb2b0890fd1f49"
+    },
+    {
+      "record": "work/active/york/tree42-worker-resume-v1/selected-generation-metadata-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/visible-seams-v1/completion.json",
+      "record_sha256": "c1ca496f1603e521a1137a76646e0bab2fa1b71a9e78d5f40d5cfddb92aface5",
+      "output_sha256": "28215ae1b3c564958887a8144b8bad8807338563e154018b76cb2b0890fd1f49",
+      "input_sha256": "4df438cc3139d2117a8685fad1e713876792a7bbde9ae272bf071d97e14f13ad"
+    },
+    {
+      "record": "work/active/york/tree42-worker-resume-v1/selected-generation-metadata-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/plinth-completed-v2/completion.json",
+      "record_sha256": "36e96ac9677d0ca2c561220ef6b00cbe9d538bea584ca360bf9655306c28d2d3",
+      "output_sha256": "4df438cc3139d2117a8685fad1e713876792a7bbde9ae272bf071d97e14f13ad",
+      "input_sha256": "7a3f3cbdd4e9c42eda5792ac842a08ad1b8e8500abae827f3ee5195833355b0d"
+    },
+    {
+      "record": "work/active/york/tree42-worker-resume-v1/selected-generation-metadata-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/baked-v3/combine.json",
+      "record_sha256": "6ef68af0b99d97bdaee5536cb8a4c703e09fb02045d7f1493a766dc8a3bf5067",
+      "output_sha256": "7a3f3cbdd4e9c42eda5792ac842a08ad1b8e8500abae827f3ee5195833355b0d",
+      "input_sha256": "cf82aa8f908232b8cdd12e0b00eefc8d55d8dc0ae517c6a12733314f4ba091e0"
+    }
+  ]
+}
