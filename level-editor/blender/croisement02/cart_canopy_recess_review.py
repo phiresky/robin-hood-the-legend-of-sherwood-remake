@@ -6,7 +6,7 @@ from render_slots import acquire,release
 BASE=ROOT/'level-editor/work/active/croisement02/cart-motion-completion-oct13-v1';LIB=ROOT/'level-editor/library'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- p=argparse.ArgumentParser();p.add_argument('--pool',required=True);args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);folder=BASE/'south-cart/canopy-recess-candidate-v7';m=json.loads((folder/'manifest.json').read_text());model=folder/'candidate.glb';assert sha(model)==m['model_sha256'];audit=json.loads((folder/'independent-contact-audit.json').read_text());assert audit['model_sha256']==m['model_sha256']and audit['pass_selected_pairs'];assert shutil.disk_usage(ROOT).free>10*1024**3;acquire(directory=args.pool)
+ p=argparse.ArgumentParser();p.add_argument('--pool',required=True);p.add_argument('--folder',default='canopy-recess-candidate-v7');args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);folder=BASE/'south-cart'/args.folder;m=json.loads((folder/'manifest.json').read_text());model=folder/'candidate.glb';assert sha(model)==m['model_sha256'];audit=json.loads((folder/'independent-contact-audit.json').read_text());assert audit['model_sha256']==m['model_sha256']and audit['pass_selected_pairs'];assert shutil.disk_usage(ROOT).free>10*1024**3;acquire(directory=args.pool)
  try:
   assert sha(model)==m['model_sha256']and shutil.disk_usage(ROOT).free>10*1024**3
   import bpy

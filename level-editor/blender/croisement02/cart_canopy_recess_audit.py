@@ -1,5 +1,5 @@
 """Independently reopen a private canopy recess and check protected surfaces."""
-import json
+import argparse,json
 import numpy as np
 import cart_panel_source_occlusion as source
 from cart_panel_receiver_surface_contact import crossings
@@ -7,7 +7,7 @@ from cart_motion_glb_survey import OUT,load
 
 
 def main():
- root=OUT/'south-cart';dest=root/'canopy-recess-candidate-v7';manifest=json.loads((dest/'manifest.json').read_text());scope=json.loads((OUT/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];old={n:(v,f)for n,v,f in load(scope['family']['physical']['applied'][0])};binding=dict(model=str((dest/'candidate.glb').resolve()),model_sha256=manifest['model_sha256'],position=manifest['position']);new={n:(v,f)for n,v,f in load(binding)};assert old.keys()==new.keys();protected=[]
+ p=argparse.ArgumentParser();p.add_argument('--folder',default='canopy-recess-candidate-v7');args=p.parse_args();root=OUT/'south-cart';dest=root/args.folder;manifest=json.loads((dest/'manifest.json').read_text());scope=json.loads((OUT/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];old={n:(v,f)for n,v,f in load(scope['family']['physical']['applied'][0])};binding=dict(model=str((dest/'candidate.glb').resolve()),model_sha256=manifest['model_sha256'],position=manifest['position']);new={n:(v,f)for n,v,f in load(binding)};assert old.keys()==new.keys();protected=[]
  for name in old:
   if name=='Tipped barrel canopy shell':continue
   assert np.array_equal(old[name][0],new[name][0]) and np.array_equal(old[name][1],new[name][1]),name;protected.append(name)
