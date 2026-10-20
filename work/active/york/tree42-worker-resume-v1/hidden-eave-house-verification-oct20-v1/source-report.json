@@ -1,0 +1,14 @@
+{
+  "status": "PASS_ALL_FIVE_SOURCE_DOMAINS",
+  "baseline_sha256": "e0bf82428c7954b2a191ef5ceece70b7a9f3efc6ff6697f32e327b45e62b1e83",
+  "model_sha256": "3f74c7f4bc52564362d5020087a1cae51993f319a70d7abc2053e2a67000d29e",
+  "domain": [
+    374,
+    429,
+    584,
+    793
+  ],
+  "original_target_pixels_changed": [],
+  "new_target_pixels": [],
+  "method": "Float64 barycentric raster over exact world-space saved triangles; all five target owners, no mask expansion."
+}

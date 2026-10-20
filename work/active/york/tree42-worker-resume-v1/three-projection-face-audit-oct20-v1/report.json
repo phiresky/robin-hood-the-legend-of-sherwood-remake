@@ -1,0 +1,6432 @@
+{
+  "status": "DIAGNOSTIC_SOURCE_VS_GENERATED_FACE_DOMAINS",
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "worker_sha256": "56fd57d3c35c154621ffe3fabd45597ed5e32469d1ca8eee573b23d4db29beb8",
+      "faces": [
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 0,
+          "normal": [
+            0.9945217370986938,
+            -0.1045299842953682,
+            -9.03198383639392e-07
+          ],
+          "camera_facing_dot": 0.08562543591904159,
+          "ownership_counts": {
+            "0": 11862,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16077284514904022,
+            0.16077284514904022,
+            0.16077284514904022
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 1,
+          "normal": [
+            0.994521975517273,
+            -0.10452822595834732,
+            1.6220184306803276e-08
+          ],
+          "camera_facing_dot": 0.08562451786322,
+          "ownership_counts": {
+            "0": 56454,
+            "1": 198,
+            "2": 1,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16130924224853516,
+            0.1609741598367691,
+            0.16070397198200226
+          ],
+          "dark_below_0_04": 29,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 2,
+          "normal": [
+            0.994521975517273,
+            -0.10452774167060852,
+            1.622010969981602e-08
+          ],
+          "camera_facing_dot": 0.08562412298240485,
+          "ownership_counts": {
+            "0": 44779,
+            "1": 1,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1607467234134674,
+            0.1607467234134674,
+            0.1607467234134674
+          ],
+          "dark_below_0_04": 1,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 3,
+          "normal": [
+            -0.10454213619232178,
+            -0.9945204854011536,
+            -1.8318819456908386e-06
+          ],
+          "camera_facing_dot": 0.8146624786717211,
+          "ownership_counts": {
+            "0": 1,
+            "1": 3035,
+            "2": 79,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3153705596923828,
+            0.2718912959098816,
+            0.23576286435127258
+          ],
+          "dark_below_0_04": 104,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 4,
+          "normal": [
+            -0.10453291237354279,
+            -0.9945214986801147,
+            1.5432502209478116e-07
+          ],
+          "camera_facing_dot": 0.8146643927736363,
+          "ownership_counts": {
+            "0": 2,
+            "1": 16029,
+            "2": 9,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.22795648872852325,
+            0.18777018785476685,
+            0.15883727371692657
+          ],
+          "dark_below_0_04": 2589,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 5,
+          "normal": [
+            -0.10452937334775925,
+            -0.9945217967033386,
+            1.5432507893820002e-07
+          ],
+          "camera_facing_dot": 0.8146646907968957,
+          "ownership_counts": {
+            "0": 4,
+            "1": 7928,
+            "2": 7,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20514924824237823,
+            0.1771925389766693,
+            0.15223431587219238
+          ],
+          "dark_below_0_04": 1312,
+          "blue_gt_red_0_1": 185
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 6,
+          "normal": [
+            -0.9945219159126282,
+            0.10452831536531448,
+            -1.622019851765799e-08
+          ],
+          "camera_facing_dot": -0.08562459236903397,
+          "ownership_counts": {
+            "0": 1,
+            "1": 0,
+            "2": 28087,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3312932550907135,
+            0.2832067310810089,
+            0.23522743582725525
+          ],
+          "dark_below_0_04": 226,
+          "blue_gt_red_0_1": 88
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 7,
+          "normal": [
+            -0.9945219159126282,
+            0.10452820360660553,
+            -7.958290382248379e-08
+          ],
+          "camera_facing_dot": -0.08562453930542091,
+          "ownership_counts": {
+            "0": 103,
+            "1": 0,
+            "2": 38588,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.36563295125961304,
+            0.3072885274887085,
+            0.2616470158100128
+          ],
+          "dark_below_0_04": 90,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 8,
+          "normal": [
+            -0.994521975517273,
+            0.10452792048454285,
+            -1.6220136345168612e-08
+          ],
+          "camera_facing_dot": -0.08562427199403277,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 10791,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.27768316864967346,
+            0.23997019231319427,
+            0.20221610367298126
+          ],
+          "dark_below_0_04": 104,
+          "blue_gt_red_0_1": 87
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 9,
+          "normal": [
+            0.10452937334775925,
+            0.9945217967033386,
+            -1.5432507893820002e-07
+          ],
+          "camera_facing_dot": -0.8146646907968957,
+          "ownership_counts": {
+            "0": 1,
+            "1": 0,
+            "2": 8024,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24391163885593414,
+            0.20892620086669922,
+            0.1724703311920166
+          ],
+          "dark_below_0_04": 237,
+          "blue_gt_red_0_1": 7
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 10,
+          "normal": [
+            0.10452673584222794,
+            0.9945220947265625,
+            -5.663692377311236e-07
+          ],
+          "camera_facing_dot": -0.8146651655542883,
+          "ownership_counts": {
+            "0": 9,
+            "1": 0,
+            "2": 14764,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.26965606212615967,
+            0.2250707447528839,
+            0.19242320954799652
+          ],
+          "dark_below_0_04": 263,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 11,
+          "normal": [
+            0.10451656579971313,
+            0.9945231080055237,
+            -1.5432527789016603e-07
+          ],
+          "camera_facing_dot": -0.8146657636806154,
+          "ownership_counts": {
+            "0": 11,
+            "1": 0,
+            "2": 4445,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.29730814695358276,
+            0.25474488735198975,
+            0.21778768301010132
+          ],
+          "dark_below_0_04": 26,
+          "blue_gt_red_0_1": 3
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 12,
+          "normal": [
+            -0.903171181678772,
+            0.09301770478487015,
+            0.41908198595046997
+          ],
+          "camera_facing_dot": 0.16417992115020752,
+          "ownership_counts": {
+            "0": 14,
+            "1": 19602,
+            "2": 172,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.37334513664245605,
+            0.2530159652233124,
+            0.16393373906612396
+          ],
+          "dark_below_0_04": 432,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-680",
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "face": 13,
+          "normal": [
+            -0.9031712412834167,
+            0.09301776438951492,
+            0.4190818667411804
+          ],
+          "camera_facing_dot": 0.16417979449033737,
+          "ownership_counts": {
+            "0": 5,
+            "1": 18751,
+            "2": 1032,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.38217419385910034,
+            0.2721741199493408,
+            0.18912066519260406
+          ],
+          "dark_below_0_04": 1742,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 0,
+          "normal": [
+            0.994521975517273,
+            -0.10452792048454285,
+            1.5947900919854874e-06
+          ],
+          "camera_facing_dot": 0.08562517742456066,
+          "ownership_counts": {
+            "0": 7462,
+            "1": 2680,
+            "2": 684,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.15200087428092957,
+            0.14811138808727264,
+            0.14615307748317719
+          ],
+          "dark_below_0_04": 550,
+          "blue_gt_red_0_1": 14
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "normal": [
+            0.9945217370986938,
+            -0.10453000664710999,
+            1.6220459642113383e-08
+          ],
+          "camera_facing_dot": 0.08562597817717421,
+          "ownership_counts": {
+            "0": 9216,
+            "1": 21747,
+            "2": 7744,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2143532633781433,
+            0.2258848398923874,
+            0.2649824321269989
+          ],
+          "dark_below_0_04": 2327,
+          "blue_gt_red_0_1": 11747
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 2,
+          "normal": [
+            0.9945216774940491,
+            -0.10453079640865326,
+            1.62205822107353e-08
+          ],
+          "camera_facing_dot": 0.08562662637775631,
+          "ownership_counts": {
+            "0": 9410,
+            "1": 17295,
+            "2": 1400,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.14629624783992767,
+            0.14073017239570618,
+            0.14101293683052063
+          ],
+          "dark_below_0_04": 2322,
+          "blue_gt_red_0_1": 606
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 3,
+          "normal": [
+            -0.1045408546924591,
+            -0.9945206046104431,
+            -2.1123073565831874e-06
+          ],
+          "camera_facing_dot": 0.8146623774309774,
+          "ownership_counts": {
+            "0": 0,
+            "1": 3554,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.32650482654571533,
+            0.27406954765319824,
+            0.23869389295578003
+          ],
+          "dark_below_0_04": 175,
+          "blue_gt_red_0_1": 3
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 4,
+          "normal": [
+            -0.10452615469694138,
+            -0.994522213935852,
+            1.5432513578161888e-07
+          ],
+          "camera_facing_dot": 0.814664988820148,
+          "ownership_counts": {
+            "0": 0,
+            "1": 11612,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.28737756609916687,
+            0.2383076399564743,
+            0.20254816114902496
+          ],
+          "dark_below_0_04": 738,
+          "blue_gt_red_0_1": 51
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 5,
+          "normal": [
+            -0.10452231764793396,
+            -0.9945225715637207,
+            1.5432519262503774e-07
+          ],
+          "camera_facing_dot": 0.8146652868434074,
+          "ownership_counts": {
+            "0": 0,
+            "1": 13129,
+            "2": 323,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.26040899753570557,
+            0.2165905237197876,
+            0.18219876289367676
+          ],
+          "dark_below_0_04": 1583,
+          "blue_gt_red_0_1": 17
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 6,
+          "normal": [
+            -0.994521975517273,
+            0.10452774167060852,
+            -1.622010969981602e-08
+          ],
+          "camera_facing_dot": -0.08562412298240485,
+          "ownership_counts": {
+            "0": 44790,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2079218029975891,
+            0.2079218029975891,
+            0.2079218029975891
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 7,
+          "normal": [
+            -0.994521975517273,
+            0.10452822595834732,
+            1.7000078855744505e-07
+          ],
+          "camera_facing_dot": -0.08562441105125629,
+          "ownership_counts": {
+            "0": 56382,
+            "1": 0,
+            "2": 36,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.208094522356987,
+            0.20808276534080505,
+            0.20808550715446472
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 8,
+          "normal": [
+            -0.9945217370986938,
+            0.1045299842953682,
+            -1.6220456089399704e-08
+          ],
+          "camera_facing_dot": -0.08562596327601124,
+          "ownership_counts": {
+            "0": 11624,
+            "1": 0,
+            "2": 151,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20764735341072083,
+            0.2072412073612213,
+            0.20693515241146088
+          ],
+          "dark_below_0_04": 4,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 9,
+          "normal": [
+            0.10452231764793396,
+            0.9945225715637207,
+            -1.5432519262503774e-07
+          ],
+          "camera_facing_dot": -0.8146652868434074,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 13366,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.28333380818367004,
+            0.24211876094341278,
+            0.20597679913043976
+          ],
+          "dark_below_0_04": 74,
+          "blue_gt_red_0_1": 10
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 10,
+          "normal": [
+            0.10452743619680405,
+            0.994521975517273,
+            4.7116418500081636e-07
+          ],
+          "camera_facing_dot": -0.8146644512402759,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 12745,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.232766255736351,
+            0.19118137657642365,
+            0.1584237664937973
+          ],
+          "dark_below_0_04": 397,
+          "blue_gt_red_0_1": 10
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 11,
+          "normal": [
+            0.10454084724187851,
+            0.9945205450057983,
+            -1.54324879986234e-07
+          ],
+          "camera_facing_dot": -0.8146636179131761,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 2408,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18073798716068268,
+            0.16232195496559143,
+            0.15146762132644653
+          ],
+          "dark_below_0_04": 99,
+          "blue_gt_red_0_1": 96
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 12,
+          "normal": [
+            0.895186185836792,
+            -0.09201877564191818,
+            0.4360896646976471
+          ],
+          "camera_facing_dot": 0.32550814002752304,
+          "ownership_counts": {
+            "0": 1067,
+            "1": 14933,
+            "2": 3855,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.13326381146907806,
+            0.11420740187168121,
+            0.10806838423013687
+          ],
+          "dark_below_0_04": 4225,
+          "blue_gt_red_0_1": 323
+        },
+        {
+          "node": "building-681",
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 13,
+          "normal": [
+            0.8951863646507263,
+            -0.09201891720294952,
+            0.43608954548835754
+          ],
+          "camera_facing_dot": 0.32550816982984543,
+          "ownership_counts": {
+            "0": 146,
+            "1": 19646,
+            "2": 63,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.25364944338798523,
+            0.29357513785362244,
+            0.3903523087501526
+          ],
+          "dark_below_0_04": 994,
+          "blue_gt_red_0_1": 13730
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 0,
+          "normal": [
+            0.9961890578269958,
+            -0.08722008764743805,
+            -2.3845211671869038e-06
+          ],
+          "camera_facing_dot": 0.07144514791457368,
+          "ownership_counts": {
+            "0": 1097,
+            "1": 64,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.15921567380428314,
+            0.15904341638088226,
+            0.1588171124458313
+          ],
+          "dark_below_0_04": 1,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 1,
+          "normal": [
+            0.9961939454078674,
+            -0.08716387301683426,
+            1.3525666808789083e-08
+          ],
+          "camera_facing_dot": 0.07140047133908922,
+          "ownership_counts": {
+            "0": 2704,
+            "1": 969,
+            "2": 967,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2021714746952057,
+            0.19086585938930511,
+            0.1811596304178238
+          ],
+          "dark_below_0_04": 44,
+          "blue_gt_red_0_1": 30
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 2,
+          "normal": [
+            0.9961953163146973,
+            -0.08714906871318817,
+            1.3523370867574158e-08
+          ],
+          "camera_facing_dot": 0.07138834924314086,
+          "ownership_counts": {
+            "0": 3509,
+            "1": 195,
+            "2": 15,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16140545904636383,
+            0.16078129410743713,
+            0.16073493659496307
+          ],
+          "dark_below_0_04": 2,
+          "blue_gt_red_0_1": 8
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 3,
+          "normal": [
+            -0.08720323443412781,
+            -0.99619060754776,
+            -2.3305447029997595e-06
+          ],
+          "camera_facing_dot": 0.8160302384574152,
+          "ownership_counts": {
+            "0": 1371,
+            "1": 20,
+            "2": 2,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23979565501213074,
+            0.2387596219778061,
+            0.23755474388599396
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 4,
+          "normal": [
+            -0.08715985715389252,
+            -0.9961944222450256,
+            1.5458462598871847e-07
+          ],
+          "camera_facing_dot": 0.8160348229152135,
+          "ownership_counts": {
+            "0": 4143,
+            "1": 2035,
+            "2": 87,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3172963559627533,
+            0.2935445308685303,
+            0.27097514271736145
+          ],
+          "dark_below_0_04": 5,
+          "blue_gt_red_0_1": 3
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 5,
+          "normal": [
+            -0.08714842051267624,
+            -0.996195375919342,
+            1.5458476809726562e-07
+          ],
+          "camera_facing_dot": 0.8160355977756808,
+          "ownership_counts": {
+            "0": 4799,
+            "1": 70,
+            "2": 3,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24086898565292358,
+            0.23970931768417358,
+            0.2382187843322754
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 6,
+          "normal": [
+            -0.9961950778961182,
+            0.08715178817510605,
+            -1.3523792752323516e-08
+          ],
+          "camera_facing_dot": -0.07139057696698181,
+          "ownership_counts": {
+            "0": 3707,
+            "1": 0,
+            "2": 13,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20918309688568115,
+            0.20902709662914276,
+            0.2089301198720932
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 7,
+          "normal": [
+            -0.9961937665939331,
+            0.08716602623462677,
+            4.6721942226213287e-07
+          ],
+          "camera_facing_dot": -0.07140196138263377,
+          "ownership_counts": {
+            "0": 4124,
+            "1": 0,
+            "2": 517,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24548952281475067,
+            0.2422110140323639,
+            0.24002815783023834
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 8,
+          "normal": [
+            -0.9961890578269958,
+            0.08722008764743805,
+            -1.3534390497227378e-08
+          ],
+          "camera_facing_dot": -0.0714465233827628,
+          "ownership_counts": {
+            "0": 1160,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2078409194946289,
+            0.2078409194946289,
+            0.2078409194946289
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 9,
+          "normal": [
+            0.08714842051267624,
+            0.996195375919342,
+            -1.5458476809726562e-07
+          ],
+          "camera_facing_dot": -0.8160355977756808,
+          "ownership_counts": {
+            "0": 4795,
+            "1": 0,
+            "2": 77,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1630120575428009,
+            0.16224424540996552,
+            0.16150137782096863
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 10,
+          "normal": [
+            0.0871415063738823,
+            0.9961960315704346,
+            -4.678647371747502e-07
+          ],
+          "camera_facing_dot": -0.8160363139074889,
+          "ownership_counts": {
+            "0": 4200,
+            "1": 0,
+            "2": 2063,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23014169931411743,
+            0.2118978649377823,
+            0.19396351277828217
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 11,
+          "normal": [
+            0.08711528033018112,
+            0.9961982369422913,
+            -1.545852228446165e-07
+          ],
+          "camera_facing_dot": -0.8160379223570899,
+          "ownership_counts": {
+            "0": 1324,
+            "1": 0,
+            "2": 68,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.17042049765586853,
+            0.1682709902524948,
+            0.16642850637435913
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 12,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 0,
+            "1": 251,
+            "2": 12,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.7092527151107788,
+            0.6392610669136047,
+            0.5292918682098389
+          ],
+          "dark_below_0_04": 7,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-682",
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 13,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 0,
+            "1": 181,
+            "2": 82,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5778571963310242,
+            0.5052114725112915,
+            0.4080667793750763
+          ],
+          "dark_below_0_04": 15,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 0,
+          "normal": [
+            0.6197881102561951,
+            0.7847691774368286,
+            -1.217766794070485e-07
+          ],
+          "camera_facing_dot": -0.6428453428661172,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 7223,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24001407623291016,
+            0.2109922468662262,
+            0.1799253523349762
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 4
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 1,
+          "normal": [
+            0.6197822690010071,
+            0.7847738265991211,
+            -2.075165184578509e-06
+          ],
+          "camera_facing_dot": -0.6428502779809833,
+          "ownership_counts": {
+            "0": 3,
+            "1": 0,
+            "2": 9155,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24223358929157257,
+            0.20940262079238892,
+            0.18086062371730804
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 160
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 2,
+          "normal": [
+            0.6197770237922668,
+            0.7847779393196106,
+            -1.2177804364910116e-07
+          ],
+          "camera_facing_dot": -0.6428525550289166,
+          "ownership_counts": {
+            "0": 3,
+            "1": 0,
+            "2": 2939,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18830224871635437,
+            0.16259756684303284,
+            0.14415527880191803
+          ],
+          "dark_below_0_04": 39,
+          "blue_gt_red_0_1": 4
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 3,
+          "normal": [
+            0.6154308915138245,
+            -0.7881908416748047,
+            -2.8468409709603293e-06
+          ],
+          "camera_facing_dot": 0.6456464889528206,
+          "ownership_counts": {
+            "0": 13,
+            "1": 4277,
+            "2": 985,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1126142367720604,
+            0.09796427190303802,
+            0.08733107149600983
+          ],
+          "dark_below_0_04": 1275,
+          "blue_gt_red_0_1": 149
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 4,
+          "normal": [
+            0.6154332756996155,
+            -0.7881891131401062,
+            1.22307369565533e-07
+          ],
+          "camera_facing_dot": 0.6456468210796018,
+          "ownership_counts": {
+            "0": 28,
+            "1": 9735,
+            "2": 237,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.09295876324176788,
+            0.071217380464077,
+            0.05029254034161568
+          ],
+          "dark_below_0_04": 2947,
+          "blue_gt_red_0_1": 43
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 5,
+          "normal": [
+            0.615435779094696,
+            -0.7881870865821838,
+            1.2230705692672927e-07
+          ],
+          "camera_facing_dot": 0.6456451521493634,
+          "ownership_counts": {
+            "0": 650,
+            "1": 2410,
+            "2": 1696,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16303123533725739,
+            0.15094123780727386,
+            0.14449246227741241
+          ],
+          "dark_below_0_04": 494,
+          "blue_gt_red_0_1": 14
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 6,
+          "normal": [
+            -0.6197770237922668,
+            -0.7847779989242554,
+            3.845847004413372e-06
+          ],
+          "camera_facing_dot": 0.6428546910672139,
+          "ownership_counts": {
+            "0": 4826,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.25097715854644775,
+            0.25097715854644775,
+            0.25097715854644775
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 7,
+          "normal": [
+            -0.6197836995124817,
+            -0.7847726941108704,
+            1.217772336303824e-07
+          ],
+          "camera_facing_dot": 0.6428482634940309,
+          "ownership_counts": {
+            "0": 7240,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2509769797325134,
+            0.2509769797325134,
+            0.2509769797325134
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 8,
+          "normal": [
+            -0.6197881102561951,
+            -0.7847692370414734,
+            1.2177669361790322e-07
+          ],
+          "camera_facing_dot": 0.642845402470769,
+          "ownership_counts": {
+            "0": 7230,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2509769797325134,
+            0.2509769797325134,
+            0.2509769797325134
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 9,
+          "normal": [
+            -0.6154300570487976,
+            0.788191556930542,
+            -1.2230775325861032e-07
+          ],
+          "camera_facing_dot": -0.6456487880330926,
+          "ownership_counts": {
+            "0": 10019,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16077399253845215,
+            0.16077399253845215,
+            0.16077399253845215
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 10,
+          "normal": [
+            -0.6154316067695618,
+            0.7881903648376465,
+            -8.332167453772854e-07
+          ],
+          "camera_facing_dot": -0.645648242119421,
+          "ownership_counts": {
+            "0": 16271,
+            "1": 0,
+            "2": 343,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16267040371894836,
+            0.16247911751270294,
+            0.16277256608009338
+          ],
+          "dark_below_0_04": 2,
+          "blue_gt_red_0_1": 68
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 11,
+          "normal": [
+            -0.6154338717460632,
+            0.7881885170936584,
+            -1.2230728430040472e-07
+          ],
+          "camera_facing_dot": -0.6456463442423939,
+          "ownership_counts": {
+            "0": 4012,
+            "1": 0,
+            "2": 2711,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21865715086460114,
+            0.2033015489578247,
+            0.18619304895401
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 12
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 12,
+          "normal": [
+            0.41772589087486267,
+            -0.5366986393928528,
+            0.7331164479255676
+          ],
+          "camera_facing_dot": 0.8601361215114594,
+          "ownership_counts": {
+            "0": 4050,
+            "1": 5558,
+            "2": 64,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.296002060174942,
+            0.32856136560440063,
+            0.40391647815704346
+          ],
+          "dark_below_0_04": 255,
+          "blue_gt_red_0_1": 4666
+        },
+        {
+          "node": "building-694",
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 13,
+          "normal": [
+            0.4177258610725403,
+            -0.5366986393928528,
+            0.7331164479255676
+          ],
+          "camera_facing_dot": 0.8601361215114594,
+          "ownership_counts": {
+            "0": 4793,
+            "1": 4877,
+            "2": 2,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3120320439338684,
+            0.33402273058891296,
+            0.38451629877090454
+          ],
+          "dark_below_0_04": 35,
+          "blue_gt_red_0_1": 3424
+        }
+      ]
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "worker_sha256": "6619f291c4da8b04ddbb5ac84dde4ff263f54baee25496238487fe4be8f0e699",
+      "faces": [
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 0,
+          "normal": [
+            0.4305109679698944,
+            0.9025853872299194,
+            -1.4005883031131816e-07
+          ],
+          "camera_facing_dot": -0.7393547503822049,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 25460,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2854049801826477,
+            0.23790627717971802,
+            0.1994665414094925
+          ],
+          "dark_below_0_04": 4,
+          "blue_gt_red_0_1": 188
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 1,
+          "normal": [
+            0.4305112063884735,
+            0.9025852680206299,
+            -2.7093093990515627e-08
+          ],
+          "camera_facing_dot": -0.7393545663784309,
+          "ownership_counts": {
+            "0": 40,
+            "1": 0,
+            "2": 34735,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3317883610725403,
+            0.2736213207244873,
+            0.2318326085805893
+          ],
+          "dark_below_0_04": 15,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 2,
+          "normal": [
+            0.43051183223724365,
+            0.9025849103927612,
+            -1.4005875925704458e-07
+          ],
+          "camera_facing_dot": -0.7393543927543007,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 9322,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2766306698322296,
+            0.22665362060070038,
+            0.1857113093137741
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 19
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 3,
+          "normal": [
+            0.9025845527648926,
+            -0.4305126667022705,
+            -1.4166344044497237e-06
+          ],
+          "camera_facing_dot": 0.35265453861381957,
+          "ownership_counts": {
+            "0": 0,
+            "1": 4740,
+            "2": 7934,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2327917069196701,
+            0.18398989737033844,
+            0.1450987160205841
+          ],
+          "dark_below_0_04": 1247,
+          "blue_gt_red_0_1": 3
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 4,
+          "normal": [
+            0.9025853872299194,
+            -0.43051108717918396,
+            6.680462405483922e-08
+          ],
+          "camera_facing_dot": 0.35265407817733063,
+          "ownership_counts": {
+            "0": 18152,
+            "1": 7990,
+            "2": 20835,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20931550860404968,
+            0.18216685950756073,
+            0.16229231655597687
+          ],
+          "dark_below_0_04": 3419,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 5,
+          "normal": [
+            0.9025855660438538,
+            -0.4305104613304138,
+            6.680453168428357e-08
+          ],
+          "camera_facing_dot": 0.35265357153779675,
+          "ownership_counts": {
+            "0": 17,
+            "1": 4521,
+            "2": 29850,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2861337661743164,
+            0.2332337349653244,
+            0.18931864202022552
+          ],
+          "dark_below_0_04": 858,
+          "blue_gt_red_0_1": 283
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 6,
+          "normal": [
+            -0.43051180243492126,
+            -0.902584969997406,
+            -2.825267984007951e-07
+          ],
+          "camera_facing_dot": 0.7393541503691665,
+          "ownership_counts": {
+            "0": 3,
+            "1": 0,
+            "2": 9454,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.45863208174705505,
+            0.38111573457717896,
+            0.3028826415538788
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 57
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 7,
+          "normal": [
+            -0.4305112063884735,
+            -0.9025852680206299,
+            1.4005881610046345e-07
+          ],
+          "camera_facing_dot": 0.7393546311729082,
+          "ownership_counts": {
+            "0": 46,
+            "1": 0,
+            "2": 34627,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.42357486486434937,
+            0.3413219153881073,
+            0.2689981758594513
+          ],
+          "dark_below_0_04": 17,
+          "blue_gt_red_0_1": 28
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 8,
+          "normal": [
+            -0.4305109679698944,
+            -0.9025853872299194,
+            1.4005883031131816e-07
+          ],
+          "camera_facing_dot": 0.7393547503822049,
+          "ownership_counts": {
+            "0": 4,
+            "1": 0,
+            "2": 25573,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.42235055565834045,
+            0.34827539324760437,
+            0.274801641702652
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 170
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 9,
+          "normal": [
+            -0.9025858640670776,
+            0.430510014295578,
+            -6.680446063001e-08
+          ],
+          "camera_facing_dot": -0.352653213909889,
+          "ownership_counts": {
+            "0": 20570,
+            "1": 0,
+            "2": 13935,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24246513843536377,
+            0.22062933444976807,
+            0.20354124903678894
+          ],
+          "dark_below_0_04": 7,
+          "blue_gt_red_0_1": 431
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 10,
+          "normal": [
+            -0.9025856852531433,
+            0.43051040172576904,
+            1.8364994502917398e-07
+          ],
+          "camera_facing_dot": -0.3526533682783608,
+          "ownership_counts": {
+            "0": 44874,
+            "1": 0,
+            "2": 2084,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18787457048892975,
+            0.1845168173313141,
+            0.18173564970493317
+          ],
+          "dark_below_0_04": 3,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 11,
+          "normal": [
+            -0.9025851488113403,
+            0.43051138520240784,
+            -6.680467379283073e-08
+          ],
+          "camera_facing_dot": -0.35265431659593816,
+          "ownership_counts": {
+            "0": 11254,
+            "1": 0,
+            "2": 1437,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19424766302108765,
+            0.1888675093650818,
+            0.1844971925020218
+          ],
+          "dark_below_0_04": 1,
+          "blue_gt_red_0_1": 31
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 12,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 26248,
+            "1": 0,
+            "2": 2812,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2962530851364136,
+            0.2898175120353699,
+            0.28474006056785583
+          ],
+          "dark_below_0_04": 1,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-688",
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 13,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 19706,
+            "1": 0,
+            "2": 9354,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.38079363107681274,
+            0.34441229701042175,
+            0.30912530422210693
+          ],
+          "dark_below_0_04": 2,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 0,
+          "normal": [
+            0.4067375063896179,
+            0.9135451316833496,
+            -1.4175951434935996e-07
+          ],
+          "camera_facing_dot": -0.7483324625583947,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 11236,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.258873850107193,
+            0.19096440076828003,
+            0.1377369612455368
+          ],
+          "dark_below_0_04": 30,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 1,
+          "normal": [
+            0.4067378044128418,
+            0.9135449528694153,
+            -1.4175948592765053e-07
+          ],
+          "camera_facing_dot": -0.748332283744439,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 529,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.38970938324928284,
+            0.2985648512840271,
+            0.22440414130687714
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 2,
+          "normal": [
+            0.9135450720787048,
+            -0.40673765540122986,
+            6.311557854132843e-08
+          ],
+          "camera_facing_dot": 0.33318001671804254,
+          "ownership_counts": {
+            "0": 1,
+            "1": 235,
+            "2": 455,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18004563450813293,
+            0.13372458517551422,
+            0.10171081870794296
+          ],
+          "dark_below_0_04": 28,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 3,
+          "normal": [
+            0.9135450720787048,
+            -0.40673765540122986,
+            6.311557854132843e-08
+          ],
+          "camera_facing_dot": 0.33318001671804254,
+          "ownership_counts": {
+            "0": 0,
+            "1": 577,
+            "2": 114,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.14291833341121674,
+            0.11143825203180313,
+            0.08481018990278244
+          ],
+          "dark_below_0_04": 96,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 4,
+          "normal": [
+            -0.4067361652851105,
+            -0.9135456681251526,
+            1.4175959961448825e-07
+          ],
+          "camera_facing_dot": 0.7483328797909579,
+          "ownership_counts": {
+            "0": 3,
+            "1": 526,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.39114007353782654,
+            0.33156120777130127,
+            0.28787529468536377
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 48
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 5,
+          "normal": [
+            -0.4067431390285492,
+            -0.9135425686836243,
+            1.4175911644542794e-07
+          ],
+          "camera_facing_dot": 0.7483303763956002,
+          "ownership_counts": {
+            "0": 0,
+            "1": 7,
+            "2": 28,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.14028014242649078,
+            0.11103641986846924,
+            0.10184876620769501
+          ],
+          "dark_below_0_04": 2,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 6,
+          "normal": [
+            -0.4067326784133911,
+            -0.9135348200798035,
+            0.004764687269926071
+          ],
+          "camera_facing_dot": 0.7510568297002465,
+          "ownership_counts": {
+            "0": 1,
+            "1": 0,
+            "2": 123,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2679000794887543,
+            0.1944655478000641,
+            0.13070841133594513
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 7,
+          "normal": [
+            -0.40673425793647766,
+            -0.9135465025901794,
+            1.417597275121807e-07
+          ],
+          "camera_facing_dot": 0.7483335950467662,
+          "ownership_counts": {
+            "0": 1,
+            "1": 3899,
+            "2": 4936,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.30888381600379944,
+            0.23039047420024872,
+            0.16187061369419098
+          ],
+          "dark_below_0_04": 188,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 8,
+          "normal": [
+            -0.4067431092262268,
+            -0.9135425686836243,
+            -8.326684110215865e-06
+          ],
+          "camera_facing_dot": 0.7483255190959426,
+          "ownership_counts": {
+            "0": 0,
+            "1": 1648,
+            "2": 796,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3823588192462921,
+            0.2897500991821289,
+            0.21355172991752625
+          ],
+          "dark_below_0_04": 23,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 9,
+          "normal": [
+            -0.9135459661483765,
+            0.40673545002937317,
+            -6.311523748081527e-08
+          ],
+          "camera_facing_dot": -0.3331782285785039,
+          "ownership_counts": {
+            "0": 16291,
+            "1": 0,
+            "2": 44,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18109937012195587,
+            0.18083098530769348,
+            0.1806134432554245
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 10,
+          "normal": [
+            -0.9135459661483765,
+            0.40673545002937317,
+            -6.311523748081527e-08
+          ],
+          "camera_facing_dot": -0.3331782285785039,
+          "ownership_counts": {
+            "0": 16281,
+            "1": 0,
+            "2": 54,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18149830400943756,
+            0.18108154833316803,
+            0.1808289885520935
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 11,
+          "normal": [
+            0.598163366317749,
+            -0.2680734097957611,
+            0.7552067637443542
+          ],
+          "camera_facing_dot": 0.6527617126703262,
+          "ownership_counts": {
+            "0": 941,
+            "1": 20120,
+            "2": 2964,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23449106514453888,
+            0.18941406905651093,
+            0.16388854384422302
+          ],
+          "dark_below_0_04": 5145,
+          "blue_gt_red_0_1": 930
+        },
+        {
+          "node": "building-689",
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 12,
+          "normal": [
+            0.598163366317749,
+            -0.2680734097957611,
+            0.7552067637443542
+          ],
+          "camera_facing_dot": 0.6527617126703262,
+          "ownership_counts": {
+            "0": 7,
+            "1": 23708,
+            "2": 310,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5796374082565308,
+            0.5760860443115234,
+            0.6001148819923401
+          ],
+          "dark_below_0_04": 978,
+          "blue_gt_red_0_1": 4907
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 0,
+          "normal": [
+            -0.4067361056804657,
+            -0.9135456681251526,
+            1.245824847728727e-07
+          ],
+          "camera_facing_dot": 0.7483328699385652,
+          "ownership_counts": {
+            "0": 7242,
+            "1": 0,
+            "2": 1,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.247101292014122,
+            0.24708449840545654,
+            0.2470715045928955
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 1,
+          "normal": [
+            -0.4067360460758209,
+            -0.9135457277297974,
+            1.4175959961448825e-07
+          ],
+          "camera_facing_dot": 0.7483329393956026,
+          "ownership_counts": {
+            "0": 29320,
+            "1": 3201,
+            "2": 8184,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2669975459575653,
+            0.24436424672603607,
+            0.22576148808002472
+          ],
+          "dark_below_0_04": 295,
+          "blue_gt_red_0_1": 5
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 2,
+          "normal": [
+            -0.4067360758781433,
+            -0.9135457277297974,
+            1.4175959961448825e-07
+          ],
+          "camera_facing_dot": 0.7483329393956026,
+          "ownership_counts": {
+            "0": 17276,
+            "1": 0,
+            "2": 5966,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.27407974004745483,
+            0.2543647587299347,
+            0.23664173483848572
+          ],
+          "dark_below_0_04": 1,
+          "blue_gt_red_0_1": 38
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 3,
+          "normal": [
+            -0.9135458469390869,
+            0.40673601627349854,
+            -6.311532274594356e-08
+          ],
+          "camera_facing_dot": -0.33317867561338943,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 35024,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3461724817752838,
+            0.28555160760879517,
+            0.2313581109046936
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 290
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 4,
+          "normal": [
+            -0.9135454297065735,
+            0.4067368805408478,
+            3.651163069662289e-07
+          ],
+          "camera_facing_dot": -0.3331791452455519,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 45675,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3845597803592682,
+            0.3140595257282257,
+            0.2574227750301361
+          ],
+          "dark_below_0_04": 13,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 5,
+          "normal": [
+            -0.9135440587997437,
+            0.406739741563797,
+            -6.311590539098688e-08
+          ],
+          "camera_facing_dot": -0.3331817452529293,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 10826,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3150549829006195,
+            0.26091137528419495,
+            0.21644815802574158
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 102
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 6,
+          "normal": [
+            0.4067362844944,
+            0.9135456085205078,
+            -1.4175958540363354e-07
+          ],
+          "camera_facing_dot": -0.748332820186306,
+          "ownership_counts": {
+            "0": 14087,
+            "1": 0,
+            "2": 9196,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18500922620296478,
+            0.1714174598455429,
+            0.16497528553009033
+          ],
+          "dark_below_0_04": 24,
+          "blue_gt_red_0_1": 79
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 7,
+          "normal": [
+            0.40673625469207764,
+            0.9135456681251526,
+            -1.4815384474786697e-07
+          ],
+          "camera_facing_dot": -0.748332883458545,
+          "ownership_counts": {
+            "0": 20095,
+            "1": 0,
+            "2": 18157,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21670524775981903,
+            0.1874181181192398,
+            0.1657041758298874
+          ],
+          "dark_below_0_04": 18,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 8,
+          "normal": [
+            0.4067361354827881,
+            0.9135457873344421,
+            -1.4175961382534297e-07
+          ],
+          "camera_facing_dot": -0.7483329990002545,
+          "ownership_counts": {
+            "0": 8295,
+            "1": 0,
+            "2": 1338,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18995973467826843,
+            0.18167302012443542,
+            0.17597799003124237
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 9,
+          "normal": [
+            0.9135437607765198,
+            -0.40674054622650146,
+            -1.8538326003181282e-06
+          ],
+          "camera_facing_dot": 0.3331813013875262,
+          "ownership_counts": {
+            "0": 11620,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16077297925949097,
+            0.16077297925949097,
+            0.16077297925949097
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 10,
+          "normal": [
+            0.913545548915863,
+            -0.40673649311065674,
+            6.311540090564449e-08
+          ],
+          "camera_facing_dot": 0.33317906304362666,
+          "ownership_counts": {
+            "0": 60093,
+            "1": 76,
+            "2": 1126,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16139134764671326,
+            0.16023148596286774,
+            0.15938688814640045
+          ],
+          "dark_below_0_04": 74,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 11,
+          "normal": [
+            0.9135459661483765,
+            -0.40673553943634033,
+            6.311525169166998e-08
+          ],
+          "camera_facing_dot": 0.33317828818315576,
+          "ownership_counts": {
+            "0": 50086,
+            "1": 0,
+            "2": 5,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1607845276594162,
+            0.16077247262001038,
+            0.1607600301504135
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 12,
+          "normal": [
+            -0.6084033250808716,
+            0.2721811830997467,
+            0.7454950213432312
+          ],
+          "camera_facing_dot": 0.20464061200618744,
+          "ownership_counts": {
+            "0": 5,
+            "1": 22282,
+            "2": 1275,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.45337924361228943,
+            0.3396887481212616,
+            0.2648894190788269
+          ],
+          "dark_below_0_04": 385,
+          "blue_gt_red_0_1": 158
+        },
+        {
+          "node": "building-690",
+          "object": "East riverside rear house / Structural volume 690",
+          "face": 13,
+          "normal": [
+            -0.6084043979644775,
+            0.2721807062625885,
+            0.7454943656921387
+          ],
+          "camera_facing_dot": 0.20464061200618744,
+          "ownership_counts": {
+            "0": 1,
+            "1": 16182,
+            "2": 7379,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5335914492607117,
+            0.4424689710140228,
+            0.39410141110420227
+          ],
+          "dark_below_0_04": 338,
+          "blue_gt_red_0_1": 845
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 0,
+          "normal": [
+            0.9025876522064209,
+            -0.4305061399936676,
+            6.68038566686846e-08
+          ],
+          "camera_facing_dot": 0.35265002506104537,
+          "ownership_counts": {
+            "0": 2467,
+            "1": 918,
+            "2": 1343,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20181089639663696,
+            0.18467596173286438,
+            0.17394793033599854
+          ],
+          "dark_below_0_04": 7,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 1,
+          "normal": [
+            0.9025876522064209,
+            -0.4305061399936676,
+            6.68038566686846e-08
+          ],
+          "camera_facing_dot": 0.35265002506104537,
+          "ownership_counts": {
+            "0": 2677,
+            "1": 285,
+            "2": 1766,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23583684861660004,
+            0.2121427208185196,
+            0.19733600318431854
+          ],
+          "dark_below_0_04": 13,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 2,
+          "normal": [
+            -0.4305157959461212,
+            -0.902583122253418,
+            1.4005847503995028e-07
+          ],
+          "camera_facing_dot": 0.7393529026380179,
+          "ownership_counts": {
+            "0": 2500,
+            "1": 1697,
+            "2": 184,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3982727527618408,
+            0.3736562132835388,
+            0.3524210751056671
+          ],
+          "dark_below_0_04": 5,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 3,
+          "normal": [
+            -0.4305157959461212,
+            -0.902583122253418,
+            1.4005847503995028e-07
+          ],
+          "camera_facing_dot": 0.7393529026380179,
+          "ownership_counts": {
+            "0": 3210,
+            "1": 97,
+            "2": 1074,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.25896406173706055,
+            0.2451176941394806,
+            0.23442721366882324
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 4,
+          "normal": [
+            -0.9025876522064209,
+            0.4305061399936676,
+            -6.68038566686846e-08
+          ],
+          "camera_facing_dot": -0.35265002506104537,
+          "ownership_counts": {
+            "0": 4576,
+            "1": 0,
+            "2": 152,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18971805274486542,
+            0.18689967691898346,
+            0.18497620522975922
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 5,
+          "normal": [
+            -0.9025876522064209,
+            0.4305061399936676,
+            -6.68038566686846e-08
+          ],
+          "camera_facing_dot": -0.35265002506104537,
+          "ownership_counts": {
+            "0": 3174,
+            "1": 0,
+            "2": 1554,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2767958641052246,
+            0.25036534667015076,
+            0.22880685329437256
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 6,
+          "normal": [
+            0.4305082857608795,
+            0.9025866389274597,
+            -1.4005902926328417e-07
+          ],
+          "camera_facing_dot": -0.7393557636612798,
+          "ownership_counts": {
+            "0": 2943,
+            "1": 0,
+            "2": 1438,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19782735407352448,
+            0.1754843294620514,
+            0.15776659548282623
+          ],
+          "dark_below_0_04": 4,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 7,
+          "normal": [
+            0.4305082857608795,
+            0.9025866389274597,
+            -1.4005902926328417e-07
+          ],
+          "camera_facing_dot": -0.7393557636612798,
+          "ownership_counts": {
+            "0": 2343,
+            "1": 0,
+            "2": 2038,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.26636582612991333,
+            0.23855812847614288,
+            0.2181895226240158
+          ],
+          "dark_below_0_04": 7,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 8,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 0,
+            "1": 330,
+            "2": 31,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5882037878036499,
+            0.5275984406471252,
+            0.4386502504348755
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-691",
+          "object": "East riverside rear house / Raised section 691",
+          "face": 9,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 0,
+            "1": 350,
+            "2": 11,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.6129383444786072,
+            0.5525943636894226,
+            0.45997560024261475
+          ],
+          "dark_below_0_04": 11,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 0,
+          "normal": [
+            0.4067364037036896,
+            0.913545548915863,
+            -1.4175957119277882e-07
+          ],
+          "camera_facing_dot": -0.7483328201862918,
+          "ownership_counts": {
+            "0": 14320,
+            "1": 0,
+            "2": 482,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16400876641273499,
+            0.1616976112127304,
+            0.15983666479587555
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 1,
+          "normal": [
+            0.4067364037036896,
+            0.913545548915863,
+            -1.4175957119277882e-07
+          ],
+          "camera_facing_dot": -0.7483328201862918,
+          "ownership_counts": {
+            "0": 8013,
+            "1": 0,
+            "2": 6935,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21509626507759094,
+            0.18502992391586304,
+            0.16182027757167816
+          ],
+          "dark_below_0_04": 15,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 2,
+          "normal": [
+            0.9135459661483765,
+            -0.40673547983169556,
+            6.311524458624262e-08
+          ],
+          "camera_facing_dot": 0.33317822857850743,
+          "ownership_counts": {
+            "0": 4585,
+            "1": 2344,
+            "2": 4306,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1888561248779297,
+            0.1613045632839203,
+            0.1404612809419632
+          ],
+          "dark_below_0_04": 689,
+          "blue_gt_red_0_1": 183
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 3,
+          "normal": [
+            0.9135459661483765,
+            -0.40673547983169556,
+            6.311524458624262e-08
+          ],
+          "camera_facing_dot": 0.33317822857850743,
+          "ownership_counts": {
+            "0": 207,
+            "1": 7265,
+            "2": 3763,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1384570449590683,
+            0.10794014483690262,
+            0.0795171856880188
+          ],
+          "dark_below_0_04": 3799,
+          "blue_gt_red_0_1": 11
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 4,
+          "normal": [
+            -0.40673577785491943,
+            -0.9135458469390869,
+            1.4175962803619768e-07
+          ],
+          "camera_facing_dot": 0.7483330586049064,
+          "ownership_counts": {
+            "0": 1249,
+            "1": 0,
+            "2": 13699,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.46242886781692505,
+            0.38278114795684814,
+            0.315078467130661
+          ],
+          "dark_below_0_04": 16,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 5,
+          "normal": [
+            -0.40673574805259705,
+            -0.9135458469390869,
+            1.4175962803619768e-07
+          ],
+          "camera_facing_dot": 0.7483330586049064,
+          "ownership_counts": {
+            "0": 9117,
+            "1": 0,
+            "2": 5685,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.31539657711982727,
+            0.2830994129180908,
+            0.25677579641342163
+          ],
+          "dark_below_0_04": 8,
+          "blue_gt_red_0_1": 9
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 6,
+          "normal": [
+            -0.9135447144508362,
+            0.4067383408546448,
+            -6.31156851227388e-08
+          ],
+          "camera_facing_dot": -0.3331805829622283,
+          "ownership_counts": {
+            "0": 11154,
+            "1": 0,
+            "2": 81,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18041393160820007,
+            0.1800338327884674,
+            0.17976713180541992
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 7,
+          "normal": [
+            -0.9135447144508362,
+            0.4067383408546448,
+            -6.31156851227388e-08
+          ],
+          "camera_facing_dot": -0.3331805829622283,
+          "ownership_counts": {
+            "0": 11235,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18041230738162994,
+            0.18041230738162994,
+            0.18041230738162994
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 8,
+          "normal": [
+            -9.72197256032814e-09,
+            0.0010002456838265061,
+            0.9999995827674866
+          ],
+          "camera_facing_dot": 0.5727568586007692,
+          "ownership_counts": {
+            "0": 28230,
+            "1": 2,
+            "2": 395,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2909087836742401,
+            0.289779394865036,
+            0.28897812962532043
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-692",
+          "object": "East riverside rear house / Raised section 692",
+          "face": 9,
+          "normal": [
+            3.170489648596231e-08,
+            0.0010000630281865597,
+            0.9999995231628418
+          ],
+          "camera_facing_dot": 0.5727569486480206,
+          "ownership_counts": {
+            "0": 28551,
+            "1": 0,
+            "2": 76,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.290306955575943,
+            0.2900747060775757,
+            0.28988200426101685
+          ],
+          "dark_below_0_04": 2,
+          "blue_gt_red_0_1": 0
+        }
+      ]
+    },
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "worker_sha256": "917c02579a2e32030335f8e2bd2152d389f023d3b9146e5b03caf98ae8d61a67",
+      "faces": [
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 0,
+          "normal": [
+            0.9063083529472351,
+            -0.4226170778274536,
+            1.916945620905608e-06
+          ],
+          "camera_facing_dot": 0.34618875067224053,
+          "ownership_counts": {
+            "0": 4984,
+            "1": 0,
+            "2": 866,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16553519666194916,
+            0.1622728705406189,
+            0.1586950123310089
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 43
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 1,
+          "normal": [
+            0.9063079953193665,
+            -0.4226178824901581,
+            6.557979759236332e-08
+          ],
+          "camera_facing_dot": 0.3461883444234992,
+          "ownership_counts": {
+            "0": 18266,
+            "1": 0,
+            "2": 200,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16181275248527527,
+            0.16135863959789276,
+            0.16085560619831085
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 2,
+          "normal": [
+            0.906307578086853,
+            -0.42261889576911926,
+            6.557995391176519e-08
+          ],
+          "camera_facing_dot": 0.3461891788886149,
+          "ownership_counts": {
+            "0": 4864,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1607818305492401,
+            0.1607818305492401,
+            0.1607818305492401
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 3,
+          "normal": [
+            -0.4226223826408386,
+            -0.9063059687614441,
+            -3.4324002626817673e-06
+          ],
+          "camera_facing_dot": 0.74240040600057,
+          "ownership_counts": {
+            "0": 4,
+            "1": 2726,
+            "2": 462,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.15250279009342194,
+            0.13215090334415436,
+            0.11880871653556824
+          ],
+          "dark_below_0_04": 1018,
+          "blue_gt_red_0_1": 29
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 4,
+          "normal": [
+            -0.4226195216178894,
+            -0.9063072204589844,
+            1.4063635944694397e-07
+          ],
+          "camera_facing_dot": 0.7424035282937282,
+          "ownership_counts": {
+            "0": 189,
+            "1": 4210,
+            "2": 1377,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.183346688747406,
+            0.1515950709581375,
+            0.1290266513824463
+          ],
+          "dark_below_0_04": 1309,
+          "blue_gt_red_0_1": 331
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 5,
+          "normal": [
+            -0.42261600494384766,
+            -0.9063087701797485,
+            1.4063661524232884e-07
+          ],
+          "camera_facing_dot": 0.7424047799914106,
+          "ownership_counts": {
+            "0": 2,
+            "1": 2484,
+            "2": 111,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19662344455718994,
+            0.17082884907722473,
+            0.14821134507656097
+          ],
+          "dark_below_0_04": 110,
+          "blue_gt_red_0_1": 10
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 6,
+          "normal": [
+            -0.9063098430633545,
+            0.42261379957199097,
+            -6.55791652093285e-08
+          ],
+          "camera_facing_dot": -0.3461850065630294,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 6,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.22418302297592163,
+            0.17124183475971222,
+            0.1437908560037613
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 7,
+          "normal": [
+            -0.9062804579734802,
+            0.42267704010009766,
+            -6.558897780450934e-08
+          ],
+          "camera_facing_dot": -0.34623680300496673,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 99,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.13971073925495148,
+            0.18015442788600922,
+            0.24903954565525055
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 87
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 8,
+          "normal": [
+            -0.9062804579734802,
+            0.42267704010009766,
+            -6.558897780450934e-08
+          ],
+          "camera_facing_dot": -0.34623680300496673,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 98,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.14089643955230713,
+            0.16566625237464905,
+            0.21580636501312256
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 66
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 9,
+          "normal": [
+            -0.9063127636909485,
+            0.42260757088661194,
+            -6.557819887120786e-08
+          ],
+          "camera_facing_dot": -0.3461799103653469,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 147,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2498866766691208,
+            0.20698939263820648,
+            0.16785389184951782
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 10,
+          "normal": [
+            -0.906307578086853,
+            0.42261865735054016,
+            -3.9270832985494053e-07
+          ],
+          "camera_facing_dot": -0.346189157905485,
+          "ownership_counts": {
+            "0": 1,
+            "1": 0,
+            "2": 4632,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.40404102206230164,
+            0.3658662736415863,
+            0.3072551190853119
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 6
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 11,
+          "normal": [
+            -0.9063084125518799,
+            0.4226168990135193,
+            3.1281022074836073e-06
+          ],
+          "camera_facing_dot": -0.3461857079399806,
+          "ownership_counts": {
+            "0": 13,
+            "1": 0,
+            "2": 432,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.4228415787220001,
+            0.32806360721588135,
+            0.26236602663993835
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 12,
+          "normal": [
+            -0.9063079357147217,
+            0.42261794209480286,
+            -6.557980469779068e-08
+          ],
+          "camera_facing_dot": -0.34618840402814754,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 8104,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.30350521206855774,
+            0.2403726726770401,
+            0.18361106514930725
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 3
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 13,
+          "normal": [
+            -0.9063078761100769,
+            0.4226180613040924,
+            -1.056151063494326e-06
+          ],
+          "camera_facing_dot": -0.34618906160346796,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 10149,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3769974708557129,
+            0.33428460359573364,
+            0.2680179476737976
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 14,
+          "normal": [
+            -0.9063082337379456,
+            0.4226173162460327,
+            -6.557971232723503e-08
+          ],
+          "camera_facing_dot": -0.3461878675862913,
+          "ownership_counts": {
+            "0": 2,
+            "1": 0,
+            "2": 5661,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.4113883376121521,
+            0.3711477220058441,
+            0.30703479051589966
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 40
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 15,
+          "normal": [
+            0.4226178824901581,
+            0.9063079357147217,
+            -1.406364731337817e-07
+          ],
+          "camera_facing_dot": -0.7424040647355952,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 1155,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.12561143934726715,
+            0.09022241830825806,
+            0.0666593685746193
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 16,
+          "normal": [
+            0.42262113094329834,
+            0.9063064455986023,
+            1.2384014098643092e-06
+          ],
+          "camera_facing_dot": -0.7424020816590655,
+          "ownership_counts": {
+            "0": 1533,
+            "1": 0,
+            "2": 2894,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1616850644350052,
+            0.13650916516780853,
+            0.11899824440479279
+          ],
+          "dark_below_0_04": 9,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 17,
+          "normal": [
+            0.4226222634315491,
+            0.9063059687614441,
+            -1.4063617470583267e-07
+          ],
+          "camera_facing_dot": -0.7424024554100157,
+          "ownership_counts": {
+            "0": 2557,
+            "1": 0,
+            "2": 722,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16521330177783966,
+            0.15786029398441315,
+            0.15108022093772888
+          ],
+          "dark_below_0_04": 3,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 19,
+          "normal": [
+            0.4226234257221222,
+            0.9063054919242859,
+            -1.4063608944070438e-07
+          ],
+          "camera_facing_dot": -0.7424020977820973,
+          "ownership_counts": {
+            "0": 466,
+            "1": 0,
+            "2": 1674,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2494097501039505,
+            0.22526657581329346,
+            0.19199903309345245
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 20,
+          "normal": [
+            0.4226234257221222,
+            0.9063054919242859,
+            -1.4063608944070438e-07
+          ],
+          "camera_facing_dot": -0.7424020977820973,
+          "ownership_counts": {
+            "0": 261,
+            "1": 0,
+            "2": 1879,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23397105932235718,
+            0.21241146326065063,
+            0.1807124763727188
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 8
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 21,
+          "normal": [
+            -0.13896684348583221,
+            -0.29993146657943726,
+            0.9437845945358276
+          ],
+          "camera_facing_dot": 0.7870220839977264,
+          "ownership_counts": {
+            "0": 7279,
+            "1": 0,
+            "2": 5522,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.41232889890670776,
+            0.41012611985206604,
+            0.42579731345176697
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 869
+        },
+        {
+          "node": "building-654",
+          "object": "East bridge street central timber house / Structural volume 654",
+          "face": 22,
+          "normal": [
+            -0.13896887004375458,
+            -0.29993149638175964,
+            0.9437842965126038
+          ],
+          "camera_facing_dot": 0.7870219200849533,
+          "ownership_counts": {
+            "0": 6,
+            "1": 6218,
+            "2": 6577,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5035828351974487,
+            0.5069974064826965,
+            0.5628583431243896
+          ],
+          "dark_below_0_04": 388,
+          "blue_gt_red_0_1": 3856
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 0,
+          "normal": [
+            0.974370539188385,
+            -0.22494874894618988,
+            1.4067460369915352e-06
+          ],
+          "camera_facing_dot": 0.1842680446588929,
+          "ownership_counts": {
+            "0": 5571,
+            "1": 9877,
+            "2": 4582,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16887830197811127,
+            0.14831043779850006,
+            0.13331393897533417
+          ],
+          "dark_below_0_04": 4625,
+          "blue_gt_red_0_1": 87
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 1,
+          "normal": [
+            0.9743702411651611,
+            -0.22495026886463165,
+            3.490669442385297e-08
+          ],
+          "camera_facing_dot": 0.18426849460051464,
+          "ownership_counts": {
+            "0": 27886,
+            "1": 4057,
+            "2": 10389,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19574959576129913,
+            0.18153005838394165,
+            0.17181293666362762
+          ],
+          "dark_below_0_04": 2393,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 2,
+          "normal": [
+            0.9744024872779846,
+            -0.22481094300746918,
+            3.488507260840379e-08
+          ],
+          "camera_facing_dot": 0.18415436659453022,
+          "ownership_counts": {
+            "0": 73,
+            "1": 0,
+            "2": 26,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.195246621966362,
+            0.19294917583465576,
+            0.18890878558158875
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 4
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 3,
+          "normal": [
+            0.9744024276733398,
+            -0.22481094300746918,
+            3.488507260840379e-08
+          ],
+          "camera_facing_dot": 0.18415436659453022,
+          "ownership_counts": {
+            "0": 99,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1607844978570938,
+            0.1607844978570938,
+            0.1607844978570938
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 4,
+          "normal": [
+            0.9743693470954895,
+            -0.22495417296886444,
+            3.4907298385178365e-08
+          ],
+          "camera_facing_dot": 0.1842716983505177,
+          "ownership_counts": {
+            "0": 1051,
+            "1": 5462,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.22230762243270874,
+            0.1977241039276123,
+            0.16868740320205688
+          ],
+          "dark_below_0_04": 128,
+          "blue_gt_red_0_1": 8
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 5,
+          "normal": [
+            0.9743701219558716,
+            -0.22495083510875702,
+            3.0663176175949047e-07
+          ],
+          "camera_facing_dot": 0.18426911239161825,
+          "ownership_counts": {
+            "0": 6612,
+            "1": 18254,
+            "2": 6270,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.17109140753746033,
+            0.14453038573265076,
+            0.12118159234523773
+          ],
+          "dark_below_0_04": 5512,
+          "blue_gt_red_0_1": 38
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 6,
+          "normal": [
+            0.9743912220001221,
+            -0.22485952079296112,
+            3.4892611466830203e-08
+          ],
+          "camera_facing_dot": 0.18419415269924144,
+          "ownership_counts": {
+            "0": 0,
+            "1": 2,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.29019609093666077,
+            0.3176470696926117,
+            0.41960787773132324
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 7,
+          "normal": [
+            -0.22495143115520477,
+            -0.974370002746582,
+            7.439564342348604e-08
+          ],
+          "camera_facing_dot": 0.7981572577899989,
+          "ownership_counts": {
+            "0": 0,
+            "1": 7607,
+            "2": 40,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.39816829562187195,
+            0.3497025668621063,
+            0.2950409948825836
+          ],
+          "dark_below_0_04": 155,
+          "blue_gt_red_0_1": 6
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 8,
+          "normal": [
+            -0.22495123744010925,
+            -0.974370002746582,
+            1.5119802299068397e-07
+          ],
+          "camera_facing_dot": 0.798157301842032,
+          "ownership_counts": {
+            "0": 34,
+            "1": 32731,
+            "2": 9,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.35083961486816406,
+            0.30266305804252625,
+            0.26183170080184937
+          ],
+          "dark_below_0_04": 1152,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 9,
+          "normal": [
+            -0.22495120763778687,
+            -0.9743700623512268,
+            1.5119802299068397e-07
+          ],
+          "camera_facing_dot": 0.798157301842032,
+          "ownership_counts": {
+            "0": 8,
+            "1": 24942,
+            "2": 280,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.36338019371032715,
+            0.319280207157135,
+            0.2680175006389618
+          ],
+          "dark_below_0_04": 1019,
+          "blue_gt_red_0_1": 18
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 10,
+          "normal": [
+            -0.9743701219558716,
+            0.22495076060295105,
+            -3.4906769030840223e-08
+          ],
+          "camera_facing_dot": -0.1842688969319095,
+          "ownership_counts": {
+            "0": 22052,
+            "1": 0,
+            "2": 2823,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21397848427295685,
+            0.20645733177661896,
+            0.19900576770305634
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 11,
+          "normal": [
+            -0.9743701815605164,
+            0.22495077550411224,
+            -3.49067725835539e-08
+          ],
+          "camera_facing_dot": -0.18426891183307426,
+          "ownership_counts": {
+            "0": 3390,
+            "1": 0,
+            "2": 4504,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.317971408367157,
+            0.29379093647003174,
+            0.25243207812309265
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 9
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 12,
+          "normal": [
+            -0.9743703603744507,
+            0.22494976222515106,
+            1.672115672590735e-06
+          ],
+          "camera_facing_dot": -0.18426709826019305,
+          "ownership_counts": {
+            "0": 8131,
+            "1": 0,
+            "2": 2258,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21496739983558655,
+            0.20849910378456116,
+            0.1990910768508911
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 5
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 13,
+          "normal": [
+            -0.9743702411651611,
+            0.22495026886463165,
+            -3.000100434746855e-07
+          ],
+          "camera_facing_dot": -0.18426864665755716,
+          "ownership_counts": {
+            "0": 41358,
+            "1": 0,
+            "2": 1101,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19870200753211975,
+            0.1976936310529709,
+            0.19698993861675262
+          ],
+          "dark_below_0_04": 12,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 14,
+          "normal": [
+            -0.9743704795837402,
+            0.22494958341121674,
+            -3.4906587842442605e-08
+          ],
+          "camera_facing_dot": -0.18426792835632888,
+          "ownership_counts": {
+            "0": 13254,
+            "1": 0,
+            "2": 4511,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18723703920841217,
+            0.17811399698257446,
+            0.1711588054895401
+          ],
+          "dark_below_0_04": 229,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 15,
+          "normal": [
+            -0.9743703007698059,
+            0.22495023906230927,
+            1.930212647494045e-06
+          ],
+          "camera_facing_dot": -0.18426733765204517,
+          "ownership_counts": {
+            "0": 3294,
+            "1": 0,
+            "2": 2064,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18346256017684937,
+            0.17685891687870026,
+            0.16476066410541534
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 16,
+          "normal": [
+            -0.9743695259094238,
+            0.22495338320732117,
+            -3.4907177592913285e-08
+          ],
+          "camera_facing_dot": -0.1842710426993559,
+          "ownership_counts": {
+            "0": 19,
+            "1": 0,
+            "2": 2892,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1669984608888626,
+            0.15241257846355438,
+            0.12424437701702118
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 10
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 17,
+          "normal": [
+            0.224949449300766,
+            0.9743704795837402,
+            -1.5119809404495754e-07
+          ],
+          "camera_facing_dot": -0.7981576594699433,
+          "ownership_counts": {
+            "0": 10305,
+            "1": 0,
+            "2": 4218,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.17652453482151031,
+            0.16818532347679138,
+            0.15991806983947754
+          ],
+          "dark_below_0_04": 4,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 18,
+          "normal": [
+            0.22495123744010925,
+            0.974370002746582,
+            4.1519604110362707e-07
+          ],
+          "camera_facing_dot": -0.7981569769717396,
+          "ownership_counts": {
+            "0": 14493,
+            "1": 0,
+            "2": 10378,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1823127269744873,
+            0.16821131110191345,
+            0.15678969025611877
+          ],
+          "dark_below_0_04": 234,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 19,
+          "normal": [
+            0.2249537855386734,
+            0.9743695259094238,
+            -1.5119793772555568e-07
+          ],
+          "camera_facing_dot": -0.7981568846094689,
+          "ownership_counts": {
+            "0": 4820,
+            "1": 0,
+            "2": 5609,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1857416331768036,
+            0.1718730479478836,
+            0.15595000982284546
+          ],
+          "dark_below_0_04": 8,
+          "blue_gt_red_0_1": 154
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 20,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 22125,
+            "1": 0,
+            "2": 44,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2898275852203369,
+            0.28976133465766907,
+            0.2897152304649353
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-655",
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 21,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 22125,
+            "1": 26,
+            "2": 18,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.28997892141342163,
+            0.2898836135864258,
+            0.28982219099998474
+          ],
+          "dark_below_0_04": 2,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 0,
+          "normal": [
+            -0.22496886551380157,
+            -0.9743658900260925,
+            1.5119738350222178e-07
+          ],
+          "camera_facing_dot": 0.7981539043769175,
+          "ownership_counts": {
+            "0": 2,
+            "1": 799,
+            "2": 9,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.44945573806762695,
+            0.4089614748954773,
+            0.360096275806427
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 1,
+          "normal": [
+            -0.22496886551380157,
+            -0.9743658900260925,
+            1.5119738350222178e-07
+          ],
+          "camera_facing_dot": 0.7981539043769175,
+          "ownership_counts": {
+            "0": 0,
+            "1": 570,
+            "2": 240,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.38227930665016174,
+            0.33696770668029785,
+            0.2875848114490509
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 2,
+          "normal": [
+            -0.9743701815605164,
+            0.22495044767856598,
+            -3.49067228455624e-08
+          ],
+          "camera_facing_dot": -0.18426864361214434,
+          "ownership_counts": {
+            "0": 1103,
+            "1": 0,
+            "2": 13544,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.38229894638061523,
+            0.325497567653656,
+            0.27098920941352844
+          ],
+          "dark_below_0_04": 62,
+          "blue_gt_red_0_1": 13
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 3,
+          "normal": [
+            -0.9743701815605164,
+            0.22495044767856598,
+            -3.49067228455624e-08
+          ],
+          "camera_facing_dot": -0.18426864361214434,
+          "ownership_counts": {
+            "0": 2581,
+            "1": 0,
+            "2": 12066,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.32809093594551086,
+            0.28385141491889954,
+            0.23556600511074066
+          ],
+          "dark_below_0_04": 118,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 4,
+          "normal": [
+            0.22495029866695404,
+            0.9743701815605164,
+            -1.511980514123934e-07
+          ],
+          "camera_facing_dot": -0.7981574210513429,
+          "ownership_counts": {
+            "0": 3351,
+            "1": 0,
+            "2": 6024,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21609334647655487,
+            0.2030504047870636,
+            0.18457172811031342
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 5,
+          "normal": [
+            0.22495029866695404,
+            0.9743701815605164,
+            -1.511980514123934e-07
+          ],
+          "camera_facing_dot": -0.7981574210513429,
+          "ownership_counts": {
+            "0": 1802,
+            "1": 0,
+            "2": 7573,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2339177131652832,
+            0.21737714111804962,
+            0.1971825808286667
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 258
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 6,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 23677,
+            "1": 0,
+            "2": 759,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2902951240539551,
+            0.2890261113643646,
+            0.2880585491657257
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-656",
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 7,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 24388,
+            "1": 32,
+            "2": 16,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2901322841644287,
+            0.2899872958660126,
+            0.28987738490104675
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 0,
+          "normal": [
+            0.9743701815605164,
+            -0.22495070099830627,
+            3.4906761925412866e-08
+          ],
+          "camera_facing_dot": 0.18426885222842238,
+          "ownership_counts": {
+            "0": 1766,
+            "1": 11424,
+            "2": 5762,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.14354054629802704,
+            0.11529427766799927,
+            0.09524097293615341
+          ],
+          "dark_below_0_04": 5656,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "normal": [
+            0.9743701815605164,
+            -0.22495070099830627,
+            3.4906761925412866e-08
+          ],
+          "camera_facing_dot": 0.18426885222842238,
+          "ownership_counts": {
+            "0": 1,
+            "1": 18813,
+            "2": 138,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.08206330984830856,
+            0.05822930857539177,
+            0.04321809485554695
+          ],
+          "dark_below_0_04": 9264,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 2,
+          "normal": [
+            -0.22492462396621704,
+            -0.9743762612342834,
+            1.511989893288046e-07
+          ],
+          "camera_facing_dot": 0.798162427842037,
+          "ownership_counts": {
+            "0": 2,
+            "1": 1375,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2992253303527832,
+            0.23339349031448364,
+            0.18797749280929565
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 3,
+          "normal": [
+            -0.22492462396621704,
+            -0.9743762612342834,
+            1.511989893288046e-07
+          ],
+          "camera_facing_dot": 0.798162427842037,
+          "ownership_counts": {
+            "0": 0,
+            "1": 1370,
+            "2": 7,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.4809019863605499,
+            0.42772912979125977,
+            0.37365666031837463
+          ],
+          "dark_below_0_04": 10,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 4,
+          "normal": [
+            -0.22495752573013306,
+            -0.9743685722351074,
+            1.5119779561700852e-07
+          ],
+          "camera_facing_dot": 0.7981561097490086,
+          "ownership_counts": {
+            "0": 4,
+            "1": 2201,
+            "2": 9,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3414224684238434,
+            0.3006102740764618,
+            0.25829070806503296
+          ],
+          "dark_below_0_04": 100,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 5,
+          "normal": [
+            -0.22495752573013306,
+            -0.9743685722351074,
+            1.5119779561700852e-07
+          ],
+          "camera_facing_dot": 0.7981561097490086,
+          "ownership_counts": {
+            "0": 1,
+            "1": 2089,
+            "2": 124,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3480408787727356,
+            0.28970175981521606,
+            0.23865264654159546
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 6,
+          "normal": [
+            -0.9743701815605164,
+            0.22495070099830627,
+            -3.4906761925412866e-08
+          ],
+          "camera_facing_dot": -0.18426885222842238,
+          "ownership_counts": {
+            "0": 23,
+            "1": 0,
+            "2": 18929,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.34015560150146484,
+            0.28306448459625244,
+            0.23800112307071686
+          ],
+          "dark_below_0_04": 182,
+          "blue_gt_red_0_1": 11
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 7,
+          "normal": [
+            -0.9743701815605164,
+            0.22495070099830627,
+            -3.4906761925412866e-08
+          ],
+          "camera_facing_dot": -0.18426885222842238,
+          "ownership_counts": {
+            "0": 3336,
+            "1": 0,
+            "2": 15616,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3034011721611023,
+            0.26365894079208374,
+            0.23424270749092102
+          ],
+          "dark_below_0_04": 213,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 8,
+          "normal": [
+            0.22495220601558685,
+            0.9743698835372925,
+            -1.5119799456897454e-07
+          ],
+          "camera_facing_dot": -0.7981571826327283,
+          "ownership_counts": {
+            "0": 12839,
+            "1": 0,
+            "2": 3671,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.17309357225894928,
+            0.161575049161911,
+            0.15311601758003235
+          ],
+          "dark_below_0_04": 59,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 9,
+          "normal": [
+            0.22495220601558685,
+            0.9743698835372925,
+            -1.5119799456897454e-07
+          ],
+          "camera_facing_dot": -0.7981571826327283,
+          "ownership_counts": {
+            "0": 14176,
+            "1": 0,
+            "2": 2334,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18027153611183167,
+            0.1755007803440094,
+            0.17252443730831146
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 268
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 10,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 23948,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2901538014411926,
+            0.2901538014411926,
+            0.2901538014411926
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-657",
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 11,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 23895,
+            "1": 45,
+            "2": 8,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2899017333984375,
+            0.2898017168045044,
+            0.2897314131259918
+          ],
+          "dark_below_0_04": 4,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 0,
+          "normal": [
+            -0.2249419391155243,
+            -0.974372148513794,
+            1.5119834984034242e-07
+          ],
+          "camera_facing_dot": 0.7981590303769224,
+          "ownership_counts": {
+            "0": 0,
+            "1": 28,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.14089633524417877,
+            0.1077030822634697,
+            0.07927171140909195
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 1,
+          "normal": [
+            -0.22495156526565552,
+            -0.974370002746582,
+            1.5119800877982925e-07
+          ],
+          "camera_facing_dot": 0.7981573018420249,
+          "ownership_counts": {
+            "0": 1,
+            "1": 5291,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18999376893043518,
+            0.14468351006507874,
+            0.1062711551785469
+          ],
+          "dark_below_0_04": 272,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 2,
+          "normal": [
+            -0.2249419242143631,
+            -0.9743722677230835,
+            7.959450158523396e-06
+          ],
+          "camera_facing_dot": 0.7981636282156614,
+          "ownership_counts": {
+            "0": 21,
+            "1": 1593,
+            "2": 3,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2797258496284485,
+            0.2262958437204361,
+            0.17645516991615295
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 3,
+          "normal": [
+            -0.9743703007698059,
+            0.22495009005069733,
+            -3.490666600214354e-08
+          ],
+          "camera_facing_dot": -0.18426834558888672,
+          "ownership_counts": {
+            "0": 18365,
+            "1": 0,
+            "2": 2,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19998876750469208,
+            0.1999802142381668,
+            0.19997210800647736
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 4,
+          "normal": [
+            -0.9743703007698059,
+            0.22495009005069733,
+            -3.490666600214354e-08
+          ],
+          "camera_facing_dot": -0.18426834558888672,
+          "ownership_counts": {
+            "0": 15141,
+            "1": 0,
+            "2": 3226,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19876621663570404,
+            0.1894584745168686,
+            0.1833406388759613
+          ],
+          "dark_below_0_04": 262,
+          "blue_gt_red_0_1": 59
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 5,
+          "normal": [
+            0.398750901222229,
+            0.9170593023300171,
+            -1.423048274773464e-07
+          ],
+          "camera_facing_dot": -0.751211069190596,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 3982,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.12103089690208435,
+            0.08715776354074478,
+            0.06312539428472519
+          ],
+          "dark_below_0_04": 6,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 6,
+          "normal": [
+            0.398750901222229,
+            0.9170593023300171,
+            -1.423048274773464e-07
+          ],
+          "camera_facing_dot": -0.751211069190596,
+          "ownership_counts": {
+            "0": 1,
+            "1": 0,
+            "2": 1755,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.11978748440742493,
+            0.08810257911682129,
+            0.06482364237308502
+          ],
+          "dark_below_0_04": 14,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 7,
+          "normal": [
+            0.1045260801911354,
+            0.9945221543312073,
+            -1.5432513578161888e-07
+          ],
+          "camera_facing_dot": -0.8146649292155033,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 1296,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.11275920271873474,
+            0.08694543689489365,
+            0.06962843239307404
+          ],
+          "dark_below_0_04": 94,
+          "blue_gt_red_0_1": 36
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 8,
+          "normal": [
+            0.6799927949905396,
+            -0.15799792110919952,
+            0.7159934043884277
+          ],
+          "camera_facing_dot": 0.5401012748479843,
+          "ownership_counts": {
+            "0": 17,
+            "1": 14815,
+            "2": 114,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20180214941501617,
+            0.19253554940223694,
+            0.19685345888137817
+          ],
+          "dark_below_0_04": 4520,
+          "blue_gt_red_0_1": 2751
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 9,
+          "normal": [
+            0.6799936294555664,
+            -0.15799859166145325,
+            0.7159923911094666
+          ],
+          "camera_facing_dot": 0.5401012301445007,
+          "ownership_counts": {
+            "0": 2545,
+            "1": 22191,
+            "2": 387,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24698518216609955,
+            0.2386053055524826,
+            0.24610261619091034
+          ],
+          "dark_below_0_04": 3643,
+          "blue_gt_red_0_1": 5105
+        },
+        {
+          "node": "building-658",
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 10,
+          "normal": [
+            0.67999267578125,
+            -0.15799866616725922,
+            0.715993344783783
+          ],
+          "camera_facing_dot": 0.5401018559932709,
+          "ownership_counts": {
+            "0": 2393,
+            "1": 8172,
+            "2": 510,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23905019462108612,
+            0.23966050148010254,
+            0.2553808093070984
+          ],
+          "dark_below_0_04": 1552,
+          "blue_gt_red_0_1": 2585
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 0,
+          "normal": [
+            -0.2249516248703003,
+            -0.9743699431419373,
+            1.5119800877982925e-07
+          ],
+          "camera_facing_dot": 0.7981572422373802,
+          "ownership_counts": {
+            "0": 3,
+            "1": 6794,
+            "2": 3,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3178299069404602,
+            0.26068297028541565,
+            0.2128198742866516
+          ],
+          "dark_below_0_04": 203,
+          "blue_gt_red_0_1": 22
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 1,
+          "normal": [
+            -0.22495037317276,
+            -0.9743702411651611,
+            2.1366791770560667e-05
+          ],
+          "camera_facing_dot": 0.7981696494207426,
+          "ownership_counts": {
+            "0": 0,
+            "1": 295,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.27181151509284973,
+            0.20591582357883453,
+            0.1573813259601593
+          ],
+          "dark_below_0_04": 6,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 2,
+          "normal": [
+            -0.22495347261428833,
+            -0.974369466304779,
+            1.5119793772555568e-07
+          ],
+          "camera_facing_dot": 0.7981568250048241,
+          "ownership_counts": {
+            "0": 0,
+            "1": 49,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23145264387130737,
+            0.17855143547058105,
+            0.13877546787261963
+          ],
+          "dark_below_0_04": 2,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 3,
+          "normal": [
+            -0.2249535173177719,
+            -0.9743695855140686,
+            1.511979519364104e-07
+          ],
+          "camera_facing_dot": 0.7981569442141208,
+          "ownership_counts": {
+            "0": 0,
+            "1": 193,
+            "2": 3,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3160865306854248,
+            0.24475833773612976,
+            0.19711895287036896
+          ],
+          "dark_below_0_04": 16,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 4,
+          "normal": [
+            -0.9743701219558716,
+            0.22495077550411224,
+            -3.49067725835539e-08
+          ],
+          "camera_facing_dot": -0.18426891183307426,
+          "ownership_counts": {
+            "0": 2,
+            "1": 0,
+            "2": 1267,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.31946492195129395,
+            0.2516787350177765,
+            0.19650337100028992
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 2
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 5,
+          "normal": [
+            -0.9743701219558716,
+            0.22495077550411224,
+            -3.49067725835539e-08
+          ],
+          "camera_facing_dot": -0.18426891183307426,
+          "ownership_counts": {
+            "0": 2,
+            "1": 0,
+            "2": 1267,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.29806002974510193,
+            0.2134997695684433,
+            0.1491912454366684
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 8
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 6,
+          "normal": [
+            0.22494758665561676,
+            0.9743708968162537,
+            -1.511981508883764e-07
+          ],
+          "camera_facing_dot": -0.7981580170978475,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 401,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.11948546767234802,
+            0.09125218540430069,
+            0.07040237635374069
+          ],
+          "dark_below_0_04": 27,
+          "blue_gt_red_0_1": 5
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 7,
+          "normal": [
+            0.22494758665561676,
+            0.9743708968162537,
+            -1.511981508883764e-07
+          ],
+          "camera_facing_dot": -0.7981580170978475,
+          "ownership_counts": {
+            "0": 0,
+            "1": 0,
+            "2": 4951,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.15011106431484222,
+            0.11680686473846436,
+            0.09391205757856369
+          ],
+          "dark_below_0_04": 69,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 8,
+          "normal": [
+            0.5446375012397766,
+            -0.8386716246604919,
+            1.301410037513051e-07
+          ],
+          "camera_facing_dot": 0.6869996340482842,
+          "ownership_counts": {
+            "0": 1677,
+            "1": 216,
+            "2": 256,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1806958168745041,
+            0.17336344718933105,
+            0.16807343065738678
+          ],
+          "dark_below_0_04": 80,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 9,
+          "normal": [
+            0.5446375012397766,
+            -0.8386716842651367,
+            1.301410037513051e-07
+          ],
+          "camera_facing_dot": 0.686999693652929,
+          "ownership_counts": {
+            "0": 1548,
+            "1": 0,
+            "2": 7,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18882083892822266,
+            0.1886896938085556,
+            0.18852829933166504
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 10,
+          "normal": [
+            0.566405177116394,
+            0.8241269588470459,
+            -1.2788403580543672e-07
+          ],
+          "camera_facing_dot": -0.675085379518876,
+          "ownership_counts": {
+            "0": 1845,
+            "1": 0,
+            "2": 2,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16071879863739014,
+            0.16068269312381744,
+            0.16065935790538788
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 11,
+          "normal": [
+            0.566405177116394,
+            0.8241269588470459,
+            -1.2788403580543672e-07
+          ],
+          "camera_facing_dot": -0.675085379518876,
+          "ownership_counts": {
+            "0": 2021,
+            "1": 0,
+            "2": 996,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.17056287825107574,
+            0.15147735178470612,
+            0.13850240409374237
+          ],
+          "dark_below_0_04": 20,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 12,
+          "normal": [
+            0.9743700623512268,
+            -0.22495140135288239,
+            3.490686850682323e-08
+          ],
+          "camera_facing_dot": 0.1842694184726099,
+          "ownership_counts": {
+            "0": 15244,
+            "1": 116,
+            "2": 9,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1629585474729538,
+            0.1621801257133484,
+            0.16151371598243713
+          ],
+          "dark_below_0_04": 9,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 13,
+          "normal": [
+            0.9743700623512268,
+            -0.22495140135288239,
+            3.490686850682323e-08
+          ],
+          "camera_facing_dot": 0.1842694184726099,
+          "ownership_counts": {
+            "0": 15351,
+            "1": 17,
+            "2": 1,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1608961522579193,
+            0.16082827746868134,
+            0.1607690453529358
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 14,
+          "normal": [
+            -0.6587173938751221,
+            0.15293467044830322,
+            0.7366834282875061
+          ],
+          "camera_facing_dot": 0.29726752638816833,
+          "ownership_counts": {
+            "0": 509,
+            "1": 1344,
+            "2": 283,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.478138267993927,
+            0.4096181392669678,
+            0.3592492640018463
+          ],
+          "dark_below_0_04": 54,
+          "blue_gt_red_0_1": 6
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 15,
+          "normal": [
+            -0.6587175130844116,
+            0.15293440222740173,
+            0.7366833090782166
+          ],
+          "camera_facing_dot": 0.2972676753997803,
+          "ownership_counts": {
+            "0": 2,
+            "1": 14956,
+            "2": 92,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.595755398273468,
+            0.500105082988739,
+            0.41788265109062195
+          ],
+          "dark_below_0_04": 187,
+          "blue_gt_red_0_1": 135
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 16,
+          "normal": [
+            -0.6587168574333191,
+            0.15293394029140472,
+            0.7366839647293091
+          ],
+          "camera_facing_dot": 0.29726842045783997,
+          "ownership_counts": {
+            "0": 16,
+            "1": 22787,
+            "2": 77,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.6094173192977905,
+            0.5168339610099792,
+            0.4472430348396301
+          ],
+          "dark_below_0_04": 202,
+          "blue_gt_red_0_1": 248
+        },
+        {
+          "node": "building-659",
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "face": 17,
+          "normal": [
+            -0.6587162017822266,
+            0.1529340147972107,
+            0.7366845607757568
+          ],
+          "camera_facing_dot": 0.29726871848106384,
+          "ownership_counts": {
+            "0": 46,
+            "1": 8618,
+            "2": 128,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5705655813217163,
+            0.46656301617622375,
+            0.36807140707969666
+          ],
+          "dark_below_0_04": 114,
+          "blue_gt_red_0_1": 34
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 0,
+          "normal": [
+            0.9743722081184387,
+            -0.22494174540042877,
+            9.337132951259264e-07
+          ],
+          "camera_facing_dot": 0.18426203639137384,
+          "ownership_counts": {
+            "0": 415,
+            "1": 0,
+            "2": 3451,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.15456373989582062,
+            0.13488636910915375,
+            0.11636511236429214
+          ],
+          "dark_below_0_04": 171,
+          "blue_gt_red_0_1": 4
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 1,
+          "normal": [
+            0.9743693470954895,
+            -0.22495433688163757,
+            3.4907323254174116e-08
+          ],
+          "camera_facing_dot": 0.18427183246098267,
+          "ownership_counts": {
+            "0": 2860,
+            "1": 0,
+            "2": 5386,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16413375735282898,
+            0.14558368921279907,
+            0.13093562424182892
+          ],
+          "dark_below_0_04": 182,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 2,
+          "normal": [
+            0.9743702411651611,
+            -0.22495004534721375,
+            -2.118587190125254e-07
+          ],
+          "camera_facing_dot": 0.1842681742477481,
+          "ownership_counts": {
+            "0": 4544,
+            "1": 0,
+            "2": 2757,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16501346230506897,
+            0.15528592467308044,
+            0.1468329131603241
+          ],
+          "dark_below_0_04": 57,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 3,
+          "normal": [
+            0.9743729829788208,
+            -0.22493833303451538,
+            3.4904839907312635e-08
+          ],
+          "camera_facing_dot": 0.18425871943770922,
+          "ownership_counts": {
+            "0": 6,
+            "1": 0,
+            "2": 534,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2283439338207245,
+            0.20520628988742828,
+            0.17012271285057068
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 28
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 4,
+          "normal": [
+            0.9743729829788208,
+            -0.22493833303451538,
+            3.4904839907312635e-08
+          ],
+          "camera_facing_dot": 0.18425871943770922,
+          "ownership_counts": {
+            "0": 68,
+            "1": 0,
+            "2": 472,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.17681139707565308,
+            0.15854725241661072,
+            0.13237467408180237
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 5,
+          "normal": [
+            -0.22498783469200134,
+            -0.9743615984916687,
+            -2.244261622763588e-06
+          ],
+          "camera_facing_dot": 0.7981490137240144,
+          "ownership_counts": {
+            "0": 2552,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24313928186893463,
+            0.24313928186893463,
+            0.24313928186893463
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 6,
+          "normal": [
+            -0.22495760023593903,
+            -0.9743685722351074,
+            1.5119779561700852e-07
+          ],
+          "camera_facing_dot": 0.7981561097490086,
+          "ownership_counts": {
+            "0": 9954,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24315771460533142,
+            0.24315771460533142,
+            0.24315771460533142
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 7,
+          "normal": [
+            -0.2249528169631958,
+            -0.9743697047233582,
+            5.50128163467889e-07
+          ],
+          "camera_facing_dot": 0.7981572922403757,
+          "ownership_counts": {
+            "0": 10197,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.24315786361694336,
+            0.24315786361694336,
+            0.24315786361694336
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 8,
+          "normal": [
+            -0.9744418859481812,
+            0.22463971376419067,
+            -3.485850186280004e-08
+          ],
+          "camera_facing_dot": -0.1840141019489714,
+          "ownership_counts": {
+            "0": 17,
+            "1": 0,
+            "2": 61,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.6337859034538269,
+            0.5951736569404602,
+            0.5569133162498474
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 9,
+          "normal": [
+            -0.974369466304779,
+            0.2249538004398346,
+            -3.4907241541759504e-08
+          ],
+          "camera_facing_dot": -0.18427138542610066,
+          "ownership_counts": {
+            "0": 374,
+            "1": 0,
+            "2": 116,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2060498595237732,
+            0.20010343194007874,
+            0.19202031195163727
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 10,
+          "normal": [
+            -0.974369466304779,
+            0.2249538004398346,
+            -3.4907241541759504e-08
+          ],
+          "camera_facing_dot": -0.18427138542610066,
+          "ownership_counts": {
+            "0": 104,
+            "1": 0,
+            "2": 386,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2639380097389221,
+            0.24533824622631073,
+            0.2213364839553833
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 6
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 11,
+          "normal": [
+            -0.9744592308998108,
+            0.22456446290016174,
+            3.5407583709456958e-06
+          ],
+          "camera_facing_dot": -0.18395040495556714,
+          "ownership_counts": {
+            "0": 155,
+            "1": 0,
+            "2": 1236,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5334644317626953,
+            0.48810940980911255,
+            0.43070894479751587
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 28
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 12,
+          "normal": [
+            -0.9743561744689941,
+            0.22501109540462494,
+            -3.491613398409754e-08
+          ],
+          "camera_facing_dot": -0.1843183240889612,
+          "ownership_counts": {
+            "0": 12,
+            "1": 0,
+            "2": 39,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.23990772664546967,
+            0.25451743602752686,
+            0.2925029695034027
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 20
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 13,
+          "normal": [
+            0.22527235746383667,
+            0.9742958545684814,
+            -1.5118651219836465e-07
+          ],
+          "camera_facing_dot": -0.798096564702405,
+          "ownership_counts": {
+            "0": 13,
+            "1": 0,
+            "2": 38,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.37170323729515076,
+            0.3514802157878876,
+            0.34017685055732727
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 14,
+          "normal": [
+            0.22544007003307343,
+            0.9742571115493774,
+            3.652353370853234e-06
+          ],
+          "camera_facing_dot": -0.7980626138057687,
+          "ownership_counts": {
+            "0": 327,
+            "1": 0,
+            "2": 745,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3010663390159607,
+            0.2847138047218323,
+            0.2687671184539795
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 15,
+          "normal": [
+            0.2255374938249588,
+            0.9742345809936523,
+            -1.5117700513656018e-07
+          ],
+          "camera_facing_dot": -0.7980463775860542,
+          "ownership_counts": {
+            "0": 39,
+            "1": 0,
+            "2": 12,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.17862364649772644,
+            0.16708959639072418,
+            0.15763168036937714
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 18,
+          "normal": [
+            0.22493292391300201,
+            0.9743742942810059,
+            3.4211794286420627e-07
+          ],
+          "camera_facing_dot": -0.7981605355616495,
+          "ownership_counts": {
+            "0": 22,
+            "1": 0,
+            "2": 3449,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20249392092227936,
+            0.17713221907615662,
+            0.14467932283878326
+          ],
+          "dark_below_0_04": 48,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 19,
+          "normal": [
+            0.22495552897453308,
+            0.9743690490722656,
+            -7.039857763402324e-08
+          ],
+          "camera_facing_dot": -0.7981564806369938,
+          "ownership_counts": {
+            "0": 1183,
+            "1": 0,
+            "2": 6482,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.18522700667381287,
+            0.15791860222816467,
+            0.13240525126457214
+          ],
+          "dark_below_0_04": 25,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 20,
+          "normal": [
+            0.22494427859783173,
+            0.9743716716766357,
+            -5.461150180963159e-07
+          ],
+          "camera_facing_dot": -0.7981588992639388,
+          "ownership_counts": {
+            "0": 391,
+            "1": 0,
+            "2": 6354,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19999274611473083,
+            0.17682375013828278,
+            0.14639367163181305
+          ],
+          "dark_below_0_04": 8,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 21,
+          "normal": [
+            -0.9743669629096985,
+            0.22496448457241058,
+            -4.852123538512387e-07
+          ],
+          "camera_facing_dot": -0.1842804055932845,
+          "ownership_counts": {
+            "0": 245,
+            "1": 0,
+            "2": 3587,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16490504145622253,
+            0.15274739265441895,
+            0.14676764607429504
+          ],
+          "dark_below_0_04": 30,
+          "blue_gt_red_0_1": 570
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 22,
+          "normal": [
+            -0.9743717312812805,
+            0.22494396567344666,
+            -4.992670454839754e-08
+          ],
+          "camera_facing_dot": -0.18426334741386619,
+          "ownership_counts": {
+            "0": 3007,
+            "1": 0,
+            "2": 5208,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1848154515028,
+            0.16492773592472076,
+            0.14751939475536346
+          ],
+          "dark_below_0_04": 86,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 23,
+          "normal": [
+            -0.9743702411651611,
+            0.22495004534721375,
+            2.118587190125254e-07
+          ],
+          "camera_facing_dot": -0.1842681742477481,
+          "ownership_counts": {
+            "0": 4529,
+            "1": 0,
+            "2": 2759,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21172958612442017,
+            0.20035071671009064,
+            0.189032182097435
+          ],
+          "dark_below_0_04": 38,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 24,
+          "normal": [
+            -0.08853355050086975,
+            -0.3833717107772827,
+            0.9193410873413086
+          ],
+          "camera_facing_dot": 0.8413521349430084,
+          "ownership_counts": {
+            "0": 90,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.31372588872909546,
+            0.31372588872909546,
+            0.31372588872909546
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 25,
+          "normal": [
+            -0.08859468996524811,
+            -0.38347238302230835,
+            0.9192931652069092
+          ],
+          "camera_facing_dot": 0.8414071202278137,
+          "ownership_counts": {
+            "0": 782,
+            "1": 0,
+            "2": 39,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.30598577857017517,
+            0.30406084656715393,
+            0.3027329742908478
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 26,
+          "normal": [
+            -0.08882417529821396,
+            -0.3833463191986084,
+            0.9193236827850342
+          ],
+          "camera_facing_dot": 0.8413213789463043,
+          "ownership_counts": {
+            "0": 33,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3137255012989044,
+            0.3137255012989044,
+            0.3137255012989044
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 27,
+          "normal": [
+            0.34650087356567383,
+            -0.07996345311403275,
+            0.9346352815628052
+          ],
+          "camera_facing_dot": 0.6015869975090027,
+          "ownership_counts": {
+            "0": 71,
+            "1": 0,
+            "2": 36,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.21319398283958435,
+            0.20267535746097565,
+            0.19512537121772766
+          ],
+          "dark_below_0_04": 6,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 28,
+          "normal": [
+            0.3464277684688568,
+            -0.07992757111787796,
+            0.9346653819084167
+          ],
+          "camera_facing_dot": 0.6015748903155327,
+          "ownership_counts": {
+            "0": 153,
+            "1": 0,
+            "2": 835,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1398419588804245,
+            0.11152993887662888,
+            0.09052899479866028
+          ],
+          "dark_below_0_04": 96,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 29,
+          "normal": [
+            0.34655892848968506,
+            -0.07989629358053207,
+            0.9346194863319397
+          ],
+          "camera_facing_dot": 0.6015229225158691,
+          "ownership_counts": {
+            "0": 39,
+            "1": 0,
+            "2": 40,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.16981875896453857,
+            0.15820300579071045,
+            0.14956562221050262
+          ],
+          "dark_below_0_04": 10,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 30,
+          "normal": [
+            -0.22527235746383667,
+            -0.9742958545684814,
+            1.5118651219836465e-07
+          ],
+          "camera_facing_dot": 0.798096564702405,
+          "ownership_counts": {
+            "0": 12,
+            "1": 37,
+            "2": 2,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.6745097637176514,
+            0.657823920249939,
+            0.6152250170707703
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 31,
+          "normal": [
+            -0.2271532118320465,
+            -0.9738590121269226,
+            -6.542843038914725e-05
+          ],
+          "camera_facing_dot": 0.7977010834911198,
+          "ownership_counts": {
+            "0": 12,
+            "1": 36,
+            "2": 3,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.66289883852005,
+            0.6425989270210266,
+            0.600153923034668
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 32,
+          "normal": [
+            0.9744418859481812,
+            -0.22463971376419067,
+            3.485850186280004e-08
+          ],
+          "camera_facing_dot": 0.1840141019489714,
+          "ownership_counts": {
+            "0": 1,
+            "1": 26,
+            "2": 51,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.32921066880226135,
+            0.293413907289505,
+            0.26354944705963135
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 33,
+          "normal": [
+            0.9745379686355591,
+            -0.22422261536121368,
+            1.9147661078022793e-05
+          ],
+          "camera_facing_dot": 0.18368339587777882,
+          "ownership_counts": {
+            "0": 1,
+            "1": 17,
+            "2": 33,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.259823203086853,
+            0.22875823080539703,
+            0.2079201340675354
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 34,
+          "normal": [
+            0.22496148943901062,
+            0.9739877581596375,
+            0.027204450219869614
+          ],
+          "camera_facing_dot": -0.7822402203455567,
+          "ownership_counts": {
+            "0": 5,
+            "1": 0,
+            "2": 31,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.11503268778324127,
+            0.08725490421056747,
+            0.06819173693656921
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 35,
+          "normal": [
+            0.22503036260604858,
+            0.9739868640899658,
+            0.02666528709232807
+          ],
+          "camera_facing_dot": -0.782548756338656,
+          "ownership_counts": {
+            "0": 263,
+            "1": 0,
+            "2": 80,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.15016306936740875,
+            0.142571359872818,
+            0.13654610514640808
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 36,
+          "normal": [
+            0.22493614256381989,
+            0.9740283489227295,
+            0.025934308767318726
+          ],
+          "camera_facing_dot": -0.7830020030960441,
+          "ownership_counts": {
+            "0": 39,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.1607842743396759,
+            0.1607842743396759,
+            0.1607842743396759
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 37,
+          "normal": [
+            -0.9736521244049072,
+            0.224859818816185,
+            0.037944234907627106
+          ],
+          "camera_facing_dot": -0.16243046708405018,
+          "ownership_counts": {
+            "0": 23,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2039216011762619,
+            0.2039216011762619,
+            0.2039216011762619
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 38,
+          "normal": [
+            -0.9736775159835815,
+            0.22463425993919373,
+            0.038622912019491196
+          ],
+          "camera_facing_dot": -0.1618564184755087,
+          "ownership_counts": {
+            "0": 363,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2039215862751007,
+            0.2039215862751007,
+            0.2039215862751007
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 39,
+          "normal": [
+            -0.9736413955688477,
+            0.22469167411327362,
+            0.0391937680542469
+          ],
+          "camera_facing_dot": -0.1615760177373886,
+          "ownership_counts": {
+            "0": 42,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20392166078090668,
+            0.20392166078090668,
+            0.20392166078090668
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 40,
+          "normal": [
+            -0.2254306524991989,
+            -0.9742592573165894,
+            4.418606295075733e-06
+          ],
+          "camera_facing_dot": 0.7980690312576826,
+          "ownership_counts": {
+            "0": 119,
+            "1": 789,
+            "2": 183,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.6665083169937134,
+            0.6133328676223755,
+            0.5499393939971924
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 41,
+          "normal": [
+            0.9744601249694824,
+            -0.22456052899360657,
+            -2.1582272893283516e-06
+          ],
+          "camera_facing_dot": 0.1839479792919292,
+          "ownership_counts": {
+            "0": 187,
+            "1": 908,
+            "2": 322,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.3549809753894806,
+            0.3123277425765991,
+            0.27262476086616516
+          ],
+          "dark_below_0_04": 95,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 42,
+          "normal": [
+            -2.298348135809647e-06,
+            -9.89914497040445e-06,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735845592525948,
+          "ownership_counts": {
+            "0": 0,
+            "1": 98,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.6338536739349365,
+            0.5793918371200562,
+            0.4997999668121338
+          ],
+          "dark_below_0_04": 8,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 43,
+          "normal": [
+            0.22285008430480957,
+            0.9748527407646179,
+            -1.512729284058878e-07
+          ],
+          "camera_facing_dot": -0.7985527190984385,
+          "ownership_counts": {
+            "0": 2,
+            "1": 0,
+            "2": 111,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2711782157421112,
+            0.24459484219551086,
+            0.19475962221622467
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 44,
+          "normal": [
+            7.638627721462399e-06,
+            -1.5907506849544006e-06,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735777534146109,
+          "ownership_counts": {
+            "0": 0,
+            "1": 171,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.7212931513786316,
+            0.6194009780883789,
+            0.5183120369911194
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 45,
+          "normal": [
+            -0.9748609662055969,
+            0.22281423211097717,
+            -3.457523334304824e-08
+          ],
+          "camera_facing_dot": -0.18251875535953133,
+          "ownership_counts": {
+            "0": 24,
+            "1": 0,
+            "2": 130,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.39699533581733704,
+            0.35080239176750183,
+            0.2800103724002838
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 48,
+          "normal": [
+            1.5066219702930539e-06,
+            6.746812232449884e-06,
+            1.0
+          ],
+          "camera_facing_dot": 0.573570923682837,
+          "ownership_counts": {
+            "0": 0,
+            "1": 116,
+            "2": 47,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.8092873096466064,
+            0.7631901502609253,
+            0.6476361155509949
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 49,
+          "normal": [
+            -0.22280584275722504,
+            -0.9748628735542297,
+            1.5127450581076118e-07
+          ],
+          "camera_facing_dot": 0.7985610041449647,
+          "ownership_counts": {
+            "0": 0,
+            "1": 97,
+            "2": 16,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.35561344027519226,
+            0.3126150965690613,
+            0.2586154043674469
+          ],
+          "dark_below_0_04": 11,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 50,
+          "normal": [
+            -1.6637934095342644e-05,
+            3.958316028729314e-06,
+            1.0
+          ],
+          "camera_facing_dot": 0.573573207885147,
+          "ownership_counts": {
+            "0": 0,
+            "1": 70,
+            "2": 16,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.924396276473999,
+            0.9133611917495728,
+            0.8267213702201843
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 51,
+          "normal": [
+            0.9748591780662537,
+            -0.2228219211101532,
+            3.4576427054844316e-08
+          ],
+          "camera_facing_dot": 0.182525058551402,
+          "ownership_counts": {
+            "0": 23,
+            "1": 77,
+            "2": 54,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.5492740273475647,
+            0.5212374329566956,
+            0.41257983446121216
+          ],
+          "dark_below_0_04": 1,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-660",
+          "object": "East bridge street central timber house / Structural volume 660",
+          "face": 52,
+          "normal": [
+            0.0,
+            1.551751580564087e-07,
+            1.0
+          ],
+          "camera_facing_dot": 0.5735763232358551,
+          "ownership_counts": {
+            "0": 148,
+            "1": 0,
+            "2": 6,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.29286956787109375,
+            0.2916981875896454,
+            0.28994113206863403
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-661",
+          "object": "East bridge street central timber house / Raised sloped section 661",
+          "face": 0,
+          "normal": [
+            0.9743702411651611,
+            -0.2249506413936615,
+            3.490675126727183e-08
+          ],
+          "camera_facing_dot": 0.18426880752493346,
+          "ownership_counts": {
+            "0": 0,
+            "1": 1743,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.11401110887527466,
+            0.08620024472475052,
+            0.069875068962574
+          ],
+          "dark_below_0_04": 1021,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-661",
+          "object": "East bridge street central timber house / Raised sloped section 661",
+          "face": 1,
+          "normal": [
+            -0.9743702411651611,
+            0.2249506413936615,
+            -3.490675126727183e-08
+          ],
+          "camera_facing_dot": -0.18426880752493346,
+          "ownership_counts": {
+            "0": 1739,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.20000162720680237,
+            0.20000162720680237,
+            0.20000162720680237
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-661",
+          "object": "East bridge street central timber house / Raised sloped section 661",
+          "face": 2,
+          "normal": [
+            -0.16398794949054718,
+            -0.7079533338546753,
+            0.6869571208953857
+          ],
+          "camera_facing_dot": 0.9739438593387604,
+          "ownership_counts": {
+            "0": 1454,
+            "1": 1184,
+            "2": 40,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.36377885937690735,
+            0.32224130630493164,
+            0.2964373528957367
+          ],
+          "dark_below_0_04": 20,
+          "blue_gt_red_0_1": 30
+        },
+        {
+          "node": "building-661",
+          "object": "East bridge street central timber house / Raised sloped section 661",
+          "face": 3,
+          "normal": [
+            -0.1639874428510666,
+            -0.7079537510871887,
+            0.6869567632675171
+          ],
+          "camera_facing_dot": 0.9739440083503723,
+          "ownership_counts": {
+            "0": 1390,
+            "1": 1286,
+            "2": 2,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.38058748841285706,
+            0.337551087141037,
+            0.30712971091270447
+          ],
+          "dark_below_0_04": 66,
+          "blue_gt_red_0_1": 22
+        },
+        {
+          "node": "building-662",
+          "object": "East bridge street central timber house / Raised sloped section 662",
+          "face": 0,
+          "normal": [
+            -0.9743697047233582,
+            0.22495271265506744,
+            -3.490707101150292e-08
+          ],
+          "camera_facing_dot": -0.18427049135633133,
+          "ownership_counts": {
+            "0": 1849,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.2000022530555725,
+            0.2000022530555725,
+            0.2000022530555725
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-662",
+          "object": "East bridge street central timber house / Raised sloped section 662",
+          "face": 1,
+          "normal": [
+            0.9743697047233582,
+            -0.22495271265506744,
+            3.490707101150292e-08
+          ],
+          "camera_facing_dot": 0.18427049135633133,
+          "ownership_counts": {
+            "0": 0,
+            "1": 1749,
+            "2": 100,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.0505412258207798,
+            0.03424207493662834,
+            0.02382207289338112
+          ],
+          "dark_below_0_04": 1304,
+          "blue_gt_red_0_1": 0
+        },
+        {
+          "node": "building-662",
+          "object": "East bridge street central timber house / Raised sloped section 662",
+          "face": 2,
+          "normal": [
+            0.15999069809913635,
+            0.6909635066986084,
+            0.7049627304077148
+          ],
+          "camera_facing_dot": -0.16165414452552795,
+          "ownership_counts": {
+            "0": 155,
+            "1": 0,
+            "2": 2627,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.22991158068180084,
+            0.18009139597415924,
+            0.15159998834133148
+          ],
+          "dark_below_0_04": 48,
+          "blue_gt_red_0_1": 1
+        },
+        {
+          "node": "building-662",
+          "object": "East bridge street central timber house / Raised sloped section 662",
+          "face": 3,
+          "normal": [
+            0.15998966991901398,
+            0.69096440076828,
+            0.7049621343612671
+          ],
+          "camera_facing_dot": -0.1616552472114563,
+          "ownership_counts": {
+            "0": 2782,
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "rgb_mean": [
+            0.19216102361679077,
+            0.19216102361679077,
+            0.19216102361679077
+          ],
+          "dark_below_0_04": 0,
+          "blue_gt_red_0_1": 0
+        }
+      ]
+    }
+  ],
+  "models_modified": false
+}

@@ -1,0 +1,36 @@
+{
+  "status": "ACTIVE",
+  "eight_houses": {
+    "candidate_browser": "PASS root51178 result a96808489eb18f9b41fbba1c07b4e353d89fedbd08adcbfec608f19995f470b0",
+    "fresh_export_equivalence": "PASS8 orientedtriangles/UV/material/RGBA",
+    "root_publication": "Root reports installed50files including normalized8previewreceipts; current root plan/receipt/latestcontext requested for retention and installed proof",
+    "prepared_rebase": "eight-house-root-publication-rebased-oct20-v1/transaction.json",
+    "retention": "537file389.8MB verified private manifest; root final retention pending"
+  },
+  "preview_repairs": {
+    "status": "PASS derivative only",
+    "review": "three-preview-review-oct20-v1/visual-review.json",
+    "views_reviewed": 72,
+    "publication": "rootonly separate transaction"
+  },
+  "two_houses": {
+    "model": "hidden-eave-bounded-foot-oct20-v1/candidate.blend",
+    "sha256": "3f74c7f4bc52564362d5020087a1cae51993f319a70d7abc2053e2a67000d29e",
+    "independent_verification": "PASS exact roofs/UV/material,5closedvolumes actual086 support,0originalnative rayschanged and0newpixels",
+    "active_job": 61204,
+    "job": "Source bake and16savedviews via normalFIFO; hidden-eave-house-saved-review-oct20-v1",
+    "limits": "Final visualreview and geometryapproval pending. Earlier radial/source-ray eaves rejected due changedsourceownership."
+  },
+  "fog_v88": {
+    "status": "ExactNext36 input approval rebound; guardedworkflowreadyrootAPIlaunch",
+    "manifest_sha256": "f933f1d1823cd954b455aa216576a7436871b41161f9f229d8de1e13166ed461",
+    "root_script": "recipes/run-fog-v88-generation-oct20-v1.py",
+    "earlier_generation": "differentolderinputs; not reused asv88"
+  },
+  "three_texture_defects": {
+    "status": "Packed/provenance verified; allreversefaces have0 protectedsource texels, defects in earliergeneratedappearance",
+    "audit": "three-projection-face-audit-oct20-v1/report.json",
+    "next": "21selectedgeneration/camera files requestedroot before rebake/new synthesis"
+  },
+  "ownership": "Rootsolecanonicalpublisher/browserlauncher; thislaneonly; no resets; 34GiBfree"
+}

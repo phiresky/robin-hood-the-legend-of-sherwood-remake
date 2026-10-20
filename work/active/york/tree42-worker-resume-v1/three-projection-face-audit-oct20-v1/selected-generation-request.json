@@ -1,0 +1,109 @@
+{
+  "files": [
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-narrow-gable-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "d5e93961ac3c5343402f1968009ee0706a78bcb613341d6453d08820d2859aa4",
+      "role": "exact selected preserved generation for bake defect audit"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-narrow-gable-house/views.json",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-narrow-gable-house/input.png",
+      "sha256": "ed0a071136f79b7803d1f73fc38982a3f47c3f6b2ca7fbfcf1cefbb3f7192fd0",
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-narrow-gable-house/mask.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-narrow-gable-house/solid.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-narrow-gable-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generation.json",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-narrow-gable-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-riverside-rear-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "55a593d4f5cec1ea91fe469b209a93af34a326b1c14a1f36fe65987030db450c",
+      "role": "exact selected preserved generation for bake defect audit"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-riverside-rear-house/views.json",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-riverside-rear-house/input.png",
+      "sha256": "0bc70a2f34bc8d2deb65fc43ac67106127699d9007b91d6c3d4e05675046184a",
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-riverside-rear-house/mask.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-riverside-rear-house/solid.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-riverside-rear-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generation.json",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-riverside-rear-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-central-timber-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-preserved.png",
+      "sha256": "aa48c85b5b32c2b77a906bc969a92e00e381e6be4698d665800f6a2bc863bf75",
+      "role": "exact selected preserved generation for bake defect audit"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-central-timber-house/views.json",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-central-timber-house/input.png",
+      "sha256": "74248f75c057d939b47abd4b17428b2871c16fe0a89dc046eee94ef5f832bd0c",
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-central-timber-house/mask.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-central-timber-house/solid.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-central-timber-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generation.json",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart213-approved-architecture-textures-v1/packets/york-east-bridge-street-central-timber-house/generation-short-no-mask-with-lighting-openrouter-with-auxiliary/generated-raw.png",
+      "sha256": null,
+      "role": "selected camera and synthesis evidence"
+    }
+  ]
+}

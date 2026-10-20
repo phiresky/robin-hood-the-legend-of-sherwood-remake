@@ -1,0 +1,41 @@
+{
+  "status": "PASS_SAVED_ROOFS_AND_SUPPORT_CONTACT",
+  "candidate_sha256": "3f74c7f4bc52564362d5020087a1cae51993f319a70d7abc2053e2a67000d29e",
+  "rows": [
+    {
+      "source": "building-633",
+      "bottom_samples": 9,
+      "max_support_gap": 3.475045261325249e-06,
+      "closed_positive_volume": 1121371.2729967777
+    },
+    {
+      "source": "building-634",
+      "bottom_samples": 9,
+      "max_support_gap": 1.1501406760316968e-05,
+      "closed_positive_volume": 1045129.5323393419
+    },
+    {
+      "source": "building-638",
+      "bottom_samples": 5,
+      "max_support_gap": 3.0359441467453507e-06,
+      "closed_positive_volume": 159878.02449126192
+    },
+    {
+      "source": "building-648",
+      "bottom_samples": 9,
+      "max_support_gap": 6.3042990774420105e-06,
+      "closed_positive_volume": 1809279.5718237516
+    },
+    {
+      "source": "building-649",
+      "bottom_samples": 9,
+      "max_support_gap": 3.7617717225657543e-06,
+      "closed_positive_volume": 1031857.6269670372
+    }
+  ],
+  "outside_meshes_unchanged": 996,
+  "limits": [
+    "Source pixel and appearance review still required."
+  ],
+  "canonical_writes": false
+}
