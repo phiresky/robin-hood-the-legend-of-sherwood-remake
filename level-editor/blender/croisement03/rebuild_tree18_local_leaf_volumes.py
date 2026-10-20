@@ -22,7 +22,7 @@ for row in clusters:
 if a.spray_layout:selected=json.loads(a.spray_layout.read_text())['clusters']
 centers=np.array([x['center']for x in selected]);radii=np.array([x['radii']for x in selected]);rng=np.random.default_rng(19032026);points=[];quads=[]
 for k,(center,rad)in enumerate(zip(centers,radii)):
- count=650 if selected[k]['kind']=='source-support-crown' else 850
+ count=int(selected[k].get('leaf_count',650 if selected[k]['kind']=='source-support-crown' else 850))
  for j in range(count):
   normal=rng.normal(size=3);normal/=np.linalg.norm(normal);pos=center+normal*rad*rng.uniform(.25,1)**(1/3)
   if a.spray_layout:
