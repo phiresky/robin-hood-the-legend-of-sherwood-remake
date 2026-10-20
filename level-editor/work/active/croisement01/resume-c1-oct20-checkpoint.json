@@ -1,5 +1,5 @@
 {
-  "time": "2026-10-20T00:53:52.582363+00:00",
+  "time": "2026-10-20T00:57:20.840869+00:00",
   "owner": "resume_c1_oct19b",
   "completed_jobs": {
     "5237": "Tree16 min-Z guard failed; no export",
@@ -16,7 +16,8 @@
     "98914": "terminal1 foliage export requires linked Principled base-color; no valid GLB"
   },
   "live_jobs": {
-    "56159": "Tree16 shader graph/explicit UV diagnostic, FIFO waiting"
+    "56159": "Tree16 shader graph/explicit UV diagnostic, FIFO waiting",
+    "51155": "Tree16 exact shader-bound UV foot crossing and linear-tap provenance diagnostic, FIFO waiting"
   },
   "ready_input_cards": [
     "tree23-texture-preparation-oct19-v1/ready-cards-oct20-v2.json",
@@ -27,5 +28,6 @@
   "tree17": "Export model21b73a279cba45732cd2aa7d5e191ae092485bc7888a01af7db05658bb83d186; exact group009 pivot. Appearance still pendingNext42.",
   "remaining": "All six tree texture-input cards ready for grouped input approval before synthesis. Tree16 shader conversion and foot rim diagnosis, native integration; Tree17 pending Next42 appearance approval/integration. Source/terrain ownership and runtime integration remain.",
   "canonical_changes": false,
-  "root_review": "Root confirmed Tree23/09/10/12 input cards independently reviewed, not user approved. Tree17 appearance remains pending Next42."
+  "root_review": "All six input cards root reviewed and included in frozen Next43; user approval pending. Tree17 pending appearance card included unchanged.",
+  "tree16_provenance": "tree16-foot-provenance-input-oct20-v1/1f761fdd8845cbbb49ba.npz verified SHA5375fe110b365db3d2e614de7280005d2f6fe909643062c0f0f4165647097a32; producer stores direct Blender pixel-row orientation, verified source_projection_bake and audit_texture_source."
 }
