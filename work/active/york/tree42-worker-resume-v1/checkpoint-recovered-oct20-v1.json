@@ -1,0 +1,25 @@
+{
+  "status": "ACTIVE_PARALLEL_YORK_RECOVERY",
+  "live_job": {
+    "session": 41153,
+    "output": "bounded-lower-wall-oct20-v2",
+    "state": "FIFO waiting; do not duplicate",
+    "next": "Inspect float64 native source comparison; if accepted independently verify roof/contact then bake and render."
+  },
+  "house_scope": {
+    "assets": 8,
+    "approval_binding": "eight-house-integration-scope-oct20-v1/approval-bindings.json",
+    "binary_validation": "eight-house-integration-scope-oct20-v1/binary-validation.json",
+    "candidate_routes": "eight-house-browser-packet-oct20-v1/candidate-routes.json",
+    "candidate_scene_sha256": "79277b6bc190ad84cf6ecd4723bb5575c19f5ff8457b8afaa68a0c58b63ed385",
+    "preserved_scene_assets": 263,
+    "root_transfer_requests": [
+      "eight-house-integration-scope-oct20-v1/exact-retained-binary-request.json",
+      "eight-house-browser-packet-oct20-v1/current-context-transfer-request.json"
+    ],
+    "pending": "Editable/raw retention bytes, independent surface guard replay, full current browser context and actual root browser verification."
+  },
+  "canonical_writes": false,
+  "browser_launched": false,
+  "authority": "Parent/root sole publication and browser launcher; own York worker lane only."
+}

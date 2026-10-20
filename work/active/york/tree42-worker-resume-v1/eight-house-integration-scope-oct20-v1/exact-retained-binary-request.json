@@ -1,0 +1,84 @@
+{
+  "files": [
+    {
+      "asset": "york-southwest-market-corner-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-corner-house/worker.blend",
+      "sha256": "3bf14dd11be992da59c2887bb392962e57829a138154c3f1910e7afb5e817f9e"
+    },
+    {
+      "asset": "york-southwest-market-corner-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-corner-house/model.glb",
+      "sha256": "dd2ded322cf85c825786b3685fbf1de66d8ee2f5b6a528a1b33d37edfe5c7f12"
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-north-house/worker.blend",
+      "sha256": "dd6b3afcc501a13853c2d8b0f46702f2258e9e70f0241bc71f4b600b8d1604cb"
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-north-house/model.glb",
+      "sha256": "0232521aa2d3a7002532fa1d28b1f505ce8c002f472f8af7ee7cc06129340119"
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-northwest-house/worker.blend",
+      "sha256": "4be7155beb87fd5322ff5b6b3c2131c8313bd7d44a4368ec5e876dddf4e7c558"
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-northwest-house/model.glb",
+      "sha256": "1b23ad71f35912bb4c8411c85fc45a2a0291b4013fbfb7ac19f3170be768d3e1"
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-west-low-house/worker.blend",
+      "sha256": "9df148273d19c07fc379cf13573168583b7632190dd7eb99edaae8182b0dfe16"
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-west-low-house/model.glb",
+      "sha256": "9c610b0eb63a287df5abfdc4a71a3db4dc590d5a7ef6a446984f606791cd5b34"
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-corner-house/worker.blend",
+      "sha256": "403d94e703c060c15f8891b07d0d82db6e9439ff0625b49996a84cc9a2601fd8"
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-square-corner-house/model.glb",
+      "sha256": "23924ab376e0cbd53887bf2827582f8e592478ddc5e8e856370ce72d59b604e0"
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-narrow-gable-house/worker.blend",
+      "sha256": "14fc12668012d67ce0b61a200cdd4079ddd239080c157577097c88868615b4b5"
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-square-narrow-gable-house/model.glb",
+      "sha256": "397b7a9c33d01532fcd43c08ecf67112451f64cb288faf191f5462cd7648a854"
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-rear-house/worker.blend",
+      "sha256": "7e8f79cd6bc0061938df5f7c86a7267dfd060d7d8c9abbad5a21fdb92d177359"
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-square-rear-house/model.glb",
+      "sha256": "04f015b3bec5abb9853fe2bcc4ff907b90a3749f921f5c66bfce8649cf26c941"
+    },
+    {
+      "asset": "york-southwest-square-east-timber-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/adjacency-completed-v1/worker.blend",
+      "sha256": "aa12b8eb9a24669a241b2466aae81de67996d1635ea44b702be7d21955909275"
+    },
+    {
+      "asset": "york-southwest-square-east-timber-house",
+      "path": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/adjacency-completed-v1/asset.glb",
+      "sha256": "944a3eafb7e7a305260fe33549d6ef40c811a296da578bcd89991f321bece8de"
+    }
+  ]
+}
