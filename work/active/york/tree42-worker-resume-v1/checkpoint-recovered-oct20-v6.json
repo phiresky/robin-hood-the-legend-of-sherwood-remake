@@ -1,0 +1,37 @@
+{
+  "status": "ACTIVE_YORK_COMPLETION",
+  "portability": {
+    "root_previous_session": 29876,
+    "result": "failed missing dynamic splitter; no later exports",
+    "additive_plan": "work/active/york/tree42-worker-resume-v1/eight-house-portability-repair-oct20-v2/plan.json",
+    "plan_sha256": "6475fc4c2292ea948b03c6fb52f748ca7cc8f2daf5c53d9cd08099d3d7934f9c",
+    "root_owns_retry": true,
+    "frozen_904_bundle_unchanged": true
+  },
+  "two_geometry_cards": {
+    "gallery": "work/active/york/tree42-worker-resume-v1/two-house-geometry-review-oct20-v2/index.html",
+    "root_self_review": "passed",
+    "user_approval": "pending",
+    "model_sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82"
+  },
+  "owned_jobs": [
+    {
+      "session": 74709,
+      "scope": "fog v88 bounded visible-neutral seam completion",
+      "status": "FIFO queued"
+    },
+    {
+      "session": 53763,
+      "scope": "three house visible ray provenance diagnosis, read-only",
+      "status": "FIFO queued"
+    }
+  ],
+  "texture_corrections": {
+    "render_session": 92610,
+    "terminal": 0,
+    "self_review": "rejected residual stretched front-facing occluded surfaces",
+    "review": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/self-review.json"
+  },
+  "canonical_writes": false,
+  "further_work": "Monitor both owned jobs; self-review fog saved outputs and prepare grouped appearance cards if clean. Use visible provenance evidence for remaining architectural defects. Root retries eight durable exports. Whole York incomplete."
+}

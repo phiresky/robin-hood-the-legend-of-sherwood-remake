@@ -1,0 +1,42 @@
+{
+  "status": "SELF_REVIEW_REJECTED_RESIDUAL_VISIBLE_STRETCHING",
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "worker_sha256": "523758978646ae490f4f55109f534ba094a649ff5d0b08f22837b6582e6e7961",
+      "camera_manifest_sha256": "7123947bda8107208381218b9e2e10910b6415abbc1e8e82cdaee6358678e66f",
+      "views": 8,
+      "lighting": "Retained worker lighting; diagnostic saved-material review, not synthesis input."
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "worker_sha256": "10d598f046c9fcc80285891534864825d5b6ffd741b7eb6c8543c6bf1b2cc5dc",
+      "camera_manifest_sha256": "ad861e3a932c6e91ec59911a446aa49343aa8c00f4810a5ffebd91dbab8b4ba7",
+      "views": 8,
+      "lighting": "Retained worker lighting; diagnostic saved-material review, not synthesis input."
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "worker_sha256": "14e60c30b38fe35aa48528de28b897a4bd291f0f9199295546e1a862ed6c34af",
+      "camera_manifest_sha256": "1a0fc86c7540f333383be1168df5bf5f8c729edf0f2261101c2175293173b8d8",
+      "views": 8,
+      "lighting": "Retained worker lighting; diagnostic saved-material review, not synthesis input."
+    }
+  ],
+  "canonical_writes": false,
+  "review": "All 24 saved views inspected. Reverse faces are coherent but original-facing occluded walls and roofs retain severe streaks/checker patches. Do not group for approval. Exact ray-to-provenance diagnosis queued separately; protected source pixels unchanged.",
+  "sheets": [
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/york-east-bridge-street-central-timber-house/navy-sheet.png",
+      "sha256": "59b1aaf764d7eb7c8fe6629133408143129c5e5dc4b0fc8db2fd51f04f6eee98"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/york-east-bridge-street-narrow-gable-house/navy-sheet.png",
+      "sha256": "b2b437bf002f3123af174ecee7aa1640571c879daa79ade7987d31a76974ceb7"
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/york-east-riverside-rear-house/navy-sheet.png",
+      "sha256": "3302124c0e86166f4a231d6015141ad6c3c0cb5df6af49c110e5e0c1a947f1c2"
+    }
+  ]
+}
