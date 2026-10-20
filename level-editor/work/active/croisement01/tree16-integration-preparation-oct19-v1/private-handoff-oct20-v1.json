@@ -1,5 +1,5 @@
 {
-  "status": "PRIVATE_CANDIDATE_PENDING_READBACK_AND_NATIVE_REVIEW",
+  "status": "PRIVATE_ORIGINAL_EXPORT_VERIFIED_FOOT_REPAIR_AND_NATIVE_REVIEW_OPEN",
   "asset": "croisement01-tree-16",
   "source_model_sha256": "d871227729c59c978bcf121c1a07852c46ddfc52875bff3aaeb92af752d12bab",
   "appearance_approval": "Existing Next36 exact original model scope; no new approval inferred",
@@ -10,20 +10,25 @@
     "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-v4/report.json": "02bc11355af6656765b2822b005279719461ab37192ab8dc15653d405ff8e250",
     "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/current-ground-contact-v2.json": "82391e38e1106931409f6906ca768821dc9a80367cc07c83dce47c5ecbbdce7b",
     "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/foot-exact-uv-oct20-v1.json": "d7d93eca75ffd52ca63bafd9d1336ad7d4fe5a81e9a400242d2ccaf9043d5e28",
-    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/shader-diagnosis-oct20-v1.json": "4c087ee005d97dfc6171b7862579664158ae537be77993341dcc1a4cea52cb04"
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/shader-diagnosis-oct20-v1.json": "4c087ee005d97dfc6171b7862579664158ae537be77993341dcc1a4cea52cb04",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-v4/readback-proof.json": "dc723e4c4d1f9fd51e4a0c8187e6de1e6f17f2faf7158041310210f8dd9faa68",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/export-v4/placement-proof.json": "2ecb74499fb735f916afa680d95c60e5ef49b8ba36968a16e1d9d28fc10038b3",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c2-net-material-runtime-oct13/level-editor/work/active/croisement01/tree16-integration-preparation-oct19-v1/native-foot-composite-oct20-v1/report.json": "c8540a2693ab82d627c8f586126e9dc924b40039d96ed0cee4bdb6f178e99e0d"
   },
   "source_nodes": [
     "scenery-tree16-wood",
     "foliage-tree16-inferred-crown"
   ],
-  "placement": "Pending30747 exact full XYZ pivot. Preserve buried root depth2.1760287285; no ground snapping.",
+  "placement": [
+    971.60400390625,
+    -672.7428588867188,
+    -2.1760287284851074
+  ],
   "terrain_sha256_to_preserve": "933a9f0b3b8f62fd8d65e50a72657c857e51d448034c76db2c1d217a4c15b606",
   "gates_remaining": [
-    "RGBA readback39872",
-    "Placement/GLB bounds30747",
-    "Thin inferred foot rim:548unfilled/padding and60generated bilinear taps;26blue taps allgenerated, no protected source",
-    "Final native composite:79qualified wood pixels overlap baseline known ground;55source-close; exact native review required",
-    "Root runtime review and publication"
+    "Inferred foot repair pending native-filter protection and visualreview",
+    "Historical native source auditor requested for faithful exactsource rerun",
+    "Final native composite root runtime review/publication"
   ],
   "native_obstacle_mapping": "None; authored scenery only. Do not invent native obstacle16."
 }
