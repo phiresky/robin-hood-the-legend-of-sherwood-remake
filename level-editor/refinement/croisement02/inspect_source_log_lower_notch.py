@@ -1,0 +1,17 @@
+"""Isolate unresolved lower source transparency without inferring log identity."""
+from pathlib import Path
+import argparse,json,hashlib,struct
+import numpy as np
+from scipy.spatial import ConvexHull
+from PIL import Image,ImageDraw
+R=Path(__file__).resolve().parents[3];D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';p=argparse.ArgumentParser();p.add_argument('--candidate',required=True);a=p.parse_args();out=D/a.candidate/'root-review';raw=(D/a.candidate/'model.glb').read_bytes();size=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+size]);blob=raw[28+size:];bounds=[535,525,610,566];xx,yy=np.meshgrid(np.arange(bounds[0],bounds[2])+.5,np.arange(bounds[1],bounds[3])+.5);points=np.stack([xx.ravel(),yy.ravel()],axis=1);S=np.sin(np.deg2rad(35));C=np.cos(np.deg2rad(35));P=np.array([[1,0,0],[0,-C,S]]);view=np.array([0,S,C]);origins=points@P;depths=[]
+for mesh in doc['meshes']:
+ ac=doc['accessors'][mesh['primitives'][0]['attributes']['POSITION']];bv=doc['bufferViews'][ac['bufferView']];v=np.frombuffer(blob,dtype='<f4',count=ac['count']*3,offset=bv.get('byteOffset',0)+ac.get('byteOffset',0)).reshape(-1,3).astype(float);eq=ConvexHull(v).equations;den=eq[:,:3]@view;rhs=-origins@eq[:,:3].T-eq[:,3];quot=rhs/np.where(abs(den)>1e-10,den,1);high=np.min(np.where(den>1e-10,quot,np.inf),axis=1);low=np.max(np.where(den<-1e-10,quot,-np.inf),axis=1);depths.append(np.where(high>=low,high,-np.inf))
+depths=np.array(depths);owners=depths.argmax(0).reshape(xx.shape);valid=np.isfinite(depths.max(0)).reshape(xx.shape);source=Image.open(D/'static-ready-source-oct20-v1/static-ready-crop.png').convert('RGBA').crop((bounds[0]-390,bounds[1]-441,bounds[2]-390,bounds[3]-441));known=np.array(source)[:,:,3]>0;color=np.zeros((*owners.shape,3),dtype=np.uint8);palette=np.array([[191,112,57],[75,170,202],[120,168,89],[173,127,188],[204,169,79]])
+for i in range(len(depths)):color[(owners==i)&valid]=palette[i%len(palette)]
+missing=valid&~known;marked=np.array(source.convert('RGB'));marked[missing]=[240,80,220];panels=[]
+for image in[source,Image.fromarray(color).convert('RGBA'),Image.fromarray(marked).convert('RGBA')]:
+ bg=Image.new('RGBA',source.size,(17,36,53,255));bg.alpha_composite(image);panels.append(bg.resize((600,328),Image.Resampling.NEAREST).convert('RGB'))
+sheet=Image.new('RGB',(1800,380),(17,36,53));draw=ImageDraw.Draw(sheet)
+for i,(label,im)in enumerate(zip(['Original lower art: map535..610 /525..566','Saved geometry owner: brown0, cyan1, blue etc.','Magenta: geometry in source-transparent pixels'],panels)):sheet.paste(im,(600*i,40));draw.text((600*i+8,10),label,fill='white')
+sheet.save(out/'lower-notch-source-review.png');report={'status':'UNRESOLVED_LOWER_SOURCE_TOPOLOGY_FOR_INDEPENDENT_REVIEW','model_sha256':hashlib.sha256(raw).hexdigest(),'map_bounds_xyxy':bounds,'source_transparent_pixels_covered_by_body':{str(i):int((missing&(owners==i)).sum())for i in range(len(depths))if np.any(missing&(owners==i))},'question':'Do the unassigned lower-left shaft strip and near J/K fragments imply separate broken/short pieces, or another source-supported silhouette? Do not join across transparent notches solely from similar bark.','limits':['Region includes outer background as well as internal notches; counts are diagnostics, not per-body cutting instructions.','No topology or approval changed.']};(out/'lower-notch-source-review.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

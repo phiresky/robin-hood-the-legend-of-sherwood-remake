@@ -18,6 +18,10 @@ for i,(c,length)in enumerate(zip(fit['centers'],fit['lengths'])):
  c=np.array(c);v=np.concatenate([c-axis*length/2+ring,c+axis*length/2+ring,[c-axis*length/2,c+axis*length/2]]);faces=[]
  for j in range(n):
   k=(j+1)%n;faces.extend([[j,k,n+k],[j,n+k,n+j],[2*n,k,j],[2*n+1,n+j,n+k]])
+ if 'custom_vertices' in fit:
+  v=np.array(fit['custom_vertices'][i]);hull=ConvexHull(v);faces=hull.simplices.copy()
+  for face,equation in zip(faces,hull.equations):
+   if np.dot(np.cross(v[face[1]]-v[face[0]],v[face[2]]-v[face[0]]),equation[:3])<0:face[1],face[2]=face[2],face[1]
  vertices=v.astype('<f4');tri=np.array(faces,dtype='<u4');allv.append(vertices.astype(float));allf.append(tri);pa=accessor(vertices,'VEC3',5126);ix=accessor(tri.reshape(-1),'SCALAR',5125);doc['meshes'].append({'primitives':[{'attributes':{'POSITION':pa},'indices':ix,'material':0}]});doc['nodes'].append({'name':f'Source-sized static log {i:02d}','mesh':i,'extras':{'source_node':f'static-source-log-{i:02d}','refinement_scope':'private inferred source-sized static log, no motion identity assigned'}})
 doc['nodes'].append({'name':'Private supported static pile','children':list(range(count))});doc['buffers'][0]['byteLength']=len(blob);j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*((-len(j))%4);blob+=b'\0'*((-len(blob))%4);data=struct.pack('<III',0x46546c67,2,28+len(j)+len(blob))+struct.pack('<II',len(j),0x4e4f534a)+j+struct.pack('<II',len(blob),0x004e4942)+blob;(out/'model.glb').write_bytes(data)
 render_slots.acquire(directory=args.shared_pool)
