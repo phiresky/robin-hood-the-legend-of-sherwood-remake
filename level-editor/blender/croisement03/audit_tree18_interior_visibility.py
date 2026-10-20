@@ -111,7 +111,7 @@ def run(model, output, phase, include_wood=False):
         m = parent @ m
         if 'mesh' in node:
             for primitive in doc['meshes'][node['mesh']]['primitives']:
-                material = doc['materials'][primitive['material']].get('name', '')
+                material = doc['materials'][primitive['material']].get('name', '').removesuffix(' / generated RGB candidate')
                 if 'observed front' in material:
                     raster(primitive, m, 'source')
                 elif material in ('EXPLICIT_UNKNOWN_LEAF_INTERIOR', 'Tree18 local leaf clusters UNKNOWN', 'Tree18 observed patch UNKNOWN reverse'):

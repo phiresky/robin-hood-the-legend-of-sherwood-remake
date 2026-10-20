@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 import numpy as np
@@ -25,8 +26,14 @@ pins = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in [a.
 assert a.pool.name == 'render-slots' and a.pool.parent.name == 'lincoln-refinement'
 a.output.mkdir(parents=True)
 (a.output / 'input-pins.json').write_text(json.dumps(pins, indent=2) + '\n')
+def resources():
+    memory = int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))) * 1024
+    assert memory >= 10 * 1024**3, 'Memory reserve below 10 GiB'
+    assert shutil.disk_usage(a.output.parent).free >= 10 * 1024**3, 'Disk reserve below 10 GiB'
+resources()
 acquire(directory=a.pool)
 try:
+    resources()
     for path, digest in pins.items():
         assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
     rows = []
