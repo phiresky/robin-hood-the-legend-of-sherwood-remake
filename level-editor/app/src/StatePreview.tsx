@@ -529,7 +529,7 @@ export default function StatePreview(props: {
               3D effects over original artwork (preview)
             </label>
           </Show>
-          <Show when={mode() === "art" && physicalEffects()}>
+          <Show when={mode() === "art" && !!loopContract()}>
             <label
               style={{
                 display: "flex",
