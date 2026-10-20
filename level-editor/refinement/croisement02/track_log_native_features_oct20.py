@@ -5,7 +5,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter, maximum_filter
 from scipy.signal import correlate2d
 from PIL import Image,ImageDraw
-D=Path('level-editor/work/active/croisement02/log-trap-completion-oct13-v1');O=D/'native-feature-tracks-oct20-v1';O.mkdir(exist_ok=False)
+D=Path('level-editor/work/active/croisement02/log-trap-completion-oct13-v1');O=D/'native-feature-tracks-oct20-v1';O.mkdir(exist_ok=True);assert not (O/'tracks.json').exists()
 frames=[np.asarray(Image.open(D.parent/f'state-target-evidence/log-trap/full-motion/{t:03d}.png')).astype(float)for t in range(0,88,3)]
 grays=[a[:,:,:3].mean(2)for a in frames];gy,gx=np.gradient(grays[0]);a=gaussian_filter(gx*gx,1);b=gaussian_filter(gx*gy,1);c=gaussian_filter(gy*gy,1);score=a*c-b*b-.04*(a+c)**2;valid=frames[0][:,:,3]>0
 score[~valid]=0;ys,xs=np.where((score==maximum_filter(score,9))&(score>np.max(score)*.002));order=np.argsort(score[ys,xs])[::-1][:180]
@@ -16,7 +16,7 @@ def match(prev,cur,x,y):
  if norm<20:return None
  region=cur[y-r-search:y+r+search+1,x-r-search:x+r+search+1];ones=np.ones_like(template);n=81;mean=correlate2d(region,ones,mode='valid')/n;var=correlate2d(region*region,ones,mode='valid')-n*mean**2
  corr=correlate2d(region,template,mode='valid')/(norm*np.sqrt(np.maximum(var,1e-9)));j,i=np.unravel_index(np.argmax(corr),corr.shape)
- return x+i-search,y+j-search,float(corr[j,i])
+ return int(x+i-search),int(y+j-search),float(corr[j,i])
 tracks=[]
 for k in order:
  x,y=float(xs[k]),float(ys[k]);points=[{'tick':0,'x':x,'y':y,'confidence':1}]
