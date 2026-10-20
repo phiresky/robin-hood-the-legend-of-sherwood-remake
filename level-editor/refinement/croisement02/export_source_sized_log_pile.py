@@ -14,6 +14,7 @@ def accessor(array,kind,component):
  if kind=='VEC3':a.update(min=array.min(0).tolist(),max=array.max(0).tolist())
  doc['accessors'].append(a);return index
 for i,(c,length)in enumerate(zip(fit['centers'],fit['lengths'])):
+ axis=np.array(fit.get('axes',[fit['axis']]*count)[i]);cross=np.cross(axis,[0,1,0]);cross/=np.linalg.norm(cross);up=np.cross(axis,cross);ring=(np.cos(angles)[:,None]*cross+np.sin(angles)[:,None]*up)*fit.get('radii',[fit['radius']]*count)[i]
  c=np.array(c);v=np.concatenate([c-axis*length/2+ring,c+axis*length/2+ring,[c-axis*length/2,c+axis*length/2]]);faces=[]
  for j in range(n):
   k=(j+1)%n;faces.extend([[j,k,n+k],[j,n+k,n+j],[2*n,k,j],[2*n+1,n+j,n+k]])

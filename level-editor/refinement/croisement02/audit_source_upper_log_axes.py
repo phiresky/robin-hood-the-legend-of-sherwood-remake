@@ -9,8 +9,8 @@ helper=Path(__file__).with_name('validate_log_depth_tilt_contacts.py');tree=ast.
 render_slots.acquire(directory=a.shared_pool)
 try:
  shapes=[];theta=np.arange(48)*2*np.pi/48
- for c,axis,length in zip(f['centers'],f['axes'],f['lengths']):
-  c=np.array(c);axis=np.array(axis);u=np.cross(axis,[0,1,0]);u/=np.linalg.norm(u);v=np.cross(u,axis);ring=f['radius']*(np.cos(theta)[:,None]*u+np.sin(theta)[:,None]*v)
+ for body,(c,axis,length) in enumerate(zip(f['centers'],f['axes'],f['lengths'])):
+  c=np.array(c);axis=np.array(axis);u=np.cross(axis,[0,1,0]);u/=np.linalg.norm(u);v=np.cross(u,axis);ring=f.get('radii',[f['radius']]*len(f['centers']))[body]*(np.cos(theta)[:,None]*u+np.sin(theta)[:,None]*v)
   shapes.append(shape(np.concatenate([c-axis*length/2+ring,c+axis*length/2+ring])))
  rows=[]
  for q in f['pair_gaps']:
@@ -19,11 +19,11 @@ try:
  def firsthit(points):
   origins=np.array(points)@P;best=np.full(len(points),-np.inf);owner=np.full(len(points),-1);end=np.zeros(len(points),bool)
   for i,(c,axis,length) in enumerate(zip(f['centers'],f['axes'],f['lengths'])):
-   axis=np.array(axis);rel=origins-c;oa=rel@axis;va=view@axis;perp=rel-oa[:,None]*axis;vp=view-va*axis;aa=vp@vp;bb=2*(perp@vp);disc=bb*bb-4*aa*(np.square(perp).sum(1)-f['radius']**2)
+   axis=np.array(axis);rel=origins-c;oa=rel@axis;va=view@axis;perp=rel-oa[:,None]*axis;vp=view-va*axis;aa=vp@vp;bb=2*(perp@vp);disc=bb*bb-4*aa*(np.square(perp).sum(1)-f.get('radii',[f['radius']]*len(f['centers']))[i]**2)
    for sign in [-1,1]:
     t=(-bb+sign*np.sqrt(np.maximum(disc,0)))/(2*aa);valid=(disc>=0)&(abs(oa+t*va)<=length/2);win=valid&(t>best);best=np.where(win,t,best);owner=np.where(win,i,owner);end=np.where(win,False,end)
    for sign in [-1,1]:
-    t=(sign*length/2-oa)/va;rad=perp+t[:,None]*vp;win=(np.square(rad).sum(1)<=f['radius']**2)&(t>best);best=np.where(win,t,best);owner=np.where(win,i,owner);end=np.where(win,True,end)
+    t=(sign*length/2-oa)/va;rad=perp+t[:,None]*vp;win=(np.square(rad).sum(1)<=f.get('radii',[f['radius']]*len(f['centers']))[i]**2)&(t>best);best=np.where(win,t,best);owner=np.where(win,i,owner);end=np.where(win,True,end)
   return owner,end
  caps=[q for q in json.loads((D/'independent-static-trace-oct20-v1/review.json').read_text())['observations']if q['confidence']=='high'];owners,ends=firsthit([q['map_center_px']for q in caps]);capowners=dict(zip([q['id']for q in caps],map(int,owners)));shaft_rows=[]
  for q in json.loads((D/'independent-static-shaft-oct20-v1/observations.json').read_text())['observations']:
