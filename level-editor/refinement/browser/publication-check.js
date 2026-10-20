@@ -73,8 +73,11 @@
  window.__publicationContinue=false;window.__publicationPhase={phase:'map-revealed'};await wait(()=>window.__publicationContinue,'revealed map screenshot');
  if(config.visual_only){window.__publicationResult={status:'PASS',visualOnly:true,mapGroups:config.expected.groups,mapParts:config.expected.parts,uiPatchControls:uiPatchLabels.length,patchChecks,checks:['supplemental covered/revealed full-map visual capture; comprehensive functional checks recorded separately'],liveWrites:false};return;}
  for(const label of [...document.querySelectorAll('.view-settings label')].filter(l=>l.textContent.includes('Reveal interior:'))){const input=label.querySelector('input');input.checked=false;input.dispatchEvent(new Event('change',{bubbles:true}));}
+ const scopeIds=config.scope_asset_ids?new Set(config.scope_asset_ids):null;
+ if(scopeIds){assert(scopeIds.size===config.scope_asset_ids.length,'Unique scoped asset IDs');for(const id of scopeIds){assert(selectionGroups.some(g=>g.id===id),'Scoped map group exists '+id);assert(config.expected.assets.some(a=>a.id===id),'Scoped palette asset exists '+id);}}
  const selectionChecks=[];
  for(const [index,group]of selectionGroups.entries()){
+  if(scopeIds&&!scopeIds.has(group.id))continue;
   window.__publicationProgress={phase:'map-group-and-part-selection',index,total:selectionGroups.length,asset:group.id};
   let row=document.querySelectorAll('.object-list li.depth-0')[index];
   const title=`${group.name} (${group.parts.length} parts)`;
@@ -105,6 +108,7 @@
  const transform=async(value)=>{const input=document.querySelector('.object-detail .transform-fields input[aria-label="X"]');assert(input,'Selected group X coordinate');input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));await sleep(50);};
  const inserted=[],stateChecks=[];
  for(const [index,asset]of config.expected.assets.entries()){
+  if(scopeIds&&!scopeIds.has(asset.id))continue;
   window.__publicationProgress={phase:'actual-editor-asset-insertion',index,total:config.expected.assets.length,asset:asset.id};
   // Display names are not identities: several navigation helpers share one name.
   const cards=()=>[...document.querySelectorAll('.shared-library .asset-card')].filter(card=>card.dataset.assetId===asset.id);
@@ -127,10 +131,11 @@
   assert(parts.length&&parts.every(part=>part.node.startsWith('asset:'+id+':')),'Inserted group references its standalone asset '+id);
   assert(doc.assetSources.some(source=>source.id===id),'Standalone source reference '+id);}
  assert(doc.groups.length===config.expected.groups+inserted.length,'All standalone groups inserted');
+ if(scopeIds){assert(selectionChecks.length===scopeIds.size,'All scoped groups and parts checked');assert(inserted.length===scopeIds.size,'All scoped palette insertions checked');}
  const last=doc.groups.at(-1);click('Duplicate');await sleep(100);click('Undo');await sleep(100);click('Redo');await sleep(100);
  doc=await save();assert(doc.groups.length===config.expected.groups+inserted.length+1,'Duplicate undo redo');
  assert(doc.groups.at(-1).id!==last.id&&doc.groups.at(-1).transform.dx!==last.transform.dx,'Independent duplicate');
  window.__publicationResult={status:'PASS',filesHashVerified:config.files.length,mapGroups:config.expected.groups,mapParts:config.expected.parts,groundMeshes,groundTextures,
   generatedMaterials:generatedCounts,insertedAssets:inserted,savedGroups:doc.groups.length,savedParts:doc.objects.length,
-  sourceReferences:doc.assetSources,patchChecks,stateChecks,selectionChecks,uiPatchControls:uiPatchLabels.length,checks:['actual Editor3D palette and map','ground geometry and image loaded','every map group and owned part selectable through actual editor controls','All standalone Add actions select named logical groups; ground cannot be inserted','independent duplicate and Undo/Redo','private OPFS save','covered/revealed visibility round-trips through production PatchDisplay and actual UI controls','initial/applied standalone variants or selectors'],liveWrites:false};
+  sourceReferences:doc.assetSources,patchChecks,stateChecks,selectionChecks,uiPatchControls:uiPatchLabels.length,checks:['actual Editor3D palette and map','ground geometry and image loaded',scopeIds?'all explicitly scoped map groups and owned parts selectable through actual editor controls':'every map group and owned part selectable through actual editor controls',scopeIds?'all explicitly scoped standalone Add actions select named logical groups':'All standalone Add actions select named logical groups; ground cannot be inserted','independent duplicate and Undo/Redo','private OPFS save','covered/revealed visibility round-trips through production PatchDisplay and actual UI controls','initial/applied standalone variants or selectors'],liveWrites:false};
 })().catch(error=>{window.__publicationResult={status:'FAIL',error:String(error),stack:error.stack};});
