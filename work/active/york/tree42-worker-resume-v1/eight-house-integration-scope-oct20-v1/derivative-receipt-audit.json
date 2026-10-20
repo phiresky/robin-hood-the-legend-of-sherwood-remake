@@ -1,0 +1,165 @@
+{
+  "status": "16_RECEIPT_CHAINS_MATCH_EXPECTED_MODELS_BINARY_CHECK_PENDING",
+  "rows": [
+    {
+      "asset": "york-southwest-market-corner-house",
+      "kind": "preview",
+      "receipt_sha256": "569241d766ec6cd254a2db621da7bc4401a471187e96fb8476c7c29a4bdae9b4",
+      "source_kind": "lossy.glb",
+      "source": "4b688ac456844f1f3b679f0e87567da1e4ee392af20556ddc704a89ddbbfa9e5",
+      "output": "d8300d96c31a2eba0db0bdf8486fca4693ca878224468f9a023d7d034041c755",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-market-corner-house",
+      "kind": "lossy",
+      "receipt_sha256": "4632eed05618658d24230e7f5c3f4c5947276074612a054c1c9a74bf85972269",
+      "source_kind": "model.glb",
+      "source": "97a94ce2815111f1dcffb8ee62f350c92984e5e7846d315cc88fe6e9f20a54d4",
+      "output": "4b688ac456844f1f3b679f0e87567da1e4ee392af20556ddc704a89ddbbfa9e5",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "kind": "preview",
+      "receipt_sha256": "1015b1d1043d139291a3842a35c02c0fabb734275a3101917dbc1382849b78d8",
+      "source_kind": "lossy.glb",
+      "source": "3e38c8f776c3156237aaa067399fa95e229aa110041e64b8ce2bf7f08f3bcbc7",
+      "output": "41c582dd2fa0ca88a5853450b2ae005540ff38609f672d754ba5cd85d10f0779",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "kind": "lossy",
+      "receipt_sha256": "7f8ac2337d914014e2b10bf384a0d515d386a0bb79dcdb632747fa7e03ed85de",
+      "source_kind": "model.glb",
+      "source": "c13f8bf4d24bd8cc59880194d72e666bef7349e12a47ef2196298610ea45b614",
+      "output": "3e38c8f776c3156237aaa067399fa95e229aa110041e64b8ce2bf7f08f3bcbc7",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "kind": "preview",
+      "receipt_sha256": "ed8d5256a9597291e5d43a53c541a1c7981efae4b714453c93fa61457b7bd026",
+      "source_kind": "lossy.glb",
+      "source": "0f79fbb60607eaf8e3b99eab4b98ed6d61bf732948985118667e0330c1dcf56f",
+      "output": "bf76c4e0ec9fd5f7a179bf0238e51f319fe1a3f581170aed645e288893a731cf",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "kind": "lossy",
+      "receipt_sha256": "aef0888e12bcfc1232835a33427a42dd4675c3c649019162bb4a821e99168f05",
+      "source_kind": "model.glb",
+      "source": "0b8e28541f2f10937daa8df944a5675e45117f601453868afec7c7993bf928f7",
+      "output": "0f79fbb60607eaf8e3b99eab4b98ed6d61bf732948985118667e0330c1dcf56f",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "kind": "preview",
+      "receipt_sha256": "96e85a8d5c5b531790b9c8015fb6696850de80768cbcf3fc754abdd5d5db9b1c",
+      "source_kind": "lossy.glb",
+      "source": "49c22217f47111384ea750c690dd8cb906ce96a6d87e4356e2b5a460567264d9",
+      "output": "08c0c4cca9de8e5f3404dc8b1fd898ee426edf1c1f6af617f3f58427ae940050",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "kind": "lossy",
+      "receipt_sha256": "378659b3b6eea21411174f624a1a58b8e16233e4b53c81a40405fe4d28e55736",
+      "source_kind": "model.glb",
+      "source": "0ac2aa4b730a1f381714ad7ac2a794d186fe3e97705c568f9434edec2058691a",
+      "output": "49c22217f47111384ea750c690dd8cb906ce96a6d87e4356e2b5a460567264d9",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "kind": "preview",
+      "receipt_sha256": "034e26f1a98531d1ff8dd487d44355ca54fb820efcaa2bf0e69c2887f97dba53",
+      "source_kind": "lossy.glb",
+      "source": "2d0ab4834985c35eef86af58d36eb34481f150f6d26b5d27520a97d9ef3bc3aa",
+      "output": "6b591371f2f54199756b1b52f378a0462aa7ba33229e8e16d844e865b5c3909e",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "kind": "lossy",
+      "receipt_sha256": "8975a23706e8f8dbed5eb58db1ee10991c1faa79db9592ee95af85f117458175",
+      "source_kind": "model.glb",
+      "source": "70577fa394bfc14d2d1f2f110bd8d1862aa3f1f1a1a10251f2d44aefba97e537",
+      "output": "2d0ab4834985c35eef86af58d36eb34481f150f6d26b5d27520a97d9ef3bc3aa",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "kind": "preview",
+      "receipt_sha256": "25a2f26cff5801a8dcb7f5e1f7d569bfe4c4a732f352ffff81096e8564323a97",
+      "source_kind": "lossy.glb",
+      "source": "8dd48a90227d66f843ab9a1c4365bc36eb7f2b37302d34cc3b5d1ecbc8ecfa5b",
+      "output": "2acdc0958f57d668ff9a8b0d5756aae17bdfb79cf78f660c1f9d194ac1ef3314",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "kind": "lossy",
+      "receipt_sha256": "9601c8f8b0fd651ef34572cf0de848b1a7c0b5771f649f1df5f9baf5af1e661f",
+      "source_kind": "model.glb",
+      "source": "a8b3d2f55111a9b92cec2e93fd62a7b88ec5ef2ee7e1de07b2b9fd7c1e1438a2",
+      "output": "8dd48a90227d66f843ab9a1c4365bc36eb7f2b37302d34cc3b5d1ecbc8ecfa5b",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "kind": "preview",
+      "receipt_sha256": "407e85f3f824a4e6cf8d0394968d1eb2361f5a7d3634ea79410c925263203d2b",
+      "source_kind": "lossy.glb",
+      "source": "09d3d6d2a1f58db7518293e3f81967b0d74ab36ef5a6eb24cf268c5e5ab0ef6d",
+      "output": "a6951fd78b6d2b1f7ebf31dff7a5aafd5b497a862045c774000b0c8e5fd40cfd",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "kind": "lossy",
+      "receipt_sha256": "6cc8270765380053c5adb1117266e880ea392efea7ffd9ddbb15b9976f4ba51d",
+      "source_kind": "model.glb",
+      "source": "f2496f547f0dcb642d121ff428f1fbd12302a9ad17d7fcdd7e078fb9e3f3d6a6",
+      "output": "09d3d6d2a1f58db7518293e3f81967b0d74ab36ef5a6eb24cf268c5e5ab0ef6d",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-east-timber-house",
+      "kind": "preview",
+      "receipt_sha256": "842c3e8ea85b12ed30bef3579baf6f74c4f70d4377f588f59b14a6642c15c796",
+      "source_kind": "lossy.glb",
+      "source": "637b31512c8a1c70c94aa3c19d81160463a81291c0bb3843d2d84ba1d3c3c031",
+      "output": "496ed3d99d0abc11f9544d01bde2b23c9ed0d5be1debb41f4cae9a62d002942b",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    },
+    {
+      "asset": "york-southwest-square-east-timber-house",
+      "kind": "lossy",
+      "receipt_sha256": "42f1025f8990ffb4a4c51df8681f9bd6e616d6c17160dd1472f8e2ca988264cc",
+      "source_kind": "model.glb",
+      "source": "7dddc51296b372cbcfd0dbcfcf5acbccedf02f1f4e1a3856c174bb07cad5c381",
+      "output": "637b31512c8a1c70c94aa3c19d81160463a81291c0bb3843d2d84ba1d3c3c031",
+      "receipt_chain": "PASS",
+      "binary_bytes": "NOT_STAGED"
+    }
+  ]
+}
