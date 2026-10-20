@@ -1,0 +1,35 @@
+{
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "selected_composite_sha256": "aa48c85b5b32c2b77a906bc969a92e00e381e6be4698d665800f6a2bc863bf75",
+      "raw_observed_sha256": "a126ee735673dbeeb5f81b826922f8961a10df921c98093a7fe6125cb93dd9d4",
+      "current_mask_observed_sha256": "26a2aba44a65f4dce5ff1895ecc95b33e3e229ed9d4496046cc82597880bf889",
+      "current_mask_editable_pixels": 310202,
+      "editable_pixels_different_raw_vs_selected": 0,
+      "protected_pixels_different_raw_vs_selected": 1250296,
+      "limitation": "Current mask/camera metadata staged as observed, not independently bound to selected historical generation; three historical input hashes differ and are quarantined."
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "selected_composite_sha256": "55a593d4f5cec1ea91fe469b209a93af34a326b1c14a1f36fe65987030db450c",
+      "raw_observed_sha256": "fa92e92f00e319aeb21d6f3953039b71e6e18db928938fd94c4644bc4d816aed",
+      "current_mask_observed_sha256": "4a46aa9db7783bf3f6410e428d921a39072a2d63a57dc7730564f58347162e17",
+      "current_mask_editable_pixels": 560166,
+      "editable_pixels_different_raw_vs_selected": 0,
+      "protected_pixels_different_raw_vs_selected": 1010324,
+      "limitation": "Current mask/camera metadata staged as observed, not independently bound to selected historical generation; three historical input hashes differ and are quarantined."
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "selected_composite_sha256": "d5e93961ac3c5343402f1968009ee0706a78bcb613341d6453d08820d2859aa4",
+      "raw_observed_sha256": "4783bdda942b60f17e3bd65f1ac1a058e52684d17a2fc42422e92816f030e2b1",
+      "current_mask_observed_sha256": "d56cb9203c256885aeb42b2a1cbc7a053a6e2c34f5a103ab0529409b8ea369b5",
+      "current_mask_editable_pixels": 297691,
+      "editable_pixels_different_raw_vs_selected": 0,
+      "protected_pixels_different_raw_vs_selected": 1272213,
+      "limitation": "Current mask/camera metadata staged as observed, not independently bound to selected historical generation; three historical input hashes differ and are quarantined."
+    }
+  ],
+  "visual_finding": "All three selected composites already contain stretched/checkered reverse walls; observed raw API outputs show coherent replacements. Candidate will modify only separately proven generated backface texels, pending review."
+}

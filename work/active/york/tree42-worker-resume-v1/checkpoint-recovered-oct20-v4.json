@@ -7,9 +7,11 @@
     "retention": "work/active/york/tree42-worker-resume-v1/eight-house-installed-retention-oct20-v2/closure.json"
   },
   "house_geometry": {
-    "status": "two navy review cards ready, pending user geometry approval",
+    "status": "held pending requested neighbor/support context and dormer ray-hit evidence",
     "gallery": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/index.html",
-    "model_sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82"
+    "model_sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82",
+    "context_session": 87961,
+    "context_output": "work/active/york/tree42-worker-resume-v1/two-house-context-review-oct20-v1"
   },
   "fog": {
     "generation": "both API calls terminal0, exact protected pixels pass",
