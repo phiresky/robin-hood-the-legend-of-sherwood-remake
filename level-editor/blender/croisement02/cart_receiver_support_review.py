@@ -16,6 +16,7 @@ def main():
   from PIL import Image,ImageDraw,ImageFilter
   import numpy as np
   bpy.ops.wm.read_factory_settings(use_empty=True);scene=bpy.context.scene;scene.render.fps=25;bpy.ops.import_scene.gltf(filepath=str(model));convert=Matrix(((1,0,0),(0,0,-1),(0,1,0)))
+  assert len([obj for obj in scene.objects if obj.type=='MESH'])==len(manifest['parts']), 'Review imports extra mesh nodes; prune unreachable nodes before rendering'
   for obj in scene.objects:
    if obj.parent is None:obj.location+=convert@Vector(manifest['position'])
   rig=next(o for o in scene.objects if o.name==manifest['clip']);scene.frame_set(0);bpy.context.view_layer.update();assert (rig.matrix_world.translation-convert@Vector(manifest['keys'][0]['translation'])).length<.001
