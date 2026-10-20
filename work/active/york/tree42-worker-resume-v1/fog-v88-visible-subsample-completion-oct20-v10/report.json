@@ -1,0 +1,703 @@
+{
+  "status": "BAKED_RELOADED_PENDING_VISUAL_REVIEW",
+  "rows": [
+    {
+      "asset": "york-fog-door01-applied",
+      "visible_subsample_replay": [
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            27,
+            10
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            233
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            20,
+            27
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            262
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            20,
+            28
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            262
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            17,
+            36
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            277
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            13,
+            44
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            291
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            99,
+            53
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            306
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            98,
+            53
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            306
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            95,
+            62
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            262,
+            321
+          ],
+          "facing": 0.7578622278166002
+        },
+        {
+          "image": "inferred-solid-under-stair-masonry / owned fog-door-source",
+          "texel": [
+            339,
+            143
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1818,
+            79
+          ],
+          "facing": 0.39505209413013975
+        },
+        {
+          "image": "inferred-solid-under-stair-masonry / owned fog-door-source",
+          "texel": [
+            339,
+            142
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1818,
+            81
+          ],
+          "facing": 0.39505209413013975
+        },
+        {
+          "image": "inferred-jamb-inner-return / owned fog-door-source",
+          "texel": [
+            26,
+            78
+          ],
+          "view": 5,
+          "sheet_pixel": [
+            762,
+            784
+          ],
+          "facing": 0.24999999999999994
+        }
+      ],
+      "requested_unique": 28,
+      "resolved_unique": 11,
+      "samples_outside_approved_editable_mask": 0,
+      "totals": {
+        "approved_visible_sample_texels": 11
+      },
+      "actual_sheet": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v10/york-fog-door01-applied/renders/york-fog-door01-applied/textured.png",
+      "actual_sheet_sha256": "4e65631e0b9fa7bec2c6bec408276dea4163b4cd2192a0d188ee3310dcb63bfe",
+      "residual_unknown_pixels": 17,
+      "residual_unique_texels": 17,
+      "worker_in": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-seam-completion-oct20-v5/york-fog-door01-applied/worker.blend",
+      "worker_in_sha256": "4f6600c5394b33c661107704bbe5b584b59d2555a1d5bec6c85eeb701c3dc615",
+      "worker_out": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v10/york-fog-door01-applied/worker.blend",
+      "worker_out_sha256": "c6ca45b35f4b11b75ee696f9994be7d48815bfa21e8f9818b227831a73855785",
+      "images": [
+        {
+          "image": "building-255 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "913eae5d120325604f2406b2ca766ac0cc9b1afb12b9cfa5e6e6df0891c02fec",
+          "after_rgba_sha256": "913eae5d120325604f2406b2ca766ac0cc9b1afb12b9cfa5e6e6df0891c02fec"
+        },
+        {
+          "image": "building-979 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "dfeabaceb82086cb3aa64c0d88fc1e18656b53c1cfcc0f57cdd2a22d486075d7",
+          "after_rgba_sha256": "dfeabaceb82086cb3aa64c0d88fc1e18656b53c1cfcc0f57cdd2a22d486075d7"
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "changed_pixels": 8,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "1dbe97394d8ddb9b209a83546929f158c30550abc368ba239a49d79b74ac3fe3",
+          "after_rgba_sha256": "759a5d648078f0eed58eca3380cc8940f7d3e101cbbaaaa4c21e6461c795bcad"
+        },
+        {
+          "image": "inferred-foreground-cut-jamb-closure / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "8c30eb53b76e1589cf02523ea1d9610bc812c19943c83bf63d24de0ee5437d09",
+          "after_rgba_sha256": "8c30eb53b76e1589cf02523ea1d9610bc812c19943c83bf63d24de0ee5437d09"
+        },
+        {
+          "image": "inferred-grounded-studded-panel / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "d991a79820459d19c0c78e435658deb442838d04cb14cf8788a05858ac37e822",
+          "after_rgba_sha256": "d991a79820459d19c0c78e435658deb442838d04cb14cf8788a05858ac37e822"
+        },
+        {
+          "image": "inferred-jamb-inner-return / owned fog-door-source",
+          "changed_pixels": 1,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "702304069fff694593b4d287fdebd567a8df7006d9aae397662daaaef258f6b7",
+          "after_rgba_sha256": "3d958ca3bb4884af93c357559acbed39d0262c693e84f25f9c2080764b08f713"
+        },
+        {
+          "image": "inferred-jamb-mortar-backing / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "8273d02755e3326bbaf9a249764b8b173fd034169fc1c09d87341eac54f6d6dd",
+          "after_rgba_sha256": "8273d02755e3326bbaf9a249764b8b173fd034169fc1c09d87341eac54f6d6dd"
+        },
+        {
+          "image": "inferred-panel-studs / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "2bb97dfc47f20d49ecac4b5256bc0cccc4cefebbd1f9d2f22b93a814c4c718c8",
+          "after_rgba_sha256": "2bb97dfc47f20d49ecac4b5256bc0cccc4cefebbd1f9d2f22b93a814c4c718c8"
+        },
+        {
+          "image": "inferred-solid-under-stair-masonry / owned fog-door-source",
+          "changed_pixels": 2,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "1be215a53dd0efe65e30b73cd52b9f981aebceddb5e82d2d5875d80b6adcaea4",
+          "after_rgba_sha256": "f5e13205917985df8cc1938eb0fe18f30720759d7753d4771068aa78287d4f58"
+        },
+        {
+          "image": "inferred-stone-jamb-course-01 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "e7702a275d9ebfe2bf68867c0027b4ca4ffef3a45af3a977ffd89c0a278cc786",
+          "after_rgba_sha256": "e7702a275d9ebfe2bf68867c0027b4ca4ffef3a45af3a977ffd89c0a278cc786"
+        },
+        {
+          "image": "inferred-stone-jamb-course-02 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "1541dc2d88586f536246a719ba5ef59d98fa4e246d6c949157ff7e7ba6eeffe7",
+          "after_rgba_sha256": "1541dc2d88586f536246a719ba5ef59d98fa4e246d6c949157ff7e7ba6eeffe7"
+        },
+        {
+          "image": "inferred-stone-jamb-course-03 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "6956695f3a7ccc9c944117df12f3bad2fbf61dadd49ecaf9322ffefed73e5918",
+          "after_rgba_sha256": "6956695f3a7ccc9c944117df12f3bad2fbf61dadd49ecaf9322ffefed73e5918"
+        },
+        {
+          "image": "inferred-stone-jamb-course-04 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "9c1918472bf5bfc65fd0d6d2e121017b550bda493baf0bfba2003e03fd028da4",
+          "after_rgba_sha256": "9c1918472bf5bfc65fd0d6d2e121017b550bda493baf0bfba2003e03fd028da4"
+        },
+        {
+          "image": "inferred-stone-jamb-course-05 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "de0dbeec58bb47ccf9fbe1ac1b329e96d8232b9f5535b6f6da2ec7b15554f47d",
+          "after_rgba_sha256": "de0dbeec58bb47ccf9fbe1ac1b329e96d8232b9f5535b6f6da2ec7b15554f47d"
+        },
+        {
+          "image": "inferred-stone-jamb-course-06 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "707ef7886bdcd13336cb10dc476f471edb8c96981a734ff465101027890fb14f",
+          "after_rgba_sha256": "707ef7886bdcd13336cb10dc476f471edb8c96981a734ff465101027890fb14f"
+        },
+        {
+          "image": "inferred-stone-jamb-course-07 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "833e77e974e2c29a02388aa68aefb3d36fcc44299700c1f0e7f95c63c769ef9e",
+          "after_rgba_sha256": "833e77e974e2c29a02388aa68aefb3d36fcc44299700c1f0e7f95c63c769ef9e"
+        },
+        {
+          "image": "inferred-stone-jamb-course-08 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "fa35833cac3062d1439e444843b2145f6be3e0226687482ee5f64b4063eef91d",
+          "after_rgba_sha256": "fa35833cac3062d1439e444843b2145f6be3e0226687482ee5f64b4063eef91d"
+        },
+        {
+          "image": "inferred-stone-threshold / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "803b5d3311d4bf02f9d2e2cf2ac1ca9aa0008ee281a32e84ed03c95fa0d9898c",
+          "after_rgba_sha256": "803b5d3311d4bf02f9d2e2cf2ac1ca9aa0008ee281a32e84ed03c95fa0d9898c"
+        }
+      ],
+      "saved_reload_geometry_and_rgba_equal": true,
+      "original_worker_sha256": "4ad379381878a4868d54ba2f0fb25d25de53fa542858c2648c5b36128707e532",
+      "protection_rule": "Only still-neutral texels equal to original atlas and source ownership !=1; all prior pixels including gray protected"
+    },
+    {
+      "asset": "york-fog-door02-applied",
+      "visible_subsample_replay": [
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            201
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            311,
+            91
+          ],
+          "facing": 0.33321863408026814
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            197
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1935,
+            173
+          ],
+          "facing": 0.8146528691323165
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            416
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            309,
+            98
+          ],
+          "facing": 0.33322454441158167
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            21,
+            9
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            292,
+            212
+          ],
+          "facing": 0.7397815615143216
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            19,
+            17
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            292,
+            225
+          ],
+          "facing": 0.7397815615143216
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            18,
+            18
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            292,
+            226
+          ],
+          "facing": 0.7397815615143216
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            16,
+            26
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            292,
+            239
+          ],
+          "facing": 0.7397815615143216
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            13,
+            36
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            292,
+            252
+          ],
+          "facing": 0.7397815615143216
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "texel": [
+            85,
+            45
+          ],
+          "view": 0,
+          "sheet_pixel": [
+            292,
+            266
+          ],
+          "facing": 0.7397815615143216
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            204
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1930,
+            164
+          ],
+          "facing": 0.8146528691323165
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            203
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1931,
+            165
+          ],
+          "facing": 0.8146528691323165
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            199
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1934,
+            171
+          ],
+          "facing": 0.8146528691323165
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            198
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1934,
+            172
+          ],
+          "facing": 0.8146528691323165
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            70,
+            196
+          ],
+          "view": 3,
+          "sheet_pixel": [
+            1936,
+            175
+          ],
+          "facing": 0.8146528691323165
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            514,
+            203
+          ],
+          "view": 4,
+          "sheet_pixel": [
+            225,
+            788
+          ],
+          "facing": 0.05226418012149431
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            495,
+            241
+          ],
+          "view": 6,
+          "sheet_pixel": [
+            1407,
+            567
+          ],
+          "facing": 0.2939173145622378
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            495,
+            240
+          ],
+          "view": 6,
+          "sheet_pixel": [
+            1407,
+            568
+          ],
+          "facing": 0.2939173145622378
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            495,
+            239
+          ],
+          "view": 6,
+          "sheet_pixel": [
+            1406,
+            569
+          ],
+          "facing": 0.2939173145622378
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            469,
+            181
+          ],
+          "view": 6,
+          "sheet_pixel": [
+            1407,
+            579
+          ],
+          "facing": 0.2938926097535378
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "texel": [
+            469,
+            180
+          ],
+          "view": 6,
+          "sheet_pixel": [
+            1406,
+            580
+          ],
+          "facing": 0.2938926097535378
+        }
+      ],
+      "requested_unique": 904,
+      "resolved_unique": 20,
+      "samples_outside_approved_editable_mask": 0,
+      "totals": {
+        "approved_visible_sample_texels": 20
+      },
+      "actual_sheet": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v10/york-fog-door02-applied/renders/york-fog-door02-applied/textured.png",
+      "actual_sheet_sha256": "40536c3085a31e798f8c79d43183b5b789413a439692f436db4265dd22fb0111",
+      "residual_unknown_pixels": 321,
+      "residual_unique_texels": 884,
+      "worker_in": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-seam-completion-oct20-v5/york-fog-door02-applied/worker.blend",
+      "worker_in_sha256": "32f04158efc7fe6fcdb61ffec8956cb4cc68b6f1fab2cca9923310ef12d047f1",
+      "worker_out": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/fog-v88-visible-subsample-completion-oct20-v10/york-fog-door02-applied/worker.blend",
+      "worker_out_sha256": "6b7915ce62390062052e2dc6f194e60b0f5c56d511cc8c83d8e887e8fe25375e",
+      "images": [
+        {
+          "image": "building-239 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "86868ff9b7f66783186c8638952b17978333a928583e8b520aa519891f581b00",
+          "after_rgba_sha256": "86868ff9b7f66783186c8638952b17978333a928583e8b520aa519891f581b00"
+        },
+        {
+          "image": "building-980 / owned fog-door-source",
+          "changed_pixels": 14,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "b02ca5888a2c29cdea796241bbcd6b940b68ba74816efbaf7d85a0c8be0b308c",
+          "after_rgba_sha256": "1d24f0f2cba590675987938f78aadfd650af930f077c74ce0d4f820264786bff"
+        },
+        {
+          "image": "inferred-compact-grounded-masonry-backing / owned fog-door-source",
+          "changed_pixels": 6,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "16da8bc0dd91c93924f4b76ee27880782cb908a6266a116969c575ce71b05ae6",
+          "after_rgba_sha256": "38bc0b8d51e500a60eaa9039f03e48366f9b3a0114ea501fd3ca79ea2040e56a"
+        },
+        {
+          "image": "inferred-grounded-studded-panel / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "700b20742cc7fa14762da33daee924f4e89e3037601974257279bc4b3a2af83d",
+          "after_rgba_sha256": "700b20742cc7fa14762da33daee924f4e89e3037601974257279bc4b3a2af83d"
+        },
+        {
+          "image": "inferred-jamb-inner-return / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "8fcd8ee085bd2bbe208ab5762bc76114f7b249d47e681b971099dab673fa51f3",
+          "after_rgba_sha256": "8fcd8ee085bd2bbe208ab5762bc76114f7b249d47e681b971099dab673fa51f3"
+        },
+        {
+          "image": "inferred-jamb-mortar-backing / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "0539a90ac87bdd0c9fd710f44ec5afcaa4b6d5ad8c9b0eaa999bec146a92ccf5",
+          "after_rgba_sha256": "0539a90ac87bdd0c9fd710f44ec5afcaa4b6d5ad8c9b0eaa999bec146a92ccf5"
+        },
+        {
+          "image": "inferred-panel-studs / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "35722f6c097bec2e77b9a851236ba4e50eb24a5cc2d96e8afd107165dce0a620",
+          "after_rgba_sha256": "35722f6c097bec2e77b9a851236ba4e50eb24a5cc2d96e8afd107165dce0a620"
+        },
+        {
+          "image": "inferred-solid-under-stair-masonry / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "91a74ea206f10b80f82996ec1c35ee77d76363ab8742d9f054e15658e8374211",
+          "after_rgba_sha256": "91a74ea206f10b80f82996ec1c35ee77d76363ab8742d9f054e15658e8374211"
+        },
+        {
+          "image": "inferred-stone-jamb-course-01 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "4047b4e3a9047a08610b79850665dac685af9a7681bbbc9a82229981a8504826",
+          "after_rgba_sha256": "4047b4e3a9047a08610b79850665dac685af9a7681bbbc9a82229981a8504826"
+        },
+        {
+          "image": "inferred-stone-jamb-course-02 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "c6c99b57ee2ff0552f972ae967b30d383433f9d42fc89cafd1e77318150edd08",
+          "after_rgba_sha256": "c6c99b57ee2ff0552f972ae967b30d383433f9d42fc89cafd1e77318150edd08"
+        },
+        {
+          "image": "inferred-stone-jamb-course-03 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "ce2b26ec7c2ad6807171170970adb3d539f8118097f45a0896b2fb2d4f558f42",
+          "after_rgba_sha256": "ce2b26ec7c2ad6807171170970adb3d539f8118097f45a0896b2fb2d4f558f42"
+        },
+        {
+          "image": "inferred-stone-jamb-course-04 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "2431fb21fc93f307e3a2a0ed20e58a435dcee9d3026640f448c784d871dd1cab",
+          "after_rgba_sha256": "2431fb21fc93f307e3a2a0ed20e58a435dcee9d3026640f448c784d871dd1cab"
+        },
+        {
+          "image": "inferred-stone-jamb-course-05 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "6320e1df47cf0321a7e0939745aaa4989b1a93338b469029512033bd39077a2e",
+          "after_rgba_sha256": "6320e1df47cf0321a7e0939745aaa4989b1a93338b469029512033bd39077a2e"
+        },
+        {
+          "image": "inferred-stone-jamb-course-06 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "c865e23f4ae119aaf998f00c25dcdf9a409176a9fd81e72fa8a90b11729e9835",
+          "after_rgba_sha256": "c865e23f4ae119aaf998f00c25dcdf9a409176a9fd81e72fa8a90b11729e9835"
+        },
+        {
+          "image": "inferred-stone-jamb-course-07 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "92e6bb7d24b03cbcc3009fa9709fde358861f0f8306f0cc4a2935f41d491f405",
+          "after_rgba_sha256": "92e6bb7d24b03cbcc3009fa9709fde358861f0f8306f0cc4a2935f41d491f405"
+        },
+        {
+          "image": "inferred-stone-jamb-course-08 / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "2015ec15e605d66dcb2031bbb9c96bee1744f02da47ae6db8cd9b2d292dc644e",
+          "after_rgba_sha256": "2015ec15e605d66dcb2031bbb9c96bee1744f02da47ae6db8cd9b2d292dc644e"
+        },
+        {
+          "image": "inferred-stone-threshold / owned fog-door-source",
+          "changed_pixels": 0,
+          "protected_source_and_prior_pixels_changed": 0,
+          "before_rgba_sha256": "c32784a21596390e096458a1a48fa3b190eb6bd41bb21ad9ccf20a2879321227",
+          "after_rgba_sha256": "c32784a21596390e096458a1a48fa3b190eb6bd41bb21ad9ccf20a2879321227"
+        }
+      ],
+      "saved_reload_geometry_and_rgba_equal": true,
+      "original_worker_sha256": "f1efb6e79f19925fdfda41e974976a6fe5a728d183d2489d0b93943fb307e10c",
+      "protection_rule": "Only still-neutral texels equal to original atlas and source ownership !=1; all prior pixels including gray protected"
+    }
+  ],
+  "final_texture_approval": "pending",
+  "canonical_writes": false
+}
