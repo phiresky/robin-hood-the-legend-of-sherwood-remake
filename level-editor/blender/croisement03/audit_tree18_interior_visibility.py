@@ -106,7 +106,7 @@ def run(model, output, phase):
                 material = doc['materials'][primitive['material']].get('name', '')
                 if 'observed front' in material:
                     raster(primitive, m, 'source')
-                elif material == 'EXPLICIT_UNKNOWN_LEAF_INTERIOR':
+                elif material in ('EXPLICIT_UNKNOWN_LEAF_INTERIOR', 'Tree18 local leaf clusters UNKNOWN'):
                     raster(primitive, m, 'interior')
         for child in node.get('children', []):
             walk(child, m)
