@@ -35,15 +35,20 @@ def run(model, output, phase):
         vertices = array(primitive['attributes']['POSITION']) @ matrix[:3, :3].T + matrix[:3, 3]
         xy = np.stack((vertices[:, 0] + 437, sine * (vertices[:, 2] + 869) - cosine * vertices[:, 1]), 1)
         z = vertices @ np.array([0, sine, cosine])
-        uv = array(primitive['attributes']['TEXCOORD_0'])
+        uv = (array(primitive['attributes']['TEXCOORD_0']) if 'TEXCOORD_0' in primitive['attributes']
+              else np.zeros((len(vertices), 2)))
         material = doc['materials'][primitive['material']]
-        tex = material['pbrMetallicRoughness']['baseColorTexture']['index']
-        image_index = doc['textures'][tex]['source']
-        if image_index not in images:
-            view = doc['bufferViews'][doc['images'][image_index]['bufferView']]
-            offset = view.get('byteOffset', 0)
-            images[image_index] = np.array(Image.open(io.BytesIO(blob[offset:offset + view['byteLength']])).convert('RGBA'))
-        im = images[image_index]
+        pbr = material['pbrMetallicRoughness']
+        if 'baseColorTexture' in pbr:
+            tex = pbr['baseColorTexture']['index']
+            image_index = doc['textures'][tex]['source']
+            if image_index not in images:
+                view = doc['bufferViews'][doc['images'][image_index]['bufferView']]
+                offset = view.get('byteOffset', 0)
+                images[image_index] = np.array(Image.open(io.BytesIO(blob[offset:offset + view['byteLength']])).convert('RGBA'))
+            im = images[image_index]
+        else:
+            im = np.round(np.array(pbr.get('baseColorFactor', [1, 1, 1, 1])) * 255).astype(np.uint8)[None, None, :]
         h, w = im.shape[:2]
         rgb_image = im
         if 'emissiveTexture' in material:
@@ -106,7 +111,7 @@ def run(model, output, phase):
                 material = doc['materials'][primitive['material']].get('name', '')
                 if 'observed front' in material:
                     raster(primitive, m, 'source')
-                elif material in ('EXPLICIT_UNKNOWN_LEAF_INTERIOR', 'Tree18 local leaf clusters UNKNOWN'):
+                elif material in ('EXPLICIT_UNKNOWN_LEAF_INTERIOR', 'Tree18 local leaf clusters UNKNOWN', 'Tree18 observed patch UNKNOWN reverse'):
                     raster(primitive, m, 'interior')
         for child in node.get('children', []):
             walk(child, m)
