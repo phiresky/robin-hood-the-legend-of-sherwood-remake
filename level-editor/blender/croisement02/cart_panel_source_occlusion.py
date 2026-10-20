@@ -11,8 +11,8 @@ from cart_motion_glb_survey import OUT,LIB,load,SIN,COS
 BASIS=np.array([[1,0,0],[0,-COS,SIN],[0,SIN,COS]])
 BOX=np.array([1000,790,1180,960]);SCALE=2
 
-def raster(vertices,faces):
-    uv=vertices@BASIS.T;w,h=(BOX[2:]-BOX[:2])*SCALE;depth=np.full((h,w),-np.inf)
+def raster(vertices,faces,depth_sign=1):
+    uv=vertices@BASIS.T;uv[:,2]*=depth_sign;w,h=(BOX[2:]-BOX[:2])*SCALE;depth=np.full((h,w),-np.inf)
     for face in faces:
         t=uv[face];lo=np.maximum(np.floor((t[:,:2].min(0)-BOX[:2])*SCALE).astype(int),0);hi=np.minimum(np.ceil((t[:,:2].max(0)-BOX[:2])*SCALE).astype(int),[w-1,h-1])
         if (lo>hi).any():continue
