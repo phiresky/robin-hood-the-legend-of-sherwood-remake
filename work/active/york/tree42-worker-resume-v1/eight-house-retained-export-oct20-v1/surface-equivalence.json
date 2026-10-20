@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "assets": [
+    {
+      "asset": "york-southwest-market-corner-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        192.03854370117188,
+        -3119.55615234375,
+        109.75093078613281
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        155.24219512939453,
+        -2841.1622314453125,
+        109.75083923339844
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        32.254608154296875,
+        -2776.803466796875,
+        109.87139892578125
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        71.40537643432617,
+        -2948.6297607421875,
+        109.87142944335938
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        780.8359680175781,
+        -2673.3724365234375,
+        109.75080108642578
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        893.8928527832031,
+        -2599.89404296875,
+        109.75077056884766
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        813.0225524902344,
+        -2419.5972900390625,
+        109.75071716308594
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    },
+    {
+      "asset": "york-southwest-square-east-timber-house",
+      "status": "PASS",
+      "pivot_from_approved_source_bounds": [
+        989.3117065429688,
+        -2533.98046875,
+        109.7507553100586
+      ],
+      "scope": "Fresh standard export from retained packed worker vs approved raw oriented triangles, UV, materials and decoded RGBA; position tolerance0.001"
+    }
+  ]
+}
