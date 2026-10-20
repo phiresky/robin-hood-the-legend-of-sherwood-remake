@@ -1,8 +1,8 @@
 {
   "status": "READY_FOR_ROOT_REVIEW_AND_ADMITTED_BROWSER",
-  "root_review_sha256": "44d7f27afff5d795a9dc6fa00b47e3d0fac7d3b780a4ef5d240b88ee38cb6848",
-  "config_sha256": "a3e4fa33a1e640bb352f954ffb3281a588e3a3df44be8c72cd160d9607a3e722",
-  "authority_sha256": "b2d9be6293feea0472cd0ab0aef1ac70193bab87fc1669f6ef56d1da4a5afcc4",
+  "root_review_sha256": "104252e090f3a35634a5c54ce56240774595ab20fff39e183ba9ff34651ba57e",
+  "config_sha256": "5e047731fdb6aef52653956063711da8208869e5035fa7f56d9afc02a2ade9ab",
+  "authority_sha256": "ecf44a23df23f5c3fcd14be00d97692e62eb2741a2e51015036a3ace11e0ea6f",
   "browser_launched": false,
   "remaining_input_blockers": []
 }

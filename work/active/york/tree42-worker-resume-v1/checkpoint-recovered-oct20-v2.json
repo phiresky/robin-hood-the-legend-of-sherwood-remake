@@ -1,0 +1,30 @@
+{
+  "status": "ACTIVE_NOT_COMPLETE",
+  "browser": {
+    "owner": "root",
+    "session": 51178,
+    "attempt": 2,
+    "packet": "eight-house-browser-packet-oct20-v1",
+    "frozen": true,
+    "authority_sha256": "ecf44a23df23f5c3fcd14be00d97692e62eb2741a2e51015036a3ace11e0ea6f"
+  },
+  "preview_repair": {
+    "generation_session": 17851,
+    "terminal": 0,
+    "models": 3,
+    "lossy_and_preview_chains": 6,
+    "source_bytes_preserved": true,
+    "review_session": 50475,
+    "review_output": "three-preview-review-oct20-v1"
+  },
+  "foundation": {
+    "verification_session": 11953,
+    "terminal": 1,
+    "support_and_roof": "PASS",
+    "source": "HOLD 4501 target position differences; zero newly exposed pixels",
+    "qualification_session": 19243,
+    "qualification_output": "bounded-source-qualification-oct20-v1"
+  },
+  "retention": "Requested exact generation packet metadata to resolve binary paths; 8 workers packed/self-contained; raw-stage surface equivalence PASS; not yet final-retained",
+  "canonical_writes": false
+}

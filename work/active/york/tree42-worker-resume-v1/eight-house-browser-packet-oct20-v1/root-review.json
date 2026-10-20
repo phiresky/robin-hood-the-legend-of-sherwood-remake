@@ -2,8 +2,8 @@
   "status": "READY_FOR_ROOT_REVIEW_AND_ADMITTED_BROWSER",
   "browser_launched": false,
   "canonical_writes": false,
-  "config_sha256": "a3e4fa33a1e640bb352f954ffb3281a588e3a3df44be8c72cd160d9607a3e722",
-  "authority_sha256": "b2d9be6293feea0472cd0ab0aef1ac70193bab87fc1669f6ef56d1da4a5afcc4",
+  "config_sha256": "5e047731fdb6aef52653956063711da8208869e5035fa7f56d9afc02a2ade9ab",
+  "authority_sha256": "ecf44a23df23f5c3fcd14be00d97692e62eb2741a2e51015036a3ace11e0ea6f",
   "source_scene_sha256": "b5d202f9c67012405e32e43c055d23793537a7bf345cd3ee48d7ea4da1cea45a",
   "candidate_scene_sha256": "79277b6bc190ad84cf6ecd4723bb5575c19f5ff8457b8afaa68a0c58b63ed385",
   "runtime_and_input_pins": 6342,
@@ -44,5 +44,7 @@
   "remaining_input_blockers": [],
   "admission_helper_local_imports": [],
   "admission_pool": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots",
-  "preflight": "PASS: node syntax, Python compile, shell syntax and all authority SHA pins"
+  "preflight": "PASS: node syntax, Python compile, shell syntax and all authority SHA pins",
+  "browser_attempt": 2,
+  "previous_attempt": "Chromium startup failed due to long socket path; no geometry checks ran. Logs preserved in root-browser-run-v1."
 }

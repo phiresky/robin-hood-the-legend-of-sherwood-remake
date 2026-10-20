@@ -1,7 +1,7 @@
 """Root releases this single heavy job; includes full scene load in shared admission."""
 from pathlib import Path
 import hashlib,importlib.util,json,os,resource,shutil,signal,subprocess,time,argparse
-R=Path.cwd();L=R/'work/active/york/tree42-worker-resume-v1';P=L/'eight-house-browser-packet-oct20-v1';O=P/'root-browser-run-v1';parser=argparse.ArgumentParser();parser.add_argument('--verify-only',action='store_true');parser.add_argument('--port',type=int,default=5194);a=parser.parse_args();authority=json.loads((P/'authority.json').read_text())
+R=Path.cwd();L=R/'work/active/york/tree42-worker-resume-v1';P=L/'eight-house-browser-packet-oct20-v1';O=P/'root-browser-run-v2';parser=argparse.ArgumentParser();parser.add_argument('--verify-only',action='store_true');parser.add_argument('--port',type=int,default=5194);a=parser.parse_args();authority=json.loads((P/'authority.json').read_text())
 def verify():
  for path,expected in authority['files'].items():
   with Path(path).open('rb')as stream:assert hashlib.file_digest(stream,'sha256').hexdigest()==expected,path
