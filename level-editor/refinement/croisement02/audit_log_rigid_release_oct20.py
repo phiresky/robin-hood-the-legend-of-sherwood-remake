@@ -23,7 +23,7 @@ def depth(vertices):
  return np.where(valid&(lo<=hi+1e-8),hi,-np.inf).reshape(237,256)
 rows=[];sheet=Image.new('RGB',(256*5,267*6),(15,25,45));draw=ImageDraw.Draw(sheet)
 for tick in range(0,88,3):
- poses=motion['samples'][tick]['poses'];ds=[]
+ poses=next(s['poses']for s in motion['samples']if abs(s['tick']-tick)<1e-8);ds=[]
  for v,p in zip(verts,poses):
   R=np.asarray(p['rotation']);assert np.max(abs(R.T@R-np.eye(3)))<1e-5
   ds.append(depth((v-v.mean(axis=0))@R.T+np.asarray(p['center'])))

@@ -15,7 +15,7 @@ if factor>1:
    u=step/factor;poses=[]
    for a,b in zip(left['poses'],right['poses']):
     ra=np.array(a['rotation']);rb=np.array(b['rotation']);rot=ra@Rotation.from_rotvec(Rotation.from_matrix(ra.T@rb).as_rotvec()*u).as_matrix();center=np.array(a['center'])*(1-u)+np.array(b['center'])*u;poses.append(dict(a,center=center.tolist(),rotation=rot.tolist()))
-   dense.append({'tick':left['tick']+u,'poses':poses})
+   dense.append({'tick':left['tick']+u*(right['tick']-left['tick']),'poses':poses})
  dense.append(samples[-1]);samples=dense
 for sample in samples:
  poses=sample['poses'];assert [p['piece']for p in poses]==list(range(18));world=[];equations=[]
