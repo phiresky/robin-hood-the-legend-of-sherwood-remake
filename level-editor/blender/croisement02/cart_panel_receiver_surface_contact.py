@@ -9,12 +9,30 @@ from cart_motion_glb_survey import OUT, load
 def crossings(a, af, b, bf):
     edges=np.unique(np.sort(np.concatenate([af[:,[0,1]],af[:,[1,2]],af[:,[2,0]]]),axis=1),axis=0)
     tri=b[bf];centers=tri.mean(1);radii=np.linalg.norm(tri-centers[:,None,:],axis=2).max(1)
-    tree=cKDTree(centers);hits=[];total=0
+    # Radius buckets prevent one long, unchanged triangle from inflating
+    # every query around densely subdivided geometry.
+    buckets=np.maximum(-3,np.ceil(np.log2(np.maximum(radii,1e-12))).astype(int))
+    groups=[]
+    for bucket in np.unique(buckets):
+        indices=np.flatnonzero(buckets==bucket)
+        groups.append((indices,cKDTree(centers[indices]),float(radii[indices].max())))
+    hits=[];total=0
     for i,j in edges:
         start=a[i];direction=a[j]-start;length=np.linalg.norm(direction)
         if length<1e-8:continue
-        candidates=tree.query_ball_point((a[i]+a[j])/2,length/2+radii.max())
-        if not candidates:continue
+        midpoint=(a[i]+a[j])/2
+        chunks=[]
+        for indices,tree,maximum_radius in groups:
+            local=tree.query_ball_point(midpoint,length/2+maximum_radius)
+            if local:chunks.append(indices[local])
+        if not chunks:continue
+        candidates=np.concatenate(chunks)
+        # Keep the conservative sphere bound local to each triangle. This
+        # matters after subdivision: one unchanged long face must not make
+        # every tiny nearby face an expensive intersection candidate.
+        near=np.linalg.norm(centers[candidates]-midpoint,axis=1)<=length/2+radii[candidates]+1e-9
+        candidates=candidates[near]
+        if not len(candidates):continue
         t=tri[candidates];e1=t[:,1]-t[:,0];e2=t[:,2]-t[:,0]
         h=np.cross(np.broadcast_to(direction,e2.shape),e2);det=np.einsum('ij,ij->i',e1,h)
         valid=np.abs(det)>1e-9
