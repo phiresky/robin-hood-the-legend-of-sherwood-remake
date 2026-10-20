@@ -1,0 +1,100 @@
+{
+  "cards": [
+    {
+      "asset_id": "york-west-market-frontage-red-roof-house",
+      "scope": "geometry only: terrain-supported lower walls and hidden eave inset; existing roof and source-facing wall geometry preserved",
+      "objects": [
+        "building-633",
+        "building-634",
+        "building-638"
+      ],
+      "model": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/hidden-eave-house-saved-review-oct20-v1/candidate.blend",
+        "sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82",
+        "bytes": 29175370
+      },
+      "source_context": {
+        "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/red-roof-house/context.png",
+        "sha256": "769b28920a5e1c1e56f8ff01abf236294f42837e3db8d5a1b281c18d03e83ece",
+        "bytes": 144551
+      },
+      "eight_saved_views": {
+        "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/red-roof-house/saved-material-sheet.png",
+        "sha256": "8d7d444a143a5054459d8a6f659796c111ddff517344a0d46a61baa492937504",
+        "bytes": 441291
+      },
+      "views": {
+        "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/red-roof-house/views.json",
+        "sha256": "94f9988334340711dbc1e731d64efeb9d4155ceda36e58b807ba1e8962a4f0f8",
+        "bytes": 64195
+      },
+      "approval": "pending",
+      "limitations": [
+        "Gray hidden walls and reverse roofs need texture fill after geometry/input approval.",
+        "The tall lower walls continue down to actual building-086 support; source artwork does not show these occluded surfaces.",
+        "Historical review illumination retained; this gallery is not a texture synthesis input."
+      ]
+    },
+    {
+      "asset_id": "york-west-market-frontage-rear-gable-house",
+      "scope": "geometry only: terrain-supported lower walls and hidden eave inset; existing roof and source-facing wall geometry preserved",
+      "objects": [
+        "building-648",
+        "building-649"
+      ],
+      "model": {
+        "path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/hidden-eave-house-saved-review-oct20-v1/candidate.blend",
+        "sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82",
+        "bytes": 29175370
+      },
+      "source_context": {
+        "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/rear-gable-house/context.png",
+        "sha256": "acd7080ca28a4e5b5c21f185a567ee7e5df53a77bb56e5ffe485bb8e2b055ae5",
+        "bytes": 186871
+      },
+      "eight_saved_views": {
+        "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/rear-gable-house/saved-material-sheet.png",
+        "sha256": "b23fb1b93d238fcdc073dc7052fed0d2752bb956e24644e4ab85d9e42bd24435",
+        "bytes": 431252
+      },
+      "views": {
+        "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/rear-gable-house/views.json",
+        "sha256": "1e2a26e72648e98cb4494f2dfda1e5e4e6b4af33b9292f545cb59b4ecd5036b5",
+        "bytes": 63885
+      },
+      "approval": "pending",
+      "limitations": [
+        "Gray hidden walls and reverse roofs need texture fill after geometry/input approval.",
+        "The tall lower walls continue down to actual building-086 support; source artwork does not show these occluded surfaces.",
+        "Historical review illumination retained; this gallery is not a texture synthesis input."
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-verification-oct20-v1/report.json",
+      "sha256": "3fc730c545d47d0cb888a84c1f8ebbec1fd9f2323478552d2c8d555e91b6f04e",
+      "bytes": 1160
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-verification-oct20-v1/source-report.json",
+      "sha256": "31b42a3f541df0598a069bfd626c7dee90a601f8b5f7cd6ad98b94deb10827c6",
+      "bytes": 468
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/result.json",
+      "sha256": "c2f5efe07d6a82c37c9bb483dd679ec84754ed054d58d931c8aa4c8bc230523f",
+      "bytes": 1543
+    }
+  ],
+  "gallery": {
+    "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/index.html",
+    "sha256": "4634c5e2d3e0677a38896b3a56241803bee1fe7e9bed5f8aac2880a526a1445e",
+    "bytes": 2129
+  },
+  "review": {
+    "path": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/review.json",
+    "sha256": "1fbbb88f31ac3340bfbeb6b3618bf69bc4e0c7b5c7c5a2bcd7ba0bec5f3ba1ce",
+    "bytes": 5095
+  }
+}

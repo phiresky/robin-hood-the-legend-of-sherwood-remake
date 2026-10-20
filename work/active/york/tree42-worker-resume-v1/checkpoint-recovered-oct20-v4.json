@@ -1,0 +1,26 @@
+{
+  "time": "2026-10-20T01:52:03.420569+00:00",
+  "installed_eight_house_browser": {
+    "root_session": 11666,
+    "status": "root reports live; frozen rebase-v2 packet",
+    "packet": "work/active/york/tree42-worker-resume-v1/eight-house-installed-browser-oct20-v1",
+    "retention": "work/active/york/tree42-worker-resume-v1/eight-house-installed-retention-oct20-v2/closure.json"
+  },
+  "house_geometry": {
+    "status": "two navy review cards ready, pending user geometry approval",
+    "gallery": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/index.html",
+    "model_sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82"
+  },
+  "fog": {
+    "generation": "both API calls terminal0, exact protected pixels pass",
+    "bake_session": 99773,
+    "status": "queued normal shared FIFO"
+  },
+  "three_reverse_repairs": {
+    "session": 66855,
+    "status": "queued normal shared FIFO",
+    "scope": "existing raw reused only on generated backface interior texels; no original-source changes",
+    "input_mismatch": "three historical input hashes quarantined; no claim current input is selected original"
+  },
+  "canonical_writes": false
+}

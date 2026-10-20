@@ -1,0 +1,31 @@
+{
+  "status": "PASS_BOTH_EXACT_LOCAL_MASK_COMPOSITES",
+  "rows": [
+    {
+      "asset": "york-fog-door01-applied",
+      "status": "PASS",
+      "editable_pixels": 4803,
+      "protected_rgba_changed": 0,
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "raw_sha256": "27942607600799d35261e75761a960591ecdf6cba9c61040c42d9a74e95b3fff",
+      "composite_sha256": "3bc61634265cd4851586dafac31cc82ce5d8bded105e54bd180607e67379e550",
+      "appearance_approved": false
+    },
+    {
+      "asset": "york-fog-door02-applied",
+      "status": "PASS",
+      "editable_pixels": 5777,
+      "protected_rgba_changed": 0,
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "raw_sha256": "e520844ca20790f332d0aa2aebb22fb9ae329eeb227a87f9ce9ee9c199908cd2",
+      "composite_sha256": "24eb3375056c75bd676deb4a1579daec47909392cd76db94e3bc88dac81ffbeb",
+      "appearance_approved": false
+    }
+  ]
+}

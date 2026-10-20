@@ -1,0 +1,23 @@
+{
+  "status": "EXACT_GEOMETRY_AND_OUTSIDE_BINDINGS_VERIFIED_RENDERED_PENDING_VISUAL_REVIEW",
+  "model_sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82",
+  "model_path": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/hidden-eave-house-saved-review-oct20-v1/candidate.blend",
+  "mesh_count": 1000,
+  "geometry_equal_before_after_bake": true,
+  "rows": [
+    {
+      "asset": "york-west-market-frontage-red-roof-house",
+      "views": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/red-roof-house/views.json",
+      "saved_material_views": 8,
+      "lighting_scope": "Retained historical comparison lighting only; not new York artwork calibration or approved synthesis input"
+    },
+    {
+      "asset": "york-west-market-frontage-rear-gable-house",
+      "views": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/rear-gable-house/views.json",
+      "saved_material_views": 8,
+      "lighting_scope": "Retained historical comparison lighting only; not new York artwork calibration or approved synthesis input"
+    }
+  ],
+  "background": "Transparent saved-render background; gallery navy compositing only. Existing world illumination preserved.",
+  "canonical_writes": false
+}

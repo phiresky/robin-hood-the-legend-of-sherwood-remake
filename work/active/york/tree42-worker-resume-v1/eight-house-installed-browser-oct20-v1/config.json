@@ -10,7 +10,7 @@
     {
       "path": "3d-assets/index.json",
       "url": "/@fs//home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-installed-browser-oct20-v1/private-library/3d-assets/index.json",
-      "sha256": "418312ae4d87931a6d521efb0fbe1ff03d971fc2210f2af7dfabe9d26bebe84e"
+      "sha256": "98beb3295c71fb38ec6a9635967c6d918de57fe338713c402a79f14552b23a7c"
     },
     {
       "path": "3d-assets/york/york-bridge-square-central-timber-house/asset.json",
@@ -5525,7 +5525,7 @@
     {
       "path": "3d-assets/york/york-southeast-lane-eastern-timber-house/asset.json",
       "url": "/@fs//home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-installed-browser-oct20-v1/private-library/3d-assets/york/york-southeast-lane-eastern-timber-house/asset.json",
-      "sha256": "51cd40806b3951241cca7c6ea2819eeece177ce7c2467edd455f548c99063421"
+      "sha256": "1f131a5f51a3d5cd8abf44b4534dbeacfe826b7ac66a9132977d715d6fcdb42a"
     },
     {
       "path": "3d-assets/york/york-southeast-lane-eastern-timber-house/lossy.glb",
@@ -7825,7 +7825,7 @@
     {
       "path": "scenes/york.rhlos-map.json",
       "url": "/@fs//home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-installed-browser-oct20-v1/private-library/scenes/york.rhlos-map.json",
-      "sha256": "db04ec470d35c2f794c9faa1e467852f956fab7fbb91b359cebe25dedc78c6b9"
+      "sha256": "ef4bb7cd41af9fd2ebdeab529a2ce3c3d62910545435791c3c0da80a4a8922f6"
     }
   ],
   "interaction_asset_ids": [
@@ -193001,7 +193001,7 @@
         "source_map": "york",
         "descriptor": "york/york-southeast-lane-eastern-timber-house/asset.json",
         "model": "york/york-southeast-lane-eastern-timber-house/model.glb",
-        "descriptor_sha256": "51cd40806b3951241cca7c6ea2819eeece177ce7c2467edd455f548c99063421",
+        "descriptor_sha256": "1f131a5f51a3d5cd8abf44b4534dbeacfe826b7ac66a9132977d715d6fcdb42a",
         "editor": {
           "version": 1,
           "kind": "projection-mapped-asset",
@@ -193015,6 +193015,254 @@
           ],
           "model": "model.glb",
           "model_scene": "default",
+          "parts": [
+            {
+              "node": "building-382",
+              "name": "Structural volume 382",
+              "obstacle_local_game": {
+                "points": [
+                  {
+                    "x": 58.77610000000004,
+                    "y": -33.09236119397201,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 136.8426293104224
+                  },
+                  {
+                    "x": 23.046400000000176,
+                    "y": 38.36663880602805,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 136.8426293104224
+                  },
+                  {
+                    "x": -62.077000000000226,
+                    "y": 24.36423880602797,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 136.8426293104224
+                  },
+                  {
+                    "x": -26.347200000000157,
+                    "y": -47.09476119397209,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 136.8426293104224
+                  }
+                ],
+                "projection_area": null,
+                "opaque": true,
+                "solid": true,
+                "mouse": true,
+                "show_shadow_polygon": true,
+                "default_material": 0,
+                "material_indices": []
+              },
+              "source_obstacle": 382
+            },
+            {
+              "node": "building-383",
+              "name": "Raised section 383",
+              "obstacle_local_game": {
+                "points": [
+                  {
+                    "x": 66.01369999999997,
+                    "y": -32.02376119397195,
+                    "z_bottom": 58.125632310422404,
+                    "z_top": 109.5456343104224
+                  },
+                  {
+                    "x": 29.26929999999993,
+                    "y": 42.607838806027985,
+                    "z_bottom": 58.125632310422404,
+                    "z_top": 109.5456343104224
+                  },
+                  {
+                    "x": -70.84569999999985,
+                    "y": 26.39153880602794,
+                    "z_bottom": 58.125632310422404,
+                    "z_top": 109.5456343104224
+                  },
+                  {
+                    "x": -34.10129999999981,
+                    "y": -48.240061193972,
+                    "z_bottom": 58.125632310422404,
+                    "z_top": 109.5456343104224
+                  }
+                ],
+                "projection_area": null,
+                "opaque": false,
+                "solid": true,
+                "mouse": true,
+                "show_shadow_polygon": true,
+                "default_material": 0,
+                "material_indices": []
+              },
+              "source_obstacle": 383
+            },
+            {
+              "node": "building-384",
+              "name": "Raised sloped section 384",
+              "obstacle_local_game": {
+                "points": [
+                  {
+                    "x": 19.690000000000055,
+                    "y": -39.71176119397205,
+                    "z_bottom": 107.49963931042241,
+                    "z_top": 192.8176393104224
+                  },
+                  {
+                    "x": -19.838999999999942,
+                    "y": 39.52413880602808,
+                    "z_bottom": 107.49963931042241,
+                    "z_top": 192.8176393104224
+                  },
+                  {
+                    "x": -91.39199999999983,
+                    "y": 27.780438806028087,
+                    "z_bottom": 107.49963931042241,
+                    "z_top": 147.8176393104224
+                  },
+                  {
+                    "x": -51.86299999999983,
+                    "y": -51.45536119397207,
+                    "z_bottom": 107.49963931042241,
+                    "z_top": 147.8176393104224
+                  }
+                ],
+                "projection_area": [
+                  52,
+                  1
+                ],
+                "opaque": false,
+                "solid": true,
+                "mouse": true,
+                "show_shadow_polygon": false,
+                "default_material": 1,
+                "material_indices": []
+              },
+              "source_obstacle": 384
+            },
+            {
+              "node": "building-385",
+              "name": "Raised sloped section 385",
+              "obstacle_local_game": {
+                "points": [
+                  {
+                    "x": 91.11000000000013,
+                    "y": -27.991161193971948,
+                    "z_bottom": 107.7276333104224,
+                    "z_top": 142.6926393104224
+                  },
+                  {
+                    "x": 51.58100000000013,
+                    "y": 51.244538806028004,
+                    "z_bottom": 107.7276333104224,
+                    "z_top": 142.6926393104224
+                  },
+                  {
+                    "x": -20.308300000000145,
+                    "y": 39.445638806028,
+                    "z_bottom": 107.7276333104224,
+                    "z_top": 192.1926393104224
+                  },
+                  {
+                    "x": 19.22069999999985,
+                    "y": -39.79006119397195,
+                    "z_bottom": 107.7276333104224,
+                    "z_top": 192.1926393104224
+                  }
+                ],
+                "projection_area": [
+                  52,
+                  1
+                ],
+                "opaque": false,
+                "solid": true,
+                "mouse": true,
+                "show_shadow_polygon": false,
+                "default_material": 1,
+                "material_indices": []
+              },
+              "source_obstacle": 385
+            },
+            {
+              "node": "building-386",
+              "name": "Structural volume 386",
+              "obstacle_local_game": {
+                "points": [
+                  {
+                    "x": 57.147699999999986,
+                    "y": -20.54566119397191,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 195.32962931042243
+                  },
+                  {
+                    "x": 51.41769999999997,
+                    "y": -9.134061193972002,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 195.32962931042243
+                  },
+                  {
+                    "x": 39.51499999999987,
+                    "y": -11.100361193972049,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 196.42763931042242
+                  },
+                  {
+                    "x": 45.24490000000014,
+                    "y": -22.51206119397193,
+                    "z_bottom": -0.00037068957759343364,
+                    "z_top": 196.42763931042242
+                  }
+                ],
+                "projection_area": null,
+                "opaque": false,
+                "solid": true,
+                "mouse": true,
+                "show_shadow_polygon": true,
+                "default_material": 0,
+                "material_indices": []
+              },
+              "source_obstacle": 386
+            },
+            {
+              "node": "building-387",
+              "name": "Raised sloped section 387",
+              "obstacle_local_game": {
+                "points": [
+                  {
+                    "x": -15.083500000000186,
+                    "y": 31.748238806027985,
+                    "z_bottom": 44.19962931042241,
+                    "z_top": 49.000632310422404
+                  },
+                  {
+                    "x": -18.333999999999833,
+                    "y": 38.48213880602793,
+                    "z_bottom": 44.19962931042241,
+                    "z_top": 44.19962931042241
+                  },
+                  {
+                    "x": -60.79930000000013,
+                    "y": 31.738238806027994,
+                    "z_bottom": 44.19962931042241,
+                    "z_top": 44.19962931042241
+                  },
+                  {
+                    "x": -57.54880000000003,
+                    "y": 25.004338806028045,
+                    "z_bottom": 44.19962931042241,
+                    "z_top": 49.000632310422404
+                  }
+                ],
+                "projection_area": null,
+                "opaque": false,
+                "solid": true,
+                "mouse": true,
+                "show_shadow_polygon": true,
+                "default_material": 0,
+                "material_indices": []
+              },
+              "source_obstacle": 387
+            }
+          ],
           "resources": [
             {
               "path": "3d-assets/blobs/c1dc776861f268ca38ecbc4fa8ee5a33a7754d0ae847d668086d3d0287f97204.jpg",
@@ -196429,6 +196677,12 @@
                       "unlockable": false,
                       "lockedVillains": false,
                       "lockedCivilians": false
+                    },
+                    "passageStructure": {
+                      "volumes": [
+                        "building-382"
+                      ],
+                      "blockers": []
                     }
                   }
                 ]
@@ -196442,259 +196696,12 @@
                 "Receiver-specific jump zones follow each authored ledge face. Narrow rotated navigation regions, click coverage and complete traversal remain under review."
               ]
             }
-          },
-          "parts": [
-            {
-              "node": "building-382",
-              "name": "Structural volume 382",
-              "source_obstacle": 382,
-              "obstacle_local_game": {
-                "points": [
-                  {
-                    "x": 58.77610000000004,
-                    "y": -33.09236119397201,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 136.8426293104224
-                  },
-                  {
-                    "x": 23.046400000000176,
-                    "y": 38.36663880602805,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 136.8426293104224
-                  },
-                  {
-                    "x": -62.077000000000226,
-                    "y": 24.36423880602797,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 136.8426293104224
-                  },
-                  {
-                    "x": -26.347200000000157,
-                    "y": -47.09476119397209,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 136.8426293104224
-                  }
-                ],
-                "projection_area": null,
-                "opaque": true,
-                "solid": true,
-                "mouse": true,
-                "show_shadow_polygon": true,
-                "default_material": 0,
-                "material_indices": []
-              }
-            },
-            {
-              "node": "building-383",
-              "name": "Raised section 383",
-              "source_obstacle": 383,
-              "obstacle_local_game": {
-                "points": [
-                  {
-                    "x": 66.01369999999997,
-                    "y": -32.02376119397195,
-                    "z_bottom": 58.125632310422404,
-                    "z_top": 109.5456343104224
-                  },
-                  {
-                    "x": 29.26929999999993,
-                    "y": 42.607838806027985,
-                    "z_bottom": 58.125632310422404,
-                    "z_top": 109.5456343104224
-                  },
-                  {
-                    "x": -70.84569999999985,
-                    "y": 26.39153880602794,
-                    "z_bottom": 58.125632310422404,
-                    "z_top": 109.5456343104224
-                  },
-                  {
-                    "x": -34.10129999999981,
-                    "y": -48.240061193972,
-                    "z_bottom": 58.125632310422404,
-                    "z_top": 109.5456343104224
-                  }
-                ],
-                "projection_area": null,
-                "opaque": false,
-                "solid": true,
-                "mouse": true,
-                "show_shadow_polygon": true,
-                "default_material": 0,
-                "material_indices": []
-              }
-            },
-            {
-              "node": "building-384",
-              "name": "Raised sloped section 384",
-              "source_obstacle": 384,
-              "obstacle_local_game": {
-                "points": [
-                  {
-                    "x": 19.690000000000055,
-                    "y": -39.71176119397205,
-                    "z_bottom": 107.49963931042241,
-                    "z_top": 192.8176393104224
-                  },
-                  {
-                    "x": -19.838999999999942,
-                    "y": 39.52413880602808,
-                    "z_bottom": 107.49963931042241,
-                    "z_top": 192.8176393104224
-                  },
-                  {
-                    "x": -91.39199999999983,
-                    "y": 27.780438806028087,
-                    "z_bottom": 107.49963931042241,
-                    "z_top": 147.8176393104224
-                  },
-                  {
-                    "x": -51.86299999999983,
-                    "y": -51.45536119397207,
-                    "z_bottom": 107.49963931042241,
-                    "z_top": 147.8176393104224
-                  }
-                ],
-                "projection_area": [
-                  52,
-                  1
-                ],
-                "opaque": false,
-                "solid": true,
-                "mouse": true,
-                "show_shadow_polygon": false,
-                "default_material": 1,
-                "material_indices": []
-              }
-            },
-            {
-              "node": "building-385",
-              "name": "Raised sloped section 385",
-              "source_obstacle": 385,
-              "obstacle_local_game": {
-                "points": [
-                  {
-                    "x": 91.11000000000013,
-                    "y": -27.991161193971948,
-                    "z_bottom": 107.7276333104224,
-                    "z_top": 142.6926393104224
-                  },
-                  {
-                    "x": 51.58100000000013,
-                    "y": 51.244538806028004,
-                    "z_bottom": 107.7276333104224,
-                    "z_top": 142.6926393104224
-                  },
-                  {
-                    "x": -20.308300000000145,
-                    "y": 39.445638806028,
-                    "z_bottom": 107.7276333104224,
-                    "z_top": 192.1926393104224
-                  },
-                  {
-                    "x": 19.22069999999985,
-                    "y": -39.79006119397195,
-                    "z_bottom": 107.7276333104224,
-                    "z_top": 192.1926393104224
-                  }
-                ],
-                "projection_area": [
-                  52,
-                  1
-                ],
-                "opaque": false,
-                "solid": true,
-                "mouse": true,
-                "show_shadow_polygon": false,
-                "default_material": 1,
-                "material_indices": []
-              }
-            },
-            {
-              "node": "building-386",
-              "name": "Structural volume 386",
-              "source_obstacle": 386,
-              "obstacle_local_game": {
-                "points": [
-                  {
-                    "x": 57.147699999999986,
-                    "y": -20.54566119397191,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 195.32962931042243
-                  },
-                  {
-                    "x": 51.41769999999997,
-                    "y": -9.134061193972002,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 195.32962931042243
-                  },
-                  {
-                    "x": 39.51499999999987,
-                    "y": -11.100361193972049,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 196.42763931042242
-                  },
-                  {
-                    "x": 45.24490000000014,
-                    "y": -22.51206119397193,
-                    "z_bottom": -0.00037068957759343364,
-                    "z_top": 196.42763931042242
-                  }
-                ],
-                "projection_area": null,
-                "opaque": false,
-                "solid": true,
-                "mouse": true,
-                "show_shadow_polygon": true,
-                "default_material": 0,
-                "material_indices": []
-              }
-            },
-            {
-              "node": "building-387",
-              "name": "Raised sloped section 387",
-              "source_obstacle": 387,
-              "obstacle_local_game": {
-                "points": [
-                  {
-                    "x": -15.083500000000186,
-                    "y": 31.748238806027985,
-                    "z_bottom": 44.19962931042241,
-                    "z_top": 49.000632310422404
-                  },
-                  {
-                    "x": -18.333999999999833,
-                    "y": 38.48213880602793,
-                    "z_bottom": 44.19962931042241,
-                    "z_top": 44.19962931042241
-                  },
-                  {
-                    "x": -60.79930000000013,
-                    "y": 31.738238806027994,
-                    "z_bottom": 44.19962931042241,
-                    "z_top": 44.19962931042241
-                  },
-                  {
-                    "x": -57.54880000000003,
-                    "y": 25.004338806028045,
-                    "z_bottom": 44.19962931042241,
-                    "z_top": 49.000632310422404
-                  }
-                ],
-                "projection_area": null,
-                "opaque": false,
-                "solid": true,
-                "mouse": true,
-                "show_shadow_polygon": true,
-                "default_material": 0,
-                "material_indices": []
-              }
-            }
-          ]
+          }
         },
         "model_scene": "default",
         "lossy_model": "york/york-southeast-lane-eastern-timber-house/lossy.glb",
-        "preview_model": "york/york-southeast-lane-eastern-timber-house/preview.glb"
+        "preview_model": "york/york-southeast-lane-eastern-timber-house/preview.glb",
+        "model_sha256": "99c80272b761701720c3e2add927b38783b9c80751d328d1b164c036de67df45"
       },
       {
         "id": "york-southeast-lane-western-timber-house",

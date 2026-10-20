@@ -7,7 +7,7 @@
     },
     {
       "path": "3d-assets/index.json",
-      "sha256": "cabc84daa1924f88bfdf952ba4d431ad4127d0d0e5c210a199edd872c6efcf9c",
+      "sha256": "ce1776c37247d2f3431a602d17a8b6fb55e58cbb5d03b33077f748201e9ce7b9",
       "previous": "ecec9b270e6d0e6a875c8879ad54428641c8c22e35cdb27133e544d398a1e315"
     },
     {
@@ -5522,7 +5522,7 @@
     },
     {
       "path": "3d-assets/york/york-southeast-lane-eastern-timber-house/asset.json",
-      "sha256": "51cd40806b3951241cca7c6ea2819eeece177ce7c2467edd455f548c99063421",
+      "sha256": "1f131a5f51a3d5cd8abf44b4534dbeacfe826b7ac66a9132977d715d6fcdb42a",
       "previous": "51cd40806b3951241cca7c6ea2819eeece177ce7c2467edd455f548c99063421"
     },
     {
@@ -7822,7 +7822,7 @@
     },
     {
       "path": "scenes/york.rhlos-map.json",
-      "sha256": "db04ec470d35c2f794c9faa1e467852f956fab7fbb91b359cebe25dedc78c6b9",
+      "sha256": "ef4bb7cd41af9fd2ebdeab529a2ce3c3d62910545435791c3c0da80a4a8922f6",
       "previous": "79277b6bc190ad84cf6ecd4723bb5575c19f5ff8457b8afaa68a0c58b63ed385"
     }
   ],
