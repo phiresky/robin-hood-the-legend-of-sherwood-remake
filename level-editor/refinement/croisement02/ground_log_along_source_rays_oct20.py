@@ -16,5 +16,5 @@ try:
   def gap(t):return terrain.clearance(v+ray*t,faces)
   lo=-500;hi=500;assert gap(lo)<0 and gap(hi)>0
   shift=brentq(gap,lo,hi,xtol=1e-5);new=v+ray*shift;q=dict(p,vertices=new.tolist(),center=(np.array(p['center'])+ray*shift).tolist(),camera_ray_shift=float(shift),terrain_clearance=float(gap(shift)));poses.append(q);print(p.get('piece',len(poses)-1),shift,q['terrain_clearance'],flush=True)
- result={'status':'PRIVATE_RIGID_DEPTH_INFERENCE_REQUIRES_PAIR_AND_TREE_AUDIT','poses':poses,'limitations':['Every body touches the exact terrain without source-camera displacement.','Stability, pair collision and foreground-tree ordering remain unverified.','Depths inferred, not native measurements.']};(O/'fit.json').write_text(json.dumps(result,indent=2)+'\n')
+ result={'status':'PRIVATE_RIGID_DEPTH_INFERENCE_REQUIRES_PAIR_AND_TREE_AUDIT','poses':poses,'limitations':['Camera-ray depth inference preserves source projection; inspect every terrain_clearance because terrain-boundary discontinuities can invalidate a scalar root.','Stability, pair collision and foreground-tree ordering remain unverified.','Depths inferred, not native measurements.']};(O/'fit.json').write_text(json.dumps(result,indent=2)+'\n')
 finally:release()
