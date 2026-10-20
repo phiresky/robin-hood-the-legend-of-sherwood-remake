@@ -1,0 +1,25 @@
+"""Pack a scoped box correction while retaining all other terminal geometry."""
+import json,struct,hashlib
+import numpy as np
+from cart_motion_glb_survey import OUT,LIB,load
+from cart_panel_surface_points import BASIS
+
+def main():
+ root=OUT/'north-cart';dest=root/'box-geometry-candidate-v1';dest.mkdir(exist_ok=False);cp=LIB/'mission-states/croisement02/contracts/Emb09_FoB_JMS-north-cart.json';c=json.loads(cp.read_text());binding=c['families'][0]['physical']['applied'][0];path=LIB/binding['model'];raw=path.read_bytes();assert hashlib.sha256(raw).hexdigest()==binding['model_sha256'];size=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+size]);binary=bytearray(raw[28+size:]);prefix=bytes(binary);node=next(n for n in doc['nodes']if n.get('name')=='Detached finite box');assert not any(k in node for k in ['matrix','translation','rotation','scale']);parent=next(n for n in doc['nodes']if doc['nodes'].index(node)in n.get('children',[]));assert np.max(abs(np.array(parent['translation'])+binding['position']))<1e-6
+ top_xy=np.array([[1432,322],[1452,323],[1450,338],[1430,337]],float);height=20.;top=np.c_[top_xy[:,0],np.full(4,height),(top_xy[:,1]+height*(-BASIS[1,1]))/BASIS[1,2]];bottom=top-[0,height,0];corners=np.vstack([bottom,top]);quads=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)];vertices=[];normals=[];indices=[]
+ for quad in quads:
+  q=corners[list(quad)];normal=np.cross(q[1]-q[0],q[2]-q[0]);normal/=np.linalg.norm(normal)
+  if np.dot(normal,q.mean(0)-corners.mean(0))<0:q=q[::-1];normal=-normal
+  offset=len(vertices);vertices.extend(q);normals.extend([normal]*4);indices.extend([offset,offset+1,offset+2,offset,offset+2,offset+3])
+ def append(array,type_,component):
+  nonlocal binary
+  array=np.asarray(array,dtype='<f4'if component==5126 else'<u4');binary+=b'\0'*(-len(binary)%4);offset=len(binary);binary+=array.tobytes();view=len(doc['bufferViews']);doc['bufferViews'].append(dict(buffer=0,byteOffset=offset,byteLength=array.nbytes));accessor=len(doc['accessors']);a=dict(bufferView=view,componentType=component,count=len(array),type=type_)
+  if type_=='VEC3':a.update(min=array.min(0).tolist(),max=array.max(0).tolist())
+  doc['accessors'].append(a);return accessor
+ material=len(doc['materials']);doc['materials'].append(dict(name='North box geometry review only',doubleSided=False,pbrMetallicRoughness=dict(baseColorFactor=[.58,.48,.32,1],metallicFactor=0,roughnessFactor=.85),extras=dict(geometry_review_pending=True,texture_projection_pending=True)));doc['meshes'][node['mesh']]['primitives']=[dict(attributes=dict(POSITION=append(vertices,'VEC3',5126),NORMAL=append(normals,'VEC3',5126)),indices=append(indices,'SCALAR',5125),material=material)];node['extras']={'source_state':'Private scoped box geometry correction; no motion approval','geometry_review_pending':True,'texture_projection_pending':True};doc['buffers'][0]['byteLength']=len(binary);encoded=json.dumps(doc,separators=(',',':')).encode();encoded+=b' '*(-len(encoded)%4);binary+=b'\0'*(-len(binary)%4);assert bytes(binary[:len(prefix)])==prefix;result=struct.pack('<III',0x46546c67,2,28+len(encoded)+len(binary))+struct.pack('<II',len(encoded),0x4e4f534a)+encoded+struct.pack('<II',len(binary),0x004e4942)+binary;(dest/'candidate.glb').write_bytes(result);candidate=dict(binding,model=str((dest/'candidate.glb').resolve()),model_sha256=hashlib.sha256(result).hexdigest());old={n:(v,f)for n,v,f in load(binding)};new={n:(v,f)for n,v,f in load(candidate)};assert old.keys()==new.keys();unchanged=[]
+ for name in old:
+  if name=='Detached finite box':continue
+  assert all(np.array_equal(a,b)for a,b in zip(old[name],new[name]));unchanged.append(name)
+ v,f=new['Detached finite box'];others=np.concatenate([v for n,(v,f)in new.items()if n!='Detached finite box']);clearance=float(v[:,0].min()-others[:,0].max());assert clearance>0;assert abs(v[:,1].min())<1e-5;volume=float(np.einsum('ij,ij->i',v[f[:,0]],np.cross(v[f[:,1]],v[f[:,2]])).sum()/6);assert volume>0
+ report=dict(status='PRIVATE scoped geometry candidate; approval required',model_sha256=candidate['model_sha256'],source_model_sha256=binding['model_sha256'],position=binding['position'],changed_parts=['Detached finite box'],unchanged_parts=unchanged,top_source_points=top_xy.tolist(),source_placement_uncertainty_px=2,inferred_height=height,minimum_world_y=float(v[:,1].min()),box_to_other_parts_x_clearance=clearance,closed_prism_volume=volume,original_binary_preserved=True,limits=['Visible pale top defines footprint; contiguous dark painted shadow excluded from geometry.','Vertical side walls and height20 are inferred; height retained from prior box and plausible visible front drop, not unique reconstructed depth.','Ground contact is authored local y0; evaluated mission terrain still needs verification.','Neutral material only; no texture synthesis, no unchanged-texture claim, no motion or canonical integration.','All20 other logical parts and frozen baseline preserved.']);(dest/'manifest.json').write_text(json.dumps(report,indent=2)+'\n');print(report)
+if __name__=='__main__':main()
