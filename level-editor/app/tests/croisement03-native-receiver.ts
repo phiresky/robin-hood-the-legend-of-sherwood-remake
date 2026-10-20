@@ -42,8 +42,30 @@ try {
   const contract = await checked(entry.contract),
     level = await checked(entry.level_data),
     data = await checked(entry.mission_data);
-  assert(contract.native.elements.length === 15, "full 15 source animations");
-  assert(contract.native.elements[7].frames.length === 14, "14 focus phases");
+  const animations = contract.native.elements.filter((e: any) => e.source.kind === "map-animation");
+  assert(animations.length === 15, "full 15 source animations");
+  assert(
+    animations
+      .map((e: any) => e.source.index)
+      .sort((a: number, b: number) => a - b)
+      .every((index: number, i: number) => index === i),
+    "exact source animation indices 0..14",
+  );
+  assert(
+    animations.reduce((n: number, e: any) => n + e.frames.length, 0) === 493,
+    "complete 493 source frames",
+  );
+  const boundaries = contract.native.elements.filter(
+    (e: any) => e.source.kind === "mission-target",
+  );
+  assert(
+    boundaries.length === 15 && boundaries.every((e: any) => e.frames.length === 0),
+    "retain 15 order-only target boundaries",
+  );
+  assert(
+    animations.find((e: any) => e.id === contract.focus_element_id)?.frames.length === 14,
+    "14 focus phases",
+  );
   const source = {
     name: entry.mission,
     data,
