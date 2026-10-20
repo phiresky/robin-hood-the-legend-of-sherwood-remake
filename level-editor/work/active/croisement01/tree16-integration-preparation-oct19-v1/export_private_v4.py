@@ -73,7 +73,7 @@ doc=json.loads(raw[20:20+jlen]);tail=raw[20+jlen:];changed=[]
 for i,m in enumerate(doc['materials']):
  if m.get('extras',{}).get('foliage_physical_opacity') is not True:continue
  assert 'KHR_materials_unlit' not in m.get('extensions',{})
- pbr=m['pbrMetallicRoughness'];assert m['emissiveTexture']['index']==pbr['baseColorTexture']['index']
+ pbr=m['pbrMetallicRoughness'];assert doc['textures'][m['emissiveTexture']['index']]==doc['textures'][pbr['baseColorTexture']['index']]
  assert m['emissiveTexture'].get('texCoord',0)==pbr['baseColorTexture'].get('texCoord',0)
  assert m['emissiveFactor']==[1,1,1] and m['alphaMode']=='MASK' and m['alphaCutoff']==.5
  assert pbr.get('metallicFactor',1)==0 and pbr.get('roughnessFactor',1)==1

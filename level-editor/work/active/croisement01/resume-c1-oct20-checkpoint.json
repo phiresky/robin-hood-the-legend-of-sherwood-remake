@@ -1,5 +1,5 @@
 {
-  "time": "2026-10-20T01:54:20.238883+00:00",
+  "time": "2026-10-20T02:08:53.004586+00:00",
   "owner": "resume_c1_oct19b",
   "completed_jobs": {
     "5237": "Tree16 min-Z guard failed; no export",
@@ -16,10 +16,12 @@
     "98914": "terminal1 foliage export requires linked Principled base-color; no valid GLB",
     "56159": "terminal0 shader graph: crown emission-only link, base color unlinked; wood explicit Owned source / exterior UV",
     "51155": "terminal0 152plane samples:548unfilled/padding taps60generated;26blue allgenerated,no protected taps",
-    "61535": "terminal1 strict specular guard; no GLB. Black diffuse/unit emission/roughness1 verified, specular retained by V4"
+    "61535": "terminal1 strict specular guard; no GLB. Black diffuse/unit emission/roughness1 verified, specular retained by V4",
+    "36650": "terminal1 after valid GLB export on equivalent duplicate texture index guard; mapped existing output safely, binaryunchanged,GLB22c6fa596db02511fee87e12a01a49a08082aaf8e892d815a1e4e07a2f94621c"
   },
   "live_jobs": {
-    "36650": "Tree16 private exportV4 preserves black diffuse plus image emission and lit specular; FIFO waiting"
+    "39872": "RGBA/material readback pending FIFO",
+    "30747": "Full XYZ placement and GLB bounds verification pending FIFO"
   },
   "ready_input_cards": [
     "tree23-texture-preparation-oct19-v1/ready-cards-oct20-v2.json",
