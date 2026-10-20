@@ -1,0 +1,7 @@
+{
+  "status": "ALL_264_REQUESTED_CONTEXT_BYTES_VERIFIED",
+  "source_manifest_sha256": "5a85bae4b841f51c4b31eaf302655f18554443d617df16d845996dd09acb26c7",
+  "private_index_sha256": "3210b59b272f8c18bb422044d1f1fa19144fc46d79e02971c257a4b33e412f59",
+  "missing_descriptor_variant_models": [],
+  "canonical_writes": false
+}

@@ -1,0 +1,3327 @@
+{
+  "status": "CURRENT_CONTEXT_EXACT_WITH_STALE_PREVIEW_RECEIPTS",
+  "preview_source_mismatches": [
+    {
+      "asset": "york-castle-great-hall",
+      "receipt_source": "c45f17b3c31cb3b9d03b1e9691fb2d7360842cce7855e41d11e4b23e82f9973b",
+      "current_model": "1d628848e1c9b3708aa3e2855a6b342a86396bbe0bf4081e5c5920a0e03bd5fc",
+      "current_lossy": null
+    },
+    {
+      "asset": "york-market-southeast-tall-narrow-house",
+      "receipt_source": "2a9a5c4b54554a12753d73f87c8e54359c231d59efcd0b978300cefe5b578002",
+      "current_model": "5454d302bac87dbd705e855234c6d9e80e43cfff77b80e7e0f18ab8764265460",
+      "current_lossy": null
+    },
+    {
+      "asset": "york-southwest-square-west-house",
+      "receipt_source": "f2b0edf281585397d42bd7e31876fb1e9d8245b1b083eef008edc43d7f502e22",
+      "current_model": "028e73ec1ebdd68d2c193a26ead02400957eb5ac3b5f90eeb6637e9477e55229",
+      "current_lossy": null
+    }
+  ],
+  "files_verified": 942,
+  "chains": [
+    {
+      "asset": "york-bridge-square-central-timber-house",
+      "kind": "lossy_model",
+      "source": "27fea41c91c8811ed821f5937cbe11d558af0efc8570f9ecb91ba39e4bc8b03d",
+      "output": "468c4b74f36ee38d340b134dd27adf31002ef094e4b77afde4de9fa40d0fe55c",
+      "receipt_sha256": "e248e8881de35b306ce2118a730fec8f2f18f7d9e53fd440923a98b0f632cd4c"
+    },
+    {
+      "asset": "york-bridge-square-central-timber-house",
+      "kind": "preview_model",
+      "source": "468c4b74f36ee38d340b134dd27adf31002ef094e4b77afde4de9fa40d0fe55c",
+      "output": "b6dbe97142ffad79a1b1a0e9714d9203c52e7ec2c632ee2c83b23a77ce877a7f",
+      "receipt_sha256": "1f9bf02fc90578ede58af1a158b28a0eedb40b27c48ef48950138b3c440233f2"
+    },
+    {
+      "asset": "york-bridge-square-east-gable-house",
+      "kind": "lossy_model",
+      "source": "5ee5afb9dab74941751d9398e72ac38d636cc6ce5e299e862846b498f1a4e513",
+      "output": "8720fe48d07696c7f57400581c61658a915deed01b1424cfd8cf1f91a540a591",
+      "receipt_sha256": "2c469d7947003411c4121b40a7549330d071aeef37261ac2dd0631d3a72af2b0"
+    },
+    {
+      "asset": "york-bridge-square-east-gable-house",
+      "kind": "preview_model",
+      "source": "8720fe48d07696c7f57400581c61658a915deed01b1424cfd8cf1f91a540a591",
+      "output": "0a11e5691d146fdba491e969cb581cfd4666e30cd3514a6f63ab1f6a7e26f476",
+      "receipt_sha256": "7f5b0c1cb652251185ae8be6e7862c1e70cd104d3c204ef282929fed114cae80"
+    },
+    {
+      "asset": "york-bridge-square-round-tower",
+      "kind": "lossy_model",
+      "source": "54d484d4bf741952925bc003e3cd03371353ea556ce2f3d0525b37e18e90058b",
+      "output": "8d6b02f6a39166b0b865dbb372b2fcf6b0b319d560d2458a85268112927821a9",
+      "receipt_sha256": "8d4d954d6969da3b46d00f6910c1a5732bb96ddb270b11a10c42c803633fe7db"
+    },
+    {
+      "asset": "york-bridge-square-round-tower",
+      "kind": "preview_model",
+      "source": "8d6b02f6a39166b0b865dbb372b2fcf6b0b319d560d2458a85268112927821a9",
+      "output": "a02d154209024d8874887e63c8564d7c7a8d22bff1a8009508ed1d10f81be1cf",
+      "receipt_sha256": "a9c7729caa7b6cabb3ade3f7571d1815e1736522badfb9deab823b13d671f10e"
+    },
+    {
+      "asset": "york-bridge-square-scaffolded-corner-house",
+      "kind": "lossy_model",
+      "source": "3e9a64b7556c5ccb0e4c05cfd8866f186d2d86249b7448aab75db0bec555fdeb",
+      "output": "3675ead31af64622fe8ee2a7d85cb2a6b9b79293dacd22f560f7152b6d9292b7",
+      "receipt_sha256": "6cb52be2100f689e03325ea45efef37f27c2219c2001684766d1811928d66ffc"
+    },
+    {
+      "asset": "york-bridge-square-scaffolded-corner-house",
+      "kind": "preview_model",
+      "source": "3675ead31af64622fe8ee2a7d85cb2a6b9b79293dacd22f560f7152b6d9292b7",
+      "output": "cc320c9468a28509024d39be94352d1c086fb6896f16ae8385df6cfca491aafc",
+      "receipt_sha256": "75dccee5c9a713a3524898e6a173325ac5fa7ee73d814d3efb4d54336c5ef54f"
+    },
+    {
+      "asset": "york-bridge-square-west-gable-house",
+      "kind": "lossy_model",
+      "source": "c32922b7465452c21fd528e80d0e9eff419a187d5500d3d1512d8a7440831c0d",
+      "output": "de112532cec41f7333c8d1995da979e40401bca005da8aaf17977d706d8f3e24",
+      "receipt_sha256": "1a923c8fdf89fce13593ed45560754f706738503836a331cf6ceee645b2dea08"
+    },
+    {
+      "asset": "york-bridge-square-west-gable-house",
+      "kind": "preview_model",
+      "source": "de112532cec41f7333c8d1995da979e40401bca005da8aaf17977d706d8f3e24",
+      "output": "ba758f77bb6bb3794387a7e8bd5af0b00a4d33fe665d0d264aae3ba7f5b64d33",
+      "receipt_sha256": "53971098805a04e71beba2574fc7e4a77943ad6ec95aa39adda781f3d9e49f74"
+    },
+    {
+      "asset": "york-castle-courtyard-east-lodge",
+      "kind": "lossy_model",
+      "source": "aee4713628b1f446f3170bc50d640b69e63c24b44027d88e31c01bf0656ac09d",
+      "output": "c0f700c6b1e83c35573d803a24a19718d7b42ae1ac8ee8ad9cc85bd5991b02cc",
+      "receipt_sha256": "47eff1744bacb7d270d9ae4a3831201655b97f4d9fef2115486d3960c4f33958"
+    },
+    {
+      "asset": "york-castle-courtyard-east-lodge",
+      "kind": "preview_model",
+      "source": "c0f700c6b1e83c35573d803a24a19718d7b42ae1ac8ee8ad9cc85bd5991b02cc",
+      "output": "85f1bf6bab1d5e6d1fb3b3260815a1e56d4d9ef72db674a23e799a8b530be350",
+      "receipt_sha256": "9a7b338034f5437406bbea4b1dcd63ff46970d5e3205e38413809626b57f34f7"
+    },
+    {
+      "asset": "york-castle-courtyard-lodge-stairs",
+      "kind": "lossy_model",
+      "source": "21282b50163c72379a18119b78db19a44b3de644f15ab837ed60264adfc5c073",
+      "output": "d55514186b0fa73efd2ae7cdc06a4e1065f26b08f79e491534d0bdeb90eef0fd",
+      "receipt_sha256": "7597289710826d1c403f70d26f2043dd785aadf3e0bde8b22f3d99402573a08f"
+    },
+    {
+      "asset": "york-castle-courtyard-lodge-stairs",
+      "kind": "preview_model",
+      "source": "d55514186b0fa73efd2ae7cdc06a4e1065f26b08f79e491534d0bdeb90eef0fd",
+      "output": "5afe28e950eaee6169b7af91b2ad2b3da720cca1a8440b757caace2f61c855f8",
+      "receipt_sha256": "e5c4cde4f817f6f382591c07a12fa1da5163eb8bd2f781bf7c03b618ea5fc1e6"
+    },
+    {
+      "asset": "york-castle-courtyard-raised-terrain",
+      "kind": "lossy_model",
+      "source": "565ae1d668a96962fab2cc0b7eee1dadff0e10be4b42196c132d52d52fd5820c",
+      "output": "cd13e05a49c001ba067247fc5f6261208754fc09092bead8dee41f9d73ed00c7",
+      "receipt_sha256": "ac151606a802b79480adb8ea68cf2b687f170024167154f11c7b1494b9fbaaf1"
+    },
+    {
+      "asset": "york-castle-courtyard-raised-terrain",
+      "kind": "preview_model",
+      "source": "cd13e05a49c001ba067247fc5f6261208754fc09092bead8dee41f9d73ed00c7",
+      "output": "cf04e12ba7681f2905efc5c189679a51e09a3937c5ba2fd3377a0be162883624",
+      "receipt_sha256": "22a6a324f585e2d197c52a0e60e70bca181e63d91a41ae627d0452f6d56d479b"
+    },
+    {
+      "asset": "york-castle-courtyard-rear-curtain-wall",
+      "kind": "lossy_model",
+      "source": "dc350bb1e51e0642e0453c39c6a2382c4ea22dca1cbfc3951eeed457d343ecd6",
+      "output": "b2f452fcfaf927bf592ad50b1c8f0cc7bc506d7ebfd848f0b74d96904852d7ee",
+      "receipt_sha256": "8637b62f4ea0453b4f20fc2bd2969b130fc8ac0648c8a4e613cd5cd223446e83"
+    },
+    {
+      "asset": "york-castle-courtyard-rear-curtain-wall",
+      "kind": "preview_model",
+      "source": "b2f452fcfaf927bf592ad50b1c8f0cc7bc506d7ebfd848f0b74d96904852d7ee",
+      "output": "72a7c9a5b9c8695338412f1286f1a9846a653ff69a1b457d6dd4ff97f7135d82",
+      "receipt_sha256": "94475185195c8357be5b643eedd968b0c50c2829f58fa4efc7e933eec77ed297"
+    },
+    {
+      "asset": "york-castle-courtyard-rear-walkway",
+      "kind": "lossy_model",
+      "source": "6d50b624f2caf130d49633055e58ab02bbd53d0ace32e6311abedf708896406c",
+      "output": "9ee0a5ab1b21867ccd189c8827c0125d97ecc21747822a3c79ec81b33a08d785",
+      "receipt_sha256": "bdd8568b69433a5c469ae0fe14233d56a63781b07af8448ece657a6c97cbea42"
+    },
+    {
+      "asset": "york-castle-courtyard-rear-walkway",
+      "kind": "preview_model",
+      "source": "9ee0a5ab1b21867ccd189c8827c0125d97ecc21747822a3c79ec81b33a08d785",
+      "output": "d307178594b81e840e2ede9d82c2bbf3d4281ecd0695fd9ad004bfd2d5ea3d14",
+      "receipt_sha256": "c73d1221955afa096f8c77f20955c6c3ce8a653e472010089b640d1c291aea38"
+    },
+    {
+      "asset": "york-castle-courtyard-west-lodge",
+      "kind": "lossy_model",
+      "source": "8d688baff1ba09b475fa452154d99780a18bc2e589dfeb432e86ecfe1f5e6a47",
+      "output": "11618963f75b95eb91d786e66aeb9acb3345c63703643ccc99e336af83f528b5",
+      "receipt_sha256": "29b37a08ce76c444fbd2e158e31f17e0c7e37b1239ee9d36be8b7eace2cc3ed3"
+    },
+    {
+      "asset": "york-castle-courtyard-west-lodge",
+      "kind": "preview_model",
+      "source": "11618963f75b95eb91d786e66aeb9acb3345c63703643ccc99e336af83f528b5",
+      "output": "94392100a052b5d223444b86d103043676a2d9242857994aca0e3ddefe651e0b",
+      "receipt_sha256": "9f5f0524515d12117f17ff120ac2551d24e04ee0e3a8fe566abd368e638e6446"
+    },
+    {
+      "asset": "york-castle-east-round-tower",
+      "kind": "lossy_model",
+      "source": "c7f0d77e72108ed43efae366ed35d9bb95d28e41e31b1371673424c6ba59a093",
+      "output": "2e5f2ed3f959bfb202e17106e34d1d4899e4ee34ec83b6f3ad63f05e19d35071",
+      "receipt_sha256": "1d97c0f78cdcccf07991b4fdc7801ba44cf09146581681478733735facf61b6f"
+    },
+    {
+      "asset": "york-castle-east-round-tower",
+      "kind": "preview_model",
+      "source": "2e5f2ed3f959bfb202e17106e34d1d4899e4ee34ec83b6f3ad63f05e19d35071",
+      "output": "e23dc8712de8218aac4c89dcb403c44925f06104607e10de1fe48348471d130b",
+      "receipt_sha256": "3a7d91476327ee431d4d8eba6b8383a11fe39a710204820f1d3d185c3c4b6768"
+    },
+    {
+      "asset": "york-castle-great-hall",
+      "kind": "preview_model",
+      "source": "c45f17b3c31cb3b9d03b1e9691fb2d7360842cce7855e41d11e4b23e82f9973b",
+      "output": "8fcc61031bad622f55f9ec5725e03236148a3016e0ca4d85501ad9387008e416",
+      "receipt_sha256": "9b228f9778caf0fb9cf286b66da99e8661ef11557e0d7875f71900713b6a78e7"
+    },
+    {
+      "asset": "york-castle-main-keep",
+      "kind": "lossy_model",
+      "source": "f96cd72b9e87bfbf41e4aece9fc7b8cd8708ca696737d2f2e42b228f812dce76",
+      "output": "99f9c963d9f26e7741510d47f45e53f25953e64426499300d51cba1e32384cf8",
+      "receipt_sha256": "afa21f57186a21a67fd41828f66d8c0753991d8a18a77f18ebeb04c54f9df84a"
+    },
+    {
+      "asset": "york-castle-main-keep",
+      "kind": "preview_model",
+      "source": "99f9c963d9f26e7741510d47f45e53f25953e64426499300d51cba1e32384cf8",
+      "output": "2c7701df8e57f5e9913b9005816024f88025bbce6d5e440f1a35c23a00794e1d",
+      "receipt_sha256": "3cd83cdc23e945e8d4951a2d6a8acdd1cba7f371ce5cc9b23ca8af1558a491dd"
+    },
+    {
+      "asset": "york-castle-north-approach-gateway",
+      "kind": "lossy_model",
+      "source": "e5f39c917e6256f735f3fb51bfe7467a35457ee423d82bbe284de27a17e3c1d7",
+      "output": "f49c374c50904c74c3bc23b38b37a602974122d6d1adab8f9af01253e17b4a10",
+      "receipt_sha256": "1e87766ae48ca2d2fe2a6b2e2a8c719927d5a6a009588141388040ae0fe78f1f"
+    },
+    {
+      "asset": "york-castle-north-approach-gateway",
+      "kind": "preview_model",
+      "source": "f49c374c50904c74c3bc23b38b37a602974122d6d1adab8f9af01253e17b4a10",
+      "output": "022774369d66dbd2f130f83effe972090dbc587203616c4d519fc2cd0f686590",
+      "receipt_sha256": "76cb4d9a11a72386e466641bc344be14bbb4378417298ba1fed4baf19643d9b9"
+    },
+    {
+      "asset": "york-castle-north-approach-wall-stair",
+      "kind": "lossy_model",
+      "source": "cd9d595fb9d76ed620bdabeb57de868a10aca3cc146ecfc969ae0025e69cce36",
+      "output": "ab6e62f6067eeb91de0f97c24975c75d7086454c926512434eb5d9d4e14cde0a",
+      "receipt_sha256": "c644d67f0c17816aba12a7ca9918c5e5ec4f68bde149dabfdd47ab7bd68e9551"
+    },
+    {
+      "asset": "york-castle-north-approach-wall-stair",
+      "kind": "preview_model",
+      "source": "ab6e62f6067eeb91de0f97c24975c75d7086454c926512434eb5d9d4e14cde0a",
+      "output": "c20121369e97af1c2e17f5ecac14505aaa0c998447797a6bd31e42e1bb69822d",
+      "receipt_sha256": "5b2e9aef1c2c946f5f3c08ee61d212392db171c39ef6ce6d142ede768d50356a"
+    },
+    {
+      "asset": "york-castle-north-round-watchtower",
+      "kind": "lossy_model",
+      "source": "f495b0a0981e0bad5b97a73693f2d7024d3df42792119ac036392e125a63012b",
+      "output": "0de6a9bd2d9731465a48db027e76299b31392b2cb4c2971293dcff90a02336b7",
+      "receipt_sha256": "527a3c38cd397ea35466bb81d7d4c01e47a4ee30cf8e3566a3fc411197f8feef"
+    },
+    {
+      "asset": "york-castle-north-round-watchtower",
+      "kind": "preview_model",
+      "source": "0de6a9bd2d9731465a48db027e76299b31392b2cb4c2971293dcff90a02336b7",
+      "output": "c6aa8955718564d9775af105674bf345bd4c2bd05a0149133789c6b279ffdaa2",
+      "receipt_sha256": "e4354f2a2e00bf638fd7c4f916b82180b4f2eb7b9dccb78e9dce98808cffba35"
+    },
+    {
+      "asset": "york-castle-northeast-square-watchtower",
+      "kind": "lossy_model",
+      "source": "1d4bc578d0735ab39db3204d8e58dbd4a5e7324402b449de04a96157c7befbba",
+      "output": "b24ff76af8e5a29c1a243a6911b256ad203ea8285cc43f5aa7acd9bea2ca801c",
+      "receipt_sha256": "3f08cf96e38f6103f2d63178fb465e2eed2a2ec115957d073cc85f9d4bdd0a44"
+    },
+    {
+      "asset": "york-castle-northeast-square-watchtower",
+      "kind": "preview_model",
+      "source": "b24ff76af8e5a29c1a243a6911b256ad203ea8285cc43f5aa7acd9bea2ca801c",
+      "output": "2ab466681dd6abb139834bd9c9f4f38b316efc3d686681a4445248f217a5314d",
+      "receipt_sha256": "22c3ff43998aee0e7da901bcb92d907a4cac1b219fc831a4e243b1c3469c630a"
+    },
+    {
+      "asset": "york-castle-northwest-bastion",
+      "kind": "lossy_model",
+      "source": "ab0bb7befed62fafef4bbee3159d3e8584f3ed0d2b7ee39aa1320c4c6a5228c6",
+      "output": "beb2895af191703c91db5dd38f5d5202471d8d4799017819c32ac7a927bbc7f8",
+      "receipt_sha256": "95c101196fb327618dbf3cb39056ad96cbd7673846443fc123e54c65ab783b57"
+    },
+    {
+      "asset": "york-castle-northwest-bastion",
+      "kind": "preview_model",
+      "source": "beb2895af191703c91db5dd38f5d5202471d8d4799017819c32ac7a927bbc7f8",
+      "output": "a465925f22bb73bb1dc02e1654ec408c674143a54330f485067d1b6002fab768",
+      "receipt_sha256": "baa0c2012930666bca384e69f39634bf2427376afeff12b430a7c2c2683361e8"
+    },
+    {
+      "asset": "york-castle-south-curtain-wall",
+      "kind": "lossy_model",
+      "source": "eb8bbd5b8f9c4b59bdbf625eac97a0ebac841164d1a69db11c853597e04c459e",
+      "output": "f7f04bcf6cd6da45e8a369dbede4e54d4e6b21b0e3dfd7e75e2d7ea0d9d08f1c",
+      "receipt_sha256": "ef9dc4083e93ed241f0a3860f6e1190bf36a2f4de5b08e091c76260185218d66"
+    },
+    {
+      "asset": "york-castle-south-curtain-wall",
+      "kind": "preview_model",
+      "source": "f7f04bcf6cd6da45e8a369dbede4e54d4e6b21b0e3dfd7e75e2d7ea0d9d08f1c",
+      "output": "3e55aab4805da6a347cad4708598716c6e7d55e7b449500ef1743d8a29e9d0a7",
+      "receipt_sha256": "6437fb2c9260f021b13cc89e66859fdb3ed980664118c8ce208354e1859ab392"
+    },
+    {
+      "asset": "york-castle-south-round-tower",
+      "kind": "lossy_model",
+      "source": "91abcc2e2e3f344189036ea3db641285eb625e952488b42003a5a7e1a76f2548",
+      "output": "ff7b72cda841442711f6d692cde301abb5af5cb55c795daf6f734687f139aa40",
+      "receipt_sha256": "b907ac88d27e177ef8324778a9996399e9d7c857607f5befa8d1582f9c1bbdc5"
+    },
+    {
+      "asset": "york-castle-south-round-tower",
+      "kind": "preview_model",
+      "source": "ff7b72cda841442711f6d692cde301abb5af5cb55c795daf6f734687f139aa40",
+      "output": "0e4a97c80fbbd92572a71b2723c7dec53987be1c6928ab16cac9e9314b6c184b",
+      "receipt_sha256": "c1296c0f34701c6c1a9afe8ef6688275f55577593ab6726e7423819493a85874"
+    },
+    {
+      "asset": "york-castle-southwest-bastion",
+      "kind": "lossy_model",
+      "source": "b78a9f96782ef870f73f5904f6d6c4eb960a06087b9f5faf7e9a8b4c59cface5",
+      "output": "ca870755df17ac72d38bbe1e7887163ed6156f23efd652e30339884c2f61479e",
+      "receipt_sha256": "584a53c27a5472fdd19319bbe282a761d96930be92b0196988884b906df2a8a3"
+    },
+    {
+      "asset": "york-castle-southwest-bastion",
+      "kind": "preview_model",
+      "source": "ca870755df17ac72d38bbe1e7887163ed6156f23efd652e30339884c2f61479e",
+      "output": "2080a9e362974149b2cbe35d9f78394ab3f6aac898638800717c47fc97689896",
+      "receipt_sha256": "faf4fe4a1265848c296e1cc2b33fd05d8c111d59195459772f454d315d829a3f"
+    },
+    {
+      "asset": "york-castle-west-lane-front-timber-house",
+      "kind": "lossy_model",
+      "source": "a45ae3f64ed1516c7a2d02e6de8e7fdf6080924939227cc577f53468c2330b74",
+      "output": "7e44b90353f5b660d9209c813ec55cf6b40876579c434e5773434ae4f6b6986b",
+      "receipt_sha256": "7106da27fe50d2a13a986c4f09fcab136036db1c419ffec6cc9ec19ccaaad6af"
+    },
+    {
+      "asset": "york-castle-west-lane-front-timber-house",
+      "kind": "preview_model",
+      "source": "7e44b90353f5b660d9209c813ec55cf6b40876579c434e5773434ae4f6b6986b",
+      "output": "f47c36dc193c5f889c0e14f35c4139bfab1d8a70d0944c9e9407033e85a0ae13",
+      "receipt_sha256": "68d1c566d6ef4d857273e655eed84c60ef9b193aee6ec928f74c79dee7199e40"
+    },
+    {
+      "asset": "york-castle-west-lane-gable-house",
+      "kind": "lossy_model",
+      "source": "add372887ddd8129ada7a478629b3b4a6a96ba11fe1101831c528bfc5180b52e",
+      "output": "66ee9ea62996191d4edffb314411c80c77d35c3b5f5e7f930b5990269c3913a2",
+      "receipt_sha256": "4edee9da9cff86a8025ca2abd8d28035a7fbe18b26ef67c790cc23088d01ca98"
+    },
+    {
+      "asset": "york-castle-west-lane-gable-house",
+      "kind": "preview_model",
+      "source": "66ee9ea62996191d4edffb314411c80c77d35c3b5f5e7f930b5990269c3913a2",
+      "output": "cf2da0f2dcbbb186df897a4cd583195e56cd0776b8c32dd1134b8f8acb8a7afe",
+      "receipt_sha256": "e37beaa8cb32f8e88d0a1844f98978bc3942a48d47af90eb95b36be9d78e8009"
+    },
+    {
+      "asset": "york-castle-west-lane-rear-timber-house",
+      "kind": "lossy_model",
+      "source": "de86c8043aad1c55f8ccada35e7f4d7ad28fdfa3ed812dc469c24205fea0c7c9",
+      "output": "94d839c2fdda047fb795d8c9938ac0b259a30d449715f94849a3c18cca9ca098",
+      "receipt_sha256": "270eb4bdc20f53014c188b5f173d91a56494bfab8a08e819d16e047e35c97a80"
+    },
+    {
+      "asset": "york-castle-west-lane-rear-timber-house",
+      "kind": "preview_model",
+      "source": "94d839c2fdda047fb795d8c9938ac0b259a30d449715f94849a3c18cca9ca098",
+      "output": "0de417e9bbb4f14dacc537a03d2088e9689f714459e4ab8125f722cc26c77ee3",
+      "receipt_sha256": "e691b3905e6e97c2432564c0cf9d3b6476b7202afe449e3327e2087dbe5c0b25"
+    },
+    {
+      "asset": "york-cathedral-nave-and-aisles",
+      "kind": "lossy_model",
+      "source": "804e6798af0da1d621d4b3b7ffd7a861ddc005e7d3566d686567d3e05cf08992",
+      "output": "d29d335b2ad485210b1fd02f13e85e447e6645a62a0bd020fc4d4464f19f733c",
+      "receipt_sha256": "50d2309298ba6b7db29affd89d7f575caf10dba6b3a69a46405370342c9c498d"
+    },
+    {
+      "asset": "york-cathedral-nave-and-aisles",
+      "kind": "preview_model",
+      "source": "d29d335b2ad485210b1fd02f13e85e447e6645a62a0bd020fc4d4464f19f733c",
+      "output": "170b0cad72ed091bced4b2aa78b8cd377794e0b943486c729e84945b15332dc7",
+      "receipt_sha256": "590939e6ff42a77ecfe9a4fcf117399a36f510eb5c67fb5e4d781ef2b350d46b"
+    },
+    {
+      "asset": "york-cathedral-northwest-tower",
+      "kind": "lossy_model",
+      "source": "bbb9d102fee7776bce469653b699dbe7b2ded3df6753a6e4506c17b635d55fc6",
+      "output": "893870cac3ade9191597547f524d9cd232f5ff596c9271c7d5eab8b9f1f9e8c0",
+      "receipt_sha256": "94a2e9271b05756fde24ebc58bdd67e08d9bd857c1cab799154bd4b9e542960d"
+    },
+    {
+      "asset": "york-cathedral-northwest-tower",
+      "kind": "preview_model",
+      "source": "893870cac3ade9191597547f524d9cd232f5ff596c9271c7d5eab8b9f1f9e8c0",
+      "output": "aad9f6729734bb0bf2d0640f84a5e62a8aaf366653258c019d92616b733cd7f7",
+      "receipt_sha256": "080c4cde50c81d088a83f6a6b3b850ac406a9ed39d3553be7c615a57d2dad62f"
+    },
+    {
+      "asset": "york-cathedral-precinct-raised-terrain",
+      "kind": "lossy_model",
+      "source": "b566e3352d9e7d5cdc63e54af74334528c1ae35cbfb9c42e78642a98c02a3afb",
+      "output": "054c3e4817b57513d78164576dc940c675fdae949f8b4faadc7eb418b9820dc7",
+      "receipt_sha256": "dbdabe913de0d05bc4489cea9403d384f7018b1acf7a200336f16eb655d0e2d9"
+    },
+    {
+      "asset": "york-cathedral-precinct-raised-terrain",
+      "kind": "preview_model",
+      "source": "054c3e4817b57513d78164576dc940c675fdae949f8b4faadc7eb418b9820dc7",
+      "output": "48a2f782cd3b329306c711c3e7d2f8419163df9c322600f1a70bc7ee7cc592de",
+      "receipt_sha256": "96920443ae00377201c20a159cc37864f9421d1884cf939c011e23b753a4ff10"
+    },
+    {
+      "asset": "york-cathedral-southwest-tower",
+      "kind": "lossy_model",
+      "source": "079e0c099da83cabf87e190288dcbf79982df49367cfaf8aac34845d0e0e1b7a",
+      "output": "f7842def227a6b5df705840998d8c7fa1e191a9c108c973e3a0f95f34233c3bf",
+      "receipt_sha256": "3026c52fc5099bcf84620b2ab78b799460238d027450d08be03321a10d522bc1"
+    },
+    {
+      "asset": "york-cathedral-southwest-tower",
+      "kind": "preview_model",
+      "source": "f7842def227a6b5df705840998d8c7fa1e191a9c108c973e3a0f95f34233c3bf",
+      "output": "705f13b0a0bc6e17c2aca37faaa0563a3d8fea9acf25f71fbdef754ceebc109e",
+      "receipt_sha256": "7483816c2defe9fd1e627b7f05c72e1b12cc53c826c174ee11d12ec20cf63df0"
+    },
+    {
+      "asset": "york-central-lane-cross-gable-house",
+      "kind": "lossy_model",
+      "source": "b27e02c2ac743837594f9f5cae2d575c7a2b552ddb4a2da4300e1feadb078946",
+      "output": "f219539f9035d21049c738840c889122ce42a81a5d5b1ad49151113a5d989124",
+      "receipt_sha256": "cddeb3fbcd0bf6bcb3d197f05654229f45bde85ce677d1ab33ad751b7aad50d4"
+    },
+    {
+      "asset": "york-central-lane-cross-gable-house",
+      "kind": "preview_model",
+      "source": "f219539f9035d21049c738840c889122ce42a81a5d5b1ad49151113a5d989124",
+      "output": "211ea21d87c1253a6190fe31fce8d65f3fb978cad9682fdf055e8cc50e91d046",
+      "receipt_sha256": "e4b433410c2cc0bae051ad1df95f8b89e15aef13901db74121b2101adb3c0344"
+    },
+    {
+      "asset": "york-central-lane-north-roof-house",
+      "kind": "lossy_model",
+      "source": "8552079cea05e7a3122b7e99706f63880339343b2bbdc8fd767c24cddae547fe",
+      "output": "02d879db1879fc8099264aa673e73f4bb92d87c08673d83957b4a51979174d91",
+      "receipt_sha256": "3b6c0c14c61784dc059baa4a3cdc7e744a5429746add134e682e971c7e2efd11"
+    },
+    {
+      "asset": "york-central-lane-north-roof-house",
+      "kind": "preview_model",
+      "source": "02d879db1879fc8099264aa673e73f4bb92d87c08673d83957b4a51979174d91",
+      "output": "71fddf69a3b15f35f48acf41961bf718376710189cb2a8828c8e8ebdbe4a8b54",
+      "receipt_sha256": "2e6f459438433f9fd287667149bc238edf54a0c7a38e1c76fd78fa619b6c02f5"
+    },
+    {
+      "asset": "york-central-lane-polygonal-corner-house",
+      "kind": "lossy_model",
+      "source": "5291e2956aab3d5be0e8630334ece0579b8ebaa9f5148ce475dc382c4f5c0ece",
+      "output": "5a419cb6103e82e01283d1fcd67fef6f1004fb46e798e04cc2843a3eac2cc158",
+      "receipt_sha256": "3b5603137a82efe3fb33a4d4a5f925f97852461e32feb99b5eabde81222554f2"
+    },
+    {
+      "asset": "york-central-lane-polygonal-corner-house",
+      "kind": "preview_model",
+      "source": "5a419cb6103e82e01283d1fcd67fef6f1004fb46e798e04cc2843a3eac2cc158",
+      "output": "51f055f5f7680f3a5f38f91d7de8ed45747006866a37bf4a79f75485c02f32da",
+      "receipt_sha256": "d90f54980e047c31aaa29ae2a62d0972370803623fe0ec63ca495387f7848dbb"
+    },
+    {
+      "asset": "york-central-lane-rear-gable-house",
+      "kind": "lossy_model",
+      "source": "2fdbb5b2845b9ad98a1577cefc93f51f12b421aa07b6de44af93e879ab904ed3",
+      "output": "298aaba0a5652974bc9842df9fd2ee765fe298e71f2f10ef7b3141d2030fad5c",
+      "receipt_sha256": "72bab2446fee37103abdca9914064be56890ee5e7e89d1e8737b452ae7c813f4"
+    },
+    {
+      "asset": "york-central-lane-rear-gable-house",
+      "kind": "preview_model",
+      "source": "298aaba0a5652974bc9842df9fd2ee765fe298e71f2f10ef7b3141d2030fad5c",
+      "output": "e23023c97dea19f6ccd2d4714cf113f715f08c138d707b3eb340f7ea063e96d1",
+      "receipt_sha256": "20c9fe2aa12312e3c5e969825fbd31906e85e82355d3435c41ec8ba3a2c082c7"
+    },
+    {
+      "asset": "york-central-lane-stone-gable-house",
+      "kind": "lossy_model",
+      "source": "3de07817326d9bc01784e4273f7fc0335d37371a7e48c0f1af0f6861dcbc40b7",
+      "output": "3dda514713b394e72b1285ff9d865777ae386dd619be39a1dcee23a7ff88fdf6",
+      "receipt_sha256": "ecfb4af18cace0ab6efa468eac27ecdb79e558e2d85384781c99b67961c0aa55"
+    },
+    {
+      "asset": "york-central-lane-stone-gable-house",
+      "kind": "preview_model",
+      "source": "3dda514713b394e72b1285ff9d865777ae386dd619be39a1dcee23a7ff88fdf6",
+      "output": "57fcd7ad3cfcee60a290dba9969a681649bd51d9b7dd15a27a3fbdd31b4d55ff",
+      "receipt_sha256": "74f558e6e7aec396a0601fa374023c43761a99904f552fa569dfeb2ae38c989f"
+    },
+    {
+      "asset": "york-central-lane-timber-lean-to",
+      "kind": "lossy_model",
+      "source": "80b6b1c0e7fa5264b8bbc22037d36317c28ffe673460cf44d7ea4729c6bf5859",
+      "output": "e94846c5b1bb0e73ed3b91829c8db13a80bc7570e79da05bb5cdc32d1ad590cf",
+      "receipt_sha256": "bd2053c561eaab40cf50756d15b5a7db5923606a673270cb8c48d6dde23b98c0"
+    },
+    {
+      "asset": "york-central-lane-timber-lean-to",
+      "kind": "preview_model",
+      "source": "e94846c5b1bb0e73ed3b91829c8db13a80bc7570e79da05bb5cdc32d1ad590cf",
+      "output": "c4d17f2ba9b59a67b940e32994912d48a8b89f4d925edcaad5ec6af83068d567",
+      "receipt_sha256": "47ba4b4edaaeef7beea770d30fa40e53148ed39acd76ef434e05a44160ff9f85"
+    },
+    {
+      "asset": "york-central-south-golden-timber-house",
+      "kind": "lossy_model",
+      "source": "f6fd8cf6b401c5c549f56edbce1a4b6f2ffde41840a9fd8dcd80c51c860e65df",
+      "output": "a9da5bb09dfa624b960d2a797fbbfdd78bd6325d8cba2205f9f65b81417657bd",
+      "receipt_sha256": "4bdcc7d0b2aded9f0ede43ad35a8e2891af27b605315312d0fb03ff8f20edfd2"
+    },
+    {
+      "asset": "york-central-south-golden-timber-house",
+      "kind": "preview_model",
+      "source": "a9da5bb09dfa624b960d2a797fbbfdd78bd6325d8cba2205f9f65b81417657bd",
+      "output": "0fb3a6d48be16fa453dddb7cd4acae2bc68e4258861c65a9a4e00c54dab282e3",
+      "receipt_sha256": "54fc58e952cfcd27d87187b7cb34edc3b43a81f5b4174c4497c2dea13e6c8346"
+    },
+    {
+      "asset": "york-central-south-green-timber-house-remainder",
+      "kind": "lossy_model",
+      "source": "ea2d48d7da47bb85868a23f0256b0e172be50931fd0c447375e8064dcb0fb394",
+      "output": "28b4b4ef901bfcea2e1cc49e0da62576e34054b63996266174d778751ff488ad",
+      "receipt_sha256": "b1acfcb08f9144f536d01176e8c3fb0c99190c58df4c4a633cbf85ff361e655e"
+    },
+    {
+      "asset": "york-central-south-green-timber-house-remainder",
+      "kind": "preview_model",
+      "source": "28b4b4ef901bfcea2e1cc49e0da62576e34054b63996266174d778751ff488ad",
+      "output": "08ee3c964c0bcc4bb61342ac8b87aced9eb82c12e8d55276f97a10e7d8297d18",
+      "receipt_sha256": "d7633d9402e1456f683962e51cccde19e4f9f759a4a72894bc7ed1c7b9333e14"
+    },
+    {
+      "asset": "york-central-south-jettied-corner-house",
+      "kind": "lossy_model",
+      "source": "f06d4d08dce0ca277dd9ad6e0f0e0b36c94cb28a30b3cdfde0b5214bff11a637",
+      "output": "8f980f3e7361ebe2fe71baafb3ec13a4bdd2d5169776cbb9fefbce90fa98cbc2",
+      "receipt_sha256": "2f6bd3daadf6b1842236c86be1294f074b0763cdfd6ac07f8f96507f4a441b4d"
+    },
+    {
+      "asset": "york-central-south-jettied-corner-house",
+      "kind": "preview_model",
+      "source": "8f980f3e7361ebe2fe71baafb3ec13a4bdd2d5169776cbb9fefbce90fa98cbc2",
+      "output": "0d9865974b0814af01f9b788dbc12dcb9810bf3fc07c9e06c79e0e6e30eee060",
+      "receipt_sha256": "6d10e29b0e7cd7b9f68f460d6490ea8858ef75bae5c188a096a3c78f53454139"
+    },
+    {
+      "asset": "york-central-south-narrow-arch-house",
+      "kind": "lossy_model",
+      "source": "180398d2517e315fb11990ed59f06cc1423da7622d70e83fa13b88cad919c10f",
+      "output": "7df8cfa785112dd2fcd87a7d14ea842bbd050d68cb1f6baafa0902ad1c7721f0",
+      "receipt_sha256": "1b63d9cb04c94d00714229a72ec3db63047325f65ead0ceb393698d46c6ca1bf"
+    },
+    {
+      "asset": "york-central-south-narrow-arch-house",
+      "kind": "preview_model",
+      "source": "7df8cfa785112dd2fcd87a7d14ea842bbd050d68cb1f6baafa0902ad1c7721f0",
+      "output": "9fde49a0227503b7693006c824eb858069b1e9ef2a755093a21446da002beb38",
+      "receipt_sha256": "8be4dfbf6e3420c75af4c2ae6a9ec6969038d7905290624129105c0df07bf9c4"
+    },
+    {
+      "asset": "york-central-south-rear-courtyard-wall",
+      "kind": "lossy_model",
+      "source": "a233154ff066e2157deabbf3861b6b870c29557ce39630627c41a5df5e00844b",
+      "output": "87b21acdfd68ff5d4a214a64d94d7380afe4c21f93192b45fe715490ac272694",
+      "receipt_sha256": "e52b27163e06ffdcb11267ed43539684840201393281d72dfaad59ed69c977ad"
+    },
+    {
+      "asset": "york-central-south-rear-courtyard-wall",
+      "kind": "preview_model",
+      "source": "87b21acdfd68ff5d4a214a64d94d7380afe4c21f93192b45fe715490ac272694",
+      "output": "1bd8b6814de774dc6bd59d7edd9771ffc892cc303c641879d242cab026cc3b2e",
+      "receipt_sha256": "8a9f2477b0447548c5d52379909b1de1a764b5232fcddbd71a039c7cde95813a"
+    },
+    {
+      "asset": "york-central-south-rear-timber-house",
+      "kind": "lossy_model",
+      "source": "2995705cd04a3029c5efab28fe4b5c198431dc318eaa6313ec91bf82ed2fece2",
+      "output": "6ccb71d48293f58cc74d296becc3b3ad2236745a779421358adaf324296b7062",
+      "receipt_sha256": "95e88cacc30a157b99fcd4593ccf1c88c7a57078cac79da1fae08958c9fcb9c7"
+    },
+    {
+      "asset": "york-central-south-rear-timber-house",
+      "kind": "preview_model",
+      "source": "6ccb71d48293f58cc74d296becc3b3ad2236745a779421358adaf324296b7062",
+      "output": "1a2ebac64c800d85ff0d4f482552804c988aa3b59b7508d19482f6d97b17e1a5",
+      "receipt_sha256": "2826b308c9033416a2d5c0d6d8122f77da48b77cdb9841390540288c2286544d"
+    },
+    {
+      "asset": "york-central-south-red-timber-house",
+      "kind": "lossy_model",
+      "source": "2cb7b0e64d26cccb095d9fecaec0dd193054b6361cf753d7fd0b7d409976a3a7",
+      "output": "be991286a18aad76259ba1031844b36ad86fbedb12e007179828febe1c73ed99",
+      "receipt_sha256": "fd3a0b2a773e1408070e729b1e50d55ffb41d3a1ab86a4b28dd4550c3ec999af"
+    },
+    {
+      "asset": "york-central-south-red-timber-house",
+      "kind": "preview_model",
+      "source": "be991286a18aad76259ba1031844b36ad86fbedb12e007179828febe1c73ed99",
+      "output": "cc1e392cafab5b4609122a6a674e9c8dd2c10a36baad2565adfc46c609b1478c",
+      "receipt_sha256": "9e34705706366af89b694a3582ccbe157beb570b50320a8c9f0bda66bacceef7"
+    },
+    {
+      "asset": "york-central-south-street-barrel",
+      "kind": "lossy_model",
+      "source": "921870f1f0aa26c8f4aa859930d1136d50e6f04ffcf40c057c804c9385c9a60f",
+      "output": "8cda60a8e69ff50b6d2bd6584995f2f72fb7e69f5a472e6719bf16e846580dca",
+      "receipt_sha256": "86f5702299e85981936ad42c0d0f9cd3cc2338511f11caf1f76202e457707fdb"
+    },
+    {
+      "asset": "york-central-south-street-barrel",
+      "kind": "preview_model",
+      "source": "8cda60a8e69ff50b6d2bd6584995f2f72fb7e69f5a472e6719bf16e846580dca",
+      "output": "84ee0526c855584a9f5138b549a3892b58e5bba64f2b38c8eaadffe20e60a155",
+      "receipt_sha256": "fe5ed5c57932c955752ae98f375d7d5d935cfb0abeb21b7f0a29839f78b40ea5"
+    },
+    {
+      "asset": "york-east-bridge-cargo-stack",
+      "kind": "lossy_model",
+      "source": "b3910dc6624424459a481a601efc96a2f5398ef0ec80bbaea613d9545ca6ea0a",
+      "output": "a9340fc2f6b83a98adb13705632408aedbb9c6b4d5538d5d9dc30db098bdc071",
+      "receipt_sha256": "7372d79be7108ca7987db48e65dde09226d703e4efa8202240a0685726dddc3a"
+    },
+    {
+      "asset": "york-east-bridge-cargo-stack",
+      "kind": "preview_model",
+      "source": "a9340fc2f6b83a98adb13705632408aedbb9c6b4d5538d5d9dc30db098bdc071",
+      "output": "96724c07949e1cb5d28184a66fc8cccb76fc263cc62d6e4b6a8e07945b8e39ff",
+      "receipt_sha256": "beea0d61ec3284b093fcaf876e04e292f76b70caef9a47daf0d3cd987f28a11f"
+    },
+    {
+      "asset": "york-east-bridge-mooring-buttress",
+      "kind": "lossy_model",
+      "source": "5f9f1af70060c7071e903dfc0604a41f492bf8d92d8ffdee2c0349389bc1d788",
+      "output": "2deb9fc13b4b0f90507139adaaa896d445e6e57c77cabd0e8d7f5a2863f454c4",
+      "receipt_sha256": "cca4fd23efe8a3e452c2e53e80106ce6949bb35687022f9a184d4b0bc9d1ccf7"
+    },
+    {
+      "asset": "york-east-bridge-mooring-buttress",
+      "kind": "preview_model",
+      "source": "2deb9fc13b4b0f90507139adaaa896d445e6e57c77cabd0e8d7f5a2863f454c4",
+      "output": "59fe4863c5a15d1b07e80ccad88c35b48837a8ea18c4da11b10f318f2635d8db",
+      "receipt_sha256": "71d994390857b22b91cd1d04012a970415756eeb1f62ab3adcd34fe0f2bf6edb"
+    },
+    {
+      "asset": "york-east-bridge-raised-terrace",
+      "kind": "lossy_model",
+      "source": "3dfad389423c07eaf7d1c3042ed37618bb634b88764149fd609da646c8e2a2a1",
+      "output": "1e2439deeca6fd5a32163f21704247ede87b59832e404db0a180d1b11b6dd0b6",
+      "receipt_sha256": "4aab0593924511dd326099ff5bf8c9869125a0ef2c60b124074ca39be7c9b533"
+    },
+    {
+      "asset": "york-east-bridge-raised-terrace",
+      "kind": "preview_model",
+      "source": "1e2439deeca6fd5a32163f21704247ede87b59832e404db0a180d1b11b6dd0b6",
+      "output": "20e10bcbabc1c12eeee62065e855899097b8015b4ae20a284da076b3e413745d",
+      "receipt_sha256": "2a871fd25fff56fa3c98279abfb7e8d6f93903c6e53a2b62cc0aaaf208ec633d"
+    },
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "kind": "lossy_model",
+      "source": "d9933b0d51776b824d5deaae9e2f89072954765f262d9f9a8be36f12d989473b",
+      "output": "339e183b1e9d2a258dd3515610e9a415ab85839152fa91f0385debd1d44f9728",
+      "receipt_sha256": "3c2093f3be01181221e3599c554e45a23ff470100b2bd69314389a81d11f21a9"
+    },
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "kind": "preview_model",
+      "source": "339e183b1e9d2a258dd3515610e9a415ab85839152fa91f0385debd1d44f9728",
+      "output": "c533327c7ec3a3154cedaab19c070714b348f02e3438c72d559874e9db4eb528",
+      "receipt_sha256": "51a1e43d653151f296e5cdb09aee416d1d53a22785ebb4d453bd2f8a35e3b0fe"
+    },
+    {
+      "asset": "york-east-bridge-street-courtyard-wall",
+      "kind": "lossy_model",
+      "source": "a98a735d821c5fe10d57adf4f9a70b89c5b137c0ec7a283d12e405e7f482327b",
+      "output": "3c6474b21d995f706b771d07a8bc42b6e5628223eefc0b1eed2e232d7e022c7b",
+      "receipt_sha256": "9cd19accfc5c212ee67ea843401c61ce8a0d135b864ae31e317723e252f6ee39"
+    },
+    {
+      "asset": "york-east-bridge-street-courtyard-wall",
+      "kind": "preview_model",
+      "source": "3c6474b21d995f706b771d07a8bc42b6e5628223eefc0b1eed2e232d7e022c7b",
+      "output": "8b4f9541733931b50d49e5e84aa0417e3c88214e42a3bded47ccf1fb0c10d20f",
+      "receipt_sha256": "07aacbde4d024b2dba1202c03b521d877a3ac91aceb3bc28aef69400fb58621d"
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "kind": "lossy_model",
+      "source": "5ac10e76eaebc081d6d9a8d9963be85d9465b98c639739026bacbca7c401f2e4",
+      "output": "0d02406a76e8c734598f58868dd5ec1c0bf0c0dcef2d746d19b191f69839a69e",
+      "receipt_sha256": "d766671b3a909ff64b3420d919e9fb75547c14c65c3c297b0fa48afa2f02ef70"
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "kind": "preview_model",
+      "source": "0d02406a76e8c734598f58868dd5ec1c0bf0c0dcef2d746d19b191f69839a69e",
+      "output": "4822383e98e13a542a28011eb93243f7e6d44ac193cc8dc33adb2609048ee3c5",
+      "receipt_sha256": "e54bb8b8f431126d3cfe94c09c0fd76cfe9283a7cbcc1813c05d8ec9a1b47621"
+    },
+    {
+      "asset": "york-east-bridge-street-northern-timber-house",
+      "kind": "lossy_model",
+      "source": "2d0043a68d87d4dd3d8d8904d8b6102c2d1a32eccd5cb70d862a84403bbd0102",
+      "output": "9e556de91273a289b4a586506fcb946669c7e0fa8de470d2311b0a884b7c646b",
+      "receipt_sha256": "21179a9200e2ddd1685202d902adfd04961acd80e524537a351c19a101f05f2d"
+    },
+    {
+      "asset": "york-east-bridge-street-northern-timber-house",
+      "kind": "preview_model",
+      "source": "9e556de91273a289b4a586506fcb946669c7e0fa8de470d2311b0a884b7c646b",
+      "output": "0ad0dbcf7da4b2288296b240ac7b74fdb911edb5e50b567675b9df7a821c74da",
+      "receipt_sha256": "d9421dbfbc964d7e2843c87df59c2e2d50a00316a0038c229fbd36266e593505"
+    },
+    {
+      "asset": "york-east-bridge-street-stair-side-timber-house",
+      "kind": "lossy_model",
+      "source": "5a011468a3dbb85c25ad1d791b9dfccb6b83f2fb412d4bf2b34baaacbbe4e419",
+      "output": "5455fb7de442024b1b5aa6b0023793de593cb9cd897d3ae0ef1920f90adf5f77",
+      "receipt_sha256": "dafafcd86c8b08858aea5f6820d9c887219fa2464213341a2dddd024c2fb230a"
+    },
+    {
+      "asset": "york-east-bridge-street-stair-side-timber-house",
+      "kind": "preview_model",
+      "source": "5455fb7de442024b1b5aa6b0023793de593cb9cd897d3ae0ef1920f90adf5f77",
+      "output": "7b09f787b525f1773b797ba32d84a4ab29d720d311f900750c92c7c702b2f437",
+      "receipt_sha256": "a381b1d454488f7647297b0e9871b82b9bd1809eb78f31bb6adcbf9d62014440"
+    },
+    {
+      "asset": "york-east-bridge-street-stone-fronted-house",
+      "kind": "lossy_model",
+      "source": "2811e1641012361162117906a53ff760a2fdd56cbcc3563842e778d606b12004",
+      "output": "45052912190f043dfa7016334655369b7d8eb9990dddf0dd3c23a2db4471e21b",
+      "receipt_sha256": "5e0e623748011cbffb2ff1ed1e97492a8a1c239670d007efc0f59e1c30554e5f"
+    },
+    {
+      "asset": "york-east-bridge-street-stone-fronted-house",
+      "kind": "preview_model",
+      "source": "45052912190f043dfa7016334655369b7d8eb9990dddf0dd3c23a2db4471e21b",
+      "output": "9d2ed4cfee9d368cf058f478f252895120d20c60cacfba78cbf5d49b4a0ee2de",
+      "receipt_sha256": "83afec98d27d26780c0b79405f7f44762d6157d99d8cbf4ca82d36c8e3780161"
+    },
+    {
+      "asset": "york-east-quay-front-timber-house",
+      "kind": "lossy_model",
+      "source": "3ebff6b29ef9de6be015096f10998a8f6b9ae62898ac2f45c1d59eb5a0251d82",
+      "output": "f885b50a65ea1535e57adb6b21a121aae9b7ed13b1b0dd3eff2cb8b94083ae7f",
+      "receipt_sha256": "e17be04b50d59ea407073b8debb7051490ed4636338cc5467f271e98c3e96765"
+    },
+    {
+      "asset": "york-east-quay-front-timber-house",
+      "kind": "preview_model",
+      "source": "f885b50a65ea1535e57adb6b21a121aae9b7ed13b1b0dd3eff2cb8b94083ae7f",
+      "output": "1a26dcf5fff9a6272eb4f76ae436107a5e6b6952652d8638c207fb17d8cc09ed",
+      "receipt_sha256": "6ffa78558f038dd883111e2d2da9da2ab49867d754c1c28d22c4bbfcddf55898"
+    },
+    {
+      "asset": "york-east-quay-ground-landing",
+      "kind": "lossy_model",
+      "source": "3db15a451e4abed65d06be9022b2e76f36a0e5c26d01c79af1d6653d4fce6f01",
+      "output": "83b6783913088519fa134870268bf7ed71ca9633f4b2fe4c013f23238bc8f6df",
+      "receipt_sha256": "49a05d7fb2311117f9e032b33ba5caa6073ff8eb394265536181a7e918992818"
+    },
+    {
+      "asset": "york-east-quay-ground-landing",
+      "kind": "preview_model",
+      "source": "83b6783913088519fa134870268bf7ed71ca9633f4b2fe4c013f23238bc8f6df",
+      "output": "fb706e44db8f338675bc9b85255d46434bffc878f6b13e373cdebde3f54b9344",
+      "receipt_sha256": "e7a0a1d6af6d6be1a58f710dcd8e0faf5a45b82d4a192c92f8f758a3b8d0d158"
+    },
+    {
+      "asset": "york-east-quay-rear-timber-house",
+      "kind": "lossy_model",
+      "source": "a649b1062a9891f183d39d6cb3b2bff83ac96901a16cc016426483ecda4d1aca",
+      "output": "f2d432fc5a54d7baf9457c9596bb70859be9c62b386aae5df08c88ce81fc2ac3",
+      "receipt_sha256": "13bb781931166aa13a9c2a7fd92a888baca5320a8b35338f9dcc8dfed35144e4"
+    },
+    {
+      "asset": "york-east-quay-rear-timber-house",
+      "kind": "preview_model",
+      "source": "f2d432fc5a54d7baf9457c9596bb70859be9c62b386aae5df08c88ce81fc2ac3",
+      "output": "8078d5e1f600a173d818d5c6a91db6d701707db60821dea904e8be1705fce75c",
+      "receipt_sha256": "604cffd73413a0f12408566195ea5fe33cc180680a341917ebe1dd2d3ab96942"
+    },
+    {
+      "asset": "york-east-riverside-corner-house",
+      "kind": "lossy_model",
+      "source": "98bdb9671b2ce8b22e461941ee7167422661768ea687aaf8033b8a4e5669c156",
+      "output": "309e1a56eca86bbefb152ff49d259ab47cb55830227bf846c801115be9ba1b0e",
+      "receipt_sha256": "b3106163f922e717d8f07b6d69c18fb58c27e67865152a1de371865470d78268"
+    },
+    {
+      "asset": "york-east-riverside-corner-house",
+      "kind": "preview_model",
+      "source": "309e1a56eca86bbefb152ff49d259ab47cb55830227bf846c801115be9ba1b0e",
+      "output": "3877b2aff65f9412ac64ac5185dc933f959efc32fabbae79139b943905fe8427",
+      "receipt_sha256": "814d032f3f5faa800f68abc69de8f1af1111e841abd47f54958728cef3a58580"
+    },
+    {
+      "asset": "york-east-riverside-curtain-wall",
+      "kind": "lossy_model",
+      "source": "400a1b186937c3e83422741677213bd85b04284854e9a433150b93543985fc1a",
+      "output": "2f9a3a04535c01cbbfdbdd4a46c38d32392c15bbf63ee0edabbd56d77264872a",
+      "receipt_sha256": "e0c939fd8dbe9f26b990e447cb34447557384a3d8ee8e88303cc009194097700"
+    },
+    {
+      "asset": "york-east-riverside-curtain-wall",
+      "kind": "preview_model",
+      "source": "2f9a3a04535c01cbbfdbdd4a46c38d32392c15bbf63ee0edabbd56d77264872a",
+      "output": "29fceed7a4f11d04ae12db282bcae5234226994c328bda76e04b264f4f221d51",
+      "receipt_sha256": "c71c87a46079b5e870bf0761fc0620c0ed97ba8881a4abd6275c12b45fb45190"
+    },
+    {
+      "asset": "york-east-riverside-low-courtyard-wall",
+      "kind": "lossy_model",
+      "source": "596ef7e786b83452abec535f515311a2bc57de800543789aef636d3933fd88a1",
+      "output": "40db124ce8e842e2d90558adbc9ab531978737b45bf2b6a7da4d98f925d1d28b",
+      "receipt_sha256": "066a392365b5313f8eebc06b05f0ba3a9869c3578fc653d8d6f26fff3b684e87"
+    },
+    {
+      "asset": "york-east-riverside-low-courtyard-wall",
+      "kind": "preview_model",
+      "source": "40db124ce8e842e2d90558adbc9ab531978737b45bf2b6a7da4d98f925d1d28b",
+      "output": "41281854475bfa785e0f402033c371d047198d8841a328850a16c8cf2f045268",
+      "receipt_sha256": "4f26023e5bb19c6de5dc8c038015e9be01946c01b0ccc66ad6d12ded9b49a1ab"
+    },
+    {
+      "asset": "york-east-riverside-northern-boundary-wall",
+      "kind": "lossy_model",
+      "source": "9bfad78186b7e54ced45d515dc29853157478fa7298b9d560f3f63b1b93e06ed",
+      "output": "c43f61194f4cba143605c4d70613a15082579beea5de9364b4f61dae7fc706c0",
+      "receipt_sha256": "4d4407853afc96243a43f769423e5e4449b1fa4de5665bb814c6eb38058d895c"
+    },
+    {
+      "asset": "york-east-riverside-northern-boundary-wall",
+      "kind": "preview_model",
+      "source": "c43f61194f4cba143605c4d70613a15082579beea5de9364b4f61dae7fc706c0",
+      "output": "6d7b746f679af8f810dd2a74347f61c020dea8dd6b004249c6cf0659c3ab26a6",
+      "receipt_sha256": "77d4e608676c90329e7e562264f5d9200334fc186b889a45b20968a83d0f534a"
+    },
+    {
+      "asset": "york-east-riverside-northern-wall-stair",
+      "kind": "lossy_model",
+      "source": "cc9992d6b20eeb65c402b1e7f42d333aa9ec29f0cca83460b44bc69339d919ea",
+      "output": "9bb6f56dac74f65107d845d60c78fd58bb2a64bd8be82e57ff54279ae44cf6db",
+      "receipt_sha256": "21cfee98471d0a2bb91828ecc879389ba85276dadac55557f5d3d676a592b047"
+    },
+    {
+      "asset": "york-east-riverside-northern-wall-stair",
+      "kind": "preview_model",
+      "source": "9bb6f56dac74f65107d845d60c78fd58bb2a64bd8be82e57ff54279ae44cf6db",
+      "output": "e2b2b1c4c588ed37ac0de92657f13f8a1ee9d133bbea5df8ac6be4a34e5e7fff",
+      "receipt_sha256": "95d2554d0d1c5f64dffa5c87d14344661644c23976cdb0b90ad1110f591079ac"
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "kind": "lossy_model",
+      "source": "11ff0ead3ce45f9e6b92a64480e013752555bdc9e62cdefc07c634a0914577c1",
+      "output": "4ec275798de713b0f28479df59ea72240e16b06228c4f1c65011f55ebad4a545",
+      "receipt_sha256": "fe74b89293d959f183f0d12799638cfac6981c367ce01e5db74439e08e7c44f5"
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "kind": "preview_model",
+      "source": "4ec275798de713b0f28479df59ea72240e16b06228c4f1c65011f55ebad4a545",
+      "output": "de49bdf87b59c49bf1ae7492f5cbfdd310b353b806aae26b1c20febd3a5b61e3",
+      "receipt_sha256": "2c1707165fbde47f1985ad5ba0b49ea6b368eeefe4dcda3bfcebdd355d386955"
+    },
+    {
+      "asset": "york-east-riverside-roofed-gatehouse",
+      "kind": "lossy_model",
+      "source": "2cec95e4d70c5ef6c29a1a4684dd3a67e469bac6e3c5861f3f311e01a25aed00",
+      "output": "021e011db01aa07385c1c355a8aea26c79ea88f06f8eb365debdc65252f2012a",
+      "receipt_sha256": "4ff821b7f7d430dfd0debf026bd02478a91a135ae5c3caf6c9dc8d3b1445bdb0"
+    },
+    {
+      "asset": "york-east-riverside-roofed-gatehouse",
+      "kind": "preview_model",
+      "source": "021e011db01aa07385c1c355a8aea26c79ea88f06f8eb365debdc65252f2012a",
+      "output": "cd52aae0a9d16b2935aecf3bfc6a07a3963cbd4178a6d7db6b215a9c73299bb0",
+      "receipt_sha256": "ae0738567913fb23b66bbb0ba86d26e3eee2704a6e0d6ec1dec90cc398edae5c"
+    },
+    {
+      "asset": "york-east-riverside-roofed-link",
+      "kind": "lossy_model",
+      "source": "48195385b4abda3ed531435b58095a9cf1caecede3a65db577935999f769ff00",
+      "output": "23ee6dffa76b3228828c57a0447b63d46f722a35a3c84c2048619a5dd794c7cb",
+      "receipt_sha256": "7e4a1bd1e864f2351102057ca11906826f6c0e032b638109bc432a9a706a60f5"
+    },
+    {
+      "asset": "york-east-riverside-roofed-link",
+      "kind": "preview_model",
+      "source": "23ee6dffa76b3228828c57a0447b63d46f722a35a3c84c2048619a5dd794c7cb",
+      "output": "13a2e029c8b3935940b0f54cd3648cc1783065eaf8020ad89edca1e6c0271022",
+      "receipt_sha256": "335e375f51675b2b92dd1c5ab47611716ecc8a3f4a295acf1aa10d42a996c1d6"
+    },
+    {
+      "asset": "york-east-riverside-southern-wall-stair",
+      "kind": "lossy_model",
+      "source": "3346a67a1db427b9c5c1d8eb7e3d0fc07dc777417ace9030ff20c5014f1fb1f2",
+      "output": "3bb32a7695885ee7757098e644a59a3f2ea661782c8a81bde3b902f5ea414350",
+      "receipt_sha256": "a28c20b0a8c302c370a94de98eb0dee7deb1fb9fe0a33f24fab177c880f7b125"
+    },
+    {
+      "asset": "york-east-riverside-southern-wall-stair",
+      "kind": "preview_model",
+      "source": "3bb32a7695885ee7757098e644a59a3f2ea661782c8a81bde3b902f5ea414350",
+      "output": "65b224f13e857690ec24996ff2d1749ce51b22fe1bd63004cc7abace62fe739c",
+      "receipt_sha256": "cfe7dca03a3562ed9dc8a3fe794efe7c9f3cdf84987249a1b6757b760e466247"
+    },
+    {
+      "asset": "york-east-riverside-wooden-walkway",
+      "kind": "lossy_model",
+      "source": "ae32c43ac259e8cc07a5dcc25d41c1f8d02dfdd12366334ad2feb9d234d598c4",
+      "output": "558ebee76cb41a41853509b1e258281c44a2bb25b9f93ef0e3a2c291d2aabb96",
+      "receipt_sha256": "922aba8778a15d23bda81ca8742150dec5d124f8708e450652c918b62267d776"
+    },
+    {
+      "asset": "york-east-riverside-wooden-walkway",
+      "kind": "preview_model",
+      "source": "558ebee76cb41a41853509b1e258281c44a2bb25b9f93ef0e3a2c291d2aabb96",
+      "output": "feede7e4e21db6bd0f0024ac65bc46527fcab04a4dec5f00e5cde9c0b3186ca9",
+      "receipt_sha256": "0c300f7dfb16885ca48bc8f488e9dd6eb4f45e3ff511e28649f6e3a794344c94"
+    },
+    {
+      "asset": "york-east-water-gate",
+      "kind": "lossy_model",
+      "source": "ac41d89e696e548e814c9ff10544ef871816d1ab7a09a542bb54ee17d540e3cf",
+      "output": "6ccf98de059b8e87c6ae4e6430ecff79ca8c3ec153a34cc9e84200efd0cf48b8",
+      "receipt_sha256": "432f5ebc5e3b671b719d4e6bc9ae70be9e9be12b10d5ce83bc8e87a65b157cda"
+    },
+    {
+      "asset": "york-east-water-gate",
+      "kind": "preview_model",
+      "source": "6ccf98de059b8e87c6ae4e6430ecff79ca8c3ec153a34cc9e84200efd0cf48b8",
+      "output": "711c237ea419c77f517d12b3fca9125f765e1bcda18b2bb3c1f708f62e275b9b",
+      "receipt_sha256": "3f50b024d578406a0c74ff83ccc43c9d43a3148591b708b5c1f1d6d6da33dd08"
+    },
+    {
+      "asset": "york-east-water-gate-north-bastion",
+      "kind": "lossy_model",
+      "source": "1533c75f797c6214b59ddacb8f9d8860541e04617fec3431236fd304836107c6",
+      "output": "9563a91bf6f77c9d1f9f2771f97b62917b303fbb7793bcd6ea0964a328800e36",
+      "receipt_sha256": "1a0dc3a631a9f869900a9baade7b470d248f253e05c722f4bc1029b6467d2efa"
+    },
+    {
+      "asset": "york-east-water-gate-north-bastion",
+      "kind": "preview_model",
+      "source": "9563a91bf6f77c9d1f9f2771f97b62917b303fbb7793bcd6ea0964a328800e36",
+      "output": "b06b3697191b82e33277aaacbe3312e80d91643cbda5b29d56aed113cecdc4a0",
+      "receipt_sha256": "001739ed20c6e6559e03201f7d650b334b875b7cb5e898a49f73a6a9b43d79f3"
+    },
+    {
+      "asset": "york-east-water-gate-south-bastion",
+      "kind": "lossy_model",
+      "source": "89b79b004ad00f5ad9c2c459f2c9f037996c8bb914844c6c4cc1a0533136fc13",
+      "output": "63ffd8fa51374b89ca5e28e59a0bee3700f0ea766e43adbf828b86ac5801568a",
+      "receipt_sha256": "3443f0ae2767cb52daa7e631b46b0877c4e6e30ae3dafade96932fd4ff6405e5"
+    },
+    {
+      "asset": "york-east-water-gate-south-bastion",
+      "kind": "preview_model",
+      "source": "63ffd8fa51374b89ca5e28e59a0bee3700f0ea766e43adbf828b86ac5801568a",
+      "output": "b1f34e5a010ff8c8c4189317873d0be510d126e865ef6d953170d7868cf5d5a4",
+      "receipt_sha256": "1e6882fe0f94a3e00b46ffd2b1ba5e7742fbc7cd46932e4de4925f1f650c5842"
+    },
+    {
+      "asset": "york-inner-east-blue-roof-watchtower",
+      "kind": "lossy_model",
+      "source": "8adb02674d48053d4df5a84450a7df1cc3a77856721de72b8a3fff19d53e324e",
+      "output": "213b71654a2b91caf11dd3282148ef10e0d4128f7b778ee04d591907deed95fe",
+      "receipt_sha256": "3aa42b057b789a036b0b8129c747fbe6e682a8adb2b3aa0eb20687e52598b3d9"
+    },
+    {
+      "asset": "york-inner-east-blue-roof-watchtower",
+      "kind": "preview_model",
+      "source": "213b71654a2b91caf11dd3282148ef10e0d4128f7b778ee04d591907deed95fe",
+      "output": "9dfece281f56dfe297fbdb650b34bfa25ed86690e84119faeae514d22febd542",
+      "receipt_sha256": "45cf4b186a524bdeff0992db67b114c4c3dc98b2e8899e19fa8a177eb120bf80"
+    },
+    {
+      "asset": "york-inner-east-curtain-wall-and-stair",
+      "kind": "lossy_model",
+      "source": "c6e05105e347c41c32aa3fd36f3822ba6be34880f97edba1d680ef87071a072c",
+      "output": "18bae71cc9065139a30aea422421748a1030744d16f4f62cdb8b30d5cdb8c0cb",
+      "receipt_sha256": "cdab6d90c8e56b6bcc0a4346dbd734a46c1048c86354404f6a9804246b97e667"
+    },
+    {
+      "asset": "york-inner-east-curtain-wall-and-stair",
+      "kind": "preview_model",
+      "source": "18bae71cc9065139a30aea422421748a1030744d16f4f62cdb8b30d5cdb8c0cb",
+      "output": "00e6cdb2c66ee9382aed0d6d8dacd710ef193ceb3a25d1faed9aab35d0e4c6a3",
+      "receipt_sha256": "a2470ef02925e1a335312445d5972a3bc3895ad5437fcc37fa853738d0581b2f"
+    },
+    {
+      "asset": "york-inner-southeast-curtain-wall",
+      "kind": "lossy_model",
+      "source": "351c54e78a8f9906be32cdc906dd98176a12f63ff7ffcf8a22c62ccf011e14c6",
+      "output": "d5dbe56852c5744bebd13436bfe9b6f752ae4fbe1f329b824c7481eee239ba86",
+      "receipt_sha256": "04e54fb4eddd110457236bf3bb69903d3e9bdcb194d4110bb761b50ce4e5355c"
+    },
+    {
+      "asset": "york-inner-southeast-curtain-wall",
+      "kind": "preview_model",
+      "source": "d5dbe56852c5744bebd13436bfe9b6f752ae4fbe1f329b824c7481eee239ba86",
+      "output": "5fcd3268b49fcfee90fa276496157cccaac004b92bfca90941c67b2f95823dcd",
+      "receipt_sha256": "b7bec98cca4f56f3698ffae1d914f33ee22b7d3418e1417da119b792abc7398b"
+    },
+    {
+      "asset": "york-market-cream-canopy-stall",
+      "kind": "lossy_model",
+      "source": "83327c6e0b8d0d4553d3b3b4f8bc94ffcd60a8a7492de6eba92bcca6271c0a2b",
+      "output": "fe8874bdc3cad2ea46051d1c8dd64f88781b86faef2227f7220bccceb38e4037",
+      "receipt_sha256": "a001bc7ae06c115ac60ea91836d4850796d6f41a817d409850bd7e7f18611d78"
+    },
+    {
+      "asset": "york-market-cream-canopy-stall",
+      "kind": "preview_model",
+      "source": "fe8874bdc3cad2ea46051d1c8dd64f88781b86faef2227f7220bccceb38e4037",
+      "output": "ffcabbe48c29c20fdc1ee261ddd935b08eacb0db02c5be6a0c32d65ec8487829",
+      "receipt_sha256": "76c4d59afbe1076b3d85510a3fd52175b0222d4699865cc0be8a6fb46fc780ae"
+    },
+    {
+      "asset": "york-market-long-cream-canopy-stall-remainder",
+      "kind": "lossy_model",
+      "source": "38407a808991430ed20e3a56ede8a2e2ee63b4b1d7844923608128a7623ca792",
+      "output": "bd85fab6c9f4fabae816876fe1f12c4322ab9488656daa2b84b14e10eccc880f",
+      "receipt_sha256": "48cbd8209bbec637714c0f4c47f936d76e6ba6a26b243e5d122af910c1e9e352"
+    },
+    {
+      "asset": "york-market-long-cream-canopy-stall-remainder",
+      "kind": "preview_model",
+      "source": "bd85fab6c9f4fabae816876fe1f12c4322ab9488656daa2b84b14e10eccc880f",
+      "output": "4c433960dcb31f02022dea30769567e4d67dd64c202f556e8658439ee507e033",
+      "receipt_sha256": "76ac09154d7a28b4f8c2608af9dab95bd2a417654552ca78516b22c579bb2c9e"
+    },
+    {
+      "asset": "york-market-north-cream-canopy-stall-remainder",
+      "kind": "lossy_model",
+      "source": "a53a40eba0aa12047e3100c56d3e21f6fb2e0e746b039b1c19509c5f35a2ddb1",
+      "output": "1746a46b2131093acf7e0d27d4d5b1ea8f57a4250f1f20ff47285a1eee9a54ee",
+      "receipt_sha256": "193ffb93c6be2f2a5403accf3683e45883c13218662a7f83326da1bc43a97025"
+    },
+    {
+      "asset": "york-market-north-cream-canopy-stall-remainder",
+      "kind": "preview_model",
+      "source": "1746a46b2131093acf7e0d27d4d5b1ea8f57a4250f1f20ff47285a1eee9a54ee",
+      "output": "583319609f9f86aa2fc5e5b96e337d68d49cf342e2141ae3874940c8eea79cb7",
+      "receipt_sha256": "8161d86b54b2b1a8a65ad796fb5ea3c673de697718a53bf28914577bfa8d26f5"
+    },
+    {
+      "asset": "york-market-north-display-tables-remainder",
+      "kind": "lossy_model",
+      "source": "6921bb7ad2c838716a7cc0b21cb83ea9c3ca7bc231b97841983089518552724f",
+      "output": "4fde0c5bab2ad3f84525493dcdabc655e00a8154b5a7241ecb8f39bbac0be011",
+      "receipt_sha256": "d2923ed7f3ed370dffcb2e2a66cdcf0887dd62d8a09944c566c53c51e5bba4e9"
+    },
+    {
+      "asset": "york-market-north-display-tables-remainder",
+      "kind": "preview_model",
+      "source": "4fde0c5bab2ad3f84525493dcdabc655e00a8154b5a7241ecb8f39bbac0be011",
+      "output": "301cdb92289d20658422cb44b9cd327881ae11bca3b5aa07a89ac104d97cb9de",
+      "receipt_sha256": "f56f64b0344b200509984952d6d3c2074478d9a6e5b16c3bc8c7b1333253696d"
+    },
+    {
+      "asset": "york-market-north-square-tower",
+      "kind": "lossy_model",
+      "source": "a131e36a69c06d7cc60eec2a2994f66f771411a27fc8ca808a576546a55d5ccd",
+      "output": "89dd439a4ff9238c606a074167bce06dc4405e32308f891f8c8ef188ac2371be",
+      "receipt_sha256": "9a77c9ad148fbd895e47fe79b7f2d99e94bff96d405d15d65b77ece031db2893"
+    },
+    {
+      "asset": "york-market-north-square-tower",
+      "kind": "preview_model",
+      "source": "89dd439a4ff9238c606a074167bce06dc4405e32308f891f8c8ef188ac2371be",
+      "output": "49abb6236bd33c4c797cfab9a61274616d055e6676fe79d92b916fc18089ca01",
+      "receipt_sha256": "cf290e483c61bfdc581cc51ba573bac939e5bdba12eedb865dd1d08281316bbe"
+    },
+    {
+      "asset": "york-market-north-stone-house",
+      "kind": "lossy_model",
+      "source": "4440d9cbf3f91515f4b59c8f30fc39b94b5ea3c59f2ee005b2ba2d2d3963f6ea",
+      "output": "5849a8a816cd4ca03762653be5dc35b1c816c18d2647c5434faeded589f628e4",
+      "receipt_sha256": "f79646d15615dbd7a7ca92db386192c2f94158694052addf9daa7a199d293df8"
+    },
+    {
+      "asset": "york-market-north-stone-house",
+      "kind": "preview_model",
+      "source": "5849a8a816cd4ca03762653be5dc35b1c816c18d2647c5434faeded589f628e4",
+      "output": "f4bd52a3bbd0012e1317e0d0a22cd5cfea018413a0a51895d118c47c3f7eb3d4",
+      "receipt_sha256": "048d61ddd0434541c228d115ac1d555127c5375ba007da6d89731280ac61b3c7"
+    },
+    {
+      "asset": "york-market-red-canopy-stall-remainder",
+      "kind": "lossy_model",
+      "source": "39ab60fd3bf35e281e34eb245b8348b342ccf6f7b8808ddceff51f7d6a5a2a83",
+      "output": "b908d1550569b05ec14e2fb93f3c71642eec9990a781dd8b0210fabf0411d9d9",
+      "receipt_sha256": "f2e6557311b01c523a2bcb832b15d120124a694a4133a5e0ba942bf7e6452603"
+    },
+    {
+      "asset": "york-market-red-canopy-stall-remainder",
+      "kind": "preview_model",
+      "source": "b908d1550569b05ec14e2fb93f3c71642eec9990a781dd8b0210fabf0411d9d9",
+      "output": "d3857808635cfe041a570de03b556abe05e6fe96d9d08dcbad4b9493672fc47d",
+      "receipt_sha256": "b38a5337e88786ca8f92644be91a5880a31a0e40d7c19717f6f5b08fb4438254"
+    },
+    {
+      "asset": "york-market-southeast-green-canopy-stall-remainder",
+      "kind": "lossy_model",
+      "source": "a643d49dd55d43f228c8b18c7fead7281888dc5eeab5bb893dd6734ff00026fa",
+      "output": "1e07e3a548d37e413678b5754ff6ea1221033fb09f33bf97c2930daf71b9f710",
+      "receipt_sha256": "07d13ee2701cf3fa2a4d1535fe83632fbe280b361a6a5fd08a98d92cd237b3a1"
+    },
+    {
+      "asset": "york-market-southeast-green-canopy-stall-remainder",
+      "kind": "preview_model",
+      "source": "1e07e3a548d37e413678b5754ff6ea1221033fb09f33bf97c2930daf71b9f710",
+      "output": "ffc1d92bd042e1a64e11321a2b6a268a42d1c2ed70d5d098131f683d455a0f76",
+      "receipt_sha256": "33b4f52f119d688b0a859a1d7359f601f1b8a0e7f899fe2babdafd8f532d3eae"
+    },
+    {
+      "asset": "york-market-southeast-tall-narrow-house",
+      "kind": "preview_model",
+      "source": "2a9a5c4b54554a12753d73f87c8e54359c231d59efcd0b978300cefe5b578002",
+      "output": "56d7c9435d0717e6bbde6a9987840cdb449e164fb82d6ddea552fe0fbd3c7fd2",
+      "receipt_sha256": "b9527269f8e529c305befd800b08c190ab477efb1175574d1091705c0085c253"
+    },
+    {
+      "asset": "york-market-southwest-central-hipped-house",
+      "kind": "lossy_model",
+      "source": "73b98d74963a8800582f99011c01448a8a11d2761f015b0e235d79d1e4833574",
+      "output": "c7ed621c22bde2143afe6f1148b6d432e4d4f2870006aa02d58a6b57e45c5503",
+      "receipt_sha256": "067547a5a1927b7b668458f66207aee6beda50201738740c5639c3b232eb54d6"
+    },
+    {
+      "asset": "york-market-southwest-central-hipped-house",
+      "kind": "preview_model",
+      "source": "c7ed621c22bde2143afe6f1148b6d432e4d4f2870006aa02d58a6b57e45c5503",
+      "output": "d6e0a7da9ef275af5d5a2f48e0fee691464a9eb3781ddfa2cdaaf31942dfc4d4",
+      "receipt_sha256": "1cd61805b6cb481713feb53688154642ab69f55819d5838f690a3bcc1f1a3484"
+    },
+    {
+      "asset": "york-market-southwest-connecting-stairs",
+      "kind": "lossy_model",
+      "source": "b1c7a0392c5eee9f812cf6020c66815fe1a3a855e86be54ef3703aa95626c395",
+      "output": "9361d3a3cf57e2a1d1e9dc83146ac864cd68b5778ba2d7f0bd47ec7620b6c57a",
+      "receipt_sha256": "8fe78eba21695ac3ba0fdd2d543f1ba438ac47f5907e1ad2772b5c2c3b56ebd6"
+    },
+    {
+      "asset": "york-market-southwest-connecting-stairs",
+      "kind": "preview_model",
+      "source": "9361d3a3cf57e2a1d1e9dc83146ac864cd68b5778ba2d7f0bd47ec7620b6c57a",
+      "output": "677f4168db0fb375c3fe90e80a9bb54addfd88ff58d4237b257965859a011abd",
+      "receipt_sha256": "44562f9e60cd22d2a15714394558e016567ed8c18f1b88dae4c05e93fa815586"
+    },
+    {
+      "asset": "york-market-southwest-east-stone-annex",
+      "kind": "lossy_model",
+      "source": "c60ec19e307ed7dfb382c02914864f6b8d9afe8178029c2e08af5b9e81e2c0c9",
+      "output": "41651c99f6d79736c5b67fd13bd53bc31106d5deccc31c4fda0f18857c567a0e",
+      "receipt_sha256": "68641f1cabfbc6131dc8f4a7629049cf98cfc818bf1ad9ee1b7565d1a5400929"
+    },
+    {
+      "asset": "york-market-southwest-east-stone-annex",
+      "kind": "preview_model",
+      "source": "41651c99f6d79736c5b67fd13bd53bc31106d5deccc31c4fda0f18857c567a0e",
+      "output": "222ab056954a9ecde90af9b88d6c5e6db56ca9f8b244b6a4cf4c3ff716ce33b9",
+      "receipt_sha256": "53c52d48f4dd69c45db486ff0c0ef614703107836646b575a3093ac74d638805"
+    },
+    {
+      "asset": "york-market-southwest-east-timber-house",
+      "kind": "lossy_model",
+      "source": "8b4c638c01a91d72ce6f825c4cb30670150168fdb749b39885d8bf8111c09991",
+      "output": "beeadd5f77b340cb1ad524ee5a512ab304d7df1d464abaa93250202a3bcbce0d",
+      "receipt_sha256": "0fef1c0f982aa060bbec0c4f729b1ea37b7de702e6214d0cf2f1910ae1b36a66"
+    },
+    {
+      "asset": "york-market-southwest-east-timber-house",
+      "kind": "preview_model",
+      "source": "beeadd5f77b340cb1ad524ee5a512ab304d7df1d464abaa93250202a3bcbce0d",
+      "output": "db3929ecbb7181efb05ebf0f2982dab27d9c1ad0931de6eebf9812e12c78e1a4",
+      "receipt_sha256": "eb4a42f57d71a0ad6c8a86e70739026538297fbdcd3ec52323452312798c2c38"
+    },
+    {
+      "asset": "york-market-southwest-front-square-tower",
+      "kind": "lossy_model",
+      "source": "9d85715c77efc353f82d14aa5d1837d094c81f96f0f4c4603c804630153fbecb",
+      "output": "ce31e5125e0b032dcbf19b002c210cf7e7392c6e35f9f6de171aa4f15fd2d549",
+      "receipt_sha256": "6fec8791a241266f50c74f6422bd9e40204109b20a8b0ec2ee245ed75acd13fd"
+    },
+    {
+      "asset": "york-market-southwest-front-square-tower",
+      "kind": "preview_model",
+      "source": "ce31e5125e0b032dcbf19b002c210cf7e7392c6e35f9f6de171aa4f15fd2d549",
+      "output": "dae2216c964aa1a5ffb22cd52974ffe4fbe3ee7821bd5744bf82a50d38c1adfd",
+      "receipt_sha256": "431989836d314eae7c61df587d93e0417382e2eb8350f88c3978b9c9939a4e1b"
+    },
+    {
+      "asset": "york-market-southwest-rear-gable-house",
+      "kind": "lossy_model",
+      "source": "515b02a4b008bab7c9fabf0c22d96c1828da5237180d2b8b83afeccbf3034d93",
+      "output": "76777d3cc983da2e506cd560d8846da2a54965e00a36b03974173c658eac6006",
+      "receipt_sha256": "a12fe31b2de35f9f2c04ec4ba8d9ad2df9d6c0e63e33f21547a96141a8b94abe"
+    },
+    {
+      "asset": "york-market-southwest-rear-gable-house",
+      "kind": "preview_model",
+      "source": "76777d3cc983da2e506cd560d8846da2a54965e00a36b03974173c658eac6006",
+      "output": "789362ada6f1b229dafef5b1990df8425d7f28e873ab8120a1fbe2c2ed9b37cb",
+      "receipt_sha256": "279db004dc11ffdc7c567748346ffcc450a44250989f4758ed231b3e70c3a278"
+    },
+    {
+      "asset": "york-market-southwest-rear-square-tower",
+      "kind": "lossy_model",
+      "source": "400fa8ea63cadef0ca5bea7a57631fde7f585784c7953be0ff82115aa4609ac5",
+      "output": "97b389a93da79892f16e5ddf3ca683f46263587089dac099e5069dbd352f39e2",
+      "receipt_sha256": "60b647b86afb46794f142caeb1f216e724b19b439a0250cc85a852c4bd057ae7"
+    },
+    {
+      "asset": "york-market-southwest-rear-square-tower",
+      "kind": "preview_model",
+      "source": "97b389a93da79892f16e5ddf3ca683f46263587089dac099e5069dbd352f39e2",
+      "output": "3cde3298cc1cdd3422289beadd0b501bef803922e31511620877524b0f4427bd",
+      "receipt_sha256": "36e7e569f17f879cdb3c89fcda71393a12478bfbb12ac353e6ccfa1c8ed5ad05"
+    },
+    {
+      "asset": "york-market-southwest-round-tower",
+      "kind": "lossy_model",
+      "source": "5dd697406afc3535df80833979387d508159ceb326f309117131a7bdc71ca329",
+      "output": "1c2076f0f44e47d06134fb3f64322f3d0c260607e193dd72ccb85d13395abb7e",
+      "receipt_sha256": "874f36dd264aea75279a9dc43403f14804aab7dabaa3b763a1eeef22a547cddb"
+    },
+    {
+      "asset": "york-market-southwest-round-tower",
+      "kind": "preview_model",
+      "source": "1c2076f0f44e47d06134fb3f64322f3d0c260607e193dd72ccb85d13395abb7e",
+      "output": "add3f8ee8cccb55ad667c424d3ed788973cbd94f67f9bdaa9ca72546e268561d",
+      "receipt_sha256": "4221c676f3bc271ef4ac4f74df5ddfe3e1656badb6b3a06f4462bd9db93cea50"
+    },
+    {
+      "asset": "york-market-southwest-stair-landing-turret",
+      "kind": "lossy_model",
+      "source": "3943e7f2507837bb6a3e4b35a7e29fcc36ae56d87bbd1976477be17432ea1fe5",
+      "output": "6d8e88728fa740fdf0fc4097693ec086700b9c3ea00e9fa6205b0b31f363f926",
+      "receipt_sha256": "11df2d68c3c5400bf50ffcc31b250b69af4727d9388d78bde113a8c01c60e7de"
+    },
+    {
+      "asset": "york-market-southwest-stair-landing-turret",
+      "kind": "preview_model",
+      "source": "6d8e88728fa740fdf0fc4097693ec086700b9c3ea00e9fa6205b0b31f363f926",
+      "output": "916cef338a5aeb3673c412c0d0a7167ce55356275b5804be4d41d1befe62667c",
+      "receipt_sha256": "c2bcaf7c2d7f875b13ba716c1c41a86c5eae3f2674c070076709683b776d1864"
+    },
+    {
+      "asset": "york-market-southwest-stone-arch",
+      "kind": "lossy_model",
+      "source": "44739f320164c164a379f2bb5337bb1b4626b0bc49e7e6fe3fa37251f20d1b36",
+      "output": "0f35972cf436e137bd58fce5077814ff96c3bfad1ec019fde401a6300ba0b21d",
+      "receipt_sha256": "ef413033355e39dec55bf209554faf4c5c9308d0be2453d8170ec147fa02499d"
+    },
+    {
+      "asset": "york-market-southwest-stone-arch",
+      "kind": "preview_model",
+      "source": "0f35972cf436e137bd58fce5077814ff96c3bfad1ec019fde401a6300ba0b21d",
+      "output": "6ac40106255c61b668d72759593b71e5f9fb864e3d19d371b18eb879a21e3e93",
+      "receipt_sha256": "e7ca5887469beb91edd40a4eec3124d5097d3d28d6e243c076d797b50ca68125"
+    },
+    {
+      "asset": "york-market-state-assembly",
+      "kind": "lossy_model",
+      "source": "9e6cc236a3ac3dec73cb8fdbeaf254a160c181e1c2cd501a812f11af6b811313",
+      "output": "2889b80415b0645b1437ad131b39c33ab75ca44a30be2b967fb175aac625d309",
+      "receipt_sha256": "20cbd20224ff630fcb758a4a7327ea2562542b70fe73740a3146bf764b6adc9a"
+    },
+    {
+      "asset": "york-market-state-assembly",
+      "kind": "preview_model",
+      "source": "2889b80415b0645b1437ad131b39c33ab75ca44a30be2b967fb175aac625d309",
+      "output": "1015cc9a6ece2cf14728f3aa7c570489f23c32169190de5298c5e5b99e78760e",
+      "receipt_sha256": "a61568d520d73cebfb1f5f8e52e3b630892afb5b627df10775861dc1dfdbb87c"
+    },
+    {
+      "asset": "york-market-stepped-green-canopy-stall",
+      "kind": "lossy_model",
+      "source": "28466bf4f2c51555a7602b70ad0c86a4985f8952edadb37200c3d64ee571a5fc",
+      "output": "6d7e20cafbccd932dc5084abc13e2e57d4d1611b34f9d84be8f86b7870530ed9",
+      "receipt_sha256": "14a45a0f8d079e65b801e6e5cf7bccefbb5ce7bd4a5d4762cea926bbd909efb4"
+    },
+    {
+      "asset": "york-market-stepped-green-canopy-stall",
+      "kind": "preview_model",
+      "source": "6d7e20cafbccd932dc5084abc13e2e57d4d1611b34f9d84be8f86b7870530ed9",
+      "output": "0350d977e1d9b46900be77b44c4a7d82c92fc0ad97c7259c63aaf04b0169acd8",
+      "receipt_sha256": "4c985cd987dfc75e94a77fd502a66f8f5c0506195f235c0568d8a4fa8fbaea2e"
+    },
+    {
+      "asset": "york-market-street-barrel",
+      "kind": "lossy_model",
+      "source": "c443ab3f96fbcb6cab6d59e110aa2cecd18e3b5bff10402ee840a51bdc4c1a9d",
+      "output": "560c4a52c1124b7ad91c063532d8040627c5edbf4542c1b72df022292666dab7",
+      "receipt_sha256": "d5ce7883475038dd8145259124c9a2b4b4875163dee13735e3c291bb674e59b7"
+    },
+    {
+      "asset": "york-market-street-barrel",
+      "kind": "preview_model",
+      "source": "560c4a52c1124b7ad91c063532d8040627c5edbf4542c1b72df022292666dab7",
+      "output": "fe1f85b05cb5c9a133f5060771675c11f11afddcacc3ab5b6c586f8f4ae6d407",
+      "receipt_sha256": "55239f54250e6882b8c2863d8776af23a8d94a0f7d769b7f4dd298ff3e7a5613"
+    },
+    {
+      "asset": "york-market-striped-canopy-pottery-stall-remainder",
+      "kind": "lossy_model",
+      "source": "74a1fb988becc0716699eb4dbe8fafb55ece4731dbebadeb57e893046eb2b0a7",
+      "output": "b4d553e2003c7959a9a50f4d617d306b3aa6e4f8cc57131e075b51d22f3b1fe9",
+      "receipt_sha256": "49a5f741ea8c0cc0dff0467b23e22a0a6e0570d7e06ff8f487ef4c291930810a"
+    },
+    {
+      "asset": "york-market-striped-canopy-pottery-stall-remainder",
+      "kind": "preview_model",
+      "source": "b4d553e2003c7959a9a50f4d617d306b3aa6e4f8cc57131e075b51d22f3b1fe9",
+      "output": "bb9d70288754c766028ff8c41108d24856850ce958246f9f88c43f7e9051cf6c",
+      "receipt_sha256": "a968c2aa4fc4974cbb7c8c51debad8d53f341e9a4ac2b72b9ad297c2cbd88a23"
+    },
+    {
+      "asset": "york-market-timber-house-striped-awning-remainder",
+      "kind": "lossy_model",
+      "source": "431b51aa7a123a1e2459d63ecceb6971334af811a040a011d4f9f80a6ca6e4de",
+      "output": "461a855325caf4698bd342d24cf6f40d5f3ed2bcc5536cb49879cf74fd3ac353",
+      "receipt_sha256": "4deb7628ecf43afe55fa5b942df3ab00a9cfaa84e656c0d40e28724ada562875"
+    },
+    {
+      "asset": "york-market-timber-house-striped-awning-remainder",
+      "kind": "preview_model",
+      "source": "461a855325caf4698bd342d24cf6f40d5f3ed2bcc5536cb49879cf74fd3ac353",
+      "output": "d7e5faeb157e9e187072abae798709dd29bb0440bd8e6fd6daac38c956c17058",
+      "receipt_sha256": "dc8f790c68b069e834aaf7d5b318313e6088dbfda686c5b4dafa4f353cad7fe7"
+    },
+    {
+      "asset": "york-market-wall-display-table",
+      "kind": "lossy_model",
+      "source": "25dab95c59a3c84c9b7fd72f0360e5f22876189c02f842b44def1b1e0452ae5a",
+      "output": "8e6b21df3d62b2ee63a840bfc45ea0a8afd7515e2171ec7e24b37f81911e81fb",
+      "receipt_sha256": "647b0b2a097ca972281c3376c6b6c1b1d5fd70496cdac617106409fb5bfa379d"
+    },
+    {
+      "asset": "york-market-wall-display-table",
+      "kind": "preview_model",
+      "source": "8e6b21df3d62b2ee63a840bfc45ea0a8afd7515e2171ec7e24b37f81911e81fb",
+      "output": "051d127398e123817951e652d2fc485998e61d6dadc6c637b4b9eb46d850a5c8",
+      "receipt_sha256": "e4473160be9e049e9dcc6c5bc763a6ea4b403f396ae6d2ba284d4e2684c05c85"
+    },
+    {
+      "asset": "york-market-west-display-table",
+      "kind": "lossy_model",
+      "source": "84f88cd6e6431b0e45157fd8185d0f909ad51c61ed2ed9991b3a63a9e7c0baf8",
+      "output": "bead5465ed1185fd7560a9275e99d83c2428a7957b4f7da353a42bdcfdc2a71b",
+      "receipt_sha256": "efe7de1030d5d77fa835b0bb35e9bbfcfa03fe9f37ee6732e1029e3e9bb360fc"
+    },
+    {
+      "asset": "york-market-west-display-table",
+      "kind": "preview_model",
+      "source": "bead5465ed1185fd7560a9275e99d83c2428a7957b4f7da353a42bdcfdc2a71b",
+      "output": "26370af2177a5749cc5e139d3548e3df1cd30544e7e39dd308b83ff4984d0911",
+      "receipt_sha256": "f5e2048d4423b1d91ed1173d2341c1db4ab8e9dc837c0085cef1d0d717c20825"
+    },
+    {
+      "asset": "york-north-garden-central-vegetable-enclosure",
+      "kind": "lossy_model",
+      "source": "edabfc1c2d1391b29877178ceb696e240b02699306482fbf3b53e56977875581",
+      "output": "648efff0e932c3543f1f9f2e858398313b5b7ba519a226d2c699633e97cba50a",
+      "receipt_sha256": "6de720c7bce82425b3a700bce829d557db1110568c51091a176b339658081f3d"
+    },
+    {
+      "asset": "york-north-garden-central-vegetable-enclosure",
+      "kind": "preview_model",
+      "source": "648efff0e932c3543f1f9f2e858398313b5b7ba519a226d2c699633e97cba50a",
+      "output": "3929a82007aa117cc33afe740c14bceff5b9a13c7c40cc990b17d5bfc934ba23",
+      "receipt_sha256": "dbc5aed6ec2fa86afd8db6379789c8a8dc5cc0d3589279bb1cc43c7318d10034"
+    },
+    {
+      "asset": "york-north-garden-fence-barrel",
+      "kind": "lossy_model",
+      "source": "00a58ade28e8b00e91e71c4a8a67e399a0c804cd717f053d4707358dfa0bb26c",
+      "output": "ccae5e4453bb4ef8ab6b2372627cf13f29f3c30fa25184b65aeee4f147f28434",
+      "receipt_sha256": "d4f74831148da1df946341c78fe2894a73d6f4853ab5cdfe3e79033f641e94cb"
+    },
+    {
+      "asset": "york-north-garden-fence-barrel",
+      "kind": "preview_model",
+      "source": "ccae5e4453bb4ef8ab6b2372627cf13f29f3c30fa25184b65aeee4f147f28434",
+      "output": "e373ac04953403842fdc53397e15dbe2ed01a68fb913f38c7889c8b0655dd609",
+      "receipt_sha256": "76bb3681b31990ae77204030ca51d36cb94b581192e1eaf9f097bf6098e1c983"
+    },
+    {
+      "asset": "york-north-garden-front-fence",
+      "kind": "lossy_model",
+      "source": "a9a52ca1f8debbde6663fc9b9c21f453260bbadea0ab8e7dd3ebe5724e547927",
+      "output": "4b36374a1270c5c11b0410b16e70c1d9bed31b70e47d900b63f4c3e6fd9b2158",
+      "receipt_sha256": "31cfbff45d5dcb20d7f3b8bd2ce48c4a9c6bfcd8e662fb352a1e9d8d3f1fe93b"
+    },
+    {
+      "asset": "york-north-garden-front-fence",
+      "kind": "preview_model",
+      "source": "4b36374a1270c5c11b0410b16e70c1d9bed31b70e47d900b63f4c3e6fd9b2158",
+      "output": "1a79e505f56d72c793fb227b93a2d983106d71657beb90b5ce7981f54ac15200",
+      "receipt_sha256": "479d6f3106ac6e38a1a901976f385017e0d27d5b30249ecbdd7b8d1a6eb7e765"
+    },
+    {
+      "asset": "york-north-garden-rear-wall",
+      "kind": "lossy_model",
+      "source": "57bf42e3036c4303b9278ad5d7cbbe5e0644a7f0ce7b5843dc97c56fde0224a6",
+      "output": "d435d99684349cdb0a6fa59912d124b5c479e0e3a520b4125bdfbe1e4e5ef13c",
+      "receipt_sha256": "d325664b59ca83be7a372088959baef8d39d278620ef288445a9bf1eaf2ae99a"
+    },
+    {
+      "asset": "york-north-garden-rear-wall",
+      "kind": "preview_model",
+      "source": "d435d99684349cdb0a6fa59912d124b5c479e0e3a520b4125bdfbe1e4e5ef13c",
+      "output": "05e741d2c3dadd11119383ed8230cdce8a01fd2576509cea4de16e7a10f97174",
+      "receipt_sha256": "69cec76558d69ae8f9141501563a95481a1b995ce185882ee29a9fe8f14a531c"
+    },
+    {
+      "asset": "york-north-garden-shed-barrel",
+      "kind": "lossy_model",
+      "source": "ff0efb9557ecb1f56ff302fc9fa0d32e57e529e65477b8f6a94081af3f0193c1",
+      "output": "cce37ed0e331c75ace0dd988db442c4f30c022a473889093040eaed123748915",
+      "receipt_sha256": "ed464c7c0b4936e1fae0495852e823beec78b90340bf9f6479d539bebddf9a12"
+    },
+    {
+      "asset": "york-north-garden-shed-barrel",
+      "kind": "preview_model",
+      "source": "cce37ed0e331c75ace0dd988db442c4f30c022a473889093040eaed123748915",
+      "output": "273f37eccf69b9aeaf12bf16dd951adc4b48d95b0cbc4b34958e3c36cdaef186",
+      "receipt_sha256": "7a8f569fa7a1e90118cf22b581276c9568f235a086e2c1e27eb44c6497895e4c"
+    },
+    {
+      "asset": "york-north-garden-shed-barrel-pair",
+      "kind": "lossy_model",
+      "source": "48037d610e9d68ad05111c126666525ca8b812e8e64b8428c6d6b3f9db46d764",
+      "output": "273eacdc1a480b7d161c4880d669fb9a298d44f64e3a9a5ea32649c22b7f3d41",
+      "receipt_sha256": "3798f2460fe75467acd3b7f7ccbfbbf4f3701286785cec7bb6c4181721049030"
+    },
+    {
+      "asset": "york-north-garden-shed-barrel-pair",
+      "kind": "preview_model",
+      "source": "273eacdc1a480b7d161c4880d669fb9a298d44f64e3a9a5ea32649c22b7f3d41",
+      "output": "b386dab360ac991522adc562aedc6408b9ab83b13f15f015d11bcd529bf7249f",
+      "receipt_sha256": "509598a4635bdd3eb282cd46814c21b6408e5142dba669692fee70e2b57cc7ea"
+    },
+    {
+      "asset": "york-north-garden-square-watchtower",
+      "kind": "lossy_model",
+      "source": "67242da485706b3b2353e773110a3b475a6c79c8138848c510b14d35bbe7985f",
+      "output": "1d4f41069cfe6a3d704997cf88b1a4b5f313642fdb29f1afba191dcf86926895",
+      "receipt_sha256": "c2397fdb1c9d9c8371e6c95784e7732d0e4bca7336d7e6faf5f522b6449baa56"
+    },
+    {
+      "asset": "york-north-garden-square-watchtower",
+      "kind": "preview_model",
+      "source": "1d4f41069cfe6a3d704997cf88b1a4b5f313642fdb29f1afba191dcf86926895",
+      "output": "9ea581ecf2c6de5f1c9e9c4439bea8c24de3867b44bade6e96bc700004be72cf",
+      "receipt_sha256": "86608ab19bcfcc845a51d76369d87fd8666994a983a0586d045b97e448c5097a"
+    },
+    {
+      "asset": "york-north-garden-timber-shed",
+      "kind": "lossy_model",
+      "source": "9d0b8b16a4b1ea31805e8cbe943e5470bfc483a9fbd06cb14a146695d8602a03",
+      "output": "bdb0ac8ff74625267c3284634f23a8c711fa938cd765eaba21ef9ac93f0dfa27",
+      "receipt_sha256": "2a6bc1ed1862fce2f2a777ff9e48dda6c5a410a93efce834cc0a5540acd1cc47"
+    },
+    {
+      "asset": "york-north-garden-timber-shed",
+      "kind": "preview_model",
+      "source": "bdb0ac8ff74625267c3284634f23a8c711fa938cd765eaba21ef9ac93f0dfa27",
+      "output": "f9a7784d3b32767750df482af1a686b72fa190195ef9bab4819fadbfa6ae5fdf",
+      "receipt_sha256": "4446c7d9a73d10274d5a8cd1dfe7b3c73530e2f62beb4690adfc65059675a21b"
+    },
+    {
+      "asset": "york-north-garden-tree-enclosure",
+      "kind": "lossy_model",
+      "source": "a227d2d80c62e39966a954b2f9a3b318c0268314b568914c6ee6c686b7183954",
+      "output": "adffcb1fb244a070be858a6fcad3101277a7a9162ee3e5519704d6b691e91a26",
+      "receipt_sha256": "f5c4355471c2ad01db32e5fea2a521a66813937c51e8c8bf6ce3047ab290eac2"
+    },
+    {
+      "asset": "york-north-garden-tree-enclosure",
+      "kind": "preview_model",
+      "source": "adffcb1fb244a070be858a6fcad3101277a7a9162ee3e5519704d6b691e91a26",
+      "output": "4be9140177825e439f06f0f6b6e2a061bdcc94b57ef0bdf11222801db449e76e",
+      "receipt_sha256": "640d7e6c2dec80d66563b1f5d88cb09be32be98f1cf6d1103b392ebea7e6a7f3"
+    },
+    {
+      "asset": "york-north-garden-wall-and-stair",
+      "kind": "lossy_model",
+      "source": "cfa370436b4929f0d54fde04770f398450d6d9f220eef187b02cf9206367c574",
+      "output": "d2fcebda0787cd196f955a67b194aa5cce6e6170d66310bce8d683c16c250790",
+      "receipt_sha256": "78e3cacfc160b2d7f803f22550da87efa5da77ba05184a08cbc32b258766f295"
+    },
+    {
+      "asset": "york-north-garden-wall-and-stair",
+      "kind": "preview_model",
+      "source": "d2fcebda0787cd196f955a67b194aa5cce6e6170d66310bce8d683c16c250790",
+      "output": "e3d1327c0c3a4082a38d77c9eacbe286ac3c01312492940656e3bf0cb1511549",
+      "receipt_sha256": "ea40d3ee7631990a96333c58e77ee3b57a0adbe36b8f70ab1a41cddc688bf6d5"
+    },
+    {
+      "asset": "york-north-garden-west-vegetable-enclosure",
+      "kind": "lossy_model",
+      "source": "527723c5af308c02545c40fb48cd9714994761c16c71a0bdbf2b9d525a0ed493",
+      "output": "12f318216f8c3952f1ba3ae99c68b9849c5cb9a14f7ecab7e8c495761f5e97fd",
+      "receipt_sha256": "abc44bd06f2d6278447862d27f116d7b839c0cfc16df6460e460121ff341ec47"
+    },
+    {
+      "asset": "york-north-garden-west-vegetable-enclosure",
+      "kind": "preview_model",
+      "source": "12f318216f8c3952f1ba3ae99c68b9849c5cb9a14f7ecab7e8c495761f5e97fd",
+      "output": "feab74b9fcc72d89b6bec7183aab166aa0c68e29d0d7840c42f0b7bc80d9fd16",
+      "receipt_sha256": "c96c6df5493e5b9e8b31f02d374be67ef86753fb9438a3fd2e652ea146adb440"
+    },
+    {
+      "asset": "york-north-garden-workbench",
+      "kind": "lossy_model",
+      "source": "e0998daa2cdda4695a79608df35b377c642066c8ac1a0ee95d20777f9a848231",
+      "output": "50f4575d8023a52f1f7db0f984c20278edd089f58abad79fd612902ff8aa6912",
+      "receipt_sha256": "7a2ccfcf804f053d74aac8e1cddc90306ba5f69f741d70edaf883d514af607f1"
+    },
+    {
+      "asset": "york-north-garden-workbench",
+      "kind": "preview_model",
+      "source": "50f4575d8023a52f1f7db0f984c20278edd089f58abad79fd612902ff8aa6912",
+      "output": "977c103efd67623c4fc85f05582e68d5c68078fd96bbf6e34b8abed703354ba5",
+      "receipt_sha256": "7c2d3108fe5d7c3b085365404741626c691c0d057d267a6fc44678e661d4ea35"
+    },
+    {
+      "asset": "york-north-precinct-boundary",
+      "kind": "lossy_model",
+      "source": "c8371b9ef626f316eb2f0f32ffc397a7490fc5c27825145d6b2db0ad3dd91cdd",
+      "output": "9ff7a2893b54ed59bb2ea65b238741eec109f28b88a96a69ce926c1d7775a293",
+      "receipt_sha256": "205fd4e5e556dddcd117319d62a39b108fd6b68c93a0dadf6eebd12d73ea1773"
+    },
+    {
+      "asset": "york-north-precinct-boundary",
+      "kind": "preview_model",
+      "source": "9ff7a2893b54ed59bb2ea65b238741eec109f28b88a96a69ce926c1d7775a293",
+      "output": "147ae2a7a169941f183ba1020fec254ea8d8b74965b416a3c272c99c5088a149",
+      "receipt_sha256": "3007cfd58e69ec689990e6c7aaa89d735fd321814a6d6cb92fb4958152e5d478"
+    },
+    {
+      "asset": "york-north-river-lane-barrel-on-stand",
+      "kind": "lossy_model",
+      "source": "b8c5e1ad0a3173a7f918a864179aa890fb501efdcf1a0f27d3288cfa6094acf0",
+      "output": "cfc6b529d5708f5219dcedbca9492dbe33c4e54e8c5942e393029fed556bb164",
+      "receipt_sha256": "972d7cc5c2325eb0d2444be7bd31c4489ca43a101cc45818efcd28ee7fff20dc"
+    },
+    {
+      "asset": "york-north-river-lane-barrel-on-stand",
+      "kind": "preview_model",
+      "source": "cfc6b529d5708f5219dcedbca9492dbe33c4e54e8c5942e393029fed556bb164",
+      "output": "2597416f67e02836e8b64e8c09a15d6727203b60b27a37244d0091dde55a20df",
+      "receipt_sha256": "1ab0d27050d56dd39ef803701d77b42c90bd7e86075ad886cd450f5819539355"
+    },
+    {
+      "asset": "york-north-river-lane-barrel-pair",
+      "kind": "lossy_model",
+      "source": "e5f94eb31bc1f76ad511b737b22236d1b962d26edc87445c0f61005484ea4b04",
+      "output": "b543203c4e6015923788e5c0a668ae990a2e90934d78299734a2932842922209",
+      "receipt_sha256": "18cb5647010da10e3a57e55105e637533f49cdf7b099cbea2f7e5d6e5e09eded"
+    },
+    {
+      "asset": "york-north-river-lane-barrel-pair",
+      "kind": "preview_model",
+      "source": "b543203c4e6015923788e5c0a668ae990a2e90934d78299734a2932842922209",
+      "output": "73a33f7142fd1e9fd61e50a193efb4674aef2a7ebcb59c445fafa2d5c537150d",
+      "receipt_sha256": "ccfa0599f3cef8c8d5dd09006b7b8eb5ce261548afbb73553adf8c8cba5aa40a"
+    },
+    {
+      "asset": "york-north-river-lane-cargo-stack",
+      "kind": "lossy_model",
+      "source": "9844343d6681c1e685955270c4f51da7601d4b33559940400331ee0180bdf67f",
+      "output": "0a5a4dbf09759f7b4fbeb7dc965e133190235abf6a7d95fc08b1c9ecdb26b797",
+      "receipt_sha256": "7b9a51bf27c665e2ce4eb4023badef2e2655a285e221eb32c602ea8f4f72b4fd"
+    },
+    {
+      "asset": "york-north-river-lane-cargo-stack",
+      "kind": "preview_model",
+      "source": "0a5a4dbf09759f7b4fbeb7dc965e133190235abf6a7d95fc08b1c9ecdb26b797",
+      "output": "b457d5c3f428cc64523bd6560c3824fedcc7237b7ab6ba16252044baaebfae3a",
+      "receipt_sha256": "c639be37461e41b0254e179a4e100add9b44e80a9710c026feb3045ac48870b4"
+    },
+    {
+      "asset": "york-north-river-lane-northern-timber-house",
+      "kind": "lossy_model",
+      "source": "f2127f542aec768863df7f0c92b5eea811b986824ac98485e43ccdca8ac29d16",
+      "output": "fc3a1a414297e4a2388c031a8ef13efc0f9fd8ba98f29fe49606310a2cf1b2d9",
+      "receipt_sha256": "165c6d42ae6461f16a61d787c4ddc9f6173a22c2ced26a4c5a9096e7e69ac64b"
+    },
+    {
+      "asset": "york-north-river-lane-northern-timber-house",
+      "kind": "preview_model",
+      "source": "fc3a1a414297e4a2388c031a8ef13efc0f9fd8ba98f29fe49606310a2cf1b2d9",
+      "output": "52467f4a9f10fca08f2c4c5610d579b878e4a7cdfe4f3a5d72e551708855802b",
+      "receipt_sha256": "d170f99e0e384b5db01969de4e19877ace14f87526b9e785c25ba9fe642579bd"
+    },
+    {
+      "asset": "york-north-river-lane-northwest-house",
+      "kind": "lossy_model",
+      "source": "2546fa9d41d6944340ba6f9a70d49b7f6b5955163bb6d0db7af3be29f5d178f1",
+      "output": "5f33da9d2f732e7d5fb73cbe1bdcabc3efea1998be07cbed235422cc690a7b28",
+      "receipt_sha256": "d086f8595dd67491050d7267c09742f0416fb12e4a2c22d3f77940442a645dd5"
+    },
+    {
+      "asset": "york-north-river-lane-northwest-house",
+      "kind": "preview_model",
+      "source": "5f33da9d2f732e7d5fb73cbe1bdcabc3efea1998be07cbed235422cc690a7b28",
+      "output": "52d4e06d188de9f1d9cbec6bf53cf6f9046c317cdae2adf233b8f04b79c481ba",
+      "receipt_sha256": "7d138e57787f8aeadb8d2f98b24a2b1344bb0b483971afd32b09e91580e4f2a3"
+    },
+    {
+      "asset": "york-north-river-lane-rear-timber-house",
+      "kind": "lossy_model",
+      "source": "33b6c326e3a056a7821a1510906302eaf04e931d4bee05d600e7dc7e416da51a",
+      "output": "50b51a3fff19a3f6b058c38649c33cabf7701f2d4ce285a9cbff27f96f0592c7",
+      "receipt_sha256": "c8e2be73ab0ac086c3f1c04ef2fd2089ad1006beae26a7927647959822481f42"
+    },
+    {
+      "asset": "york-north-river-lane-rear-timber-house",
+      "kind": "preview_model",
+      "source": "50b51a3fff19a3f6b058c38649c33cabf7701f2d4ce285a9cbff27f96f0592c7",
+      "output": "f9c002d71ea8b3b1dac4d78ef39a1009d079b9a36bb349c99cbca4293c214a60",
+      "receipt_sha256": "fec7763be8c3a3b9d84baa53b901e3116f43e5ff0e1b86c7f8cd48dbe750a05d"
+    },
+    {
+      "asset": "york-north-river-lane-round-tower",
+      "kind": "lossy_model",
+      "source": "b6c21ba0c29a9844f5b9ee3de550e79d064c6e478d45ca127a0246f8be7da5f2",
+      "output": "8f4e9a78a7ca51ed97d4117990378d1110a7cd1d5b4eb9ec9d2e10e71d9c223f",
+      "receipt_sha256": "2a9fc0b119b9e27606604e463e83b8d78d0d83c6cf6a636c7d5a65884b407fe2"
+    },
+    {
+      "asset": "york-north-river-lane-round-tower",
+      "kind": "preview_model",
+      "source": "8f4e9a78a7ca51ed97d4117990378d1110a7cd1d5b4eb9ec9d2e10e71d9c223f",
+      "output": "3b840f1a06a13129c20774eebd55a3c5e163c22f4dcbf0022f8335d7922ba01f",
+      "receipt_sha256": "64a8dbb72877fd9c0992244e60b557ec8f301bb57538c81bfc3e04ab7c748215"
+    },
+    {
+      "asset": "york-north-river-lane-shelf-and-chest",
+      "kind": "lossy_model",
+      "source": "fd239846094427a6b5074407d5f9af8802fb1aa48601581d7fce8983edb39d53",
+      "output": "5cfcd5597b89b9596920ac34a84850ea670a2ddce09e97f8f36fdeda574e77e9",
+      "receipt_sha256": "4d91e2a212036b181a430878dccf1a8bb28a7e1f4e0c3af2019d039d47d0776e"
+    },
+    {
+      "asset": "york-north-river-lane-shelf-and-chest",
+      "kind": "preview_model",
+      "source": "5cfcd5597b89b9596920ac34a84850ea670a2ddce09e97f8f36fdeda574e77e9",
+      "output": "97b958716fa3b385606430ba717ddfe62c9d1f2b9f739cb7a787b9fb8368f71b",
+      "receipt_sha256": "161fb19f6c31e01a8ee27fb16c30fc5c1feb7f407acac1b3eb73f4493c5cfa0e"
+    },
+    {
+      "asset": "york-north-river-lane-stone-house",
+      "kind": "lossy_model",
+      "source": "c94862761a7684fa5a736d181618589a53b25c87ad8101169ff09ef07e1f939b",
+      "output": "fef288f911605537c095bf46c1239ca4cfe0528ef156b1981302a09d1f4d5754",
+      "receipt_sha256": "b25be577e7c4e8c93e516513747b97343ca8c2fda18cd1686041243c7ccfbfa4"
+    },
+    {
+      "asset": "york-north-river-lane-stone-house",
+      "kind": "preview_model",
+      "source": "fef288f911605537c095bf46c1239ca4cfe0528ef156b1981302a09d1f4d5754",
+      "output": "66595ee93035d158e8648e3e0e4523c3e8ed061f1fa5631a5cf3db76bb84b52c",
+      "receipt_sha256": "75813a3fcbc6f8376631c13f6cac46da4c02fa836e169aadd751d17d7901f112"
+    },
+    {
+      "asset": "york-north-river-lane-west-low-house",
+      "kind": "lossy_model",
+      "source": "11908856936bf9173e235b9cd57a7a05e52aa5ea1184c502af4c99b08121110e",
+      "output": "786b5f82c9f3b73a6ae09f929b38dc77055667dbc80d6a203b3b3034bbb474ef",
+      "receipt_sha256": "d05958477c33e13bda09cbb87725df03492faf2afcadb032e697877ab24be160"
+    },
+    {
+      "asset": "york-north-river-lane-west-low-house",
+      "kind": "preview_model",
+      "source": "786b5f82c9f3b73a6ae09f929b38dc77055667dbc80d6a203b3b3034bbb474ef",
+      "output": "2d548bf60bc7bd7009e13a75ab3ce5a2aee23c1d2fbff8d25b0ed57b66c6266c",
+      "receipt_sha256": "4ffeb7778f33a33385a1c9ae96446ac6c6cd10c2e0af67c3c11b8663d5b35725"
+    },
+    {
+      "asset": "york-outer-east-conical-watchtower",
+      "kind": "lossy_model",
+      "source": "2cfa277c6b00a7fb9fb7b665a476638dccaba109311c097d91981008861d0e9d",
+      "output": "3ffda9b5418e2a568060b01df2b0037e996d27365f46f80cb37165cd72f36229",
+      "receipt_sha256": "9a3f03d302dbd908b7f540e012be3994bf59ae04c2308a3dc8df366a7e4ca569"
+    },
+    {
+      "asset": "york-outer-east-conical-watchtower",
+      "kind": "preview_model",
+      "source": "3ffda9b5418e2a568060b01df2b0037e996d27365f46f80cb37165cd72f36229",
+      "output": "c5a7c586798783c4bff68b279948e41ac38df50864a04f29257ec570d8c0444a",
+      "receipt_sha256": "7afcdb233ba26c9638d6bb2006f3e9cb39f62058b86e05a4ec903c0577d8ff34"
+    },
+    {
+      "asset": "york-outer-east-middle-round-bastion",
+      "kind": "lossy_model",
+      "source": "e2c20b6bb7bd001068130ebc597ccb4650fc31c7cf978bbc9e130888d982f6b3",
+      "output": "b0c9485644e967a73b94f6bd23798cb893ddbf1d5857b5bfdda22f302e9e3916",
+      "receipt_sha256": "81f0d1b41e9e983222e79992e018347ab46a55d781b75c0bac8254c28d576f50"
+    },
+    {
+      "asset": "york-outer-east-middle-round-bastion",
+      "kind": "preview_model",
+      "source": "b0c9485644e967a73b94f6bd23798cb893ddbf1d5857b5bfdda22f302e9e3916",
+      "output": "08ac4c9ba180a0b88661ebaa9c8fcc0b5b6af43fe9f54590bf3d5e45ba273e1f",
+      "receipt_sha256": "d48d0b23452aa86ee95fe626418e4cbc9799f3add4ad97391217d40ef76d9621"
+    },
+    {
+      "asset": "york-outer-east-upper-curtain-wall",
+      "kind": "lossy_model",
+      "source": "f7bd3b0784ea9e2e8a2ca020d92d0350c3ad238d90fc803c30994ecdb17faecd",
+      "output": "8947275a7eaa15c22b846b56196563d543a0c87d9f8d92cfb8d3bf1d81b89c89",
+      "receipt_sha256": "cf98de193799f55b8f23cfd771ed4ccbb5fc0c61c9b5b0ceba00a68044f36fec"
+    },
+    {
+      "asset": "york-outer-east-upper-curtain-wall",
+      "kind": "preview_model",
+      "source": "8947275a7eaa15c22b846b56196563d543a0c87d9f8d92cfb8d3bf1d81b89c89",
+      "output": "31a07b110af9b1f3a35c4a1288898e2becc6e3fb148d18751c83aa2ae79d8159",
+      "receipt_sha256": "39a03e0baaacd553d47658e43350bb53d0e0b0a73cceb9ef70fc79eadd1351be"
+    },
+    {
+      "asset": "york-outer-east-upper-wall-stair",
+      "kind": "lossy_model",
+      "source": "e57afd58a3afcfcfc0e99d25aa8b804d67842865a33a90fe7db3c5baede8c821",
+      "output": "9304fe6ba9531615fa6b28aafe37dd63f99a611179001fc5e0fb1e686b3c271e",
+      "receipt_sha256": "9904616b3632b62b366788b23d36f3f9ad566b0fe78c7ffa1784bb70244b236e"
+    },
+    {
+      "asset": "york-outer-east-upper-wall-stair",
+      "kind": "preview_model",
+      "source": "9304fe6ba9531615fa6b28aafe37dd63f99a611179001fc5e0fb1e686b3c271e",
+      "output": "a0420ad81ccd91c6d85cdee098f1afd3d27c51999d65459727e37452ea52cdc3",
+      "receipt_sha256": "80f19af1445b9855dccbc8dd244fed24fcbb5d5bc047b90e335375ae2094b260"
+    },
+    {
+      "asset": "york-outer-east-wall-stair-passage",
+      "kind": "lossy_model",
+      "source": "dbc5a328493118c93840f7f21ef9f843c9ab746ae3941a71381d38a3c4efc1e7",
+      "output": "3516c62c1226303f1f385314ebcbe49bc4ca1ece0212037a75c60abbb48c8059",
+      "receipt_sha256": "af81aaf30e70c4907d6d9f99231a54906b8e80f12fd3d860353165da257539b8"
+    },
+    {
+      "asset": "york-outer-east-wall-stair-passage",
+      "kind": "preview_model",
+      "source": "3516c62c1226303f1f385314ebcbe49bc4ca1ece0212037a75c60abbb48c8059",
+      "output": "cc5a9708b690b8c48b6d75cc99a1cf726537ae0316a8a39c453ada10bc7df4d9",
+      "receipt_sha256": "6612340e42de6d4b9061b81d161e978614d32f0b8e07d25643f3f05ecdc60b4c"
+    },
+    {
+      "asset": "york-outer-southeast-round-bastion",
+      "kind": "lossy_model",
+      "source": "b5aeb8b71132ae4fddf48744e592eaadc1b04df657f93ca706d1e232db5cd5fb",
+      "output": "0315cb0eb42a56fc62251ee1ff988189ad8755b9880b23fed25a6cd6bd98548f",
+      "receipt_sha256": "089d27d54e0442486b6122a16114bc2b2e48841b4cf8d1f9d0debb95a30736b8"
+    },
+    {
+      "asset": "york-outer-southeast-round-bastion",
+      "kind": "preview_model",
+      "source": "0315cb0eb42a56fc62251ee1ff988189ad8755b9880b23fed25a6cd6bd98548f",
+      "output": "bca05c61e880ed0fc3ce284a23236113730b685580168b4bbdc5aa4b680db976",
+      "receipt_sha256": "23cb2d9f3b8809fb193584e72a5b87803f8db40fa2e24621b8fe8ae8ef3f1b8c"
+    },
+    {
+      "asset": "york-outer-southeast-wall-stair",
+      "kind": "lossy_model",
+      "source": "7dca6897205bfc197e4972df19f3c6bbb6744439c9845d3c7a0ec7a97ffa5317",
+      "output": "95f645d6a46d8c0a22d558d3a4830da55e2b48dee29907fc5af58d86d23e4636",
+      "receipt_sha256": "72ae2b2df098012e5036f3924002747d987ef45d74c504c0a86b5d98cad7fa43"
+    },
+    {
+      "asset": "york-outer-southeast-wall-stair",
+      "kind": "preview_model",
+      "source": "95f645d6a46d8c0a22d558d3a4830da55e2b48dee29907fc5af58d86d23e4636",
+      "output": "af193bfcb2897078767e36c8c59f5013799b3fdd66010571a9ed7a2946a2b043",
+      "receipt_sha256": "0367ed930afb043eababe897f044d53bffcdd75a2841f44ca4b01d544a3e4540"
+    },
+    {
+      "asset": "york-precinct-causeway-ivy-covered-house",
+      "kind": "lossy_model",
+      "source": "8eb9e64c0c1d237fcc9a1567e8f995ac1deb1bbf1a93ad5c88569b31194579dc",
+      "output": "8e115efb3ec7879a5d547abb30ab40f94e5a8266c26cb3e2103be31f2aa69129",
+      "receipt_sha256": "76f5a16ebeab6e95795448aa3201f4faab09a500960666728789771659c01cbf"
+    },
+    {
+      "asset": "york-precinct-causeway-ivy-covered-house",
+      "kind": "preview_model",
+      "source": "8e115efb3ec7879a5d547abb30ab40f94e5a8266c26cb3e2103be31f2aa69129",
+      "output": "eea5502bbd2b9eeedd857d69fc5e3bf45f15cfd10fcb4cdd684e7af7d949a91d",
+      "receipt_sha256": "8b1e9742972a9243fda9a89da6541e9e3d8cbcf43c5108d631c123998f4d99dc"
+    },
+    {
+      "asset": "york-precinct-causeway-stone-annex",
+      "kind": "lossy_model",
+      "source": "7635642814e18c01f89897b148265615577034da7451beb533c48c06a6df7d1f",
+      "output": "9957dc4818e7a60975bf0b7731dd96dcf1eac65431cf7b08275a6e3f69ca78ed",
+      "receipt_sha256": "5973d8bc99556c8f5459d0d27b23668f561c7906cdfe1a43a9bda1ffce1012d2"
+    },
+    {
+      "asset": "york-precinct-causeway-stone-annex",
+      "kind": "preview_model",
+      "source": "9957dc4818e7a60975bf0b7731dd96dcf1eac65431cf7b08275a6e3f69ca78ed",
+      "output": "e93da3663421bfc1b193897fb06cd2be3e20834d977e1b994799be46e4c66017",
+      "receipt_sha256": "d76c5c60bf2e9fa4c63c62e95d86cfdf6f04db68335e3114a2a885b821aabdbc"
+    },
+    {
+      "asset": "york-precinct-east-curtain-wall",
+      "kind": "lossy_model",
+      "source": "ee1eca4c5462e6e1e8eb399c3796927a08151ac69450c72b48eed0f0edb5d76a",
+      "output": "9ab61acec9c42f98a141aeb56d14dcf82d2fb77611dcc94cd2e83f0e343a1426",
+      "receipt_sha256": "57edb70f1dd03e46a88c9c1a3b1de6d609909842dc594a44d4bb98ab3f643cb9"
+    },
+    {
+      "asset": "york-precinct-east-curtain-wall",
+      "kind": "preview_model",
+      "source": "9ab61acec9c42f98a141aeb56d14dcf82d2fb77611dcc94cd2e83f0e343a1426",
+      "output": "21bdcfec60fc5376435f2678274eac756f65a09164858d59e8890241ef4addfc",
+      "receipt_sha256": "e4dd040422d7d57fafb71ff8e0fb287411e5338e0113a66f9ac7d86f5fc93ed8"
+    },
+    {
+      "asset": "york-precinct-east-gate-boundary-wall",
+      "kind": "lossy_model",
+      "source": "966d30693f625a6cff158e1368c1870cb0bed41144f711e19e5d9b72e66f6969",
+      "output": "c30b597547da75122f914f7d1448394f51255c4644082c8e4a7d6489452a0fe3",
+      "receipt_sha256": "a91479e95666f4ac3a941c397bb3cb8d217a32a7ff2a0ad959e9cdbd3395fedd"
+    },
+    {
+      "asset": "york-precinct-east-gate-boundary-wall",
+      "kind": "preview_model",
+      "source": "c30b597547da75122f914f7d1448394f51255c4644082c8e4a7d6489452a0fe3",
+      "output": "104e4e0517bb23f0819ca0b694cacf04a512af1172710c40c2ddb1190991cd4e",
+      "receipt_sha256": "146ac93a3f63ed3ae09f05c8ec4bd1da351b6ae70d99be9d5c23b48333de9fea"
+    },
+    {
+      "asset": "york-precinct-east-gate-passage",
+      "kind": "lossy_model",
+      "source": "f431aba8cf01182a226298648c3583afd5701cb9cd2d150b667348b9217520f0",
+      "output": "ad327b4a75e506853457521c9085cc28d5b79686e6669bb61c3bad9fd0ff3208",
+      "receipt_sha256": "d6481d3673b6735a6152929b140da21791402bf19ce8cff978f0960171b57cc6"
+    },
+    {
+      "asset": "york-precinct-east-gate-passage",
+      "kind": "preview_model",
+      "source": "ad327b4a75e506853457521c9085cc28d5b79686e6669bb61c3bad9fd0ff3208",
+      "output": "c05e1937197da202a6aa71d84725caea84e291c86479748398168b99e9898d55",
+      "receipt_sha256": "7057ebb8c7fbe7bd48309083b8babbc7724e32717a2fc2092fddd8ef78b90fcc"
+    },
+    {
+      "asset": "york-precinct-east-roofed-gatehouse",
+      "kind": "lossy_model",
+      "source": "06dc16198b66ae4370bc6da8af34933b4493a6ff8bb9972543119c6dc06e4722",
+      "output": "6167e181e07a71eb71865eb854d4cbb678307631a5b5e8f30950253c381e4912",
+      "receipt_sha256": "11b8fbe85428f9461c8c86df1525bcf4099d8fc272b47ff3baa686a0fe0633c2"
+    },
+    {
+      "asset": "york-precinct-east-roofed-gatehouse",
+      "kind": "preview_model",
+      "source": "6167e181e07a71eb71865eb854d4cbb678307631a5b5e8f30950253c381e4912",
+      "output": "71183fec3b96088f66cf5466c801c89dfec99938f83486fc63f22b9cc98a50f8",
+      "receipt_sha256": "ef2367db5941c8c5be3b27a2985035a1dca5cfa167ee17d849b87a0d6d4c635e"
+    },
+    {
+      "asset": "york-precinct-east-tall-square-tower",
+      "kind": "lossy_model",
+      "source": "21fbeed8594f6af795219c846780ca227d7651fe2df37c38e8ad6613c3fecc51",
+      "output": "99214a97244b0f91a76b27383583aa00a5c4ccb63f0ee8189182891694b404cd",
+      "receipt_sha256": "2a48f72f64eb2de473636ab5dd5fbbb9a4dd945f034d42e4fe190bd46e09487b"
+    },
+    {
+      "asset": "york-precinct-east-tall-square-tower",
+      "kind": "preview_model",
+      "source": "99214a97244b0f91a76b27383583aa00a5c4ccb63f0ee8189182891694b404cd",
+      "output": "03f37cbee638ced582f4b6cfba2a6ba034177ee6c5a15774b729f32bb3ba6088",
+      "receipt_sha256": "db3750792de52f7fbbec0ee7441ab68c1df44df92f592bf17cebdbb81a57b2e7"
+    },
+    {
+      "asset": "york-precinct-east-timber-crowned-watchtower",
+      "kind": "lossy_model",
+      "source": "99360dc7617464941b6f01fa2bf68592cc1d845e8a41cc121771ba5d31507636",
+      "output": "073379d3847e8c900fda7f5d35c34de1d3e528925a190641eca130284baf01d1",
+      "receipt_sha256": "6eb41c104cdf1b4520de09636d3317034eb41735464a30a7c36a568095136ab7"
+    },
+    {
+      "asset": "york-precinct-east-timber-crowned-watchtower",
+      "kind": "preview_model",
+      "source": "073379d3847e8c900fda7f5d35c34de1d3e528925a190641eca130284baf01d1",
+      "output": "b9037b77d7d5970da7cf58fc41c7624f146b8faa6420980953cd33d2a2d7b1a7",
+      "receipt_sha256": "6e2d14f6d1b9c716f99758cba732a4e72684ede21bd0dec9da7ac961d5a5d8e6"
+    },
+    {
+      "asset": "york-precinct-east-wall-stair",
+      "kind": "lossy_model",
+      "source": "7067d46f61bf48aa415da78a88fff2e1f604b12187cc5de5f3780dd26e4b803f",
+      "output": "1f623a72cbf9b68354c419af5323adbe4fe70be9ffdd21771a45e79d924ebcad",
+      "receipt_sha256": "5506f0f89c16f8f8b62c3237bd0020b55784b0be266236da4b1925368498db0b"
+    },
+    {
+      "asset": "york-precinct-east-wall-stair",
+      "kind": "preview_model",
+      "source": "1f623a72cbf9b68354c419af5323adbe4fe70be9ffdd21771a45e79d924ebcad",
+      "output": "1d94478e8927a6b5bec4a06bde3b10a7fd9df8501a8569d9a429e8f87124926c",
+      "receipt_sha256": "85f582cb64b3ef096b5a58173a3896cc51fb2a32a38c74a8d36006e1d4de00ef"
+    },
+    {
+      "asset": "york-precinct-hall-east-tower",
+      "kind": "lossy_model",
+      "source": "a7a992dba80940de69544fef45821eb8512617a653868e14b5b3e07538844c9e",
+      "output": "65f8efc54b3c62c9c4497464f2c208a8b61cc9ccc9aced6fb7729ce2fc21314c",
+      "receipt_sha256": "abbe8d28a9c73021a1c334a69769a62c1d5bf25087e9c326e3fb5d192a7646d5"
+    },
+    {
+      "asset": "york-precinct-hall-east-tower",
+      "kind": "preview_model",
+      "source": "65f8efc54b3c62c9c4497464f2c208a8b61cc9ccc9aced6fb7729ce2fc21314c",
+      "output": "c3318b8bc673fe4bfd1bed39a1e51de44da9318589a067688edd380fe8a65fce",
+      "receipt_sha256": "44bd790d0e41a4361617d8ab52722fcae6d105c9b2df96d0a6cb6c23b790f8ce"
+    },
+    {
+      "asset": "york-precinct-hall-west-tower",
+      "kind": "lossy_model",
+      "source": "2d7828108810035a762187dc5e18b2b0d7b415f4e7f2ab150f10427aa3ce79f9",
+      "output": "8b6cd4d9d86f3d34ec4a2c3e618bbb8f6de0ceb2119faf29391631d3f3717198",
+      "receipt_sha256": "01a2fcc367df0a88752a8d3750c6fb7ba9c3b54385e017c79663a07b344d4c8d"
+    },
+    {
+      "asset": "york-precinct-hall-west-tower",
+      "kind": "preview_model",
+      "source": "8b6cd4d9d86f3d34ec4a2c3e618bbb8f6de0ceb2119faf29391631d3f3717198",
+      "output": "39ff8c0378d8071286a321cd56518fb959af1f50e8b11d448b7f6eb8cbec9325",
+      "receipt_sha256": "57ffdf811113e28479b334e1fac351857868a8a881c23404618ec51c52c0252b"
+    },
+    {
+      "asset": "york-precinct-north-connecting-gateway",
+      "kind": "lossy_model",
+      "source": "0763d8dcf52f437e544b0f10c88839ec66aa2abf39a090fa5df17d7e2ce7e0a2",
+      "output": "8054b457271b0d99af66cea636871c8b06e0a3bcf781e13d2bde17042cfb0824",
+      "receipt_sha256": "58832857c1e562c1fb61c7d4c9fd0047acb6fdc54eae35c6b5673b2110595139"
+    },
+    {
+      "asset": "york-precinct-north-connecting-gateway",
+      "kind": "preview_model",
+      "source": "8054b457271b0d99af66cea636871c8b06e0a3bcf781e13d2bde17042cfb0824",
+      "output": "3893d183cb0b7abc5d7e83cc9567d53077f22bb5ac1e71cebf66f99073340063",
+      "receipt_sha256": "6d5e5f2700bc59cfc9e1327cedf63f77d0eda859f191b7d7c022b1b354d30181"
+    },
+    {
+      "asset": "york-precinct-north-hall",
+      "kind": "lossy_model",
+      "source": "461b5590d282e3c41181775acfae5a46aae3bc85626d53ca044752c692334f0d",
+      "output": "7199bcaa0cb10f0771607fed86b61931ce2e72fbae89d25edc3d38dc83d13618",
+      "receipt_sha256": "c04552ba598e8d273f4eeb473223faaa51a0361dc3f7978bea3b393e9c800c5e"
+    },
+    {
+      "asset": "york-precinct-north-hall",
+      "kind": "preview_model",
+      "source": "7199bcaa0cb10f0771607fed86b61931ce2e72fbae89d25edc3d38dc83d13618",
+      "output": "81b384007ea17c88ad5fb6b28a9121937d92669b411b2c69dd230bff8a316681",
+      "receipt_sha256": "cd26bd87634d2b28f1b4bbf383ee12e3385c3e09d3d3b2502df70f74a6709cdc"
+    },
+    {
+      "asset": "york-precinct-south-central-round-bastion",
+      "kind": "lossy_model",
+      "source": "9c9b3f96f880de0488e88955fe2b59ebf71607d73d823489416377bcab26564f",
+      "output": "86e66b3fd8c3008bc656b26d854ff175838acb0a06d9cbdfe7c737ab0c49644f",
+      "receipt_sha256": "9b1ee53d976d72bd46d8a29cd6bc85d400319f24c69e54e5cff998fd45631861"
+    },
+    {
+      "asset": "york-precinct-south-central-round-bastion",
+      "kind": "preview_model",
+      "source": "86e66b3fd8c3008bc656b26d854ff175838acb0a06d9cbdfe7c737ab0c49644f",
+      "output": "3048258d6d9bb0fc013d51695365a15511fa012d743af40060605e926da3c8e5",
+      "receipt_sha256": "88d3acba0b4a57c1029fabb7d41dea842e82a0dee69b6d92a47c4b81af495f5c"
+    },
+    {
+      "asset": "york-precinct-south-curtain-wall",
+      "kind": "lossy_model",
+      "source": "306a58df2e97badd5df1cb925e2d6edea5564c832fc6af74de1ab8f66602bdeb",
+      "output": "5925b03f82e9592abc9354aa4e11c1048e9dbffa23dc0d07824f8b75a0f869c6",
+      "receipt_sha256": "7a844eb17505bd66a39d528afa1b93137cf91cf9a112edb1df015ad2b2d99445"
+    },
+    {
+      "asset": "york-precinct-south-curtain-wall",
+      "kind": "preview_model",
+      "source": "5925b03f82e9592abc9354aa4e11c1048e9dbffa23dc0d07824f8b75a0f869c6",
+      "output": "1cc30d68d49fcaca100767fc096248b3e0f661f74a8b9ad66481e3e019655966",
+      "receipt_sha256": "957d0129843385f847af09b3245af4fbf845550a83a11324c5c432a039f33234"
+    },
+    {
+      "asset": "york-precinct-southeast-bastion",
+      "kind": "lossy_model",
+      "source": "45e3dc4e5955166db8fdb0698296b42957ec549fbb1af3cbe9c5b62a6d27d475",
+      "output": "cdadead851b5c7ec71bed47f9cccddd2e6d9f7944522777473b31299ebc52813",
+      "receipt_sha256": "a0dcf00dc85f3ee0fac8726bb13806b78be35697f41de7475f713bcd3aa5522d"
+    },
+    {
+      "asset": "york-precinct-southeast-bastion",
+      "kind": "preview_model",
+      "source": "cdadead851b5c7ec71bed47f9cccddd2e6d9f7944522777473b31299ebc52813",
+      "output": "611ba91ec43df521b279651d876f2fff89880d2679f85517dd7931026ffb23e8",
+      "receipt_sha256": "fbeb408a91f6a9254e932f55c73a92912b0e9c57ee9295a69370c5e1edcb8cef"
+    },
+    {
+      "asset": "york-precinct-southwest-curtain-wall",
+      "kind": "lossy_model",
+      "source": "6f54f253ea2a62b03e828e3ce5780ade2c81f96df4e3e0609e3b9206565afb7c",
+      "output": "ea686a63210178d3855be917c5c8baa67c85d0642eda742de1668325f1a41a8a",
+      "receipt_sha256": "038a64f82388cf0f8d14e09aaa60a9f390806b9e8dc1183cd04d519be21f29a0"
+    },
+    {
+      "asset": "york-precinct-southwest-curtain-wall",
+      "kind": "preview_model",
+      "source": "ea686a63210178d3855be917c5c8baa67c85d0642eda742de1668325f1a41a8a",
+      "output": "5a6d88ff3376c469a09b7b825caefd660a694859c27b0d8c388077a5f821bd78",
+      "receipt_sha256": "246170149c7821f3a69a5067fc7505d010aac6c1b2296c3e7f4387fc21730dd7"
+    },
+    {
+      "asset": "york-precinct-southwest-round-bastion",
+      "kind": "lossy_model",
+      "source": "93939dc224b0721d4f4b55a721f5a81c9e91e5334afacc4d80daee1eeecdaf57",
+      "output": "2fbeeeac78ba06fb05a5d58d453b949e763b13bac5c8e9346691eaf21830bb90",
+      "receipt_sha256": "5b7df8e1dbaf8ea30fb92ede2de5733beab00442d04966a02143a68e6f37d936"
+    },
+    {
+      "asset": "york-precinct-southwest-round-bastion",
+      "kind": "preview_model",
+      "source": "2fbeeeac78ba06fb05a5d58d453b949e763b13bac5c8e9346691eaf21830bb90",
+      "output": "80ad8472d70b774dd3e2d951bc705cee3c5bfa3fb73d5256c65ecac938d66328",
+      "receipt_sha256": "092b07c8380a781ee26bccc6cde1ad05cd16a9ef5ffcf6ddfd811feea3cdd433"
+    },
+    {
+      "asset": "york-precinct-southwest-wall-ramp",
+      "kind": "lossy_model",
+      "source": "b9f7876329608f354189e2609c35577fec7ad1e9726f4379821576ea9ea9abd8",
+      "output": "fd84ed1a9fb38e59ba437fdfd7724c4cfb4ae8d0f0e251e16dec557a249a8731",
+      "receipt_sha256": "169401c48e87dd9cebfdf03359abbbdaa01be15bf8213856654bc15d099106fb"
+    },
+    {
+      "asset": "york-precinct-southwest-wall-ramp",
+      "kind": "preview_model",
+      "source": "fd84ed1a9fb38e59ba437fdfd7724c4cfb4ae8d0f0e251e16dec557a249a8731",
+      "output": "0a15ae1ed03aa76b3087b78df0162b99316f96cb759e1b5b1b19ee8f9795a17b",
+      "receipt_sha256": "88e40e68ad16078f154f6f5d7913c95f2ad783ee461d95b5ac7b83e916249182"
+    },
+    {
+      "asset": "york-precinct-stone-causeway",
+      "kind": "lossy_model",
+      "source": "ae64290bb5936fc65edcd25584eb8bf0e77b6531feab84a420c141f73cdfffd1",
+      "output": "25c713d92392f3856e155c2775af1b2d0fffa60d00bb656f8086bd66f1112e06",
+      "receipt_sha256": "a75ed388b06992fa2b92ab188dc1bcb2c45b93b191472bc5e29bd5060749d6d2"
+    },
+    {
+      "asset": "york-precinct-stone-causeway",
+      "kind": "preview_model",
+      "source": "25c713d92392f3856e155c2775af1b2d0fffa60d00bb656f8086bd66f1112e06",
+      "output": "ff17bd8c89e1fe27ee7904f7a1532b135816e6373558696f4368228a31b6a565",
+      "receipt_sha256": "b51e6fbe9924903c474b24f28df418ad3a7b0c25cb5fe7fbe70fba526bc461af"
+    },
+    {
+      "asset": "york-precinct-west-great-hall",
+      "kind": "lossy_model",
+      "source": "70bab68e9d4aa0fb5f2dd64bdb5bd43ecdc5b3a434ea3d754a7e744fe40a84b9",
+      "output": "db4b400595f56be43f0d5a670ef82200f5d002bd2c38d8e922798bb771bf0852",
+      "receipt_sha256": "e94555247d1e8d5e86bd4be835eab5f3b498c9483786fa849e65845d8cb1680f"
+    },
+    {
+      "asset": "york-precinct-west-great-hall",
+      "kind": "preview_model",
+      "source": "db4b400595f56be43f0d5a670ef82200f5d002bd2c38d8e922798bb771bf0852",
+      "output": "184ed8cca192376d0df9b42fba9e1c7b93f0527195c0b34780612bb25659b2aa",
+      "receipt_sha256": "b6d47eae4038c3e5996df829befd8ea06406de31cc1f50993ed67febeef08c24"
+    },
+    {
+      "asset": "york-precinct-west-suspended-footbridge",
+      "kind": "lossy_model",
+      "source": "6b136cd5ebbf4f553306630ff0c0ce2d7d660c17bb814f9125b71b72f7bcbe09",
+      "output": "c1d5ce64afae00cec7923b907a5f0b0fea448668ae95308cc432f676665af7dc",
+      "receipt_sha256": "81c9d6a7c3f2021e4fd9d53ff4a2dc6396ca751b08f5726a3303e0899f8c3193"
+    },
+    {
+      "asset": "york-precinct-west-suspended-footbridge",
+      "kind": "preview_model",
+      "source": "c1d5ce64afae00cec7923b907a5f0b0fea448668ae95308cc432f676665af7dc",
+      "output": "049c851e6c2a4e54157d30c754cf52052ad366fe30558bbe193f3acb62635e8d",
+      "receipt_sha256": "4d29bed86cf76d688a779006fdcc9685f12306d6c3b24c19bc5500ef074731ce"
+    },
+    {
+      "asset": "york-precinct-west-terrace-parapet",
+      "kind": "lossy_model",
+      "source": "c070246ebaac35825c2603fad7b3cc9c4db7e256dea71b675b1f3f24b15ec19e",
+      "output": "1d57ff6a28f5617c0268f2c96803652da319f41119a4f482db440daf5ca4fb15",
+      "receipt_sha256": "98ba0194a582804a3cbeb7f2beb0e0afab00aa9bfbc9b219ccd8573942091ace"
+    },
+    {
+      "asset": "york-precinct-west-terrace-parapet",
+      "kind": "preview_model",
+      "source": "1d57ff6a28f5617c0268f2c96803652da319f41119a4f482db440daf5ca4fb15",
+      "output": "2d91e4e883430f8315f07cb8f02af07a7c7ed62ca40cbbfac4973001f5dfe896",
+      "receipt_sha256": "3317b7b66bc652fbd718e28c18a35cf6b52adf0fb9e83d82de58eb7311f4d78f"
+    },
+    {
+      "asset": "york-river-east-moored-boat",
+      "kind": "lossy_model",
+      "source": "5de97bcdb75d44459b7dc6fc64926d51e9bce25279bc10999eb63a3cc37318e5",
+      "output": "b3c5cd03f39fbd3649ec98290d20b51a4458be47bd95bcc1a7f5c50f8677c065",
+      "receipt_sha256": "c34ecba48c14dd8684d59aad5667fd1b1fd3c5c39d8d2239027cb4139365a927"
+    },
+    {
+      "asset": "york-river-east-moored-boat",
+      "kind": "preview_model",
+      "source": "b3c5cd03f39fbd3649ec98290d20b51a4458be47bd95bcc1a7f5c50f8677c065",
+      "output": "4f1cdeb59c65ee938b3083bc8eb2a83325c198e162016e0ea088a4ed21127771",
+      "receipt_sha256": "fb53db2ee0cdb10feeba56722fdd726486729846ba62152a407dfc6d8d3a7c9f"
+    },
+    {
+      "asset": "york-river-north-bank-beached-boat",
+      "kind": "lossy_model",
+      "source": "7eb9f3db769ec6ad175ed50bd703bac623142f59a80a4bfee8caff8aa37072da",
+      "output": "08c8f0cdeae80d61d6d512c6bfdd5b729f26a3cbce96162330b10d97cc479034",
+      "receipt_sha256": "d669d1472587c3774d939e46ca611b78fb9f158608d474ec87b7f89e8170a689"
+    },
+    {
+      "asset": "york-river-north-bank-beached-boat",
+      "kind": "preview_model",
+      "source": "08c8f0cdeae80d61d6d512c6bfdd5b729f26a3cbce96162330b10d97cc479034",
+      "output": "8fb8ea3d4943ef73fb688959d65b653dd6d7a5d04ff034dba6c06c2edf56f857",
+      "receipt_sha256": "1ce4c43725de27cb8ee97188114d0b3405738b10b51c755340faeb036948de9d"
+    },
+    {
+      "asset": "york-river-timber-jetty",
+      "kind": "lossy_model",
+      "source": "b5d86b7885a0093ef7556c3d719d45d703778e3cd37e975c2ebfdf92b8d91e19",
+      "output": "792dc57a07639cbb6867b4197c35ad90afd30022b1b5537d79dc646251ad8398",
+      "receipt_sha256": "ac3c424c68be8e3e889d446e9c2a57f06e92bf2deaff6f858ca6081c9d763684"
+    },
+    {
+      "asset": "york-river-timber-jetty",
+      "kind": "preview_model",
+      "source": "792dc57a07639cbb6867b4197c35ad90afd30022b1b5537d79dc646251ad8398",
+      "output": "b6a63494c1e63222dd58ef6b115358dd57a394bf6cb24a149b123f992a8a2f2a",
+      "receipt_sha256": "30cf007ba1ba4030302c939fd9770175f7700c014b167a00289e3aed6517402d"
+    },
+    {
+      "asset": "york-river-west-moored-boat",
+      "kind": "lossy_model",
+      "source": "09763f58b9d4a3ab0cf76258bb7b9db8b26999083cd9d3e593c3e969dfb1c217",
+      "output": "6529caff5faa79a5a205d20defe6a19df37c50ab9d629e60edcd72f80bcb5869",
+      "receipt_sha256": "4098bf603b8e36719bb4bf94ecc6673d7e94f441f5249ea723c65c19a1162a13"
+    },
+    {
+      "asset": "york-river-west-moored-boat",
+      "kind": "preview_model",
+      "source": "6529caff5faa79a5a205d20defe6a19df37c50ab9d629e60edcd72f80bcb5869",
+      "output": "73261f502e56987fb1cab9783d3975d07527f14b245fb07ced467edb6a65109d",
+      "receipt_sha256": "547f46dae9b5792770b96a4534bcf9dee53f34dd3ab950b18c33991d951a33b7"
+    },
+    {
+      "asset": "york-riverbank-stone-landing-steps",
+      "kind": "lossy_model",
+      "source": "ef3dffa9b900fcad677fd3caa7a34fc252e85dd612cdca7b3f269bce492ef96f",
+      "output": "e13e5346d60be97ed45805af68d53e6dc382a10f1f0ed5d9291632f6f28a927f",
+      "receipt_sha256": "d362a0695ac199f3001bd578ced073b32d680eae5de34114e25f4a8db2e2f228"
+    },
+    {
+      "asset": "york-riverbank-stone-landing-steps",
+      "kind": "preview_model",
+      "source": "e13e5346d60be97ed45805af68d53e6dc382a10f1f0ed5d9291632f6f28a927f",
+      "output": "a83ecdb8613c1eb74e575745c71592676d4b42b7792ebdb85fa545f18c0659e3",
+      "receipt_sha256": "e7650705b2116f863a3e6027d2fd3bcde2eb4646f0a2c796299ebfff1f826754"
+    },
+    {
+      "asset": "york-riverbank-wooden-landing-steps",
+      "kind": "lossy_model",
+      "source": "98c294698b21a06dad394438bb0e3fdc3c79078002164d4b00e5513ac26d6787",
+      "output": "6182a5370209a497efd4d975576cef8d4b788e06eb8c42a5bdd554162904642c",
+      "receipt_sha256": "98bb81206cc2cbee47027460e49669be6ab88aa9da75d90a13bb7a56dfde8dae"
+    },
+    {
+      "asset": "york-riverbank-wooden-landing-steps",
+      "kind": "preview_model",
+      "source": "6182a5370209a497efd4d975576cef8d4b788e06eb8c42a5bdd554162904642c",
+      "output": "35c16cdec6bd0a11e983cc523329da48622911096b3ee0291a6a07a6b63ab49b",
+      "receipt_sha256": "6eb50c500e3261d98d925b1999733988031cfb7b4b0593275c2ba7982be1d823"
+    },
+    {
+      "asset": "york-riverside-loose-planks",
+      "kind": "lossy_model",
+      "source": "aafc75171ff047b122c5c319db903a8aad44328f1a17db251d766e2036986e5c",
+      "output": "3b15b78c753647a63443eb7e5c294635df9c4bc5eeb44ce2a8ea1c4c9ca13523",
+      "receipt_sha256": "bcbdaf4c842fe4f70611b2f127f9bcfb461a3c502a7283ff04c4f0539ace3ef5"
+    },
+    {
+      "asset": "york-riverside-loose-planks",
+      "kind": "preview_model",
+      "source": "3b15b78c753647a63443eb7e5c294635df9c4bc5eeb44ce2a8ea1c4c9ca13523",
+      "output": "7f5240524cfc8daabc658865c26d87125569ced30152e3e9dc9bd3a31ef03f75",
+      "receipt_sha256": "b08869d9c4e7669f06cb91e885bd068d0238298dd47352c146e78fcb3295859e"
+    },
+    {
+      "asset": "york-riverside-timber-stack",
+      "kind": "lossy_model",
+      "source": "3005a7605221f98109c6af31b6443623d451c32f536c31ac2ea63e0e14ebee93",
+      "output": "402f314d3e5115eafcb9886cf4106911733f4935bc312c50692abc7262b4b95c",
+      "receipt_sha256": "ad9b021ac085d75d9d00db3aba43c3fc6d1f995bccb4197996a65b72e345b68f"
+    },
+    {
+      "asset": "york-riverside-timber-stack",
+      "kind": "preview_model",
+      "source": "402f314d3e5115eafcb9886cf4106911733f4935bc312c50692abc7262b4b95c",
+      "output": "904b6e1600b4c39179576eda79d5b8f84ee15135a755ac3e3df1506d240af38b",
+      "receipt_sha256": "c761e81b269df0748bafa08055976250c11fbc954970ec52c260b07fd0e9f53f"
+    },
+    {
+      "asset": "york-south-city-east-gate-tower",
+      "kind": "lossy_model",
+      "source": "40c697ed6e88a4bb238fd924240af5989f99e87888aba54585f22bce94451264",
+      "output": "67a53dfac8e933c33d14d866c038857f4aea6eb00ba21e4e35942e1ff97632f8",
+      "receipt_sha256": "9a9d910039f808e6f7dfa7fcd59e1c2960625c572530af9cea7452074b9bd60b"
+    },
+    {
+      "asset": "york-south-city-east-gate-tower",
+      "kind": "preview_model",
+      "source": "67a53dfac8e933c33d14d866c038857f4aea6eb00ba21e4e35942e1ff97632f8",
+      "output": "569ffaf9b7011176d5a593044c49a1cfad1b4a25813b4c7de815028ab393ff3d",
+      "receipt_sha256": "d9b191bd0d48996ed4865633d08a3f8a87bd152edcc4f65ab24dc0518909ea0f"
+    },
+    {
+      "asset": "york-south-city-gate-bridge",
+      "kind": "lossy_model",
+      "source": "5074aeffc06ac83ae9579fc1ca8a2164cfeba29c7dd5ff24224e6000c53b2d22",
+      "output": "d6754c2db8a17098fdc62f8246469ff1c948b5485ce8af963cd6c218bfab94bc",
+      "receipt_sha256": "d1026e47075719064eac8e84c688e817136d010d720c3493a6a091266bfda4e7"
+    },
+    {
+      "asset": "york-south-city-gate-bridge",
+      "kind": "preview_model",
+      "source": "d6754c2db8a17098fdc62f8246469ff1c948b5485ce8af963cd6c218bfab94bc",
+      "output": "6aa7d3d12fe8601b8d619327dc7d78bb4110867d1c4d7bca0d858f3b6aacbb73",
+      "receipt_sha256": "285b6b3daae907a94ccf3355665b935797dea80d81902c77a5b20e485ea3523d"
+    },
+    {
+      "asset": "york-south-city-gate-east-wall",
+      "kind": "lossy_model",
+      "source": "38e77ec73b18bcc9883a91061c6e71cb2fe06512c81731dcc5f1c7184cc2d0de",
+      "output": "cb0214e6265a501d02a37abf0c3d1fb5a4d8a40fe9df4ab73accb0d699e0e14d",
+      "receipt_sha256": "505c673e8dd817f84b5b9603402ec6b57ec077ab4120f29d058b0ff681ac970f"
+    },
+    {
+      "asset": "york-south-city-gate-east-wall",
+      "kind": "preview_model",
+      "source": "cb0214e6265a501d02a37abf0c3d1fb5a4d8a40fe9df4ab73accb0d699e0e14d",
+      "output": "64430239781f86f2b472d852c02ce754127938a946627ecb352f197efb73e47b",
+      "receipt_sha256": "983e7fe35fda2663bd359de283aea618988b9685bcd9ea68d55d80131f34fe00"
+    },
+    {
+      "asset": "york-south-city-gatehouse",
+      "kind": "lossy_model",
+      "source": "23c23094940941d67ad66420357660962a5593ccb047e1aa34a79f62ae931084",
+      "output": "88d07bc0fc221ed9eaad5938ccca8e93ff5254e78dac05ee9490bcc73d25907d",
+      "receipt_sha256": "f750fa2c77cd60b1fbbe8e18a20a3e0cdb9982baa38500398c0df5ba3406035e"
+    },
+    {
+      "asset": "york-south-city-gatehouse",
+      "kind": "preview_model",
+      "source": "88d07bc0fc221ed9eaad5938ccca8e93ff5254e78dac05ee9490bcc73d25907d",
+      "output": "423a8b8007d70c058fe4ab642d05396b2b98c488c0ff4b75debc0d822e7b9b32",
+      "receipt_sha256": "619590fd433fa3c81ad0d0e06c127640d2e8508e7046e1f1f4949a2dc6edbb42"
+    },
+    {
+      "asset": "york-south-city-wall-eastern-curtain",
+      "kind": "lossy_model",
+      "source": "90c2fbca703a45e6c4cabd7b262311e8168a8b4b6a8db88b422f294469a1f846",
+      "output": "84d2d8eb0bd0952621f840096e0bde8aed73b1329e26e5724e03d03a9cc4ee5b",
+      "receipt_sha256": "9d521eb9c13d3bf0fee4eecb0daa9c71c4a2ae6fffe3352d05c2d4b5d6e7e19b"
+    },
+    {
+      "asset": "york-south-city-wall-eastern-curtain",
+      "kind": "preview_model",
+      "source": "84d2d8eb0bd0952621f840096e0bde8aed73b1329e26e5724e03d03a9cc4ee5b",
+      "output": "5e56e23ead31cc01c380b9b339c5ec6f4474952a036a393f8df7345fe87ec1b5",
+      "receipt_sha256": "d601560860ca22d22b39a5a5676f7a5a30b99ec4c7f44e4e0d263e7838276a82"
+    },
+    {
+      "asset": "york-south-city-wall-eastern-roofed-tower",
+      "kind": "lossy_model",
+      "source": "df39aaad693003b748ee3de13e41058b3fad7cba25944ea4e2701ca898d6f252",
+      "output": "e656cb818da10708c8e14ae543ca531f677c49382e4e409731fffd062e0a95b5",
+      "receipt_sha256": "187450ce381e143a4ca3c3ee63085131bcebe9e82c399b77608fc0be7443a9fb"
+    },
+    {
+      "asset": "york-south-city-wall-eastern-roofed-tower",
+      "kind": "preview_model",
+      "source": "e656cb818da10708c8e14ae543ca531f677c49382e4e409731fffd062e0a95b5",
+      "output": "8077d708e14007e5b9155526f65be9eef284b9f91590c2a96531a0ea536f9525",
+      "receipt_sha256": "015f9fc2a6344c1fec31475a2a5d0f550b9495b6189f31bd257afca133e5e812"
+    },
+    {
+      "asset": "york-south-city-wall-long-central-curtain",
+      "kind": "lossy_model",
+      "source": "bd7f54e98e3f459b40c7e314abc45a1362b20af50c31a3bdb720d489ddeeef56",
+      "output": "1eaa7bd35a89e6a51ae5244d958dd160d46396c2ebfae1abf2bc32c5902bfd91",
+      "receipt_sha256": "39eb7923820a6f37c4294ea58385c1584c3f55fed7bb4c530de33d9a88b4cdbc"
+    },
+    {
+      "asset": "york-south-city-wall-long-central-curtain",
+      "kind": "preview_model",
+      "source": "1eaa7bd35a89e6a51ae5244d958dd160d46396c2ebfae1abf2bc32c5902bfd91",
+      "output": "1de7a268cf72eec86f69e11629a1d82676cbd3440d8b5108aae87feea0091c67",
+      "receipt_sha256": "8ca4cf0bf245f0e6570bed282b0867c0eecbdbd244a60ef59a56b804bd486e4a"
+    },
+    {
+      "asset": "york-south-city-wall-western-curtain",
+      "kind": "lossy_model",
+      "source": "bb3cd47fa6a9151ef93302430adb1d729b00ea83dfe17edec898727667c439dc",
+      "output": "8438a984e940f5ad8d0174acea45570e257771191de5c0ad87ace2e359c7cc3f",
+      "receipt_sha256": "df24c68fd39c13d82b62b357f3eba4f3cd41dcaa0f7262234286061daff67b38"
+    },
+    {
+      "asset": "york-south-city-wall-western-curtain",
+      "kind": "preview_model",
+      "source": "8438a984e940f5ad8d0174acea45570e257771191de5c0ad87ace2e359c7cc3f",
+      "output": "d9ca6e107adb81102a98053a2b41ecaf37a368c83ba78c35e32da0e6b7bbafa6",
+      "receipt_sha256": "04efd23a34f129f99bab2e77dfa22a77481c96039d687f6017eddbc253dc6c86"
+    },
+    {
+      "asset": "york-south-city-wall-western-roofed-tower",
+      "kind": "lossy_model",
+      "source": "a7cd62a54d8244f1fdba817fda36b2e71a6d51f89d472913d64e80d39aacaf0e",
+      "output": "8bda69f4bb293f29949890dd148c429fdb047111a8ed15a2665323f9e4532dab",
+      "receipt_sha256": "07d3ead1cd4b8b5fd9d56ec3b603cb2b26049b16d04dc6c80d1e86f86d80cd2f"
+    },
+    {
+      "asset": "york-south-city-wall-western-roofed-tower",
+      "kind": "preview_model",
+      "source": "8bda69f4bb293f29949890dd148c429fdb047111a8ed15a2665323f9e4532dab",
+      "output": "e88a79cfe53ee22f066fa6cc2b434a8dce886f07b54d95884da205f6feccd972",
+      "receipt_sha256": "ac21920c5beb7bb287b0c9b5f93e16de022055c4bbe50cfb3099665cc79afd36"
+    },
+    {
+      "asset": "york-south-city-west-gate-tower",
+      "kind": "lossy_model",
+      "source": "eea58984dbd0b747851cd87e2a2f81e5b705ea5101cd900fac2ec3ee2a7d442c",
+      "output": "feab1b043508639cadfc2024ae56f41cb0681ace57183e5a0b790e5bd4b54d32",
+      "receipt_sha256": "11108d81f8ba472a605c3394457b0899872a344fddb05a787209f601710127df"
+    },
+    {
+      "asset": "york-south-city-west-gate-tower",
+      "kind": "preview_model",
+      "source": "feab1b043508639cadfc2024ae56f41cb0681ace57183e5a0b790e5bd4b54d32",
+      "output": "8752e67b54eff8c855338d03b9b4e8c0a8b3e0fd466779685ea20185918bae51",
+      "receipt_sha256": "4cef595614b67575a03638d1705b0c64dc6e138dbe2551ad6de473bd91ae58f4"
+    },
+    {
+      "asset": "york-south-gate-lane-conical-tower",
+      "kind": "lossy_model",
+      "source": "26b036551eddcff00485269ef89a208abd104733b1016a782afaf4deb3113c41",
+      "output": "8d9f8b7beec511ee279bbfba6874df99289f8289ccefc1d1e9877a019546e849",
+      "receipt_sha256": "83439da8fdbd1bb8d0612da13e83415007ede2fd2f4e984063e5f4a1941b2211"
+    },
+    {
+      "asset": "york-south-gate-lane-conical-tower",
+      "kind": "preview_model",
+      "source": "8d9f8b7beec511ee279bbfba6874df99289f8289ccefc1d1e9877a019546e849",
+      "output": "ef92276d4f5d944ce5f48cf5da6061b64a9e52922f50ab6f54e121c277931e25",
+      "receipt_sha256": "2587e5342a2dfea39831d21c174a9e5b9b96985e07fc6dde5019409ecf6c4f9a"
+    },
+    {
+      "asset": "york-south-gate-lane-courtyard-boundary-wall",
+      "kind": "lossy_model",
+      "source": "abb8cabee5062e1674a974f0a290e12d77be75729144dd0a76616e432bc342b8",
+      "output": "ac3f30da827d4629d26809184996879decb24c89f9c94e8633c9ad7e94f4f51b",
+      "receipt_sha256": "3a856afa1c826c45f2733f739c64bdddda454f8e0e3336c607d7b4ddea843dc1"
+    },
+    {
+      "asset": "york-south-gate-lane-courtyard-boundary-wall",
+      "kind": "preview_model",
+      "source": "ac3f30da827d4629d26809184996879decb24c89f9c94e8633c9ad7e94f4f51b",
+      "output": "0f3454701cc69f8e01bbd225ed501514727196cfee618262b0fdba52ea09bf36",
+      "receipt_sha256": "4cee0118505630a603275a5e4b77aa4dfa0b26e26a3460a6b96afb336c632fb1"
+    },
+    {
+      "asset": "york-south-gate-lane-front-timber-house",
+      "kind": "lossy_model",
+      "source": "ce7ae5974ce9fa18f9d0531cbd2a74edec2671447b96f822fd7dbfe107c6d6ae",
+      "output": "afaec58bf7919f366a8c8e3a4f0cd70feb4ec46bb3a8d586ac95283ef117dbc0",
+      "receipt_sha256": "c260b245dc84eaf22f0984226d4539c8a82f6c2b21b698760aea8129dd3e8cc5"
+    },
+    {
+      "asset": "york-south-gate-lane-front-timber-house",
+      "kind": "preview_model",
+      "source": "afaec58bf7919f366a8c8e3a4f0cd70feb4ec46bb3a8d586ac95283ef117dbc0",
+      "output": "6147e7dc45e79aea798c9c2a6c1f61424990bcb77614718687e7aa11377c71c8",
+      "receipt_sha256": "944f1d45a785aa4efc6a6bd5b44d7fc4cc602b24a4af03172e010c7f9fa2d74d"
+    },
+    {
+      "asset": "york-south-gate-lane-link-roof",
+      "kind": "lossy_model",
+      "source": "262f171e55e0133cba3b7bd157ab058f5de9e11c2e1d7d13b25382c0a4d22249",
+      "output": "78ed6604fcfd05d7e16f13423fadb4ae5127b8e588689c2482864196c25ad33d",
+      "receipt_sha256": "403fda94019718e9be5a50083c51f3a0241a32c2e3a85a90054dac41bcbe9f59"
+    },
+    {
+      "asset": "york-south-gate-lane-link-roof",
+      "kind": "preview_model",
+      "source": "78ed6604fcfd05d7e16f13423fadb4ae5127b8e588689c2482864196c25ad33d",
+      "output": "bc7a247023772e9d4252900a7559a7a40324aed5867b0053ccf408c6f9c1a7df",
+      "receipt_sha256": "8bebacf700d111d0d416400f56adaf8e0e7b11df89c59b5cdd8215052e05b3d5"
+    },
+    {
+      "asset": "york-south-gate-lane-rear-house",
+      "kind": "lossy_model",
+      "source": "99102091456a0478f7db511b256ed84fcb11ca2c8d8c4510af6fcf0bafbfbd76",
+      "output": "9b7f51737ada7c844d377da05c006894e623b7cc04457c333d2bee0727ba0720",
+      "receipt_sha256": "c83efdaaee6867fdc86a0c20af836c700a116db1ba70bbef67069bed56a5e860"
+    },
+    {
+      "asset": "york-south-gate-lane-rear-house",
+      "kind": "preview_model",
+      "source": "9b7f51737ada7c844d377da05c006894e623b7cc04457c333d2bee0727ba0720",
+      "output": "ba74a4cc92c404196bf6e663e4a8bd9b8f385360eeac3dae5d3d2a7c14af6949",
+      "receipt_sha256": "a5e5531f6cb66ee011cd664a205bf7250258b7f41c681717e30b75b6a3804ac0"
+    },
+    {
+      "asset": "york-south-gate-lane-rear-timber-house",
+      "kind": "lossy_model",
+      "source": "abc1ef46b7a994ad766935f2a18e6fdd5c6d45efa1fcbb80d8c7b4762fd0e520",
+      "output": "5d58be8e4b1a885017bd458dc5fa3efef6428437665b8c638e3c6dec772e7ca5",
+      "receipt_sha256": "df8af3b7a1ea0247034c8285be5ccc4e5f44f0880927feeee05cd92bd84ca504"
+    },
+    {
+      "asset": "york-south-gate-lane-rear-timber-house",
+      "kind": "preview_model",
+      "source": "5d58be8e4b1a885017bd458dc5fa3efef6428437665b8c638e3c6dec772e7ca5",
+      "output": "b10a38f03307ed860f6014017ae383a89628f53c5f03e099d816b4598cb42673",
+      "receipt_sha256": "178197550453fcb0d15bfd05a3f41ac19db4fbc021c36e2f41afa12a1b7c3278"
+    },
+    {
+      "asset": "york-south-gate-lane-round-tower",
+      "kind": "lossy_model",
+      "source": "1a886b22769364d588faba830af4dd72ff715a1b7135e93f003a48d8ba16d700",
+      "output": "d10ac9de942a4ddb76bb8535f0b71de953aab088598657490e269cf3fe3d95af",
+      "receipt_sha256": "e9630f09e563a42cc94334218fc5b5ba1f2cefacdba082120d266dea683e4dad"
+    },
+    {
+      "asset": "york-south-gate-lane-round-tower",
+      "kind": "preview_model",
+      "source": "d10ac9de942a4ddb76bb8535f0b71de953aab088598657490e269cf3fe3d95af",
+      "output": "c99e5611b903f6b996e623d6d2daf00ffdc44f8c8d907d59f8cf4b1af104e14a",
+      "receipt_sha256": "285e46f9869d5e74a2bf1e41cd914aecb58fc7a0a1b3fe0b143fee78d2c79539"
+    },
+    {
+      "asset": "york-south-gate-lane-stone-house",
+      "kind": "lossy_model",
+      "source": "1a56967610955ea8eaf2e21c04498e8165f8f033be55545ace72db49fe0dab48",
+      "output": "ad5f5c4b272271ce3bb229f162998c6396a3b5425d2ac1569d83a83d4fd997af",
+      "receipt_sha256": "56548bee9462528720f14b6656a667252afbfabc78394f477291b452caa7f78e"
+    },
+    {
+      "asset": "york-south-gate-lane-stone-house",
+      "kind": "preview_model",
+      "source": "ad5f5c4b272271ce3bb229f162998c6396a3b5425d2ac1569d83a83d4fd997af",
+      "output": "e0d1991cdc3b6f9ded0f90a997b82849cb48696ae51ac16e38225e0dcfe916e7",
+      "receipt_sha256": "2ab03138970fa6841d32ccc2c109823614e10c89691def5d5ce10d7e039c1b2d"
+    },
+    {
+      "asset": "york-south-gate-lane-tall-timber-house",
+      "kind": "lossy_model",
+      "source": "08ef12d5abe9147cc35c91e85fd77d43ca3bde15e7aab880e33ab720b67e0045",
+      "output": "38885de0cece5685971708c00d610a08574b0ebc9ae4c54e83583065a1109073",
+      "receipt_sha256": "a8833da4299c759e954f60e2fc645986d5c0b6e59bcf1a4eac57feea9628f03f"
+    },
+    {
+      "asset": "york-south-gate-lane-tall-timber-house",
+      "kind": "preview_model",
+      "source": "38885de0cece5685971708c00d610a08574b0ebc9ae4c54e83583065a1109073",
+      "output": "8ec94419314ec93e6c9a3f3c144b25e11060250a2a8f68c891a9bffa457f4c92",
+      "receipt_sha256": "0d31a098570b8499c8788687eb304e99481de300f584c8992fe492b73341e103"
+    },
+    {
+      "asset": "york-south-gate-lane-terrace-stairs",
+      "kind": "lossy_model",
+      "source": "5eef167614c73400d5b3a84194b4fdd68300080bc2d623d8f27fa1201418c6d6",
+      "output": "ff9c2bc5d8128d3d01f25e9a31348167c80f83041f2f5589f049819b213529b5",
+      "receipt_sha256": "94da7d1917dcb9fbb5b5e19640a60a86d6db11b650dd15536d1b4e745b0bc97a"
+    },
+    {
+      "asset": "york-south-gate-lane-terrace-stairs",
+      "kind": "preview_model",
+      "source": "ff9c2bc5d8128d3d01f25e9a31348167c80f83041f2f5589f049819b213529b5",
+      "output": "9e8d1f90be3f14f0d6cc5a5af1de2acd79ef88426065aa89ea2b5fb3c418220e",
+      "receipt_sha256": "c63cca25a92021f5e9f085f06daa43fbf422fefd95100e5828e8245142d5aa1b"
+    },
+    {
+      "asset": "york-south-riverbank-retaining-wall",
+      "kind": "lossy_model",
+      "source": "9cf5503a41039a0efe79399f6195c93d197ad40e45bfcf3173297782c1beb513",
+      "output": "7f807948251ba1a6413c1371ebc49a74d2ccf7b49c1e31329542176de5a32ee3",
+      "receipt_sha256": "4be070dc3cfcef145612c16b87df8f6d55fa8a7ab42f74a7d904121781bb1118"
+    },
+    {
+      "asset": "york-south-riverbank-retaining-wall",
+      "kind": "preview_model",
+      "source": "7f807948251ba1a6413c1371ebc49a74d2ccf7b49c1e31329542176de5a32ee3",
+      "output": "a097050bb0d60609fe78d52436a212710aeb5a90019ebac54d60c97dea2d073e",
+      "receipt_sha256": "25e2b4cbc93cd6edab0fae0b97c656c6444ee841c33643de3bd98514e7aee0d2"
+    },
+    {
+      "asset": "york-south-terrace-dark-timber-house",
+      "kind": "lossy_model",
+      "source": "fede792965b34b2665dea7ad1143632c76280181ed3c5538fd33d843e742bd98",
+      "output": "3af1cf2594a792cb31dadde1b95b6c34e495cfa005991384201dab4dc826c222",
+      "receipt_sha256": "d24e3aa48dbe0255e2c98d9c6e7522e141526285b9b0a00b074f9e3f34df1314"
+    },
+    {
+      "asset": "york-south-terrace-dark-timber-house",
+      "kind": "preview_model",
+      "source": "3af1cf2594a792cb31dadde1b95b6c34e495cfa005991384201dab4dc826c222",
+      "output": "dc9c2079e31d0b69a96fc9eb3775757e070927e42c2233b5f9639effd02591bc",
+      "receipt_sha256": "9297b84401286f981de14a1cc89091aa7671f8bc168dcf4826cf2df391be01b8"
+    },
+    {
+      "asset": "york-south-terrace-east-low-timber-house",
+      "kind": "lossy_model",
+      "source": "6bc6df7f769c6cdbc52bc5078d1f9b469a724ad7da84bd65ab3f9ea37437597b",
+      "output": "9b2c4c0b39eb78f6bcb4bacfe3186f9ebf51fe1730d5e0d2e544959fb348a901",
+      "receipt_sha256": "d8e6c3931893caaaa19788ee8700e4e88ce5d2473ecc0249d2d99c7ba4475a49"
+    },
+    {
+      "asset": "york-south-terrace-east-low-timber-house",
+      "kind": "preview_model",
+      "source": "9b2c4c0b39eb78f6bcb4bacfe3186f9ebf51fe1730d5e0d2e544959fb348a901",
+      "output": "203927be197cd1ce743d2444a2c0b6cd45a6f940ca92baae772ab2ef4cd26ca0",
+      "receipt_sha256": "938326381b8ddd5dadf4f6aaf3de6ee1852d536e8a34e443d866e675feab8e45"
+    },
+    {
+      "asset": "york-south-terrace-pale-timber-shop",
+      "kind": "lossy_model",
+      "source": "4c31c7cbc2cfb125c1c1855c9ef806f2b9c9b2c22900e23862d52c371b03d145",
+      "output": "34dba2c772854288af0ed02cb1ad5d4e25c492fe077586b114afa61a8fd885e5",
+      "receipt_sha256": "b50433c7bb57af854e73e8c8c13e2cc4724623cd0517a9250d318865861cfb52"
+    },
+    {
+      "asset": "york-south-terrace-pale-timber-shop",
+      "kind": "preview_model",
+      "source": "34dba2c772854288af0ed02cb1ad5d4e25c492fe077586b114afa61a8fd885e5",
+      "output": "ebb20374e2a69d6ac7052a09eb45a6de6cea9ba16cd2123673e4ff6e97431eba",
+      "receipt_sha256": "d34ff564d0e208fa60884bd679c446bd4eb0e773e417158c9a30df75e0ee507d"
+    },
+    {
+      "asset": "york-south-terrace-retaining-wall-and-stairs",
+      "kind": "lossy_model",
+      "source": "c74ca823951ce04b43e490eb19fc249468188ff77a1bc529bf5d18db9a89c7ae",
+      "output": "6b6eb19e589f430eb0f0b5693d0045a1a62db1aaa74f07b719001b886a917a3e",
+      "receipt_sha256": "8c693e43479e4a69e7525a1adb76861e175a248bfef5cd6f2617acbddd96cc2c"
+    },
+    {
+      "asset": "york-south-terrace-retaining-wall-and-stairs",
+      "kind": "preview_model",
+      "source": "6b6eb19e589f430eb0f0b5693d0045a1a62db1aaa74f07b719001b886a917a3e",
+      "output": "6fa090eb96be976368397d3a8a4ea666a69dfd98d1186e7f35e90742c3f84865",
+      "receipt_sha256": "5d1515dcd7315dd42fd76768104ec42916e46387b11dd1d0ce1f014afa120003"
+    },
+    {
+      "asset": "york-south-terrace-riverside-wall",
+      "kind": "lossy_model",
+      "source": "c4cf7e4920f4fa219fd10e085b168a1f7feebea61316e2676d9f8bee73056ddf",
+      "output": "74bfd66878db7197a65c190a6d17ce49788aea338e32384a6923e1fa46f49c75",
+      "receipt_sha256": "b6f11dc3ba8725d170c526718cb0067bda9987da3301b9d8281276585cad1b6d"
+    },
+    {
+      "asset": "york-south-terrace-riverside-wall",
+      "kind": "preview_model",
+      "source": "74bfd66878db7197a65c190a6d17ce49788aea338e32384a6923e1fa46f49c75",
+      "output": "0d8109389d26736d6c3cc2c573a58f793b1fd132e1d03ddd498b852029ff6c49",
+      "receipt_sha256": "72786fd938688dbb091d8a365c944e86fdec72635639335c1954c3c859730d9d"
+    },
+    {
+      "asset": "york-south-terrace-thatched-round-turret",
+      "kind": "lossy_model",
+      "source": "c31a2a84cb495e449503bfbecf370ffb6fa332126a08a8a40e38fee3b22c6208",
+      "output": "33e4d2878cd68b26d711ab41ca10cd1ed26f2fa90d99f182ac591f91b3c871f8",
+      "receipt_sha256": "bf3cec793b88d422dd61d8aa86720b7fae7fc7d0dd826236852d2618af4d9971"
+    },
+    {
+      "asset": "york-south-terrace-thatched-round-turret",
+      "kind": "preview_model",
+      "source": "33e4d2878cd68b26d711ab41ca10cd1ed26f2fa90d99f182ac591f91b3c871f8",
+      "output": "84b707c1799b1b08fed8a41fa4e856baf99021d4f26df2d2d1a601dfc4353956",
+      "receipt_sha256": "ee35a4abce930ab59f39639e4ac954d40e99ff69d0853e42e6698d92c75590b9"
+    },
+    {
+      "asset": "york-south-terrace-west-low-timber-house",
+      "kind": "lossy_model",
+      "source": "099045c1251aa1b75d96577cff345d6d7823d54da1f2f6196cdd67606416fbe9",
+      "output": "bdef6e540104acf58be0fbc28bbf0c943682bd245aad0c5b0942d5843ea6044b",
+      "receipt_sha256": "479a6d83e2d9168f319535e929a924e1e78c190b2bf50978de8ff9c9dc45cce3"
+    },
+    {
+      "asset": "york-south-terrace-west-low-timber-house",
+      "kind": "preview_model",
+      "source": "bdef6e540104acf58be0fbc28bbf0c943682bd245aad0c5b0942d5843ea6044b",
+      "output": "28422d3b723fcfe273954b80fda3fd666b7cfbfdc18f24ea7085c99edf76af1c",
+      "receipt_sha256": "35514195bd0e00c02553f5dd1cdd3a43297e04cf56881ba36caa0807d64570e7"
+    },
+    {
+      "asset": "york-south-town-raised-terrace",
+      "kind": "lossy_model",
+      "source": "d612c96f043e29d59462023f533fe9f7cfd06561a9e0158f680abdc21a42fb3c",
+      "output": "eeddd1b496b70dfdc9871c71625cf0689244209d4d88cd18d49c1a692339c74a",
+      "receipt_sha256": "8e7acb933b2458a4e726e5f4d7d675dc37e45eb6bae9d5358554804e90f35d9c"
+    },
+    {
+      "asset": "york-south-town-raised-terrace",
+      "kind": "preview_model",
+      "source": "eeddd1b496b70dfdc9871c71625cf0689244209d4d88cd18d49c1a692339c74a",
+      "output": "35292e9a3ca34d4fe69bc0a8775e57ef2a6083af201c0dfc32250910edd40fc5",
+      "receipt_sha256": "e86ae151e8d70a84021096813c346cbf0c92a69caf56adc9b609ea059499bfc7"
+    },
+    {
+      "asset": "york-south-wall-lane-north-house",
+      "kind": "lossy_model",
+      "source": "ec8cdf1056ef119c7e854164dafcfb4ec54a03dd79b7fde15f507396636536c4",
+      "output": "b0a946936aa599fa27a08f827bd8021aac7b32ab8a4998f8fa41dfec5e5282b1",
+      "receipt_sha256": "2c8b3bde6a384618b772dfabc51ed0fbbcf66e47b45f8c52f60a7ddc63d77b2e"
+    },
+    {
+      "asset": "york-south-wall-lane-north-house",
+      "kind": "preview_model",
+      "source": "b0a946936aa599fa27a08f827bd8021aac7b32ab8a4998f8fa41dfec5e5282b1",
+      "output": "99aa9b60c885e02d7536ef8f7b1c3e61307e9d7325d6eaae6be3c78ffb1e074f",
+      "receipt_sha256": "111df1225c14dc7c605ffe27d5b21f4a94eb1c8cfad30bfe71534dd0a15f691e"
+    },
+    {
+      "asset": "york-south-wall-lane-rear-stone-house",
+      "kind": "lossy_model",
+      "source": "2c81c5b0bf480afed8ea91ec65012516083eb09f10315abb1546855cc1504cde",
+      "output": "f04c1462ed3349ede0590e114b0e2426a373f4f30ef632edfee81cb79c3abdaf",
+      "receipt_sha256": "e3b672e340cf3ee3f641078fd044d5c76e71ab339700ad8eed67c8b60c835c2e"
+    },
+    {
+      "asset": "york-south-wall-lane-rear-stone-house",
+      "kind": "preview_model",
+      "source": "f04c1462ed3349ede0590e114b0e2426a373f4f30ef632edfee81cb79c3abdaf",
+      "output": "0a25ddc90ba65afdd054a3d8d7ebae8748334de9c128502aca8383a49d5faebb",
+      "receipt_sha256": "bbe350a7708ae1af18dd83945e4fa5e119ee460dfafb32f8da841ea762099499"
+    },
+    {
+      "asset": "york-south-wall-lane-square-stone-tower",
+      "kind": "lossy_model",
+      "source": "ae4eca1bd7ec4164004e0594a2ef2d7727582a0b5547072e0888395936bda68e",
+      "output": "1809fa62177f73fb9b9c2c5b994175fda24bb96d30c993872b5e83c964ae751b",
+      "receipt_sha256": "0c432eae3fb3e2adf73953f313b4ded03110408dab9758b2bf3db7c707599107"
+    },
+    {
+      "asset": "york-south-wall-lane-square-stone-tower",
+      "kind": "preview_model",
+      "source": "1809fa62177f73fb9b9c2c5b994175fda24bb96d30c993872b5e83c964ae751b",
+      "output": "c718b9b40fbf28c368d19d0ab93619c3afde9007898a5d73de35d3ea38e4a93d",
+      "receipt_sha256": "9fdcd562b6c7f34cd15740223f1d1414f16fe818e58d8f25961019d706ee6c6f"
+    },
+    {
+      "asset": "york-south-wall-lane-stone-tower",
+      "kind": "lossy_model",
+      "source": "5b37d919f04d701dde481b1756bf2929ebd61dd84696f78e78edaf42d25a97b9",
+      "output": "68008a87a98280b3f51d1048441dfe38157c7e2e44c9ed170c25c6f286956c62",
+      "receipt_sha256": "96ec6d2dacc51553c208e943b214ed283cf1eebd5d614467f7e3dfb1f573087d"
+    },
+    {
+      "asset": "york-south-wall-lane-stone-tower",
+      "kind": "preview_model",
+      "source": "68008a87a98280b3f51d1048441dfe38157c7e2e44c9ed170c25c6f286956c62",
+      "output": "255cdaa6e96134266d94608cc06f844c07b8ddeee657daab9e4946c6dfbe08ff",
+      "receipt_sha256": "8baa76082937d963131380cce9ce96ae92d6f44ec7802ef2266a260d1d436eb8"
+    },
+    {
+      "asset": "york-south-wall-lane-timber-house",
+      "kind": "lossy_model",
+      "source": "e1179408dfea9084d5e43c611d90f6b58b13608f4a517c619376973dc3c5d81f",
+      "output": "4efbeba3e0598acc9780f64fdf52e284d70174b6004cb22e049158b2b2c170bd",
+      "receipt_sha256": "ea6f48bbf97b86eac19652d97a217a2bdae5e52e25084fbb33fc537e02864472"
+    },
+    {
+      "asset": "york-south-wall-lane-timber-house",
+      "kind": "preview_model",
+      "source": "4efbeba3e0598acc9780f64fdf52e284d70174b6004cb22e049158b2b2c170bd",
+      "output": "bb8f64dcd022b5320b52f3c96bee7d8fd4b68e021ade2449368b77ec1e74f7dc",
+      "receipt_sha256": "dd8e3f76c8d7bcabb6bd9620831a084502fff63b10596d8eb06b26c6edc535b9"
+    },
+    {
+      "asset": "york-southeast-lane-eastern-timber-house",
+      "kind": "lossy_model",
+      "source": "99c80272b761701720c3e2add927b38783b9c80751d328d1b164c036de67df45",
+      "output": "33a06ba5e8bad86351afa70b6946882e280c2ffb05b909cad8ab6cbdefd88fde",
+      "receipt_sha256": "2676b02d5e02bd041e2c6f599be7cf08dfa82d1abe3e58c274d6726303e6f7ae"
+    },
+    {
+      "asset": "york-southeast-lane-eastern-timber-house",
+      "kind": "preview_model",
+      "source": "33a06ba5e8bad86351afa70b6946882e280c2ffb05b909cad8ab6cbdefd88fde",
+      "output": "942a856f5d2c0e53182ec565dd8daa5c3cd261a082858f16784597cf143e0775",
+      "receipt_sha256": "22b7a2bae832ba9da1e5e3978fac88b50d962971e45d4f1d9321a468ddf384f6"
+    },
+    {
+      "asset": "york-southeast-lane-western-timber-house",
+      "kind": "lossy_model",
+      "source": "5d479fdaaebf5e8c16e96bab9e56624f7f28cbaef1f8edb947ab8b5506a7bc74",
+      "output": "19ad25e845110a396c48222975a3e02597d45c5a345ce88b942a60b7ac0b6691",
+      "receipt_sha256": "3c3c89cae2daed65629a8b715f75f6fa7dd463e40903a774997d5310c1e39655"
+    },
+    {
+      "asset": "york-southeast-lane-western-timber-house",
+      "kind": "preview_model",
+      "source": "19ad25e845110a396c48222975a3e02597d45c5a345ce88b942a60b7ac0b6691",
+      "output": "d60aabd525078359f4ae6e8be0200e0f26d67d7c42a81a8f7078044a9e939e23",
+      "receipt_sha256": "9e5681b0438a85b47e352da7fc47133ead2c12ebb96ab51a864c51df09ebb0e0"
+    },
+    {
+      "asset": "york-southeast-riverside-raised-terrace",
+      "kind": "lossy_model",
+      "source": "96e6513041fc9d75578e2d390b51a91d96671d69fe68943d8e708231cdc3de14",
+      "output": "40ead977a84a0220764b69b39ff87887d0c4c22db45d219d3dd0977e4a26b57a",
+      "receipt_sha256": "708b6cc7be6094c2e984c74876b9fda4d98439a8eda291892185dabe960e3f62"
+    },
+    {
+      "asset": "york-southeast-riverside-raised-terrace",
+      "kind": "preview_model",
+      "source": "40ead977a84a0220764b69b39ff87887d0c4c22db45d219d3dd0977e4a26b57a",
+      "output": "11d6fd056ecdf3f67a9fb972eb46c65c0d79ae611e536322d42873c8e7ccd525",
+      "receipt_sha256": "2f500a0bedd5dd277cd021071b873d96a8b0c79f667e043c11d6a437d4c506c1"
+    },
+    {
+      "asset": "york-southeast-wall-lane-front-house",
+      "kind": "lossy_model",
+      "source": "2c9b030dbcd4bea344bc797cdea5c414b5924d01e09beb538a82e1dce5dd7dec",
+      "output": "f40ac7e9f6b70df507244a488be5eae6cf49007250c382ec39c4d1a0887fcc14",
+      "receipt_sha256": "c2f49ae2ad96817f6716f037caec6aecefacce6adb07b94ec16e60d55bb964eb"
+    },
+    {
+      "asset": "york-southeast-wall-lane-front-house",
+      "kind": "preview_model",
+      "source": "f40ac7e9f6b70df507244a488be5eae6cf49007250c382ec39c4d1a0887fcc14",
+      "output": "b8f6edec137741e642308481ee4f7f63a9a3185a6949bb719c8ae085b3352193",
+      "receipt_sha256": "fd4cfe54aa7629b78f724fe396b451c007c76b1644a76106025c972958d56f48"
+    },
+    {
+      "asset": "york-southeast-wall-lane-gable-house",
+      "kind": "lossy_model",
+      "source": "9c14791ef75502bb3cdbe8f0489125eb48c44958f82c0228d007e1e2f85d3b73",
+      "output": "a9c0195701331ffba3b6b511b787f0f4fc7595b5c13d4a324e2d0740b759e5f9",
+      "receipt_sha256": "9e643374c18d61628e3a34d98e6daef9ab47cd209d63c317ccd3a016bb9c31b2"
+    },
+    {
+      "asset": "york-southeast-wall-lane-gable-house",
+      "kind": "preview_model",
+      "source": "a9c0195701331ffba3b6b511b787f0f4fc7595b5c13d4a324e2d0740b759e5f9",
+      "output": "3f27181dca32a4ff5491ec203285d872fddc83aa6ba79fbae7e242befa09d12d",
+      "receipt_sha256": "54c942a689de5f70708c37b130d4ca651b63af96bc79727a5ac4dba5f7290539"
+    },
+    {
+      "asset": "york-southeast-wall-lane-rear-gable-house",
+      "kind": "lossy_model",
+      "source": "84bcddf667dbacb949420d9bfe1033ce9a61706946148bf54c68ed88fbd4c8db",
+      "output": "1ebb72c9f94f4e3ab719d0db5ea1025c330949a7b5c2dda1090c69ddded0758e",
+      "receipt_sha256": "aa9ebcb3ab3833e7bc5ad829e89fe7b1f747d41696b72c87368849efc944a73b"
+    },
+    {
+      "asset": "york-southeast-wall-lane-rear-gable-house",
+      "kind": "preview_model",
+      "source": "1ebb72c9f94f4e3ab719d0db5ea1025c330949a7b5c2dda1090c69ddded0758e",
+      "output": "b7d15c16794349c5ce6abd97f89f2724763ecf774cdf043de98deec75c1871d5",
+      "receipt_sha256": "ba219bed454053ab768d68c349f6cdaa72523d35c98596354050812d1ac560a3"
+    },
+    {
+      "asset": "york-southeast-wall-lane-roofed-arch",
+      "kind": "lossy_model",
+      "source": "6d777c2a39a82518fe90ebcb2e1431fffa2c507ab4f29dbcf7a4fa94e2180ce1",
+      "output": "0a98fbeba7e7ce60be590db01bd11f50fe93ee0b704a6b2bdddaf006c1359839",
+      "receipt_sha256": "3b836220428090c9ba39aab21e3b13382ee653d688a1d485d1c56805229dadec"
+    },
+    {
+      "asset": "york-southeast-wall-lane-roofed-arch",
+      "kind": "preview_model",
+      "source": "0a98fbeba7e7ce60be590db01bd11f50fe93ee0b704a6b2bdddaf006c1359839",
+      "output": "3f4954d7b1eb2fdd5258b531a92989db55f9b7adbf67eebb3e7a0f20dc689ec7",
+      "receipt_sha256": "0409579eff998cd6f240b61d956b4080f995e8c9ba835e69cb6a7d9ac8bc042e"
+    },
+    {
+      "asset": "york-southwest-east-gatehouse",
+      "kind": "lossy_model",
+      "source": "c016c5e48287dc4dc28e28eb78a69d99d48ff11665b9fa06e94260155c8586b3",
+      "output": "4d7c0a4ee1a0e650bcd5c8b770e9d312c457646ccc24195c81404341b8da1586",
+      "receipt_sha256": "ba25201ca77922144beb9cc10d5e94c4c67be3e34489ddce974500f03488e712"
+    },
+    {
+      "asset": "york-southwest-east-gatehouse",
+      "kind": "preview_model",
+      "source": "4d7c0a4ee1a0e650bcd5c8b770e9d312c457646ccc24195c81404341b8da1586",
+      "output": "9d19b72c777335915e236eed186be50343795edb9603080ed157885429668271",
+      "receipt_sha256": "f8c81ec52584eebfd1683b779ae9c805e1e1082c075062c8fd7f052428d2becd"
+    },
+    {
+      "asset": "york-southwest-gatehouse-west-boundary-wall",
+      "kind": "lossy_model",
+      "source": "bda583713ac9f0f8e074389d40234bba55c45b49dc0fdc0df981ff44c4af80b5",
+      "output": "a4ad18e90aeb5144fc712a6a7a5e9c02a429e1978e3f530d38cf2c0b0c503f2b",
+      "receipt_sha256": "de30a094a17e4ca5d36a8e9dcb13bd950150c5add0d0de2c77a41c9edf3065f6"
+    },
+    {
+      "asset": "york-southwest-gatehouse-west-boundary-wall",
+      "kind": "preview_model",
+      "source": "a4ad18e90aeb5144fc712a6a7a5e9c02a429e1978e3f530d38cf2c0b0c503f2b",
+      "output": "76325fba854e35223e62b5e91d02944e0e77c6f46b9059ba737c1dc3b07a9fb4",
+      "receipt_sha256": "bf2939a775273dbfca844e3acdb3beb0a096c0c66813d6ebe912b7b040211b0d"
+    },
+    {
+      "asset": "york-southwest-ivy-covered-square-tower",
+      "kind": "lossy_model",
+      "source": "c58fc20cd4adf0d6f587f04793b03e1a6c2d95746b993dc1ae1f4d839f0355d4",
+      "output": "e9033306cb7cc8c78b11f7723bf622d94b695fb407ea04036d8c58f7f3b30f28",
+      "receipt_sha256": "eed9cc59039aed4ba0e810c1389c633e91347ceb14c123d2c93e20caa82335a1"
+    },
+    {
+      "asset": "york-southwest-ivy-covered-square-tower",
+      "kind": "preview_model",
+      "source": "e9033306cb7cc8c78b11f7723bf622d94b695fb407ea04036d8c58f7f3b30f28",
+      "output": "bb60d4aa0837112652fd0a21c9b523a6f4b458ede548458cd3bdea0f353a5379",
+      "receipt_sha256": "d8f53a285b320a427b67a73d28d91fe9403a305eac5b916a0c97a063f616fb7e"
+    },
+    {
+      "asset": "york-southwest-lane-east-timber-house",
+      "kind": "lossy_model",
+      "source": "ad59c0268bbbfe4812aab540d9c2066fa7c934e14b548d402f77cd2425daa7ac",
+      "output": "c0cc4529b830c63b000f26538f39ef2e9c7c665dfe5658f197ce6821c7bc5384",
+      "receipt_sha256": "0a7517c5d96ef5a8a9174246f553722f53c509b2fa09dedb7fefb7692c061dd7"
+    },
+    {
+      "asset": "york-southwest-lane-east-timber-house",
+      "kind": "preview_model",
+      "source": "c0cc4529b830c63b000f26538f39ef2e9c7c665dfe5658f197ce6821c7bc5384",
+      "output": "f3311237e565212ba00c4fcfee0e39100bf06a9efffc70c8b47047e1bbdede1d",
+      "receipt_sha256": "1613e2756335ca6a64e7255bcf09c65fd7231d139a7c3238c43695240040e5b7"
+    },
+    {
+      "asset": "york-southwest-lane-north-courtyard-house",
+      "kind": "lossy_model",
+      "source": "e6f67c28f21f45ebccee67d924c4b4a8513835c46e2b6c7000091cda107d752b",
+      "output": "c01c7944f68a5fac6d19ea4854bfc86a08e7b512d7ba1f9472f4bb9d5753e6d2",
+      "receipt_sha256": "bb51ff1c58f1ba009f879dbc58e67aa541f852781122ff39f4d3453a85b14767"
+    },
+    {
+      "asset": "york-southwest-lane-north-courtyard-house",
+      "kind": "preview_model",
+      "source": "c01c7944f68a5fac6d19ea4854bfc86a08e7b512d7ba1f9472f4bb9d5753e6d2",
+      "output": "fa769feda55b00a5952d1e6536b00ae3fd87d03f81b36cba40f6819d930ce49f",
+      "receipt_sha256": "68e1499a71bab80271ccef0ea5440be56deb71846d1106660fa95c69bbbb99a2"
+    },
+    {
+      "asset": "york-southwest-lane-west-jettied-house",
+      "kind": "lossy_model",
+      "source": "1bdba733c774b7bc4051f98a54a3d382f44e7d1e3585b35c3050f059423d4b44",
+      "output": "07243259ad3d7d74c9107697dc2cee8ae4c2f1d4f76a5539273b8ee687daa625",
+      "receipt_sha256": "c6ee4ad2b45c93833d507c7ca3375201f1e6a2dd3117309da03fe6317690187a"
+    },
+    {
+      "asset": "york-southwest-lane-west-jettied-house",
+      "kind": "preview_model",
+      "source": "07243259ad3d7d74c9107697dc2cee8ae4c2f1d4f76a5539273b8ee687daa625",
+      "output": "58b0d3b01f31c904ba9f6b78dd3ac14c14bebe3e96f3785460c9599acedaeedc",
+      "receipt_sha256": "9b19ccedc02c2ced2dfd268ea40b2a77e8c21350109c993d1ac99b23a9ffbc09"
+    },
+    {
+      "asset": "york-southwest-market-square-tower",
+      "kind": "lossy_model",
+      "source": "91094bfb85195571268edc1d3be5affbc48333747603967571ecc4088c229ada",
+      "output": "388feb4e870ade2cc55f9282c46962c0e71d5a7717a80d70911d4c9459883065",
+      "receipt_sha256": "00aff508c5d39d0e5b58a0a5c3f6d46a0848c7caecbd44cb79e0a01cb0d3c802"
+    },
+    {
+      "asset": "york-southwest-market-square-tower",
+      "kind": "preview_model",
+      "source": "388feb4e870ade2cc55f9282c46962c0e71d5a7717a80d70911d4c9459883065",
+      "output": "0b32372da34bf489c9cb7a47ef02987b95304e0fb93b6c76f34b2b08251a3a0a",
+      "receipt_sha256": "04d5d5ce3e20afffedef6e81b73f5e266fe4985f150b797f4fbfa54225484b51"
+    },
+    {
+      "asset": "york-southwest-market-west-courtyard-wall",
+      "kind": "lossy_model",
+      "source": "fa0f0f86a04949e5b589b67aa526158d3818f4aa4dda1eb4679ecc652b88f608",
+      "output": "cf9360968aaec0d5aefdb144129f2af528eb9470b6732f03e19c6eec11d2937d",
+      "receipt_sha256": "e7d44b808cb13f063d3b23a00985cd51cb1e2923ef098a49340bdb450a4210d8"
+    },
+    {
+      "asset": "york-southwest-market-west-courtyard-wall",
+      "kind": "preview_model",
+      "source": "cf9360968aaec0d5aefdb144129f2af528eb9470b6732f03e19c6eec11d2937d",
+      "output": "f1fab02ce159653e91cd5784889352ebc6e28caaf537fa63d9300aa03452de12",
+      "receipt_sha256": "7434f3547756c948d73d2e1e022bae7f90211fd526b3ea66a6dd00a3bb46ad32"
+    },
+    {
+      "asset": "york-southwest-square-west-house",
+      "kind": "preview_model",
+      "source": "f2b0edf281585397d42bd7e31876fb1e9d8245b1b083eef008edc43d7f502e22",
+      "output": "7b0be71ce34bdd37c4a6a1fc35ba2635356007d931b937555f917d5adf905fe6",
+      "receipt_sha256": "83296eabe151eae9ba22176752625b124cd2703b2737ffc1d2bd56998ba05ed1"
+    },
+    {
+      "asset": "york-stone-river-bridge-and-approach-stairs",
+      "kind": "lossy_model",
+      "source": "7fd6471a56318fdad24e709ccd7d8082cfd76267e89907af9377e267c74be973",
+      "output": "6759d8575f62b4b16c4df0497334dc4bbecc47118f2983e31022757cfa68cc68",
+      "receipt_sha256": "df163cd77417157d61b6e6c8e258a6d60301e3415b64d1b16a83866ae15c235b"
+    },
+    {
+      "asset": "york-stone-river-bridge-and-approach-stairs",
+      "kind": "preview_model",
+      "source": "6759d8575f62b4b16c4df0497334dc4bbecc47118f2983e31022757cfa68cc68",
+      "output": "ab4e2b75c5d1db3332aa504460afba6a53223284be29edec6ae7b061bbe91ec8",
+      "receipt_sha256": "6611a1f122a919d28b5740e8ef0d5b7840dc1d4b28cb2a3f487d194ccaed4104"
+    },
+    {
+      "asset": "york-terrain",
+      "kind": "lossy_model",
+      "source": "a54d425c2a44a2836e9e1c615a6a5daf92e631c57b53452e0de56e4e877d3965",
+      "output": "91a95ea4443730806141ebb45e558525dac8d858fe2739f494b55d5b57599631",
+      "receipt_sha256": "8b9d57eacc9e3e1abd1786a79b91518b0dc29de99c16e744f22e4b06fdf6090c"
+    },
+    {
+      "asset": "york-terrain",
+      "kind": "preview_model",
+      "source": "91a95ea4443730806141ebb45e558525dac8d858fe2739f494b55d5b57599631",
+      "output": "03704f9b8ac1975470ff79355094415bf5f001a7af1910e49843e60d461e565a",
+      "receipt_sha256": "a423451fb506618bb8e96328b35f4aa4eb434e7f56600b865a0705f4e35aa129"
+    },
+    {
+      "asset": "york-west-bridge-approach-gatehouse",
+      "kind": "lossy_model",
+      "source": "ef9dea57904999ef3a217b8ce4d7b11dff5721425d67e45edfe966f486c3041c",
+      "output": "1ecc1b4dd86d6947242fec00985c0d9030eb7aaa6e4d94b0b9b32d654f5c2255",
+      "receipt_sha256": "a12681f04e821d0c502c58df87f1ab314c5a5d085ee7329359fd5a89878c4bc0"
+    },
+    {
+      "asset": "york-west-bridge-approach-gatehouse",
+      "kind": "preview_model",
+      "source": "1ecc1b4dd86d6947242fec00985c0d9030eb7aaa6e4d94b0b9b32d654f5c2255",
+      "output": "5dccb97801b3a815c237ea0754217060bfc7c50625c930f4c9aefc0312ad5e4f",
+      "receipt_sha256": "58c3becf298a46a48b3b44f5072273c712dd62b4ce539431ce95a864a03fc7a4"
+    },
+    {
+      "asset": "york-west-bridge-approach-round-tower",
+      "kind": "lossy_model",
+      "source": "27ada7ae1ffd315934454e069febad17ff7e8b7fe64c37d8bc0e53592f660f35",
+      "output": "8525a4354b3c19d41c9f790bf65befdf45fac3e45e9c0848d32ac93d2fbe28c3",
+      "receipt_sha256": "ddf39826340c230c57f44097fd5096304ce2435c6378cd535403ce8d7c9c9e19"
+    },
+    {
+      "asset": "york-west-bridge-approach-round-tower",
+      "kind": "preview_model",
+      "source": "8525a4354b3c19d41c9f790bf65befdf45fac3e45e9c0848d32ac93d2fbe28c3",
+      "output": "c8b060e62d4c5fd4a47ed3374b0760aa9eb0828b92fb3f39f08e13ab80bde048",
+      "receipt_sha256": "9ccb56e88650b8c52f3a8bad9e51dce00cbae61cb344c938f02ebe285a307953"
+    },
+    {
+      "asset": "york-west-bridge-approach-stone-shop",
+      "kind": "lossy_model",
+      "source": "10a502f8917e1065d50190e0a16c5d69102faef1ab9b4101dc3c685568d89311",
+      "output": "ee6facf114ea0894888c7d1a1551dd4c0b0fa06067eaf24d89568445eabfbbaa",
+      "receipt_sha256": "7197e41f71c2b0aeefa9e0d9b7b9d680194fa4b95c4304a0da936ec4d12617f8"
+    },
+    {
+      "asset": "york-west-bridge-approach-stone-shop",
+      "kind": "preview_model",
+      "source": "ee6facf114ea0894888c7d1a1551dd4c0b0fa06067eaf24d89568445eabfbbaa",
+      "output": "c82a6ffff9f44d520e79b15d003e7a8946df04101c6fcd35154a93bc54048f94",
+      "receipt_sha256": "274e4ac96051215ae0d0b93f537c071ed05f101321261ad542b3f0130ff9527a"
+    },
+    {
+      "asset": "york-west-bridge-approach-tall-timber-house",
+      "kind": "lossy_model",
+      "source": "260953f32ffc87f4eca55962d2c44281fb0c413bfdf31f7da3b41c8042635f45",
+      "output": "399767b566efc7580909f21aa01384c579979a18c0afece6382d5326479924f9",
+      "receipt_sha256": "d68bc12eca6b8d185847a4d270fdd8cd4dafd7a6836885d3b0131f27cbfdf5c8"
+    },
+    {
+      "asset": "york-west-bridge-approach-tall-timber-house",
+      "kind": "preview_model",
+      "source": "399767b566efc7580909f21aa01384c579979a18c0afece6382d5326479924f9",
+      "output": "d866aa73cd2cf7772642c525e36e41c2b4fe637b8853176a941c707aa7472f77",
+      "receipt_sha256": "7dff32db4aec48e49eccf17017a4bba34e499b13ea02afd35d68b105569b1956"
+    },
+    {
+      "asset": "york-west-bridge-street-arcade-house",
+      "kind": "lossy_model",
+      "source": "90e089ad15476ea4e5289a891c75451dae50130f7b0df742af070cc0f63268c7",
+      "output": "c55b12ca112130fb5861aaa8545a407c537fcbcd8d92b0a32cf57ef2c3cba018",
+      "receipt_sha256": "29ce721053131736156f7ed2a68cc063121974bc5a74fe6c8786803abf14731e"
+    },
+    {
+      "asset": "york-west-bridge-street-arcade-house",
+      "kind": "preview_model",
+      "source": "c55b12ca112130fb5861aaa8545a407c537fcbcd8d92b0a32cf57ef2c3cba018",
+      "output": "08694567d83a1ba2672256b51f75db7241e124d341ac0f6f7d23f095576b1df1",
+      "receipt_sha256": "2db72e623c92720cbec9cead533da3fa1ec74994887efd47759b3ea5626ca5b1"
+    },
+    {
+      "asset": "york-west-bridge-street-east-gallery-house",
+      "kind": "lossy_model",
+      "source": "e96e94e362b81259b0d6d734b638c14b5314510eedc43877fc7c880dca8acea4",
+      "output": "a7e4a06f9c3644c2bbb4d0d0924aeb975cb9fee48a66151f83b8bcf564cac1da",
+      "receipt_sha256": "4e628d25fb03a327e595b932d42a1790e7d3cd8ddc3f16fed0408765cb09ee3a"
+    },
+    {
+      "asset": "york-west-bridge-street-east-gallery-house",
+      "kind": "preview_model",
+      "source": "a7e4a06f9c3644c2bbb4d0d0924aeb975cb9fee48a66151f83b8bcf564cac1da",
+      "output": "5b4b708aa70c56ea6018ee7a61ed7a210710e77c0fad23afe681fd91eb7539a1",
+      "receipt_sha256": "37be4082938e6c5c4483a40f1592b62555717dc2a4706f48ccd035decd00e24d"
+    },
+    {
+      "asset": "york-west-bridge-street-rear-gable-house",
+      "kind": "lossy_model",
+      "source": "561a4b45348dc233b173cc2fdc53da9dcf7f03b6c152b0a2b480b30e806db0b1",
+      "output": "69e5cb3d72c33150771a5105dd2db2640adf1878a73c4114a13097611fd362f6",
+      "receipt_sha256": "6ff5ac9691e9178854d8f41b53d2e02c0ef4b23574ab62f5df7a4659fe97dd63"
+    },
+    {
+      "asset": "york-west-bridge-street-rear-gable-house",
+      "kind": "preview_model",
+      "source": "69e5cb3d72c33150771a5105dd2db2640adf1878a73c4114a13097611fd362f6",
+      "output": "ac1356e5fd9909f2ef25d42c654f22888b1737be8c10f73f7655f766a3928e2f",
+      "receipt_sha256": "a5c3b167f0deb20707611bbd7583ab3ef5b682c8266cd122d0e97d3e0af544d6"
+    },
+    {
+      "asset": "york-west-bridge-street-tall-timber-house",
+      "kind": "lossy_model",
+      "source": "1264994ab5638dc80e07ed17fd14dfa2572d74c41c88e0706c08373d5aeb5ad5",
+      "output": "8fbe659c167e4ab047c6b0fb75add5f839d0b1392832b58da7e7c923f7fe1bf9",
+      "receipt_sha256": "fe94557f1e50398caac8c22a38cc33b602545acc9f0c82ef1e1a982739ad1666"
+    },
+    {
+      "asset": "york-west-bridge-street-tall-timber-house",
+      "kind": "preview_model",
+      "source": "8fbe659c167e4ab047c6b0fb75add5f839d0b1392832b58da7e7c923f7fe1bf9",
+      "output": "5141ef7f35f9aadcc1ffd35103f26b1ebf25fc0efd92ad9bd371c6bb0610cae3",
+      "receipt_sha256": "ac8a7dae7e23b465113b6815bd7ef67ee654329b13f7b2dc390f80442073b7f3"
+    },
+    {
+      "asset": "york-west-city-wall-and-access-stair",
+      "kind": "lossy_model",
+      "source": "b0991662f9b8c4b362fac6f94fabab4fbec349e7cb2ca9b16a5b6d4a77b90af9",
+      "output": "d53f6069ac5f3381389abb25f07607031be7fd477ecebb9aa107d1ebbde90f14",
+      "receipt_sha256": "27cfcc8339d96f1572ab1e0d37e808031b909af7eacbfea9ff169d703cd38d1d"
+    },
+    {
+      "asset": "york-west-city-wall-and-access-stair",
+      "kind": "preview_model",
+      "source": "d53f6069ac5f3381389abb25f07607031be7fd477ecebb9aa107d1ebbde90f14",
+      "output": "6e2610d71751faae8ffa6a1d623564dc2640128434d58142c2553bb1a232ede7",
+      "receipt_sha256": "5f5e3adf227f26dc5e105cc8af874ce875ce6d730bbbcf350b0d8149f5b060d1"
+    },
+    {
+      "asset": "york-west-city-wall-roofed-stair-turret",
+      "kind": "lossy_model",
+      "source": "4c4555df13c3133fe9c859994b80364d4d7e298ad64522690eb9bb14d0bfe35f",
+      "output": "39e3dcf75138df05e612f846ad71c0ea4617346869e586926f417bf2c5d7a1d3",
+      "receipt_sha256": "373abf55d2241c2b28306d09c63835cb167832d4a63c6d373bbaa8847a0f911a"
+    },
+    {
+      "asset": "york-west-city-wall-roofed-stair-turret",
+      "kind": "preview_model",
+      "source": "39e3dcf75138df05e612f846ad71c0ea4617346869e586926f417bf2c5d7a1d3",
+      "output": "ea427c42da6708ac3871defccba8197e1a1ad70cce263db9bc20116233c7ed4a",
+      "receipt_sha256": "f67de413f21732b13c1eda8f4ea88998a26a941a05420548cd1602d9246e9b51"
+    },
+    {
+      "asset": "york-west-lane-access-steps",
+      "kind": "lossy_model",
+      "source": "fc044dfe9a56fa5d791cc8a6a334b6061aa51e9c90dd980eba12fc3f9e97f1dd",
+      "output": "ee71417d8d02b72663b0231654df014600196ac1bcbd02f4782a9e874a150ed1",
+      "receipt_sha256": "669387c1aaea0ce1b4e4ca9d4362956c1333973ecad8a645867c01a4d8fc80b5"
+    },
+    {
+      "asset": "york-west-lane-access-steps",
+      "kind": "preview_model",
+      "source": "ee71417d8d02b72663b0231654df014600196ac1bcbd02f4782a9e874a150ed1",
+      "output": "ce6d740a936cc53b7d13519abd87a91d6295e4da70db02dc3d66698aa6954edb",
+      "receipt_sha256": "6de0d2f52609a8f817dc11954485efb47b748d79b359b7c28b6be91da778191b"
+    },
+    {
+      "asset": "york-west-market-frontage-corner-shop",
+      "kind": "lossy_model",
+      "source": "e3a604e98456e35ae59c0385a778d85f4086f974e44d08c2e46de8c09912ed00",
+      "output": "d811c74a09843c22c9b1603ed21d4c052bc259cf5591f0ba96a339c45ebf1f65",
+      "receipt_sha256": "e0bf8cec8be25d0eef5b73896f3d9334227531db7eac557b55e70a2901b2ac96"
+    },
+    {
+      "asset": "york-west-market-frontage-corner-shop",
+      "kind": "preview_model",
+      "source": "d811c74a09843c22c9b1603ed21d4c052bc259cf5591f0ba96a339c45ebf1f65",
+      "output": "12cfd7711ef04ff1ceba4d507480f7bb69025e1d4b5c73f6ad68516d8372cb49",
+      "receipt_sha256": "30e557d10c0e9ed57b3b3c99e2ba2dc1b38ab217ea78d4fdbd6d3ba3d1763366"
+    },
+    {
+      "asset": "york-west-market-frontage-dormer-house",
+      "kind": "lossy_model",
+      "source": "46113b26f0881004c9058ddf356948905186b26b7ce04bce07b5e36685e79714",
+      "output": "9f90cda9f038a41a9809740b965992d0851105c55975218c99c2f30790654158",
+      "receipt_sha256": "02b99480eb237c44ba53ca6d99c7fcced59956b8021b4543a33a2f7bc0d24166"
+    },
+    {
+      "asset": "york-west-market-frontage-dormer-house",
+      "kind": "preview_model",
+      "source": "9f90cda9f038a41a9809740b965992d0851105c55975218c99c2f30790654158",
+      "output": "cc638781ea383ce252a809cd1af9bdd790666aa8ac7caab38dc1b4376e7edd88",
+      "receipt_sha256": "e5817be8de02cb7e3f93c34f734ab4c94ae389d7c45ae8453392d4a2a955bd0b"
+    },
+    {
+      "asset": "york-west-market-frontage-gabled-house",
+      "kind": "lossy_model",
+      "source": "1ec3524fff711089288aa7d11d75ad003005d3c410185e8ae8f1593191957072",
+      "output": "75d51790213b667a9cff82ff6825d79fb57864fe3b28e19403641f54dda4c8f4",
+      "receipt_sha256": "12f7f388a063e46a27805b981396cbc36737ca599026a45cc8028b4c9956b266"
+    },
+    {
+      "asset": "york-west-market-frontage-gabled-house",
+      "kind": "preview_model",
+      "source": "75d51790213b667a9cff82ff6825d79fb57864fe3b28e19403641f54dda4c8f4",
+      "output": "2da2f4dcf60f8478887834295cadf6473b27a3dd55784ca45eb73e18dafd4ffd",
+      "receipt_sha256": "f6cddb8d0289259d325f313751b3a1787d882bd8e1db3f5207051ff7eaa04bbb"
+    },
+    {
+      "asset": "york-west-market-frontage-north-end-house",
+      "kind": "lossy_model",
+      "source": "b4f7cfe9e2b44b7272c8443c5c7191c4e55cc075ec83b35b755ddbe3e5ec34e3",
+      "output": "5c881d05049e4a1264883e0ea4a7a52feabb627507de2114a5262de5415cc1af",
+      "receipt_sha256": "304bf0e69ac422d6c3fda28daaf01fdaed0faf47ab8153998ef002882d187b94"
+    },
+    {
+      "asset": "york-west-market-frontage-north-end-house",
+      "kind": "preview_model",
+      "source": "5c881d05049e4a1264883e0ea4a7a52feabb627507de2114a5262de5415cc1af",
+      "output": "22327fac2a1a60b19f0ea64e8b9aee9f72be53db2f57f038a495d26537b0d48a",
+      "receipt_sha256": "604b122bb797a957550f640f4e27fcdc35ecbee62527966f8b696d1bf49cf8e3"
+    },
+    {
+      "asset": "york-west-market-frontage-rear-gable-house",
+      "kind": "lossy_model",
+      "source": "b95a04334a6df02730933158ff32d6dbd18341f9e7a34f32a184103058af7ede",
+      "output": "f1bf47a7b27feaed8f4d007504c0377d2ed0f3938be60be01c0fe1d27650c91e",
+      "receipt_sha256": "4ee2a2f0fc466faf76d4feda0b383b8a53bf016d034f13889f3a5bd2216e86b5"
+    },
+    {
+      "asset": "york-west-market-frontage-rear-gable-house",
+      "kind": "preview_model",
+      "source": "f1bf47a7b27feaed8f4d007504c0377d2ed0f3938be60be01c0fe1d27650c91e",
+      "output": "100de4bda066adca725e2535bcb17becee1053af36abb12d0af2cd7804c55232",
+      "receipt_sha256": "7a2cbc401df00e8c692e41481b2a2a7d9e3c2634673938713039cf54b3038004"
+    },
+    {
+      "asset": "york-west-market-frontage-red-roof-house",
+      "kind": "lossy_model",
+      "source": "f6cc1587c823aad5b464267813d95e0450b1996067d0117b40c61b43e6ee608e",
+      "output": "05afe9790b5c1526fa4be2c0f92b9a8c1e08c614abecf7602c95366d3f8dfea4",
+      "receipt_sha256": "e1355cfd33a755e423648b90365794ccc80478268e490c70ddf3f62fca27e558"
+    },
+    {
+      "asset": "york-west-market-frontage-red-roof-house",
+      "kind": "preview_model",
+      "source": "05afe9790b5c1526fa4be2c0f92b9a8c1e08c614abecf7602c95366d3f8dfea4",
+      "output": "fc9fb004fe8bfdf6114cf6cd43acf0ec4203abfb9311dcd0e95e2ad24a0a4211",
+      "receipt_sha256": "f4027346f4ea51152a887687d880e493f23b75b597dec84f2e06af800bed9d55"
+    },
+    {
+      "asset": "york-west-market-frontage-shared-occlusion-volume",
+      "kind": "lossy_model",
+      "source": "dab0394b30c4c4472d4142f65158f9e2b8fc01532953742d88ec8002ce81ad7e",
+      "output": "34923e3bc285c8c61257c1966b26f69923a3364907a8a546769f373537d943d3",
+      "receipt_sha256": "283f4a31e0992bd18acde4d49b8ae2c9c1462c99951cae63df505d27a61b190b"
+    },
+    {
+      "asset": "york-west-market-frontage-shared-occlusion-volume",
+      "kind": "preview_model",
+      "source": "34923e3bc285c8c61257c1966b26f69923a3364907a8a546769f373537d943d3",
+      "output": "adcd2df308b8864234fdda5fb20254faf12b905fd68cb5c30d70d120ede66230",
+      "receipt_sha256": "2c11c45c4a8ddbac9fdc88872438bc1ab0f03dc35de9d2ee3c3bdb9fa32c0ca8"
+    },
+    {
+      "asset": "york-west-riverbank-retaining-wall",
+      "kind": "lossy_model",
+      "source": "de5af2b9ccd7dea58775d5b528cfa229ea59dea1fe93c1ed8eee6490ef834ec8",
+      "output": "370cebee8e6bc139bb785ec0dbd5a99c6ca8536e9452d7f5f2915bdacac3e8fb",
+      "receipt_sha256": "f2c6d5185197e74faf4c2a58d9178b2fc7042403a208587ea0c4fd2a69cff1e8"
+    },
+    {
+      "asset": "york-west-riverbank-retaining-wall",
+      "kind": "preview_model",
+      "source": "370cebee8e6bc139bb785ec0dbd5a99c6ca8536e9452d7f5f2915bdacac3e8fb",
+      "output": "fae1304788e9df128e23e2fc5657101938c9e8dbe5977d656d22ec437b247ee9",
+      "receipt_sha256": "024dbbd63e7fa3895f49360a027f46479dce4933f15a08687e61012aa91c4565"
+    },
+    {
+      "asset": "york-west-town-lane-broad-timber-house",
+      "kind": "lossy_model",
+      "source": "5597d4993c2650dc275f3bfdb1995ca9e4a89187b2333005fc46ce2808e7a6dc",
+      "output": "bd010a407a69b559dda0f5f7b9eda4fae73f1dd20086eef0cee4d88debd66052",
+      "receipt_sha256": "77ca38a6fe118686ec8a407f1fa48d1413e2ecd48f39510663bc2dd5b43a1438"
+    },
+    {
+      "asset": "york-west-town-lane-broad-timber-house",
+      "kind": "preview_model",
+      "source": "bd010a407a69b559dda0f5f7b9eda4fae73f1dd20086eef0cee4d88debd66052",
+      "output": "5101dfe04194e1ff9417afd60401bcc42a364d865d8e1b1a5e1b50789d79ec60",
+      "receipt_sha256": "482d034b178ce9a84e9f4dbe65ce687bc967cd45572bf517b6b2d6cc11e5fee5"
+    },
+    {
+      "asset": "york-west-town-lane-central-timber-house",
+      "kind": "lossy_model",
+      "source": "f56f352f21cfe7c55afbbcf2199c286d77a14beab37db8542d7b93ae05753abd",
+      "output": "07579db9ef78488122311b5509bad85399783de349cdc3cf05c87aec80db92e5",
+      "receipt_sha256": "01ced55d57732146d0e8c13fb46e9f4a32ba654c41291ae30de03d470e3d5582"
+    },
+    {
+      "asset": "york-west-town-lane-central-timber-house",
+      "kind": "preview_model",
+      "source": "07579db9ef78488122311b5509bad85399783de349cdc3cf05c87aec80db92e5",
+      "output": "ded76c172872e1d393edf495c07dcd4f8a9a2b40f38354edca4149950c8a7645",
+      "receipt_sha256": "5ddecc16f9b38e0ec54f17e52e961b9588821e904c2dafac63dac97eaf79f77b"
+    },
+    {
+      "asset": "york-west-town-lane-courtyard-boundary",
+      "kind": "lossy_model",
+      "source": "5e78953271e85a7b71bd53fed3cb3e59dcd403e764a742810024611220b4de60",
+      "output": "097bfd299b2c7dac27114b068ea418a37475da55f4b1f40ee24d3bfadc865f13",
+      "receipt_sha256": "117add216a2f06ccf13a5ab1088cfb7aab576406ad0ff9c457e3a4c2bb0aa3be"
+    },
+    {
+      "asset": "york-west-town-lane-courtyard-boundary",
+      "kind": "preview_model",
+      "source": "097bfd299b2c7dac27114b068ea418a37475da55f4b1f40ee24d3bfadc865f13",
+      "output": "56ec36e47b19db247dce5895473c1b56bcc0719a96e242ff25a4831cd9a753f8",
+      "receipt_sha256": "6e39f9e333d44417f2b935e219d28079ad343af37d7e62ff4b140b0c17af9136"
+    },
+    {
+      "asset": "york-west-town-lane-narrow-timber-house",
+      "kind": "lossy_model",
+      "source": "4e2b05d2db4b09771fd1c0b8dd0a133597f91f45f12be1e87f888754b17592f7",
+      "output": "7431df4d3cf3de493a054660f592140a840b67620497ac2a97c52df71827ef04",
+      "receipt_sha256": "088b1abef571b6041691c3f15566f45e8866226d74bfbb04692e6dcbd7d63c81"
+    },
+    {
+      "asset": "york-west-town-lane-narrow-timber-house",
+      "kind": "preview_model",
+      "source": "7431df4d3cf3de493a054660f592140a840b67620497ac2a97c52df71827ef04",
+      "output": "91932604108150202c0659c7ff7ecb7c25cc40c89f171a0bb7d0b40cc5c79315",
+      "receipt_sha256": "ab1c36b953cc834b21d1a41f6da0289b51973c072076daa0578676305738578f"
+    },
+    {
+      "asset": "york-west-town-lane-rear-timber-house",
+      "kind": "lossy_model",
+      "source": "caa9fea7c65dda2c165ea0f24e7cdab350ab12b24345d4fbe83e814598b79dd2",
+      "output": "dd95e3ffeb08f4fdda6e620eb7f11c90d1dcdb672762eaa961f6a9d2390d20e7",
+      "receipt_sha256": "1141b61c5d641bbc2905662d0d68d9e65b86c51f80799407610b3c47276f33fb"
+    },
+    {
+      "asset": "york-west-town-lane-rear-timber-house",
+      "kind": "preview_model",
+      "source": "dd95e3ffeb08f4fdda6e620eb7f11c90d1dcdb672762eaa961f6a9d2390d20e7",
+      "output": "606a8f12cd66001f593abdacc75d865a9d32e439e4a3327d3a3473f0df891ddc",
+      "receipt_sha256": "d2c5e5eff38a59c9e8361a06a136f4e680d24092bb8aaa16484920b028d39ce1"
+    },
+    {
+      "asset": "york-west-town-lane-stone-tower",
+      "kind": "lossy_model",
+      "source": "761d6264d92234e10f0ed91fa89c1c53123c235b759a1953830c85bb83dc7d32",
+      "output": "412bb0bb4972e23be009fe1ca80050c6089331d6606bb57e755777530741a15c",
+      "receipt_sha256": "58df32bfd15856230cc328bce38a6cc744c603917cfc5df4ee5001b6542c53fb"
+    },
+    {
+      "asset": "york-west-town-lane-stone-tower",
+      "kind": "preview_model",
+      "source": "412bb0bb4972e23be009fe1ca80050c6089331d6606bb57e755777530741a15c",
+      "output": "f0eba65081ddbbb07f3aaaf82a0c9d8c39e7ee6492c2bb221eeda2ba843e9aed",
+      "receipt_sha256": "a4e2fd4a54b10b87aa4bbe39e3af238c28d731392690435cc10f7ec8e1ba7dc7"
+    },
+    {
+      "asset": "york-west-town-raised-lane",
+      "kind": "lossy_model",
+      "source": "cf8a3ce0d45a2f87de4e6b70fb4db58651fc15191b37134d980050ec4b4f39a4",
+      "output": "bc146aaf2b42fdf924b92f71da0535233a8cb190f653b69a109437c45842f68f",
+      "receipt_sha256": "11a420b9089ce2470e0def1ed9dbd783a8dd37271714721962f58578537bcb08"
+    },
+    {
+      "asset": "york-west-town-raised-lane",
+      "kind": "preview_model",
+      "source": "bc146aaf2b42fdf924b92f71da0535233a8cb190f653b69a109437c45842f68f",
+      "output": "38256c120d7c3e6adfd0eef3dd96c331eb86ac41e37b17deaf98721a22ae9a76",
+      "receipt_sha256": "8813233cdf7c2a27027080f746f5f6a47ef6bf9c1e4475b3f3f685ff776685b9"
+    },
+    {
+      "asset": "york-west-town-raised-terrain",
+      "kind": "lossy_model",
+      "source": "7f57b26d29a173d91eccf1793db58304331ca32b4276f95d72ed1f78c7945d02",
+      "output": "7ab5b6dc76ad2052082a5f5ff47a50ef4cb7bcf28f81d347fadbb39b1d418637",
+      "receipt_sha256": "a18b7a2bd140c8f9596bc5755e680d6530b9b6c282aa995a1a5baf0f063e2eb1"
+    },
+    {
+      "asset": "york-west-town-raised-terrain",
+      "kind": "preview_model",
+      "source": "7ab5b6dc76ad2052082a5f5ff47a50ef4cb7bcf28f81d347fadbb39b1d418637",
+      "output": "68550eb891e96c676cc9e75940b92c6511e1333ca015941d82ba3ebc2b1ab656",
+      "receipt_sha256": "e6e829711d8b9e54581b64d39981e01a591f23efa9c2c962981d47b87b84c7bf"
+    }
+  ],
+  "context_assets": 263,
+  "private_index_assets": 271,
+  "private_index_sha256": "ecec9b270e6d0e6a875c8879ad54428641c8c22e35cdb27133e544d398a1e315",
+  "all_context_catalog_entries_equal_current": true
+}

@@ -1,0 +1,12 @@
+{
+  "original_check_sha256": "d160e4c7412cf6b5184faecbf6871bb7998ff0ae09c656ab5c5021c2c8fd1570",
+  "scoped_check_sha256": "f7a7e37439c8e4969e853e46ba9a05c4397c38473ab378e896f419274011d698",
+  "original_runner_sha256": "965e19f9d0d6b9bc690b6f06f997eea71b3dfcbcdb302f735686efb38b670bdc",
+  "scoped_runner_sha256": "67e9862890e219fca814c52029ee28d30abfd6475a886ff78a928ca4fbd96c07",
+  "changes": [
+    "UI select/insert scope restricted to exactly8 changed houses; all source/context hash and loading/patch checks retained.",
+    "Game camera selected before first overview screenshot.",
+    "Runner import path rebound to same current CDP helper; execution otherwise unchanged."
+  ],
+  "browser_launched": false
+}
