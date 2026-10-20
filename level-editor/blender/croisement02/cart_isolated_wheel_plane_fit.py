@@ -30,7 +30,7 @@ def main():
     parser.add_argument('--pool', required=True)
     args = parser.parse_args()
     root = OUT / 'south-cart'
-    dest = root / 'isolated-wheel-plane-diagnostic-v4'
+    dest = root / 'isolated-wheel-plane-diagnostic-v5'
     dest.mkdir(exist_ok=False)
     cm = json.loads((root / 'canopy-structural-cut-v4/manifest.json').read_text())
     objects = load(dict(model=str((root / 'canopy-structural-cut-v4/candidate.glb').resolve()), model_sha256=cm['model_sha256'], position=cm['position']))
@@ -62,6 +62,7 @@ def main():
     rows = []
     ratio_functions = []
     projection_functions = []
+    centers=[]
     for index, suffix in enumerate(['0 1','71.1439847602045 1']):
         _, wheel, _ = next(x for x in objects if x[0] == 'Wheel '+suffix)
         _, hub, faces = next(x for x in objects if x[0] == 'Hub '+suffix)
@@ -82,6 +83,7 @@ def main():
             return np.array(values)
         ratio_functions.append(ratios)
         projection_functions.append((projected,wheel))
+        centers.append((center,projected_center))
         initial = np.r_[base_rotation.as_rotvec(),0,0]
         initial_errors = ratios(initial)
         trials=[]
@@ -117,8 +119,27 @@ def main():
         uv=projected(np.r_[x[:3],x[3+2*i:5+2*i]],wheel);ring=uv[ConvexHull(uv).vertices]
         jd.line([tuple(p-origin) for p in np.vstack([ring,ring[0]])],fill='#00ffff',width=1)
     joint_image.crop((140,120,258,180)).resize((1180,600),Image.Resampling.NEAREST).save(dest/'shared-orientation-review.png')
+    def rigid_errors(z):
+        rotation=Rotation.from_rotvec(z[:3]);errors=[]
+        for i,(center,pc) in enumerate(centers):
+            projected_position=(rotation.apply(center-pivot)@BASIS.T)[:2]+key['projected_pivot']+z[3:]
+            errors.extend(ratio_functions[i](np.r_[z[:3],projected_position-pc]))
+        return np.array(errors)
+    rigid_trials=[]
+    for rot in [x[:3],base_rotation.as_rotvec()]:
+        seed=np.r_[rot,0,0]
+        warm=minimize(lambda z:np.sum(np.maximum(rigid_errors(z)-.99,0)**2),seed,method='Powell',options=dict(maxiter=160))
+        for z in [seed,warm.x]:rigid_trials.append((float(rigid_errors(z).max()),z))
+    rigid_error,z=min(rigid_trials,key=lambda pair:pair[0])
+    rigid=dict(maximum_normalized_error=rigid_error,passes_necessary_intervals=rigid_error<=1,rotation=Rotation.from_rotvec(z[:3]).as_quat().tolist(),projected_pivot=(np.array(key['projected_pivot'])+z[3:]).tolist(),limits='Two-wheel rigid placement only; body/aperture, depth, support and continuous motion are untested.')
+    print('rigid wheel pair',rigid_error,flush=True)
+    rigid_image=Image.new('RGBA',raw.size,'#112437');rigid_image.alpha_composite(raw);rd=ImageDraw.Draw(rigid_image)
+    for _,wheel in projection_functions:
+        uv=(Rotation.from_rotvec(z[:3]).apply(wheel-pivot)@BASIS.T)[:,:2]+key['projected_pivot']+z[3:]-origin
+        ring=uv[ConvexHull(uv).vertices];rd.line([tuple(p)for p in np.vstack([ring,ring[0]])],fill='#00ffff',width=1)
+    rigid_image.crop((140,120,258,180)).resize((1180,600),Image.Resampling.NEAREST).save(dest/'rigid-pair-review.png')
     canvas.crop((140,120,258,180)).resize((1180,600),Image.Resampling.NEAREST).save(dest/'projection-review.png')
-    (dest/'report.json').write_text(json.dumps(dict(status='PRIVATE projection isolation; no physical articulation or depth inferred',source_model_sha256=cm['model_sha256'],rows=rows,joint_orientation=joint,
+    (dest/'report.json').write_text(json.dumps(dict(status='PRIVATE projection isolation; no physical articulation or depth inferred',source_model_sha256=cm['model_sha256'],rows=rows,joint_orientation=joint,rigid_wheel_pair=rigid,
         limits=['No geometry was edited. No animation was exported.','Each wheel has an independent screen-space pose only; physical attachment, depth, contacts, and continuous trajectories are untested.','Source transparency is negative evidence only; opaque pixels do not prove wheel ownership.','Success or failure cannot alone establish articulation.','Source points retain existing uncertainties; no threshold relaxation.']),indent=2)+'\n')
 
 if __name__ == '__main__':main()
