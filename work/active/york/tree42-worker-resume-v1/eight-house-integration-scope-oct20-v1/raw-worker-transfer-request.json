@@ -1,0 +1,472 @@
+[
+  {
+    "asset": "york-southwest-market-corner-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-market-corner-house--texture",
+        "asset_id": "york-southwest-market-corner-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "dd2ded322cf85c825786b3685fbf1de66d8ee2f5b6a528a1b33d37edfe5c7f12",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Only the visible roof fragment is observed. Plaster/timber wall arrangement, stone base and unseen shingle continuation are inferred from supplementary local examples. Pale roof weathering continues the observed patch. No neutral visible samples remain in the eight reviewed cameras.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-corner-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-corner-house/worker.blend",
+        "worker_sha256": "3bf14dd11be992da59c2887bb392962e57829a138154c3f1910e7afb5e817f9e",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "dd2ded322cf85c825786b3685fbf1de66d8ee2f5b6a528a1b33d37edfe5c7f12",
+          "source.png": "e9d3eeefc2d10aee0ef9580a81378dc27dad56a1e45823329784a2d71dd97169",
+          "solid.png": "45e61a595dc027b095add9698af3a6b383187446b1f17c29776dc7c9434eaa51",
+          "textured.png": "d962e369e8cbd21fdf6a0972ba591d98026491069f3dab88ce9195eef0ed238e",
+          "residual-marked.png": "d962e369e8cbd21fdf6a0972ba591d98026491069f3dab88ce9195eef0ed238e",
+          "verification.json": "4733f80a5dd28869d6c52aca9174a0082cd977bbaa396194572720a246f054dc",
+          "export-geometry-validation.json": "27d0a339fcdfd4eb97b3aedcbc176df523199aef5d9701d242a2d7bfcbfc7dd1",
+          "personal-review.json": "109b0e15b6cba6acff1b18151248231310f92185995c10243dc83c148467edaf",
+          "generated-review.json": "0a71e19d2b58c909876485d278f74aa8fd57ed489580e8fbfb036702ed722c1a",
+          "geometry-approval.json": "253067bba26a0b65e3359e117d8c4cf736af942d2b3a8d31e50a6d5c815c4275"
+        }
+      },
+      {
+        "id": "york-southwest-market-corner-house--texture",
+        "asset_id": "york-southwest-market-corner-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "dd2ded322cf85c825786b3685fbf1de66d8ee2f5b6a528a1b33d37edfe5c7f12",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Only the visible roof fragment is observed. Plaster/timber wall arrangement, stone base and unseen shingle continuation are inferred from supplementary local examples. Pale roof weathering continues the observed patch. No neutral visible samples remain in the eight reviewed cameras.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-corner-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-corner-house/worker.blend",
+        "worker_sha256": "3bf14dd11be992da59c2887bb392962e57829a138154c3f1910e7afb5e817f9e",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "dd2ded322cf85c825786b3685fbf1de66d8ee2f5b6a528a1b33d37edfe5c7f12",
+          "source.png": "e9d3eeefc2d10aee0ef9580a81378dc27dad56a1e45823329784a2d71dd97169",
+          "solid.png": "45e61a595dc027b095add9698af3a6b383187446b1f17c29776dc7c9434eaa51",
+          "textured.png": "d962e369e8cbd21fdf6a0972ba591d98026491069f3dab88ce9195eef0ed238e",
+          "residual-marked.png": "d962e369e8cbd21fdf6a0972ba591d98026491069f3dab88ce9195eef0ed238e",
+          "verification.json": "4733f80a5dd28869d6c52aca9174a0082cd977bbaa396194572720a246f054dc",
+          "export-geometry-validation.json": "27d0a339fcdfd4eb97b3aedcbc176df523199aef5d9701d242a2d7bfcbfc7dd1",
+          "personal-review.json": "109b0e15b6cba6acff1b18151248231310f92185995c10243dc83c148467edaf",
+          "generated-review.json": "0a71e19d2b58c909876485d278f74aa8fd57ed489580e8fbfb036702ed722c1a",
+          "geometry-approval.json": "253067bba26a0b65e3359e117d8c4cf736af942d2b3a8d31e50a6d5c815c4275"
+        }
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-market-north-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-market-north-house--texture",
+        "asset_id": "york-southwest-market-north-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "0232521aa2d3a7002532fa1d28b1f505ce8c002f472f8af7ee7cc06129340119",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known chimney, front gable, roof and source-facing wall pixels retained. Unseen horizontal boarding and stone base inferred from supplementary houses. Door markings are appearance-only inference. Thin roof-strip/chimney joins and a few isolated texels remain neutral.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-north-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-north-house/worker.blend",
+        "worker_sha256": "dd6b3afcc501a13853c2d8b0f46702f2258e9e70f0241bc71f4b600b8d1604cb",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "0232521aa2d3a7002532fa1d28b1f505ce8c002f472f8af7ee7cc06129340119",
+          "source.png": "04010b030eda76ab9e72b80178a922b1bb11e12f60fd0a8bec9452b0596db006",
+          "solid.png": "e28b59d626e3aaeca3863acf9e3a5f1d2f24a26775da924bef57a695332fa695",
+          "textured.png": "e83f129ada66dc6a851d6a50606a2735241db78d2b333ba6a8f921b8de2b6538",
+          "residual-marked.png": "aae2e2b5c4aeeb5fb7ab811c880d9188ac55d2768948d387e7d466c6e4f177fc",
+          "verification.json": "054e7fba847e491c9fde3b689eecef3eba7193a858c3fc04d914bc47afd660c2",
+          "export-geometry-validation.json": "e24dddad0b390da3939e1d3e8a02bcf6cc1ea93a3ae603db86c81d981c310c31",
+          "personal-review.json": "83a6656d83ff0e6ea53063ca8aa8f6af2c8ac749799e6c98fea9f8aaf4e3fd7c",
+          "generated-review.json": "694c2eb7675149bf2d444f3a97344ca63525467238898718b9bdb4d44851a30c",
+          "geometry-approval.json": "e01507fc76a07889822d2990df8a246cb7afaef2395ea547273772d569f27f1e"
+        }
+      },
+      {
+        "id": "york-southwest-market-north-house--texture",
+        "asset_id": "york-southwest-market-north-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "0232521aa2d3a7002532fa1d28b1f505ce8c002f472f8af7ee7cc06129340119",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known chimney, front gable, roof and source-facing wall pixels retained. Unseen horizontal boarding and stone base inferred from supplementary houses. Door markings are appearance-only inference. Thin roof-strip/chimney joins and a few isolated texels remain neutral.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-north-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-north-house/worker.blend",
+        "worker_sha256": "dd6b3afcc501a13853c2d8b0f46702f2258e9e70f0241bc71f4b600b8d1604cb",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "0232521aa2d3a7002532fa1d28b1f505ce8c002f472f8af7ee7cc06129340119",
+          "source.png": "04010b030eda76ab9e72b80178a922b1bb11e12f60fd0a8bec9452b0596db006",
+          "solid.png": "e28b59d626e3aaeca3863acf9e3a5f1d2f24a26775da924bef57a695332fa695",
+          "textured.png": "e83f129ada66dc6a851d6a50606a2735241db78d2b333ba6a8f921b8de2b6538",
+          "residual-marked.png": "aae2e2b5c4aeeb5fb7ab811c880d9188ac55d2768948d387e7d466c6e4f177fc",
+          "verification.json": "054e7fba847e491c9fde3b689eecef3eba7193a858c3fc04d914bc47afd660c2",
+          "export-geometry-validation.json": "e24dddad0b390da3939e1d3e8a02bcf6cc1ea93a3ae603db86c81d981c310c31",
+          "personal-review.json": "83a6656d83ff0e6ea53063ca8aa8f6af2c8ac749799e6c98fea9f8aaf4e3fd7c",
+          "generated-review.json": "694c2eb7675149bf2d444f3a97344ca63525467238898718b9bdb4d44851a30c",
+          "geometry-approval.json": "e01507fc76a07889822d2990df8a246cb7afaef2395ea547273772d569f27f1e"
+        }
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-market-northwest-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-market-northwest-house--texture",
+        "asset_id": "york-southwest-market-northwest-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "1b23ad71f35912bb4c8411c85fc45a2a0291b4013fbfb7ac19f3170be768d3e1",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known terracotta roof, chimney, dormer and front retained. Unseen plaster/timber walls and rear roof inferred from supplied local examples. Generated rear roof is smoother than observed source roof. Fine chimney/dormer contact samples remain neutral.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-northwest-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-northwest-house/worker.blend",
+        "worker_sha256": "4be7155beb87fd5322ff5b6b3c2131c8313bd7d44a4368ec5e876dddf4e7c558",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "1b23ad71f35912bb4c8411c85fc45a2a0291b4013fbfb7ac19f3170be768d3e1",
+          "source.png": "f9cb8186e2544b67340d97852a6b4a7842afd981cade8981dd426f19d59863fc",
+          "solid.png": "5c0bdaa3dc088a2dedebd0c0f176c4080afc4306e841bb951db4d88622a6e3cb",
+          "textured.png": "c22bedd3d68cc9b916c8bbc9bd133669fb48d081e3967fc94b18c825de1a02d6",
+          "residual-marked.png": "5bea741cae46733d0b27d90259d7bb97c36bdbc40581413e31597a141723f370",
+          "verification.json": "44aa03f06fb2dfb17b9871a56637c9a8a4c13b9a7f190043f6acae0f25f60f6b",
+          "export-geometry-validation.json": "6ad8a77f8c5e28a2b191cc1cd167ec9b55b6822eb9d05fe45ccafeda43459ce4",
+          "personal-review.json": "4e5f8a4fe8a024abae350516ac2f88e5410aa4f79b7b52d50f43eb7bd04ffba9",
+          "generated-review.json": "1edb8bebeb5b889fc28216698f39fc60470c1b8df6e19d8a6066023ec5c1c92e",
+          "geometry-approval.json": "60430082cd19be68a413580daf54d150d656e2df6db7357ecb4aa790d07939ce"
+        }
+      },
+      {
+        "id": "york-southwest-market-northwest-house--texture",
+        "asset_id": "york-southwest-market-northwest-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "1b23ad71f35912bb4c8411c85fc45a2a0291b4013fbfb7ac19f3170be768d3e1",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known terracotta roof, chimney, dormer and front retained. Unseen plaster/timber walls and rear roof inferred from supplied local examples. Generated rear roof is smoother than observed source roof. Fine chimney/dormer contact samples remain neutral.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-northwest-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-northwest-house/worker.blend",
+        "worker_sha256": "4be7155beb87fd5322ff5b6b3c2131c8313bd7d44a4368ec5e876dddf4e7c558",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "1b23ad71f35912bb4c8411c85fc45a2a0291b4013fbfb7ac19f3170be768d3e1",
+          "source.png": "f9cb8186e2544b67340d97852a6b4a7842afd981cade8981dd426f19d59863fc",
+          "solid.png": "5c0bdaa3dc088a2dedebd0c0f176c4080afc4306e841bb951db4d88622a6e3cb",
+          "textured.png": "c22bedd3d68cc9b916c8bbc9bd133669fb48d081e3967fc94b18c825de1a02d6",
+          "residual-marked.png": "5bea741cae46733d0b27d90259d7bb97c36bdbc40581413e31597a141723f370",
+          "verification.json": "44aa03f06fb2dfb17b9871a56637c9a8a4c13b9a7f190043f6acae0f25f60f6b",
+          "export-geometry-validation.json": "6ad8a77f8c5e28a2b191cc1cd167ec9b55b6822eb9d05fe45ccafeda43459ce4",
+          "personal-review.json": "4e5f8a4fe8a024abae350516ac2f88e5410aa4f79b7b52d50f43eb7bd04ffba9",
+          "generated-review.json": "1edb8bebeb5b889fc28216698f39fc60470c1b8df6e19d8a6066023ec5c1c92e",
+          "geometry-approval.json": "60430082cd19be68a413580daf54d150d656e2df6db7357ecb4aa790d07939ce"
+        }
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-market-west-low-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-market-west-low-house--texture",
+        "asset_id": "york-southwest-market-west-low-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "9c610b0eb63a287df5abfdc4a71a3db4dc590d5a7ef6a446984f606791cd5b34",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known green roof and window/awning artwork retained. Unseen plaster, timber and stone inferred from nearby source examples. Remaining neutral samples form thin awning and roof/corner joins, not broad blank walls.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-west-low-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-west-low-house/worker.blend",
+        "worker_sha256": "9df148273d19c07fc379cf13573168583b7632190dd7eb99edaae8182b0dfe16",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "9c610b0eb63a287df5abfdc4a71a3db4dc590d5a7ef6a446984f606791cd5b34",
+          "source.png": "fa1eb95457d1345934d1468619cf2003f8f9ce8017b476646402398cafbc0ba0",
+          "solid.png": "06c72b663f4bfb5fc7783a065cd3d308cadb1356f66382d107d50c5aefdca75b",
+          "textured.png": "19b032dbfa7d4620143c22a440f17df5ea1f5389ed95dfad26d3305dca12e115",
+          "residual-marked.png": "2e0d88d9761efdb8ec80f739096e204cb80cd2ffcca92a9f0456269948a8538c",
+          "verification.json": "93015fa7a0ba3a6dd2ed17fe3052c6ee1de16895255b8ce9daa238f4a43cd567",
+          "export-geometry-validation.json": "e239124e073658cffd20844ca3b10b01934f49a3b5f2267f79e7a713b38cd567",
+          "personal-review.json": "440497b5dfd0a8612707b501906035a9875146856311b36bd943ad256bb0bca0",
+          "generated-review.json": "453f42174fda1d68ee1aee0b32895d744729a438d8f02a5352f19792d0ae0d8a",
+          "geometry-approval.json": "af749599c97536cf64b9688ea45ace2bdcbba80d6d92d4f0e59c33e9b634bc37"
+        }
+      },
+      {
+        "id": "york-southwest-market-west-low-house--texture",
+        "asset_id": "york-southwest-market-west-low-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "9c610b0eb63a287df5abfdc4a71a3db4dc590d5a7ef6a446984f606791cd5b34",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known green roof and window/awning artwork retained. Unseen plaster, timber and stone inferred from nearby source examples. Remaining neutral samples form thin awning and roof/corner joins, not broad blank walls.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-market-west-low-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-west-low-house/worker.blend",
+        "worker_sha256": "9df148273d19c07fc379cf13573168583b7632190dd7eb99edaae8182b0dfe16",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "9c610b0eb63a287df5abfdc4a71a3db4dc590d5a7ef6a446984f606791cd5b34",
+          "source.png": "fa1eb95457d1345934d1468619cf2003f8f9ce8017b476646402398cafbc0ba0",
+          "solid.png": "06c72b663f4bfb5fc7783a065cd3d308cadb1356f66382d107d50c5aefdca75b",
+          "textured.png": "19b032dbfa7d4620143c22a440f17df5ea1f5389ed95dfad26d3305dca12e115",
+          "residual-marked.png": "2e0d88d9761efdb8ec80f739096e204cb80cd2ffcca92a9f0456269948a8538c",
+          "verification.json": "93015fa7a0ba3a6dd2ed17fe3052c6ee1de16895255b8ce9daa238f4a43cd567",
+          "export-geometry-validation.json": "e239124e073658cffd20844ca3b10b01934f49a3b5f2267f79e7a713b38cd567",
+          "personal-review.json": "440497b5dfd0a8612707b501906035a9875146856311b36bd943ad256bb0bca0",
+          "generated-review.json": "453f42174fda1d68ee1aee0b32895d744729a438d8f02a5352f19792d0ae0d8a",
+          "geometry-approval.json": "af749599c97536cf64b9688ea45ace2bdcbba80d6d92d4f0e59c33e9b634bc37"
+        }
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-square-corner-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-square-corner-house--texture",
+        "asset_id": "york-southwest-square-corner-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "23924ab376e0cbd53887bf2827582f8e592478ddc5e8e856370ce72d59b604e0",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known shingled roof, projecting timbers and front masonry retained. Hidden boarded upper walls and stone ground floor inferred from supplied local source materials. Fine roof-strip, cornice and doorway joins retain neutral samples; no broad blank surfaces.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-square-corner-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-corner-house/worker.blend",
+        "worker_sha256": "403d94e703c060c15f8891b07d0d82db6e9439ff0625b49996a84cc9a2601fd8",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "23924ab376e0cbd53887bf2827582f8e592478ddc5e8e856370ce72d59b604e0",
+          "source.png": "b52b752a520ffb1b061c697aface9e3d3464cf30d6cf71eb5e1afc89c940fb69",
+          "solid.png": "83a14e745530690fd6da290daeb3872735fc6df692f0b0e4ba630a9eadceed48",
+          "textured.png": "a4fd41bd495d2157b019b509d74c5c950f88521df75d288ae179deb6bbecf19c",
+          "residual-marked.png": "a41f220d3e3e2ba49d96278f39bda7c26d41dc7532b4fd465ad0a1024d5483d2",
+          "verification.json": "cea6081b0c0322bf834d7b35c4764b162b74b1b3299f64375cfb97bf784fcf17",
+          "export-geometry-validation.json": "26e255bf4287148fbe2dbc65e3da4dfe33365ea625e8d782a1168344121e5f42",
+          "personal-review.json": "910c28881299f92c07436d50c8d10561de92fd3fb8fa4561d78808cf74c13c7e",
+          "generated-review.json": "bcc5cfb414da3f7fb43a14fb9b2105441fc081acffde9a1e785fa298bc1870b7",
+          "geometry-approval.json": "383ca3879d39d497a46b04cfb66811c68ba0348116102ffc18a5d6e212307d73"
+        }
+      },
+      {
+        "id": "york-southwest-square-corner-house--texture",
+        "asset_id": "york-southwest-square-corner-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "23924ab376e0cbd53887bf2827582f8e592478ddc5e8e856370ce72d59b604e0",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known shingled roof, projecting timbers and front masonry retained. Hidden boarded upper walls and stone ground floor inferred from supplied local source materials. Fine roof-strip, cornice and doorway joins retain neutral samples; no broad blank surfaces.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-square-corner-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-corner-house/worker.blend",
+        "worker_sha256": "403d94e703c060c15f8891b07d0d82db6e9439ff0625b49996a84cc9a2601fd8",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "23924ab376e0cbd53887bf2827582f8e592478ddc5e8e856370ce72d59b604e0",
+          "source.png": "b52b752a520ffb1b061c697aface9e3d3464cf30d6cf71eb5e1afc89c940fb69",
+          "solid.png": "83a14e745530690fd6da290daeb3872735fc6df692f0b0e4ba630a9eadceed48",
+          "textured.png": "a4fd41bd495d2157b019b509d74c5c950f88521df75d288ae179deb6bbecf19c",
+          "residual-marked.png": "a41f220d3e3e2ba49d96278f39bda7c26d41dc7532b4fd465ad0a1024d5483d2",
+          "verification.json": "cea6081b0c0322bf834d7b35c4764b162b74b1b3299f64375cfb97bf784fcf17",
+          "export-geometry-validation.json": "26e255bf4287148fbe2dbc65e3da4dfe33365ea625e8d782a1168344121e5f42",
+          "personal-review.json": "910c28881299f92c07436d50c8d10561de92fd3fb8fa4561d78808cf74c13c7e",
+          "generated-review.json": "bcc5cfb414da3f7fb43a14fb9b2105441fc081acffde9a1e785fa298bc1870b7",
+          "geometry-approval.json": "383ca3879d39d497a46b04cfb66811c68ba0348116102ffc18a5d6e212307d73"
+        }
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-square-narrow-gable-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-square-narrow-gable-house--texture",
+        "asset_id": "york-southwest-square-narrow-gable-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "397b7a9c33d01532fcd43c08ecf67112451f64cb288faf191f5462cd7648a854",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known shingle roof, front timber facade and masonry preserved. Hidden plaster/timber gable and rear walls are inferred from supplementary source examples. Thin roof, wall-corner and doorway joints retain neutral samples; no broad blank surfaces.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-square-narrow-gable-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-narrow-gable-house/worker.blend",
+        "worker_sha256": "14fc12668012d67ce0b61a200cdd4079ddd239080c157577097c88868615b4b5",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "397b7a9c33d01532fcd43c08ecf67112451f64cb288faf191f5462cd7648a854",
+          "source.png": "31de29b70995b083babdc8c779609819d1812af30c1918d7a22b3edf0b3ad870",
+          "solid.png": "8368f7238f26d645584ce214ab45e252d9294246fb08221cf888f892847d277d",
+          "textured.png": "48bfd011c2cfb3a59a55a1899c3bf9d127e96c385c4ad4bdd6a45d6886f04718",
+          "residual-marked.png": "0fda9a50dc0382292e06ee6312b5560465d369fcaa7bb4f397c188eb09161af9",
+          "verification.json": "23142cfe5299a0d047238cd7cf4b2afc43d7e55381b4dcb4ff820a1181ae5f13",
+          "export-geometry-validation.json": "43b245e402d14ad11bf503b96069aac758760034b79b2ef88b7b72f87438332c",
+          "personal-review.json": "9ecbd1b8b24618e90d232cdd9c198194141472216aa9ea60c410a9663727de33",
+          "generated-review.json": "4e0fe554d7767a8d4f93f6c0f29abdcefa1b44a5830a66a636afbd98fe988912",
+          "geometry-approval.json": "2826c37d54e8bc62cb234553d08c712917155e0dddd13451ad7ca1d3bb1c2da3"
+        }
+      },
+      {
+        "id": "york-southwest-square-narrow-gable-house--texture",
+        "asset_id": "york-southwest-square-narrow-gable-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "397b7a9c33d01532fcd43c08ecf67112451f64cb288faf191f5462cd7648a854",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Known shingle roof, front timber facade and masonry preserved. Hidden plaster/timber gable and rear walls are inferred from supplementary source examples. Thin roof, wall-corner and doorway joints retain neutral samples; no broad blank surfaces.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-square-narrow-gable-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-narrow-gable-house/worker.blend",
+        "worker_sha256": "14fc12668012d67ce0b61a200cdd4079ddd239080c157577097c88868615b4b5",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "397b7a9c33d01532fcd43c08ecf67112451f64cb288faf191f5462cd7648a854",
+          "source.png": "31de29b70995b083babdc8c779609819d1812af30c1918d7a22b3edf0b3ad870",
+          "solid.png": "8368f7238f26d645584ce214ab45e252d9294246fb08221cf888f892847d277d",
+          "textured.png": "48bfd011c2cfb3a59a55a1899c3bf9d127e96c385c4ad4bdd6a45d6886f04718",
+          "residual-marked.png": "0fda9a50dc0382292e06ee6312b5560465d369fcaa7bb4f397c188eb09161af9",
+          "verification.json": "23142cfe5299a0d047238cd7cf4b2afc43d7e55381b4dcb4ff820a1181ae5f13",
+          "export-geometry-validation.json": "43b245e402d14ad11bf503b96069aac758760034b79b2ef88b7b72f87438332c",
+          "personal-review.json": "9ecbd1b8b24618e90d232cdd9c198194141472216aa9ea60c410a9663727de33",
+          "generated-review.json": "4e0fe554d7767a8d4f93f6c0f29abdcefa1b44a5830a66a636afbd98fe988912",
+          "geometry-approval.json": "2826c37d54e8bc62cb234553d08c712917155e0dddd13451ad7ca1d3bb1c2da3"
+        }
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-square-rear-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-square-rear-house--texture",
+        "asset_id": "york-southwest-square-rear-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "04f015b3bec5abb9853fe2bcc4ff907b90a3749f921f5c66bfce8649cf26c941",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Source establishes the main roof and small dormer. Most wall layout and rear shingle appearance are inferred using supplementary neighboring houses. Fine dormer-contact samples and isolated wall texels remain neutral.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-square-rear-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-rear-house/worker.blend",
+        "worker_sha256": "7e8f79cd6bc0061938df5f7c86a7267dfd060d7d8c9abbad5a21fdb92d177359",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "04f015b3bec5abb9853fe2bcc4ff907b90a3749f921f5c66bfce8649cf26c941",
+          "source.png": "b20d7a49ba4228d888493d13b126af6596325a7824c730b2fce206a5c0901d1f",
+          "solid.png": "1b9ea30144fe3413054971092143fef31f3fdaf9e4dc21495a3059d243922a6c",
+          "textured.png": "bc350f9784b42d4bae6daeebd31149f7fedf94cc4fcd1b52793a26861d733d1c",
+          "residual-marked.png": "ab0205aea6b3b818463f1a8b66e378994ff79ca6ca6c604c5f67db7cf58f3540",
+          "verification.json": "5cad31c519331ee4ea24a675832fce346dbbf795e21dcc08b9e958f2df057c3a",
+          "export-geometry-validation.json": "6544fcf16d7d1e3b644c40d2fe1470b9549d5108e9bdee19bd8c20f0a2b04e9b",
+          "personal-review.json": "f37cef6bfdbe4261ba19fcf289ccffcada63162d75de3af2d0b73098ddc92ff6",
+          "generated-review.json": "560a3920eedc389bc96cfb7b83f2640442f1110d242d0b6aa122122895b8a0d2",
+          "geometry-approval.json": "5220467d25f0c5a55c0198bba6a181bcbc3444a16fda17be599d570c5e9cf9a4"
+        }
+      },
+      {
+        "id": "york-southwest-square-rear-house--texture",
+        "asset_id": "york-southwest-square-rear-house",
+        "scope": "Final texture appearance on the approved house geometry. Canonical integration and runtime behavior excluded.",
+        "status": "ready-for-root-review",
+        "model": "model.glb",
+        "model_sha256": "04f015b3bec5abb9853fe2bcc4ff907b90a3749f921f5c66bfce8649cf26c941",
+        "source": "source.png",
+        "solid": "solid.png",
+        "textured": "textured.png",
+        "residual": "residual-marked.png",
+        "disclosure": "Source establishes the main roof and small dormer. Most wall layout and rear shingle appearance are inferred using supplementary neighboring houses. Fine dormer-contact samples and isolated wall texels remain neutral.",
+        "texture_approval": "PENDING",
+        "geometry_approval": "york-southwest-square-rear-house--geometry",
+        "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-rear-house/worker.blend",
+        "worker_sha256": "7e8f79cd6bc0061938df5f7c86a7267dfd060d7d8c9abbad5a21fdb92d177359",
+        "original_camera": "Top-left uses original art camera, azimuth0 elevation35.",
+        "frozen_files": {
+          "model.glb": "04f015b3bec5abb9853fe2bcc4ff907b90a3749f921f5c66bfce8649cf26c941",
+          "source.png": "b20d7a49ba4228d888493d13b126af6596325a7824c730b2fce206a5c0901d1f",
+          "solid.png": "1b9ea30144fe3413054971092143fef31f3fdaf9e4dc21495a3059d243922a6c",
+          "textured.png": "bc350f9784b42d4bae6daeebd31149f7fedf94cc4fcd1b52793a26861d733d1c",
+          "residual-marked.png": "ab0205aea6b3b818463f1a8b66e378994ff79ca6ca6c604c5f67db7cf58f3540",
+          "verification.json": "5cad31c519331ee4ea24a675832fce346dbbf795e21dcc08b9e958f2df057c3a",
+          "export-geometry-validation.json": "6544fcf16d7d1e3b644c40d2fe1470b9549d5108e9bdee19bd8c20f0a2b04e9b",
+          "personal-review.json": "f37cef6bfdbe4261ba19fcf289ccffcada63162d75de3af2d0b73098ddc92ff6",
+          "generated-review.json": "560a3920eedc389bc96cfb7b83f2640442f1110d242d0b6aa122122895b8a0d2",
+          "geometry-approval.json": "5220467d25f0c5a55c0198bba6a181bcbc3444a16fda17be599d570c5e9cf9a4"
+        }
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-square-east-timber-house",
+    "matching_source_scopes": [
+      {
+        "id": "york-southwest-square-east-timber-house--final-appearance",
+        "asset_id": "york-southwest-square-east-timber-house",
+        "kind": "texture",
+        "scope": "Final appearance of the complete shown house, including previously reviewed roof and newly inferred eave/foundation undersides. Geometry unchanged.",
+        "model": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/adjacency-completed-v1/worker.blend",
+        "model_sha256": "aa12b8eb9a24669a241b2466aae81de67996d1635ea44b702be7d21955909275",
+        "frozen_card": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/final-house-review-card-v1/scope.json",
+        "user_approval": false
+      }
+    ]
+  }
+]

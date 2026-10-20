@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,hashlib
 L=Path('work/active/york/tree42-worker-resume-v1');O=L/'eight-house-browser-packet-oct20-v1';O.mkdir(exist_ok=True)
-C=L/'canonical-scope-input-oct19-v1/level-editor/library';I=L/'approval-status-root-input-oct19-v1';S=L/'eight-house-integration-scope-oct20-v1'
+C=L/'canonical-scope-input-oct19-v1/level-editor/library';I=L/'eight-house-binaries-oct20-v1';S=L/'eight-house-integration-scope-oct20-v1'
 load=lambda p:json.loads(p.read_text())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 proposal=S/'proposed-york.rhlos-map.json';doc=load(proposal);scope=load(S/'scope.json');changed={r['asset_id']:r for r in scope['assets']};files=[];missing=[]

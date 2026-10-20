@@ -1,0 +1,1061 @@
+{
+  "files": [
+    {
+      "path": "level-editor/library/3d-assets/york/york-terrain/model.glb",
+      "sha256": "a54d425c2a44a2836e9e1c615a6a5daf92e631c57b53452e0de56e4e877d3965"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-bridge-square-central-timber-house/model.glb",
+      "sha256": "27fea41c91c8811ed821f5937cbe11d558af0efc8570f9ecb91ba39e4bc8b03d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/blobs/c1dc776861f268ca38ecbc4fa8ee5a33a7754d0ae847d668086d3d0287f97204.jpg",
+      "sha256": "c1dc776861f268ca38ecbc4fa8ee5a33a7754d0ae847d668086d3d0287f97204"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-bridge-square-east-gable-house/model.glb",
+      "sha256": "5ee5afb9dab74941751d9398e72ac38d636cc6ce5e299e862846b498f1a4e513"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-bridge-square-round-tower/model.glb",
+      "sha256": "54d484d4bf741952925bc003e3cd03371353ea556ce2f3d0525b37e18e90058b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-bridge-square-scaffolded-corner-house/model.glb",
+      "sha256": "3e9a64b7556c5ccb0e4c05cfd8866f186d2d86249b7448aab75db0bec555fdeb"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-bridge-square-west-gable-house/model.glb",
+      "sha256": "c32922b7465452c21fd528e80d0e9eff419a187d5500d3d1512d8a7440831c0d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-courtyard-east-lodge/model.glb",
+      "sha256": "aee4713628b1f446f3170bc50d640b69e63c24b44027d88e31c01bf0656ac09d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-courtyard-lodge-stairs/model.glb",
+      "sha256": "21282b50163c72379a18119b78db19a44b3de644f15ab837ed60264adfc5c073"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-courtyard-raised-terrain/model.glb",
+      "sha256": "565ae1d668a96962fab2cc0b7eee1dadff0e10be4b42196c132d52d52fd5820c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-courtyard-rear-curtain-wall/model.glb",
+      "sha256": "dc350bb1e51e0642e0453c39c6a2382c4ea22dca1cbfc3951eeed457d343ecd6"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-courtyard-rear-walkway/model.glb",
+      "sha256": "6d50b624f2caf130d49633055e58ab02bbd53d0ace32e6311abedf708896406c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-courtyard-west-lodge/model.glb",
+      "sha256": "8d688baff1ba09b475fa452154d99780a18bc2e589dfeb432e86ecfe1f5e6a47"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-east-round-tower/model.glb",
+      "sha256": "c7f0d77e72108ed43efae366ed35d9bb95d28e41e31b1371673424c6ba59a093"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-great-hall/model.glb",
+      "sha256": "1d628848e1c9b3708aa3e2855a6b342a86396bbe0bf4081e5c5920a0e03bd5fc"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-main-keep/model.glb",
+      "sha256": "f96cd72b9e87bfbf41e4aece9fc7b8cd8708ca696737d2f2e42b228f812dce76"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-north-approach-gateway/model.glb",
+      "sha256": "e5f39c917e6256f735f3fb51bfe7467a35457ee423d82bbe284de27a17e3c1d7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-north-approach-wall-stair/model.glb",
+      "sha256": "cd9d595fb9d76ed620bdabeb57de868a10aca3cc146ecfc969ae0025e69cce36"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-north-round-watchtower/model.glb",
+      "sha256": "f495b0a0981e0bad5b97a73693f2d7024d3df42792119ac036392e125a63012b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-northeast-square-watchtower/model.glb",
+      "sha256": "1d4bc578d0735ab39db3204d8e58dbd4a5e7324402b449de04a96157c7befbba"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-northwest-bastion/model.glb",
+      "sha256": "ab0bb7befed62fafef4bbee3159d3e8584f3ed0d2b7ee39aa1320c4c6a5228c6"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-south-curtain-wall/model.glb",
+      "sha256": "eb8bbd5b8f9c4b59bdbf625eac97a0ebac841164d1a69db11c853597e04c459e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-south-round-tower/model.glb",
+      "sha256": "91abcc2e2e3f344189036ea3db641285eb625e952488b42003a5a7e1a76f2548"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-southwest-bastion/model.glb",
+      "sha256": "b78a9f96782ef870f73f5904f6d6c4eb960a06087b9f5faf7e9a8b4c59cface5"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-west-gatehouse/model.glb",
+      "sha256": "06340abfee4ea771ecf4b9ff942063338c77d139dbb0d8409912287d626b1b1d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-west-lane-front-timber-house/model.glb",
+      "sha256": "a45ae3f64ed1516c7a2d02e6de8e7fdf6080924939227cc577f53468c2330b74"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-west-lane-gable-house/model.glb",
+      "sha256": "add372887ddd8129ada7a478629b3b4a6a96ba11fe1101831c528bfc5180b52e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-west-lane-rear-timber-house/model.glb",
+      "sha256": "de86c8043aad1c55f8ccada35e7f4d7ad28fdfa3ed812dc469c24205fea0c7c9"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-cathedral-nave-and-aisles/model.glb",
+      "sha256": "804e6798af0da1d621d4b3b7ffd7a861ddc005e7d3566d686567d3e05cf08992"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-cathedral-northwest-tower/model.glb",
+      "sha256": "bbb9d102fee7776bce469653b699dbe7b2ded3df6753a6e4506c17b635d55fc6"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-cathedral-precinct-raised-terrain/model.glb",
+      "sha256": "b566e3352d9e7d5cdc63e54af74334528c1ae35cbfb9c42e78642a98c02a3afb"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-cathedral-southwest-tower/model.glb",
+      "sha256": "079e0c099da83cabf87e190288dcbf79982df49367cfaf8aac34845d0e0e1b7a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-lane-cross-gable-house/model.glb",
+      "sha256": "b27e02c2ac743837594f9f5cae2d575c7a2b552ddb4a2da4300e1feadb078946"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-lane-north-roof-house/model.glb",
+      "sha256": "8552079cea05e7a3122b7e99706f63880339343b2bbdc8fd767c24cddae547fe"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-lane-polygonal-corner-house/model.glb",
+      "sha256": "5291e2956aab3d5be0e8630334ece0579b8ebaa9f5148ce475dc382c4f5c0ece"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-lane-rear-gable-house/model.glb",
+      "sha256": "2fdbb5b2845b9ad98a1577cefc93f51f12b421aa07b6de44af93e879ab904ed3"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-lane-stone-gable-house/model.glb",
+      "sha256": "3de07817326d9bc01784e4273f7fc0335d37371a7e48c0f1af0f6861dcbc40b7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-lane-timber-lean-to/model.glb",
+      "sha256": "80b6b1c0e7fa5264b8bbc22037d36317c28ffe673460cf44d7ea4729c6bf5859"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-south-golden-timber-house/model.glb",
+      "sha256": "f6fd8cf6b401c5c549f56edbce1a4b6f2ffde41840a9fd8dcd80c51c860e65df"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-south-jettied-corner-house/model.glb",
+      "sha256": "f06d4d08dce0ca277dd9ad6e0f0e0b36c94cb28a30b3cdfde0b5214bff11a637"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-south-narrow-arch-house/model.glb",
+      "sha256": "180398d2517e315fb11990ed59f06cc1423da7622d70e83fa13b88cad919c10f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-south-rear-courtyard-wall/model.glb",
+      "sha256": "a233154ff066e2157deabbf3861b6b870c29557ce39630627c41a5df5e00844b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-south-rear-timber-house/model.glb",
+      "sha256": "2995705cd04a3029c5efab28fe4b5c198431dc318eaa6313ec91bf82ed2fece2"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-south-red-timber-house/model.glb",
+      "sha256": "2cb7b0e64d26cccb095d9fecaec0dd193054b6361cf753d7fd0b7d409976a3a7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-central-south-street-barrel/model.glb",
+      "sha256": "921870f1f0aa26c8f4aa859930d1136d50e6f04ffcf40c057c804c9385c9a60f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-cargo-stack/model.glb",
+      "sha256": "b3910dc6624424459a481a601efc96a2f5398ef0ec80bbaea613d9545ca6ea0a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-mooring-buttress/model.glb",
+      "sha256": "5f9f1af70060c7071e903dfc0604a41f492bf8d92d8ffdee2c0349389bc1d788"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-raised-terrace/model.glb",
+      "sha256": "3dfad389423c07eaf7d1c3042ed37618bb634b88764149fd609da646c8e2a2a1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-street-central-timber-house/model.glb",
+      "sha256": "d9933b0d51776b824d5deaae9e2f89072954765f262d9f9a8be36f12d989473b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-street-courtyard-wall/model.glb",
+      "sha256": "a98a735d821c5fe10d57adf4f9a70b89c5b137c0ec7a283d12e405e7f482327b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-street-narrow-gable-house/model.glb",
+      "sha256": "5ac10e76eaebc081d6d9a8d9963be85d9465b98c639739026bacbca7c401f2e4"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-street-northern-timber-house/model.glb",
+      "sha256": "2d0043a68d87d4dd3d8d8904d8b6102c2d1a32eccd5cb70d862a84403bbd0102"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-street-stair-side-timber-house/model.glb",
+      "sha256": "5a011468a3dbb85c25ad1d791b9dfccb6b83f2fb412d4bf2b34baaacbbe4e419"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-bridge-street-stone-fronted-house/model.glb",
+      "sha256": "2811e1641012361162117906a53ff760a2fdd56cbcc3563842e778d606b12004"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-quay-front-timber-house/model.glb",
+      "sha256": "3ebff6b29ef9de6be015096f10998a8f6b9ae62898ac2f45c1d59eb5a0251d82"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-quay-ground-landing/model.glb",
+      "sha256": "3db15a451e4abed65d06be9022b2e76f36a0e5c26d01c79af1d6653d4fce6f01"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-quay-rear-timber-house/model.glb",
+      "sha256": "a649b1062a9891f183d39d6cb3b2bff83ac96901a16cc016426483ecda4d1aca"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-corner-house/model.glb",
+      "sha256": "98bdb9671b2ce8b22e461941ee7167422661768ea687aaf8033b8a4e5669c156"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-curtain-wall/model.glb",
+      "sha256": "400a1b186937c3e83422741677213bd85b04284854e9a433150b93543985fc1a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-low-courtyard-wall/model.glb",
+      "sha256": "596ef7e786b83452abec535f515311a2bc57de800543789aef636d3933fd88a1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-northern-boundary-wall/model.glb",
+      "sha256": "9bfad78186b7e54ced45d515dc29853157478fa7298b9d560f3f63b1b93e06ed"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-northern-wall-stair/model.glb",
+      "sha256": "cc9992d6b20eeb65c402b1e7f42d333aa9ec29f0cca83460b44bc69339d919ea"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-rear-house/model.glb",
+      "sha256": "11ff0ead3ce45f9e6b92a64480e013752555bdc9e62cdefc07c634a0914577c1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-roofed-gatehouse/model.glb",
+      "sha256": "2cec95e4d70c5ef6c29a1a4684dd3a67e469bac6e3c5861f3f311e01a25aed00"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-roofed-link/model.glb",
+      "sha256": "48195385b4abda3ed531435b58095a9cf1caecede3a65db577935999f769ff00"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-southern-wall-stair/model.glb",
+      "sha256": "3346a67a1db427b9c5c1d8eb7e3d0fc07dc777417ace9030ff20c5014f1fb1f2"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-riverside-wooden-walkway/model.glb",
+      "sha256": "ae32c43ac259e8cc07a5dcc25d41c1f8d02dfdd12366334ad2feb9d234d598c4"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-water-gate/model.glb",
+      "sha256": "ac41d89e696e548e814c9ff10544ef871816d1ab7a09a542bb54ee17d540e3cf"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-water-gate-north-bastion/model.glb",
+      "sha256": "1533c75f797c6214b59ddacb8f9d8860541e04617fec3431236fd304836107c6"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-east-water-gate-south-bastion/model.glb",
+      "sha256": "89b79b004ad00f5ad9c2c459f2c9f037996c8bb914844c6c4cc1a0533136fc13"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-inner-east-blue-roof-watchtower/model.glb",
+      "sha256": "8adb02674d48053d4df5a84450a7df1cc3a77856721de72b8a3fff19d53e324e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-inner-east-curtain-wall-and-stair/model.glb",
+      "sha256": "c6e05105e347c41c32aa3fd36f3822ba6be34880f97edba1d680ef87071a072c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-inner-southeast-curtain-wall/model.glb",
+      "sha256": "351c54e78a8f9906be32cdc906dd98176a12f63ff7ffcf8a22c62ccf011e14c6"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-cream-canopy-stall/model.glb",
+      "sha256": "83327c6e0b8d0d4553d3b3b4f8bc94ffcd60a8a7492de6eba92bcca6271c0a2b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-north-square-tower/model.glb",
+      "sha256": "a131e36a69c06d7cc60eec2a2994f66f771411a27fc8ca808a576546a55d5ccd"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-north-stone-house/model.glb",
+      "sha256": "4440d9cbf3f91515f4b59c8f30fc39b94b5ea3c59f2ee005b2ba2d2d3963f6ea"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-roofed-stone-well/model.glb",
+      "sha256": "d2936cb8549b3b79ca223956959e1a0946d325382014e3a7c96429958061f15a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southeast-tall-narrow-house/model.glb",
+      "sha256": "5454d302bac87dbd705e855234c6d9e80e43cfff77b80e7e0f18ab8764265460"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-central-hipped-house/model.glb",
+      "sha256": "73b98d74963a8800582f99011c01448a8a11d2761f015b0e235d79d1e4833574"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-connecting-stairs/model.glb",
+      "sha256": "b1c7a0392c5eee9f812cf6020c66815fe1a3a855e86be54ef3703aa95626c395"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-east-stone-annex/model.glb",
+      "sha256": "c60ec19e307ed7dfb382c02914864f6b8d9afe8178029c2e08af5b9e81e2c0c9"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-east-timber-house/model.glb",
+      "sha256": "8b4c638c01a91d72ce6f825c4cb30670150168fdb749b39885d8bf8111c09991"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-front-square-tower/model.glb",
+      "sha256": "9d85715c77efc353f82d14aa5d1837d094c81f96f0f4c4603c804630153fbecb"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-rear-gable-house/model.glb",
+      "sha256": "515b02a4b008bab7c9fabf0c22d96c1828da5237180d2b8b83afeccbf3034d93"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-rear-square-tower/model.glb",
+      "sha256": "400fa8ea63cadef0ca5bea7a57631fde7f585784c7953be0ff82115aa4609ac5"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-round-tower/model.glb",
+      "sha256": "5dd697406afc3535df80833979387d508159ceb326f309117131a7bdc71ca329"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-stair-landing-turret/model.glb",
+      "sha256": "3943e7f2507837bb6a3e4b35a7e29fcc36ae56d87bbd1976477be17432ea1fe5"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southwest-stone-arch/model.glb",
+      "sha256": "44739f320164c164a379f2bb5337bb1b4626b0bc49e7e6fe3fa37251f20d1b36"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-stepped-green-canopy-stall/model.glb",
+      "sha256": "28466bf4f2c51555a7602b70ad0c86a4985f8952edadb37200c3d64ee571a5fc"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-street-barrel/model.glb",
+      "sha256": "c443ab3f96fbcb6cab6d59e110aa2cecd18e3b5bff10402ee840a51bdc4c1a9d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-wall-display-table/model.glb",
+      "sha256": "25dab95c59a3c84c9b7fd72f0360e5f22876189c02f842b44def1b1e0452ae5a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-west-display-table/model.glb",
+      "sha256": "84f88cd6e6431b0e45157fd8185d0f909ad51c61ed2ed9991b3a63a9e7c0baf8"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-central-vegetable-enclosure/model.glb",
+      "sha256": "edabfc1c2d1391b29877178ceb696e240b02699306482fbf3b53e56977875581"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-fence-barrel/model.glb",
+      "sha256": "00a58ade28e8b00e91e71c4a8a67e399a0c804cd717f053d4707358dfa0bb26c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-front-fence/model.glb",
+      "sha256": "a9a52ca1f8debbde6663fc9b9c21f453260bbadea0ab8e7dd3ebe5724e547927"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-rear-wall/model.glb",
+      "sha256": "57bf42e3036c4303b9278ad5d7cbbe5e0644a7f0ce7b5843dc97c56fde0224a6"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-shed-barrel/model.glb",
+      "sha256": "ff0efb9557ecb1f56ff302fc9fa0d32e57e529e65477b8f6a94081af3f0193c1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-shed-barrel-pair/model.glb",
+      "sha256": "48037d610e9d68ad05111c126666525ca8b812e8e64b8428c6d6b3f9db46d764"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-square-watchtower/model.glb",
+      "sha256": "67242da485706b3b2353e773110a3b475a6c79c8138848c510b14d35bbe7985f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-timber-shed/model.glb",
+      "sha256": "9d0b8b16a4b1ea31805e8cbe943e5470bfc483a9fbd06cb14a146695d8602a03"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-tree-enclosure/model.glb",
+      "sha256": "a227d2d80c62e39966a954b2f9a3b318c0268314b568914c6ee6c686b7183954"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-wall-and-stair/model.glb",
+      "sha256": "cfa370436b4929f0d54fde04770f398450d6d9f220eef187b02cf9206367c574"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-west-vegetable-enclosure/model.glb",
+      "sha256": "527723c5af308c02545c40fb48cd9714994761c16c71a0bdbf2b9d525a0ed493"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-garden-workbench/model.glb",
+      "sha256": "e0998daa2cdda4695a79608df35b377c642066c8ac1a0ee95d20777f9a848231"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-precinct-boundary/model.glb",
+      "sha256": "c8371b9ef626f316eb2f0f32ffc397a7490fc5c27825145d6b2db0ad3dd91cdd"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-barrel-on-stand/model.glb",
+      "sha256": "b8c5e1ad0a3173a7f918a864179aa890fb501efdcf1a0f27d3288cfa6094acf0"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-barrel-pair/model.glb",
+      "sha256": "e5f94eb31bc1f76ad511b737b22236d1b962d26edc87445c0f61005484ea4b04"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-cargo-stack/model.glb",
+      "sha256": "9844343d6681c1e685955270c4f51da7601d4b33559940400331ee0180bdf67f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-northern-timber-house/model.glb",
+      "sha256": "f2127f542aec768863df7f0c92b5eea811b986824ac98485e43ccdca8ac29d16"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-northwest-house/model.glb",
+      "sha256": "2546fa9d41d6944340ba6f9a70d49b7f6b5955163bb6d0db7af3be29f5d178f1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-rear-timber-house/model.glb",
+      "sha256": "33b6c326e3a056a7821a1510906302eaf04e931d4bee05d600e7dc7e416da51a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-round-tower/model.glb",
+      "sha256": "b6c21ba0c29a9844f5b9ee3de550e79d064c6e478d45ca127a0246f8be7da5f2"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-shelf-and-chest/model.glb",
+      "sha256": "fd239846094427a6b5074407d5f9af8802fb1aa48601581d7fce8983edb39d53"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-stone-house/model.glb",
+      "sha256": "c94862761a7684fa5a736d181618589a53b25c87ad8101169ff09ef07e1f939b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-north-river-lane-west-low-house/model.glb",
+      "sha256": "11908856936bf9173e235b9cd57a7a05e52aa5ea1184c502af4c99b08121110e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-outer-east-conical-watchtower/model.glb",
+      "sha256": "2cfa277c6b00a7fb9fb7b665a476638dccaba109311c097d91981008861d0e9d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-outer-east-middle-round-bastion/model.glb",
+      "sha256": "e2c20b6bb7bd001068130ebc597ccb4650fc31c7cf978bbc9e130888d982f6b3"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-outer-east-upper-curtain-wall/model.glb",
+      "sha256": "f7bd3b0784ea9e2e8a2ca020d92d0350c3ad238d90fc803c30994ecdb17faecd"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-outer-east-upper-wall-stair/model.glb",
+      "sha256": "e57afd58a3afcfcfc0e99d25aa8b804d67842865a33a90fe7db3c5baede8c821"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-outer-east-wall-stair-passage/model.glb",
+      "sha256": "dbc5a328493118c93840f7f21ef9f843c9ab746ae3941a71381d38a3c4efc1e7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-outer-southeast-round-bastion/model.glb",
+      "sha256": "b5aeb8b71132ae4fddf48744e592eaadc1b04df657f93ca706d1e232db5cd5fb"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-outer-southeast-wall-stair/model.glb",
+      "sha256": "7dca6897205bfc197e4972df19f3c6bbb6744439c9845d3c7a0ec7a97ffa5317"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-causeway-ivy-covered-house/model.glb",
+      "sha256": "8eb9e64c0c1d237fcc9a1567e8f995ac1deb1bbf1a93ad5c88569b31194579dc"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-causeway-stone-annex/model.glb",
+      "sha256": "7635642814e18c01f89897b148265615577034da7451beb533c48c06a6df7d1f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-east-curtain-wall/model.glb",
+      "sha256": "ee1eca4c5462e6e1e8eb399c3796927a08151ac69450c72b48eed0f0edb5d76a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-east-gate-boundary-wall/model.glb",
+      "sha256": "966d30693f625a6cff158e1368c1870cb0bed41144f711e19e5d9b72e66f6969"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-east-gate-passage/model.glb",
+      "sha256": "f431aba8cf01182a226298648c3583afd5701cb9cd2d150b667348b9217520f0"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-east-roofed-gatehouse/model.glb",
+      "sha256": "06dc16198b66ae4370bc6da8af34933b4493a6ff8bb9972543119c6dc06e4722"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-east-tall-square-tower/model.glb",
+      "sha256": "21fbeed8594f6af795219c846780ca227d7651fe2df37c38e8ad6613c3fecc51"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-east-timber-crowned-watchtower/model.glb",
+      "sha256": "99360dc7617464941b6f01fa2bf68592cc1d845e8a41cc121771ba5d31507636"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-east-wall-stair/model.glb",
+      "sha256": "7067d46f61bf48aa415da78a88fff2e1f604b12187cc5de5f3780dd26e4b803f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-hall-east-tower/model.glb",
+      "sha256": "a7a992dba80940de69544fef45821eb8512617a653868e14b5b3e07538844c9e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-hall-west-tower/model.glb",
+      "sha256": "2d7828108810035a762187dc5e18b2b0d7b415f4e7f2ab150f10427aa3ce79f9"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-north-connecting-gateway/model.glb",
+      "sha256": "0763d8dcf52f437e544b0f10c88839ec66aa2abf39a090fa5df17d7e2ce7e0a2"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-north-hall/model.glb",
+      "sha256": "461b5590d282e3c41181775acfae5a46aae3bc85626d53ca044752c692334f0d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-south-central-round-bastion/model.glb",
+      "sha256": "9c9b3f96f880de0488e88955fe2b59ebf71607d73d823489416377bcab26564f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-south-curtain-wall/model.glb",
+      "sha256": "306a58df2e97badd5df1cb925e2d6edea5564c832fc6af74de1ab8f66602bdeb"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-southeast-bastion/model.glb",
+      "sha256": "45e3dc4e5955166db8fdb0698296b42957ec549fbb1af3cbe9c5b62a6d27d475"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-southwest-curtain-wall/model.glb",
+      "sha256": "6f54f253ea2a62b03e828e3ce5780ade2c81f96df4e3e0609e3b9206565afb7c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-southwest-round-bastion/model.glb",
+      "sha256": "93939dc224b0721d4f4b55a721f5a81c9e91e5334afacc4d80daee1eeecdaf57"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-southwest-wall-ramp/model.glb",
+      "sha256": "b9f7876329608f354189e2609c35577fec7ad1e9726f4379821576ea9ea9abd8"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-stone-causeway/model.glb",
+      "sha256": "ae64290bb5936fc65edcd25584eb8bf0e77b6531feab84a420c141f73cdfffd1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-west-great-hall/model.glb",
+      "sha256": "70bab68e9d4aa0fb5f2dd64bdb5bd43ecdc5b3a434ea3d754a7e744fe40a84b9"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-west-suspended-footbridge/model.glb",
+      "sha256": "6b136cd5ebbf4f553306630ff0c0ce2d7d660c17bb814f9125b71b72f7bcbe09"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-precinct-west-terrace-parapet/model.glb",
+      "sha256": "c070246ebaac35825c2603fad7b3cc9c4db7e256dea71b675b1f3f24b15ec19e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-river-east-moored-boat/model.glb",
+      "sha256": "5de97bcdb75d44459b7dc6fc64926d51e9bce25279bc10999eb63a3cc37318e5"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-river-north-bank-beached-boat/model.glb",
+      "sha256": "7eb9f3db769ec6ad175ed50bd703bac623142f59a80a4bfee8caff8aa37072da"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-river-timber-jetty/model.glb",
+      "sha256": "b5d86b7885a0093ef7556c3d719d45d703778e3cd37e975c2ebfdf92b8d91e19"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-river-west-moored-boat/model.glb",
+      "sha256": "09763f58b9d4a3ab0cf76258bb7b9db8b26999083cd9d3e593c3e969dfb1c217"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-riverbank-stone-landing-steps/model.glb",
+      "sha256": "ef3dffa9b900fcad677fd3caa7a34fc252e85dd612cdca7b3f269bce492ef96f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-riverbank-wooden-landing-steps/model.glb",
+      "sha256": "98c294698b21a06dad394438bb0e3fdc3c79078002164d4b00e5513ac26d6787"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-riverside-loose-planks/model.glb",
+      "sha256": "aafc75171ff047b122c5c319db903a8aad44328f1a17db251d766e2036986e5c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-riverside-stone-storehouse/model.glb",
+      "sha256": "03b5c885126f01f70d8a0eb755773e7d6f0ed7575d212514e568292a1a16c261"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-riverside-storehouse-timber-shed/model.glb",
+      "sha256": "0d94055aee688f7e2dfb82c2ef36f9c0efe914eb7a5b0ffa198c669625403c66"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-riverside-timber-stack/model.glb",
+      "sha256": "3005a7605221f98109c6af31b6443623d451c32f536c31ac2ea63e0e14ebee93"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-east-gate-tower/model.glb",
+      "sha256": "40c697ed6e88a4bb238fd924240af5989f99e87888aba54585f22bce94451264"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-gate-bridge/model.glb",
+      "sha256": "5074aeffc06ac83ae9579fc1ca8a2164cfeba29c7dd5ff24224e6000c53b2d22"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-gate-east-wall/model.glb",
+      "sha256": "38e77ec73b18bcc9883a91061c6e71cb2fe06512c81731dcc5f1c7184cc2d0de"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-gatehouse/model.glb",
+      "sha256": "23c23094940941d67ad66420357660962a5593ccb047e1aa34a79f62ae931084"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-wall-eastern-curtain/model.glb",
+      "sha256": "90c2fbca703a45e6c4cabd7b262311e8168a8b4b6a8db88b422f294469a1f846"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-wall-eastern-roofed-tower/model.glb",
+      "sha256": "df39aaad693003b748ee3de13e41058b3fad7cba25944ea4e2701ca898d6f252"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-wall-long-central-curtain/model.glb",
+      "sha256": "bd7f54e98e3f459b40c7e314abc45a1362b20af50c31a3bdb720d489ddeeef56"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-wall-western-curtain/model.glb",
+      "sha256": "bb3cd47fa6a9151ef93302430adb1d729b00ea83dfe17edec898727667c439dc"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-wall-western-roofed-tower/model.glb",
+      "sha256": "a7cd62a54d8244f1fdba817fda36b2e71a6d51f89d472913d64e80d39aacaf0e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-city-west-gate-tower/model.glb",
+      "sha256": "eea58984dbd0b747851cd87e2a2f81e5b705ea5101cd900fac2ec3ee2a7d442c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-conical-tower/model.glb",
+      "sha256": "26b036551eddcff00485269ef89a208abd104733b1016a782afaf4deb3113c41"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-courtyard-boundary-wall/model.glb",
+      "sha256": "abb8cabee5062e1674a974f0a290e12d77be75729144dd0a76616e432bc342b8"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-front-timber-house/model.glb",
+      "sha256": "ce7ae5974ce9fa18f9d0531cbd2a74edec2671447b96f822fd7dbfe107c6d6ae"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-link-roof/model.glb",
+      "sha256": "262f171e55e0133cba3b7bd157ab058f5de9e11c2e1d7d13b25382c0a4d22249"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-rear-house/model.glb",
+      "sha256": "99102091456a0478f7db511b256ed84fcb11ca2c8d8c4510af6fcf0bafbfbd76"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-rear-timber-house/model.glb",
+      "sha256": "abc1ef46b7a994ad766935f2a18e6fdd5c6d45efa1fcbb80d8c7b4762fd0e520"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-round-tower/model.glb",
+      "sha256": "1a886b22769364d588faba830af4dd72ff715a1b7135e93f003a48d8ba16d700"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-stone-house/model.glb",
+      "sha256": "1a56967610955ea8eaf2e21c04498e8165f8f033be55545ace72db49fe0dab48"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-tall-timber-house/model.glb",
+      "sha256": "08ef12d5abe9147cc35c91e85fd77d43ca3bde15e7aab880e33ab720b67e0045"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-gate-lane-terrace-stairs/model.glb",
+      "sha256": "5eef167614c73400d5b3a84194b4fdd68300080bc2d623d8f27fa1201418c6d6"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-riverbank-retaining-wall/model.glb",
+      "sha256": "9cf5503a41039a0efe79399f6195c93d197ad40e45bfcf3173297782c1beb513"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-terrace-dark-timber-house/model.glb",
+      "sha256": "fede792965b34b2665dea7ad1143632c76280181ed3c5538fd33d843e742bd98"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-terrace-east-low-timber-house/model.glb",
+      "sha256": "6bc6df7f769c6cdbc52bc5078d1f9b469a724ad7da84bd65ab3f9ea37437597b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-terrace-pale-timber-shop/model.glb",
+      "sha256": "4c31c7cbc2cfb125c1c1855c9ef806f2b9c9b2c22900e23862d52c371b03d145"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-terrace-retaining-wall-and-stairs/model.glb",
+      "sha256": "c74ca823951ce04b43e490eb19fc249468188ff77a1bc529bf5d18db9a89c7ae"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-terrace-riverside-wall/model.glb",
+      "sha256": "c4cf7e4920f4fa219fd10e085b168a1f7feebea61316e2676d9f8bee73056ddf"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-terrace-thatched-round-turret/model.glb",
+      "sha256": "c31a2a84cb495e449503bfbecf370ffb6fa332126a08a8a40e38fee3b22c6208"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-terrace-west-low-timber-house/model.glb",
+      "sha256": "099045c1251aa1b75d96577cff345d6d7823d54da1f2f6196cdd67606416fbe9"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-town-raised-terrace/model.glb",
+      "sha256": "d612c96f043e29d59462023f533fe9f7cfd06561a9e0158f680abdc21a42fb3c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-wall-lane-north-house/model.glb",
+      "sha256": "ec8cdf1056ef119c7e854164dafcfb4ec54a03dd79b7fde15f507396636536c4"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-wall-lane-rear-stone-house/model.glb",
+      "sha256": "2c81c5b0bf480afed8ea91ec65012516083eb09f10315abb1546855cc1504cde"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-wall-lane-square-stone-tower/model.glb",
+      "sha256": "ae4eca1bd7ec4164004e0594a2ef2d7727582a0b5547072e0888395936bda68e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-wall-lane-stone-tower/model.glb",
+      "sha256": "5b37d919f04d701dde481b1756bf2929ebd61dd84696f78e78edaf42d25a97b9"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-south-wall-lane-timber-house/model.glb",
+      "sha256": "e1179408dfea9084d5e43c611d90f6b58b13608f4a517c619376973dc3c5d81f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southeast-lane-eastern-timber-house/model.glb",
+      "sha256": "99c80272b761701720c3e2add927b38783b9c80751d328d1b164c036de67df45"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southeast-lane-western-timber-house/model.glb",
+      "sha256": "5d479fdaaebf5e8c16e96bab9e56624f7f28cbaef1f8edb947ab8b5506a7bc74"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southeast-riverside-raised-terrace/model.glb",
+      "sha256": "96e6513041fc9d75578e2d390b51a91d96671d69fe68943d8e708231cdc3de14"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southeast-wall-lane-front-house/model.glb",
+      "sha256": "2c9b030dbcd4bea344bc797cdea5c414b5924d01e09beb538a82e1dce5dd7dec"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southeast-wall-lane-rear-gable-house/model.glb",
+      "sha256": "84bcddf667dbacb949420d9bfe1033ce9a61706946148bf54c68ed88fbd4c8db"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southeast-wall-lane-roofed-arch/model.glb",
+      "sha256": "6d777c2a39a82518fe90ebcb2e1431fffa2c507ab4f29dbcf7a4fa94e2180ce1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southeast-wall-lane-gable-house/model.glb",
+      "sha256": "9c14791ef75502bb3cdbe8f0489125eb48c44958f82c0228d007e1e2f85d3b73"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-east-gatehouse/model.glb",
+      "sha256": "c016c5e48287dc4dc28e28eb78a69d99d48ff11665b9fa06e94260155c8586b3"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-gatehouse-west-boundary-wall/model.glb",
+      "sha256": "bda583713ac9f0f8e074389d40234bba55c45b49dc0fdc0df981ff44c4af80b5"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-ivy-covered-square-tower/model.glb",
+      "sha256": "c58fc20cd4adf0d6f587f04793b03e1a6c2d95746b993dc1ae1f4d839f0355d4"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-lane-east-timber-house/model.glb",
+      "sha256": "ad59c0268bbbfe4812aab540d9c2066fa7c934e14b548d402f77cd2425daa7ac"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-lane-north-courtyard-house/model.glb",
+      "sha256": "e6f67c28f21f45ebccee67d924c4b4a8513835c46e2b6c7000091cda107d752b"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-lane-west-jettied-house/model.glb",
+      "sha256": "1bdba733c774b7bc4051f98a54a3d382f44e7d1e3585b35c3050f059423d4b44"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-market-square-tower/model.glb",
+      "sha256": "91094bfb85195571268edc1d3be5affbc48333747603967571ecc4088c229ada"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-market-west-courtyard-wall/model.glb",
+      "sha256": "fa0f0f86a04949e5b589b67aa526158d3818f4aa4dda1eb4679ecc652b88f608"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-square-west-house/model.glb",
+      "sha256": "028e73ec1ebdd68d2c193a26ead02400957eb5ac3b5f90eeb6637e9477e55229"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-stone-river-bridge-and-approach-stairs/model.glb",
+      "sha256": "7fd6471a56318fdad24e709ccd7d8082cfd76267e89907af9377e267c74be973"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-approach-gatehouse/model.glb",
+      "sha256": "ef9dea57904999ef3a217b8ce4d7b11dff5721425d67e45edfe966f486c3041c"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-approach-round-tower/model.glb",
+      "sha256": "27ada7ae1ffd315934454e069febad17ff7e8b7fe64c37d8bc0e53592f660f35"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-approach-stone-shop/model.glb",
+      "sha256": "10a502f8917e1065d50190e0a16c5d69102faef1ab9b4101dc3c685568d89311"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-approach-tall-timber-house/model.glb",
+      "sha256": "260953f32ffc87f4eca55962d2c44281fb0c413bfdf31f7da3b41c8042635f45"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-street-arcade-house/model.glb",
+      "sha256": "90e089ad15476ea4e5289a891c75451dae50130f7b0df742af070cc0f63268c7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-street-east-gallery-house/model.glb",
+      "sha256": "e96e94e362b81259b0d6d734b638c14b5314510eedc43877fc7c880dca8acea4"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-street-rear-gable-house/model.glb",
+      "sha256": "561a4b45348dc233b173cc2fdc53da9dcf7f03b6c152b0a2b480b30e806db0b1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-bridge-street-tall-timber-house/model.glb",
+      "sha256": "1264994ab5638dc80e07ed17fd14dfa2572d74c41c88e0706c08373d5aeb5ad5"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-city-wall-and-access-stair/model.glb",
+      "sha256": "b0991662f9b8c4b362fac6f94fabab4fbec349e7cb2ca9b16a5b6d4a77b90af9"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-city-wall-roofed-stair-turret/model.glb",
+      "sha256": "4c4555df13c3133fe9c859994b80364d4d7e298ad64522690eb9bb14d0bfe35f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-lane-access-steps/model.glb",
+      "sha256": "fc044dfe9a56fa5d791cc8a6a334b6061aa51e9c90dd980eba12fc3f9e97f1dd"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-market-frontage-corner-shop/model.glb",
+      "sha256": "e3a604e98456e35ae59c0385a778d85f4086f974e44d08c2e46de8c09912ed00"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-market-frontage-dormer-house/model.glb",
+      "sha256": "46113b26f0881004c9058ddf356948905186b26b7ce04bce07b5e36685e79714"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-market-frontage-gabled-house/model.glb",
+      "sha256": "1ec3524fff711089288aa7d11d75ad003005d3c410185e8ae8f1593191957072"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-market-frontage-north-end-house/model.glb",
+      "sha256": "b4f7cfe9e2b44b7272c8443c5c7191c4e55cc075ec83b35b755ddbe3e5ec34e3"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-market-frontage-rear-gable-house/model.glb",
+      "sha256": "b95a04334a6df02730933158ff32d6dbd18341f9e7a34f32a184103058af7ede"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-market-frontage-red-roof-house/model.glb",
+      "sha256": "f6cc1587c823aad5b464267813d95e0450b1996067d0117b40c61b43e6ee608e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-market-frontage-shared-occlusion-volume/model.glb",
+      "sha256": "dab0394b30c4c4472d4142f65158f9e2b8fc01532953742d88ec8002ce81ad7e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-riverbank-retaining-wall/model.glb",
+      "sha256": "de5af2b9ccd7dea58775d5b528cfa229ea59dea1fe93c1ed8eee6490ef834ec8"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-lane-broad-timber-house/model.glb",
+      "sha256": "5597d4993c2650dc275f3bfdb1995ca9e4a89187b2333005fc46ce2808e7a6dc"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-lane-central-timber-house/model.glb",
+      "sha256": "f56f352f21cfe7c55afbbcf2199c286d77a14beab37db8542d7b93ae05753abd"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-lane-courtyard-boundary/model.glb",
+      "sha256": "5e78953271e85a7b71bd53fed3cb3e59dcd403e764a742810024611220b4de60"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-lane-narrow-timber-house/model.glb",
+      "sha256": "4e2b05d2db4b09771fd1c0b8dd0a133597f91f45f12be1e87f888754b17592f7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-lane-rear-timber-house/model.glb",
+      "sha256": "caa9fea7c65dda2c165ea0f24e7cdab350ab12b24345d4fbe83e814598b79dd2"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-lane-stone-tower/model.glb",
+      "sha256": "761d6264d92234e10f0ed91fa89c1c53123c235b759a1953830c85bb83dc7d32"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-raised-lane/model.glb",
+      "sha256": "cf8a3ce0d45a2f87de4e6b70fb4db58651fc15191b37134d980050ec4b4f39a4"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-west-town-raised-terrain/model.glb",
+      "sha256": "7f57b26d29a173d91eccf1793db58304331ca32b4276f95d72ed1f78c7945d02"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-ambient-330-257/model.glb",
+      "sha256": "1735c362966129306fb436d933e7ced88876263503471011deea4065ea542702"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-ambient-3071-541/model.glb",
+      "sha256": "1a718adacc8c9928c4699203fe0d97cf8e6b50c4e5b4067bd4f1b19d4b8dafb2"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-ambient-602-579/model.glb",
+      "sha256": "addc39029e3a76e78d703f92cdf5ad8108eee99df3a13d03ae320dbec6aee93d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-ambient-2213-2336/model.glb",
+      "sha256": "fc34a2ec9364a94a83f828f3bb6e7bb787c158a2448e0aa87148c842adf48aff"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-ambient-2155-885/model.glb",
+      "sha256": "2d3c7320e0ff016247fb0a00612d9261cc841f96bfa636d2b878921daeadc819"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-ambient-2522-1897/model.glb",
+      "sha256": "e612a3b2c56ba95610b0b67c960d7132ddd021fd7201f41b42abeae24a143de3"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-1/model.glb",
+      "sha256": "6fa9f2ecde0e639c5e3718ecdead1d9081b392637406a1bfc4be21e1e36bb93d"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-6/model.glb",
+      "sha256": "f89ef7cc662bc6912bedbb231425b8a54ca81221eff183918c96b08c0c7de4be"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-7/model.glb",
+      "sha256": "868ca11a9a33540562a32608327cb2dcd7afcd7f3ba6010b990157b5f6f32dd1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-18/model.glb",
+      "sha256": "e91b9dd6abb4e5eecc0d407076d0430209bf7d4d26e9b6bcdbd3332b66b25f9f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-20/model.glb",
+      "sha256": "e8433245e5201405012b42e8028aa8698d90dedbf036c3718a2ff811d0419787"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-22/model.glb",
+      "sha256": "219bb2c93b2a9a1c3c498279db2fd74e95095671355ae8f88e109069ff917f6e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-23/model.glb",
+      "sha256": "251bab9077f626f21f94bcc3b419a31717d7b5833046cbec8bde81a50b87d671"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-24/model.glb",
+      "sha256": "2424bd8bd3a336e38c6bd8162e89606eb21189dfc748362d5cdd00068c44e01e"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-25/model.glb",
+      "sha256": "d233944677b172bbf6f997dafac8f0f0dd3c263ca40debaa2ab9ca9b5899f853"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-26/model.glb",
+      "sha256": "413c905e44122df8548fa6f09ecf224c6a4653b525609cde516904f1b6bcbdbc"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-28/model.glb",
+      "sha256": "3c3865d3e1d15921eef97fca538e27696b93d8b284b3ca797e670e74f630c028"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-29/model.glb",
+      "sha256": "9c226cba9778147957eb7a034a752b02a6cec72b98d8c1d86265cb154fdbc547"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-30/model.glb",
+      "sha256": "2638b213269570196cf168c49614a3d7c81e69d3c2b54478ce68f256668da0b5"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-33/model.glb",
+      "sha256": "4dc99d27bd24575a8e5510b8c888f4c41701369159b34dbf2eeb2e86c7e7721a"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-35/model.glb",
+      "sha256": "a35fce9d4a36d40f795f542b8c02474ff6877dd01cdf8760eddc1daffa30c0c7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-light-region-36/model.glb",
+      "sha256": "7735d91503e2283446d8bcb3a6cb3f4431096abf0e8693e99e0762d569dcb1aa"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-state-assembly/model.glb",
+      "sha256": "9e6cc236a3ac3dec73cb8fdbeaf254a160c181e1c2cd501a812f11af6b811313"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-central-south-green-timber-house-remainder/model.glb",
+      "sha256": "ea2d48d7da47bb85868a23f0256b0e172be50931fd0c447375e8064dcb0fb394"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-long-cream-canopy-stall-remainder/model.glb",
+      "sha256": "38407a808991430ed20e3a56ede8a2e2ee63b4b1d7844923608128a7623ca792"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-north-cream-canopy-stall-remainder/model.glb",
+      "sha256": "a53a40eba0aa12047e3100c56d3e21f6fb2e0e746b039b1c19509c5f35a2ddb1"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-north-display-tables-remainder/model.glb",
+      "sha256": "6921bb7ad2c838716a7cc0b21cb83ea9c3ca7bc231b97841983089518552724f"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-red-canopy-stall-remainder/model.glb",
+      "sha256": "39ab60fd3bf35e281e34eb245b8348b342ccf6f7b8808ddceff51f7d6a5a2a83"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-southeast-green-canopy-stall-remainder/model.glb",
+      "sha256": "a643d49dd55d43f228c8b18c7fead7281888dc5eeab5bb893dd6734ff00026fa"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-striped-canopy-pottery-stall-remainder/model.glb",
+      "sha256": "74a1fb988becc0716699eb4dbe8fafb55ece4731dbebadeb57e893046eb2b0a7"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york-market-timber-house-striped-awning-remainder/model.glb",
+      "sha256": "431b51aa7a123a1e2459d63ecceb6971334af811a040a011d4f9f80a6ca6e4de"
+    }
+  ],
+  "scope": "Current scene model/resource bytes only; reuse root immutable closure if available. Metadata already verified. Current index derivatives and game-data must additionally be pinned by browser packet preparation."
+}
