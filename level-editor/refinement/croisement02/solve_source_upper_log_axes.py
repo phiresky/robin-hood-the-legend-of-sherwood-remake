@@ -5,7 +5,7 @@ import numpy as np
 from scipy.optimize import least_squares
 R=Path(__file__).resolve().parents[3]
 D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1'
-p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True);p.add_argument('--output',default='source-independent-upper-axes-v1');p.add_argument('--relax-supports',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True);p.add_argument('--output',default='source-independent-upper-axes-v1');p.add_argument('--relax-supports',action='store_true');p.add_argument('--source-rays',action='store_true');p.add_argument('--seed-diagnostic');a=p.parse_args()
 out=D/a.output;out.mkdir(exist_ok=True);assert not (out/'diagnostic.json').exists()
 sys.path.insert(0,str(R/'level-editor/refinement'));import render_slots
 base=D/'source-sized-short-support-v3/fit.json';f=json.loads(base.read_text())
@@ -22,6 +22,17 @@ if a.relax_supports:
 x0=[]
 for i,xy,deg in observed:x0.extend([base_ends[i]@view,axes[i]@view,0.,0.])
 x0=np.array(x0)
+if a.seed_diagnostic:x0=np.array(json.loads((D/a.seed_diagnostic).read_text())['parameters'])
+cap_targets=[('A',14,[610,497]),('B',12,[604,507]),('D',10,[610,517]),('E',11,[623,514]),('F',4,[629,526]),('I',6,[617,538]),('J',1,[597,546]),('K',0,[590,556])]
+ray_points=[xy for name,i,xy in cap_targets];shaft_ranges=[]
+for q in json.loads((D/'independent-static-shaft-oct20-v1/observations.json').read_text())['observations']:
+ if q['confidence']!='high':continue
+ lookup={name:i for name,i,xy in cap_targets}
+ if q['associated_cap']not in lookup:continue
+ e=np.array(q['map_coordinates']['axis_visible']);d=e[1]-e[0];n=np.array([-d[1],d[0]])/np.linalg.norm(d);start=len(ray_points)
+ ray_points.extend([e[0]+t*d+n*off for t in np.linspace(0,1,9)for off in [-q['uncertainty_px'],0,q['uncertainty_px']]])
+ shaft_ranges.append((lookup[q['associated_cap']],start,len(ray_points)))
+ray_origins=np.array(ray_points)@P
 def geometry(x):
  cc=centers.copy();aa=axes.copy()
  for j,(i,xy,deg) in enumerate(observed):
@@ -38,6 +49,20 @@ def distance(ca,ua,la,cb,ub,lb):
  return np.linalg.norm(w+t*ua-s*ub),float(t),float(s)
 changed={i for i,_,_ in observed};check=[(i,j)for i in range(len(centers))for j in range(i)if i in changed or j in changed]
 support=[(i,j)for i,j in pairs if i in changed or j in changed]
+def source_residual(cc,aa):
+ depths=np.full((len(ray_origins),len(cc)),-1000.);cap_depths=depths.copy()
+ for i,(c,u,length)in enumerate(zip(cc,aa,lengths)):
+  rel=ray_origins-c;oa=rel@u;va=view@u;perp=rel-oa[:,None]*u;vp=view-va*u;qa=vp@vp;qb=2*(perp@vp);disc=qb*qb-4*qa*(np.square(perp).sum(1)-radius*radius)
+  for sign in [-1,1]:
+   t=(-qb+sign*np.sqrt(np.maximum(disc,0)))/(2*qa);valid=(disc>=0)&(abs(oa+t*va)<=length/2);depths[:,i]=np.maximum(depths[:,i],np.where(valid,t,-1000.))
+   t=(sign*length/2-oa)/va;rad=perp+t[:,None]*vp;valid=np.square(rad).sum(1)<=radius*radius;td=np.where(valid,t,-1000.);depths[:,i]=np.maximum(depths[:,i],td);cap_depths[:,i]=np.maximum(cap_depths[:,i],td)
+ rr=[]
+ for row,(name,i,xy)in enumerate(cap_targets):
+  other=np.max(np.delete(depths[row],i));rr.append(max(0,other+.02-cap_depths[row,i])*3)
+  error=np.linalg.norm((cc[i]+aa[i]*lengths[i]/2)@P.T-xy);rr.append(max(0,error-2)*15)
+ for i,start,stop in shaft_ranges:
+  other=np.max(np.delete(depths[start:stop],i,axis=1),axis=1);margin=np.maximum(0,other+.02-depths[start:stop,i]);rr.extend(margin.reshape(-1,3).min(1)*3)
+ return rr
 def residual(x,full=False):
  cc,aa=geometry(x);gaps={};details=[]
  for i,j in check:
@@ -49,6 +74,7 @@ def residual(x,full=False):
   # Reject any changed cylinder penetrating the flat supporting bank.
   bottom=cc[i,1]-abs(aa[i,1])*lengths[i]/2-radius*np.sqrt(1-aa[i,1]**2)
   rr.append(min(0,bottom-f['ground_height'])*30)
+ if a.source_rays:rr.extend(source_residual(cc,aa))
  return (cc,aa,details) if full else rr
 lo=[];hi=[]
 for j,(i,xy,deg) in enumerate(observed):
