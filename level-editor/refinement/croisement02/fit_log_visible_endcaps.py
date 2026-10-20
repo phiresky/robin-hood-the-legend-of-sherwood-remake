@@ -4,7 +4,7 @@ import sys,json,argparse
 ROOT=Path(__file__).resolve().parents[3]
 OUTBASE=ROOT/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1'
 D=OUTBASE.parent/'physical-trap-motion-oct13-v1'
-p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True,type=Path);p.add_argument('--preflight',action='store_true');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True,type=Path);p.add_argument('--preflight',action='store_true');p.add_argument('--output',default='visible-endcap-fit-v1');p.add_argument('--axial-probe',action='store_true');p.add_argument('--layers',default='8,7,2,0/9,6,4/5,3/1');p.add_argument('--general-supports',action='store_true');p.add_argument('--seed-fit');p.add_argument('--construct-only',action='store_true');args=p.parse_args()
 sys.path.insert(0,str(ROOT/'level-editor/refinement'))
 import render_slots
 import numpy as np
@@ -13,28 +13,31 @@ from scipy.spatial.transform import Rotation
 from scipy.optimize import differential_evolution,linear_sum_assignment
 from scipy.ndimage import distance_transform_edt
 from PIL import Image,ImageDraw
-base=json.loads((D/'baseline/log-applied-geometry.json').read_text());O=OUTBASE/'visible-endcap-fit-v1';O.mkdir(exist_ok=True);assert not(O/'fit.json').exists()
+base=json.loads((D/'baseline/log-applied-geometry.json').read_text());O=OUTBASE/args.output;O.mkdir(exist_ok=True);assert not(O/'fit.json').exists()
 source=Image.open(D.parent/'state-target-evidence/log-trap/full-motion/000.png').convert('RGBA');alpha=np.array(source)[:,:,3]>0;outside_distance=distance_transform_edt(~alpha);S=np.sin(np.deg2rad(35));C=np.cos(np.deg2rad(35));axis=np.array([.8369794553836515,0,.5472343111188169]);cross=np.array([.5472343111188169,0,-.8369794553836515]);up=np.array([0,1,0]);r=[];local=[];rotations=[];centers=[]
 for b in base['bodies']:
  x=np.array(b['vertices']);c=np.array(b['center']);axes=np.array(b['principal_axes']);a=axes[0]
  if a@axis<0:a=-a
  rotation=Rotation.align_vectors([axis],[a])[0].as_matrix();v=(x-c)@rotation.T;r.append(max(np.linalg.norm(v-(v@axis)[:,None]*axis,axis=1)));local.append(v);rotations.append(rotation);centers.append(c)
 # Each upper course retains two contacts; lower-course gaps are allowed only when bridging circles still have two exact intersections.
-layers=[[8,7,2,0],[9,6,4],[5,3],[1]];ground=43.9491081237793
+layers=[[int(i)for i in row.split(',')]for row in args.layers.split('/')];assert list(map(len,layers))==[4,3,2,1]and sorted(i for row in layers for i in row)==list(range(10));ground=43.9491081237793
 contacts=[[a,i] for lower,upper in zip(layers[:-1],layers[1:])for col,i in enumerate(upper)for a in lower[col:col+2]]
 # Solve actual polygon supports inside every objective evaluation, so later settling cannot invalidate source fit.
 local_polys=[]
 for vertices in local:
  uv=np.column_stack([vertices@cross,vertices[:,1]]);local_polys.append(uv[ConvexHull(uv).vertices])
 configuration={}
-for a,i in contacts:
+for a,i in [(a,i)for a in range(10)for i in range(10)if a!=i]:
  pts=(local_polys[a][:,None,:]-local_polys[i][None,:,:]).reshape(-1,2);configuration[a,i]=pts[ConvexHull(pts).vertices]
 def polygon_crossings(a,b):
  p=a[:,None,:];q=b[None,:,:];r=(np.roll(a,-1,axis=0)-a)[:,None,:];s=(np.roll(b,-1,axis=0)-b)[None,:,:]
  def cross2(x,y):return x[...,0]*y[...,1]-x[...,1]*y[...,0]
  den=cross2(r,s);safe=np.where(abs(den)>1e-10,den,1);t=cross2(q-p,s)/safe;u=cross2(q-p,r)/safe;ok=(abs(den)>1e-10)&(t>=-1e-8)&(t<=1+1e-8)&(u>=-1e-8)&(u<=1+1e-8)
  return (p+t[...,None]*r)[ok]
+last_supports=[]
 def course_centers(gaps):
+ global last_supports
+ last_supports=[]
  plane={};t=0.
  for ci,i in enumerate(layers[0]):
   if ci:t+=2*np.sqrt(r[layers[0][ci-1]]*r[i])+gaps[ci-1]
@@ -45,7 +48,21 @@ def course_centers(gaps):
    if radicand<0:return None
    height=np.sqrt(radicand);normal=np.array([-unit[1],unit[0]]);target=pa+unit*u+normal*height;choices=polygon_crossings(configuration[a,i]+pa,configuration[b,i]+pb);choices=choices[choices[:,1]>max(pa[1],pb[1])]
    if not len(choices):return None
-   plane[i]=choices[np.argmin(np.linalg.norm(choices-target,axis=1))]
+   chosen=choices[np.argmin(np.linalg.norm(choices-target,axis=1))];parents=(a,b)
+   def penetrates(point,lower):
+    polygon=configuration[lower,i]+plane[lower];edge=np.roll(polygon,-1,axis=0)-polygon;d=point-polygon;return bool(np.all(edge[:,0]*d[:,1]-edge[:,1]*d[:,0]>1e-6))
+   if args.general_supports and any(penetrates(chosen,lower)for lower in plane):
+    alternatives=[];keys=list(plane)
+    for ia,lower_a in enumerate(keys):
+     for lower_b in keys[:ia]:
+      for point in polygon_crossings(configuration[lower_a,i]+plane[lower_a],configuration[lower_b,i]+plane[lower_b]):
+       if point[1]<=max(plane[lower_a][1],plane[lower_b][1]):continue
+       if not min(plane[lower_a][0],plane[lower_b][0])-1e-6<=point[0]<=max(plane[lower_a][0],plane[lower_b][0])+1e-6:continue
+       if any(penetrates(point,lower)for lower in plane):continue
+       alternatives.append((float(np.linalg.norm(point-target)),point,(lower_a,lower_b)))
+    if not alternatives:return None
+    _,chosen,parents=min(alternatives,key=lambda row:row[0])
+   plane[i]=chosen;last_supports.extend((lower,i)for lower in parents)
  midpoint=(plane[layers[0][0]][0]+plane[layers[0][-1]][0])/2
  for i in plane:plane[i][0]-=midpoint
  return plane
@@ -88,14 +105,22 @@ def coverage(parameters,full=False):
  return (cost,missing,extra,mask,points,c)if full else cost
 # Native original stack bbox is x502..632,y460..566; fit translation and end staggering only.
 bounds=[(552,583),(975,1030)]+[(-28,28)]*10+[(0,12)]*3+[(-3,3)]
-initial_parameters=json.loads((OUTBASE/'root-endpoint-input-oct20-v1/source-fit-v1/fit.json').read_text())['fit_parameters']
+initial_parameters=json.loads((OUTBASE/args.seed_fit if args.seed_fit else OUTBASE/'root-endpoint-input-oct20-v1/source-fit-v1/fit.json').read_text())['fit_parameters']
 if args.preflight:
  checked=coverage(np.array(initial_parameters),True)
  print(json.dumps({'missing_native_pixels':checked[1],'extra_pixels':checked[2],'visible_endcap_evidence':cap_evidence(checked[4],initial_parameters)}));raise SystemExit(0)
 render_slots.acquire(directory=args.shared_pool)
-result=differential_evolution(coverage,bounds,seed=823,popsize=5,maxiter=90,tol=.0005,polish=False,updating='immediate',workers=1,x0=json.loads((OUTBASE/'root-endpoint-input-oct20-v1/source-fit-v1/fit.json').read_text())['fit_parameters'])
+if args.axial_probe:
+ rows=[]
+ for body in (2,5,6):
+  for delta in np.linspace(-30,30,121):
+   parameters=np.array(initial_parameters);parameters[2+body]+=delta;checked=coverage(parameters,True);evidence=cap_evidence(checked[4],parameters);cap03=next(q for q in evidence if q['cap']=='cap-03')
+   if cap03['center_is_physical_end']:rows.append({'body':body,'axial_delta':float(delta),'parameters':parameters.tolist(),'missing_native_pixels':checked[1],'extra_pixels':checked[2],'visible_endcaps':evidence})
+ rows.sort(key=lambda q:q['missing_native_pixels']);report={'status':'PRIVATE_CONSTRUCTIVE_ENDCAP_PLACEMENT_PROBE','valid_endcap_center_candidates':len(rows),'candidates':rows};(O/'probe.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'count':len(rows),'best':rows[:2]}));render_slots.release();raise SystemExit(0)
+from types import SimpleNamespace
+result=SimpleNamespace(x=np.array(initial_parameters))if args.construct_only else differential_evolution(coverage,bounds,seed=823,popsize=5,maxiter=90,tol=.0005,polish=False,updating='immediate',workers=1,x0=initial_parameters)
 cost,missing,extra,mask,points,c=coverage(result.x,True)
 plane=course_centers(result.x[12:15]);contact=[];yaw=Rotation.from_euler("y",result.x[15],degrees=True).as_matrix();effective_axis=yaw@axis
-for a,b in contacts:contact.append(dict(pair=[a,b],cross_section_gap=float(np.linalg.norm(plane[a]-plane[b])-r[a]-r[b]),minimum_axial_overlap=float(min((points[a]@effective_axis).max(),(points[b]@effective_axis).max())-max((points[a]@effective_axis).min(),(points[b]@effective_axis).min()))))
-report=dict(source_coverage_not_worse_than_frozen_initial=missing<=376,visible_endcap_evidence=cap_evidence(points,result.x),status='PRIVATE_VISIBLE_ENDCAP_GEOMETRY_REQUIRES_SAVED_CONTACT_AND_SOURCE_REVIEW',constant_body_count=10,geometry='Exact retained terminal logs rotated and translated; no scaling or fabricated body disappearance',layers=layers,radii=r,bottom_course_gaps=result.x[12:15].tolist(),common_axis=effective_axis.tolist(),initial_yaw_degrees=float(result.x[15]),fit_parameters=result.x.tolist(),source_pixels=int(alpha.sum()),missing_source_alpha=missing,extra_projected_pixels=extra,objective=float(cost),contact_pairs=contact,poses=[dict(index=i,center=c[i].tolist(),rotation=(yaw@rotations[i]).tolist(),baseline_center=centers[i].tolist())for i in range(10)],limits=['A4+3+2+1pile is a private alternative to approved21-body inference; no existing approval applies.','Five visible cap regions constrain actual first-hit end faces, with3pixel tracing uncertainty; ambiguous regions are not forced to distinct bodies.','Exact polygonal two-support intersections are included in every fitting evaluation; saved3D meshes and current finite bank still need independent verification.','Initial ordering puts farthest fallen8/9 at the front and retained0/1 at the back/top; source correspondence is still inferred rather than proven.','Whole pile yaw is bounded within3degrees to fit the measured original source log-axis slope; contact geometry is rigidly invariant before saved-mesh bank recheck.','No source RGB, terminal geometry, or canonical files changed.'])
+for a,b in last_supports:contact.append(dict(pair=[a,b],cross_section_gap=float(np.linalg.norm(plane[a]-plane[b])-r[a]-r[b]),minimum_axial_overlap=float(min((points[a]@effective_axis).max(),(points[b]@effective_axis).max())-max((points[a]@effective_axis).min(),(points[b]@effective_axis).min()))))
+report=dict(all_lower_support_checks=args.general_supports,source_coverage_not_worse_than_frozen_initial=missing<=376,visible_endcap_evidence=cap_evidence(points,result.x),status='PRIVATE_VISIBLE_ENDCAP_GEOMETRY_REQUIRES_SAVED_CONTACT_AND_SOURCE_REVIEW',constant_body_count=10,geometry='Exact retained terminal logs rotated and translated; no scaling or fabricated body disappearance',layers=layers,radii=r,bottom_course_gaps=result.x[12:15].tolist(),common_axis=effective_axis.tolist(),initial_yaw_degrees=float(result.x[15]),fit_parameters=result.x.tolist(),source_pixels=int(alpha.sum()),missing_source_alpha=missing,extra_projected_pixels=extra,objective=float(cost),contact_pairs=contact,poses=[dict(index=i,center=c[i].tolist(),rotation=(yaw@rotations[i]).tolist(),baseline_center=centers[i].tolist())for i in range(10)],limits=['A4+3+2+1pile is a private alternative to approved21-body inference; no existing approval applies.','Five visible cap regions constrain actual first-hit end faces, with3pixel tracing uncertainty; ambiguous regions are not forced to distinct bodies.','Exact polygonal two-support intersections are included in every fitting evaluation; saved3D meshes and current finite bank still need independent verification.','Course identities are a declared hidden-depth hypothesis, tested against actual visible end-face ownership; terminal travel order does not establish initial course identity.','Whole pile yaw is bounded within3degrees to fit the measured original source log-axis slope; contact geometry is rigidly invariant before saved-mesh bank recheck.','No source RGB, terminal geometry, or canonical files changed.'])
 (O/'fit.json').write_text(json.dumps(report,indent=2)+'\n');Image.fromarray(mask.astype('uint8')*255).save(O/'candidate-silhouette.png');canvas=Image.new('RGB',(source.width*3,source.height),(35,35,35));canvas.paste(source,(0,0),source);canvas.paste(Image.fromarray(mask.astype('uint8')*180),(source.width,0));overlay=np.zeros((*alpha.shape,3),dtype='uint8');overlay[alpha&mask]=[90,150,90];overlay[alpha&~mask]=[255,70,70];overlay[mask&~alpha]=[70,130,255];canvas.paste(Image.fromarray(overlay),(source.width*2,0));canvas.resize((canvas.width*2,canvas.height*2),Image.Resampling.NEAREST).save(O/'source-silhouette-comparison.png');print(json.dumps({k:report[k]for k in ['missing_source_alpha','extra_projected_pixels','source_pixels','objective','visible_endcap_evidence']}));render_slots.release()
