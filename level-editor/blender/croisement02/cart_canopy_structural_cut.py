@@ -23,7 +23,7 @@ def main():
   cut_contour=contour.copy()
   if args.clearance:
    edges=np.roll(contour,-1,axis=0)-contour;normals=np.c_[edges[:,1],-edges[:,0]]/np.linalg.norm(edges,axis=1)[:,None]
-   signed_area=np.cross(contour,np.roll(contour,-1,axis=0)).sum();normals*=1 if signed_area>0 else -1
+   signed_area=(contour[:,0]*np.roll(contour[:,1],-1)-contour[:,1]*np.roll(contour[:,0],-1)).sum();normals*=1 if signed_area>0 else -1
    for i in range(len(contour)):
     cut_contour[i]+=np.linalg.solve(np.array([normals[i-1],normals[i]]),np.full(2,args.clearance))
   for offset in [front,back]:
