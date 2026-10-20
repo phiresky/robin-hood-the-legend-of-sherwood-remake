@@ -21,7 +21,9 @@ if bank_mode:
  def bank_gap(v,i):
   uv=v[:,[0,2]];ids=np.flatnonzero(np.all(terrain.hi>=uv.min(0)-1e-9,axis=1)&np.all(terrain.lo<=uv.max(0)+1e-9,axis=1));height=max(0,float(terrain.t[ids,:,1].max()))if len(ids)else 0.;lower=float(v[:,1].min()-height)
   return lower if lower>=-.00001 else float(terrain.clearance(v,hulls[i].simplices))
-for sample in m['samples']:
+if len(sys.argv)>5:
+ checkpoint=json.loads((D/sys.argv[5]/'checkpoint.json').read_text());samples=checkpoint['samples'];reports=checkpoint['reports'];last=samples[-1];previous_tick=last['tick'];previous_centers=np.array([p['center']for p in last['poses']]);previous_offset=np.array([p['camera_collision_correction']for p in last['poses']]);previous_world=[v@np.array(p['rotation']).T+p['center']for v,p in zip(local,last['poses'])];previous_normals=[h.equations[:,:3]@np.array(p['rotation']).T for h,p in zip(hulls,last['poses'])]
+for sample in m['samples'][len(samples):]:
  tick=sample['tick'];poses=sample['poses'];centers=np.array([p['center']for p in poses]);vs=[v@np.array(p['rotation']).T+p['center']for v,p in zip(local,poses)];normals=[h.equations[:,:3]@np.array(p['rotation']).T for h,p in zip(hulls,poses)];offset=previous_offset.copy();base_constraints=[];base_minimum=[];pair_constraints={};limit=(160 if bank_mode else 80)*np.sin(np.pi*tick/87);bounds=[];step_limit=16*(tick-previous_tick if previous_tick is not None else 1);clearance=(.15 if bank_mode else .02 if interval_mode else .002)*np.sin(np.pi*tick/87)
  for i in range(18):
   for k in range(3):
@@ -60,7 +62,7 @@ for sample in m['samples']:
      axes=np.concatenate([normals[i],normals[j],previous_normals[i],previous_normals[j],np.eye(3),[ray]]);direction=(px.mean(0)-py.mean(0))@axes.T;axes=np.where((direction>=0)[:,None],axes,-axes);pg=(px@axes.T).min(0)-(py@axes.T).max(0);cg=(x@axes.T).min(0)-(y@axes.T).max(0)
      if np.any((pg>=-1e-5)&(cg>=clearance-1e-5)):continue
      valid=pg>=-1e-5
-     if not valid.any():
+     if not valid.any() or tick==87:
       ei=np.array([px[b]-px[a]for face in hulls[i].simplices for a,b in zip(face,np.roll(face,1))]);ej=np.array([py[b]-py[a]for face in hulls[j].simplices for a,b in zip(face,np.roll(face,1))]);cross=np.cross(ei[:,None,:],ej[None,:,:]).reshape(-1,3);length=np.linalg.norm(cross,axis=1);cross=cross[length>1e-7]/length[length>1e-7,None];cross=np.where((((px.mean(0)-py.mean(0))@cross.T)>=0)[:,None],cross,-cross);axes=np.concatenate([axes,cross]);pg=(px@axes.T).min(0)-(py@axes.T).max(0);cg=(x@axes.T).min(0)-(y@axes.T).max(0);valid=pg>=-1e-5
      assert valid.any(),(tick,i,j,'previous separator absent')
      if np.any(valid&(cg>=clearance-1e-5)):continue
