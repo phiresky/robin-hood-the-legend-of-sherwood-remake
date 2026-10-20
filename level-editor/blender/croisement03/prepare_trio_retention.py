@@ -72,7 +72,7 @@ for folder in ['installed-source-packet', 'combined-trio-inferred-crown-candidat
     for p in sorted((T / folder).rglob('*')):
         if p.is_file():
             retain(p, 'exact_installed_payload' if folder == 'installed-source-packet' else 'final_partition_provenance')
-for name in ['selected-source-packet-transfer.json', 'installed-model-transfer-receipt.json', 'synthesis-input-transfer-receipt.json']:
+for name in ['selected-source-packet-transfer.json', 'installed-model-transfer-receipt.json', 'synthesis-input-transfer-receipt.json', 'ground-primary-input-transfer-receipt.json']:
     retain(T / name, 'transfer_hash_proof')
 for p in sorted((B / 'trio-final-packed-editables-v1').iterdir()):
     if p.is_file():
