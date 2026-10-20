@@ -14,7 +14,7 @@ def main():
  global CPU,OUT
  ap=argparse.ArgumentParser();ap.add_argument('--input',type=Path,default=CPU);ap.add_argument('--output',type=Path,default=OUT);a=ap.parse_args(sys.argv[sys.argv.index('--')+1:]if '--'in sys.argv else []);CPU=a.input.resolve();OUT=a.output.resolve()
  proof=json.loads((CPU/'source-firsthit-guard.json').read_text());assert proof['status']=='PASS_CPU_SIDEWALL_ANCHORS_AND_BANK_SEEDS';assert proof['geometry_sha256']==hashlib.sha256((CPU/'geometry.json').read_bytes()).hexdigest();assert not OUT.exists()
- resources();acquire(slots=2)
+ resources();acquire()
  try:
   resources();whole.O=CPU;original=base.main
   def scoped_main():
