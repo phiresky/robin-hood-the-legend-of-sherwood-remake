@@ -6,7 +6,7 @@ from render_slots import acquire,release
 BASE=ROOT/'level-editor/work/active/croisement02/cart-motion-completion-oct13-v1';LIB=ROOT/'level-editor/library'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- p=argparse.ArgumentParser();p.add_argument('--pool',required=True);args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);folder=BASE/'south-cart/receiver-subframe-support-v3';manifest=json.loads((folder/'manifest.json').read_text());model=folder/'candidate.glb';assert sha(model)==manifest['model_sha256'];scope=json.loads((BASE/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];contract=json.loads((LIB/scope['contract']['path']).read_text());owner=next(o for o in contract['native']['elements']if o['id']=='target31');frames=[64,73,76,84,99]
+ p=argparse.ArgumentParser();p.add_argument('--pool',required=True);p.add_argument('--folder',default='receiver-subframe-support-v3');p.add_argument('--frames',default='64,73,76,84,99');args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);folder=BASE/'south-cart'/args.folder;manifest=json.loads((folder/'manifest.json').read_text());model=folder/'candidate.glb';assert sha(model)==manifest['model_sha256'];scope=json.loads((BASE/'inputs/cart-scoped-inputs.json').read_text())['rows'][0];contract=json.loads((LIB/scope['contract']['path']).read_text());owner=next(o for o in contract['native']['elements']if o['id']=='target31');frames=[int(f)for f in args.frames.split(',')]
  for frame in frames:assert sha(LIB/owner['frames'][frame]['path'])==owner['frames'][frame]['sha256']
  assert shutil.disk_usage(ROOT).free>11*1024**3;acquire(directory=args.pool)
  try:
