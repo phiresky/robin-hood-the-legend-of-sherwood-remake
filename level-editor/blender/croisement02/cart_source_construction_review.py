@@ -3,7 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw
-from cart_motion_glb_survey import OUT
+import numpy as np
+from cart_motion_glb_survey import OUT, load
+from cart_panel_surface_points import BASIS
 
 
 def sha(path):
@@ -32,6 +34,32 @@ def main():
         draw.text((x+5, y+5), f"{row['native_frame']} source crop {box}", fill='white')
         sources.append(dict(native_frame=row['native_frame'], source=str(source), sha256=sha(source), crop=box))
     sheet.save(dest / 'aperture-native-sequence.png')
+    model = json.loads((root / 'canopy-structural-cut-v4/manifest.json').read_text())
+    objects = load(dict(model=str((root / 'canopy-structural-cut-v4/candidate.glb').resolve()),
+                        model_sha256=model['model_sha256'], position=model['position']))
+    axes = []
+    for name, vertices, faces in objects:
+        if not name.startswith('Window crossbar'):
+            continue
+        vertices = np.unique(vertices, axis=0)
+        center = vertices.mean(axis=0)
+        _, _, vectors = np.linalg.svd(vertices-center, full_matrices=False)
+        axes.append((name, center, vectors[0]))
+    assert len(axes) == 2
+    a, b = axes
+    parameters = np.linalg.lstsq(np.array([a[2], -b[2]]).T, b[1]-a[1], rcond=None)[0]
+    points = np.array([a[1]+parameters[0]*a[2], b[1]+parameters[1]*b[2]])
+    junction = points.mean(axis=0)
+    landmark = dict(status='PRIVATE mesh landmark; independent source identity pending',
+                    source_model_sha256=model['model_sha256'],
+                    method='Unique mesh vertex PCA axes and closest centerline approach',
+                    axes=[dict(name=n, origin=c.tolist(), direction=d.tolist()) for n,c,d in axes],
+                    centerline_separation=float(np.linalg.norm(points[0]-points[1])),
+                    junction_world=junction.tolist(),
+                    junction_terminal_map_xy=(BASIS[:2]@junction).tolist(),
+                    limits=['Authored rods assumed straight and symmetric.',
+                            'Mesh names do not prove source material-point identity.'])
+    (dest / 'crossbar-mesh-landmark.json').write_text(json.dumps(landmark, indent=2)+'\n')
     recipe = Path(__file__).resolve()
     author = recipe.parent / 'restart3_cart_broken_panel.py'
     report = dict(
