@@ -1,0 +1,213 @@
+{
+  "status": "PRIVATE_CORRECTIONS_PENDING_SAVED_VIEW_REVIEW",
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "worker_in_sha256": "917c02579a2e32030335f8e2bd2152d389f023d3b9146e5b03caf98ae8d61a67",
+      "worker_out_sha256": "c9c6df4f2fa3e85a90024dbaa3ad25653572ea37b6c12903abba48052c4c6911",
+      "raw_sha256": "a126ee735673dbeeb5f81b826922f8961a10df921c98093a7fe6125cb93dd9d4",
+      "selected_composite_sha256": "aa48c85b5b32c2b77a906bc969a92e00e381e6be4698d665800f6a2bc863bf75",
+      "silhouette_iou": {
+        "0": 1.0,
+        "1": 0.9993210378104026,
+        "2": 0.9994671433728105,
+        "3": 1.0,
+        "4": 0.9999865578750688,
+        "5": 0.9993870763542095,
+        "6": 1.0,
+        "7": 1.0
+      },
+      "objects": [
+        {
+          "object": "East bridge street central timber house / Structural volume 654",
+          "sampled_generated_back_texels": 37600,
+          "unseen_generated_back_texels": 52,
+          "changed_pixels": 35649,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "3e164c996173437c07ebd1731f3efbd8ee116760999f120fc202ba1553501371"
+        },
+        {
+          "object": "East bridge street central timber house / Structural volume 655",
+          "sampled_generated_back_texels": 40149,
+          "unseen_generated_back_texels": 209,
+          "changed_pixels": 16204,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "1add9dbb4ca48195d0ca1af25465bffb06b2a9a90165adf2024cb19adfcfcb63"
+        },
+        {
+          "object": "East bridge street central timber house / Raised section 656",
+          "sampled_generated_back_texels": 39174,
+          "unseen_generated_back_texels": 33,
+          "changed_pixels": 27822,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "4e8923379583cfecfe6a5d8ff55b69e122fb8031319390f2b8481b94f45a0318"
+        },
+        {
+          "object": "East bridge street central timber house / Raised section 657",
+          "sampled_generated_back_texels": 40489,
+          "unseen_generated_back_texels": 61,
+          "changed_pixels": 26793,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "b7b5e4f00146464da7742f6ae3fcfc1fc6e5795a4265f3abd88631d4dadb5020"
+        },
+        {
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "sampled_generated_back_texels": 10245,
+          "unseen_generated_back_texels": 16,
+          "changed_pixels": 6521,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "4982c036755e4fab5d818155e06b5e7781da3bc19ee99cfbd51d609f01905837"
+        },
+        {
+          "object": "East bridge street central timber house / Raised sloped section 659",
+          "sampled_generated_back_texels": 8876,
+          "unseen_generated_back_texels": 8,
+          "changed_pixels": 4432,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "d1396c683ed4c1b8b6a47ea674738d16e8afb136b5693ad464ad33df9e22730b"
+        },
+        {
+          "object": "East bridge street central timber house / Structural volume 660",
+          "sampled_generated_back_texels": 30788,
+          "unseen_generated_back_texels": 36,
+          "changed_pixels": 18408,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "faecf40df217dcdaf68420593ed77b6471ac84127a27b72815ee45b785489c14"
+        },
+        {
+          "object": "East bridge street central timber house / Raised sloped section 661",
+          "sampled_generated_back_texels": 0,
+          "unseen_generated_back_texels": 0,
+          "changed_pixels": 0,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "52bbeed09565ac73af4b2fb31ff78c674a19ffe1bf1ad8cd1a3cb4e1d4cdd499"
+        },
+        {
+          "object": "East bridge street central timber house / Raised sloped section 662",
+          "sampled_generated_back_texels": 2627,
+          "unseen_generated_back_texels": 0,
+          "changed_pixels": 2505,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "30cb31b1ce9c0e9da6ead88ac7d30afccd00a8efe5617a8345c23bb7820848b3"
+        }
+      ],
+      "saved_reload_geometry_and_pixels_equal": true,
+      "scope": "Only interior texels classified generated (2) on faces not facing original artwork camera. Original-source, unknown, bounded, front-facing pixels unchanged. Raw API output reused; no synthesis."
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "worker_in_sha256": "56fd57d3c35c154621ffe3fabd45597ed5e32469d1ca8eee573b23d4db29beb8",
+      "worker_out_sha256": "0a019d781fbe16055760a9ca0a34a354bf3ff56da547a4df7c3dce124ebce195",
+      "raw_sha256": "4783bdda942b60f17e3bd65f1ac1a058e52684d17a2fc42422e92816f030e2b1",
+      "selected_composite_sha256": "d5e93961ac3c5343402f1968009ee0706a78bcb613341d6453d08820d2859aa4",
+      "silhouette_iou": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0
+      },
+      "objects": [
+        {
+          "object": "East bridge street narrow gable house / Structural volume 680",
+          "sampled_generated_back_texels": 104699,
+          "unseen_generated_back_texels": 0,
+          "changed_pixels": 2030,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "e3928790811b28aec671cca84f93083eada543f5402bf9e92d31e5e93342d072"
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "sampled_generated_back_texels": 28706,
+          "unseen_generated_back_texels": 0,
+          "changed_pixels": 245,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "3b1312b7a8afe5910c89f056fdd46e9ec4bebfa56f73ec5c836d8ef88a67da97"
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "sampled_generated_back_texels": 2736,
+          "unseen_generated_back_texels": 2,
+          "changed_pixels": 157,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "7b4291cded7e68e94babaadc53dcc215fa6e89f7ce2527d6c6961deb265b4694"
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "sampled_generated_back_texels": 22371,
+          "unseen_generated_back_texels": 0,
+          "changed_pixels": 436,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "ec9e20fd957a9a4017c11da65885ab1d847def5d3a4d513333f261592cc2a693"
+        }
+      ],
+      "saved_reload_geometry_and_pixels_equal": true,
+      "scope": "Only interior texels classified generated (2) on faces not facing original artwork camera. Original-source, unknown, bounded, front-facing pixels unchanged. Raw API output reused; no synthesis."
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "worker_in_sha256": "6619f291c4da8b04ddbb5ac84dde4ff263f54baee25496238487fe4be8f0e699",
+      "worker_out_sha256": "44683682a221e8acf3c64dfcd7086a4b6174129057512fb1bc40e36a7f115db5",
+      "raw_sha256": "fa92e92f00e319aeb21d6f3953039b71e6e18db928938fd94c4644bc4d816aed",
+      "selected_composite_sha256": "55a593d4f5cec1ea91fe469b209a93af34a326b1c14a1f36fe65987030db450c",
+      "silhouette_iou": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0
+      },
+      "objects": [
+        {
+          "object": "East riverside rear house / Structural volume 688",
+          "sampled_generated_back_texels": 86544,
+          "unseen_generated_back_texels": 429,
+          "changed_pixels": 81342,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "0f23fefc5e850712fec483f7c4cdf6c26820671ccf06480a0818b8d11cc3bca2"
+        },
+        {
+          "object": "East riverside rear house / Raised sloped section 689",
+          "sampled_generated_back_texels": 11846,
+          "unseen_generated_back_texels": 17,
+          "changed_pixels": 11761,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "bbe5efb519f3afa28a2f0752d20260f7fb0fa2b538a37a4907573d33c83a8cf7"
+        },
+        {
+          "object": "East riverside rear house / Structural volume 690",
+          "sampled_generated_back_texels": 120215,
+          "unseen_generated_back_texels": 1,
+          "changed_pixels": 118781,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "6b52d0b3ea2a605d8e4f0411945c8209d3b5f99aefbc9727964ede87b9a37a60"
+        },
+        {
+          "object": "East riverside rear house / Raised section 691",
+          "sampled_generated_back_texels": 5104,
+          "unseen_generated_back_texels": 78,
+          "changed_pixels": 3529,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "0b101eab2282103270c3556f4a78a5cadd045a51785a0831e2dee3519c08a7bf"
+        },
+        {
+          "object": "East riverside rear house / Raised section 692",
+          "sampled_generated_back_texels": 7389,
+          "unseen_generated_back_texels": 109,
+          "changed_pixels": 6296,
+          "protected_original_and_unknown_changed": 0,
+          "after_rgba_sha256": "9b469076674f3f4a0b4e8ec5d45ab80ecef62f45bdf6d72f2395d6f896b01b05"
+        }
+      ],
+      "saved_reload_geometry_and_pixels_equal": true,
+      "scope": "Only interior texels classified generated (2) on faces not facing original artwork camera. Original-source, unknown, bounded, front-facing pixels unchanged. Raw API output reused; no synthesis."
+    }
+  ],
+  "canonical_writes": false
+}

@@ -1,0 +1,209 @@
+{
+  "status": "ROOT_REVIEW_READY_DERIVATIVES_ONLY_BEFORE_GAPS_EXPLICIT",
+  "writes": [
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-castle-great-hall/lossy.glb",
+      "destination": "level-editor/library/3d-assets/york/york-castle-great-hall/lossy.glb",
+      "sha256": "c56183ff822093ea294ac8b4a9e0dbf0a432ad0a6df3d10f29ef204104df88ce",
+      "before": {
+        "sha256": null,
+        "status": "ROOT_MUST_VERIFY_CURRENT_OR_ABSENCE_NO_STAGED_BEFORE_BYTES"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-castle-great-hall/lossy.glb.receipt.json",
+      "destination": "level-editor/library/3d-assets/york/york-castle-great-hall/lossy.glb.receipt.json",
+      "sha256": "e0aea457d46a738f5850c308e3683a438950bf4bfc2bcbe08f5550158ba9417a",
+      "before": {
+        "sha256": null,
+        "status": "ROOT_MUST_VERIFY_CURRENT_OR_ABSENCE_NO_STAGED_BEFORE_BYTES"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-castle-great-hall/preview.glb",
+      "destination": "level-editor/library/3d-assets/york/york-castle-great-hall/preview.glb",
+      "sha256": "fcf0983dbde3084ccd1fe19d5c2d5622fff8b5de2174196bf866ca02ca3ca1ce",
+      "before": {
+        "sha256": "8fcc61031bad622f55f9ec5725e03236148a3016e0ca4d85501ad9387008e416",
+        "evidence": "current canonical-source-pins"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-castle-great-hall/preview.glb.receipt.json",
+      "destination": "level-editor/library/3d-assets/york/york-castle-great-hall/preview.glb.receipt.json",
+      "sha256": "4c3476ccf89bbd1f28eed74881e5243368e0c5141abedfefa68b3703afb2bf9f",
+      "before": {
+        "sha256": "9b228f9778caf0fb9cf286b66da99e8661ef11557e0d7875f71900713b6a78e7",
+        "evidence": "current canonical-source-pins"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-market-southeast-tall-narrow-house/lossy.glb",
+      "destination": "level-editor/library/3d-assets/york/york-market-southeast-tall-narrow-house/lossy.glb",
+      "sha256": "2a9a5c4b54554a12753d73f87c8e54359c231d59efcd0b978300cefe5b578002",
+      "before": {
+        "sha256": null,
+        "status": "ROOT_MUST_VERIFY_CURRENT_OR_ABSENCE_NO_STAGED_BEFORE_BYTES"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-market-southeast-tall-narrow-house/lossy.glb.receipt.json",
+      "destination": "level-editor/library/3d-assets/york/york-market-southeast-tall-narrow-house/lossy.glb.receipt.json",
+      "sha256": "d8165f4a6a87b2e207e3b41c7bb1aa379269fcc118425ac252523f6ae5516ea2",
+      "before": {
+        "sha256": null,
+        "status": "ROOT_MUST_VERIFY_CURRENT_OR_ABSENCE_NO_STAGED_BEFORE_BYTES"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-market-southeast-tall-narrow-house/preview.glb",
+      "destination": "level-editor/library/3d-assets/york/york-market-southeast-tall-narrow-house/preview.glb",
+      "sha256": "56d7c9435d0717e6bbde6a9987840cdb449e164fb82d6ddea552fe0fbd3c7fd2",
+      "before": {
+        "sha256": "56d7c9435d0717e6bbde6a9987840cdb449e164fb82d6ddea552fe0fbd3c7fd2",
+        "evidence": "current canonical-source-pins"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-market-southeast-tall-narrow-house/preview.glb.receipt.json",
+      "destination": "level-editor/library/3d-assets/york/york-market-southeast-tall-narrow-house/preview.glb.receipt.json",
+      "sha256": "735a1be2a09000487eaeb878b1ddbd22eb7b8a830f69e25f3e77eeabce0171ef",
+      "before": {
+        "sha256": "b9527269f8e529c305befd800b08c190ab477efb1175574d1091705c0085c253",
+        "evidence": "current canonical-source-pins"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-southwest-square-west-house/lossy.glb",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-west-house/lossy.glb",
+      "sha256": "f2b0edf281585397d42bd7e31876fb1e9d8245b1b083eef008edc43d7f502e22",
+      "before": {
+        "sha256": null,
+        "status": "ROOT_MUST_VERIFY_CURRENT_OR_ABSENCE_NO_STAGED_BEFORE_BYTES"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-southwest-square-west-house/lossy.glb.receipt.json",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-west-house/lossy.glb.receipt.json",
+      "sha256": "f31b528d24f4873e99e4e2c36d0bdad51e2bae562aa3be7773697c356b7e4b80",
+      "before": {
+        "sha256": null,
+        "status": "ROOT_MUST_VERIFY_CURRENT_OR_ABSENCE_NO_STAGED_BEFORE_BYTES"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-southwest-square-west-house/preview.glb",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-west-house/preview.glb",
+      "sha256": "7b0be71ce34bdd37c4a6a1fc35ba2635356007d931b937555f917d5adf905fe6",
+      "before": {
+        "sha256": "7b0be71ce34bdd37c4a6a1fc35ba2635356007d931b937555f917d5adf905fe6",
+        "evidence": "current canonical-source-pins"
+      }
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/three-preview-repair-oct20-v1/3d-assets/york/york-southwest-square-west-house/preview.glb.receipt.json",
+      "destination": "level-editor/library/3d-assets/york/york-southwest-square-west-house/preview.glb.receipt.json",
+      "sha256": "8d2187a58a7e3835b35603babc538e440bf396fb21df83555ef3106d1112d0aa",
+      "before": {
+        "sha256": "83296eabe151eae9ba22176752625b124cd2703b2737ffc1d2bd56998ba05ed1",
+        "evidence": "current canonical-source-pins"
+      }
+    }
+  ],
+  "unchanged_guards": [
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-great-hall/model.glb",
+      "sha256": "1d628848e1c9b3708aa3e2855a6b342a86396bbe0bf4081e5c5920a0e03bd5fc",
+      "evidence": "current canonical-source-pins"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-castle-great-hall/asset.json",
+      "sha256": "01a71c6f2836a2c47d9e661950d4dc0ddb6d08f218664bf55a3893bb3e11f494",
+      "evidence": "current canonical-source-pins"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southeast-tall-narrow-house/model.glb",
+      "sha256": "5454d302bac87dbd705e855234c6d9e80e43cfff77b80e7e0f18ab8764265460",
+      "evidence": "current canonical-source-pins"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-market-southeast-tall-narrow-house/asset.json",
+      "sha256": "1f4434bf16b08c0f41591c2bfb51edc36faca7412c6a6d6177d2a274363fa6f7",
+      "evidence": "current canonical-source-pins"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-square-west-house/model.glb",
+      "sha256": "028e73ec1ebdd68d2c193a26ead02400957eb5ac3b5f90eeb6637e9477e55229",
+      "evidence": "current canonical-source-pins"
+    },
+    {
+      "path": "level-editor/library/3d-assets/york/york-southwest-square-west-house/asset.json",
+      "sha256": "1a2906936c1f08207b3a7484eb019cab8cc5cedcb09c798450e4fff1d09c841a",
+      "evidence": "current canonical-source-pins"
+    }
+  ],
+  "review": {
+    "path": "work/active/york/tree42-worker-resume-v1/three-preview-review-oct20-v1/visual-review.json",
+    "sha256": "443f94cea83bb1f38936fc0545118ece0c039ee379d9e8dc719213877602d954"
+  },
+  "semantics": "Only lossy/preview GLBs and receipts; canonical model, descriptor, scene and catalog unchanged. Existing installed browser remains frozen on its prior mirror.",
+  "index_patch": [
+    {
+      "id": "york-castle-great-hall",
+      "source_map": "york",
+      "guard": {
+        "model": "york/york-castle-great-hall/model.glb",
+        "descriptor": "york/york-castle-great-hall/asset.json",
+        "descriptor_sha256": "01a71c6f2836a2c47d9e661950d4dc0ddb6d08f218664bf55a3893bb3e11f494",
+        "preview_model": "york/york-castle-great-hall/preview.glb"
+      },
+      "fields": [
+        {
+          "field": "lossy_model",
+          "before_absent": true,
+          "after": "york/york-castle-great-hall/lossy.glb"
+        }
+      ]
+    },
+    {
+      "id": "york-market-southeast-tall-narrow-house",
+      "source_map": "york",
+      "guard": {
+        "model": "york/york-market-southeast-tall-narrow-house/model.glb",
+        "descriptor": "york/york-market-southeast-tall-narrow-house/asset.json",
+        "descriptor_sha256": "1f4434bf16b08c0f41591c2bfb51edc36faca7412c6a6d6177d2a274363fa6f7",
+        "preview_model": "york/york-market-southeast-tall-narrow-house/preview.glb"
+      },
+      "fields": [
+        {
+          "field": "lossy_model",
+          "before_absent": true,
+          "after": "york/york-market-southeast-tall-narrow-house/lossy.glb"
+        }
+      ]
+    },
+    {
+      "id": "york-southwest-square-west-house",
+      "source_map": "york",
+      "guard": {
+        "model": "york/york-southwest-square-west-house/model.glb",
+        "descriptor": "york/york-southwest-square-west-house/asset.json",
+        "descriptor_sha256": "1a2906936c1f08207b3a7484eb019cab8cc5cedcb09c798450e4fff1d09c841a",
+        "preview_model": "york/york-southwest-square-west-house/preview.glb"
+      },
+      "fields": [
+        {
+          "field": "lossy_model",
+          "before_absent": true,
+          "after": "york/york-southwest-square-west-house/lossy.glb"
+        }
+      ]
+    }
+  ],
+  "index_policy": "Under canonical publication lock, apply only these three new lossy_model fields to then-current index entries after source/descriptor guards. Preserve all editor/gameplay/state/variant/other-map metadata. No descriptor or scene edit.",
+  "runtime_reference": {
+    "path": "level-editor/app/src/projection-library.ts",
+    "sha256": "800b47a410453c57d58cb124fcb48659ee5109807d8e1fb9054efe8b332cb479",
+    "evidence": "lossyModels builds runtime model mapping from catalog entry.lossy_model; variant-specific models only use primary lossy when model equals descriptor.model."
+  }
+}

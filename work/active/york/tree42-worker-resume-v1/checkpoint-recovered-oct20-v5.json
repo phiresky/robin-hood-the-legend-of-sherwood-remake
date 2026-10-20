@@ -1,0 +1,34 @@
+{
+  "time": "2026-10-20T01:52:03.420569+00:00",
+  "installed_eight_house_browser": {
+    "root_session": 11666,
+    "status": "PASS terminal0, root reviewed all three screenshots; durable904file bundle installed, root alone runs8 portable exports29876",
+    "packet": "work/active/york/tree42-worker-resume-v1/eight-house-installed-browser-oct20-v1",
+    "retention": "work/active/york/tree42-worker-resume-v1/eight-house-installed-retention-oct20-v2/closure.json"
+  },
+  "house_geometry": {
+    "status": "Source/support/context/dormer ray diagnostics reviewed by root; pending grouped user geometry approval",
+    "gallery": "work/active/york/tree42-worker-resume-v1/hidden-eave-house-navy-review-oct20-v1/index.html",
+    "model_sha256": "5d03d187aad276ffd355acb5e1406d0e3e42a63f5056e569bb439eca1689dd82",
+    "context_session": 87961,
+    "context_output": "work/active/york/tree42-worker-resume-v1/two-house-context-review-oct20-v1"
+  },
+  "fog": {
+    "status": "v1 failed scene binding; v2 rejected zero-fill; v3 uses exact historical fog-door-source and original/prior pixel guard, queued",
+    "session": 57596
+  },
+  "three_reverse_repairs": {
+    "status": "v2 backface-only selfreview insufficient; v3 provenance==2 all-face correction queued",
+    "session": 66222,
+    "original_source_changed": false
+  },
+  "canonical_writes": false,
+  "retention_plan": {
+    "path": "work/active/york/tree42-worker-resume-v1/eight-house-durable-retention-plan-oct20-v1/plan.json",
+    "sha256": "9a83f815b1e1201682996952b868c3243e52eb8cb680bc68573c304831d82e24"
+  },
+  "canceled_jobs": {
+    "9619": "Duplicate private portability export interrupted while queued, no Blender started",
+    "95053": "Material diagnostic superseded by staged exact adapter, interrupted while queued"
+  }
+}

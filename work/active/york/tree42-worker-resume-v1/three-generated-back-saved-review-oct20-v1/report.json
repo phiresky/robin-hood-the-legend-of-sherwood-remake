@@ -1,0 +1,27 @@
+{
+  "status": "SAVED_VIEWS_PENDING_VISUAL_REVIEW",
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "worker_sha256": "c9c6df4f2fa3e85a90024dbaa3ad25653572ea37b6c12903abba48052c4c6911",
+      "camera_manifest_sha256": "7123947bda8107208381218b9e2e10910b6415abbc1e8e82cdaee6358678e66f",
+      "views": 8,
+      "lighting": "Retained worker lighting; diagnostic saved-material review, not synthesis input."
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "worker_sha256": "0a019d781fbe16055760a9ca0a34a354bf3ff56da547a4df7c3dce124ebce195",
+      "camera_manifest_sha256": "ad861e3a932c6e91ec59911a446aa49343aa8c00f4810a5ffebd91dbab8b4ba7",
+      "views": 8,
+      "lighting": "Retained worker lighting; diagnostic saved-material review, not synthesis input."
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "worker_sha256": "44683682a221e8acf3c64dfcd7086a4b6174129057512fb1bc40e36a7f115db5",
+      "camera_manifest_sha256": "1a0fc86c7540f333383be1168df5bf5f8c729edf0f2261101c2175293173b8d8",
+      "views": 8,
+      "lighting": "Retained worker lighting; diagnostic saved-material review, not synthesis input."
+    }
+  ],
+  "canonical_writes": false
+}
