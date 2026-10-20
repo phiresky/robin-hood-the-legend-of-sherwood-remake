@@ -242,7 +242,12 @@ export class SceneryLayer {
       document, this.descriptors, native, level,
       async path => new Uint8Array(await (await libraryFile(library, path)).arrayBuffer()),
     );
-    await Promise.all(this.resources.values());
+    await Promise.all(resolved.bindings.map(binding => {
+      const effect = this.effects.get(binding.effectId);
+      const resource = effect && this.resources.get(effect.key);
+      if (!resource) throw new Error('Matched scenery source resource is not available');
+      return resource;
+    }));
     if (epoch !== this.sourceClockEpoch || !this.document || library !== this.library) return false;
     const current = new Map(placedScenerySourceCandidates(this.document, this.descriptors).map(row => [row.effectId, row.identity]));
     for (const [id, identity] of resolved.identities)

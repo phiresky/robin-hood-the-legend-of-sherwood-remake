@@ -60,6 +60,8 @@ function attachLayer(f: Awaited<ReturnType<typeof fixture>>) {
   internal.document = f.document;
   internal.library = directory();
   internal.descriptors = new Map([['fire', f.bank.descriptor]]);
+  internal.effects.set('placed/fire', { key: 'fixture' });
+  internal.resources.set('fixture', Promise.resolve({}));
   return { layer, internal, warnings };
 }
 test('production layer admits the binding and hides it after a placed source identity changes', async () => {
@@ -86,4 +88,11 @@ test('clearing a mission during asynchronous descriptor admission cannot install
   layer.clearSourceClocks(); release();
   assert.equal(await pending, false);
   assert.equal(layer.sourceClocks.frame('placed/fire', 'b'.repeat(64), 2), undefined);
+});
+test('an unrelated missing scenery preview does not prevent a verified source owner from binding', async () => {
+  const f = await fixture(), { layer, internal } = attachLayer(f);
+  const unrelated = Promise.reject(new Error('Unrelated optional preview missing'));
+  void unrelated.catch(() => {});
+  internal.resources.set('unrelated', unrelated);
+  assert.equal(await layer.bindNativeSourceClocks(f.native, f.level), true);
 });
