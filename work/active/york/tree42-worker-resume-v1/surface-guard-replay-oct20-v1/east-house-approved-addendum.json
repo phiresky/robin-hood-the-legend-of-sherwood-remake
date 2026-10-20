@@ -1,0 +1,11 @@
+{
+  "asset": "york-southwest-square-east-timber-house",
+  "kind": "static-house",
+  "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/adjacency-completed-v1/worker.blend",
+  "worker_sha256": "aa12b8eb9a24669a241b2466aae81de67996d1635ea44b702be7d21955909275",
+  "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/east-source-acceptance-v1/approved-generation-v1/adjacency-completed-v1/asset.glb",
+  "approved_glb_sha256": "944a3eafb7e7a305260fe33549d6ef40c811a296da578bcd89991f321bece8de",
+  "approval_receipt": "level-editor/work/active/croisement02/restart3-review-batches/next28-draft-v1/user-approval-oct13-v1.json",
+  "approval_receipt_sha256": "04c2b5fbbf0090bf05abd63e6827e397275de33ac5be8affeafb0e6186020d98",
+  "scope": "Final appearance of the complete shown house, including previously reviewed roof and newly inferred eave/foundation undersides. Geometry unchanged."
+}

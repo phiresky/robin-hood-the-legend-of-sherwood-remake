@@ -1,0 +1,245 @@
+{
+  "status": "PASS",
+  "assets": [
+    {
+      "asset": "york-southwest-market-corner-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest market corner house / Structural volume 506",
+          "triangles": 12
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    },
+    {
+      "asset": "york-southwest-market-north-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest market north house / left upper raised roof strip",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market north house / lower continuous raised roof strip",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market north house / Raised sloped section 516",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market north house / right upper raised roof strip",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market north house / Structural volume 514",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market north house / Structural volume 515",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market north house / Structural volume 518",
+          "triangles": 12
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    },
+    {
+      "asset": "york-southwest-market-northwest-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest market northwest house / Structural volume 519",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market northwest house / Structural volume 520",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market northwest house / Structural volume 521",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market northwest house / Structural volume 522",
+          "triangles": 12
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    },
+    {
+      "asset": "york-southwest-market-west-low-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest market west low house / Observed projecting opening hood",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market west low house / Structural volume 511",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest market west low house / Structural volume 512",
+          "triangles": 12
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    },
+    {
+      "asset": "york-southwest-square-corner-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest square corner house / continuous lower raised roof strip",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square corner house / left projecting timber",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square corner house / left short raised roof strip",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square corner house / Raised section 289",
+          "triangles": 16
+        },
+        {
+          "node": "Southwest square corner house / Raised section 293",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square corner house / Raised sloped section 290",
+          "triangles": 16
+        },
+        {
+          "node": "Southwest square corner house / Raised sloped section 291",
+          "triangles": 20
+        },
+        {
+          "node": "Southwest square corner house / Raised sloped section 294",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square corner house / Raised sloped section 295",
+          "triangles": 16
+        },
+        {
+          "node": "Southwest square corner house / right short raised roof strip",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square corner house / Structural volume 288",
+          "triangles": 32
+        },
+        {
+          "node": "Southwest square corner house / Structural volume 292",
+          "triangles": 16
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    },
+    {
+      "asset": "york-southwest-square-narrow-gable-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest square narrow gable house / lower raised roof strip",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square narrow gable house / Raised section 300",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square narrow gable house / Raised sloped section 297",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square narrow gable house / Raised sloped section 298",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square narrow gable house / Structural volume 296",
+          "triangles": 28
+        },
+        {
+          "node": "Southwest square narrow gable house / Structural volume 299",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square narrow gable house / upper raised roof strip",
+          "triangles": 12
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    },
+    {
+      "asset": "york-southwest-square-rear-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest square rear house / Structural volume 307",
+          "triangles": 20
+        },
+        {
+          "node": "Southwest square rear house / Structural volume 308",
+          "triangles": 12
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    },
+    {
+      "asset": "york-southwest-square-east-timber-house",
+      "status": "PASS",
+      "nodes": [
+        {
+          "node": "Southwest square east timber house / inferred hidden awning support",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / inferred hidden awning support plinth",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / observed right awning support",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / observed right awning support plinth",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / Raised sloped section 302",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / Raised sloped section 303",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / Raised sloped section 305",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / Raised sloped section 306",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / Structural volume 301",
+          "triangles": 12
+        },
+        {
+          "node": "Southwest square east timber house / Structural volume 304",
+          "triangles": 28
+        }
+      ],
+      "scope": "Exact oriented triangle/used UV/render material/decoded RGBA equivalence; added non-rendering provenance extras excluded; world positions <=0.001 units after preserved pivot."
+    }
+  ]
+}

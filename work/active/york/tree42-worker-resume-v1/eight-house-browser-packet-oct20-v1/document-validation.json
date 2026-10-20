@@ -1,0 +1,9 @@
+{
+  "status": "PASS_PRODUCTION_STORED_MAP_EXPANSION_AND_EXACT_ROUNDTRIP",
+  "input_sha256": "79277b6bc190ad84cf6ecd4723bb5575c19f5ff8457b8afaa68a0c58b63ed385",
+  "groups": 248,
+  "parts": 1049,
+  "ungrouped_parts": 22,
+  "scene_pins_unchanged": true,
+  "limits": "Metadata and descriptor-backed expansion only; does not load missing surrounding models or prove editor rendering."
+}

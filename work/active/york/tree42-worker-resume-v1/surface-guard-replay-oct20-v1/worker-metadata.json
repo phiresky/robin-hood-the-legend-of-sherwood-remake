@@ -1,0 +1,2850 @@
+[
+  {
+    "asset": "york-southwest-market-corner-house",
+    "kind": "static-house",
+    "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-corner-house/worker.blend",
+    "worker_sha256": "3bf14dd11be992da59c2887bb392962e57829a138154c3f1910e7afb5e817f9e",
+    "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-corner-house/asset.glb",
+    "approved_glb_sha256": "dd2ded322cf85c825786b3685fbf1de66d8ee2f5b6a528a1b33d37edfe5c7f12",
+    "card": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-corner-house/manifest.json",
+    "objects": [
+      {
+        "name": "Southwest market corner house / Structural volume 506",
+        "custom": {
+          "source_obstacle": "building-506",
+          "source_node": "building-506",
+          "asset_group": "york-southwest-market-corner-house",
+          "asset_name": "Southwest market corner house",
+          "part_name": "Structural volume 506",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 2488,
+          "reprojection_unknown_texels": 39003
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market corner house / Structural volume 506 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market corner house / Structural volume 506 / owned covered",
+                "size": [
+                  512,
+                  311
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "e85d5144c44159d5920bceb2117e59f17f47f4c9c082c4a32b92325b3c0584a4"
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-market-north-house",
+    "kind": "static-house",
+    "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-north-house/worker.blend",
+    "worker_sha256": "dd6b3afcc501a13853c2d8b0f46702f2258e9e70f0241bc71f4b600b8d1604cb",
+    "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-north-house/asset.glb",
+    "approved_glb_sha256": "0232521aa2d3a7002532fa1d28b1f505ce8c002f472f8af7ee7cc06129340119",
+    "card": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-north-house/manifest.json",
+    "objects": [
+      {
+        "name": "Southwest market north house / left upper raised roof strip",
+        "custom": {
+          "source_node": "building-514",
+          "source_obstacle": "building-514",
+          "asset_group": "york-southwest-market-north-house",
+          "asset_name": "Southwest market north house",
+          "part_name": "Structural volume 514",
+          "inferred_section": true,
+          "geometry_recipe": "level-editor/work/york-eight-static-oct12-v1/assets/york-southwest-market-north-house/roof-detail-seed-v1.json",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 350,
+          "reprojection_unknown_texels": 354
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market north house / left upper raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market north house / left upper raised roof strip / owned covered",
+                "size": [
+                  64,
+                  67
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "12bb6aceb181d6987860459017acd5104f708619ee30121aa918a005bc88a93b"
+      },
+      {
+        "name": "Southwest market north house / lower continuous raised roof strip",
+        "custom": {
+          "source_node": "building-514",
+          "source_obstacle": "building-514",
+          "asset_group": "york-southwest-market-north-house",
+          "asset_name": "Southwest market north house",
+          "part_name": "Structural volume 514",
+          "inferred_section": true,
+          "geometry_recipe": "level-editor/work/york-eight-static-oct12-v1/assets/york-southwest-market-north-house/roof-detail-seed-v1.json",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 600,
+          "reprojection_unknown_texels": 776
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market north house / lower continuous raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market north house / lower continuous raised roof strip / owned covered",
+                "size": [
+                  128,
+                  62
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "23fa56539ba59ebfe213f47a74a0204a728396db98f7a4a8a76bcfc4602ffcc3"
+      },
+      {
+        "name": "Southwest market north house / Raised sloped section 516",
+        "custom": {
+          "source_obstacle": "building-516",
+          "source_node": "building-516",
+          "asset_group": "york-southwest-market-north-house",
+          "asset_name": "Southwest market north house",
+          "part_name": "Raised sloped section 516",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 2306,
+          "reprojection_unknown_texels": 8541
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market north house / Raised sloped section 516 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market north house / Raised sloped section 516 / owned covered",
+                "size": [
+                  256,
+                  193
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "37d81737b63585f2ae79f6edef77753df81b6c75bb447cb18f5d7ecf3379456a"
+      },
+      {
+        "name": "Southwest market north house / right upper raised roof strip",
+        "custom": {
+          "source_node": "building-514",
+          "source_obstacle": "building-514",
+          "asset_group": "york-southwest-market-north-house",
+          "asset_name": "Southwest market north house",
+          "part_name": "Structural volume 514",
+          "inferred_section": true,
+          "geometry_recipe": "level-editor/work/york-eight-static-oct12-v1/assets/york-southwest-market-north-house/roof-detail-seed-v1.json",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 291,
+          "reprojection_unknown_texels": 296
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market north house / right upper raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market north house / right upper raised roof strip / owned covered",
+                "size": [
+                  64,
+                  60
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "f3abc19f290f2ac5443e76da00a0f7c64769418a31cb3be26a066657f856bbc0"
+      },
+      {
+        "name": "Southwest market north house / Structural volume 514",
+        "custom": {
+          "source_obstacle": "building-514",
+          "source_node": "building-514",
+          "asset_group": "york-southwest-market-north-house",
+          "asset_name": "Southwest market north house",
+          "part_name": "Structural volume 514",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 9279,
+          "reprojection_unknown_texels": 77851
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market north house / Structural volume 514 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market north house / Structural volume 514 / owned covered",
+                "size": [
+                  512,
+                  586
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "4d53d860bfb124d7b31a12231ffd396b22b23feb028abb0ea390cfa435ace345"
+      },
+      {
+        "name": "Southwest market north house / Structural volume 515",
+        "custom": {
+          "source_obstacle": "building-515",
+          "source_node": "building-515",
+          "asset_group": "york-southwest-market-north-house",
+          "asset_name": "Southwest market north house",
+          "part_name": "Structural volume 515",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 2898,
+          "reprojection_unknown_texels": 87069
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market north house / Structural volume 515 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market north house / Structural volume 515 / owned covered",
+                "size": [
+                  512,
+                  673
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "34793a743b6bf28fdff8658bd466d97fb60ca7ca262e9a54f317b5b2f34ea394"
+      },
+      {
+        "name": "Southwest market north house / Structural volume 518",
+        "custom": {
+          "source_obstacle": "building-518",
+          "source_node": "building-518",
+          "asset_group": "york-southwest-market-north-house",
+          "asset_name": "Southwest market north house",
+          "part_name": "Structural volume 518",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 1064,
+          "reprojection_unknown_texels": 11254
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market north house / Structural volume 518 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market north house / Structural volume 518 / owned covered",
+                "size": [
+                  256,
+                  162
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "f3e00b9ccb2064dbb2e2a5ceca57438a31a978c6976cdaee677781f4af68c45f"
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-market-northwest-house",
+    "kind": "static-house",
+    "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-northwest-house/worker.blend",
+    "worker_sha256": "4be7155beb87fd5322ff5b6b3c2131c8313bd7d44a4368ec5e876dddf4e7c558",
+    "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-northwest-house/asset.glb",
+    "approved_glb_sha256": "1b23ad71f35912bb4c8411c85fc45a2a0291b4013fbfb7ac19f3170be768d3e1",
+    "card": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-northwest-house/manifest.json",
+    "objects": [
+      {
+        "name": "Southwest market northwest house / Structural volume 519",
+        "custom": {
+          "source_obstacle": "building-519",
+          "source_node": "building-519",
+          "asset_group": "york-southwest-market-northwest-house",
+          "asset_name": "Southwest market northwest house",
+          "part_name": "Structural volume 519",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 22210,
+          "reprojection_unknown_texels": 110541
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market northwest house / Structural volume 519 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market northwest house / Structural volume 519 / owned covered",
+                "size": [
+                  1024,
+                  434
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "f68d7ebd66a011bf087440f8ec0086d55b39803f7a86d5644f612c502dcf1a24"
+      },
+      {
+        "name": "Southwest market northwest house / Structural volume 520",
+        "custom": {
+          "source_obstacle": "building-520",
+          "source_node": "building-520",
+          "asset_group": "york-southwest-market-northwest-house",
+          "asset_name": "Southwest market northwest house",
+          "part_name": "Structural volume 520",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 0,
+          "reprojection_unknown_texels": 143752
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market northwest house / Structural volume 520 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market northwest house / Structural volume 520 / owned covered",
+                "size": [
+                  1024,
+                  441
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "d696cc2e60cf64c7174098107709c722b6bbc2e8ee69793927b67d827e005518"
+      },
+      {
+        "name": "Southwest market northwest house / Structural volume 521",
+        "custom": {
+          "source_obstacle": "building-521",
+          "source_node": "building-521",
+          "asset_group": "york-southwest-market-northwest-house",
+          "asset_name": "Southwest market northwest house",
+          "part_name": "Structural volume 521",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 2224,
+          "reprojection_unknown_texels": 17228
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market northwest house / Structural volume 521 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market northwest house / Structural volume 521 / owned covered",
+                "size": [
+                  256,
+                  214
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "3a95692696f15a4db2431278ef758ed136bbf5d28c5da72823c5078301b49e55"
+      },
+      {
+        "name": "Southwest market northwest house / Structural volume 522",
+        "custom": {
+          "source_obstacle": "building-522",
+          "source_node": "building-522",
+          "asset_group": "york-southwest-market-northwest-house",
+          "asset_name": "Southwest market northwest house",
+          "part_name": "Structural volume 522",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 2694,
+          "reprojection_unknown_texels": 37144
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market northwest house / Structural volume 522 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market northwest house / Structural volume 522 / owned covered",
+                "size": [
+                  512,
+                  278
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "2b9238c88aa42cd28ad0965ed22ff731956f4648957f47380f2946eeab480cd8"
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-market-west-low-house",
+    "kind": "static-house",
+    "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-west-low-house/worker.blend",
+    "worker_sha256": "9df148273d19c07fc379cf13573168583b7632190dd7eb99edaae8182b0dfe16",
+    "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-market-west-low-house/asset.glb",
+    "approved_glb_sha256": "9c610b0eb63a287df5abfdc4a71a3db4dc590d5a7ef6a446984f606791cd5b34",
+    "card": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-market-west-low-house/manifest.json",
+    "objects": [
+      {
+        "name": "Southwest market west low house / Observed projecting opening hood",
+        "custom": {
+          "asset_group": "york-southwest-market-west-low-house",
+          "asset_name": "Southwest market west low house",
+          "source_node": "building-511",
+          "part_name": "Structural volume 511",
+          "source_obstacle": "building-511",
+          "inference": "Ten-world-unit projection, eight-unit fall and1.5-unit roof thickness; rear edge seated directly on existing facade. Exact hidden section is inferred.",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 377,
+          "reprojection_unknown_texels": 413
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market west low house / Observed projecting opening hood / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market west low house / Observed projecting opening hood / owned covered",
+                "size": [
+                  64,
+                  58
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "8a338dd83de4b89b1ee31836816061461bb136183117562475341f2bd3e676f7"
+      },
+      {
+        "name": "Southwest market west low house / Structural volume 511",
+        "custom": {
+          "source_obstacle": "building-511",
+          "source_node": "building-511",
+          "asset_group": "york-southwest-market-west-low-house",
+          "asset_name": "Southwest market west low house",
+          "part_name": "Structural volume 511",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 7693,
+          "reprojection_unknown_texels": 29778
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market west low house / Structural volume 511 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market west low house / Structural volume 511 / owned covered",
+                "size": [
+                  512,
+                  263
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "fdca8733a3bd8a8b8191ce86c625b07a74f4d786604fd16fe0ef0f9fcaedeb29"
+      },
+      {
+        "name": "Southwest market west low house / Structural volume 512",
+        "custom": {
+          "source_obstacle": "building-512",
+          "source_node": "building-512",
+          "asset_group": "york-southwest-market-west-low-house",
+          "asset_name": "Southwest market west low house",
+          "part_name": "Structural volume 512",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 0,
+          "reprojection_unknown_texels": 37107
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest market west low house / Structural volume 512 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest market west low house / Structural volume 512 / owned covered",
+                "size": [
+                  512,
+                  263
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "d6aebd20ea2b3ded796978ab28a674b249ef1acde6fb926a6b6f6d444f172f1f"
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-square-corner-house",
+    "kind": "static-house",
+    "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-corner-house/worker.blend",
+    "worker_sha256": "403d94e703c060c15f8891b07d0d82db6e9439ff0625b49996a84cc9a2601fd8",
+    "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-corner-house/asset.glb",
+    "approved_glb_sha256": "23924ab376e0cbd53887bf2827582f8e592478ddc5e8e856370ce72d59b604e0",
+    "card": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-square-corner-house/manifest.json",
+    "objects": [
+      {
+        "name": "Southwest square corner house / continuous lower raised roof strip",
+        "custom": {
+          "source_node": "building-291",
+          "source_obstacle": "building-291",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised sloped section 291",
+          "inferred_section": true,
+          "geometry_recipe": "york-eight-static-oct12-v1/add_roof_details.py",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 1052,
+          "reprojection_unknown_texels": 1052,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / continuous lower raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / continuous lower raised roof strip / owned covered",
+                "size": [
+                  256,
+                  56
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "e142e11114c97f166564522c31deeb18cd2d0e949dec9647fbf04a3a121f105f"
+      },
+      {
+        "name": "Southwest square corner house / left projecting timber",
+        "custom": {
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "source_node": "building-289",
+          "part_name": "Raised section 289",
+          "source_obstacle": "building-289",
+          "inference": "Section and unseen wall penetration inferred from observed projecting timber.",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 156,
+          "reprojection_unknown_texels": 268
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / left projecting timber / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / left projecting timber / owned covered",
+                "size": [
+                  64,
+                  62
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "dc0fafed7d5cbfef457498001b7f984c08a40af454adbd89ec0124e94f30ed70"
+      },
+      {
+        "name": "Southwest square corner house / left short raised roof strip",
+        "custom": {
+          "source_node": "building-291",
+          "source_obstacle": "building-291",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised sloped section 291",
+          "inferred_section": true,
+          "geometry_recipe": "york-eight-static-oct12-v1/add_roof_details.py",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 251,
+          "reprojection_unknown_texels": 256,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / left short raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / left short raised roof strip / owned covered",
+                "size": [
+                  64,
+                  60
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "0e76d17d11024a386a9c28fd448aaea3f205f0ce10dd14a8c64ec51629ff0472"
+      },
+      {
+        "name": "Southwest square corner house / Raised section 289",
+        "custom": {
+          "source_obstacle": "building-289",
+          "source_node": "building-289",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised section 289",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 12790,
+          "reprojection_unknown_texels": 70563,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 10,
+        "polygons": 16,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Raised section 289 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Raised section 289 / owned covered",
+                "size": [
+                  512,
+                  517
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "aed163f21dc4a450ed312e60d38b783ac5160098d351e829873470c6acb5d704"
+      },
+      {
+        "name": "Southwest square corner house / Raised section 293",
+        "custom": {
+          "source_obstacle": "building-293",
+          "source_node": "building-293",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised section 293",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 1135,
+          "reprojection_unknown_texels": 4655,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Raised section 293 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Raised section 293 / owned covered",
+                "size": [
+                  128,
+                  155
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "21b6de24e4765a0c9044e9b234eb1a92d7e361cb78bca3fb436f9963a100fb12"
+      },
+      {
+        "name": "Southwest square corner house / Raised sloped section 290",
+        "custom": {
+          "source_obstacle": "building-290",
+          "source_node": "building-290",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised sloped section 290",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 10911,
+          "reprojection_unknown_texels": 69022,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 10,
+        "polygons": 16,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Raised sloped section 290 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Raised sloped section 290 / owned covered",
+                "size": [
+                  512,
+                  537
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "852f0e68a016a017d2289f3c12619c0f2cdbbee63181b37d7bc5ecfe30050732"
+      },
+      {
+        "name": "Southwest square corner house / Raised sloped section 291",
+        "custom": {
+          "source_obstacle": "building-291",
+          "source_node": "building-291",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised sloped section 291",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 25128,
+          "reprojection_unknown_texels": 27899,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 12,
+        "polygons": 20,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Raised sloped section 291 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Raised sloped section 291 / owned covered",
+                "size": [
+                  512,
+                  259
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "e8efa4179eca128d5aefddc3663d21a84e8d423b485e29015521967d621023a5"
+      },
+      {
+        "name": "Southwest square corner house / Raised sloped section 294",
+        "custom": {
+          "source_obstacle": "building-294",
+          "source_node": "building-294",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised sloped section 294",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 538,
+          "reprojection_unknown_texels": 544,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Raised sloped section 294 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Raised sloped section 294 / owned covered",
+                "size": [
+                  64,
+                  104
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "8b69d9468117d160963b437e3220d9a6c0ebcf6deb4637f1f61c9edaf710cc64"
+      },
+      {
+        "name": "Southwest square corner house / Raised sloped section 295",
+        "custom": {
+          "source_obstacle": "building-295",
+          "source_node": "building-295",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised sloped section 295",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 4731,
+          "reprojection_unknown_texels": 67961,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 10,
+        "polygons": 16,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Raised sloped section 295 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Raised sloped section 295 / owned covered",
+                "size": [
+                  512,
+                  464
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "2f423c6492d4052155ab571c4e9b2dceb014d9a613f656aaa51e3a81b53cc9ec"
+      },
+      {
+        "name": "Southwest square corner house / right short raised roof strip",
+        "custom": {
+          "source_node": "building-291",
+          "source_obstacle": "building-291",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Raised sloped section 291",
+          "inferred_section": true,
+          "geometry_recipe": "york-eight-static-oct12-v1/add_roof_details.py",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 308,
+          "reprojection_unknown_texels": 308,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / right short raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / right short raised roof strip / owned covered",
+                "size": [
+                  64,
+                  67
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "8856ea9a19a1d8f94e9ab8940cd84bb967f677b3e3579f3efd89813eab61239b"
+      },
+      {
+        "name": "Southwest square corner house / Structural volume 288",
+        "custom": {
+          "source_obstacle": "building-288",
+          "source_node": "building-288",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Structural volume 288",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 19153,
+          "reprojection_unknown_texels": 69264,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 18,
+        "polygons": 32,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Structural volume 288 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Structural volume 288 / owned covered",
+                "size": [
+                  512,
+                  627
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "dabaa55c59d58d9b7db9594044c6f0419e560610700adecb02df7304cd0472c5"
+      },
+      {
+        "name": "Southwest square corner house / Structural volume 292",
+        "custom": {
+          "source_obstacle": "building-292",
+          "source_node": "building-292",
+          "asset_group": "york-southwest-square-corner-house",
+          "asset_name": "Southwest square corner house",
+          "part_name": "Structural volume 292",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 768,
+          "reprojection_unknown_texels": 14522,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 10,
+        "polygons": 16,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square corner house / Structural volume 292 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square corner house / Structural volume 292 / owned covered",
+                "size": [
+                  512,
+                  154
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "c132786c8e3bd50dff2e9275e8c969d89c78712064d32d91809b4e34054aae7b"
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-square-narrow-gable-house",
+    "kind": "static-house",
+    "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-narrow-gable-house/worker.blend",
+    "worker_sha256": "14fc12668012d67ce0b61a200cdd4079ddd239080c157577097c88868615b4b5",
+    "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-narrow-gable-house/asset.glb",
+    "approved_glb_sha256": "397b7a9c33d01532fcd43c08ecf67112451f64cb288faf191f5462cd7648a854",
+    "card": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-square-narrow-gable-house/manifest.json",
+    "objects": [
+      {
+        "name": "Southwest square narrow gable house / lower raised roof strip",
+        "custom": {
+          "source_node": "building-298",
+          "source_obstacle": "building-298",
+          "asset_group": "york-southwest-square-narrow-gable-house",
+          "asset_name": "Southwest square narrow gable house",
+          "part_name": "Raised sloped section 298",
+          "inferred_section": true,
+          "geometry_recipe": "york-eight-static-oct12-v1/add_roof_details.py",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 524,
+          "reprojection_unknown_texels": 586
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square narrow gable house / lower raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square narrow gable house / lower raised roof strip / owned covered",
+                "size": [
+                  128,
+                  60
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "cb2e77c3b2665b2dd25cc681782a9062dab218f49470215f7a23046bf6afc4f2"
+      },
+      {
+        "name": "Southwest square narrow gable house / Raised section 300",
+        "custom": {
+          "source_obstacle": "building-300",
+          "source_node": "building-300",
+          "asset_group": "york-southwest-square-narrow-gable-house",
+          "asset_name": "Southwest square narrow gable house",
+          "part_name": "Raised section 300",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 388,
+          "reprojection_unknown_texels": 1756
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square narrow gable house / Raised section 300 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square narrow gable house / Raised section 300 / owned covered",
+                "size": [
+                  128,
+                  80
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "b7fddb55e71e6d01000b16546e513bcaa5b2fa2b6d209d2b92d8c3134fbd748b"
+      },
+      {
+        "name": "Southwest square narrow gable house / Raised sloped section 297",
+        "custom": {
+          "source_obstacle": "building-297",
+          "source_node": "building-297",
+          "asset_group": "york-southwest-square-narrow-gable-house",
+          "asset_name": "Southwest square narrow gable house",
+          "part_name": "Raised sloped section 297",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 10239,
+          "reprojection_unknown_texels": 63169
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square narrow gable house / Raised sloped section 297 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square narrow gable house / Raised sloped section 297 / owned covered",
+                "size": [
+                  512,
+                  475
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "5af34e08e6c1afed3b92018af386ca2befe998f31e9eecba6eb5184312418667"
+      },
+      {
+        "name": "Southwest square narrow gable house / Raised sloped section 298",
+        "custom": {
+          "source_obstacle": "building-298",
+          "source_node": "building-298",
+          "asset_group": "york-southwest-square-narrow-gable-house",
+          "asset_name": "Southwest square narrow gable house",
+          "part_name": "Raised sloped section 298",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 10906,
+          "reprojection_unknown_texels": 16505
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square narrow gable house / Raised sloped section 298 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square narrow gable house / Raised sloped section 298 / owned covered",
+                "size": [
+                  256,
+                  368
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "b4c7e2e568d84bdcdf70d662aa61fbcdd61563fbc19b1b80762a03a0e105c966"
+      },
+      {
+        "name": "Southwest square narrow gable house / Structural volume 296",
+        "custom": {
+          "source_obstacle": "building-296",
+          "source_node": "building-296",
+          "asset_group": "york-southwest-square-narrow-gable-house",
+          "asset_name": "Southwest square narrow gable house",
+          "part_name": "Structural volume 296",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 6744,
+          "reprojection_unknown_texels": 41801
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 16,
+        "polygons": 28,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square narrow gable house / Structural volume 296 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square narrow gable house / Structural volume 296 / owned covered",
+                "size": [
+                  512,
+                  366
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "1e29a5ec3d61497b240a13b4543d4088d5ad7e55304831813b4101ef89838ba2"
+      },
+      {
+        "name": "Southwest square narrow gable house / Structural volume 299",
+        "custom": {
+          "source_obstacle": "building-299",
+          "source_node": "building-299",
+          "asset_group": "york-southwest-square-narrow-gable-house",
+          "asset_name": "Southwest square narrow gable house",
+          "part_name": "Structural volume 299",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 945,
+          "reprojection_unknown_texels": 12359
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square narrow gable house / Structural volume 299 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square narrow gable house / Structural volume 299 / owned covered",
+                "size": [
+                  256,
+                  154
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "62a9ca915ee3bdefd1de174e2ed39adfcfd59a60c0844f4b4c5af8037cbbb23a"
+      },
+      {
+        "name": "Southwest square narrow gable house / upper raised roof strip",
+        "custom": {
+          "source_node": "building-298",
+          "source_obstacle": "building-298",
+          "asset_group": "york-southwest-square-narrow-gable-house",
+          "asset_name": "Southwest square narrow gable house",
+          "part_name": "Raised sloped section 298",
+          "inferred_section": true,
+          "geometry_recipe": "york-eight-static-oct12-v1/add_roof_details.py",
+          "projection_min_cosine": 0.18,
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 578,
+          "reprojection_unknown_texels": 578
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square narrow gable house / upper raised roof strip / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square narrow gable house / upper raised roof strip / owned covered",
+                "size": [
+                  128,
+                  60
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "0cbfe1986c7dc4baadd5038dabb9a9bc56e0581926aa6d7dac8412ad5c07b849"
+      }
+    ]
+  },
+  {
+    "asset": "york-southwest-square-rear-house",
+    "kind": "static-house",
+    "worker": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-rear-house/worker.blend",
+    "worker_sha256": "7e8f79cd6bc0061938df5f7c86a7267dfd060d7d8c9abbad5a21fdb92d177359",
+    "approved_glb": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/native-editor-delivery/work/active/york/tree42-worker-resume-v1/eight-house-editable-input-oct20-v1/level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/candidates/york-southwest-square-rear-house/asset.glb",
+    "approved_glb_sha256": "04f015b3bec5abb9853fe2bcc4ff907b90a3749f921f5c66bfce8649cf26c941",
+    "card": "level-editor/work/active/york/restart2/restart204-eight-approved-house-textures-v1/cards-v1/york-southwest-square-rear-house/manifest.json",
+    "objects": [
+      {
+        "name": "Southwest square rear house / Structural volume 307",
+        "custom": {
+          "source_obstacle": "building-307",
+          "source_node": "building-307",
+          "asset_group": "york-southwest-square-rear-house",
+          "asset_name": "Southwest square rear house",
+          "part_name": "Structural volume 307",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 3812,
+          "reprojection_unknown_texels": 104658,
+          "inference": "Opposite gable half inferred; native visible slope and gameplay footprint retained separately.",
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 12,
+        "polygons": 20,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square rear house / Structural volume 307 / owned covered.001",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square rear house / Structural volume 307 / owned covered.001",
+                "size": [
+                  512,
+                  719
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "ed056d4e527079e9d94a8b258549f4070ff7e334fa57bed46aef047b35dc088c"
+      },
+      {
+        "name": "Southwest square rear house / Structural volume 308",
+        "custom": {
+          "source_obstacle": "building-308",
+          "source_node": "building-308",
+          "asset_group": "york-southwest-square-rear-house",
+          "asset_name": "Southwest square rear house",
+          "part_name": "Structural volume 308",
+          "geometry_recipe": "york-eight-static-oct12-v1/construct_closed_shells.py",
+          "geometry_status": "private candidate awaiting source and saved model review",
+          "reprojection_ownership_label": "covered",
+          "reprojection_ownership_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+          "reprojection_known_texels": 3042,
+          "reprojection_unknown_texels": 27396,
+          "projection_min_cosine": 0.18
+        },
+        "parent": null,
+        "matrix_world": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "vertices": 8,
+        "polygons": 12,
+        "material_indices": [
+          0
+        ],
+        "materials": [
+          {
+            "name": "Southwest square rear house / Structural volume 308 / owned covered",
+            "custom": {
+              "source_ownership_bake": true,
+              "source_ownership_label": "covered",
+              "source_ownership_fill": "neutral",
+              "source_ownership_alpha": "one=observed,zero=inferred;material remains opaque",
+              "projection_preserve": true,
+              "reprojection_source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+            },
+            "images": [
+              {
+                "name": "Southwest square rear house / Structural volume 308 / owned covered",
+                "size": [
+                  512,
+                  223
+                ],
+                "interpolation": "Linear",
+                "extension": "REPEAT"
+              }
+            ]
+          }
+        ],
+        "uv_layers": [
+          "Owned source / covered"
+        ],
+        "geometry_sha256": "a5ba81fed6d9c6f33876399dd27ad9206219435d09de8d8e04544c7abd9c29f1"
+      }
+    ]
+  }
+]
