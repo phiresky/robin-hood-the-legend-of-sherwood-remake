@@ -17,9 +17,11 @@
       "eight-house-integration-scope-oct20-v1/exact-retained-binary-request.json",
       "eight-house-browser-packet-oct20-v1/current-context-transfer-request.json"
     ],
-    "pending": "Editable external dependency inspection, independent surface guard replay, full current browser context and actual root browser verification; generation provenance retention closure.",
+    "pending": "Editable external dependency inspection, current browser context and actual root browser verification; generation provenance retention closure.",
     "retained_inputs": "All8workers+8rawexports hashverified;7same-byte raw-path aliases explicit",
-    "decoded_texture_images": "46raw/staged decodedRGBA images match"
+    "decoded_texture_images": "46raw/staged decodedRGBA images match",
+    "surface_replay": "All8PASS with unchanged original comparison recipe; exact oriented triangle/UV/material/RGBA equality, original .001 world tolerance",
+    "stored_map_validation": "Production expand/store exact roundtripPASS:248groups1049parts22ungrouped"
   },
   "canonical_writes": false,
   "browser_launched": false,
