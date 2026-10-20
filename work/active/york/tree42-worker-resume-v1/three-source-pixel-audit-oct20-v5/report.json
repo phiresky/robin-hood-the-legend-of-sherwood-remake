@@ -1,0 +1,714 @@
+{
+  "status": "READ_ONLY_EXACT_SOURCE_PIXEL_ATTRIBUTION",
+  "models_modified": false,
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "worker_sha256": "523758978646ae490f4f55109f534ba094a649ff5d0b08f22837b6582e6e7961",
+      "source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+      "samples": [
+        {
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 10,
+          "review_pixel": [
+            192,
+            179
+          ],
+          "atlas_texel": [
+            631,
+            132
+          ],
+          "world_position": [
+            2328.2184387183984,
+            -2170.075276777452,
+            268.80055076839807
+          ],
+          "source_pixel_top_origin": [
+            2328,
+            1024
+          ],
+          "source_rgba": [
+            41,
+            32,
+            16,
+            255
+          ],
+          "atlas_rgba": [
+            41,
+            32,
+            16,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            486
+          ],
+          "original_camera_facing_cosine": 0.5401018086504213
+        },
+        {
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 0,
+          "review_pixel": [
+            192,
+            230
+          ],
+          "atlas_texel": [
+            56,
+            187
+          ],
+          "world_position": [
+            2328.343506311242,
+            -2169.724177275243,
+            233.6426293027527
+          ],
+          "source_pixel_top_origin": [
+            2328,
+            1053
+          ],
+          "source_rgba": [
+            16,
+            8,
+            8,
+            255
+          ],
+          "atlas_rgba": [
+            16,
+            8,
+            8,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            484
+          ],
+          "original_camera_facing_cosine": 0.1842688182789939
+        },
+        {
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "review_pixel": [
+            192,
+            281
+          ],
+          "atlas_texel": [
+            131,
+            515
+          ],
+          "world_position": [
+            2328.2740667066155,
+            -2170.0249592065625,
+            198.76061654731478
+          ],
+          "source_pixel_top_origin": [
+            2328,
+            1081
+          ],
+          "source_rgba": [
+            16,
+            8,
+            8,
+            255
+          ],
+          "atlas_rgba": [
+            16,
+            8,
+            8,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            484
+          ],
+          "original_camera_facing_cosine": 0.1842688182789939
+        },
+        {
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 0,
+          "review_pixel": [
+            192,
+            332
+          ],
+          "atlas_texel": [
+            90,
+            280
+          ],
+          "world_position": [
+            2319.8187707552147,
+            -2169.97406511709,
+            157.344112993839
+          ],
+          "source_pixel_top_origin": [
+            2319,
+            1115
+          ],
+          "source_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "atlas_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            482,
+            484
+          ],
+          "original_camera_facing_cosine": 0.18426804969676822
+        },
+        {
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "review_pixel": [
+            153,
+            281
+          ],
+          "atlas_texel": [
+            100,
+            483
+          ],
+          "world_position": [
+            2323.341960582442,
+            -2191.3882972753204,
+            195.03820988176932
+          ],
+          "source_pixel_top_origin": [
+            2323,
+            1097
+          ],
+          "source_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "atlas_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            482,
+            484
+          ],
+          "original_camera_facing_cosine": 0.1842688182789939
+        },
+        {
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 0,
+          "review_pixel": [
+            230,
+            281
+          ],
+          "atlas_texel": [
+            28,
+            259
+          ],
+          "world_position": [
+            2333.2353184190415,
+            -2148.535377603812,
+            201.78910509268883
+          ],
+          "source_pixel_top_origin": [
+            2333,
+            1067
+          ],
+          "source_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "atlas_rgba": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            484
+          ],
+          "original_camera_facing_cosine": 0.1842688182789939
+        },
+        {
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 9,
+          "review_pixel": [
+            192,
+            128
+          ],
+          "atlas_texel": [
+            479,
+            126
+          ],
+          "world_position": [
+            2307.1232229344037,
+            -2169.9195249529625,
+            288.8694831620167
+          ],
+          "source_pixel_top_origin": [
+            2307,
+            1007
+          ],
+          "source_rgba": [
+            16,
+            16,
+            24,
+            255
+          ],
+          "atlas_rgba": [
+            16,
+            16,
+            24,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            486
+          ],
+          "original_camera_facing_cosine": 0.5401012116188871
+        }
+      ]
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "worker_sha256": "10d598f046c9fcc80285891534864825d5b6ffd741b7eb6c8543c6bf1b2cc5dc",
+      "source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+      "samples": [
+        {
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 13,
+          "review_pixel": [
+            192,
+            179
+          ],
+          "atlas_texel": [
+            822,
+            396
+          ],
+          "world_position": [
+            2746.356440185585,
+            -2194.479887793821,
+            224.3044174709912
+          ],
+          "source_pixel_top_origin": [
+            2746,
+            1074
+          ],
+          "source_rgba": [
+            82,
+            97,
+            140,
+            255
+          ],
+          "atlas_rgba": [
+            82,
+            97,
+            140,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            508
+          ],
+          "original_camera_facing_cosine": 0.32550811445354705
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "review_pixel": [
+            192,
+            230
+          ],
+          "atlas_texel": [
+            68,
+            530
+          ],
+          "world_position": [
+            2747.932819287676,
+            -2194.336657895085,
+            191.68087402557754
+          ],
+          "source_pixel_top_origin": [
+            2747,
+            1101
+          ],
+          "source_rgba": [
+            66,
+            73,
+            107,
+            255
+          ],
+          "atlas_rgba": [
+            66,
+            73,
+            107,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            508
+          ],
+          "original_camera_facing_cosine": 0.08562597711828901
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "review_pixel": [
+            192,
+            281
+          ],
+          "atlas_texel": [
+            28,
+            584
+          ],
+          "world_position": [
+            2747.9616109741896,
+            -2194.0627325870837,
+            158.14405794157616
+          ],
+          "source_pixel_top_origin": [
+            2747,
+            1128
+          ],
+          "source_rgba": [
+            33,
+            40,
+            41,
+            255
+          ],
+          "atlas_rgba": [
+            33,
+            40,
+            41,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            508
+          ],
+          "original_camera_facing_cosine": 0.08562597711828901
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 13,
+          "review_pixel": [
+            192,
+            332
+          ],
+          "atlas_texel": [
+            606,
+            67
+          ],
+          "world_position": [
+            2767.841824587784,
+            -2194.3297225006527,
+            138.52169441017264
+          ],
+          "source_pixel_top_origin": [
+            2767,
+            1145
+          ],
+          "source_rgba": [
+            107,
+            130,
+            165,
+            255
+          ],
+          "atlas_rgba": [
+            107,
+            130,
+            165,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            510
+          ],
+          "original_camera_facing_cosine": 0.8601360742906916
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 0,
+          "review_pixel": [
+            153,
+            281
+          ],
+          "atlas_texel": [
+            47,
+            156
+          ],
+          "world_position": [
+            2745.7873731606896,
+            -2214.749019955596,
+            156.87261379422523
+          ],
+          "source_pixel_top_origin": [
+            2745,
+            1141
+          ],
+          "source_rgba": [
+            41,
+            40,
+            49,
+            255
+          ],
+          "atlas_rgba": [
+            41,
+            40,
+            49,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            508
+          ],
+          "original_camera_facing_cosine": 0.08562517401307919
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 12,
+          "review_pixel": [
+            230,
+            281
+          ],
+          "atlas_texel": [
+            547,
+            353
+          ],
+          "world_position": [
+            2753.2115317086773,
+            -2173.6826310556917,
+            161.9732433355084
+          ],
+          "source_pixel_top_origin": [
+            2753,
+            1114
+          ],
+          "source_rgba": [
+            82,
+            97,
+            123,
+            255
+          ],
+          "atlas_rgba": [
+            82,
+            97,
+            123,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            510
+          ],
+          "original_camera_facing_cosine": 0.8601360742906913
+        },
+        {
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 13,
+          "review_pixel": [
+            192,
+            128
+          ],
+          "atlas_texel": [
+            777,
+            429
+          ],
+          "world_position": [
+            2734.174631189451,
+            -2194.138573120971,
+            249.38274868928244
+          ],
+          "source_pixel_top_origin": [
+            2734,
+            1054
+          ],
+          "source_rgba": [
+            33,
+            40,
+            57,
+            255
+          ],
+          "atlas_rgba": [
+            33,
+            40,
+            57,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            508
+          ],
+          "original_camera_facing_cosine": 0.32550811445354705
+        }
+      ]
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "worker_sha256": "14e60c30b38fe35aa48528de28b897a4bd291f0f9199295546e1a862ed6c34af",
+      "source_sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e",
+      "samples": [
+        {
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 12,
+          "review_pixel": [
+            192,
+            179
+          ],
+          "atlas_texel": [
+            643,
+            94
+          ],
+          "world_position": [
+            2901.4638250882854,
+            -2012.6734615406208,
+            278.60751611851373
+          ],
+          "source_pixel_top_origin": [
+            2901,
+            926
+          ],
+          "source_rgba": [
+            115,
+            89,
+            82,
+            255
+          ],
+          "atlas_rgba": [
+            115,
+            89,
+            82,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            515
+          ],
+          "original_camera_facing_cosine": 0.6527616817581847
+        },
+        {
+          "object": "East riverside rear house / Raised section 692",
+          "face": 3,
+          "review_pixel": [
+            192,
+            281
+          ],
+          "atlas_texel": [
+            194,
+            190
+          ],
+          "world_position": [
+            2907.3725384787294,
+            -2012.3169038372707,
+            209.86679441017162
+          ],
+          "source_pixel_top_origin": [
+            2907,
+            982
+          ],
+          "source_rgba": [
+            16,
+            8,
+            0,
+            255
+          ],
+          "atlas_rgba": [
+            16,
+            8,
+            0,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            514
+          ],
+          "original_camera_facing_cosine": 0.33317822770456806
+        },
+        {
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 4,
+          "review_pixel": [
+            192,
+            332
+          ],
+          "atlas_texel": [
+            311,
+            237
+          ],
+          "world_position": [
+            2882.1634189527467,
+            -2012.3794770453271,
+            155.55000206556912
+          ],
+          "source_pixel_top_origin": [
+            2882,
+            1026
+          ],
+          "source_rgba": [
+            8,
+            8,
+            8,
+            255
+          ],
+          "atlas_rgba": [
+            8,
+            8,
+            8,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            513,
+            514
+          ],
+          "original_camera_facing_cosine": 0.3526540500293118
+        },
+        {
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 11,
+          "review_pixel": [
+            192,
+            128
+          ],
+          "atlas_texel": [
+            608,
+            148
+          ],
+          "world_position": [
+            2877.1678593758184,
+            -2012.3767225001966,
+            297.95652840789865
+          ],
+          "source_pixel_top_origin": [
+            2877,
+            910
+          ],
+          "source_rgba": [
+            49,
+            24,
+            8,
+            255
+          ],
+          "atlas_rgba": [
+            49,
+            24,
+            8,
+            255
+          ],
+          "max_channel_delta": 0,
+          "matching_native_masks": [
+            515
+          ],
+          "original_camera_facing_cosine": 0.6527616817581847
+        }
+      ]
+    }
+  ]
+}

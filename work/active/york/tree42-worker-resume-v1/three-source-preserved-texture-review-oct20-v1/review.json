@@ -1,0 +1,117 @@
+{
+  "status": "SELF_REVIEW_PASS_SOURCE_QUALIFIED_PENDING_USER_APPROVAL",
+  "cards": [
+    {
+      "id": "york-east-bridge-street-central-timber-house--generated-texture-correction-v3",
+      "asset_id": "york-east-bridge-street-central-timber-house",
+      "scope": "Appearance only: replace generated atlas interiors with the retained raw synthesis result; original source, unknown and bounded extrapolated texels remain byte-identical. Geometry/UV/material slots unchanged.",
+      "model": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-repair-oct20-v3/york-east-bridge-street-central-timber-house/worker.blend",
+        "sha256": "523758978646ae490f4f55109f534ba094a649ff5d0b08f22837b6582e6e7961",
+        "bytes": 42339993
+      },
+      "source_crop": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-source-projection-review-oct20-v1/york-east-bridge-street-central-timber-house.png",
+        "sha256": "6b68978af02c9e46ff926471b5df01369631f56049a2e5c3ee736e06392fd0c5",
+        "bytes": 157161
+      },
+      "eight_saved_views": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/york-east-bridge-street-central-timber-house/navy-sheet.png",
+        "sha256": "59b1aaf764d7eb7c8fe6629133408143129c5e5dc4b0fc8db2fd51f04f6eee98",
+        "bytes": 1428023
+      },
+      "approval": "pending",
+      "limitations": [
+        "Original snow streaks are intentional and preserved.",
+        "Source-facing side walls come from a narrow oblique region of original art; turning the model exposes that limited source resolution. Authentic source texels were not repainted.",
+        "These saved views review appearance only; current map runtime integration is separate."
+      ]
+    },
+    {
+      "id": "york-east-bridge-street-narrow-gable-house--generated-texture-correction-v3",
+      "asset_id": "york-east-bridge-street-narrow-gable-house",
+      "scope": "Appearance only: replace generated atlas interiors with the retained raw synthesis result; original source, unknown and bounded extrapolated texels remain byte-identical. Geometry/UV/material slots unchanged.",
+      "model": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-repair-oct20-v3/york-east-bridge-street-narrow-gable-house/worker.blend",
+        "sha256": "10d598f046c9fcc80285891534864825d5b6ffd741b7eb6c8543c6bf1b2cc5dc",
+        "bytes": 52968943
+      },
+      "source_crop": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-source-projection-review-oct20-v1/york-east-bridge-street-narrow-gable-house.png",
+        "sha256": "a69bb39f197dd3e07726501cf146ea85437fe82d2f3fa37c5ff3dfd8f9f4eac1",
+        "bytes": 101446
+      },
+      "eight_saved_views": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/york-east-bridge-street-narrow-gable-house/navy-sheet.png",
+        "sha256": "b2b437bf002f3123af174ecee7aa1640571c879daa79ade7987d31a76974ceb7",
+        "bytes": 1214916
+      },
+      "approval": "pending",
+      "limitations": [
+        "Original snow streaks are intentional and preserved.",
+        "Source-facing side walls come from a narrow oblique region of original art; turning the model exposes that limited source resolution. Authentic source texels were not repainted.",
+        "These saved views review appearance only; current map runtime integration is separate."
+      ]
+    },
+    {
+      "id": "york-east-riverside-rear-house--generated-texture-correction-v3",
+      "asset_id": "york-east-riverside-rear-house",
+      "scope": "Appearance only: replace generated atlas interiors with the retained raw synthesis result; original source, unknown and bounded extrapolated texels remain byte-identical. Geometry/UV/material slots unchanged.",
+      "model": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-repair-oct20-v3/york-east-riverside-rear-house/worker.blend",
+        "sha256": "14e60c30b38fe35aa48528de28b897a4bd291f0f9199295546e1a862ed6c34af",
+        "bytes": 42690519
+      },
+      "source_crop": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-source-projection-review-oct20-v1/york-east-riverside-rear-house.png",
+        "sha256": "bfb1fe908c172e7457e18c9b0a752a13451e3270200b8f24b02984fa6b230213",
+        "bytes": 164363
+      },
+      "eight_saved_views": {
+        "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/york-east-riverside-rear-house/navy-sheet.png",
+        "sha256": "3302124c0e86166f4a231d6015141ad6c3c0cb5df6af49c110e5e0c1a947f1c2",
+        "bytes": 1577567
+      },
+      "approval": "pending",
+      "limitations": [
+        "Original snow streaks are intentional and preserved.",
+        "Source-facing side walls come from a narrow oblique region of original art; turning the model exposes that limited source resolution. Authentic source texels were not repainted.",
+        "These saved views review appearance only; current map runtime integration is separate."
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/three-source-pixel-audit-oct20-v5/report.json",
+      "sha256": "d9fc0255424db5ca310eed9a5dad1d7c2e3b2bec522341b95c9d133da54ee4c8",
+      "bytes": 16557
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-repair-oct20-v3/report.json",
+      "sha256": "da857570076e2a8a55820b3557bdeef26e088181a25916f67e44c078a71af25a",
+      "bytes": 9864
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/report.json",
+      "sha256": "7a0c37c4690153b340e172e9da9964723851324b01817eee0f35e5976683cacd",
+      "bytes": 1239
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/three-visible-texel-diagnostic-oct20-v4/report.json",
+      "sha256": "a25a6d2c9db465c0a1861e2ab7c65ca7ef081021384d1f3eb53a8310e81edd70",
+      "bytes": 34889
+    },
+    {
+      "path": "work/active/york/tree42-worker-resume-v1/source-projection-inputs-oct20-v1/receipt.json",
+      "sha256": "57e73f52356d0e5eafc5ac592467ad96b8176e7f379ec4910c3cbc73f44a5458",
+      "bytes": 6321
+    }
+  ],
+  "review": "All 24 saved views and three original source crops visually inspected. Generated reverse walls read as coherent plaster/timber/stone. Initial suspicion of front texture defects was resolved by original snow artwork and exact pixel attribution: all 18 highlighted protected samples match original RGBA with zero delta and their native masks. Narrow source-view walls have magnified source pixel resolution at oblique review angles; limitation disclosed.",
+  "supersedes_review": {
+    "path": "work/active/york/tree42-worker-resume-v1/three-generated-surface-saved-review-oct20-v3/self-review.json",
+    "sha256": "f36ab1eee82b5bec5d65d97b7304e84434f0f30febf2c5955ff05b837fad4784",
+    "bytes": 2307
+  },
+  "canonical_writes": false
+}
