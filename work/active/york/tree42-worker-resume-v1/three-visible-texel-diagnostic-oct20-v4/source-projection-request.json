@@ -1,0 +1,89 @@
+{
+  "purpose": "Read-only source/mask projection attribution for visible protected-source texture artifacts; no overwrite authorized by this request",
+  "files": [
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000508.png",
+      "sha256": "206d7210b6dd531b35318d8ba2ad7989d393015109f95e65f95b183ec65fec3c"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000509.png",
+      "sha256": "cb4ca312b6d66490a0a047a21995f1fff250693c069b18887ae353600f550398"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000510.png",
+      "sha256": "c9600fe93c295667fd8fc2914ae41ec77539ddf04e2c6f8f3e50f09937b6ed6e"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/manifest.json",
+      "sha256": "d09e79748e0f1cffad9ce4c21c23c85f1b082d3e04163c7ecc51cbfc3a95f0c8"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/paired-qualified-v1/york-east-bridge-street-narrow-gable-house/source-masks.json",
+      "sha256": "6008a5b8d53a3d0714ff520980dff848651f7709d85ed5ddfbe4569f087025c1"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/paired-qualified-v1/york-east-bridge-street-narrow-gable-house/reference/source.png",
+      "sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000513.png",
+      "sha256": "f82a3bcfffa13a865a69c3ba2291b39b87a7b5edc5e2306d245e6ed5605c0c21"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000514.png",
+      "sha256": "99ec386243025f66e6b6c85bbf5509267099cf2d4aebfeee87a88d3e4eda269d"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000515.png",
+      "sha256": "219ca5ce3d1f107c6d5e52e67732c5dc66204c20bf77c10e51721b1ec72019c4"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000516.png",
+      "sha256": "e39de98680d857384ffa764e0a3bf4bbe201659ab68cc491cb12b72b3bbf2ddf"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/qualified-v1/york-east-riverside-rear-house/source-masks.json",
+      "sha256": "2ec0179f42f3fa8ae5a1399aa8b08baf9ececdb74a76367184be52dd9dad2cff"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/qualified-v1/york-east-riverside-rear-house/reference/source.png",
+      "sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000476.png",
+      "sha256": "b2c67cdea586cc57cee9c09cc0e9a3ae7718c78028a591c73f8af24c1de1bb82"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000480.png",
+      "sha256": "761b243df76ed29dd0d18c6d9ece16d6b18325f98246d8dc51facd9af6a638e5"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000482.png",
+      "sha256": "f7e6741bdd45935b8e78e631686471a3dbc3c8296182e375297475a317d235bf"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000484.png",
+      "sha256": "dbe899646e64bd5b6c2372be43d4c2bc35c301b06e126ea659b1ab18d5abc21f"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000486.png",
+      "sha256": "31a80165f617b52fff9a3b7137032c7fb6d49f9a75c02cbe7e3daf96df4fe205"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000488.png",
+      "sha256": "02ad67189ee83dcc6825bfe76895c4ddd92e07c03b236ef1af3f0414cb901677"
+    },
+    {
+      "path": "level-editor/work/active/york/baseline/masks/000489.png",
+      "sha256": "b36173f7c2d3f5760bfcb5ab53de19a71113b7ce6be390a572ed53fa145c248b"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/qualified-v2/york-east-bridge-street-central-timber-house/source-masks.json",
+      "sha256": "b7aaab51289595204dd0af20bc4193c7e1987151312e6026493225bd67a2d5a9"
+    },
+    {
+      "path": "level-editor/work/active/york/restart2/restart209-east-bridge-quay-geometry-v1/qualified-v2/york-east-bridge-street-central-timber-house/reference/source.png",
+      "sha256": "3d83bfab6b8ff1c27f87c82c0c034dc854df44b4e2322a09e7e083db57fb409e"
+    }
+  ]
+}

@@ -1,0 +1,1095 @@
+{
+  "status": "READ_ONLY_VISIBLE_RAY_PROVENANCE_DIAGNOSTIC",
+  "rows": [
+    {
+      "asset": "york-east-bridge-street-central-timber-house",
+      "model_sha256": "523758978646ae490f4f55109f534ba094a649ff5d0b08f22837b6582e6e7961",
+      "samples": [
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East bridge street central timber house / Raised sloped section 661",
+          "face": 2,
+          "material": "East bridge street central timber house / Raised sloped section 661 / owned exterior",
+          "image": "East bridge street central timber house / Raised sloped section 661 / owned exterior",
+          "texel": [
+            110,
+            28
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 0,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            29,
+            90
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            95,
+            424
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 5,
+          "material": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "image": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "texel": [
+            293,
+            724
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            80,
+            364
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            110,
+            485
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 9,
+          "material": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "image": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "texel": [
+            455,
+            178
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 10,
+          "material": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "image": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "texel": [
+            631,
+            132
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 0,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            56,
+            187
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            131,
+            515
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 0,
+          "material": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "image": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "texel": [
+            90,
+            280
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 1,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            100,
+            483
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 0,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            28,
+            259
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 9,
+          "material": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "image": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "texel": [
+            479,
+            126
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 9,
+          "material": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "image": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "texel": [
+            449,
+            46
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 7,
+          "material": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "image": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "texel": [
+            331,
+            168
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 19,
+          "material": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "image": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "texel": [
+            1095,
+            222
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East bridge street central timber house / Raised section 656",
+          "face": 5,
+          "material": "East bridge street central timber house / Raised section 656 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 656 / owned exterior",
+          "texel": [
+            299,
+            65
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East bridge street central timber house / Raised section 657",
+          "face": 9,
+          "material": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "image": "East bridge street central timber house / Raised section 657 / owned exterior",
+          "texel": [
+            319,
+            301
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East bridge street central timber house / Structural volume 655",
+          "face": 18,
+          "material": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "image": "East bridge street central timber house / Structural volume 655 / owned exterior",
+          "texel": [
+            982,
+            620
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East bridge street central timber house / Raised sloped section 658",
+          "face": 8,
+          "material": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "image": "East bridge street central timber house / Raised sloped section 658 / owned exterior",
+          "texel": [
+            415,
+            114
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        }
+      ]
+    },
+    {
+      "asset": "york-east-bridge-street-narrow-gable-house",
+      "model_sha256": "10d598f046c9fcc80285891534864825d5b6ffd741b7eb6c8543c6bf1b2cc5dc",
+      "samples": [
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 13,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            814,
+            455
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            50,
+            453
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            8,
+            508
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 2,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            341,
+            162
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 2,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            337,
+            54
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            37,
+            560
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 12,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            895,
+            173
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 13,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            822,
+            396
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            68,
+            530
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            28,
+            584
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 13,
+          "material": "East bridge street narrow gable house / Structural volume 694 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 694 / owned exterior",
+          "texel": [
+            606,
+            67
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 0,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            47,
+            156
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 12,
+          "material": "East bridge street narrow gable house / Structural volume 694 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 694 / owned exterior",
+          "texel": [
+            547,
+            353
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 13,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            777,
+            429
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 12,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            888,
+            90
+          ],
+          "ownership": 0,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 13,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            779,
+            334
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            131,
+            579
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 694",
+          "face": 11,
+          "material": "East bridge street narrow gable house / Structural volume 694 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 694 / owned exterior",
+          "texel": [
+            491,
+            210
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 1,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            52,
+            567
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 681",
+          "face": 10,
+          "material": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 681 / owned exterior",
+          "texel": [
+            725,
+            267
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East bridge street narrow gable house / Structural volume 682",
+          "face": 4,
+          "material": "East bridge street narrow gable house / Structural volume 682 / owned exterior",
+          "image": "East bridge street narrow gable house / Structural volume 682 / owned exterior",
+          "texel": [
+            73,
+            29
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        }
+      ]
+    },
+    {
+      "asset": "york-east-riverside-rear-house",
+      "model_sha256": "14e60c30b38fe35aa48528de28b897a4bd291f0f9199295546e1a862ed6c34af",
+      "samples": [
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 12,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            713,
+            171
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 3,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            116,
+            272
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East riverside rear house / Raised section 692",
+          "face": 3,
+          "material": "East riverside rear house / Raised section 692 / owned exterior",
+          "image": "East riverside rear house / Raised section 692 / owned exterior",
+          "texel": [
+            141,
+            89
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 3,
+          "material": "East riverside rear house / Structural volume 688 / owned exterior",
+          "image": "East riverside rear house / Structural volume 688 / owned exterior",
+          "texel": [
+            249,
+            533
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East riverside rear house / Raised section 692",
+          "face": 3,
+          "material": "East riverside rear house / Raised section 692 / owned exterior",
+          "image": "East riverside rear house / Raised section 692 / owned exterior",
+          "texel": [
+            129,
+            41
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East riverside rear house / Raised section 692",
+          "face": 3,
+          "material": "East riverside rear house / Raised section 692 / owned exterior",
+          "image": "East riverside rear house / Raised section 692 / owned exterior",
+          "texel": [
+            153,
+            137
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 1,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 12,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            657,
+            199
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 12,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            643,
+            94
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 2,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            115,
+            179
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East riverside rear house / Raised section 692",
+          "face": 3,
+          "material": "East riverside rear house / Raised section 692 / owned exterior",
+          "image": "East riverside rear house / Raised section 692 / owned exterior",
+          "texel": [
+            194,
+            190
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 4,
+          "material": "East riverside rear house / Structural volume 688 / owned exterior",
+          "image": "East riverside rear house / Structural volume 688 / owned exterior",
+          "texel": [
+            311,
+            237
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 4,
+          "material": "East riverside rear house / Structural volume 688 / owned exterior",
+          "image": "East riverside rear house / Structural volume 688 / owned exterior",
+          "texel": [
+            310,
+            160
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East riverside rear house / Raised section 692",
+          "face": 1,
+          "material": "East riverside rear house / Raised section 692 / owned exterior",
+          "image": "East riverside rear house / Raised section 692 / owned exterior",
+          "texel": [
+            17,
+            317
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 2,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 11,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            608,
+            148
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            179
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 0,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            85,
+            131
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            230
+          ],
+          "object": "East riverside rear house / Raised section 692",
+          "face": 1,
+          "material": "East riverside rear house / Raised section 692 / owned exterior",
+          "image": "East riverside rear house / Raised section 692 / owned exterior",
+          "texel": [
+            47,
+            411
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            281
+          ],
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 1,
+          "material": "East riverside rear house / Structural volume 688 / owned exterior",
+          "image": "East riverside rear house / Structural volume 688 / owned exterior",
+          "texel": [
+            147,
+            609
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            332
+          ],
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 1,
+          "material": "East riverside rear house / Structural volume 688 / owned exterior",
+          "image": "East riverside rear house / Structural volume 688 / owned exterior",
+          "texel": [
+            115,
+            537
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            153,
+            281
+          ],
+          "object": "East riverside rear house / Raised section 692",
+          "face": 1,
+          "material": "East riverside rear house / Raised section 692 / owned exterior",
+          "image": "East riverside rear house / Raised section 692 / owned exterior",
+          "texel": [
+            4,
+            339
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            230,
+            281
+          ],
+          "object": "East riverside rear house / Structural volume 688",
+          "face": 1,
+          "material": "East riverside rear house / Structural volume 688 / owned exterior",
+          "image": "East riverside rear house / Structural volume 688 / owned exterior",
+          "texel": [
+            95,
+            619
+          ],
+          "ownership": 2,
+          "ownership_label": "exterior"
+        },
+        {
+          "view": 3,
+          "pixel": [
+            192,
+            128
+          ],
+          "object": "East riverside rear house / Raised sloped section 689",
+          "face": 11,
+          "material": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "image": "East riverside rear house / Raised sloped section 689 / owned exterior",
+          "texel": [
+            537,
+            147
+          ],
+          "ownership": 1,
+          "ownership_label": "exterior"
+        }
+      ]
+    }
+  ],
+  "models_modified": false
+}
