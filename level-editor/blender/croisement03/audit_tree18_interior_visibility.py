@@ -19,7 +19,7 @@ def run(model, output, phase, include_wood=False):
     blob = raw[28 + size:]
     images = {}
     sine, cosine = math.sin(math.radians(35)), math.cos(math.radians(35))
-    depths = {key: np.full((960, 1408), -np.inf) for key in ('source', 'interior', 'wood')}
+    depths = {key: np.full((960, 1408), -np.inf) for key in ('source', 'interior', 'wood', 'contacts')}
     colors = np.zeros((960, 1408, 4), dtype=np.uint8)
     wood_colors = np.zeros_like(colors)
 
@@ -116,6 +116,8 @@ def run(model, output, phase, include_wood=False):
                     raster(primitive, m, 'source')
                 elif material in ('EXPLICIT_UNKNOWN_LEAF_INTERIOR', 'Tree18 local leaf clusters UNKNOWN', 'Tree18 observed patch UNKNOWN reverse'):
                     raster(primitive, m, 'interior')
+                    if material == 'EXPLICIT_UNKNOWN_LEAF_INTERIOR' and doc['accessors'][primitive['attributes']['POSITION']]['count'] == 48:
+                        raster(primitive, m, 'contacts')
                 elif include_wood and (name.startswith('Physical inferred Tree18') or name == 'scenery-tree18-united-forks-approved-triangles' or name in ('building-033', 'building-034')):
                     raster(primitive, m, 'wood')
         for child in node.get('children', []):
@@ -149,6 +151,8 @@ def run(model, output, phase, include_wood=False):
         combined[wood_front] = wood_colors[wood_front]
         Image.fromarray(combined).save(output / 'crown-with-wood.png')
         np.save(output / 'wood-depth-native.npy', (depths['wood'] + 869 * cosine).astype(np.float32))
+        np.save(output / 'wood-contact-depth-native.npy', (np.maximum(depths['wood'], depths['contacts']) + 869 * cosine).astype(np.float32))
+        result['terminal_contacts_in_front_of_source_pixels'] = int((known & (depths['contacts'] > depths['source'] + .01)).sum())
         result['wood_in_front_of_source_pixels'] = int((wood_front & known).sum())
         result['wood_scope'] = 'Retained united forks, eight inferred supports, building033/034; no terrain/foreign objects.'
     (output / 'report.json').write_text(json.dumps(result, indent=2) + '\n')
