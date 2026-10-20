@@ -1,0 +1,27 @@
+{
+  "status": "ROOT_REVIEW_READY_ADDITIVE_PORTABILITY_REPAIR",
+  "base_plan_sha256": "9a83f815b1e1201682996952b868c3243e52eb8cb680bc68573c304831d82e24",
+  "destination_bundle_root": "level-editor/work/final/york/eight-houses-oct20-v1/bundle",
+  "writes": [
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/eight-house-portability-repair-oct20-v2/split_scene_assets.py",
+      "path": "tools/pipeline/split_scene_assets.py",
+      "sha256": "4a652ea934794618152e7e0417334a47e2398fff59099f7a746f31e632b8f2f1",
+      "before_sha256": null
+    },
+    {
+      "source": "work/active/york/tree42-worker-resume-v1/eight-house-portability-repair-oct20-v2/portable-manifest.json",
+      "path": "portable-manifest.json",
+      "sha256": "520f318e3f00059bbda3d1f2ab6d0a27f05846da9812f7aae69bab9567ff2abf",
+      "before_sha256": "7ab35e280f7550e345639a348c0b2337431f8e039ef1639d1ca28484ef2ab2dd"
+    }
+  ],
+  "unchanged_payload_files": 904,
+  "new_payload_count": 905,
+  "scope": "Add missing dynamic loader only; replace operational manifest with exact old rows plus one. All editable, approval, raw, exported, runner and exporter bytes unchanged. Retain original manifest and failure logs outside operational bundle. Add source and audit pins to final retention without replacing historical entries.",
+  "audit": {
+    "path": "work/active/york/tree42-worker-resume-v1/eight-house-portability-repair-oct20-v2/dependency-audit.json",
+    "sha256": "71268ac411e1b38ff39c8de00a061f2af780718a413a5d01ad04e70fdcdd8ee5"
+  },
+  "retry": "Root only: unchanged portable-tools/run.py, existing canonical pool, new fresh-portable-export-v2/<asset-id> output for all eight assets. Preserve failed v1. Fresh semantic/hash comparison remains required."
+}

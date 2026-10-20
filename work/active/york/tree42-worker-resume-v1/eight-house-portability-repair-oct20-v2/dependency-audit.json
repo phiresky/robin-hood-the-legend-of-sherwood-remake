@@ -1,0 +1,126 @@
+{
+  "status": "PASS_RELOCATED_DYNAMIC_IMPORT_AND_STATIC_STANDALONE_PATH_AUDIT",
+  "modules": [
+    {
+      "path": "tools/refinement/blender/export_editor.py",
+      "sha256": "cbab45a9c9aa1cca569905ac6a5a40332f0ac2227e1212de132a0a1322105fc2",
+      "imports": [
+        "from contextlib import contextmanager",
+        "import json",
+        "import hashlib",
+        "import math",
+        "import struct",
+        "import tempfile",
+        "import sys",
+        "from pathlib import Path",
+        "from asset_index import write_asset_index",
+        "import bpy",
+        "from mathutils import Matrix, Vector",
+        "from patch_material_export import export_states",
+        "from catalog_schema import is_scenery_node, source_for_part",
+        "from publication_contract import publication_parts, validate_export_records",
+        "from unify_map_assets import local_states",
+        "from scene_manifest import export_document",
+        "from unify_map_assets import local_descriptor"
+      ]
+    },
+    {
+      "path": "tools/refinement/asset_index.py",
+      "sha256": "bf2860d6dcb9853c94850dac62a3181bbb692479183bbc570a9898cc51be5262",
+      "imports": [
+        "import argparse",
+        "import hashlib",
+        "import json",
+        "import os",
+        "from pathlib import Path",
+        "import sys",
+        "import tempfile"
+      ]
+    },
+    {
+      "path": "tools/refinement/blender/patch_material_export.py",
+      "sha256": "a54c93f047f0484798a2823119b8a28e6be33a762e3c22642cc52deee3216685",
+      "imports": [
+        "import json"
+      ]
+    },
+    {
+      "path": "tools/refinement/blender/catalog_schema.py",
+      "sha256": "261def52588bc08b9a809254965db353b3d178155d169284257a2242e51ea42f",
+      "imports": [
+        "from dataclasses import dataclass",
+        "import re"
+      ]
+    },
+    {
+      "path": "tools/refinement/blender/publication_contract.py",
+      "sha256": "39c1a89a8bb99b66d050ee06e9b3fd9fbfa58a977392d4cd895f58df47dce5e9",
+      "imports": [
+        "from pathlib import Path",
+        "import re",
+        "from catalog_schema import source_for_part, parse_catalog"
+      ]
+    },
+    {
+      "path": "tools/refinement/unify_map_assets.py",
+      "sha256": "4fbdd608376954d94903b03de58e2ab86e38103acaba3b3766a17396715909b4",
+      "imports": [
+        "import argparse",
+        "import copy",
+        "import json",
+        "from asset_index import write_asset_index, generate_asset_index",
+        "import math",
+        "from pathlib import Path",
+        "from canonical_assets import AssetBundle, read_model, digest, encoded, localize_positions",
+        "from stored_map import expand_document"
+      ]
+    },
+    {
+      "path": "tools/refinement/canonical_assets.py",
+      "sha256": "f0f28af87046caeab955a2348283902c1a12808ce781fc87cd4422c745406499",
+      "imports": [
+        "import copy",
+        "import hashlib",
+        "import json",
+        "from pathlib import Path",
+        "from urllib.parse import unquote",
+        "from scene_manifest import _splitter",
+        "import struct"
+      ]
+    },
+    {
+      "path": "tools/refinement/scene_manifest.py",
+      "sha256": "0453c4dfeec8eb3b8939181e783ab4d032ed8048d07008a9c83e5c9686eed442",
+      "imports": [
+        "import copy",
+        "import importlib.util",
+        "import json",
+        "from pathlib import Path",
+        "from stored_map import expand_document",
+        "from asset_scenes import select_scene",
+        "from local_map_export import export_local_map",
+        "import argparse"
+      ]
+    }
+  ],
+  "dynamic_loader": {
+    "caller": "tools/refinement/scene_manifest.py",
+    "expression": "Path(__file__).resolve().parents[1] / 'pipeline/split_scene_assets.py'",
+    "resolved_target": {
+      "path": "tools/pipeline/split_scene_assets.py",
+      "sha256": "4a652ea934794618152e7e0417334a47e2398fff59099f7a746f31e632b8f2f1",
+      "bytes": 13218,
+      "roles": [
+        "Dynamic scene_manifest loader dependency; stdlib-only splitter imported by standalone local_states export"
+      ]
+    }
+  },
+  "probe_imports": [
+    "unify_map_assets",
+    "canonical_assets",
+    "scene_manifest",
+    "split_scene_assets"
+  ],
+  "operational_config": "portable-manifest.json resolved from bundle root; asset editable paths bundle-relative. Existing packed IMAGE assertion forbids external image dependence. Standalone export passes asset_id and no level, bypassing full-map stored_map/local_map_export and scene JSON conversion paths. patch_material_export parses object custom properties, not external JSON. Export writes model.glb and asset.json to explicit output; no config JSON dependency on this branch.",
+  "blender_export_retest": "PENDING_ROOT_OWNED_NEW_OUTPUT; this probe is not a fresh Blender export."
+}
