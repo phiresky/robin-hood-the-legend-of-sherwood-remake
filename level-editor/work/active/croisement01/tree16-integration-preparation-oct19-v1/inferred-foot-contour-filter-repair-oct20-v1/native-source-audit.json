@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "model_sha256": "11a6375ababe77187244e8359446aad160bfe1ebfd7a013c02cb07865fe7acc3",
+  "native_pixels": 10849,
+  "missing": [],
+  "color_difference_over_1_byte": 0,
+  "examples": [],
+  "maximum_float_channel_error": 0.0,
+  "six_grazing": [
+    {
+      "xy": [
+        45,
+        75
+      ],
+      "max_error": 0.0,
+      "material": "Tree16 source-fitted wood / owned exterior",
+      "atlas_xy": [
+        1626,
+        1844
+      ]
+    },
+    {
+      "xy": [
+        80,
+        124
+      ],
+      "max_error": 0.0,
+      "material": "Tree16 source-fitted wood / owned exterior",
+      "atlas_xy": [
+        2002,
+        2221
+      ]
+    },
+    {
+      "xy": [
+        79,
+        136
+      ],
+      "max_error": 0.0,
+      "material": "Tree16 source-fitted wood / owned exterior",
+      "atlas_xy": [
+        1838,
+        2299
+      ]
+    },
+    {
+      "xy": [
+        56,
+        188
+      ],
+      "max_error": 0.0,
+      "material": "Tree16 source-fitted wood / owned exterior",
+      "atlas_xy": [
+        668,
+        2614
+      ]
+    },
+    {
+      "xy": [
+        52,
+        262
+      ],
+      "max_error": 0.0,
+      "material": "Tree16 source-fitted wood / owned exterior",
+      "atlas_xy": [
+        1892,
+        3068
+      ]
+    },
+    {
+      "xy": [
+        88,
+        283
+      ],
+      "max_error": 0.0,
+      "material": "Tree16 source-fitted wood / owned exterior",
+      "atlas_xy": [
+        66,
+        3250
+      ]
+    }
+  ]
+}
