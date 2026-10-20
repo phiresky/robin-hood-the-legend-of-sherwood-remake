@@ -4,10 +4,9 @@ import sys,json,argparse
 ROOT=Path(__file__).resolve().parents[3]
 OUTBASE=ROOT/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1'
 D=OUTBASE.parent/'physical-trap-motion-oct13-v1'
-p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True,type=Path);args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--shared-pool',required=True,type=Path);p.add_argument('--preflight',action='store_true');args=p.parse_args()
 sys.path.insert(0,str(ROOT/'level-editor/refinement'))
 import render_slots
-render_slots.acquire(directory=args.shared_pool)
 import numpy as np
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
@@ -75,7 +74,10 @@ def cap_cost(points,parameters):
  evidence=cap_evidence(points,parameters)
  # No body identity is assigned from nearest centers. Visible end geometry,
  # rather than projected paint on a shaft, must support observed endgrain.
- return sum(1500*(not q['center_is_physical_end'])+100*(9-q['visible_end_samples'])for q in evidence)
+ minimum_samples={'cap-00':6,'cap-01':4,'cap-02':5,'cap-03':5,'cap-06':4}
+ # Cap06's traced center lies on a bevel/side boundary, but its region already
+ # has visible end faces. Preserve that evidence instead of forcing its center.
+ return sum(1500*(q['cap']!='cap-06' and not q['center_is_physical_end'])+100*max(0,minimum_samples[q['cap']]-q['visible_end_samples'])for q in evidence)
 def coverage(parameters,full=False):
  points,c=geometry(parameters);
  if points is None:return 1e8
@@ -86,6 +88,11 @@ def coverage(parameters,full=False):
  return (cost,missing,extra,mask,points,c)if full else cost
 # Native original stack bbox is x502..632,y460..566; fit translation and end staggering only.
 bounds=[(552,583),(975,1030)]+[(-28,28)]*10+[(0,12)]*3+[(-3,3)]
+initial_parameters=json.loads((OUTBASE/'root-endpoint-input-oct20-v1/source-fit-v1/fit.json').read_text())['fit_parameters']
+if args.preflight:
+ checked=coverage(np.array(initial_parameters),True)
+ print(json.dumps({'missing_native_pixels':checked[1],'extra_pixels':checked[2],'visible_endcap_evidence':cap_evidence(checked[4],initial_parameters)}));raise SystemExit(0)
+render_slots.acquire(directory=args.shared_pool)
 result=differential_evolution(coverage,bounds,seed=823,popsize=5,maxiter=90,tol=.0005,polish=False,updating='immediate',workers=1,x0=json.loads((OUTBASE/'root-endpoint-input-oct20-v1/source-fit-v1/fit.json').read_text())['fit_parameters'])
 cost,missing,extra,mask,points,c=coverage(result.x,True)
 plane=course_centers(result.x[12:15]);contact=[];yaw=Rotation.from_euler("y",result.x[15],degrees=True).as_matrix();effective_axis=yaw@axis
