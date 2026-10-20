@@ -1636,9 +1636,16 @@ pub(super) fn extract_native_frames(
     let mut source =
         File::open(native).map_err(|e| format!("open native extraction source: {e}"))?;
     let mut digest = sha2::Sha256::new();
-    std::io::copy(&mut source, &mut digest)
-        .map_err(|e| format!("hash native extraction source: {e}"))?;
-    let source_sha256 = format!("{:x}", digest.finalize());
+    let mut buffer = [0_u8; 64 * 1024];
+    loop {
+        let count = std::io::Read::read(&mut source, &mut buffer)
+            .map_err(|e| format!("hash native extraction source: {e}"))?;
+        if count == 0 {
+            break;
+        }
+        digest.update(&buffer[..count]);
+    }
+    let source_sha256 = hex::encode(digest.finalize());
     let mut reader = BinaryTraceReader::open(native)?;
     let header = reader.read_header()?;
     let parent = options
