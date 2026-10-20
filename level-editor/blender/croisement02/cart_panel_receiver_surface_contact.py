@@ -6,7 +6,7 @@ from scipy.spatial.transform import Rotation
 from cart_motion_glb_survey import OUT, load
 
 
-def crossings(a, af, b, bf):
+def crossings(a, af, b, bf, with_edge_evidence=False):
     edges=np.unique(np.sort(np.concatenate([af[:,[0,1]],af[:,[1,2]],af[:,[2,0]]]),axis=1),axis=0)
     tri=b[bf];centers=tri.mean(1);radii=np.linalg.norm(tri-centers[:,None,:],axis=2).max(1)
     # Radius buckets prevent one long, unchanged triangle from inflating
@@ -16,7 +16,7 @@ def crossings(a, af, b, bf):
     for bucket in np.unique(buckets):
         indices=np.flatnonzero(buckets==bucket)
         groups.append((indices,cKDTree(centers[indices]),float(radii[indices].max())))
-    hits=[];total=0
+    hits=[];total=0;edge_evidence=[]
     for i,j in edges:
         start=a[i];direction=a[j]-start;length=np.linalg.norm(direction)
         if length<1e-8:continue
@@ -41,9 +41,13 @@ def crossings(a, af, b, bf):
         fraction=inv*np.einsum('ij,ij->i',e2,q)
         hit=valid&(u>1e-6)&(v>1e-6)&(u+v<1-1e-6)&(fraction>1e-5)&(fraction<1-1e-5)
         total+=int(hit.sum())
+        if with_edge_evidence and hit.any():
+            edge_evidence.append(dict(edge=[int(i),int(j)],fractions=sorted(float(value)for value in fraction[hit])))
         if len(hits)<30:
             hits.extend((start+fraction[hit,None]*direction).tolist())
-    return dict(strict_edge_triangle_crossings=total,example_points=hits[:30])
+    result=dict(strict_edge_triangle_crossings=total,example_points=hits[:30])
+    if with_edge_evidence:result['intersecting_edges']=edge_evidence
+    return result
 
 
 def main():
