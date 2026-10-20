@@ -12,7 +12,7 @@ try:
  from bpy_extras.object_utils import world_to_camera_view
  bpy.ops.wm.open_mainfile(filepath=str(model));sc=bpy.context.scene;cam=sc.camera
  import struct
- raw=(lane/'transition-frame0-candidate.glb').read_bytes();n=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+n]);translation=np.array(doc['nodes'][10]['translation']);S=math.sin(math.radians(35));C=math.cos(math.radians(35))
+ raw=(lane/f"{fit.get('pose_scope','transition-frame0')}-candidate.glb").read_bytes();n=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+n]);translation=np.array(doc['nodes'][10]['translation']);S=math.sin(math.radians(35));C=math.cos(math.radians(35))
  center=np.array([518,0,559.5/S])+translation;center=Vector((center[0],-center[2],center[1]));ray=Vector((0,-C,S));cam.location=center+ray*900;cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=256;sc.render.resolution_x=256;sc.render.resolution_y=237;sc.render.resolution_percentage=100;sc.render.film_transparent=True;bpy.context.view_layer.update()
  checks=[]
  for point in ([390,0,441/S],[646,0,678/S],[518,80,(559.5+80*C)/S]):
