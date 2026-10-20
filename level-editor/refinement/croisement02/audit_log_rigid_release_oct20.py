@@ -1,11 +1,11 @@
 """Check all native phases of the persistent 18-solid release hypothesis."""
 from pathlib import Path
-import json, hashlib
+import json, hashlib, sys
 import numpy as np
 from scipy.spatial import ConvexHull
 from PIL import Image, ImageDraw
 D=Path('level-editor/work/active/croisement02/log-trap-completion-oct13-v1')
-O=D/'eighteen-rigid-release-oct20-v1'
+O=D/(sys.argv[1] if len(sys.argv)>1 else 'eighteen-rigid-release-oct20-v1')
 source=D/'source-short-blunt-left-end-v46/fit.json'
 verts=[np.asarray(v) for v in json.loads(source.read_text())['custom_vertices']]
 motion=json.loads((O/'motion.json').read_text())
