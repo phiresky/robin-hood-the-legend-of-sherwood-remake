@@ -27,3 +27,24 @@ def contacts(objects):
         jv,jf=next((v,f)for n,v,f in objects if n==f'Broken panel support joint {index}')
         rows.append(dict(index=index,world=point.tolist(),panel_surface_distance=surface_distance(point,vertices,faces),joint_surface_distance=surface_distance(point,jv,jf)))
     return rows
+
+def main():
+    import json
+    from cart_motion_glb_survey import OUT,load
+    root=OUT/'south-cart';manifest=json.loads((root/'canopy-structural-cut-v4/manifest.json').read_text())
+    objects=load(dict(model=str((root/'canopy-structural-cut-v4/candidate.glb').resolve()),model_sha256=manifest['model_sha256'],position=manifest['position']))
+    rows=contacts(objects);vertices,faces=next((v,f)for n,v,f in objects if n=='Broken cabin panel');projected=vertices@BASIS.T;back=[]
+    for xy in [[1025,872],[1048,857],[1081,863]]:
+        ids=np.where(np.linalg.norm(projected[:,:2]-xy,axis=1)<.002)[0];back.append(vertices[ids[np.argmin(projected[ids,2])]])
+    normal=np.cross(back[1]-back[0],back[2]-back[0]);normal/=np.linalg.norm(normal)
+    direction=np.cross(normal,BASIS[2]);direction/=np.linalg.norm(direction);patches=[]
+    for i,values in [(0,[-1.2,-.6,0]),(1,[-1.2,-.6,0,.6,1.2])]:
+        jv,jf=next((v,f)for n,v,f in objects if n==f'Broken panel support joint {i}')
+        for scalar in values:
+            point=np.array(rows[i]['world'])+scalar*direction
+            patches.append(dict(index=i,scalar=scalar,world=point.tolist(),panel_surface_distance=surface_distance(point,vertices,faces),joint_surface_distance=surface_distance(point,jv,jf)))
+    assert all(max(p['panel_surface_distance'],p['joint_surface_distance'])<.001 for p in patches)
+    report=dict(model_sha256=manifest['model_sha256'],contact_endpoints=rows,patch_direction_world=direction.tolist(),qualified_patch_scalar_bounds=[[-1.2,0],[-1.2,1.2]],sampled_patch_contacts=patches,limits=['Support0/1 contact endpoints and sampled finite patches are geometrically verified on unchanged meshes.','A physical hinge or release mechanism is not established by this contact test.','Other joints may contact different boards; an endpoint outside this panel is not a whole-scene disconnection proof.'])
+    (root/'panel-contact-patch-diagnostic-v1.json').write_text(json.dumps(report,indent=2)+'\n')
+
+if __name__=='__main__':main()

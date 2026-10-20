@@ -20,10 +20,11 @@ def main():
     screen_corners=np.array([[1048,872],[1059,880],[1050,893],[1034,884],[1047,875],[1056,881],[1049,889],[1038,883]])
     ends=[]
     for xy in screen_corners:
-        ids=np.where(np.linalg.norm(projected[:,:2]-xy,axis=1)<.002)[0];ends.append((vertices[ids[np.argmax(projected[ids,2])]]+vertices[ids[np.argmin(projected[ids,2])]])/2)
+        ids=np.where(np.linalg.norm(projected[:,:2]-xy,axis=1)<.002)[0];front=vertices[ids[np.argmax(projected[ids,2])]];back=vertices[ids[np.argmin(projected[ids,2])]]
+        ends.append(front if args.fit_folder and 'front rim surface' in fit_report.get('rim_model_observation','') else (front+back)/2)
     centerline=np.array([(ends[i]+ends[i+4])/2 for i in range(4)])
     if args.fit_folder and 'hinge_world' in fit_report:
-        hinge=np.array(fit_report['hinge_world']);axis=hinge[1]-hinge[0];axis/=np.linalg.norm(axis);centerline=Rotation.from_rotvec(axis*pose['panel_angle_radians']).apply(centerline-hinge[0])+hinge[0]
+        hinge=np.array(pose.get('hinge_world',fit_report['hinge_world']));axis=hinge[1]-hinge[0];axis/=np.linalg.norm(axis);centerline=Rotation.from_rotvec(axis*pose['panel_angle_radians']).apply(centerline-hinge[0])+hinge[0]
         posed_axis=(q.apply(hinge-pivot)@BASIS.T)[:,:2]+pose['projected_pivot']
         draw.line([tuple(p-origin)for p in posed_axis],fill='#66ff66',width=1)
     model=(q.apply(centerline-pivot)@BASIS.T)[:,:2]+pose['projected_pivot']
