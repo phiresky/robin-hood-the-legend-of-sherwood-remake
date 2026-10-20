@@ -1,0 +1,8 @@
+{
+  "source_sha256": "cabc84daa1924f88bfdf952ba4d431ad4127d0d0e5c210a199edd872c6efcf9c",
+  "source": "work/active/york/tree42-worker-resume-v1/installed-eight-house-input-oct20-v1/level-editor/library/3d-assets/index.json",
+  "global_entries": 1287,
+  "scope_entries": 271,
+  "scope": "Exact current canonical index entries for the same271York palette IDs; other maps excluded. This is an explicit byte-derived index subset, not a full global palette proof.",
+  "scoped_sha256": "418312ae4d87931a6d521efb0fbe1ff03d971fc2210f2af7dfabe9d26bebe84e"
+}
