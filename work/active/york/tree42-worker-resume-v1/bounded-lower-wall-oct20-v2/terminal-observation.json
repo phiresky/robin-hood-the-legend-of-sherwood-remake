@@ -1,0 +1,8 @@
+{
+  "session": 41153,
+  "exit_code": 143,
+  "last_phase": "FIFO waiting934s",
+  "child_started": false,
+  "source": "write_stdin returned terminal143; admission has no child-start event",
+  "pool_reset": false
+}
