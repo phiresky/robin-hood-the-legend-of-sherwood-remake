@@ -18,7 +18,7 @@ try:
    delta=np.array([x+.5,y+.5])-screen[:,0];safe=np.where(abs(den)>1e-12,den,np.nan);b=(delta[:,0]*v[:,1]-delta[:,1]*v[:,0])/safe;c=(u[:,0]*delta[:,1]-u[:,1]*delta[:,0])/safe;a=1-b-c
    ids=np.where((a>=-1e-8)&(b>=-1e-8)&(c>=-1e-8))[0]
    for i in ids:
-    point=a[i]*tri[i,0]+b[i]*tri[i,1]+c[i]*tri[i,2];hits.append({'object':o.name,'face':ts[i].polygon_index,'triangle':int(i),'depth':float(point@ray),'barycentric':[float(a[i]),float(b[i]),float(c[i])]})
-  hits.sort(key=lambda h:-h['depth']);rows.append({'xy':[x,y],'evaluated_face':sample['polygon'],'evaluated_rgba_exact':sample.get('rgba')==sample['source'],'front_hits':hits[:6],'front_gap':hits[0]['depth']-hits[1]['depth']if len(hits)>1 else None})
- out.write_text(json.dumps({'samples':rows},indent=2)+'\n');print({'samples':len(rows),'gap_under_1e-3':sum(r['front_gap']is not None and r['front_gap']<1e-3 for r in rows),'evaluated_agrees_double':sum(r['front_hits'][0]['face']==r['evaluated_face']for r in rows)})
+    point=a[i]*tri[i,0]+b[i]*tri[i,1]+c[i]*tri[i,2];hits.append({'object':o.name,'face':ts[i].polygon_index,'triangle':int(i),'depth':float(point@ray),'barycentric':[float(a[i]),float(b[i]),float(c[i])],'vertices':tri[i].tolist()})
+  hits.sort(key=lambda h:-h['depth']);rows.append({'xy':[x,y],'evaluated_face':sample.get('polygon'),'evaluated_rgba_exact':sample.get('rgba')==sample['source'],'front_hits':hits[:6],'front_gap':hits[0]['depth']-hits[1]['depth']if len(hits)>1 else None})
+ out.write_text(json.dumps({'samples':rows},indent=2)+'\n');print({'samples':len(rows),'gap_under_1e-3':sum(r['front_gap']is not None and r['front_gap']<1e-3 for r in rows),'evaluated_agrees_double':sum(bool(r['front_hits'])and r['front_hits'][0]['face']==r['evaluated_face']for r in rows)})
 finally:release()
