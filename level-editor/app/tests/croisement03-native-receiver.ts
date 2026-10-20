@@ -94,7 +94,9 @@ try {
   const gltf = await new GLTFLoader().parseAsync(receiver, "");
   gltf.scene.traverse((o) =>
     assert(
-      !/observed native (frame0 provisional cells|proposed static samples)/i.test(o.name),
+      !/observed native (frame0 provisional cells|proposed static samples)/i.test(
+        o.name.replaceAll("_", " "),
+      ),
       "duplicate observed source ownership",
     ),
   );
