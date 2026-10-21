@@ -29,7 +29,7 @@ for tick in range(0,88,3):
   ds.append(depth((v-v.mean(axis=0))@R.T+np.asarray(p['center'])))
  union=np.max(ds,axis=0);visible=np.isfinite(union)&(union>tree+1e-5)
  im=np.asarray(Image.open(D.parent/f'state-target-evidence/log-trap/full-motion/{tick:03d}.png')).copy();src=im[:,:,3]>0
- if tick in [0,24,39,66,87]:np.savez_compressed(O/f'depth-{tick:03d}.npz',depth=union,visible=visible,source_alpha=src)
+ if tick in [0,24,39,66,87] or '--all-depth' in sys.argv[4:]:np.savez_compressed(O/f'depth-{tick:03d}.npz',depth=union,visible=visible,source_alpha=src)
  row={'tick':tick,'source_pixels':int(src.sum()),'missing':int((src&~visible).sum()),'extra':int((visible&~src).sum()),'tree_hidden':int((np.isfinite(union)&~visible).sum())};rows.append(row)
  im[visible&~src]=[255,70,170,255];im[src&~visible]=[20,230,255,255]
  frame=Image.fromarray(im);frame.save(O/f'comparison-{tick:03d}.png');i=tick//3;x=i%5*256;y=i//5*267;sheet.paste(frame,(x,y),frame);draw.text((x+4,y+240),f"{tick:03d}: missing {row['missing']} extra {row['extra']}",fill='white');print(row,flush=True)

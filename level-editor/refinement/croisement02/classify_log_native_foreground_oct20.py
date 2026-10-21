@@ -1,10 +1,10 @@
 """Compare source motion with the independently looping native foreground layers."""
 from pathlib import Path
-import json, hashlib, math
+import json, hashlib, math, sys
 import numpy as np
 from PIL import Image, ImageDraw
-D=Path('level-editor/work/active/croisement02/log-trap-completion-oct13-v1'); T=D/'root-native-composition-transfer-oct20-v1'; O=D/'native-foreground-context-oct20-v2'; O.mkdir(exist_ok=True)
-level=json.loads((T/'Croisement02.rhp.json').read_text()); assembly=json.loads((T/'assembly-manifest.json').read_text()); patchmanifest=json.loads((T/'background-patch/manifest.json').read_text()); base=Image.open(D.parent/'baseline/covered.png').convert('RGBA'); wood=np.load(D/'tree30-actual-wood-depth-oct20-v1/depth.npz')['depth']; full=np.load(D/'tree30-full-alpha-depth-oct20-v1/depth.npz')['depth']; bankroot=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Animations/Day')
+D=Path('level-editor/work/active/croisement02/log-trap-completion-oct13-v1'); T=D/'root-native-composition-transfer-oct20-v1'; O=D/(sys.argv[2] if len(sys.argv)>2 else 'native-foreground-context-oct20-v2'); O.mkdir(exist_ok=True)
+level=json.loads((T/'Croisement02.rhp.json').read_text()); assembly=json.loads((T/'assembly-manifest.json').read_text()); patchmanifest=json.loads((T/'background-patch/manifest.json').read_text()); base=Image.open(D.parent/'baseline/covered.png').convert('RGBA'); wood=np.load(D/'tree30-actual-wood-depth-oct20-v1/depth.npz')['depth']; full=np.load(D/'tree30-full-alpha-depth-oct20-v2/depth.npz')['depth']; bankroot=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/datadirs/fullgame_gog_hackable/Data/Animations/Day')
 def layer(image, pos):
  result=Image.new('RGBA',base.size);result.alpha_composite(image,pos);return result
 def alpha(image):return np.asarray(image)[441:678,390:646,3]>0
@@ -14,7 +14,7 @@ for idx in (2,5):
  for frame in row['frames']:
   path=bank/p['name']/row['path']/frame['file'];a=np.array(Image.open(path).convert('RGBA'));a[np.all(a[:,:,:3]==[0,251,0],axis=2),3]=0;im=layer(Image.fromarray(a),(round(sprite['position_x']+frame['offset_x']),round(sprite['position_y']+frame['offset_y'])));canopies[idx].append((im,alpha(im),frame['delay']+1))
 rows=[]
-for tick in (0,24,39,66,87):
+for tick in (range(0,88,3) if '--all-phases' in sys.argv[3:] else (0,24,39,66,87)):
  parts=[]
  for part in assembly['parts']:
   clock=part['start_tick'];f=part['initial']
@@ -28,7 +28,7 @@ for tick in (0,24,39,66,87):
   else:
    bank=bankroot/'Trapcr02.rhs.d';profile=next(p for p in json.loads((bank/'manifest.json').read_text())['profiles'] if p['name']==part['profile']);action=160 if tick>=part['start_tick'] else 0;row=next(r for r in profile['rows'] if r['action_id']==action);raw=bank/profile['name']/row['path']/row['frames'][f['index']]['file'];assert hashlib.sha256(raw.read_bytes()).hexdigest()==f['raw_sha256'];a=np.array(Image.open(raw).convert('RGBA'));a[np.all(a[:,:,:3]==[0,251,0],axis=2),3]=0;image=Image.fromarray(a)
   parts.append(layer(image,tuple(int(math.floor(x+y+.5)) for x,y in zip(part['position'],f['offset']))))
- src=alpha(parts[0])|alpha(parts[1])|alpha(parts[2]); data=np.load(D/'eighteen-native-full-tree-source-oct20-v1'/f'depth-{tick:03d}.npz');depth=data['depth'];wv=np.isfinite(depth)&(depth>wood+1e-5);fv=np.isfinite(depth)&(depth>full+1e-5)
+ src=alpha(parts[0])|alpha(parts[1])|alpha(parts[2]); data=np.load(D/(sys.argv[1] if len(sys.argv)>1 else 'eighteen-native-full-tree-source-oct20-v1')/f'depth-{tick:03d}.npz');depth=data['depth'];wv=np.isfinite(depth)&(depth>wood+1e-5);fv=np.isfinite(depth)&(depth>full+1e-5)
  phase_metrics=[]
  # Every independent frame pairing: no assumed synchronization to trap activation.
  for i,(im2,a2,_) in enumerate(canopies[2]):

@@ -10,7 +10,7 @@ from render_slots import acquire,release
 args=sys.argv[sys.argv.index('--')+1:];D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';I=D/args[0];O=D/args[1];O.mkdir(exist_ok=False);m=json.loads((I/'motion.json').read_text());src=json.loads((D/'source-short-blunt-left-end-v46/fit.json').read_text());M=np.array([[1,0,0],[0,0,-1],[0,1,0]]);model=D/'approved-v46-texture-baked-oct20-v4/model.blend'
 acquire(directory=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots'))
 try:
- assert shutil.disk_usage(R).free>10*1024**3;bpy.ops.wm.open_mainfile(filepath=str(model));scene=bpy.context.scene;scene.render.fps=100;scene.render.fps_base=1;scene.frame_start=0;scene.frame_end=348;objects=[bpy.data.objects[f'Source-sized static log {i:02d}']for i in range(18)];base=[o.matrix_world.copy()for o in objects];prev=[None]*18
+ assert shutil.disk_usage(R).free>10*1024**3;bpy.ops.wm.open_mainfile(filepath=str(model));scene=bpy.context.scene;scene.name="Croisement02 log trap release";scene.render.fps=100;scene.render.fps_base=1;scene.frame_start=0;scene.frame_end=348;objects=[bpy.data.objects[f'Source-sized static log {i:02d}']for i in range(18)];base=[o.matrix_world.copy()for o in objects];prev=[None]*18
  for o in objects:o.animation_data_clear();o.rotation_mode='QUATERNION'
  for sample in m['samples']:
   frame=4*sample['tick']

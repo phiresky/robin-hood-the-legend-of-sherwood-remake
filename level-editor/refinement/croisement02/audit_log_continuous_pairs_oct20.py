@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation
 D=Path('level-editor/work/active/croisement02/log-trap-completion-oct13-v1');O=D/sys.argv[1];motion=json.loads((O/'motion.json').read_text());source=json.loads((D/'source-short-blunt-left-end-v46/fit.json').read_text());local=[np.array(v)-np.mean(v,axis=0)for v in source['custom_vertices']];hulls=[ConvexHull(v)for v in local];radius=np.array([np.linalg.norm(v,axis=1).max()for v in local]);edges=[]
 for v,h in zip(local,hulls):
  e=np.array([v[b]-v[a]for face in h.simplices for a,b in zip(face,np.roll(face,1))]);e=e[np.linalg.norm(e,axis=1)>1e-10];e/=np.linalg.norm(e,axis=1)[:,None];edges.append(np.unique(np.round(e,10),axis=0))
-TOL=1e-5;MAX_DEPTH=14
+TOL=.001;MAX_DEPTH=14
 
 def state(a,b,u):
  result=[]

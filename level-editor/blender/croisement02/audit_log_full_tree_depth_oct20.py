@@ -1,6 +1,6 @@
 """Ray-test pinned tree wood and alpha-cut foliage for source-context diagnostics."""
 from pathlib import Path
-import sys,json,hashlib,struct
+import sys,json,hashlib,struct,shutil
 import numpy as np
 import bpy
 from mathutils import Vector
@@ -10,6 +10,7 @@ from render_slots import acquire,release
 D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';T=D/'root-native-composition-transfer-oct20-v1/tree30';O=D/(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'tree30-full-alpha-depth-oct20-v2');O.mkdir(exist_ok=False);manifest=json.loads((T/'manifest.json').read_text());path=T/'3d-assets/croisement02/croisement02-tree-30/model.glb';raw=path.read_bytes();n=struct.unpack_from('<I',raw,12)[0];gltf=json.loads(raw[20:20+n]);materials={m['name']:m for m in gltf['materials']}
 acquire(directory=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots'))
 try:
+ available=int(next(l.split()[1]for l in Path('/proc/meminfo').read_text().splitlines()if l.startswith('MemAvailable:')))*1024;assert min(shutil.disk_usage(R).free,available)>10*1024**3
  bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=str(path));bpy.context.view_layer.update();origin=Vector(manifest['descriptor_source_origin_scene']);vertices=[];faces=[];details=[];textures={}
  for obj in bpy.data.objects:
   if obj.type!='MESH':continue

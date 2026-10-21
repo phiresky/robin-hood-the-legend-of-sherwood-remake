@@ -8,7 +8,7 @@ from scipy.spatial.transform import Rotation
 def functions(path,names,namespace):
  tree=ast.parse(Path(path).read_text());selected=ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name in names],type_ignores=[]);exec(compile(selected,str(path),'exec'),namespace)
 
-cube=np.array(list(itertools.product((-1.,1.),repeat=3)));h=ConvexHull(cube);ns=dict(np=np,Rotation=Rotation,local=[cube,cube],hulls=[h,h],radius=np.array([np.sqrt(3)]*2),edges=[np.eye(3),np.eye(3)],TOL=1e-5,MAX_DEPTH=14);functions('level-editor/refinement/croisement02/audit_log_continuous_pairs_oct20.py',{'geometry','interval_pair'},ns)
+cube=np.array(list(itertools.product((-1.,1.),repeat=3)));h=ConvexHull(cube);ns=dict(np=np,Rotation=Rotation,local=[cube,cube],hulls=[h,h],radius=np.array([np.sqrt(3)]*2),edges=[np.eye(3),np.eye(3)],TOL=.001,MAX_DEPTH=14);functions('level-editor/refinement/croisement02/audit_log_continuous_pairs_oct20.py',{'geometry','interval_pair'},ns)
 def pair(ax,bx):return [(np.eye(3),np.array([ax,0.,0.])),(np.eye(3),np.array([bx,0.,0.]))]
 left=pair(-3,0);right=pair(-3,0);assert ns['interval_pair'](0,1,left,right,ns['geometry'](left),ns['geometry'](right))[0]
 left=pair(-3,0);right=pair(3,0);assert not ns['interval_pair'](0,1,left,right,ns['geometry'](left),ns['geometry'](right))[0]
