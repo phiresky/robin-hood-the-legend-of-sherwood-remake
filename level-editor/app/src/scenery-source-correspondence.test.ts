@@ -96,3 +96,23 @@ test('an unrelated missing scenery preview does not prevent a verified source ow
   internal.resources.set('unrelated', unrelated);
   assert.equal(await layer.bindNativeSourceClocks(f.native, f.level), true);
 });
+test('retired missions cannot bind after a matching resource finishes loading', async () => {
+  const f = await fixture(), { layer, internal } = attachLayer(f);
+  let waiting = false, release!: () => void;
+  internal.resources.set('fixture', { then(resolve: (value: unknown) => void) { waiting = true; release = () => resolve({}); } });
+  const pending = layer.bindNativeSourceClocks(f.native, f.level);
+  while (!waiting) await new Promise(resolve => setImmediate(resolve));
+  layer.clearSourceClocks(); release();
+  assert.equal(await pending, false);
+  assert.equal(layer.sourceClocks.frame('placed/fire', 'b'.repeat(64), 2), undefined);
+});
+test('placement mismatch during resource admission rejects without leaving a partial binding', async () => {
+  const f = await fixture(), { layer, internal } = attachLayer(f);
+  let waiting = false, release!: () => void;
+  internal.resources.set('fixture', { then(resolve: (value: unknown) => void) { waiting = true; release = () => resolve({}); } });
+  const pending = layer.bindNativeSourceClocks(f.native, f.level);
+  while (!waiting) await new Promise(resolve => setImmediate(resolve));
+  f.document.objects[0]!.transform.dx = 12; release();
+  await assert.rejects(pending, /placement changed during/);
+  assert.equal(layer.sourceClocks.frame('placed/fire', 'b'.repeat(64), 2), undefined);
+});
