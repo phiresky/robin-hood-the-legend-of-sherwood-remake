@@ -46,7 +46,7 @@ for tick in (range(0,88,3) if '--all-phases' in sys.argv[3:] else (0,24,39,66,87
    if mode=='crown':crop[src&wv&~fv&domain]=[255,150,30,255]
    panels.append(Image.fromarray(a).crop((300,350,750,800)))
   sheet=Image.new('RGB',(1350,480),(15,32,55));draw=ImageDraw.Draw(sheet)
-  for i,(im,label)in enumerate(zip(panels,('Original layers; ambient frame 0 illustrative','Visible residual: cyan missing / pink extra','Orange: inferred crown hides native-visible wood'))):sheet.paste(im,(450*i,30));draw.text((450*i+5,8),label,fill='white')
+  for i,(im,label)in enumerate(zip(panels,('Original layers; ambient frame 0 illustrative','Visible residual: cyan missing / pink extra','Orange: crown depth hides native-visible wood'))):sheet.paste(im,(450*i,30));draw.text((450*i+5,8),label,fill='white')
   sheet.save(O/f'phase-{tick:03d}.png')
 report=dict(status='DIAGNOSTIC_NOT_MOTION_ACCEPTANCE',draw_order=['target27','target28','animation5','target29','animation2'],ambient_phase='All independent frame pairs bounded; illustration uses frame zero, not synchronized activation.',canonical_canopy_ownership={'animation2':[24,25,26,27,28,29,30],'animation5':[0,1,2,3,4,5,6,7,8,23]},limitations=['Native foreground pixels establish source visibility only; they are not a substitute for real scene depth.','Remaining visible residuals still require motion refinement.','Tree30 full-crown diagnostic does not include other canonical foreground trees.'],phases=rows)
 (O/'classification.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps([{k:v for k,v in r.items()if k!='phase_metrics'}for r in rows],indent=2))

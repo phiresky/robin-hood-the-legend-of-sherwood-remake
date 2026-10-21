@@ -1,11 +1,11 @@
 """Fit temporally regularized rigid source trajectories against visible native motion."""
 from pathlib import Path
-import json,sys
+import json,sys,shutil
 import numpy as np
 from scipy.spatial import ConvexHull
 from PIL import Image
 R=Path.cwd();sys.path.insert(0,str(R/'level-editor/refinement'));from render_slots import acquire,release
-D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';O=D/'native-visible-relative-fit-oct20-v2';O.mkdir(exist_ok=False)
+D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';O=D/'native-visible-relative-fit-oct21-v4';O.mkdir(exist_ok=False)
 # Reuse the exact native foreground frame extraction without running its probe.
 helper=R/'level-editor/refinement/croisement02/probe_log_visible_translation_oct20.py';namespace={};exec(helper.read_text().split('records=[]')[0],namespace);weight=namespace['weight'];wood=namespace['wood']
 source=json.loads((D/'source-short-blunt-left-end-v46/fit.json').read_text());local=[np.array(v)-np.mean(v,axis=0)for v in source['custom_vertices']];motion=json.loads((D/'eighteen-native-shared-banklift-oct20-v2/motion.json').read_text());S=np.sin(np.deg2rad(35));C=np.cos(np.deg2rad(35));ray=np.array([0,S,C]);yy,xx=np.mgrid[:237,:256];base=np.stack([xx+390.5,-C*(yy+441.5),S*(yy+441.5)],axis=-1).reshape(-1,3)
@@ -21,8 +21,9 @@ def shift(dep,dx,dy):
  out=np.full(dep.shape,-np.inf);out[max(0,dy):min(237,237+dy),max(0,dx):min(256,256+dx)]=dep[max(0,-dy):min(237,237-dy),max(0,-dx):min(256,256-dx)];return out
 records=[];previous=np.zeros((18,2),int);acquire(directory=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots'))
 try:
+ available=int(next(l.split()[1]for l in Path('/proc/meminfo').read_text().splitlines()if l.startswith('MemAvailable:')))*1024;assert min(shutil.disk_usage(R).free,available)>10*1024**3
  for tick in range(0,88,3):
-  poses=next(s['poses']for s in motion['samples']if s['tick']==tick);deps=np.array([depth(v@np.array(p['rotation']).T+p['center'])for v,p in zip(local,poses)]);src=np.array(Image.open(D.parent/f'state-target-evidence/log-trap/full-motion/{tick:03d}.png'))[:,:,3]>0;limit=min(20,2*tick,2*(87-tick));offsets=np.clip(previous,-limit,limit) if tick not in (0,87) else np.zeros((18,2),int);current=np.array([shift(dep,*offset)for dep,offset in zip(deps,offsets)])
+  poses=next(s['poses']for s in motion['samples']if s['tick']==tick);deps=np.array([depth(v@np.array(p['rotation']).T+p['center'])for v,p in zip(local,poses)]);src=np.array(Image.open(D.parent/f'state-target-evidence/log-trap/full-motion/{tick:03d}.png'))[:,:,3]>0;limit=min(40,2*tick,2*(87-tick));offsets=np.clip(previous,-limit,limit) if tick not in (0,87) else np.zeros((18,2),int);current=np.array([shift(dep,*offset)for dep,offset in zip(deps,offsets)])
   def metrics(union):
    vis=np.isfinite(union)&(union>wood+1e-5);return float((weight*(src&~vis)).sum()),float((weight*(vis&~src)).sum())
   baseline=metrics(deps.max(axis=0))

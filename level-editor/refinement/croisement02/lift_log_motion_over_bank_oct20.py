@@ -1,6 +1,6 @@
 """Infer smooth camera-depth clearance above the bank without altering projected paths."""
 from pathlib import Path
-import sys,json,hashlib
+import sys,json,hashlib,shutil
 import numpy as np
 from scipy.spatial import ConvexHull
 R=Path.cwd();D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';B=D.parent/'physical-trap-motion-oct13-v1';sys.path[:0]=[str(R/'level-editor/refinement'),str(B)];from terrain_triangle_clearance import Terrain
@@ -11,6 +11,7 @@ def gap(v,i):
  return lower if lower>=-.00001 else float(terrain.clearance(v,faces[i]))
 acquire(directory=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots'))
 try:
+ available=int(next(l.split()[1]for l in Path('/proc/meminfo').read_text().splitlines()if l.startswith('MemAvailable:')))*1024;assert min(shutil.disk_usage(R).free,available)>10*1024**3
  for iteration in range(4):
   failures=0
   for t,sample in enumerate(m['samples']):
