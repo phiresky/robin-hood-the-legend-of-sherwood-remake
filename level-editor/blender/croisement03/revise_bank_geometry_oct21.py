@@ -166,6 +166,13 @@ def revise_bank(name, mesh, visible, rim_skirt, params, sparse_tiles=(), shade=N
     clamp = walk_top & (np.abs(dd0) > params['walk_depth_clamp'])
     m['V'][clamp] = V_before[clamp] + (np.clip(dd0[clamp], -params['walk_depth_clamp'], params['walk_depth_clamp']))[:, None] * VIEW
     report['walk_top_vertices_clamped'] = int(clamp.sum())
+    if params.get('global_depth_clamp'):
+        # every relaxed vertex limited to the walk tolerance (bounded gameplay delta everywhere)
+        g = params['global_depth_clamp']
+        dd1 = (m['V'] - V_before) @ VIEW
+        gc = np.abs(dd1) > g
+        m['V'][gc] = V_before[gc] + np.clip(dd1[gc], -g, g)[:, None] * VIEW
+        report['vertices_clamped_to_global_tolerance'] = int(gc.sum())
     below = m['V'][:, 2] < params['ground_z']
     if below.any():
         t = (params['ground_z'] - m['V'][below, 2]) / S
