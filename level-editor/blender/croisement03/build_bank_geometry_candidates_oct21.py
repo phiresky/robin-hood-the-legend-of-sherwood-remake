@@ -44,7 +44,8 @@ def guard():
 
 def stage_mesh(name):
     z = np.load(stage / (name.replace(' ', '-').replace('.001', '') + '.npz'), allow_pickle=True)
-    return z['V'], [list(map(int, f)) for f in z['F']], [np.asarray(u, float) for u in z['UV']], z['MAT'], z['ORIG']
+    smooth = z['SMOOTH'] if 'SMOOTH' in z.files else None
+    return z['V'], [list(map(int, f)) for f in z['F']], [np.asarray(u, float) for u in z['UV']], z['MAT'], z['ORIG'], smooth
 
 
 guard()
@@ -62,7 +63,7 @@ try:
     report = {'model_sha256_source': pin, 'objects': {}}
     for gid, name in GROUPS.items():
         o = scene.objects[name]
-        Vw, F, UV, MAT, ORIG = stage_mesh(name)
+        Vw, F, UV, MAT, ORIG, SMOOTH = stage_mesh(name)
         inv = o.matrix_world.inverted()
         Vl = [tuple(inv @ __import__('mathutils').Vector(v)) for v in Vw]
         me = bpy.data.meshes.new(name + ' geometry revision oct21')
@@ -78,7 +79,18 @@ try:
         me.materials.clear()
         for m in (mat_unknown, mat_exact):
             me.materials.append(m)
-        mi = np.array([1 if MAT[i] == 1 else 0 for i in range(len(F))], np.int32)
+        if (MAT == 2).any():
+            # provisional neutral stone for rebuilt context masses: appearance is a separate,
+            # pending scope (this is not a texture)
+            prov = bpy.data.materials.get('Provisional neutral stone (appearance pending)')
+            if prov is None:
+                prov = bpy.data.materials.new('Provisional neutral stone (appearance pending)')
+                prov.use_nodes = True
+                bsdf = next(n for n in prov.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+                bsdf.inputs['Base Color'].default_value = (0.36, 0.33, 0.29, 1.0)
+                bsdf.inputs['Roughness'].default_value = 0.9
+            me.materials.append(prov)
+        mi = np.array([int(MAT[i]) if MAT[i] in (1, 2) else 0 for i in range(len(F))], np.int32)
         me.polygons.foreach_set('material_index', mi.tolist())
         uvname = old.uv_layers.active.name if old.uv_layers.active else 'UVMap'
         uvl = me.uv_layers.new(name=uvname)
@@ -89,6 +101,8 @@ try:
         # smooth shading only on revised inferred surface; an unchanged group keeps its flat faces
         unchanged = bool((ORIG == np.arange(len(F))).all()) and len(F) == len(old.polygons)
         smooth = np.array([MAT[i] == 0 and not unchanged for i in range(len(F))], bool)
+        if SMOOTH is not None:
+            smooth = np.asarray(SMOOTH, bool)
         me.polygons.foreach_set('use_smooth', smooth.tolist())
         # second UV layer: smart projection of the inferred faces only
         inf = me.uv_layers.new(name='Inferred surface unwrap')
@@ -100,7 +114,7 @@ try:
         bpy.ops.object.mode_set(mode='EDIT')
         bm = bmesh.from_edit_mesh(me)
         for f in bm.faces:
-            f.select = bool(mi[f.index] == 0)
+            f.select = bool(mi[f.index] != 1)
         bmesh.update_edit_mesh(me)
         bpy.ops.uv.smart_project(angle_limit=1.15192, island_margin=0.002, scale_to_bounds=True)
         bpy.ops.object.mode_set(mode='OBJECT')

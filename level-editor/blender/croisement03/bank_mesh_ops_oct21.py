@@ -313,3 +313,42 @@ def boundary_cycles(F, Vpos):
 
 def smooth_cycle(P, sigma):
     return np.stack([gaussian_filter1d(P[:, k], sigma, mode='wrap') for k in range(P.shape[1])], 1)
+
+
+def _seg_tri(P0, P1, A, B, Cc, eps=1e-9):
+    """Vectorised segment (P0,P1) vs triangle (A,B,Cc) intersection test (Moller-Trumbore)."""
+    d = P1 - P0
+    e1, e2 = B - A, Cc - A
+    p = np.cross(d, e2)
+    det = np.einsum('ij,ij->i', e1, p)
+    ok = np.abs(det) > eps
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    t0 = P0 - A
+    u = np.einsum('ij,ij->i', t0, p) * inv
+    q = np.cross(t0, e1)
+    v = np.einsum('ij,ij->i', d, q) * inv
+    t = np.einsum('ij,ij->i', e2, q) * inv
+    return ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)
+
+
+def tri_tri_pairs(TA, TB, chunk=200000):
+    """Index pairs (i, j) of intersecting triangles TA[i] (n,3,3) and TB[j] (m,3,3)."""
+    loA, hiA = TA.min(1), TA.max(1)
+    loB, hiB = TB.min(1), TB.max(1)
+    out = []
+    order = np.argsort(loB[:, 0])
+    sl = loB[order, 0]
+    for i in range(len(TA)):
+        k = np.searchsorted(sl, hiA[i, 0], side='right')
+        cand = order[:k]
+        cand = cand[(hiB[cand] >= loA[i]).all(1) & (loB[cand] <= hiA[i]).all(1)]
+        if not len(cand):
+            continue
+        A = np.repeat(TA[i][None], len(cand), 0)
+        Bt = TB[cand]
+        hit = np.zeros(len(cand), bool)
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            hit |= _seg_tri(A[:, a], A[:, b], Bt[:, 0], Bt[:, 1], Bt[:, 2])
+            hit |= _seg_tri(Bt[:, a], Bt[:, b], A[:, 0], A[:, 1], A[:, 2])
+        out.extend((i, int(j)) for j in cand[hit])
+    return out

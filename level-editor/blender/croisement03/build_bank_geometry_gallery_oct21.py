@@ -1,8 +1,8 @@
 """Grouped review gallery for the Croisement03 bank geometry candidates (no approval, no publication).
 
-Usage: python3 build_bank_geometry_gallery_oct21.py <revision dir> <self-review.json>
+Usage: python3 build_bank_geometry_gallery_oct21.py <revision dir> <self-review.json> [round, default v1]
 
-Writes <revision dir>/gallery/{index.html, manifest.json, assets/<card>/...}. One card per bank
+Writes <revision dir>/gallery[-<round>]/{index.html, manifest.json, assets/<card>/...}. One card per bank
 group, scope "geometry of bank group <id> candidate <sha256>", user_approval false. Cards the
 self-review marks HELD are listed with reasons and are not offered for a decision.
 """
@@ -15,15 +15,16 @@ GROUPS = {'group-052': 'Candidate bank 52', 'group-053': 'Candidate bank 53', 'g
           'group-097': 'building-097.001'}
 
 
-def main(rev, review_path):
+def main(rev, review_path, ver='v1'):
     rev = Path(rev)
-    out = rev / 'gallery'
+    out = rev / ('gallery' if ver == 'v1' else f'gallery-{ver}')
+    ck = 'checks' if ver == 'v1' else f'checks-{ver}'
     assert not out.exists(), out
     review = json.loads(Path(review_path).read_text())
-    build = json.loads((rev / 'candidates-v1/build-report.json').read_text())
-    cpu = json.loads((rev / 'checks/cpu-preservation-v1.json').read_text())
-    bl = json.loads((rev / 'checks/blender-verification-v1.json').read_text())
-    revision = json.loads((rev / 'stage-v1/revision-report.json').read_text())
+    build = json.loads((rev / f'candidates-{ver}/build-report.json').read_text())
+    cpu = json.loads((rev / f'{ck}/cpu-preservation-{ver}.json').read_text())
+    bl = json.loads((rev / f'{ck}/blender-verification-{ver}.json').read_text())
+    revision = json.loads((rev / f'stage-{ver}/revision-report.json').read_text())
     (out / 'assets').mkdir(parents=True)
     files = {}
 
@@ -37,20 +38,20 @@ def main(rev, review_path):
         return rel
 
     shared = 'bank-geometry-shared'
-    native = put(shared, rev / 'sheets-v1/original-camera-preservation.png')
-    whole = put(shared, rev / 'sheets-v1/whole-before-after-solid.png')
-    whole8 = put(shared, rev / 'sheets-v1/whole-candidate-solid8.png')
-    ev = [put(shared, rev / 'checks/cpu-preservation-v1.json'), put(shared, rev / 'checks/blender-verification-v1.json'),
-          put(shared, rev / 'stage-v1/revision-report.json'), put(shared, rev / 'candidates-v1/build-report.json'),
-          put(shared, rev / 'candidates-v1/atlas-layout.json', 'candidate-atlas-layout.json'), put(shared, rev / 'frames-v1.json'), put(shared, review_path)]
+    native = put(shared, rev / f'sheets-{ver}/original-camera-preservation.png')
+    whole = put(shared, rev / f'sheets-{ver}/whole-before-after-solid.png')
+    whole8 = put(shared, rev / f'sheets-{ver}/whole-candidate-solid8.png')
+    ev = [put(shared, rev / f'{ck}/cpu-preservation-{ver}.json'), put(shared, rev / f'{ck}/blender-verification-{ver}.json'),
+          put(shared, rev / f'stage-{ver}/revision-report.json'), put(shared, rev / f'candidates-{ver}/build-report.json'),
+          put(shared, rev / f'candidates-{ver}/atlas-layout.json', 'candidate-atlas-layout.json'), put(shared, rev / f'frames-{ver}.json'), put(shared, review_path)]
     cards, held = [], []
     rc = bl['raycast']
     for gid, name in GROUPS.items():
-        glb = rev / f'candidates-v1/{gid}.glb'
-        blend = rev / f'candidates-v1/{gid}.blend'
+        glb = rev / f'candidates-{ver}/{gid}.glb'
+        blend = rev / f'candidates-{ver}/{gid}.blend'
         gsha = sha(glb)
         card = f'croisement03-bank-{gid}-geometry'
-        imgs = [put(card, rev / f'sheets-v1/{gid}-candidate-solid8.png'), put(card, rev / f'sheets-v1/{gid}-before-after-solid.png')]
+        imgs = [put(card, rev / f'sheets-{ver}/{gid}-candidate-solid8.png'), put(card, rev / f'sheets-{ver}/{gid}-before-after-solid.png')]
         rv = review['groups'][gid]
         per = cpu['counts']['per_group_native'][name]
         inter = bl['intersections'][name]
@@ -76,6 +77,9 @@ def main(rev, review_path):
                                                                 'Original game camera: art, before/after textured+solid, per-pixel preservation map',
                                                                 'All seven groups before/after, same cameras'],
              'evidence': ev, 'user_approval': False}
+        if rv.get('appearance_note'):
+            c['appearance_note'] = rv['appearance_note']
+            c['scopes'].append({'kind': 'not-requested', 'text': rv['appearance_note']})
         if rv['status'] == 'HELD':
             c['hold_reasons'] = rv['hold_reasons']
             held.append(card)
@@ -103,7 +107,7 @@ def main(rev, review_path):
          'article{margin:32px 0;padding:20px;border:1px solid #668196}figure{margin:12px 0}figcaption,small{color:#c0ced9}a{color:#9ed7fa}code{color:#ffe7a8;word-break:break-all}'
          '.scope{border-left:4px solid #9ed7fa;padding-left:10px;margin:8px 0}.hold{border-color:#ffb36b}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #668196;padding:3px 6px}'
          'ul{margin:6px 0}</style>',
-         f'<h1>Crossings03 bank: geometry candidates for the seven bank groups ({len(cards)} cards, {len(held)} held)</h1>',
+         f'<h1>Crossings03 bank: geometry candidates {e(ver)} for the seven bank groups ({len(cards)} cards, {len(held)} held)</h1>',
          '<p>Candidates only. Nothing here is published or approved; no approval is recorded or inferred. Each card names one candidate GLB by sha256 and asks only for a <b>geometry</b> decision. '
          'Appearance of gray (unclassified inferred) surfaces, further source assignment and the fill input are separate later decisions. Solid sheets: view 0, top-left, is the original game camera; navy background; BEFORE = approved-source worker <code>'
          + e(build['model_sha256_source']) + '</code> rendered through the same cameras.</p>',
@@ -125,6 +129,8 @@ def main(rev, review_path):
         h.append(f'<p>GLB <code>{e(c["candidate_model"])}</code><br>editable master <code>{e(c["editable_master"])}</code> (<code>{c["editable_master_sha256"][:16]}</code>)</p>')
         h.append('<p><b>What changed:</b> ' + e(c['what_changed']) + '</p>')
         h.append('<p><b>Self-review:</b> ' + e(c['self_review']) + '</p>')
+        if c.get('appearance_note'):
+            h.append('<p class="scope hold"><b>Appearance (separate, pending scope):</b> ' + e(c['appearance_note']) + '</p>')
         if hold:
             h.append('<p><b>Held because:</b></p><ul>' + ''.join(f'<li>{e(r)}</li>' for r in c['hold_reasons']) + '</ul>')
         k = c['checks']
@@ -141,4 +147,4 @@ def main(rev, review_path):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

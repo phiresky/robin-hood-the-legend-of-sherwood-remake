@@ -1,6 +1,6 @@
 """Compose review sheets for the bank geometry revision (PIL only).
 
-Usage: python3 compose_bank_geometry_sheets_oct21.py <renders dir> <revision dir> <stage dir> <out dir>
+Usage: python3 compose_bank_geometry_sheets_oct21.py <renders dir> <revision dir> <stage dir> <out dir> [checks dir]
 
 Per target: candidate 8-view SOLID sheet (4x2, view0 = original game camera, top-left, navy
 background) and a before/after sheet (approved row block above candidate block, identical
@@ -44,8 +44,9 @@ def grid(paths, labels, title):
     return sheet
 
 
-def main(renders, rev, stage, out):
+def main(renders, rev, stage, out, checks=None):
     renders, rev, out = Path(renders), Path(rev), Path(out)
+    checks = Path(checks) if checks else rev / 'checks'
     out.mkdir(parents=True, exist_ok=False)
     frames = json.loads((renders / 'candidate/renders.json').read_text())['records']
     targets = sorted({f['target'] for f in frames if not f['key'].startswith('native')})
@@ -71,8 +72,8 @@ def main(renders, rev, stage, out):
     sol = on_navy(renders / 'candidate/native-solid.png')
     atex = on_navy(renders / 'approved/native-textured.png')
     asol = on_navy(renders / 'approved/native-solid.png')
-    owners = np.load(rev / 'checks/cpu-preservation-v1.owners.npy')
-    pres = json.loads((rev / 'checks/cpu-preservation-v1.json').read_text())
+    owners = np.load(next(checks.glob('cpu-preservation-*.owners.npy')))
+    pres = json.loads(next(p for p in checks.glob('cpu-preservation-*.json') if not p.name.endswith('.log')).read_text())
     w, h = src.size
     pm = np.zeros((h, w, 3), np.uint8)
     pm[:] = NAVY
@@ -111,4 +112,4 @@ def main(renders, rev, stage, out):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])

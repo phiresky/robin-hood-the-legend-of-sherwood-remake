@@ -29,6 +29,7 @@ BANKS = ['Candidate bank 52', 'Candidate bank 53', 'Candidate bank 54']
 CONTEXT = ['building-094.001', 'building-095.001', 'building-096.001', 'building-097.001']
 ALL = BANKS + CONTEXT
 CLOSURE = -2
+LAST_V_BEFORE = {}  # pre-relaxation positions per bank (read by later revisions)
 
 
 def mesh_tris(mesh):
@@ -67,7 +68,7 @@ def native_raster(meshes, extra=()):
     return face, depth, base
 
 
-def revise_bank(name, mesh, visible, rim_skirt, params, sparse_tiles=(), shade=None):
+def revise_bank(name, mesh, visible, rim_skirt, params, sparse_tiles=(), shade=None, frozen=None):
     """sparse_tiles: approved-worker face ids of large flat exact-source facets (> 40 source px;
     the small dense facets of the earlier relief stay fixed as anchors). They are refined and
     moved along the view ray like unclassified faces: every sub-face keeps the parent's tile
@@ -75,6 +76,9 @@ def revise_bank(name, mesh, visible, rim_skirt, params, sparse_tiles=(), shade=N
     report = {}
     sparse = np.zeros(len(mesh['F']), bool)
     sparse[list(sparse_tiles)] = True
+    if frozen is not None:
+        # faces kept exactly as approved (e.g. touching neighbour models): never refined or moved
+        sparse &= ~frozen
     # 1. remove the hidden skirt/bottom component
     keep = ~rim_skirt
     m = ops.subset(mesh, keep)
@@ -83,9 +87,13 @@ def revise_bank(name, mesh, visible, rim_skirt, params, sparse_tiles=(), shade=N
     # 2. triangulate native-visible unclassified ngons
     sp = sparse[keep]
     tri_sel = ((m['MAT'] == 0) | sp) & vis
+    if frozen is not None:
+        tri_sel &= ~frozen[keep]
     m = ops.triangulate_faces(m, tri_sel)
     vis = np.isin(m['ORIG'], mesh['ORIG'][visible]) & ((m['MAT'] == 0) | np.isin(m['ORIG'], np.nonzero(sparse)[0]))
-    report['large_flat_exact_source_faces_relaxed'] = int(len(sparse_tiles))
+    if frozen is not None:
+        vis &= ~np.isin(m['ORIG'], np.nonzero(frozen)[0])
+    report['large_flat_exact_source_faces_relaxed'] = int(sparse.sum())
     # 3. refine visible unclassified faces
     region = vis & np.array([len(f) == 3 for f in m['F']])
     m, region = ops.refine(m, region, params['max_edge'])
@@ -115,6 +123,7 @@ def revise_bank(name, mesh, visible, rim_skirt, params, sparse_tiles=(), shade=N
     report['free_vertices'] = int(free.sum())
     scr = project(m['V'])
     V_before = m['V'].copy()
+    LAST_V_BEFORE[name] = V_before
     # Laplacian over front-facing (source-camera) faces only, so hidden layers never couple
     faces_for_lap = []
     complete = np.ones(nV, bool)
@@ -175,7 +184,7 @@ def _interp_cycle(t, P, u):
     return np.stack([np.interp(u, tt, PP[:, k]) for k in range(P.shape[1])], 1)
 
 
-def build_closure(m, params, hidden_fn=None, other_depth=None, clear_pts=None):
+def build_closure(m, params, hidden_fn=None, other_depth=None, clear_pts=None, clear_tree=None):
     """Close every open boundary cycle with a rounded rock closure down to the ground plane.
 
     Large cycles: the exact rim is zipped to a resampled, arc-length smoothed shoulder ring; the
@@ -255,6 +264,30 @@ def build_closure(m, params, hidden_fn=None, other_depth=None, clear_pts=None):
                     if want[j] > room:
                         back[j] *= room / want[j]
             back = np.minimum(back, ops.smooth_cycle(back[:, None], 3.0)[:, 0])
+        # later rounds: batter in every direction (dir_xy = outward normal) with seeded noise
+        all_dir = params.get('all_dir', False)
+        dir_xy = nrm if all_dir else np.c_[np.zeros(mcount), np.ones(mcount)]
+        if all_dir:
+            back = np.full(mcount, params['batter_scale'], float)
+        if params.get('noise_seed') is not None:
+            rng = np.random.default_rng(params['noise_seed'])
+            u0 = np.arange(mcount) / mcount
+            nz = sum(np.sin(2 * np.pi * (f * u0 + rng.random())) / f ** 0.6 for f in (3, 7, 15, 31))
+            back = back * (1 + 0.35 * nz / np.abs(nz).max())
+        if clear_tree is not None:
+            tree, pts = clear_tree
+            for _ in range(6):
+                worst = np.zeros(mcount, bool)
+                for k in range(1, K + 1):
+                    zk = Su[:, 2] - Hz * h[k]
+                    q = np.c_[Su[:, :2] + dir_xy * (Hz * o[k] * back)[:, None], zk]
+                    d, _ = tree.query(q)
+                    worst |= d < params['clearance']
+                if not worst.any():
+                    break
+                back = np.where(worst, back * 0.5, back)
+                back = np.minimum(back, ops.smooth_cycle(back[:, None], 2.0)[:, 0])
+            rep['clearance_limited_samples'] = rep.get('clearance_limited_samples', 0) + int((back < 0.99 * params['batter_scale']).sum())
 
         # view-ray extent: to the ground, or just past the next surface behind (other groups)
         t_ground = Hz / S
@@ -271,7 +304,7 @@ def build_closure(m, params, hidden_fn=None, other_depth=None, clear_pts=None):
             # rounded battered drop, blended (wv) with a drop along the source view ray that ends
             # on the ground or embedded in the surface behind
             z = Su[:, 2] - Hz * h[k] if k < K else np.full(mcount, params['ground_z'])
-            a = np.c_[Su[:, 0], Su[:, 1] + Hz * o[k] * back, z]
+            a = np.c_[Su[:, :2] + dir_xy * (Hz * o[k] * back)[:, None], z]
             b = Su + (t_end * h[k])[:, None] * VIEW
             # a view-ray drop is edge-on to the source camera: tuck it a fraction of a pixel inside
             # the shell footprint so grazing rays at the silhouette never prefer it
@@ -372,6 +405,15 @@ def hidden_skirt_component(mesh, hits):
     _, lab = connected_components(A, directed=False)
     base = np.array([Hm[f] and V[mesh['F'][f], 2].min() < 0.5 for f in range(nf)])
     D = np.isin(lab, np.unique(lab[base])) & Hm
+    return protect_strands(mesh, D)
+
+
+def protect_strands(mesh, D):
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    nf = len(mesh['F'])
+    V = mesh['V']
+    D = D.copy()
     # never strand shell fragments: give back removed faces around kept pieces that would no
     # longer connect to the main shell or the ground
     v2f = [[] for _ in range(len(V))]
@@ -658,11 +700,12 @@ def assigned_pixel_mask(layout_path, atlas_path):
     return mask
 
 
-def repair_visibility(new, assigned, protect=(), max_iter=25, margin=0.75):
+def repair_visibility(new, assigned, protect=(), max_iter=25, margin=0.75, max_total=None, ground_fallback=True):
     """Push inferred closure vertices (never exact-source ones) away from the source camera, along
     the view ray, wherever an inferred face became the first hit on an assigned (or protected)
     pixel. Footprints are unchanged; only depth order is restored. Returns a report."""
     names = list(new)
+    pushed_total = {}
     rep = {'iterations': 0, 'vertices_pushed': 0, 'max_push': 0.0}
     for it in range(max_iter):
         scr, T, own, obj = [], [], [], []
@@ -709,10 +752,21 @@ def repair_visibility(new, assigned, protect=(), max_iter=25, margin=0.75):
             gap = min(gap, 6.0)
             for v in m['F'][f]:
                 if not used_tile[v]:
-                    p = m['V'][v] + VIEW * gap
+                    if max_total is not None:
+                        key_v = (n, int(v))
+                        done = pushed_total.get(key_v, 0.0)
+                        if done >= max_total:
+                            continue
+                        g = min(gap, max_total - done)
+                        pushed_total[key_v] = done + g
+                    else:
+                        g = gap
+                    p = m['V'][v] + VIEW * g
                     if p[2] < 0:
+                        if not ground_fallback:
+                            continue
                         # stay on the ground: move straight back instead (still deeper)
-                        p = m['V'][v] + np.array([0.0, gap / C, 0.0])
+                        p = m['V'][v] + np.array([0.0, g / C, 0.0])
                     m['V'][v] = p
                     moved += 1
                     rep['max_push'] = max(rep['max_push'], float(gap))
