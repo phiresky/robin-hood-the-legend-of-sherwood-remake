@@ -82,6 +82,9 @@ def main(rev, review_path, ver='v1'):
             c['scopes'].append({'kind': 'not-requested', 'text': rv['appearance_note']})
         if rv['status'] == 'HELD':
             c['hold_reasons'] = rv['hold_reasons']
+            for k in ('constraint_conflict', 'unblocking_decision'):
+                if rv.get(k):
+                    c[k] = rv[k]
             held.append(card)
         cards.append(c)
     for x in review.get('extra_cards', []):
@@ -141,6 +144,9 @@ def main(rev, review_path, ver='v1'):
             h.append('<p class="scope hold"><b>Appearance (separate, pending scope):</b> ' + e(c['appearance_note']) + '</p>')
         if hold:
             h.append('<p><b>Held because:</b></p><ul>' + ''.join(f'<li>{e(r)}</li>' for r in c['hold_reasons']) + '</ul>')
+            if c.get('constraint_conflict'):
+                h.append('<p><b>Conflicting constraint:</b> ' + e(c['constraint_conflict']) + '</p>')
+                h.append('<p><b>Decision that would unblock it:</b> ' + e(c['unblocking_decision']) + '</p>')
         k = c['checks']
         if k is None:
             for img, lab in zip(c['images'], c.get('image_labels', [])):
