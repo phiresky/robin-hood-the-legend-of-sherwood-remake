@@ -1,0 +1,477 @@
+{
+ "scopes": [
+  {
+   "kind": "fill-input",
+   "title": "1. Appearance \u2014 fill INPUTS (Trees 02\u201309)",
+   "note": "Approving an input permits one paid generation; it approves no appearance."
+  },
+  {
+   "kind": "wind",
+   "title": "2. Wind / native canopy animation binding (7 unbound animations)",
+   "note": "Exact native frames only. Arbre05 (Tree18) and Arbre06 (trio) are already bound."
+  },
+  {
+   "kind": "integration",
+   "title": "3. Integration decisions (Trees 02\u201309)",
+   "note": "Policy/mapping only; no install happens until appearance is approved."
+  }
+ ],
+ "cards": [
+  {
+   "id": "croisement03-tree02-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree02 (groups 006) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree02 model, referenced to its own 377 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Unknown wood \u2248 76.8% of 11405 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "377 native bark samples already on the model (from tree02-bark-proposal-v1; root PASS) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre08; excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card."
+   ],
+   "images": [
+    "sheets/tree02-domain.png",
+    "sheets/tree02-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree02-isolated-prototype-v7/worker.blend"
+   ],
+   "model_sha256": [
+    "63d1308cc5ed95b188c182501a80694f7dae56e79a1e7c88bab3ec7691b1e9a8"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree02.json",
+    "renders/tree02/stats.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-tree03-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree03 (groups 007) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree03 model, referenced to its own 1090 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Unknown wood \u2248 70.4% of 21700 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "1090 native bark samples already on the model (from tree03-bark-proposal-v1; root PASS) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre08; excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card."
+   ],
+   "images": [
+    "sheets/tree03-domain.png",
+    "sheets/tree03-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree03-ridge-leaf-derivative-v2/worker.blend"
+   ],
+   "model_sha256": [
+    "d785afe9f8f47b4f8c7582925876823ccab100ee36b162cafa7627bc71bc754d"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree03.json",
+    "renders/tree03/stats.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-tree04-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree04 (groups 008/009/010) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree04 model, referenced to its own 708 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Unknown wood \u2248 83.8% of 23019 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "708 native bark samples already on the model (from tree04-bark-proposal-v1; NOT root-reviewed (carried only by the approved geometry)) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre07; excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card.",
+    "The bark samples of this tree were never separately root-reviewed as a source classification; approving this card also accepts them as fill reference."
+   ],
+   "images": [
+    "sheets/tree04-domain.png",
+    "sheets/tree04-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree04-crown-prototype-v1/worker.blend"
+   ],
+   "model_sha256": [
+    "d20c52cb8ba0c0cbf33949bca15da63de1b12e83ab9276bf481c7ffd0f925db3"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree04.json",
+    "renders/tree04/stats.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-tree05-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree05 (groups 011/014 (+012 open)) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree05 model, referenced to its own 1138 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Unknown wood \u2248 77.1% of 33079 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "1138 native bark samples already on the model (from tree05-bark-proposal-v2; root ACCEPT) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre07; excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card."
+   ],
+   "images": [
+    "sheets/tree05-domain.png",
+    "sheets/tree05-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree05-crown-prototype-v5/worker.blend"
+   ],
+   "model_sha256": [
+    "aa35ee3e30ee69c84d5960a50c9e8dda24e29c94ebf8d2e656e6fb8f9f8f4d39"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree05.json",
+    "renders/tree05/stats.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-tree06-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree06 (groups 013) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree06 model, referenced to its own 543 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Unknown wood \u2248 76.6% of 12192 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "543 native bark samples already on the model (from tree06-bark-proposal-v3; root ACCEPT (175 px reserved to Tree05)) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre07; excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card."
+   ],
+   "images": [
+    "sheets/tree06-domain.png",
+    "sheets/tree06-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree06-crown-prototype-v4/worker.blend"
+   ],
+   "model_sha256": [
+    "3fcb08513d379132175b186beca403b6c735b498faf9919a11f217a1dca81b9a"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree06.json",
+    "renders/tree06/stats.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-tree07-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree07 (groups 015/016/017) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree07 model, referenced to its own 2546 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Unknown wood \u2248 72.0% of 41985 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "2546 native bark samples already on the model (from tree07-bark-proposal-v1; root PASS) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre07; excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card."
+   ],
+   "images": [
+    "sheets/tree07-domain.png",
+    "sheets/tree07-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree07-crown-prototype-v3/worker.blend"
+   ],
+   "model_sha256": [
+    "44354db82586eb51b7e219da7c4579d6741112a101ea4f42a5475d01921d5a86"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree07.json",
+    "renders/tree07/stats.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-tree08-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree08 (groups 018) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree08 model, referenced to its own 370 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Base is the root-reviewed metadata-only derivative e6df0192 of approved 1d778f8c (only 9 asset_group values corrected tree-09\u2192tree-08; geometry/material/image hashes equal).",
+    "Unknown wood \u2248 80.0% of 11984 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "370 native bark samples already on the model (from tree08-bark-proposal-v1; NOT root-reviewed) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre06 (installed native sprite); excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card.",
+    "The bark samples of this tree were never separately root-reviewed as a source classification; approving this card also accepts them as fill reference.",
+    "Views rendered from the approved bytes 1d778f8c (identical meshes/materials/images to the pinned derivative)."
+   ],
+   "images": [
+    "sheets/tree08-domain.png",
+    "sheets/tree08-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree08-metadata-derivative-v2/worker.blend"
+   ],
+   "model_sha256": [
+    "e6df0192515641e919b330d8a3c0c0132ed9bb0d57aed56a02d2b1201706cda6"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree08.json",
+    "renders/tree08/stats.json",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree08-metadata-derivative-v2/root-review.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-tree09-wood-fill-input",
+   "scope_kind": "fill-input",
+   "title": "Crossings03 Tree09 (groups 019) \u2014 unknown wood bark fill INPUT",
+   "scope": "Texture-fill input only: generate bark for the unknown (alpha-0) texels of the wood material of the approved Tree09 model, referenced to its own 146 native bark samples. Known texels, crown, UVs and geometry unchanged.",
+   "asks": "Approve this generation input (no appearance is approved yet).",
+   "notes": [
+    "Approved geometry (receipt approved-hub-v17-v23-plus-two-v1, sha256 ca25ba93\u2026) \u2014 this card does not touch geometry.",
+    "Unknown wood \u2248 86.6% of 5736 sq map-px wood surface (24-sample area-weighted estimate); magenta in the domain views.",
+    "146 native bark samples already on the model (from tree09-bark-proposal-v1; NOT root-reviewed) are the colour/texture reference and stay byte-exact.",
+    "Crown leaves are frame-0 pixels of native Arbre06 (installed native sprite); excluded here (wind/crown cards decide them).",
+    "Approval allows one OpenRouter generation for this tree; the baked result returns as a separate appearance card.",
+    "The bark samples of this tree were never separately root-reviewed as a source classification; approving this card also accepts them as fill reference."
+   ],
+   "images": [
+    "sheets/tree09-domain.png",
+    "sheets/tree09-textured.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/restart2/tree09-crown-prototype-v2/worker.blend"
+   ],
+   "model_sha256": [
+    "a1f42a5db58998c5303d6e963d951a7097092de6e3fb25266d34e8a51fd1bb31"
+   ],
+   "evidence": [
+    "inspect/wood-stats-tree09.json",
+    "renders/tree09/stats.json"
+   ],
+   "self_review": "Viewed native crop, bark-sample overlay and all 8 domain + 8 textured saved views: unknown domain = stems/branches only, known samples sit on the visible native stems, no crown texels in the domain."
+  },
+  {
+   "id": "croisement03-native-arbre01-wind-binding",
+   "scope_kind": "wind",
+   "title": "Crossings03 native Arbre01 canopy \u2014 wind/animation binding",
+   "scope": "Bind the exact native Arbre01 sprite (14 frames, delay [3]) as a scenery-animation asset croisement03-native-arbre01 like the installed Arbre06: anchor [1259.0, 811.0, 100], centre [175.0, 200.0], display polyline [[1069, 824], [1404, 820]] (native), forceDisplay, shadow (blit_type 1), driven by the automatic scenery clock. No synthesis; exact source frames only.",
+   "asks": "Option A (recommended, Arbre06 precedent): bind as above. Option B: leave unbound (static 3D only, no wind). Option C: Tree18-style per-phase 3D source fronts (new geometry + synthesis later). Reply A, B or C.",
+   "notes": [
+    "Overlaps (screen-space, union of all frames, binary native masks): tree-25. Union 18525 px; own canopy mask 116 covers 14116 px.",
+    "Anchor rule = the editor's recoverSceneryAnimation; it reproduces the installed Arbre06 placement (915,200,100) exactly.",
+    "Images: frames 0/4/9 composited on the static map at native position (frame 0 top-left = original game camera); last panel: white = animation union, colours = overlapped owner masks.",
+    "Tree25 (installed, approved static geometry/appearance) is the owner; saved Tree25 view 0 is shown for comparison."
+   ],
+   "images": [
+    "sheets/anim-Arbre01.png",
+    "sheets/tree25-view0.png"
+   ],
+   "evidence": [
+    "inspect/native-canopy-binding-parameters.json",
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-native-arbre02-wind-binding",
+   "scope_kind": "wind",
+   "title": "Crossings03 native Arbre02 canopy \u2014 wind/animation binding",
+   "scope": "Bind the exact native Arbre02 sprite (14 frames, delay [3]) as a scenery-animation asset croisement03-native-arbre02 like the installed Arbre06: anchor [904.0, 581.0, 100], centre [250.0, 250.0], display polyline [[567, 649], [1141, 651]] (native), forceDisplay, shadow (blit_type 1), driven by the automatic scenery clock. No synthesis; exact source frames only.",
+   "asks": "Option A (recommended, Arbre06 precedent): bind as above. Option B: leave unbound (static 3D only, no wind). Option C: Tree18-style per-phase 3D source fronts (new geometry + synthesis later). Reply A, B or C.",
+   "notes": [
+    "Overlaps (screen-space, union of all frames, binary native masks): tree-19, tree-21 (+ north/northwest path boulders). Union 27669 px; own canopy mask 117 covers 23949 px.",
+    "Anchor rule = the editor's recoverSceneryAnimation; it reproduces the installed Arbre06 placement (915,200,100) exactly.",
+    "Images: frames 0/4/9 composited on the static map at native position (frame 0 top-left = original game camera); last panel: white = animation union, colours = overlapped owner masks."
+   ],
+   "images": [
+    "sheets/anim-Arbre02.png"
+   ],
+   "evidence": [
+    "inspect/native-canopy-binding-parameters.json",
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-native-arbre03-wind-binding",
+   "scope_kind": "wind",
+   "title": "Crossings03 native Arbre03 canopy \u2014 wind/animation binding",
+   "scope": "Bind the exact native Arbre03 sprite (14 frames, delay [3]) as a scenery-animation asset croisement03-native-arbre03 like the installed Arbre06: anchor [1247.0, 440.0, 100], centre [250.0, 340.0], display polyline [[960, 460], [1404, 466]] (native), forceDisplay, shadow (blit_type 1), driven by the automatic scenery clock. No synthesis; exact source frames only.",
+   "asks": "Option A (recommended, Arbre06 precedent): bind as above. Option B: leave unbound (static 3D only, no wind). Option C: Tree18-style per-phase 3D source fronts (new geometry + synthesis later). Reply A, B or C.",
+   "notes": [
+    "Overlaps (screen-space, union of all frames, binary native masks): tree-26, 22, 24, 23 (+ north-path obstruction). Union 31603 px; own canopy mask 118 covers 28120 px.",
+    "Anchor rule = the editor's recoverSceneryAnimation; it reproduces the installed Arbre06 placement (915,200,100) exactly.",
+    "Images: frames 0/4/9 composited on the static map at native position (frame 0 top-left = original game camera); last panel: white = animation union, colours = overlapped owner masks."
+   ],
+   "images": [
+    "sheets/anim-Arbre03.png"
+   ],
+   "evidence": [
+    "inspect/native-canopy-binding-parameters.json",
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-native-arbre04-wind-binding",
+   "scope_kind": "wind",
+   "title": "Crossings03 native Arbre04 canopy \u2014 wind/animation binding",
+   "scope": "Bind the exact native Arbre04 sprite (14 frames, delay [3]) as a scenery-animation asset croisement03-native-arbre04 like the installed Arbre06: anchor [348.0, 806.0, 50], centre [160.0, 250.0], display polyline [[200, 815], [567, 817]] (native), forceDisplay, shadow (blit_type 1), driven by the automatic scenery clock. No synthesis; exact source frames only.",
+   "asks": "Option A (recommended, Arbre06 precedent): bind as above. Option B: leave unbound (static 3D only, no wind). Option C: Tree18-style per-phase 3D source fronts (new geometry + synthesis later). Reply A, B or C.",
+   "notes": [
+    "Overlaps (screen-space, union of all frames, binary native masks): tree-20 (+ southwest rock outcrop). Union 16577 px; own canopy mask 119 covers 14590 px.",
+    "Anchor rule = the editor's recoverSceneryAnimation; it reproduces the installed Arbre06 placement (915,200,100) exactly.",
+    "Images: frames 0/4/9 composited on the static map at native position (frame 0 top-left = original game camera); last panel: white = animation union, colours = overlapped owner masks."
+   ],
+   "images": [
+    "sheets/anim-Arbre04.png"
+   ],
+   "evidence": [
+    "inspect/native-canopy-binding-parameters.json",
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-native-arbre07-wind-binding",
+   "scope_kind": "wind",
+   "title": "Crossings03 native Arbre07 canopy \u2014 wind/animation binding",
+   "scope": "Bind the exact native Arbre07 sprite (14 frames, delay [3]) as a scenery-animation asset croisement03-native-arbre07 like the installed Arbre06: anchor [579.0, 200.0, 100], centre [250.0, 100.0], display polyline [[292, 279], [806, 280]] (native), forceDisplay, shadow (blit_type 1), driven by the automatic scenery clock. No synthesis; exact source frames only.",
+   "asks": "Option A (recommended, Arbre06 precedent): bind as above. Option B: leave unbound (static 3D only, no wind). Option C: Tree18-style per-phase 3D source fronts (new geometry + synthesis later). Reply A, B or C.",
+   "notes": [
+    "Overlaps (screen-space, union of all frames, binary native masks): tree-05, 04, 07, 06, 03 (all have APPROVED geometry whose crowns are Arbre07 frame-0 fragments). Union 13614 px; own canopy mask 123 covers 11828 px.",
+    "Anchor rule = the editor's recoverSceneryAnimation; it reproduces the installed Arbre06 placement (915,200,100) exactly.",
+    "Images: frames 0/4/9 composited on the static map at native position (frame 0 top-left = original game camera); last panel: white = animation union, colours = overlapped owner masks.",
+    "With A, the 3D crowns of approved Trees 02\u201307 duplicate the sprite where they overlap \u2014 decided separately on the crown-policy integration card."
+   ],
+   "images": [
+    "sheets/anim-Arbre07.png"
+   ],
+   "evidence": [
+    "inspect/native-canopy-binding-parameters.json",
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-native-arbre08-wind-binding",
+   "scope_kind": "wind",
+   "title": "Crossings03 native Arbre08 canopy \u2014 wind/animation binding",
+   "scope": "Bind the exact native Arbre08 sprite (14 frames, delay [3]) as a scenery-animation asset croisement03-native-arbre08 like the installed Arbre06: anchor [200.0, 300.0, 150], centre [200.0, 150.0], display polyline [[1, 326], [482, 326]] (native), forceDisplay, shadow (blit_type 1), driven by the automatic scenery clock. No synthesis; exact source frames only.",
+   "asks": "Option A (recommended, Arbre06 precedent): bind as above. Option B: leave unbound (static 3D only, no wind). Option C: Tree18-style per-phase 3D source fronts (new geometry + synthesis later). Reply A, B or C.",
+   "notes": [
+    "Overlaps (screen-space, union of all frames, binary native masks): tree-03, 01, 00, 04, 02 (tree02/03 approved crowns are Arbre08 frame-0 fragments). Union 21680 px; own canopy mask 124 covers 18601 px.",
+    "Anchor rule = the editor's recoverSceneryAnimation; it reproduces the installed Arbre06 placement (915,200,100) exactly.",
+    "Images: frames 0/4/9 composited on the static map at native position (frame 0 top-left = original game camera); last panel: white = animation union, colours = overlapped owner masks.",
+    "With A, the 3D crowns of approved Trees 02\u201307 duplicate the sprite where they overlap \u2014 decided separately on the crown-policy integration card."
+   ],
+   "images": [
+    "sheets/anim-Arbre08.png"
+   ],
+   "evidence": [
+    "inspect/native-canopy-binding-parameters.json",
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-native-arbre09-wind-binding",
+   "scope_kind": "wind",
+   "title": "Crossings03 native Arbre09 canopy \u2014 wind/animation binding",
+   "scope": "Bind the exact native Arbre09 sprite (1 frame, delay [1]) as a scenery-animation asset croisement03-native-arbre09 like the installed Arbre06: anchor [574.0, 690.0, 40], centre [110.0, 120.0], display polyline [[488, 668], [741, 665]] (native), forceDisplay, shadow (blit_type 1), driven by the automatic scenery clock. No synthesis; exact source frames only.",
+   "asks": "Option A: bind as a static native overlay for display parity (it has no motion). Option B: leave unbound.",
+   "notes": [
+    "Overlaps (screen-space, union of all frames, binary native masks): vegetation masks 46/47/48 (no catalogued 3D owner). Union 16571 px; own canopy mask 46 covers 14187 px.",
+    "Anchor rule = the editor's recoverSceneryAnimation; it reproduces the installed Arbre06 placement (915,200,100) exactly.",
+    "Images: frames 0/4/9 composited on the static map at native position (frame 0 top-left = original game camera); last panel: white = animation union, colours = overlapped owner masks."
+   ],
+   "images": [
+    "sheets/anim-Arbre09.png"
+   ],
+   "evidence": [
+    "inspect/native-canopy-binding-parameters.json",
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-trees02-09-crown-policy",
+   "scope_kind": "integration",
+   "title": "Crossings03 Trees 02\u201309 \u2014 approved 3D crowns vs native canopy sprites",
+   "scope": "Integration policy for the crown objects of the approved Tree02\u201309 models (frame-0 fragments of Arbre08 for 02/03, Arbre07 for 04\u201307, Arbre06 for 08/09) once the native canopy is bound.",
+   "asks": "Option K (trio precedent: keep static 3D crowns under the animated native sprite) or Option W (wood-owners 020/021/023 precedent: publish wood only, the native sprite alone shows the crown; crowns kept unreachable in the payload). Reply K or W.",
+   "notes": [
+    "Arbre06 is already installed and overlaps Tree08/09; Arbre07/08 depend on their wind cards.",
+    "With K the frame-0 leaves appear twice where sprite and 3D crown coincide in the original camera; with W the free camera sees no crown around the trees.",
+    "Crown appearance is not carded until this is decided."
+   ],
+   "images": [
+    "sheets/tree04-textured.png",
+    "sheets/anim-Arbre07.png"
+   ],
+   "evidence": [
+    "inspect/anim-overlap.json"
+   ]
+  },
+  {
+   "id": "croisement03-trees02-09-owner-mapping",
+   "scope_kind": "integration",
+   "title": "Crossings03 Trees 02\u201309 \u2014 replace baseline groups with the approved models",
+   "scope": "Per tree, one published asset replaces the Oct 1 baseline visuals of its groups, keeping native gameplay parts: 02\u2192006, 03\u2192007, 04\u2192008/009/010, 05\u2192011/014, 06\u2192013, 07\u2192015/016/017, 08\u2192018, 09\u2192019 (stem source_node properties verified in the saved .blends). Tree05 stems 501/502 are authored (source_node authored-tree05-observed-stem).",
+   "asks": "Approve the mapping, and choose for group 012 (native part building-012, no approved geometry): R = retire its baseline visual (gameplay part kept), or P = keep the baseline 012 visual.",
+   "notes": [
+    "No publication until each tree also has an approved appearance.",
+    "Gameplay descriptors of all baseline groups carry the generic draft \"full parity not certified\" issues; this card does not change gameplay."
+   ],
+   "images": [
+    "sheets/tree05-textured.png"
+   ],
+   "evidence": [
+    "inspect/props-tree05.json",
+    "inspect/props-tree08.json"
+   ]
+  },
+  {
+   "id": "croisement03-tree01-wood-and-bark",
+   "scope_kind": "held",
+   "held": true,
+   "title": "Crossings03 Tree01 \u2014 wood geometry + 147 approved bark samples",
+   "scope": "Tree01 install (provisional wood d4c05195 with the 147 approved samples)",
+   "held_reasons": [
+    "Wood geometry has no user approval; recovered lineage is HOLD (saved wood v3 \u2260 CPU complete wood v3, fourth branch unreconciled).",
+    "727 legacy card depth conflicts (tree01-depth-conflict-diagnosis-oct20-v2).",
+    "Installed group-000 also carries tree-00 and bank part 97 \u2014 bank lane owns that model now."
+   ],
+   "images": [],
+   "evidence": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/tree01-recovered-lineage-oct20-v1.json",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/tree01-approved147-projection-v4/receipt.json"
+   ]
+  },
+  {
+   "id": "croisement03-trees02-09-crown-appearance",
+   "scope_kind": "held",
+   "held": true,
+   "title": "Crossings03 Trees 02\u201309 \u2014 crown appearance",
+   "scope": "Appearance of the crown leaf cells (native frame-0 pixels + inferred cells)",
+   "held_reasons": [
+    "Depends on the crown-policy and Arbre07/08 wind decisions; under W the crowns are not published at all."
+   ],
+   "images": [],
+   "evidence": []
+  },
+  {
+   "id": "croisement03-tree25-reexport",
+   "scope_kind": "held",
+   "held": true,
+   "title": "Crossings03 Tree25 \u2014 editable re-export proof",
+   "scope": "Byte re-export of 9e8ece3c",
+   "held_reasons": [
+    "Not needed for a user decision: installed bytes are proven structurally equal to the approved export; recorded as a limitation in the retention plan."
+   ],
+   "images": [],
+   "evidence": [
+    "tree25-retention/chain-reproduction.json"
+   ]
+  }
+ ],
+ "self_review_by": "trees-completion-oct22-v1 agent; every sheet opened and inspected before carding"
+}
