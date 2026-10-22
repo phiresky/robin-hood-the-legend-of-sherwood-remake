@@ -84,6 +84,13 @@ def main(rev, review_path, ver='v1'):
             c['hold_reasons'] = rv['hold_reasons']
             held.append(card)
         cards.append(c)
+    for x in review.get('extra_cards', []):
+        imgs = [put(x['id'], rev / im) for im in x['images']]
+        evx = [put(x['id'], rev / e) for e in x.get('evidence', [])]
+        c = {k: v for k, v in x.items() if k not in ('images', 'evidence')}
+        c.update({'images': imgs, 'evidence': evx, 'user_approval': False, 'self_review': x.get('self_review', ''),
+                  'what_changed': x.get('what_changed', ''), 'checks': None})
+        cards.append(c)
     gp = {'assigned_pixels': rc['assigned_pixels'], 'exact_rgba_both': rc['exact_rgba_in_both'],
           'approved_exact': rc['atlas_rgba_equals_original_approved'], 'candidate_exact': rc['atlas_rgba_equals_original_candidate'],
           'candidate_worse_pixels': len(rc['differences_not_exact_in_candidate']),
@@ -120,13 +127,14 @@ def main(rev, review_path, ver='v1'):
          f'<figure><img src="{whole}" alt="whole before after"><figcaption>All seven groups, before / after, same cameras.</figcaption></figure>',
          '<p>Gameplay: ' + e(review['gameplay']['summary']) + '</p>', '<ol>']
     for c in cards:
-        h.append(f'<li><a href="#{c["id"]}">{e(c["id"])}</a> — {"HELD" if c["status"] == "HELD" else "geometry approval"}</li>')
+        h.append(f'<li><a href="#{c["id"]}">{e(c["id"])}</a> — {c["status"]}</li>')
     h.append('</ol>')
     for c in cards:
         hold = c['status'] == 'HELD'
         h.append(f'<article id="{c["id"]}"><h2>{e(c["title"])} — {e(c["status"])}</h2>')
         h.append(f'<div class="scope{" hold" if hold else ""}"><b>Scope:</b> {e(c["scopes"][0]["text"])}</div>')
-        h.append(f'<p>GLB <code>{e(c["candidate_model"])}</code><br>editable master <code>{e(c["editable_master"])}</code> (<code>{c["editable_master_sha256"][:16]}</code>)</p>')
+        if c.get('candidate_model'):
+            h.append(f'<p>GLB <code>{e(c["candidate_model"])}</code><br>editable master <code>{e(c["editable_master"])}</code> (<code>{c["editable_master_sha256"][:16]}</code>)</p>')
         h.append('<p><b>What changed:</b> ' + e(c['what_changed']) + '</p>')
         h.append('<p><b>Self-review:</b> ' + e(c['self_review']) + '</p>')
         if c.get('appearance_note'):
@@ -134,6 +142,11 @@ def main(rev, review_path, ver='v1'):
         if hold:
             h.append('<p><b>Held because:</b></p><ul>' + ''.join(f'<li>{e(r)}</li>' for r in c['hold_reasons']) + '</ul>')
         k = c['checks']
+        if k is None:
+            for img, lab in zip(c['images'], c.get('image_labels', [])):
+                h.append(f'<figure><img src="{img}" alt="{e(lab)}" loading="lazy"><figcaption>{e(lab)}</figcaption></figure>')
+            h.append('</article>')
+            continue
         h.append('<table><tr><th>check</th><th>approved worker</th><th>candidate</th></tr>'
                  f'<tr><td>source-camera pixels owned</td><td>{k["native_pixels_approved"]}</td><td>{k["native_pixels_candidate"]} (+{k["native_pixels_gained"]} / -{k["native_pixels_lost"]})</td></tr>'
                  f'<tr><td>mesh islands / floating</td><td>{k["contact_approved_worker"]["islands"]} / {len(k["contact_approved_worker"]["floating_islands"])}</td><td>{k["contact_candidate"]["islands"]} / {len(k["contact_candidate"]["floating_islands"])}</td></tr>'
