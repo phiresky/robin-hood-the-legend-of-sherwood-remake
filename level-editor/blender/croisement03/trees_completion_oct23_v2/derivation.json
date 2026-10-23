@@ -1,0 +1,51 @@
+{
+  "status": "LANE_DERIVATIVE_FOR_WORKSPACE_PREPARATION_ONLY",
+  "source": "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/active/croisement03/catalog.json",
+  "source_sha256": "e3b165861f319a601f508d7463feb3e1541b6c647ecdd229f64a284c01d1a832",
+  "derivative": "catalog/catalog-tree05-owner-mapping.json",
+  "derivative_sha256": "0fd4ca0d769dd632f5f28677c242a0eb06aa74b44dd3bab4dea3f187febf98af",
+  "change": "tree-05 parts: obstacle 12 moved to its own retained group (approved owner mapping: group 012 keeps its baseline visual); authored scenery-tree05-observed-stem added (approved mapping: authored stems, no obstacle).",
+  "before": {
+    "id": "croisement03-tree-05",
+    "name": "Woodland Tree 05",
+    "wood_mask": 5,
+    "parts": [
+      {
+        "obstacle": 11,
+        "name": "Wood 011"
+      },
+      {
+        "obstacle": 12,
+        "name": "Wood 012"
+      },
+      {
+        "obstacle": 14,
+        "name": "Wood 014"
+      }
+    ]
+  },
+  "after": {
+    "id": "croisement03-tree-05",
+    "name": "Woodland Tree 05",
+    "wood_mask": 5,
+    "parts": [
+      {
+        "obstacle": 11,
+        "name": "Wood 011"
+      },
+      {
+        "obstacle": 14,
+        "name": "Wood 014"
+      },
+      {
+        "node": "scenery-tree05-observed-stem",
+        "name": "Observed stems (authored scenery)"
+      }
+    ]
+  },
+  "approval": "trees-completion-oct22-v1/gallery/user-approval-oct23-v1.json card croisement03-trees02-09-owner-mapping",
+  "not_used_for": "canonical catalog/refinement catalogs (never written)",
+  "inventory_derivative": "catalog/inventory-tree05-owner-mapping.json",
+  "inventory_derivative_sha256": "5bd1b608ca0c59de5c8e84b3970758cc9ff45677992a632a3564b266dd27188f",
+  "inventory_change": "one appended record for scenery-tree05-observed-stem"
+}

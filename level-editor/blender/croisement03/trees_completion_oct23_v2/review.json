@@ -1,0 +1,364 @@
+{
+ "paid_generation_usd": 0.376776,
+ "self_review_by": "trees-completion-oct23-v2 agent; every sheet opened and inspected before carding",
+ "scopes": [
+  {
+   "kind": "appearance",
+   "title": "1. Appearance \u2014 completed bark (Trees 02\u201309)",
+   "note": "Only these eight cards ask for a decision."
+  },
+  {
+   "kind": "prepared",
+   "title": "2. Prepared from approved decisions (no decision needed)",
+   "note": "Wind bindings (option A) and integration (mapping + W)."
+  }
+ ],
+ "cards": [
+  {
+   "id": "croisement03-tree02-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree02 (groups 006) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree02 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree02 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree02/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 360 visible native bark + 6920 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 3691 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "8248 of 59626 wood texels (13.8%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown."
+   ],
+   "images": [
+    "sheets/tree02-appearance.png",
+    "sheets/tree02-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree02/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree02/export-v1/assets/croisement03-tree-02/model.glb"
+   ],
+   "model_sha256": [
+    "d7c1faeb534053fef00eb5576a55c8aecb68f15a0cf7ceb9a7dba99135baba4c",
+    "115e08ef145c79f2f199de2f6affd10e434f649d49ff087c43c7928be28c97d7"
+   ],
+   "evidence": [
+    "trees/tree02/firsthit-filled/firsthit.json",
+    "trees/tree02/wood-input/packet/generation-review.json",
+    "trees/tree02/wood-input/packet/bake-v1-support.json",
+    "trees/tree02/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree02/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-tree03-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree03 (groups 007) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree03 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree03 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree03/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 971 visible native bark + 10162 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 2342 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "12866 of 98596 wood texels (13.0%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown.",
+    "Model is the approved leaf2787 derivative d785afe9 (applied after the original 0d71de98, as the geometry receipt directs)."
+   ],
+   "images": [
+    "sheets/tree03-appearance.png",
+    "sheets/tree03-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree03/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree03/export-v1/assets/croisement03-tree-03/model.glb"
+   ],
+   "model_sha256": [
+    "f892164c90c68882f61494818e635982c60a2033231712e405c3f8e8e1b5b816",
+    "dbc0aff671dddda5a67321df47ceff1a3d37dc504e8d3efbb1e0aff04214313a"
+   ],
+   "evidence": [
+    "trees/tree03/firsthit-filled/firsthit.json",
+    "trees/tree03/wood-input/packet/generation-review.json",
+    "trees/tree03/wood-input/packet/bake-v1-support.json",
+    "trees/tree03/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree03/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-tree04-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree04 (groups 008/009/010) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree04 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree04 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree04/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 699 visible native bark + 4925 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 4721 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "6554 of 105444 wood texels (6.2%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown."
+   ],
+   "images": [
+    "sheets/tree04-appearance.png",
+    "sheets/tree04-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree04/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree04/export-v1/assets/croisement03-tree-04/model.glb"
+   ],
+   "model_sha256": [
+    "7b1d2eca20fd021239b06e26683ff4df976b6f4361e60b3b5ccbbee543dbd0bb",
+    "39598ad06d901021f7718630b02d34d2ce92a09f38fdfd663aad40ec75545ca6"
+   ],
+   "evidence": [
+    "trees/tree04/firsthit-filled/firsthit.json",
+    "trees/tree04/wood-input/packet/generation-review.json",
+    "trees/tree04/wood-input/packet/bake-v1-support.json",
+    "trees/tree04/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree04/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-tree05-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree05 (groups 011/014 (+ authored stem; 012 keeps its baseline visual)) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree05 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree05 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree05/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 1106 visible native bark + 3860 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 4430 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "8224 of 149840 wood texels (5.5%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown.",
+    "Authored stems carry the visual-only node scenery-tree05-observed-stem (approved mapping: no obstacle); workspace used a lane catalog/inventory derivative recorded in catalog/derivation.json."
+   ],
+   "images": [
+    "sheets/tree05-appearance.png",
+    "sheets/tree05-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree05/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree05/export-v1/assets/croisement03-tree-05/model.glb"
+   ],
+   "model_sha256": [
+    "c55ed46ac383ab98430a2d881011896ab7421db62eb8b98d1f78fdc97a1e182f",
+    "a08641eecdd8526292fa4bfc6eff9c361e9a2415bccea81c7fd91e8650eb4366"
+   ],
+   "evidence": [
+    "trees/tree05/firsthit-filled/firsthit.json",
+    "trees/tree05/wood-input/packet/generation-review.json",
+    "trees/tree05/wood-input/packet/bake-v1-support.json",
+    "trees/tree05/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree05/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-tree06-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree06 (groups 013) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree06 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree06 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree06/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 531 visible native bark + 2814 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 146 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "4906 of 53263 wood texels (9.2%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown.",
+    "Native Tree06 trunk shows green ivy/moss; the approved input excluded it, so the bark is plain grey-brown (moss is not invented)."
+   ],
+   "images": [
+    "sheets/tree06-appearance.png",
+    "sheets/tree06-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree06/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree06/export-v1/assets/croisement03-tree-06/model.glb"
+   ],
+   "model_sha256": [
+    "ad5f5af172156763f165302bfbd4f48612a15b8dddde021d756a367ff5e0abc0",
+    "897ff57124d66a6ef5f336ea514b3ae5abd47ec225860c97a3c15a4a5a6969ba"
+   ],
+   "evidence": [
+    "trees/tree06/firsthit-filled/firsthit.json",
+    "trees/tree06/wood-input/packet/generation-review.json",
+    "trees/tree06/wood-input/packet/bake-v1-support.json",
+    "trees/tree06/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree06/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-tree07-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree07 (groups 015/016/017) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree07 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree07 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree07/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 2459 visible native bark + 6260 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 5927 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "13330 of 183804 wood texels (7.3%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown."
+   ],
+   "images": [
+    "sheets/tree07-appearance.png",
+    "sheets/tree07-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree07/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree07/export-v1/assets/croisement03-tree-07/model.glb"
+   ],
+   "model_sha256": [
+    "82779a82454941e40c558a9188eaf3b6963c805c69a7589e62e1377347b74e77",
+    "032bf4f35b945b03fd33bacb1aa94004592f99707752baa0453a31c13149c1c6"
+   ],
+   "evidence": [
+    "trees/tree07/firsthit-filled/firsthit.json",
+    "trees/tree07/wood-input/packet/generation-review.json",
+    "trees/tree07/wood-input/packet/bake-v1-support.json",
+    "trees/tree07/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree07/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-tree08-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree08 (groups 018) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree08 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree08 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree08/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 352 visible native bark + 2708 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 3454 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "5003 of 59978 wood texels (8.3%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown.",
+    "Base model is the root-reviewed metadata-only derivative e6df0192 of approved 1d778f8c (asset_group tag fix only)."
+   ],
+   "images": [
+    "sheets/tree08-appearance.png",
+    "sheets/tree08-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree08/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree08/export-v1/assets/croisement03-tree-08/model.glb"
+   ],
+   "model_sha256": [
+    "2156d64549603f3c10ddf86ad44d4974b4511e699277d047ba832cc856e110f6",
+    "3c189f449b4344adc74faadc3cffeb9bf6d3a209c4546a476d95d37a2c28eafa"
+   ],
+   "evidence": [
+    "trees/tree08/firsthit-filled/firsthit.json",
+    "trees/tree08/wood-input/packet/generation-review.json",
+    "trees/tree08/wood-input/packet/bake-v1-support.json",
+    "trees/tree08/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree08/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-tree09-wood-appearance",
+   "scope_kind": "appearance",
+   "title": "Crossings03 Tree09 (groups 019) \u2014 completed bark appearance",
+   "scope": "Appearance only: the generated bark on the unknown wood of the approved Tree09 geometry, behind the exact native bark samples. Geometry, crown, gameplay and placement are unchanged by this card.",
+   "asks": "Approve this bark appearance. With it Tree09 becomes publishable through the prepared integration candidate (owner mapping + crown policy W, both already approved).",
+   "notes": [
+    "One approved OpenRouter generation (openai/gpt-image-2.5-sunburst, --no-mask, solid lighting reference only, no auxiliary references): $0.047097. Provenance: trees/tree09/wood-input/packet/generation-run.json + cache request/response.",
+    "Native first hit at the original camera is unchanged: 143 visible native bark + 2684 crown pixels exact, 0 changed (approved vs final).",
+    "The response erased some lit wood to background black in the right-hand views; 1108 such pixels were excluded from the bake (library support policy) and covered from other views.",
+    "3803 of 28082 wood texels (13.5%) were seen by no view with a supported sample (crotches/undersides); they take the nearest filled texel (practically invisible: <=5 px per review view).",
+    "Crown policy W (approved): only the wood is published; the animated native canopy sprite is the crown."
+   ],
+   "images": [
+    "sheets/tree09-appearance.png",
+    "sheets/tree09-evidence.png"
+   ],
+   "models": [
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree09/wood-input/source-restored-fill-v1/worker.blend",
+    "/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/.worktrees/c3-recovery-oct19/level-editor/work/active/croisement03/recovery-oct12-v1/trees-completion-oct23-v2/trees/tree09/export-v1/assets/croisement03-tree-09/model.glb"
+   ],
+   "model_sha256": [
+    "b0cc63f73995c9f9b65435cd6581bb8d167ba7f8528ea15a9ec03d8b79780f22",
+    "664efe307a83fc9a457edba0905f5ac4b56933145f193bad2a4c6e80fb68b7c2"
+   ],
+   "evidence": [
+    "trees/tree09/firsthit-filled/firsthit.json",
+    "trees/tree09/wood-input/packet/generation-review.json",
+    "trees/tree09/wood-input/packet/bake-v1-support.json",
+    "trees/tree09/wood-input/source-restored-fill-v1/transfer.json",
+    "renders/tree09/renders.json"
+   ],
+   "self_review": "Viewed original-camera crop, all 8 saved wood views, the first-hit comparison and the input/response sheet: continuous bark, silhouettes unchanged, no grey or black patches."
+  },
+  {
+   "id": "croisement03-native-canopy-bindings-plan",
+   "scope_kind": "prepared",
+   "info": true,
+   "title": "Prepared (approved option A): 7 native canopy bindings \u2014 library plan DRY_RUN_PASS",
+   "scope": "croisement03-native-arbre01/02/03/04/07/08/09: exact native frames as scenery-animation assets (Arbre06 recipe; control re-staging reproduced the installed Arbre06 bytes).",
+   "asks": "No decision needed. Plan wind-publication/root-transaction-oct23-v1/plan.json (254 records, index LAST) passed its dry run against the live index; apply is root-only.",
+   "notes": [
+    "New placements use idMode group (part ids <asset>:scenery-animation) because every scenery-animation asset shares the node name; Arbre06 keeps its id.",
+    "Private strict validation: map loads, all refs pinned, gameplay sight/motion/masks identical to live; 8 compiled canopy animations (was 1)."
+   ],
+   "images": [
+    "sheets/wind/anim-Arbre01.png",
+    "sheets/wind/anim-Arbre02.png",
+    "sheets/wind/anim-Arbre03.png",
+    "sheets/wind/anim-Arbre04.png",
+    "sheets/wind/anim-Arbre07.png",
+    "sheets/wind/anim-Arbre08.png",
+    "sheets/wind/anim-Arbre09.png"
+   ],
+   "evidence": [
+    "wind/animation-contract.json",
+    "wind-publication/private-validation.json",
+    "wind-publication/root-transaction-oct23-v1/dry-run.json"
+   ]
+  },
+  {
+   "id": "croisement03-trees02-09-integration-candidate",
+   "scope_kind": "prepared",
+   "info": true,
+   "title": "Prepared (approved mapping + crown policy W): Trees 02\u201309 integration candidate",
+   "scope": "Private map: 13 baseline groups (006\u2013011, 013\u2013019) retired into 8 tree assets at parity transforms; group 012 keeps its baseline visual; wood only.",
+   "asks": "No decision needed now; the library plan for each tree is built after its appearance card is approved.",
+   "notes": [
+    "Gameplay of every retired part translated into the tree frame and proven world-equivalent (max error 2.8e-14, negative probes PASS).",
+    "Strict validation: whole-map sight/motion/masks equal to live within 1e-6 (groups 86->81, parts 130->131)."
+   ],
+   "images": [],
+   "evidence": [
+    "integration/parity/receipt.json",
+    "integration/private-validation.json",
+    "integration/stage-v1/receipt.json"
+   ]
+  },
+  {
+   "id": "croisement03-tree01-wood-and-bark",
+   "scope_kind": "held",
+   "held": true,
+   "title": "Crossings03 Tree01 \u2014 wood geometry + 147 approved bark samples",
+   "scope": "Tree01 install",
+   "held_reasons": [
+    "Wood geometry has no user approval; recovered lineage HOLD.",
+    "727 legacy depth conflicts.",
+    "group-000 also carries tree-00 and bank part 97 (bank lane)."
+   ],
+   "images": [],
+   "evidence": []
+  },
+  {
+   "id": "croisement03-tree25-reexport",
+   "scope_kind": "held",
+   "held": true,
+   "title": "Crossings03 Tree25 \u2014 editable re-export proof",
+   "scope": "Byte re-export of 9e8ece3c",
+   "held_reasons": [
+    "Not a user decision; retention installed with structural-equivalence proof."
+   ],
+   "images": [],
+   "evidence": []
+  }
+ ]
+}
