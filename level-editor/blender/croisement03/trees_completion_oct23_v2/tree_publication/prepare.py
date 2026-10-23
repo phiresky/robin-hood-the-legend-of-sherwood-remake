@@ -1,6 +1,8 @@
 """Prepare (never apply) the guarded library publication of the 8 approved Tree02-09 wood assets.
 
-python3 -I prepare.py      (writes only inside this directory; refuses an existing stage)
+python3 -I prepare.py [VERSION]   e.g. v2 (default v1). Writes stage-VERSION, bundle-VERSION, root-transaction-oct23-VERSION and
+VERSION-suffixed proofs/overlays only inside this directory; refuses existing outputs. v2 = rebase onto the live retention
+manifest after the mounds publication (every prior record kept).
 Approvals: geometry restart2/approved-hub-v17-v23-plus-two-v1 (ca25ba93), fill inputs + wind + crown policy W +
 owner mapping trees-completion-oct22-v1/gallery/user-approval-oct23-v1.json (c9adaa04), appearance
 gallery/user-approval-oct23-v2.json (binds gallery manifest abe68969).
@@ -26,7 +28,8 @@ APPROVALS = {V2.parent / 'trees-completion-oct22-v1/gallery/user-approval-oct23-
              R2 / 'approved-hub-v17-v23-plus-two-v1/user-approval.json': 'ca25ba9362b26dfb8ac1239f7acd7b56929463498b125bed0f42dcd98ec628f4'}
 FINAL = LE / 'work/final/croisement03'; FINAL_MANIFEST = FINAL / 'retention.json'
 BUNDLE_NAME = 'trees02-09-oct23-v1'; FINAL_BUNDLE = FINAL / BUNDLE_NAME
-STAGE = W / 'stage'; BUNDLE = W / 'bundle' / BUNDLE_NAME; OUT = W / 'root-transaction-oct23-v1'
+VERSION = sys.argv[1] if len(sys.argv) > 1 else 'v1'; SFX = '' if VERSION == 'v1' else '-' + VERSION
+STAGE = W / ('stage' + SFX); BUNDLE = W / ('bundle' + SFX) / BUNDLE_NAME; OUT = W / f'root-transaction-oct23-{VERSION}'
 MAP = LIB / 'scenes/croisement03.rhlos-map.json'; INDEX = LIB / '3d-assets/index.json'
 SKIP_DIRS = {'baked-projection-v1/actual', 'renders-tmp'}
 
@@ -46,7 +49,7 @@ def dump(p, data):
 
 
 def main():
-    require(not STAGE.exists() and not OUT.exists() and not (W / 'bundle').exists(), 'Already prepared; new version dir required')
+    require(not STAGE.exists() and not OUT.exists() and not BUNDLE.parent.exists(), 'Already prepared; new version dir required')
     for p, h in APPROVALS.items(): require(sha(p) == h, 'Approval drift ' + str(p))
     a1 = json.loads(list(APPROVALS)[0].read_text()); a2 = json.loads(list(APPROVALS)[1].read_text())
     require(a2['gallery_manifest_sha256'] == sha(V2 / 'gallery/manifest.json'), 'Appearance receipt binds another gallery')
@@ -91,13 +94,13 @@ def main():
     stage_index = STAGE / 'index.json'; stage_index.write_bytes(encoded(merged))
     kept = [x for x in merged['assets'] if x['id'] not in IDS]
     require([json.dumps(x, sort_keys=True) for x in kept] == [json.dumps(x, sort_keys=True) for x in live_index['assets']], 'Live index rows changed')
-    dump(W / 'index-preservation.json', dict(live_index_sha256=sha(INDEX), live_rows=len(live_index['assets']), added_rows=IDS, retired_rows_kept=retired,
+    dump(W / f'index-preservation{SFX}.json', dict(live_index_sha256=sha(INDEX), live_rows=len(live_index['assets']), added_rows=IDS, retired_rows_kept=retired,
                                             all_live_rows_identical=True, staged_index_sha256=sha(stage_index)))
-    dump(W / 'scene-preservation.json', dict(live_scene_sha256=sha(MAP), removed=retired, added=IDS, kept_group_012=True,
+    dump(W / f'scene-preservation{SFX}.json', dict(live_scene_sha256=sha(MAP), removed=retired, added=IDS, kept_group_012=True,
                                             other_fields_identical=True, staged_scene_sha256=sha(stage_map)))
     # ---- private strict validation (overlay = live library + 8 staged asset dirs + staged scene/index)
-    (W / 'baseline').mkdir(); shutil.copyfile(MAP, W / 'baseline/croisement03.rhlos-map.json'); os.symlink(LIB, W / 'baseline-library')
-    P = W / 'private-library'; P.mkdir()
+    (W / f'baseline{SFX}').mkdir(); shutil.copyfile(MAP, W / f'baseline{SFX}/croisement03.rhlos-map.json'); os.symlink(LIB, W / f'baseline-library{SFX}')
+    P = W / f'private-library{SFX}'; P.mkdir()
     for item in LIB.iterdir():
         if item.name not in ('3d-assets', 'scenes'): os.symlink(item, P / item.name)
     (P / '3d-assets').mkdir(); (P / 'scenes').mkdir()
@@ -110,8 +113,8 @@ def main():
         if item.name != 'croisement03.rhlos-map.json': os.symlink(item, P / 'scenes' / item.name)
     os.symlink(stage_index, P / '3d-assets/index.json'); os.symlink(stage_map, P / 'scenes/croisement03.rhlos-map.json')
     subprocess.run(['prlimit', '--as=8589934592', 'node', '--max-old-space-size=4096', str(V2 / 'integration/validate.mjs'), str(stage_map), str(P),
-                    str(W / 'baseline/croisement03.rhlos-map.json'), str(W / 'baseline-library'), str(W / 'private-validation.json')], cwd=LE, check=True)
-    pv = json.loads((W / 'private-validation.json').read_text()); require(pv['status'].startswith('PASS'), 'Private validation')
+                    str(W / f'baseline{SFX}/croisement03.rhlos-map.json'), str(W / f'baseline-library{SFX}'), str(W / f'private-validation{SFX}.json')], cwd=LE, check=True)
+    pv = json.loads((W / f'private-validation{SFX}.json').read_text()); require(pv['status'].startswith('PASS'), 'Private validation')
     # ---- retention bundle
     retained = [(p, 'user approval receipt') for p in APPROVALS] + [(V2 / 'gallery/manifest.json', 'approved appearance gallery manifest'),
                 (V2.parent / 'trees-completion-oct22-v1/gallery/manifest.json', 'approved fill-input/wind/integration gallery manifest'),
@@ -137,7 +140,7 @@ def main():
     for f in [STAGE_IN / 'receipt.json'] + [p for p in sorted((STAGE_IN / 'map-assets/3d-assets/croisement03').rglob('*')) if p.is_file()]:
         retained.append((f, 'staged canonical payload'))
     for f in sorted((V2 / 'integration/stage-v3-equivalence').glob('*')): retained.append((f, 'export vs staged equivalence'))
-    for name in ('index-preservation.json', 'scene-preservation.json', 'private-validation.json'): retained.append((W / name, 'preservation/validation proof'))
+    for name in (f'index-preservation{SFX}.json', f'scene-preservation{SFX}.json', f'private-validation{SFX}.json'): retained.append((W / name, 'preservation/validation proof'))
     files_out = []; seen = set()
     for src, role in retained:
         src = Path(src); require(src.is_file() and not src.is_symlink(), 'retained input ' + str(src))
@@ -158,9 +161,11 @@ def main():
             generation=by_src[str(T / 'wood-input/packet/generation-run.json')], whole_map_complete=False))
     bundle_manifest = dict(schema_version=1, map='croisement03', bundle=BUNDLE_NAME, status='PREPARED_TREES02_09_PUBLICATION_BUNDLE', assets=new_assets,
                            files=[{k: v for k, v in f.items() if k != 'source'} for f in files_out])
-    bundle_retention = W / 'bundle-retention-final.json'; dump(bundle_retention, bundle_manifest)
+    bundle_retention = W / f'bundle-retention-final{SFX}.json'; dump(bundle_retention, bundle_manifest)
     prior_bytes = FINAL_MANIFEST.read_bytes(); prior = json.loads(prior_bytes)
-    require(json.dumps(prior, indent=2).encode() + b'\n' == prior_bytes, 'Prior retention serialization')
+    # The live manifest's encoding is preserved (another publisher may have rewritten it with indent=1).
+    indent_live = next((i for i in (2, 1) if (json.dumps(prior, indent=i) + '\n').encode() == prior_bytes), None)
+    require(indent_live is not None, 'Prior retention serialization not reproducible')
     require(not any(x['asset_id'] in IDS for x in prior['assets']) and not FINAL_BUNDLE.exists(), 'Already retained')
     updated = copy.deepcopy(prior); updated['assets'] = prior['assets'] + new_assets
     added = [dict(path=f'{BUNDLE_NAME}/{f["path"]}', sha256=f['sha256'], bytes=f['bytes'], role=f['role']) for f in files_out]
@@ -170,7 +175,13 @@ def main():
         added_files=len(added), prior_assets_preserved=len(prior['assets']), prior_file_records_preserved=len(prior['files']),
         limitations=['Wood only (crown policy W); native canopy sprites are the crowns.', 'Retired baseline groups keep their library files and palette rows (no deletions).',
                      'Generated bark: right-hand-view erasure excluded from the bake; unseen in-island texels nearest-filled (disclosed on approved cards).', 'No whole-map completion claim.'])
-    final_manifest = W / 'final-retention.json'; dump(final_manifest, updated)
+    final_manifest = W / f'final-retention{SFX}.json'; final_manifest.write_text(json.dumps(updated, indent=indent_live) + '\n')
+    final_text = final_manifest.read_text()
+    for key in ('assets', 'files'):
+        prior_text = json.dumps(prior[key], indent=indent_live)[:-1 - indent_live].replace('\n', '\n' + ' ' * indent_live)
+        require(prior_text in final_text, f'Prior {key} records not verbatim')
+    require(updated['assets'][:len(prior['assets'])] == prior['assets'] and updated['files'][:len(prior['files'])] == prior['files'], 'Prior records changed')
+    require({k: v for k, v in updated.items() if k not in ('assets', 'files', 'trees02_09_oct23_update')} == {k: v for k, v in prior.items() if k not in ('assets', 'files', 'trees02_09_oct23_update')}, 'Prior fields changed')
     records = [dict(source=str(BUNDLE / f['path']), target=str(FINAL_BUNDLE / f['path']), old_sha256=None, new_sha256=f['sha256'], operation='create', kind='retention_bundle_file') for f in files_out]
     records.append(dict(source=str(bundle_retention), target=str(FINAL_BUNDLE / 'retention.json'), old_sha256=None, new_sha256=sha(bundle_retention), operation='create', kind='retention_bundle_manifest'))
     records.append(dict(source=str(final_manifest), target=str(FINAL_MANIFEST), old_sha256=sha(FINAL_MANIFEST), new_sha256=sha(final_manifest), operation='replace', kind='retention_manifest'))
@@ -191,10 +202,12 @@ def main():
                 scope=('Publish the 8 approved Tree02-09 wood assets (layered bark, crown policy W), replace the 13 baseline groups in the croisement03 map '
                        '(group 012 keeps its baseline visual), add 8 index rows (index LAST) and retain the full chain additively.'),
                 library=str(LIB), final_bundle=str(FINAL_BUNDLE), final_manifest=str(FINAL_MANIFEST), records=records, protected=protected,
-                proofs=[dict(path=str(p), sha256=sha(p)) for p in list(APPROVALS) + [V2 / 'gallery/manifest.json', W / 'index-preservation.json', W / 'scene-preservation.json', W / 'private-validation.json']],
+                proofs=[dict(path=str(p), sha256=sha(p)) for p in list(APPROVALS) + [V2 / 'gallery/manifest.json', W / f'index-preservation{SFX}.json', W / f'scene-preservation{SFX}.json', W / f'private-validation{SFX}.json']],
                 counts=dict(records=len(records), by_kind=counts, retained_prior_assets=len(prior['assets']), retained_prior_file_records=len(prior['files'])),
                 budget=dict(backup_and_incoming_bytes=budget, reserve_bytes=10 * 1024**3, required_free_bytes=budget + 10 * 1024**3),
-                index_last=True, canonical_writes=False, browser_packet=str(W / 'browser-packet-v1'),
+                index_last=True, canonical_writes=False, browser_packet=str(W / ('browser-packet-v1' if VERSION == 'v1' else 'browser-packet-' + VERSION)),
+                version=VERSION, private_validation=str(W / f'private-validation{SFX}.json'), baseline_map=str(W / f'baseline{SFX}/croisement03.rhlos-map.json'), baseline_library=str(W / f'baseline-library{SFX}'),
+                supersedes=(str(W / 'root-transaction-oct23-v1/plan.json') if VERSION != 'v1' else None),
                 limitations=['Per-file atomicity; quiescent readers required.', 'Live index/scene/retention pinned whole-file: any drift -> re-prepare (rebase).',
                              'No lossy/preview derivatives (Tree25 precedent); a later lossy refresh is a separate step.'])
     OUT.mkdir(); dump(OUT / 'plan.json', plan)

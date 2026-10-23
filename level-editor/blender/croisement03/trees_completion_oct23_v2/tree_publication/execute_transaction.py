@@ -8,7 +8,9 @@ prepared private validation. --rollback restores from the journal under the lock
 """
 from pathlib import Path
 import argparse, ast, hashlib, importlib.util, json, shutil, subprocess, sys
-W = Path(__file__).resolve().parent; O = W / 'root-transaction-oct23-v1'
+W = Path(__file__).resolve().parent
+_TX = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--transaction=')), 'root-transaction-oct23-v1')
+O = W / _TX
 CORE_SHA = '1b79d5020ec58855514800d8d48b6196eefefedb19ea2ac0937245d8e609787f'
 COMMIT_SOURCE_SHA = '9cb6c1e3f87c4a8c2f3f3e28a02aa28448914188b378b761508e0f14f3186ce9'
 IDS = [f'croisement03-tree-{t:02}' for t in range(2, 10)]
@@ -31,7 +33,7 @@ def protocol(lib):
 
 
 def main():
-    a = argparse.ArgumentParser()
+    a = argparse.ArgumentParser(); a.add_argument('--transaction', default='root-transaction-oct23-v1')
     for f in ('--apply', '--rollback', '--root-reviewed', '--readers-quiescent'): a.add_argument(f, action='store_true')
     args = a.parse_args()
     pins = json.loads((O / 'executor-pins.json').read_text())
@@ -76,7 +78,7 @@ def main():
         result = dict(status=status or ('DRY_RUN_PASS' if budget['preserves_10GiB'] else 'RESOURCE_GUARD_REFUSED'), asset_ids=IDS, records=len(rows),
                       by_kind=plan['counts']['by_kind'], retained_prior_assets=plan['counts']['retained_prior_assets'],
                       prior_file_records_preserved=plan['counts']['retained_prior_file_records'], plan_sha256=sha(O / 'plan.json'), resources=budget,
-                      private_validation=json.loads((W / 'private-validation.json').read_text())['status'], publication_lock_taken=False, canonical_writes=False)
+                      private_validation=json.loads(Path(plan.get('private_validation', W / 'private-validation.json')).read_text())['status'], publication_lock_taken=False, canonical_writes=False)
         (O / 'dry-run.json').write_text(json.dumps(result, indent=2) + '\n'); print(json.dumps(result), flush=True)
         return 0 if result['status'] == 'DRY_RUN_PASS' else 2
     assert args.root_reviewed and args.readers_quiescent, 'Root review and quiescent readers required'
@@ -88,9 +90,9 @@ def main():
             verify(False)
             sys.path.insert(0, str(lib.parent / 'refinement')); from asset_index import validate_asset_index
             validate_asset_index(lib / '3d-assets', json.loads(index.read_text()))
-            prior = json.loads((W / 'private-validation.json').read_text())
+            prior = json.loads(Path(plan.get('private_validation', W / 'private-validation.json')).read_text())
             subprocess.run(['prlimit', '--as=8589934592', 'node', '--max-old-space-size=4096', str(W.parent / 'integration/validate.mjs'), str(scene), str(lib),
-                            str(W / 'baseline/croisement03.rhlos-map.json'), str(W / 'baseline-library'), str(O / 'installed-validation.json')], cwd=lib.parent, check=True)
+                            plan.get('baseline_map', str(W / 'baseline/croisement03.rhlos-map.json')), plan.get('baseline_library', str(W / 'baseline-library')), str(O / 'installed-validation.json')], cwd=lib.parent, check=True)
             post = json.loads((O / 'installed-validation.json').read_text())
             assert post['status'].startswith('PASS') and post['staged']['sight_sha256'] == prior['staged']['sight_sha256'] and post['staged']['groups'] == prior['staged']['groups'], 'Installed validation differs from private'
         commit(rows, O / 'transaction', sha(O / 'plan.json'), lambda: verify(), postcheck)
