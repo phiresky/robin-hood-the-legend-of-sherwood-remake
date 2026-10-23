@@ -1,0 +1,21 @@
+{
+  "status": "IDENTIFIED_VISUAL_DEFECT_IN_UNREFINED_BASELINE_ASSET_NOT_A_GAMEPLAY_DEFECT",
+  "observed_in": "wind-publication/browser-packet-v1/browser-result/artifacts/c03-wind-arbre04.png and c03-wind-arbre08.png (box with beige top and green sides just west of the map edge, map y ~ 400-500)",
+  "owner": {
+    "placement": "group-062", "asset": "croisement03-group-062", "logical_group": "croisement03-west-cliff-outcrop",
+    "parts": ["building-062", "building-085", "building-086", "building-100"],
+    "installed_model": "Oct 1 automatic baseline compile (inventory: installed-missing-evidence, unchanged_since_oct1_baseline)",
+    "lane": "rock/stone; NOT in the bank lane (052-054, 094-097, group-000) and unrelated to the canopy bindings or Tree02-09"
+  },
+  "evidence": {
+    "only_placed_asset_with_geometry_west_of_x0": "group-062 world x -73.4..97.2 (next: group-096 starts at x 0.1)",
+    "mesh_bounds_local": {"building-062": [-107.4, 54.0], "building-085": [-82.1, 43.7]},
+    "native_obstacles": {
+      "62": "points x 50.1, 87.6, -35.4, -72.9 (y 419-502, z_top up to 83)",
+      "85": "points x 40.3, 77.7, -10.6, -48.1 (y 419-496, z_top 47)"
+    }
+  },
+  "explanation": "The original game's sight obstacles 62 and 85 extend up to 73 px past the west map edge. The Oct 1 baseline compile extrudes them as prisms and projection-maps the native screen; outside the map there are no source pixels, so the off-map ends show stretched edge texture (green sides, beige top). Invisible in the original game (off-screen), visible in the editor's free camera.",
+  "defect_verdict": "Visual/presentation defect of an unrefined baseline asset; the gameplay footprint is faithful to native data and must stay.",
+  "suggested_fix_scope": "Refine croisement03-west-cliff-outcrop (group-062): keep obstacle gameplay, trim or hide the off-map visual faces (x < 0) or author off-map rock geometry; needs its own geometry/appearance cards."
+}

@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / 'level-editor/refinement'))
 from asset_index import write_asset_index
 from unify_map_assets import stage
 from hybrid_library import stage_hybrid
-V2 = Path(__file__).resolve().parents[1]; PAR = V2 / 'integration/parity'; OUT = V2 / 'integration/stage-v1'
+V2 = Path(__file__).resolve().parents[1]
+PAR = V2 / 'integration' / (sys.argv[1] if len(sys.argv) > 1 else 'parity'); OUT = V2 / 'integration' / (sys.argv[2] if len(sys.argv) > 2 else 'stage-v1')
 APPROVAL = V2.parent / 'trees-completion-oct22-v1/gallery/user-approval-oct23-v1.json'
 
 
@@ -34,9 +35,14 @@ def main():
     for identity in ids:
         report = read(PAR / identity / 'parity.json'); reports[identity] = report; guards.update(report['protectedFiles'])
         retired.update(f['prior_asset'] for f in report['fragments'])
-        export = V2 / 'trees' / f'tree{identity[-2:]}' / 'export-v1'; proof = read(export / 'export-proof.json')
-        for rel, digest in proof['files'].items(): assert sha(export / rel) == digest
-        dest = OUT / 'input/3d-assets' / identity; shutil.copytree(export / 'assets' / identity, dest)
+        exp_name = sys.argv[3] if len(sys.argv) > 3 else 'export-v1'; export = V2 / 'trees' / f'tree{identity[-2:]}' / exp_name; dest = OUT / 'input/3d-assets' / identity
+        if exp_name == 'export-v1':
+            proof = read(export / 'export-proof.json')
+            for rel, digest in proof['files'].items(): assert sha(export / rel) == digest
+            shutil.copytree(export / 'assets' / identity, dest)
+        else:  # trio recipe: layered export_editor model + parity-proposal descriptor
+            report = read(export / 'report.json'); assert sha(export / 'model.glb') == report['model_sha256'] and all(report['images_exact'].values())
+            dest.mkdir(parents=True); shutil.copy2(export / 'model.glb', dest / 'model.glb')
         write(dest / 'asset.json', read(PAR / identity / 'asset-metadata-proposal.json'))
     assert 'croisement03-group-012' not in retired and len(retired) == 13
     (OUT / 'input/scenes').mkdir(); write_asset_index(OUT / 'input/3d-assets')

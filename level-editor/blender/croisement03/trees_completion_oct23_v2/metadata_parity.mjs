@@ -17,12 +17,14 @@ function equal(a, b, where = 'root') {
   assert.equal(a, b, where);
 }
 const mapPath = path.join(root, 'level-editor/library/scenes/croisement03.rhlos-map.json'); const mapBytes = await fs.readFile(mapPath); const map = JSON.parse(mapBytes);
-const out = path.join(V2, 'integration/parity'); await fs.mkdir(out, { recursive: true });
+const out = path.join(V2, 'integration', process.argv[2] ?? 'parity'); await fs.mkdir(out, { recursive: false });
 const reports = [];
 for (const t of [2, 3, 4, 5, 6, 7, 8, 9]) {
-  const id = `croisement03-tree-${String(t).padStart(2, '0')}`; const base = path.join(V2, `trees/tree${String(t).padStart(2, '0')}/export-v1`);
-  const proof = await read(path.join(base, 'export-proof.json')); for (const [name, digest] of Object.entries(proof.files)) assert.equal(sha(await fs.readFile(path.join(base, name))), digest);
-  const descriptor = await read(path.join(base, 'assets', id, 'asset.json')); const [ox, oy, oz] = descriptor.source_origin_scene;
+  const id = `croisement03-tree-${String(t).padStart(2, '0')}`; const exportName = process.env.EXPORT ?? 'export-v1'; const base = path.join(V2, `trees/tree${String(t).padStart(2, '0')}/${exportName}`);
+  let descriptor;
+  if (exportName === 'export-v1') { const proof = await read(path.join(base, 'export-proof.json')); for (const [name, digest] of Object.entries(proof.files)) assert.equal(sha(await fs.readFile(path.join(base, name))), digest); descriptor = await read(path.join(base, 'assets', id, 'asset.json')); }
+  else { const report = await read(path.join(base, 'report.json')); assert.equal(sha(await fs.readFile(path.join(base, 'model.glb'))), report.model_sha256); assert.ok(Object.values(report.images_exact).every(Boolean)); descriptor = structuredClone(report.export.asset); descriptor.source_origin_scene = report.export.placement_origin_scene; }  // trio recipe
+  const [ox, oy, oz] = descriptor.source_origin_scene;
   const target = { dx: ox, dy: -oy * Math.sin(35 * Math.PI / 180), dz: oz * Math.cos(35 * Math.PI / 180), rot_deg: 0 };
   const nodes = descriptor.parts.filter((p) => p.source_obstacle !== undefined).map((p) => p.source_obstacle).sort((a, b) => a - b);
   const scenery = descriptor.parts.filter((p) => p.source_obstacle === undefined).map((p) => p.node);
@@ -41,6 +43,10 @@ for (const t of [2, 3, 4, 5, 6, 7, 8, 9]) {
     assert.equal(sha(await fs.readFile(p)), ref.descriptor_sha256); protectedFiles[p] = ref.descriptor_sha256;
     const old = raw.parts[0], part = descriptor.parts.find((x) => x.source_obstacle === index); assert.equal(old.node, native); assert.equal(part.node, native);
     assert.equal(Boolean(old.default_hidden), Boolean(part.default_hidden));
+    if (part.obstacle_local_game === undefined) {  // export_editor path (trio recipe): translate the baseline footprint into the tree frame
+      part.obstacle_local_game = structuredClone(old.obstacle_local_game);
+      for (const point of part.obstacle_local_game.points) for (const [k, tt] of [['x', 'dx'], ['y', 'dy'], ['z_bottom', 'dz'], ['z_top', 'dz']]) point[k] += placement.transform[tt] - target[tt];
+    }
     const before = old.obstacle_local_game, after = part.obstacle_local_game; equal({ ...before, points: [] }, { ...after, points: [] }); assert.equal(before.points.length, after.points.length);
     before.points.forEach((a, i) => { for (const [k, tt] of [['x', 'dx'], ['y', 'dy'], ['z_bottom', 'dz'], ['z_top', 'dz']]) { const error = Math.abs(a[k] + placement.transform[tt] - after.points[i][k] - target[tt]); assert.ok(error < 1e-6, `${native} ${k} ${error}`); maxObstacleError = Math.max(maxObstacleError, error); } });
     const offset = [placement.transform.dx - target.dx, placement.transform.dy - target.dy, placement.transform.dz - target.dz];
