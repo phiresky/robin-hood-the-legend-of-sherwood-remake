@@ -12,6 +12,12 @@ Mode C3_HOLE_MODE=coverage (v2): instead of cutting the bare ellipse, the axis-a
 it in the original game camera (soft z-buffer render at 8x). All other box cells stay visible terrain, so revealing
 a cap never opens a see-through gap where the pit model has no surface (the approved C02 ellipse leaves 17 such
 game-camera pixels per site). Cells are merged into row runs and then vertical rectangles.
+C3_HOLE_LINER=1 (v3): under every site a sealed well is added - an open-top box below the terrain plane spanning the
+cap box (+0.5 units), floor at y = -9 (pit bottom is -8.15), walls up to y = -0.02, one unlit flat colour (the median of
+the darkest 30% of native applied-frame pit pixels inside the cap, sRGB (24, 20, 0)). Any ray entering a revealed cap
+that misses the pit surface ends on the well instead of the void; intact terrain hides it everywhere else.
+The y = 0 cross-section of the pit model is not a closed outline (pit_section.py: 0 closed loops in the native layer,
+123 open chains in the body), so it cannot be used directly as the cut boundary.
 Usage: hole_apertures.py <sites.json> <out-dir>
 """
 import json, math, sys, hashlib
@@ -179,6 +185,28 @@ def main():
         nodes[1]['children'].append(len(nodes))
         nodes.append(dict(name='ground / ' + h['id'], mesh=tri_mesh('ground / ' + h['id'], groups[h['id']]),
                           extras=dict(aperture_component=h['id'], aperture_source_node=0, reveal_hide_when_applied=h['patches'])))
+    if os.environ.get('C3_HOLE_LINER') == '1':
+        assert MODE == 'coverage'
+        lin = [((24 / 255) ** 2.2), ((20 / 255) ** 2.2), 0.0]
+        doc['materials'] = list(doc['materials']) + [dict(name='c3-hole-sealed-well (inferred, flat)', doubleSided=True, extensions=dict(KHR_materials_unlit={}),
+                                                          pbrMetallicRoughness=dict(baseColorFactor=[*lin, 1.0], metallicFactor=0, roughnessFactor=1))]
+        for h in holes:
+            x, y = h['display_position']
+            xa, xb = x + bx0 - .5, x + bx0 + bw + .5; za, zb = (y + by0 - .5) / S, (y + by0 + bh + .5) / S
+            top, bot = -0.02, -9.0
+            # Z-up stored coordinates like the terrain: (x, -depth, height)
+            c = [(xa, -za), (xb, -za), (xb, -zb), (xa, -zb)]
+            P = [(px, py, top) for px, py in c] + [(px, py, bot) for px, py in c]
+            I = []
+            for i in range(4):
+                j = (i + 1) % 4; I += [i, j, 4 + j, i, 4 + j, 4 + i]
+            I += [4, 5, 6, 4, 6, 7]
+            Pa = np.asarray(P, np.float32); Ia = np.asarray(I, np.uint32)
+            acc.append(dict(bufferView=add(Pa.tobytes()), componentType=5126, count=len(Pa), type='VEC3', min=Pa.min(0).tolist(), max=Pa.max(0).tolist()))
+            acc.append(dict(bufferView=add(Ia.tobytes()), componentType=5125, count=len(Ia), type='SCALAR'))
+            meshes.append(dict(name='sealed well / ' + h['id'], primitives=[dict(attributes=dict(POSITION=len(acc) - 2), indices=len(acc) - 1, material=len(doc['materials']) - 1)]))
+            nodes[1]['children'].append(len(nodes)); nodes.append(dict(name='sealed well / ' + h['id'], mesh=len(meshes) - 1, extras=dict(sealed_well_for=h['id'])))
+        cov_info['sealed_well'] = dict(color_srgb=[24, 20, 0], floor=-9.0, top=-0.02, margin=0.5)
     r = [-0.7071067811865476, 0, 0, 0.7071067811865476]
     nodes += [dict(name='Current original croisement03-terrain placement', children=[0], translation=[0.0, 0.0, 0.0]),
               dict(name='Current original croisement03-terrain', children=[len(nodes)], rotation=r)]
