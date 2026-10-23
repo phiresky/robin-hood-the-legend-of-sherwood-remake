@@ -1,0 +1,46 @@
+"""Build config.json + manifest.json of the FROZEN, UNSEALED normal-editor packet for the C3 archer01 placeholder-state publication
+(plan ../plan.json). v8 conventions: admit.py (all four shared FIFO slots + browser.lock, --verify-only / --root-approved-run),
+seal-runtime.py (root seals app/shared source membership after install), vite.nowatch.config.mjs, the 3 Chromium
+anti-throttling flags, editor mounted in div#root.app.editor-app with the bounded-canvas assertion, selects re-queried,
+reload re-reads window.reviewViewport. expected_install = the plan's target hashes, so a real run refuses until installed.
+python3 build_packet.py   (writes only inside this packet; no browser is launched)"""
+from pathlib import Path
+import hashlib, json
+P = Path(__file__).resolve().parent; PUB = P.parent; ROOT = Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood'); LIB = ROOT / 'level-editor/library'
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest(); load = lambda p: json.loads(Path(p).read_text())
+assert not (P / 'browser-result').exists()
+plan = load(PUB / 'plan.json'); after = {r['target']: r['new_sha256'] for r in plan['records']}
+MAP = LIB / 'scenes/croisement03.rhlos-map.json'; INDEX = LIB / 'mission-states/index.json'
+st = load(PUB / 'stage/contracts.json'); rows = []
+for r in st['families']['archer01']['index_rows_proposed']:
+    c = load(PUB / 'stage/library' / r['contract']['path']); fam = c['families'][0]; pid = fam['patch_ids'][0]
+    ps = next(p for p in c['native']['patch_states'] if p['id'] == pid)
+    rows.append(dict(id=r['id'], mission=r['mission'], slug=(r['mission'] + '-' + pid.split('-')[-1]).lower().replace('_', '-'), contract=r['contract'],
+                     frames=[dict(path=f['path'], sha256=f['sha256']) for f in ps['initial']]))
+close_ids = [x['id'] for x in rows]
+config = dict(library=str(LIB), map_sha256=sha(MAP), index_sha256=after[str(INDEX)], rows=rows, closeups=close_ids,
+              closeup=dict(views=['game (0 deg)', 'orbit 90', 'orbit 180', 'orbit 270'], elevation_deg=35, states=['art (game)', '3D initial', '3D final']))
+(P / 'config.json').write_text(json.dumps(config, indent=2) + '\n')
+expected = {str(INDEX): after[str(INDEX)], str(MAP): sha(MAP)}
+for x in rows:
+    expected[str(LIB / x['contract']['path'])] = x['contract']['sha256']
+    for f in x['frames']: expected[str(LIB / f['path'])] = f['sha256']
+for t, h in expected.items(): assert t == str(MAP) or after.get(t) == h or (Path(t).is_relative_to(LIB / 'mission-states/croisement03/resources')), t
+pins = {}
+for name in ['index.html', 'editor.tsx', 'observe-library.js', 'check.js', 'reload-check.js', 'run.mjs', 'admit.py', 'protocol.py', 'seal-runtime.py', 'vite.nowatch.config.mjs', 'config.json', 'build_packet.py']:
+    pins[str(P / name)] = sha(P / name)
+pins[str(PUB / 'plan.json')] = sha(PUB / 'plan.json')
+manifest = {'status': 'PREPARED_UNSEALED_NOT_LAUNCHED', 'root': str(ROOT), 'library': str(LIB), 'pool': str(ROOT / 'level-editor/work/needs-review/lincoln-refinement/render-slots'),
+            'port': 5874, 'profile_parent': str(ROOT / '.cache'), 'plan': str(PUB / 'plan.json'), 'plan_sha256': sha(PUB / 'plan.json'), 'pins': pins, 'expected_install': expected,
+            'chromium_flags': ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
+            'vite_config': str(P / 'vite.nowatch.config.mjs'), 'cdp_evaluate_timeout_ms': 120000, 'stage_budget_seconds': 900, 'inner_wait_seconds': 600,
+            'modeled_on': ['level-editor/work/active/croisement02/net01-completion-oct22-v4/browser-packet-closeup-v1 (flow, passed 91 checks)',
+                           '.worktrees/york-five-approved-stage-oct20/level-editor/work/active/york/fog-completion-oct22-v1/fog-runtime-patch-v1/browser-packet-v8 (admit/seal/protocol)'],
+            'scope': ('Normal editor, Crossings03: for Emb06_FoC_EC and Tac17_FoC_EC import the mission, select the archer01 placeholder row; 3D initial and 3D final report no '
+                      'physical object and hide building-102..105 of croisement03-southwest-state-assembly (shown on the plain map); pinned bytes; close-ups (game + 3 orbit views) '
+                      'framed on the placeholder footprint; save; full reload and re-show.'),
+            'run_order': ['root: python3 ../execute_transaction.py --apply --root-reviewed --readers-quiescent', 'root: python3 seal-runtime.py . --root-reviewed', 'python3 admit.py --verify-only', 'root: python3 admit.py --root-approved-run'],
+            'limits': ['Screenshots require root visual review; no approval is inferred.', 'Save writes only the disposable browser profile (OPFS).'],
+            'environment_note': 'Chromium under the srt sandbox needs allowAllUnixSockets and a short TMPDIR.', 'runtime_sealed': False}
+(P / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+print(json.dumps({'config_sha256': sha(P / 'config.json'), 'manifest_sha256': sha(P / 'manifest.json'), 'pins': len(pins), 'expected_install': len(expected), 'rows': len(rows), 'closeups': close_ids}))
