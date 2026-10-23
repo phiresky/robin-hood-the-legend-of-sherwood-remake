@@ -3,8 +3,8 @@
 Arguments after ``--``: candidates_dir out_dir pool
 
 Mirrors the installed library structure of these rows: scene 'default'; node 'map' (rotation
--90 deg about X, Y-up wrapper) > 'group-0NN' > mesh node 'building-0NN' (extras source_obstacle,
-source_node); vertices local to the installed placement origin (source_origin_scene); unlit
+-90 deg about X, Y-up wrapper) > 'group-0NN' (extras asset_group) > mesh node 'building-0NN' (extras
+source_obstacle); vertices local to the installed placement origin (source_origin_scene); unlit
 materials (KHR_materials_unlit). Exact-source faces use the packed exact atlas with nearest
 sampling (PNG, lossless); unclassified faces use a neutral unlit colour (appearance pending,
 separate scope). The candidate blends are hash-guarded and never saved.
@@ -106,8 +106,10 @@ try:
         group.parent = root
         part.parent = group
         root.rotation_euler.x = -math.pi / 2
+        # node extras exactly as the installed rows carry them: the editor's projection library resolves
+        # the asset from the group node's asset_group (a GLB without it breaks map startup)
+        group['asset_group'] = f'croisement03-group-{gid}'
         part['source_obstacle'] = int(gid)
-        part['source_node'] = f'building-{gid}'
         bpy.context.window.scene = scene
         bpy.context.view_layer.update()
         dst = out / f'croisement03-group-{gid}'

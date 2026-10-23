@@ -6,7 +6,8 @@ For every group: triangles (world positions, per-corner UVs, material class) of 
 GLB (Blender default export: Y-up, no wrapper) and of the library GLB (map wrapper rotated -90 deg
 about X, vertices local to the placement origin) must be identical within 1e-4 units / 1e-6 UV;
 the exact-source material's embedded image must equal the exact atlas PNG pixel for pixel, with
-nearest filtering.
+nearest filtering; node names and extras (asset_group on the group node, source_obstacle on the
+part) must equal the installed library row.
 """
 import sys, json, struct, io, hashlib
 from pathlib import Path
@@ -16,6 +17,7 @@ from PIL import Image
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 ORIG = {'052': [379.0, -558.0, 0.0], '053': [165.0, -665.0, 0.0], '054': [352.0, -720.0, 0.0]}
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+INSTALLED = Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/library/3d-assets/croisement03')
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
 
@@ -118,13 +120,20 @@ def main(cdir, edir, atlas_png, out):
         names = [nd.get('name') for nd in ldoc['nodes']]
         struct_ok = (ldoc['scenes'][ldoc.get('scene', 0)]['name'] == 'default' and 'map' in names and f'group-{gid}' in names
                      and f'building-{gid}' in names)
+        # node names + extras must equal the installed library row (the editor resolves asset_group from them)
+        inst = INSTALLED / f'croisement03-group-{gid}/model.glb'
+        idoc, _ = glb(inst)
+        sig = lambda d: sorted((nd.get('name'), json.dumps(nd.get('extras'), sort_keys=True)) for nd in d['nodes'])
+        extras_ok = sig(ldoc) == sig(idoc)
+        struct_ok = struct_ok and extras_ok
         g_ok = bool(same_count and dpos < 1e-4 and duv < 1e-6 and mat_same and img_ok and unlit and struct_ok
                     and sampler is not None and sampler.get('magFilter') == 9728)
         ok &= g_ok
         rep['groups'][gid] = {'approved_glb': str(a_path), 'approved_glb_sha256': sha(a_path), 'library_glb': str(l_path),
                               'library_glb_sha256': sha(l_path), 'triangles': [len(A), len(L)], 'max_position_delta': dpos,
                               'max_uv_delta': duv, 'material_class_identical': mat_same, 'exact_atlas_png_pixel_identical': img_ok,
-                              'sampler': sampler, 'all_materials_unlit': unlit, 'node_structure_ok': struct_ok,
+                              'sampler': sampler, 'all_materials_unlit': unlit, 'node_structure_ok': struct_ok, 'node_names_extras_equal_installed': extras_ok,
+                              'installed_glb_sha256': sha(inst), 'node_extras': sig(ldoc),
                               'nodes': names, 'pass': g_ok}
     rep['status'] = 'PASS_LIBRARY_GLBS_EQUAL_APPROVED_GEOMETRY' if ok else 'FAIL'
     Path(out).write_text(json.dumps(rep, indent=1) + '\n')
