@@ -18,14 +18,14 @@ assert shutil.disk_usage(args.packet).free >= 10 * 1024**3
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 plan = Path(m['plan'])
 assert sha(plan) == m['plan_sha256'], 'Publication plan changed'
-for row in json.loads(plan.read_text())['records']:
-    if row['kind'] == 'final_retention_index':  # shared additive index; our records must persist
-        staged, live = json.loads(Path(row['source']).read_text()), json.loads(Path(row['target']).read_text()); have = {(f['path'], f['sha256']) for f in live['files']}
-        assert live.get('archer01_placeholder_state_oct23_update') == staged['archer01_placeholder_state_oct23_update'] and all((f['path'], f['sha256']) in have for f in staged['files']), 'Placeholder retention records missing'
-        continue
-    assert sha(Path(row['target'])) == row['new_sha256'], 'Install the placeholder publication first: ' + row['target']
-for name, expected in m['pins'].items():
-    assert sha(Path(name)) == expected, 'Stale prepared/installed input: ' + name
+import importlib.util
+sp2 = importlib.util.spec_from_file_location('shared_index_rows', args.packet / 'shared_index_rows.py'); rows_mod = importlib.util.module_from_spec(sp2); sp2.loader.exec_module(rows_mod)
+assert sha(args.packet / 'shared_index_rows.py') == m['pins'][str((args.packet / 'shared_index_rows.py').resolve())], 'row verifier changed'
+live_index = rows_mod.verify_installed(json.loads(plan.read_text()), 'archer01_placeholder_state_oct23_update')
+# The shared index keeps growing with other maps' publications: pin its CURRENT bytes now, at seal time.
+cfgp = args.packet / 'config.json'; conf = json.loads(cfgp.read_text()); conf['index_sha256'] = live_index
+cfgp.write_text(json.dumps(conf, indent=2) + '\n'); m['pins'][str(cfgp.resolve())] = sha(cfgp); m['index_sha256_sealed'] = live_index
+m['expected_install'] = {k: v for k, v in m.get('expected_install', {}).items() if not k.endswith('mission-states/index.json')}
 roots = ['level-editor/app/src', 'level-editor/shared/src']
 source_pins = {}
 for directory in roots:

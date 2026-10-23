@@ -5,13 +5,9 @@ BASE=Path(__file__).resolve().parent;cfg=json.loads((BASE/'manifest.json').read_
 def verify():
  assert cfg.get('runtime_sealed') is True, 'Root must seal the current runtime with seal-runtime.py after installation'
  plan=Path(cfg['plan']);assert hashlib.sha256(plan.read_bytes()).hexdigest()==cfg['plan_sha256'],'Publication plan changed'
- for row in json.loads(plan.read_text())['records']:
-  t=Path(row['target'])
-  if row['kind']=='final_retention_index':  # shared additive index: later bundles may append; require our records to persist
-   staged=json.loads(Path(row['source']).read_text());live=json.loads(t.read_text());have={(f['path'],f['sha256']) for f in live['files']}
-   assert live.get('archer01_placeholder_state_oct23_update')==staged['archer01_placeholder_state_oct23_update'] and all((f['path'],f['sha256']) in have for f in staged['files']),'Placeholder retention records missing from '+str(t)
-   continue
-  assert t.is_file() and hashlib.sha256(t.read_bytes()).hexdigest()==row['new_sha256'],'Placeholder publication must be installed first: '+row['target']
+ sp2=importlib.util.spec_from_file_location('shared_index_rows',BASE/'shared_index_rows.py');rows_mod=importlib.util.module_from_spec(sp2);sp2.loader.exec_module(rows_mod)
+ live=rows_mod.verify_installed(json.loads(plan.read_text()),'archer01_placeholder_state_oct23_update')
+ conf=json.loads((BASE/'config.json').read_text());assert conf['index_sha256']==live==cfg.get('index_sha256_sealed'),'Shared index changed after sealing; re-run seal-runtime.py'
  if cfg.get('source_membership'):
   members = sorted(str(p) for d in cfg['source_directories'] for p in (ROOT/d).rglob('*') if p.is_file() and '.test.' not in p.name)
   assert members == cfg['source_membership'], 'Runtime source membership changed'

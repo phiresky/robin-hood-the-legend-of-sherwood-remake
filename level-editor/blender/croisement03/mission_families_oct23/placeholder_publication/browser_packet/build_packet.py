@@ -18,16 +18,16 @@ for r in st['families']['archer01']['index_rows_proposed']:
     rows.append(dict(id=r['id'], mission=r['mission'], slug=(r['mission'] + '-' + pid.split('-')[-1]).lower().replace('_', '-'), contract=r['contract'],
                      frames=[dict(path=f['path'], sha256=f['sha256']) for f in ps['initial']]))
 close_ids = [x['id'] for x in rows]
-config = dict(library=str(LIB), map_sha256=sha(MAP), index_sha256=after[str(INDEX)], rows=rows, closeups=close_ids,
+config = dict(library=str(LIB), map_sha256=sha(MAP), index_sha256='SET_AT_SEAL', rows=rows, closeups=close_ids,
               closeup=dict(views=['game (0 deg)', 'orbit 90', 'orbit 180', 'orbit 270'], elevation_deg=35, states=['art (game)', '3D initial', '3D final']))
 (P / 'config.json').write_text(json.dumps(config, indent=2) + '\n')
-expected = {str(INDEX): after[str(INDEX)], str(MAP): sha(MAP)}
+expected = {str(MAP): sha(MAP)}  # the shared index is verified by row and pinned at seal time
 for x in rows:
     expected[str(LIB / x['contract']['path'])] = x['contract']['sha256']
     for f in x['frames']: expected[str(LIB / f['path'])] = f['sha256']
 for t, h in expected.items(): assert t == str(MAP) or after.get(t) == h or (Path(t).is_relative_to(LIB / 'mission-states/croisement03/resources')), t
 pins = {}
-for name in ['index.html', 'editor.tsx', 'observe-library.js', 'check.js', 'reload-check.js', 'run.mjs', 'admit.py', 'protocol.py', 'seal-runtime.py', 'vite.nowatch.config.mjs', 'config.json', 'build_packet.py']:
+for name in ['index.html', 'editor.tsx', 'observe-library.js', 'check.js', 'reload-check.js', 'run.mjs', 'admit.py', 'protocol.py', 'seal-runtime.py', 'shared_index_rows.py', 'vite.nowatch.config.mjs', 'config.json', 'build_packet.py']:
     pins[str(P / name)] = sha(P / name)
 pins[str(PUB / 'plan.json')] = sha(PUB / 'plan.json')
 manifest = {'status': 'PREPARED_UNSEALED_NOT_LAUNCHED', 'root': str(ROOT), 'library': str(LIB), 'pool': str(ROOT / 'level-editor/work/needs-review/lincoln-refinement/render-slots'),
