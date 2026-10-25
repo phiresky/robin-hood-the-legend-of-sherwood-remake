@@ -2,7 +2,7 @@
 from pathlib import Path
 from collections import Counter
 import sys,json,hashlib,numpy as np
-WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';O=B/'rock068-repair-oct25-v1/vector-domain-v9';sys.path.insert(0,str(B/'mission-families-oct23-v2/tools'));import glbio
+WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';O=B/'rock068-repair-oct25-v1'/(sys.argv[1] if len(sys.argv)>1 else 'vector-domain-v9');sys.path.insert(0,str(B/'mission-families-oct23-v2/tools'));import glbio
 p=O/'model.glb';doc,buf=glbio.load(p);reports=[]
 for name in ['building-068','building-069']:
  mesh=next(m for m in doc['meshes'] if m['name']==name);vertices={};faces=[]

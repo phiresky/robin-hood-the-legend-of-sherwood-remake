@@ -1,7 +1,7 @@
 """Sample actual retained terrain triangles below receiver and closed rock feet."""
 from pathlib import Path
 import sys,json,hashlib,numpy as np
-WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';D=B/'rock068-repair-oct25-v1';O=D/'vector-domain-v9';T=D/'root-terrain-context-oct25-v1';sys.path.insert(0,str(B/'mission-families-oct23-v2/tools'));import glbio
+WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';D=B/'rock068-repair-oct25-v1';O=D/(sys.argv[1] if len(sys.argv)>1 else 'vector-domain-v9');T=D/'root-terrain-context-oct25-v1';sys.path.insert(0,str(B/'mission-families-oct23-v2/tools'));import glbio
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();context=json.loads((T/'context.json').read_text())
 for p,h in context['pins'].items():assert sha(T/p)==h
 terrain=T/context['scene_asset']['model'];td,tb=glbio.load(terrain);tri=np.concatenate([t for _,_,_,t in glbio.triangles(td,tb)]);assert len(tri)==2

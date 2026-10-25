@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,json,numpy as np
 from PIL import Image
-WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';H=B/'rocks-completion-oct24-v1';D=B/'rock068-repair-oct25-v1';O=D/'vector-domain-v9';sys.path.insert(0,str(WT/'level-editor/refinement'));from render_slots import acquire,release
+WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';H=B/'rocks-completion-oct24-v1';D=B/'rock068-repair-oct25-v1';O=D/(sys.argv[1] if len(sys.argv)>1 else 'vector-domain-v9');sys.path.insert(0,str(WT/'level-editor/refinement'));from render_slots import acquire,release
 acquire(directory=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots'))
 try:
  sys.path.insert(0,str(H/'tools'));import scene_render as sr
