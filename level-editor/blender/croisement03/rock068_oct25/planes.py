@@ -1,0 +1,17 @@
+"""Private source-supported upper/lower rock planes, preserving original-camera rays and topology."""
+from pathlib import Path
+import json,sys,struct,copy,hashlib,numpy as np
+WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';D=B/'rock068-repair-oct25-v1';sys.path.insert(0,str(B/'mission-families-oct23-v2/tools'));import glbio
+src=D/'candidate-v4/model.glb';doc,buf=glbio.load(src);raw=src.read_bytes();n=struct.unpack_from('<I',raw,12)[0];binary=bytearray(raw[28+n:]);mesh=next(m for m in doc['meshes'] if m['name']=='building-068');a=mesh['primitives'][0]['attributes']['POSITION'];V=glbio.accessor(doc,buf,a).astype(float);S=np.sin(np.deg2rad(35));C=np.cos(np.deg2rad(35));sx=V[:,0]+239;sy=(1500-V[:,1])*S-V[:,2]*C;t=V[:,2]*C;keys=np.round(np.stack([sx,sy],1)).astype(int)
+# The dark diagonal undercut is visible in the source. Heights are bounded inferred depth, not measured artwork data.
+seam=np.array([[147,768],[170,778],[195,803],[218,802],[241,789],[270,783],[300,775],[322,768],[348,776]],float)
+upper=76-.14*(sy-720)+.025*(sx-230);lower=45-.07*(sy-810)+.025*(sx-280);distance=sy-np.interp(sx,seam[:,0],seam[:,1]);blend=np.clip((distance+3)/6,0,1);blend=blend*blend*(3-2*blend);target=(1-blend)*upper+blend*lower-6*np.exp(-(distance/2.8)**2);newt=np.minimum(t,np.maximum(target,0));factor=np.divide(newt,t,out=np.ones_like(t),where=t>1e-6);scale={tuple(k):float(f) for k,f in zip(keys,factor)};stats=[]
+seen=set()
+for p in mesh['primitives'][:2]:
+ ai=p['attributes']['POSITION']
+ if ai in seen:continue
+ seen.add(ai);v=glbio.accessor(doc,buf,ai).astype(float);xx=v[:,0]+239;yy=(1500-v[:,1])*S-v[:,2]*C;tt=v[:,2]*C;kk=np.round(np.stack([xx,yy],1)).astype(int);ff=np.array([scale.get(tuple(k),1.) for k in kk]);new=tt*ff;v[:,2]=new/C;v[:,1]=1500-(yy+new)/S;out=v.astype('<f4');old=glbio.accessor(doc,buf,ai);delta=np.max(np.abs(out-old),axis=1);stats.append({'accessor':ai,'vertices':len(v),'changed_vertices':int((delta>1e-5).sum()),'max_local_displacement':float(delta.max())})
+ while len(binary)%4:binary.append(0)
+ vi=len(doc['bufferViews']);doc['bufferViews'].append({'buffer':0,'byteOffset':len(binary),'byteLength':out.nbytes,'target':34962});binary.extend(out.tobytes());doc['accessors'][ai].update(bufferView=vi,min=out.min(0).tolist(),max=out.max(0).tolist());doc['accessors'][ai].pop('byteOffset',None)
+doc['buffers'][0]['byteLength']=len(binary);j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*(-len(j)%4);O=D/'planes-v5b';O.mkdir(exist_ok=False);(O/'model.glb').write_bytes(struct.pack('<4sII',b'glTF',2,28+len(j)+len(binary))+struct.pack('<II',len(j),0x4e4f534a)+j+struct.pack('<II',len(binary),0x004e4942)+binary)
+r={'status':'FOCUSED_GEOMETRY_DIAGNOSTIC_PENDING','scope':'building068 only; observed diagonal cleft and two sloping slabs. No texture changes.','source_features':{'diagonal_cleft':seam.tolist(),'upper_plane':'76 - .14*(screenY-720) + .025*(screenX-230)','lower_plane':'45 - .07*(screenY-810) + .025*(screenX-280)','cleft_depth_game_units':6,'inference':'Heights are hypotheses bounded by prior envelope. Source camera fixed; no measured hidden shape claimed.'},'preserved':'indices, source UVs/images, materials, nodes and building069; nativefront ray coordinates','vertex_stats':stats,'model_sha256':hashlib.sha256((O/'model.glb').read_bytes()).hexdigest()};(O/'report.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))
