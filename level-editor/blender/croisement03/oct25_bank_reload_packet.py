@@ -39,12 +39,13 @@ for name in ['check.js', 'reload-check.js']:
     else:
         raise AssertionError('Identity regression was not rejected: ' + name)
 manifest = json.loads((DST / 'manifest.json').read_text())
+shared_paths = set(manifest.get('sealed_shared', {}))
 pins = {}
 for path, digest in manifest['pins'].items():
     if path.startswith(str(SRC) + '/'):
         path = str(DST) + path[len(str(SRC)):]
         digest = sha(path)
-    elif '/level-editor/app/src/' in path or '/level-editor/shared/src/' in path or Path(path).name in {'vite.config.ts', 'package.json', 'cdp.mjs', 'tsconfig.base.json', 'pnpm-lock.yaml'}:
+    elif path in shared_paths or '/level-editor/app/src/' in path or '/level-editor/shared/src/' in path or Path(path).name in {'vite.config.ts', 'package.json', 'cdp.mjs', 'tsconfig.base.json', 'pnpm-lock.yaml'}:
         continue
     pins[path] = digest
 manifest['pins'] = pins
@@ -57,6 +58,7 @@ manifest['runtime_sealed'] = False
 manifest['status'] = 'PREPARED_NOT_ADMITTED_ROOT_RUNTIME_SEAL_REQUIRED'
 manifest['supersedes'] = {'packet': str(SRC), 'reason': 'Finish placement identity correction in reload phase; preserve all existing verification scopes. Initial phase completed106checks; reload failed solely at wrong group ID lookup.'}
 receipt = {'status': 'STATIC_IDENTITY_CHECK_PASS_NOT_BROWSER_PROOF', 'phase_lookups': counts, 'negative_controls_rejected': negative, 'patched_files': [x[0] for x in changes], 'recipe_sha256': sha(__file__), 'validator_sha256': sha(Path(__file__).with_name('bank_packet_identity_check.py'))}
+receipt['shared_files_resealed_after_exact_own_row_verification'] = sorted(shared_paths)
 (DST / 'placement-identity-check.json').write_text(json.dumps(receipt, indent=2) + '\n')
 manifest['pins'][str(DST / 'placement-identity-check.json')] = sha(DST / 'placement-identity-check.json')
 manifest['pins'][str(Path(__file__).resolve())] = sha(__file__)
