@@ -1,0 +1,21 @@
+"""Taper hidden ray thickness into broad bevels; separate source-ground receiver roles."""
+from pathlib import Path
+import sys,json,struct,copy,hashlib,numpy as np
+from scipy import ndimage as nd
+WT=Path(__file__).resolve().parents[4];B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1';D=B/'rock068-repair-oct25-v1';H=B/'rocks-completion-oct24-v1';sys.path.insert(0,str(B/'mission-families-oct23-v2/tools'));import glbio
+src=D/'planes-v5b/model.glb';doc,buf=glbio.load(src);raw=src.read_bytes();n=struct.unpack_from('<I',raw,12)[0];binary=bytearray(raw[28+n:]);S=np.sin(np.deg2rad(35));C=np.cos(np.deg2rad(35));m=next(m for m in doc['meshes'] if m['name']=='building-068');fa=m['primitives'][0]['attributes']['POSITION'];F=glbio.accessor(doc,buf,fa).astype(float);fx=F[:,0]+239;fy=(1500-F[:,1])*S-F[:,2]*C;ft=F[:,2]*C;lookup={tuple(k):float(t) for k,t in zip(np.round(np.c_[fx,fy]).astype(int),ft)}
+z=np.load(H/'candidates/group-068-v3/domains.npz');R=z['building-068__R'];dist=nd.distance_transform_edt(R);smooth=nd.gaussian_filter(dist,2);ai=m['primitives'][1]['attributes']['POSITION'];V=glbio.accessor(doc,buf,ai).astype(float);x=V[:,0]+239;y=(1500-V[:,1])*S-V[:,2]*C;t=V[:,2]*C;keys=np.round(np.c_[x,y]).astype(int);front=np.array([lookup.get(tuple(k),tt) for k,tt in zip(keys,t)]);d=np.zeros(len(V))
+for dx,dy in [(-1,-1),(0,-1),(-1,0),(0,0)]:d+=smooth[np.clip(keys[:,1]+dy,0,R.shape[0]-1),np.clip(keys[:,0]+dx,0,R.shape[1]-1)]/4
+# Force source-domain boundary corners toward the front while retaining positive thickness and closed topology.
+inside=np.ones(len(V),bool)
+for dx,dy in [(-1,-1),(0,-1),(-1,0),(0,0)]:inside &= R[np.clip(keys[:,1]+dy,0,R.shape[0]-1),np.clip(keys[:,0]+dx,0,R.shape[1]-1)]
+d=np.where(inside,np.maximum(d-1,0),0);weight=np.interp(d,[0,8,20,35],[.995,.70,.20,0]);new=np.maximum(t,front*weight);isfront=np.abs(t-front)<1e-4;new[isfront]=t[isfront];V[:,2]=new/C;V[:,1]=1500-(y+new)/S;out=V.astype('<f4')
+while len(binary)%4:binary.append(0)
+vi=len(doc['bufferViews']);doc['bufferViews'].append({'buffer':0,'byteOffset':len(binary),'byteLength':out.nbytes,'target':34962});binary.extend(out.tobytes());doc['accessors'][ai].update(bufferView=vi,min=out.min(0).tolist(),max=out.max(0).tolist());doc['accessors'][ai].pop('byteOffset',None)
+# Receiver remains visible and carries exact native pixels. A separate child mesh makes its non-volume role explicit.
+roles=[]
+for name in ['building-068','building-069']:
+ mi=next(i for i,m in enumerate(doc['meshes']) if m['name']==name);mesh=doc['meshes'][mi];ni=next(i for i,node in enumerate(doc['nodes']) if node.get('mesh')==mi);receiver=mesh['primitives'][2:];mesh['primitives']=mesh['primitives'][:2]
+ if receiver:
+  child=len(doc['nodes']);doc['nodes'].append({'name':name+' source-ground receiver','mesh':len(doc['meshes']),'extras':{'role':'source-ground-art-receiver','not_rock_volume':True}});doc['meshes'].append({'name':name+' source-ground receiver','primitives':receiver});doc['nodes'][ni].setdefault('children',[]).append(child);roles.append({'parent':name,'receiver_primitives':len(receiver),'role':'Retained ground/grass pixels carried on flush ground art; excluded from rock body closure, not hidden from rendering.'})
+doc['buffers'][0]['byteLength']=len(binary);j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*(-len(j)%4);O=D/'taper-v6';O.mkdir(exist_ok=False);(O/'model.glb').write_bytes(struct.pack('<4sII',b'glTF',2,28+len(j)+len(binary))+struct.pack('<II',len(j),0x4e4f534a)+j+struct.pack('<II',len(binary),0x004e4942)+binary);report={'status':'FOCUSED_TAPER_DIAGNOSTIC_PENDING','model_sha256':hashlib.sha256((O/'model.glb').read_bytes()).hexdigest(),'method':'Hidden ray thickness tapers at source outline; broad 8/20/35-pixel bevel bands retain positive thickness. Native source-facing vertices untouched.','changed_hidden_vertices':int((new-t>1e-5).sum()),'roles':roles,'apron_native_pixel_counts':{p:int(z[p+'__A'].sum()) for p in ['building-068','building-069']},'receiver_height_game':.4,'note':'The low shelf is predominantly native grass/ground apron, not a rock ledge; receiver role is now explicit. Tiny zero-height source triangle remains in receiver.'};(O/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
