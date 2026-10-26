@@ -34,8 +34,10 @@ def main():
         (candidate/'job.json').write_text(json.dumps(job,indent=2)+'\n')
         script=B/'rocks-completion-oct24-v1/tools/orbit_render.py'
         full='--full' in sys.argv
+        targeted='--targeted' in sys.argv
         code=script.read_text()
-        if not full:code=code.replace('for i in range(8):','for i in [0,2,5]:')
+        if targeted:code=code.replace('for i in range(8):','for i in [1,2,6,7]:')
+        elif not full:code=code.replace('for i in range(8):','for i in [0,2,5]:')
         # The older rock-only orbit helper treats every triangle as opaque.
         # Apply saved material opacity before the z test for foliage diagnostics.
         marker='            z = ww @ dz[t]'
@@ -51,12 +53,13 @@ def main():
             z = ww @ dz[t]''')
         ns={'__file__':str(script),'__name__':'focused'}
         exec(compile(code,str(script),'exec'),ns)
-        if full:
+        if full or targeted:
             rects={50:[180,790,330,340],53:[280,820,300,340],63:[120,880,200,240]}
             for mid in (50,53,63):
-                fulljob={'out':str(candidate/f'full-mask{mid}-v1'),'models':[{'path':str(candidate/f'border-mask{mid}.glb')}],
+                prefix='targeted' if targeted else 'full'
+                fulljob={'out':str(candidate/f'{prefix}-mask{mid}-v1'),'models':[{'path':str(candidate/f'border-mask{mid}.glb')}],
                          'rect':rects[mid],'resolution':512}
-                jobpath=candidate/f'full-mask{mid}-job.json';jobpath.write_text(json.dumps(fulljob,indent=2)+'\n')
+                jobpath=candidate/f'{prefix}-mask{mid}-job.json';jobpath.write_text(json.dumps(fulljob,indent=2)+'\n')
                 ns['main'](str(jobpath))
         else:ns['main'](str(candidate/'job.json'))
     finally:release()

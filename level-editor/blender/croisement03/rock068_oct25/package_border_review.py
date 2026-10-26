@@ -4,12 +4,13 @@ import hashlib
 import html
 import json
 import shutil
+import sys
 from PIL import Image,ImageDraw
 
 WT=Path(__file__).resolve().parents[4]
 B=WT/'level-editor/work/active/croisement03/recovery-oct12-v1'
 O=B/'border-crowns50-53-63-oct26-v1'
-V=O/'volume-candidate-v7'
+V=O/(sys.argv[1] if len(sys.argv)>1 else 'volume-candidate-v7')
 
 
 def main():
@@ -44,6 +45,10 @@ def main():
 <p>Overlap ordering of7,012 pixels is inferred from crown silhouettes:53 and63 lie before50. Hidden50 foliage continues behind them. Original masking behavior does not establish physical tree depth. All existing rock and terrain bytes remain unchanged pending joint receiver-domain review.</p>
 <p>Only the two permitted Leicester trees inform construction. Their shallow depth is not copied. Crowns use a smooth source-facing patch surface and nine layers of small varied foliage patches; they remain coarse inferred envelopes. Gray rear/off-map areas need later appearance work with supplementary references. There is no observed trunk.</p>
 <div class="context"><img src="original-context.png" title="Original artwork"><img src="proposed-context.png" title="Proposed local context"></div>'''+''.join(sections)
+    if V.name.startswith('patch-front'):
+        page=page.replace('a smooth source-facing patch surface','irregular source-facing leaf patches')
+    for before,after in [('masks50/53/63','masks 50/53/63'),('all35,419','all 35,419'),('of7,012','of 7,012'),(':53 and63',': 53 and 63'),('Hidden50','Hidden 50')]:
+        page=page.replace(before,after)
     (gallery/'index.html').write_text(page)
     (gallery/'source-pins.json').write_text(json.dumps(pins,indent=2)+'\n')
     freeze={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(gallery.iterdir()) if p.is_file()}
