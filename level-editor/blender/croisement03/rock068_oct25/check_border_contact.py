@@ -15,7 +15,7 @@ from render_slots import acquire,release
 
 
 def main():
-    candidate=O/'volume-candidate-v5';out=candidate/'context-check-v1';out.mkdir(exist_ok=False)
+    candidate=O/(sys.argv[1] if len(sys.argv)>1 else 'volume-candidate-v5');out=candidate/'context-check-v1';out.mkdir(exist_ok=False)
     acquire(directory=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots'))
     try:
         sys.path.insert(0,str(B/'rocks-completion-oct24-v1/tools'))

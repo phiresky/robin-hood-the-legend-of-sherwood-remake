@@ -17,7 +17,7 @@ S, C = math.sin(math.radians(35)), math.cos(math.radians(35))
 CONFIGS={50:[344,950,160,155,190,240],53:[430,982,145,155,185,255],63:[207,982,95,105,120,220]}
 
 
-def model(mid, cfg, out, clustered=False, volume=False, safe=False, smooth=False, complete=False):
+def model(mid, cfg, out, clustered=False, volume=False, safe=False, smooth=False, complete=False, scoped=False):
     cx, cy, rx, ry, rd, zcenter = cfg
     atlas_box = [80,740,600,1200]
     ax, ay, bx, by = atlas_box
@@ -77,20 +77,23 @@ def model(mid, cfg, out, clustered=False, volume=False, safe=False, smooth=False
         rng=np.random.default_rng(mid)
         size=8 if smooth else 12
         fore_masks={m:np.array(Image.open(O/f'source-proposal-v1/mask{m}-full-domain.png'))>0 for m in (53,63)} if complete and mid==50 else {}
+        def foreground_limit(gx,gy):
+            result=float('inf')
+            for fm,domain in fore_masks.items():
+                xa,xb=max(0,gx-120),min(450,gx+size-120)
+                ya,yb=max(0,gy-760),min(200,gy+size-760)
+                if xa>=xb or ya>=yb or not domain[ya:yb,xa:xb].any():continue
+                fx,fy,frx,fry,frd,fz=CONFIGS[fm]
+                fdep=(fz+fy*C)/S
+                result=min(result,min(fdep+frd*math.sqrt(max(.06,1-((qx-fx)/frx)**2-((qy-fy)/fry)**2))-2 for qx in (gx,gx+size) for qy in (gy,gy+size)))
+            return result
         for gy in range(ay,by,size):
             for gx in range(ax,bx,size):
                 mx,my=gx+size/2,gy+size/2
                 if not alpha[gy-ay:min(gy-ay+size,by-ay),gx-ax:min(gx-ax+size,bx-ax)].any():continue
                 normalized=((mx-cx)/rx)**2+((my-cy)/ry)**2
                 radius=rd*math.sqrt(max(.06,1-normalized))
-                front_limit=float('inf')
-                for fm,domain in fore_masks.items():
-                    xa,xb=max(0,gx-120),min(450,gx+size-120)
-                    ya,yb=max(0,gy-760),min(200,gy+size-760)
-                    if xa>=xb or ya>=yb or not domain[ya:yb,xa:xb].any():continue
-                    fx,fy,frx,fry,frd,fz=CONFIGS[fm]
-                    fdep=(fz+fy*C)/S
-                    front_limit=min(front_limit,min(fdep+frd*math.sqrt(max(.06,1-((qx-fx)/frx)**2-((qy-fy)/fry)**2))-2 for qx in (gx,gx+size) for qy in (gy,gy+size)))
+                front_limit=foreground_limit(gx,gy)
                 fractions=np.linspace(1,-1,9) if volume else (1,.35,-.35,-1)
                 for layer,fraction in enumerate(fractions):
                     index=len(pos)
@@ -106,6 +109,10 @@ def model(mid, cfg, out, clustered=False, volume=False, safe=False, smooth=False
                             qxs=[qxs[0]-size/2,qxs[-1]+size/2]
                             qys=[qys[0]-size/2,qys[-1]+size/2]
                         patch_limit=min(depcenter+rd*math.sqrt(max(.06,1-((qx-cx)/rx)**2-((qy-cy)/ry)**2))-1 for qx in qxs for qy in qys)
+                        if scoped:
+                            cell_x=[ax+math.floor((gx+jitter[0]+delta-ax)/size)*size for delta in (0,size)]
+                            cell_y=[ay+math.floor((gy+jitter[1]+delta-ay)/size)*size for delta in (0,size)]
+                            patch_limit=min(patch_limit,min(foreground_limit(qx,qy)-1 for qx in cell_x for qy in cell_y))
                     for x,y in ((gx,gy),(gx+size,gy),(gx+size,gy+size),(gx,gy+size)):
                         x+=jitter[0];y+=jitter[1]
                         dep=depth+slopes[0]*(x-mx)+slopes[1]*(y-my)
@@ -160,14 +167,15 @@ def model(mid, cfg, out, clustered=False, volume=False, safe=False, smooth=False
 
 
 def main():
-    complete='--complete-overlap' in sys.argv
+    scoped='--scoped-depth' in sys.argv
+    complete='--complete-overlap' in sys.argv or scoped
     smooth='--smooth-volume' in sys.argv or complete
     safe='--safe-volume' in sys.argv or smooth
     volume='--volume' in sys.argv or safe
     clustered='--clustered' in sys.argv or volume
-    out=O/('volume-candidate-v6' if complete else 'volume-candidate-v5' if smooth else 'volume-candidate-v4' if safe else 'volume-candidate-v3' if volume else 'cluster-candidate-v2' if clustered else 'shell-candidate-v1');out.mkdir(exist_ok=False)
+    out=O/('volume-candidate-v7' if scoped else 'volume-candidate-v6' if complete else 'volume-candidate-v5' if smooth else 'volume-candidate-v4' if safe else 'volume-candidate-v3' if volume else 'cluster-candidate-v2' if clustered else 'shell-candidate-v1');out.mkdir(exist_ok=False)
     # Centers and unobserved depth are hypotheses, not actor-mask foot lines.
-    rows=[model(mid,cfg,out,clustered,volume,safe,smooth,complete) for mid,cfg in CONFIGS.items()]
+    rows=[model(mid,cfg,out,clustered,volume,safe,smooth,complete,scoped) for mid,cfg in CONFIGS.items()]
     (out/'report.json').write_text(json.dumps({'status':'PRIVATE_UNREVIEWED_GEOMETRY_HYPOTHESIS','rows':rows,
         'limitations':['Single shell per crown is an initial coarse volume diagnostic; leaf-cluster refinement and source/native/contact tests remain required.',
         'In-map rear alpha follows source projection to protect leaf gaps. Oblique opacity/shape needs independent review.',
