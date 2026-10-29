@@ -959,7 +959,9 @@ class Quantizer:
     identical across meshes) dequantized by a uniform scale + translation on each mesh node, so
     normals transform unchanged. Normals become normalized int8/int16; lossy UVs normalized
     uint16. If rounding damages a triangle's area or orientation, positions stay float across
-    the asset, or UVs stay float for that accessor. Only float source attributes are quantized.
+    the asset, or UVs stay float for that accessor. Physical-opacity models keep float
+    positions and UVs: tiny shifts can change nearest-sampled cutouts even when triangle
+    area is stable. Only float source attributes are quantized.
     """
     def __init__(self, doc, binary, normal_bits):
         positions = [accessor_array(doc, binary, p['attributes']['POSITION'])
@@ -969,7 +971,8 @@ class Quantizer:
         self.offset = low
         self.scale = float(max((high - low).max(), 1e-6))
         self.normal_type = {8: (np.int8, 5120), 16: (np.int16, 5122)}[normal_bits]
-        self.quantize_positions = True
+        self.physical_opacity = any(m.get('alphaMode', 'OPAQUE') != 'OPAQUE' for m in doc.get('materials', []))
+        self.quantize_positions = not self.physical_opacity
         self.source_triangles = {}
         for mesh in doc['meshes']:
             for primitive in mesh['primitives']:
@@ -1022,7 +1025,7 @@ class Quantizer:
             limit = np.iinfo(dtype).max
             return (np.round(np.clip(array, -1, 1) * limit).astype(dtype),
                     {**record, 'componentType': component, 'normalized': True})
-        if name.startswith('TEXCOORD_') and array.min() >= 0 and array.max() <= 1:
+        if name.startswith('TEXCOORD_') and not self.physical_opacity and array.min() >= 0 and array.max() <= 1:
             rounded = np.round(array.astype(np.float64) * 65535)
             if triangles is None or not triangle_precision_safe(array, rounded / 65535, triangles):
                 return array, template

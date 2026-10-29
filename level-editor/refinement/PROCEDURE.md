@@ -830,6 +830,8 @@ model or preview and are reported.
   retain their original size if reconstructed opacity or any material cutoff
   changes by more than 0.5% relative to occupied texels. The report records the
   proposed size, actual size and alpha checks. Alpha is encoded losslessly.
+  Physical-opacity models also retain float position and UV precision; rounding
+  can change nearest cutouts even when triangle area stays stable.
   These numerical checks supplement saved-model silhouette review; they do not
   establish visual approval. Opaque ownership alpha is discarded before resizing.
 - **Validation renders** are opt-in with `--validate`. They render the published

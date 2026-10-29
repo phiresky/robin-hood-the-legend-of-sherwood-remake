@@ -111,6 +111,19 @@ class LossyAssetsTest(unittest.TestCase):
                 lossy_assets.retained_ownership_metadata(doc, 'b' * 64,
                     {0: SimpleNamespace(filepath_raw=str(path))}, {}, {0: [2, 2]})
 
+    def test_physical_cutouts_keep_position_and_uv_precision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'cutout.glb'
+            source.write_bytes(glb({**UNLIT, 'alphaMode': 'MASK'}))
+            doc, buffers, _ = lossy_assets.read_glb(source)
+            quantizer = lossy_assets.Quantizer(doc, buffers, 8)
+            self.assertFalse(quantizer.quantize_positions)
+            for name, array in [('POSITION', np.array([[.1234567, .2, .3]], np.float32)),
+                                ('TEXCOORD_0', np.array([[.1234567, .7654321]], np.float32))]:
+                actual, template = quantizer.convert(name, array, {'componentType': 5126})
+                np.testing.assert_array_equal(actual, array)
+                self.assertEqual(template['componentType'], 5126)
+
     def test_density_retains_thin_faces_without_a_singular_basis(self):
         length = np.sqrt(20000)
         actual = lossy_assets.triangle_texel_axes(
