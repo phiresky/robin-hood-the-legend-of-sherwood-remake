@@ -16,6 +16,7 @@ from mathutils import Matrix, Vector
 from patch_material_export import export_states
 from catalog_schema import is_scenery_node, source_for_part
 from publication_contract import publication_parts, validate_export_records
+from foliage_ownership import validate as validate_foliage_ownership, validate_export as validate_foliage_ownership_export
 
 
 @contextmanager
@@ -120,6 +121,7 @@ def enforce_foliage_contract(doc):
     foliage = set()
     for index, material in enumerate(doc.get("materials", [])):
         extras = material.get("extras", {})
+        validate_foliage_ownership(extras)
         if extras.get("foliage_physical_opacity") is not True:
             continue
         required = {"opacity_semantics": "physical-coverage",
@@ -211,6 +213,7 @@ def foliage_export_meshes(objects):
 def finalize_foliage_glb(path):
     """Apply the same explicit physical-material contract to an audit export."""
     path = Path(path)
+    validate_foliage_ownership_export(path)
     data = path.read_bytes()
     length, kind = struct.unpack_from("<II", data, 12)
     if kind != 0x4E4F534A:
@@ -485,6 +488,7 @@ def _export_editor(map_name, output_path, asset_id=None, *, standalone_pivot=Non
             if item.get("name") == "map" and reveal:
                 item.setdefault("extras", {})["reveal"] = reveal
         enforce_foliage_contract(doc)
+        validate_foliage_ownership_export(export_path)
         compact_texture_coordinates(doc)
         if asset_id:
             sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

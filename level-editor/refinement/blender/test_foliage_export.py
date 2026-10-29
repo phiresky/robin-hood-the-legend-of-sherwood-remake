@@ -7,6 +7,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy
 from export_editor import export_editor, enforce_foliage_contract
+from foliage_ownership import metadata, rgba_bytes, validate_export
 
 collection = bpy.data.collections.new('FoliageFixture Working')
 bpy.context.scene.collection.children.link(collection)
@@ -23,6 +24,13 @@ material=bpy.data.materials.new('Physical foliage');material.use_nodes=True
 for key,value in {'foliage_physical_opacity':True,'opacity_semantics':'physical-coverage','source_ownership_semantics':'separate-mask','source_ownership_channel':'vertex-color-r','source_ownership_backface':'inferred','foliage_backface_fill':'neutral','foliage_unlit':True}.items():material[key]=value
 image=bpy.data.images.new('leaf cutout',width=2,height=2,alpha=True)
 image.pixels=[0,1,0,1, 0,1,0,0, 0,1,0,0, 0,1,0,1];image.pack()
+mixed = '--mixed' in sys.argv
+if mixed:
+    import numpy as np
+    for loop in colors.data: loop.color=(1,1,1,1)
+    for key, value in metadata(np.array([[True,False],[False,False]]),
+                               rgba_bytes(bytes(image.packed_file.data)), 'a'*64).items():
+        material[key] = value
 texture=material.node_tree.nodes.new('ShaderNodeTexImage');texture.image=image
 principled=next(n for n in material.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
 material.node_tree.links.new(texture.outputs['Color'],principled.inputs['Base Color'])
@@ -61,7 +69,11 @@ view=doc['bufferViews'][accessor['bufferView']]
 offset=20+length+8+view.get('byteOffset',0)+accessor.get('byteOffset',0)
 component=accessor['componentType']
 red=struct.unpack_from({5126:'<f',5123:'<H',5121:'<B'}[component],data,offset)[0]
-assert red==0, ('Ownership red was not exported as COLOR_0',red,attributes)
+expected_red = (1 if component == 5126 else 65535 if component == 5123 else 255) if mixed else 0
+assert red==expected_red, ('Ownership red was not exported as COLOR_0',red,attributes)
+if mixed:
+    assert exported['extras']['foliage_fully_observed'] is False
+    validate_export(output)
 assert 'KHR_materials_unlit' in exported['extensions']
 assert mesh.materials[0] is material
 assert principled.inputs['Base Color'].links[0].from_node == texture
