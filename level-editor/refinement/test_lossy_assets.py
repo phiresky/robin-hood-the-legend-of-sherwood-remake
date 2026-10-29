@@ -47,6 +47,70 @@ UNLIT = {'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}}, 'extensions
 
 
 class LossyAssetsTest(unittest.TestCase):
+    def test_retained_density_uses_all_image_users_and_does_not_upscale(self):
+        fit = lossy_assets.retained_texture_size
+        self.assertEqual(fit((1024, 512), [8, 8], [1, 1], [2, 2], .95), (256, 128))
+        # A second material using the same image needs the full resolution.
+        self.assertEqual(fit((1024, 512), [8, 1], [1, 1], [2, 2], .95), (1024, 512))
+        self.assertEqual(fit((20, 12), [1], [1], [2], .95), (20, 12))
+        self.assertEqual(fit((1024, 512), [0], [1], [2], .95), (1024, 512))
+        with self.assertRaises(ValueError):
+            fit((1024, 512), [float('nan')], [1], [2], .95)
+
+    def test_retained_resize_preserves_aligned_cutout_and_rejects_lost_thin_leaf(self):
+        from PIL import Image
+        pixels = np.full((64, 64, 4), 255, dtype=np.uint8)
+        pixels[:, :32, 3] = 0
+        source = Image.fromarray(pixels)
+        resized, report = lossy_assets.resize_retained_texture(source, (16, 16), physical_alpha=True)
+        self.assertEqual(resized.size, (16, 16))
+        self.assertTrue(report['alpha_guard']['accepted'])
+        self.assertEqual(report['alpha_guard']['relative_absolute_error'], 0)
+        # A tiny leaf must not disappear just because most of its atlas is empty.
+        pixels[:, :, 3] = 0
+        pixels[0, 0, 3] = 255
+        source = Image.fromarray(pixels)
+        retained, report = lossy_assets.resize_retained_texture(source, (16, 16), physical_alpha=True)
+        self.assertIs(retained, source)
+        self.assertFalse(report['alpha_guard']['accepted'])
+        self.assertEqual(report['alpha_guard']['relative_cutout_changes']['0.5'], 1.)
+
+    def test_retained_resize_keeps_opaque_rgb_independent_of_ownership_alpha(self):
+        from PIL import Image
+        source = Image.new('RGBA', (64, 64), (100, 80, 20, 0)).convert('RGB')
+        resized, report = lossy_assets.resize_retained_texture(source, (16, 16))
+        self.assertEqual(resized.getpixel((0, 0)), (100, 80, 20))
+        self.assertTrue(report['resized'])
+        self.assertIsNone(report['alpha_guard'])
+
+    def test_retained_mixed_ownership_stays_bound_to_source_atlas(self):
+        from PIL import Image
+        from foliage_ownership import metadata, validate
+        rgba = np.full((4, 4, 4), 255, np.uint8)
+        mask = np.zeros((4, 4), bool)
+        mask[1, 1] = True
+        extras = metadata(mask, rgba, 'a' * 64)
+        doc = {'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}},
+                             'extras': extras}], 'textures': [{'source': 0}]}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'source.png'
+            Image.fromarray(rgba).save(path)
+            result = lossy_assets.retained_ownership_metadata(doc, 'b' * 64,
+                {0: SimpleNamespace(filepath_raw=str(path))}, {0: {'box': [1, 0, 4, 4]}}, {0: [2, 2]})
+            bound = result['materials'][0]['extras']
+            self.assertEqual(doc['materials'][0]['extras']['source_ownership_texture_domain'], 'display-atlas')
+            self.assertEqual(bound['source_ownership_texture_domain'], 'source-atlas')
+            reference = json.loads(bound['source_ownership_derivative'])
+            self.assertEqual(reference['source_model_sha256'], 'b' * 64)
+            self.assertEqual(reference['crop_box_top_origin'], [1, 0, 4, 4])
+            np.testing.assert_array_equal(validate(bound, rgba[:2, :2]), mask)
+            # A stale full-source texture is rejected before any derivative claim.
+            rgba[0, 0, 0] = 0
+            Image.fromarray(rgba).save(path)
+            with self.assertRaises(ValueError):
+                lossy_assets.retained_ownership_metadata(doc, 'b' * 64,
+                    {0: SimpleNamespace(filepath_raw=str(path))}, {}, {0: [2, 2]})
+
     def test_density_retains_thin_faces_without_a_singular_basis(self):
         length = np.sqrt(20000)
         actual = lossy_assets.triangle_texel_axes(

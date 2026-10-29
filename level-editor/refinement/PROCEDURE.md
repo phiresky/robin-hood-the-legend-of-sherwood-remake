@@ -817,15 +817,21 @@ model or preview and are reported.
 
 - **Atlas.** Smart UV islands are packed with `--pack-shape AABB` by default.
   `CONCAVE` is about 2% tighter but takes 30–100 s per pack. The atlas is sized
-  so the area-weighted median weakest-axis density reaches `--density` (1
+  so `--density-coverage` (95%) of surface area meets the weakest-axis `--density` (1
   texel per map pixel), never above what the published texture holds.
   Nearest-filtered ("source pixel sampling") materials are baked at
   `--nearest-density` (2) so their pixel blocks stay sharp. Per-material
   samplers are kept.
-- **Keep-layout mode.** The published UVs and images are only re-encoded to AVIF
-  when one image is already at least `--reencode-utilization` (0.9) full, such
-  as map background planes, or when faces reuse texels more than `--reuse-ratio`
-  (1.25) times, such as tiled textures or foliage cards.
+- **Keep-layout mode.** Preserve published UVs when physical opacity makes
+  repacking fragile, an image is already at least `--reencode-utilization` (0.9)
+  full, or faces reuse texels more than `--reuse-ratio` (1.25) times. Each retained
+  image still gets a density-based size from all its material users; normalized
+  UVs do not change. Physical-alpha textures use nearest alpha resizing and
+  retain their original size if reconstructed opacity or any material cutoff
+  changes by more than 0.5% relative to occupied texels. The report records the
+  proposed size, actual size and alpha checks. Alpha is encoded losslessly.
+  These numerical checks supplement saved-model silhouette review; they do not
+  establish visual approval. Opaque ownership alpha is discarded before resizing.
 - **Validation renders** are opt-in with `--validate`. They render the published
   and lossy GLBs from eight oblique views and report colour differences, as
   evidence only. The structural check (same meshes, primitives and triangles)

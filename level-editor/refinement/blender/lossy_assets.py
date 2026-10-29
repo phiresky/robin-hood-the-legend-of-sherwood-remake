@@ -39,7 +39,9 @@ them). Vertices are quantized with KHR_mesh_quantization (`--no-quantize` keeps 
    density target cannot be met; reports retain the requested size and achieved density.
    Unsafe packing falls back to source UVs with unused image borders cropped and UVs adjusted.
    Physical-opacity assets (foliage), tiled textures, and an already-filled single-image atlas
-   also retain source layouts (cropped where wrapping permits). A rebaked atlas may not exceed the source image
+   also retain source layouts (cropped where wrapping permits). Retained images still shrink
+   to their UV-density target when a conservative physical-alpha comparison permits it;
+   keeping UVs does not require keeping image dimensions. A rebaked atlas may not exceed the source image
    pixel count by more than `--max-atlas-expansion` (4 by default): even BC7 compression
    cannot offset a larger expansion against uncompressed source textures.
    `--min-size` applies to successfully repacked atlases.
@@ -195,6 +197,51 @@ def build_material(name, image, layer, interpolation, extension, *, emission_fro
         node.select = True
         tree.nodes.active = node
     return material
+
+def apply_display_coverage(material, description):
+    """Match glTF physical cutouts and sidedness in validation render materials."""
+    mode = description.get('alphaMode', 'OPAQUE')
+    one_sided = not description.get('doubleSided', False)
+    if mode == 'OPAQUE' and not one_sided:
+        return
+    tree = material.node_tree
+    output = next(n for n in tree.nodes if n.type == 'OUTPUT_MATERIAL')
+    surface = output.inputs['Surface'].links[0].from_socket
+    alpha = None
+    if mode != 'OPAQUE':
+        texture = next(n for n in tree.nodes if n.type == 'TEX_IMAGE' and n.image)
+        alpha = texture.outputs['Alpha']
+        if mode == 'MASK':
+            cutoff = tree.nodes.new('ShaderNodeMath')
+            cutoff.operation = 'LESS_THAN'
+            tree.links.new(alpha, cutoff.inputs[0])
+            cutoff.inputs[1].default_value = description.get('alphaCutoff', .5)
+            keep = tree.nodes.new('ShaderNodeMath')
+            keep.operation = 'SUBTRACT'
+            keep.inputs[0].default_value = 1
+            tree.links.new(cutoff.outputs[0], keep.inputs[1])
+            alpha = keep.outputs[0]
+    if one_sided:
+        geometry = tree.nodes.new('ShaderNodeNewGeometry')
+        front = tree.nodes.new('ShaderNodeMath')
+        front.operation = 'SUBTRACT'
+        front.inputs[0].default_value = 1
+        tree.links.new(geometry.outputs['Backfacing'], front.inputs[1])
+        if alpha is None:
+            alpha = front.outputs[0]
+        else:
+            multiply = tree.nodes.new('ShaderNodeMath')
+            multiply.operation = 'MULTIPLY'
+            tree.links.new(alpha, multiply.inputs[0])
+            tree.links.new(front.outputs[0], multiply.inputs[1])
+            alpha = multiply.outputs[0]
+    transparent = tree.nodes.new('ShaderNodeBsdfTransparent')
+    mix = tree.nodes.new('ShaderNodeMixShader')
+    tree.links.new(alpha, mix.inputs[0])
+    tree.links.new(transparent.outputs[0], mix.inputs[1])
+    tree.links.new(surface, mix.inputs[2])
+    tree.links.new(mix.outputs[0], output.inputs['Surface'])
+
 
 def set_slots(obj, materials, face_slots):
     """Replace all slots with `materials` and point every face at its new slot index."""
@@ -530,6 +577,8 @@ def build_objects(doc, binary, images, collection, label):
         render_materials = [build_material(f'{label} / {mesh_index} / {slot}', image, SOURCE_UV, interpolation,
                                            extension, emission_from='Color')
                             for slot, (image, interpolation, extension, _) in enumerate(materials)]
+        for material, (*_, material_index) in zip(render_materials, materials):
+            apply_display_coverage(material, doc['materials'][material_index])
         set_slots(obj, render_materials, np.array(slots, dtype=np.int32))
         objects.append(obj)
         records.append({'object': obj, 'mesh': mesh_index, 'corners': corners, 'materials': materials})
@@ -629,6 +678,62 @@ def choose_size(args, targets, weakest, area):
     required = weighted_quantile(targets / np.maximum(weakest, 1e-12), area, args.density_coverage)
     size = max(args.min_size, args.multiple * math.ceil(required / args.multiple))
     return min(size, args.max_size), required
+
+
+def retained_texture_size(size, weakest, area, targets, coverage, multiple=16):
+    """Fit one retained image to all its users without changing normalized UVs.
+
+    Positive-area faces with collapsed UVs keep the source resolution. An image
+    shared by several materials uses their combined area-weighted requirements.
+    """
+    size = tuple(int(x) for x in size)
+    weakest, area, targets = map(lambda x: np.asarray(x, dtype=np.float64), (weakest, area, targets))
+    require(len(size) == 2 and min(size) > 0 and multiple > 0, 'Invalid retained texture dimensions')
+    require(0 < coverage <= 1 and weakest.shape == area.shape == targets.shape, 'Invalid retained density inputs')
+    require(np.isfinite(weakest).all() and np.isfinite(area).all() and np.isfinite(targets).all(),
+            'Nonfinite retained density inputs')
+    require((weakest >= 0).all() and (area >= 0).all() and (targets >= 0).all(), 'Negative retained density inputs')
+    used = area > 0
+    if not used.any() or np.any(weakest[used] <= 0):
+        return size
+    scale = min(1., weighted_quantile(targets[used] / weakest[used], area[used], coverage))
+    return tuple(min(edge, max(1, multiple * math.ceil(edge * scale / multiple))) for edge in size)
+
+
+def resize_retained_texture(source, target_size, *, physical_alpha=False, cutoffs=(.5,), max_alpha_error=.005):
+    """Resize a retained layout, rejecting material changes to physical coverage.
+
+    The alpha comparison is relative to occupied texels, not the mostly empty
+    atlas. Nearest reconstruction checks the cutout at original texel centers;
+    continuous alpha error also protects blended materials. This is a numeric
+    guard, not a substitute for saved-model silhouette comparison.
+    """
+    from PIL import Image
+    target_size = tuple(target_size)
+    report = {'source_size': list(source.size), 'requested_size': list(target_size),
+              'output_size': list(source.size), 'resized': False, 'alpha_guard': None}
+    if target_size == source.size:
+        return source, report
+    require(all(0 < new <= old for new, old in zip(target_size, source.size)), 'Retained resize must not upscale')
+    candidate = source.resize(target_size, Image.Resampling.LANCZOS)
+    if physical_alpha:
+        require('A' in source.getbands(), 'Physical alpha texture has no alpha channel')
+        candidate.putalpha(source.getchannel('A').resize(target_size, Image.Resampling.NEAREST))
+        alpha = np.asarray(source.getchannel('A'), dtype=np.float64) / 255.
+        reconstructed = candidate.getchannel('A').resize(source.size, Image.Resampling.NEAREST)
+        after = np.asarray(reconstructed, dtype=np.float64) / 255.
+        occupied = max(1., float(alpha.sum()))
+        error = float(np.abs(after - alpha).sum() / occupied)
+        cutoff_errors = {str(cutoff): float(np.count_nonzero((alpha >= cutoff) != (after >= cutoff)) /
+                                            max(1, np.count_nonzero(alpha >= cutoff))) for cutoff in cutoffs}
+        accepted = error <= max_alpha_error and all(value <= max_alpha_error for value in cutoff_errors.values())
+        report['alpha_guard'] = {'accepted': accepted, 'relative_absolute_error': error,
+                                 'relative_cutout_changes': cutoff_errors, 'limit': max_alpha_error}
+        if not accepted:
+            report['retained_reason'] = 'Density resize changes physical opacity beyond the conservative limit'
+            return source, report
+    report.update(output_size=list(candidate.size), resized=True)
+    return candidate, report
 
 
 def atlas_expansion_exceeded(size, source_sizes, maximum):
@@ -782,7 +887,7 @@ def encode_avif(pixels, work, args, name='atlas'):
     avif = work / f'{name}.avif'
     command = ['avifenc', '-q', str(args.quality), '-s', str(args.speed), '-j', '2', str(png), str(avif)]
     if pixels.ndim == 3 and pixels.shape[2] == 4:
-        command[1:1] = ['--qalpha', str(args.quality)]
+        command[1:1] = ['--qalpha', '100']
     subprocess.run(command, check=True, capture_output=True)
     return avif.read_bytes(), command[:-2], png
 
@@ -1151,6 +1256,7 @@ def validate(original_objects, lossy_objects, work, args):
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 16
+    scene.cycles.transparent_max_bounces = 256
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGBA'
@@ -1210,7 +1316,8 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
                      material.get('pbrMetallicRoughness', {}).get('metallicRoughnessTexture')):
             if info:
                 data_images.add(avif_source(doc['textures'][info['index']]))
-    encoded, resized = {}, {}
+    needs_provenance = any('source_ownership_inferred_texels' in m.get('extras', {}) for m in doc.get('materials', []))
+    encoded, resized, provenance_images, output_sizes = {}, {}, {}, {}
     for index, image in enumerate(doc.get('images', [])):
         if 'uri' in image:
             require(not image['uri'].startswith('data:'), 'Data URI images are not supported')
@@ -1222,6 +1329,11 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
         png, avif = work / f'pbr-{index}.png', work / f'pbr-{index}.avif'
         with Image.open(io.BytesIO(payload)) as source:
             converted = source.convert('RGBA' if 'A' in source.getbands() else 'RGB')
+            if needs_provenance:
+                from types import SimpleNamespace
+                original = work / f'pbr-{index}-source.png'
+                converted.save(original)
+                provenance_images[index] = SimpleNamespace(filepath_raw=str(original))
             # WebGL renderers (including the software one used for map bakes)
             # reject textures beyond their maximum size and draw the material
             # untextured. UVs are normalized, so scaling keeps the mapping.
@@ -1232,6 +1344,7 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
                     Image.LANCZOS)
                 resized[index] = [source.width, source.height, converted.width, converted.height]
             converted.save(png)
+            output_sizes[index] = list(converted.size)
         quality = max(90, args.quality) if index in data_images else args.quality
         command = ['avifenc', '-q', str(quality), '--qalpha', '100', '-s', str(args.speed), '-j', '2']
         if index in data_images:
@@ -1239,7 +1352,9 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
         subprocess.run(command + [str(png), str(avif)], check=True, capture_output=True)
         encoded[index] = avif.read_bytes()
     lossy_path.parent.mkdir(parents=True, exist_ok=True)
-    data, normals = write_lossy(doc, binary, [], b'', lossy_path, drop_normals=False,
+    delivery_doc = retained_ownership_metadata(doc, hashlib.sha256(source_bytes).hexdigest(),
+                                               provenance_images, {}, output_sizes)
+    data, normals = write_lossy(delivery_doc, binary, [], b'', lossy_path, drop_normals=False,
                                reencoded=encoded)
     report = {'asset_id': asset_id, 'mode': 'PBR texture re-encode',
               'source_sha256': sha(model_path), 'lossy_sha256': sha(lossy_path),
@@ -1291,6 +1406,27 @@ def source_texture_crops(doc, binary, sizes, padding=8):
     return result
 
 
+def retained_ownership_metadata(doc, source_sha256, source_images, crops, output_sizes):
+    """Keep inferred-texel masks bound to source atlases, never delivery pixels."""
+    from foliage_ownership import validate, reference_metadata
+    from PIL import Image
+    result = copy.deepcopy(doc)
+    for material in result.get('materials', []):
+        extras = material.get('extras', {})
+        if validate(extras) is None:
+            continue
+        require(extras.get('source_ownership_texture_domain') == 'display-atlas',
+                'Derive mixed foliage from its canonical display-atlas model')
+        info = material.get('pbrMetallicRoughness', {}).get('baseColorTexture')
+        require(info is not None, 'Mixed foliage provenance requires a base texture')
+        index = avif_source(doc['textures'][info['index']])
+        with Image.open(source_images[index].filepath_raw) as image:
+            validate(extras, np.asarray(image.convert('RGBA')))
+            box = crops.get(index, {}).get('box', [0, 0, image.width, image.height])
+        material['extras'] = reference_metadata(extras, source_sha256, box, output_sizes[index])
+    return result
+
+
 def derive(asset_id, model_path, lossy_path, args, work):
     import bpy
     bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)
@@ -1319,18 +1455,25 @@ def derive(asset_id, model_path, lossy_path, args, work):
     objects, records = build_objects(doc, binary, images, collection, 'published')
     require(objects, f'No textured meshes in {model_path}')
     area = np.concatenate([face_geometry(o, SOURCE_UV)[0] for o in objects])
-    source_axes, nearest = [], []
+    source_axes, nearest, face_images = [], [], []
     for obj, record in zip(objects, records):
         slots = np.empty(len(obj.data.polygons), dtype=np.int32)
         obj.data.polygons.foreach_get('material_index', slots)
         axes = np.zeros((len(slots), 2))
+        image_ids = np.empty(len(slots), dtype=np.int32)
         for slot, material_slot in enumerate(obj.material_slots):
             image = next(n for n in material_slot.material.node_tree.nodes if n.bl_idname == 'ShaderNodeTexImage').image
             mask = slots == slot
+            if not mask.any():
+                continue
             axes[mask] = face_axes(obj, SOURCE_UV, *image.size)[mask]
+            primitive = doc['meshes'][record['mesh']]['primitives'][record['corners'][int(np.flatnonzero(mask)[0])][0][0]]
+            image_ids[mask] = display_texture(doc, primitive)[1]
         source_axes.append(axes)
+        face_images.append(image_ids)
         nearest.append(np.array([record['materials'][slot][1] == 'Closest' for slot in slots], dtype=bool))
     source_axes, nearest = np.concatenate(source_axes), np.concatenate(nearest)
+    face_images = np.concatenate(face_images)
     # Preserve the source's detailed direction, rather than propagating its blurriest axis
     # into every direction of the new atlas.
     # Nearest-filtered ("source pixel sampling") faces are baked at --nearest-density instead,
@@ -1347,6 +1490,7 @@ def derive(asset_id, model_path, lossy_path, args, work):
     packing_failure = None
     expansion_limited = False
     required, history, source_crops = None, [], {}
+    retained_resizes = {}
     if not reencode:
         try:
             size, required, history = unwrap(objects, args, targets)
@@ -1374,18 +1518,35 @@ def derive(asset_id, model_path, lossy_path, args, work):
         if packing_failure and fallback_pixels > args.max_size**2:
             raise UnsafeAtlasError(f'{packing_failure}; cropped source fallback needs {fallback_pixels} pixels, '
                                    f'exceeding the {args.max_size}² atlas budget')
+        new_axes = source_axes.copy()
         for index, image in images.items():
             source = Image.open(image.filepath_raw)
             if index in source_crops:
                 source = source.crop(source_crops[index]['box'])
-            # UVs address the (cropped) image in normalized units, so scaling an
-            # oversized image down to the renderer limit keeps the mapping.
+            keep_alpha = index in alpha_images and 'A' in source.getbands()
+            source = source.convert('RGBA' if keep_alpha else 'RGB')
+            users = face_images == index
+            target_size = retained_texture_size(source.size, source_axes[users, 0], area[users],
+                                                targets[users], args.density_coverage, args.multiple)
+            cutoffs = {doc['materials'][p['material']].get('alphaCutoff', .5)
+                       for m in doc['meshes'] for p in m['primitives'] for found in [display_texture(doc, p)]
+                       if found and found[1] == index and doc['materials'][p['material']].get('alphaMode') == 'MASK'}
+            original_size = source.size
+            source, retained_resizes[index] = resize_retained_texture(
+                source, target_size, physical_alpha=keep_alpha, cutoffs=tuple(cutoffs) or (.5,))
+            # The renderer cannot display larger images. Refuse unsafe physical
+            # coverage reduction instead of silently overriding the alpha guard.
             if max(source.size) > MAX_TEXTURE_SIDE:
                 scale = MAX_TEXTURE_SIDE / max(source.size)
-                source = source.resize((max(1, round(source.width * scale)), max(1, round(source.height * scale))),
-                                       Image.LANCZOS)
-            keep_alpha = index in alpha_images and 'A' in source.getbands()
-            key = (sha(Path(image.filepath_raw)), keep_alpha, tuple(source_crops.get(index, {}).get('box', [])))
+                limit_size = tuple(max(1, math.floor(edge * scale)) for edge in source.size)
+                source, limit_report = resize_retained_texture(source, limit_size, physical_alpha=keep_alpha,
+                                                               cutoffs=tuple(cutoffs) or (.5,))
+                require(max(source.size) <= MAX_TEXTURE_SIDE, 'Renderer texture limit conflicts with physical opacity preservation')
+                retained_resizes[index]['renderer_limit'] = limit_report
+            # Rounding can make x/y scales slightly different; use their minimum
+            # for conservative achieved-density reporting.
+            new_axes[users] *= min(source.size[0] / original_size[0], source.size[1] / original_size[1])
+            key = (sha(Path(image.filepath_raw)), keep_alpha, tuple(source_crops.get(index, {}).get('box', [])), source.size)
             if key not in encoded_images:
                 encoded_images[key], avif_command, png = encode_avif(np.asarray(source.convert('RGBA' if keep_alpha else 'RGB')),
                                                                    work, args, name=f'image-{index}')
@@ -1395,14 +1556,16 @@ def derive(asset_id, model_path, lossy_path, args, work):
         for index in range(len(doc.get('images', []))):
             require(index in reencoded, f'Image {index} was not decoded')
         atlas_bytes = b''.join(reencoded.values())
-        new_axes, atlas_png = source_axes, None
+        atlas_png = None
     else:
         reencoded = None
         pixels = bake(objects, size, need_alpha, args, work)
         size = [size, size]
         atlas_bytes, avif_command, atlas_png = encode_avif(pixels, work, args)
     lossy_path.parent.mkdir(parents=True, exist_ok=True)
-    lossy_bytes, normals = write_lossy(doc, binary, None if reencode else records, atlas_bytes, lossy_path,
+    delivery_doc = retained_ownership_metadata(doc, hashlib.sha256(source_bytes).hexdigest(), images,
+                                               source_crops, dict(zip(images, size))) if reencode else doc
+    lossy_bytes, normals = write_lossy(delivery_doc, binary, None if reencode else records, atlas_bytes, lossy_path,
                                        not args.keep_normals, args.texture_file,
                                        None if args.no_quantize else args.normal_bits, reencoded=reencoded,
                                        source_crops=source_crops)
@@ -1449,6 +1612,7 @@ def derive(asset_id, model_path, lossy_path, args, work):
                                          'lossy': lossy_pixels * 4}},
         'atlas_size': {'mode': 're-encode published layout' if reencode else 'smart-uv + normalized island scale',
                        'source_crops': source_crops,
+                       'retained_resizes': retained_resizes,
                        'packing_failure': packing_failure,
                        'expansion_limited': expansion_limited,
                        'texel_reuse': reuse, 'uv_out_of_range': out_of_range,
@@ -1617,7 +1781,7 @@ def main_derive(args):
     require(not failures, f'Failed assets: {failures}')
 
 
-ALGORITHM_VERSION = 6
+ALGORITHM_VERSION = 7
 
 SETTING_KEYS = ('density_coverage', 'density', 'nearest_density', 'pack_shape', 'multiple', 'min_size', 'max_size', 'max_atlas_expansion', 'quality', 'reencode_utilization', 'reuse_ratio', 'keep_normals',
                 'texture_file', 'no_quantize', 'normal_bits', 'speed', 'angle_limit', 'pack_margin_px', 'bake_margin')
