@@ -6,20 +6,27 @@ import { AssetPreviewCache } from "./asset-preview-cache";
 import { loadSceneryThumbnail } from "./scenery-thumbnail.ts";
 import { libraryFile } from "./projection-library.ts";
 import { decodeSpritePixels } from "./entity-projection.ts";
+import { copyPreviewPixels } from "./preview-pixels.ts";
 
 /** One context for the whole catalog, regardless of how many cards are visible. */
 export class AssetPreviewRenderer {
   readonly cache = new AssetPreviewCache();
   readonly clock = new AssetPreviewPlaybackClock();
   private renderer?: THREE.WebGLRenderer;
+  private readonly pixels = new Uint8Array(320 * 220 * 4);
+  private imageData?: ImageData;
   render(scene: THREE.Scene, camera: THREE.Camera, canvas: HTMLCanvasElement) {
     const renderer = (this.renderer ??= new THREE.WebGLRenderer({ antialias: true, alpha: true }));
     renderer.setSize(320, 220, false);
     renderer.render(scene, camera);
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Asset preview canvas is unavailable");
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(renderer.domElement, 0, 0);
+    // Explicit RGBA readback avoids browser GPU canvas-copy paths that swap red and blue.
+    const gl = renderer.getContext();
+    gl.readPixels(0, 0, 320, 220, gl.RGBA, gl.UNSIGNED_BYTE, this.pixels);
+    const image = (this.imageData ??= new ImageData(320, 220));
+    copyPreviewPixels(this.pixels, image.data, 320, 220);
+    context.putImageData(image, 0, 0);
   }
   dispose() {
     this.clock.dispose();
