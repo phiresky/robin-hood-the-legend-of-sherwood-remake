@@ -824,7 +824,9 @@ model or preview and are reported.
   samplers are kept.
 - **Keep-layout mode.** Preserve published UVs when physical opacity makes
   repacking fragile, an image is already at least `--reencode-utilization` (0.9)
-  full, or faces reuse texels more than `--reuse-ratio` (1.25) times. Each retained
+  full, or faces reuse texels more than `--reuse-ratio` (1.25) times.
+  `--keep-layout` explicitly selects this path for a crop/resize-only delivery
+  update without a new bake. Each retained
   image still gets a density-based size from all its material users; normalized
   UVs do not change. Physical-alpha textures use nearest alpha resizing and
   retain their original size if reconstructed opacity or any material cutoff
@@ -834,6 +836,13 @@ model or preview and are reported.
   can change nearest cutouts even when triangle area stays stable.
   These numerical checks supplement saved-model silhouette review; they do not
   establish visual approval. Opaque ownership alpha is discarded before resizing.
+- **Independent material channels.** Base, emission and data textures retain their
+  material factors and original UV accessors. Unused borders can be cropped per
+  image using composed `KHR_texture_transform` offsets/scales, with all image
+  uses included in the bounds. Unsupported transforms or repeating coordinates
+  keep the full image and are reported. This path does not density-resize data
+  maps. Runtime memory estimates count images referenced by scene materials,
+  separately from unused declared resources.
 - **Validation renders** are opt-in with `--validate`. They render the published
   and lossy GLBs from eight oblique views and report colour differences, as
   evidence only. The structural check (same meshes, primitives and triangles)

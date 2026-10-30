@@ -427,8 +427,10 @@ def has_pbr_maps(doc):
 def requires_material_layout(doc):
     """Retain material factors and UVs when a single-image atlas cannot represent them."""
     return has_pbr_maps(doc) or any(
-        pbr.get('baseColorTexture') is not None
-        and pbr.get('baseColorFactor', [1, 1, 1, 1]) != [1, 1, 1, 1]
+        (pbr.get('baseColorTexture') is not None
+         and pbr.get('baseColorFactor', [1, 1, 1, 1]) != [1, 1, 1, 1])
+        or (pbr.get('baseColorTexture') is not None and material.get('emissiveTexture') is not None
+            and pbr['baseColorTexture'] != material['emissiveTexture'])
         for material in doc.get('materials', [])
         for pbr in [material.get('pbrMetallicRoughness', {})])
 
@@ -1321,7 +1323,7 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
                 data_images.add(avif_source(doc['textures'][info['index']]))
     needs_provenance = any('source_ownership_inferred_texels' in m.get('extras', {}) for m in doc.get('materials', []))
     encoded, resized, provenance_images, output_sizes = {}, {}, {}, {}
-    for index, image in enumerate(doc.get('images', [])):
+    def image_payload(image):
         if 'uri' in image:
             require(not image['uri'].startswith('data:'), 'Data URI images are not supported')
             payload = (model_path.parent / image['uri']).read_bytes()
@@ -1329,6 +1331,16 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
             view = doc['bufferViews'][image['bufferView']]
             start = view.get('byteOffset', 0)
             payload = binary[view.get('buffer', 0)][start:start + view['byteLength']]
+        return payload
+    from independent_texture_crops import plan_crops, apply_crops
+    sizes = {}
+    for index, image in enumerate(doc.get('images', [])):
+        with Image.open(io.BytesIO(image_payload(image))) as source:
+            sizes[index] = list(source.size)
+    crop_plan = plan_crops(doc, binary, sizes, padding=args.bake_margin)
+    crops = crop_plan['crops']
+    for index, image in enumerate(doc.get('images', [])):
+        payload = image_payload(image)
         png, avif = work / f'pbr-{index}.png', work / f'pbr-{index}.avif'
         with Image.open(io.BytesIO(payload)) as source:
             converted = source.convert('RGBA' if 'A' in source.getbands() else 'RGB')
@@ -1337,6 +1349,8 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
                 original = work / f'pbr-{index}-source.png'
                 converted.save(original)
                 provenance_images[index] = SimpleNamespace(filepath_raw=str(original))
+            if index in crops:
+                converted = converted.crop(crops[index]['box'])
             # WebGL renderers (including the software one used for map bakes)
             # reject textures beyond their maximum size and draw the material
             # untextured. UVs are normalized, so scaling keeps the mapping.
@@ -1356,10 +1370,11 @@ def derive_pbr(asset_id, model_path, lossy_path, args, work, doc, binary, source
         encoded[index] = avif.read_bytes()
     lossy_path.parent.mkdir(parents=True, exist_ok=True)
     delivery_doc = retained_ownership_metadata(doc, hashlib.sha256(source_bytes).hexdigest(),
-                                               provenance_images, {}, output_sizes)
+                                               provenance_images, crops, output_sizes)
+    delivery_doc = apply_crops(delivery_doc, crops)
     data, normals = write_lossy(delivery_doc, binary, [], b'', lossy_path, drop_normals=False,
                                reencoded=encoded)
-    report = {'asset_id': asset_id, 'mode': 'PBR texture re-encode',
+    report = {'asset_id': asset_id, 'mode': 'PBR texture re-encode', 'independent_texture_crops': crop_plan,
               'source_sha256': sha(model_path), 'lossy_sha256': sha(lossy_path),
               'bytes': {'source_glb': len(source_bytes), 'lossy_glb': len(data)}, 'normals': normals,
               **({'resized_images': resized} if resized else {})}
@@ -1488,7 +1503,7 @@ def derive(asset_id, model_path, lossy_path, args, work):
     # fill (map background planes), or texels reused by many faces / tiled (foliage cards).
     # Foliage's many tiny opacity-cutout charts can collapse during smart packing.
     # Preserve its authored UVs and physical coverage rather than rebaking cards.
-    reencode = (need_alpha or (len(images) == 1 and uv_area.sum() >= args.reencode_utilization)
+    reencode = (args.keep_layout or need_alpha or (len(images) == 1 and uv_area.sum() >= args.reencode_utilization)
                 or max(reuse.values(), default=0) > args.reuse_ratio or out_of_range)
     packing_failure = None
     expansion_limited = False
@@ -1784,9 +1799,9 @@ def main_derive(args):
     require(not failures, f'Failed assets: {failures}')
 
 
-ALGORITHM_VERSION = 7
+ALGORITHM_VERSION = 8
 
-SETTING_KEYS = ('density_coverage', 'density', 'nearest_density', 'pack_shape', 'multiple', 'min_size', 'max_size', 'max_atlas_expansion', 'quality', 'reencode_utilization', 'reuse_ratio', 'keep_normals',
+SETTING_KEYS = ('density_coverage', 'density', 'nearest_density', 'pack_shape', 'multiple', 'min_size', 'max_size', 'max_atlas_expansion', 'quality', 'keep_layout', 'reencode_utilization', 'reuse_ratio', 'keep_normals',
                 'texture_file', 'no_quantize', 'normal_bits', 'speed', 'angle_limit', 'pack_margin_px', 'bake_margin')
 
 
@@ -2214,6 +2229,8 @@ def add_settings(parser):
                         help='Also render published vs lossy from 8 views and report colour differences (evidence only)')
     parser.add_argument('--render-scale', type=float, default=2.0, help='Validation pixels per map pixel')
     parser.add_argument('--render-max', type=int, default=1024, help='Validation tile size cap')
+    parser.add_argument('--keep-layout', action='store_true',
+                        help='Preserve authored UV layout; allow bounded cropping and density resizing without a rebake')
     parser.add_argument('--reencode-utilization', type=float, default=0.9,
                         help='Keep the published layout when one image is at least this full')
     parser.add_argument('--reuse-ratio', type=float, default=1.25,

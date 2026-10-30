@@ -47,6 +47,45 @@ UNLIT = {'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}}, 'extensions
 
 
 class LossyAssetsTest(unittest.TestCase):
+    def test_pbr_crop_pipeline_preserves_uvs_and_applies_channel_transform(self):
+        import argparse
+        import io
+        from PIL import Image
+        png = io.BytesIO()
+        Image.new('RGBA', (128, 128), (90, 120, 70, 255)).save(png, format='PNG')
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            source, output = folder / 'model.glb', folder / 'lossy.glb'
+            source.write_bytes(glb(UNLIT, image_bytes=png.getvalue()))
+            doc, buffers, source_bytes = lossy_assets.read_glb(source)
+            body = bytearray(buffers[0])
+            body[36:60] = struct.pack('<6f', .25, .25, .75, .25, .25, .75)
+            buffers = [bytes(body)]
+            parser = argparse.ArgumentParser()
+            lossy_assets.add_settings(parser)
+            args = parser.parse_args([])
+            work = folder / 'work'
+            work.mkdir()
+            captured = {}
+            def encode(command, **kwargs):
+                Path(command[-1]).write_bytes(Path(command[-2]).read_bytes())
+            def write(delivery, binary, *positional, **kwargs):
+                captured['doc'], captured['binary'] = delivery, binary
+                output.write_bytes(b'delivery')
+                return b'delivery', {}
+            with patch.object(lossy_assets.subprocess, 'run', side_effect=encode), \
+                    patch.object(lossy_assets, 'write_lossy', side_effect=write), \
+                    patch.object(lossy_assets, 'tool_versions', return_value={}):
+                report = lossy_assets.derive_pbr('test', source, output, args, work, doc, buffers, source_bytes)
+            crop = report['independent_texture_crops']['crops'][0]
+            self.assertLess(crop['size'][0], 128)
+            self.assertEqual(captured['binary'], buffers)
+            self.assertEqual(captured['doc']['accessors'], doc['accessors'])
+            transform = captured['doc']['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['extensions']['KHR_texture_transform']
+            self.assertGreater(transform['scale'][0], 1)
+            with Image.open(work / 'pbr-0.png') as image:
+                self.assertEqual(list(image.size), crop['size'])
+
     def test_retained_density_uses_all_image_users_and_does_not_upscale(self):
         fit = lossy_assets.retained_texture_size
         self.assertEqual(fit((1024, 512), [8, 8], [1, 1], [2, 2], .95), (256, 128))
@@ -123,6 +162,14 @@ class LossyAssetsTest(unittest.TestCase):
                 actual, template = quantizer.convert(name, array, {'componentType': 5126})
                 np.testing.assert_array_equal(actual, array)
                 self.assertEqual(template['componentType'], 5126)
+
+    def test_independent_base_and_emission_select_layout_preserving_path(self):
+        material = {'pbrMetallicRoughness': {'baseColorTexture': {'index': 0, 'texCoord': 0}},
+                    'emissiveTexture': {'index': 1, 'texCoord': 1}}
+        self.assertTrue(lossy_assets.requires_material_layout({'materials': [material]}))
+        material['emissiveTexture'] = {'index': 0, 'texCoord': 0}
+        self.assertFalse(lossy_assets.requires_material_layout({'materials': [material]}))
+        self.assertTrue(lossy_assets.default_settings(keep_layout=True).keep_layout)
 
     def test_density_retains_thin_faces_without_a_singular_basis(self):
         length = np.sqrt(20000)
