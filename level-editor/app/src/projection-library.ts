@@ -1,3 +1,4 @@
+import { matchingDelivery, readModelDeliveries, type LossyModel } from "./model-deliveries.ts";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createGltfLoader } from "./gltf-loader.ts";
@@ -140,23 +141,19 @@ export async function listProjectionAppearances(
 /** Library model path -> lossy model path, both prefixed like saved references. */
 export async function listLossyModels(
   root: FileSystemDirectoryHandle,
-): Promise<Map<string, string>> {
+): Promise<Map<string, LossyModel>> {
+  const models = new Map<string, LossyModel>();
   const dir = await subdir(root, ["3d-assets"]);
-  if (!dir) return new Map();
-  let index: unknown;
-  try {
-    index = await readJson(dir, "index.json");
-  } catch (error) {
-    if (isNotFound(error)) return new Map();
-    throw error;
+  if (dir) {
+    try {
+      for (const entry of parseProjectionAssetIndex(await readJson(dir, "index.json")))
+        if (entry.lossy_model) models.set(`3d-assets/${entry.model}`, `3d-assets/${entry.lossy_model}`);
+    } catch (error) {
+      if (!isNotFound(error)) throw error;
+    }
   }
-  return new Map(
-    parseProjectionAssetIndex(index).flatMap((entry) =>
-      entry.lossy_model
-        ? [[`3d-assets/${entry.model}`, `3d-assets/${entry.lossy_model}`] as const]
-        : [],
-    ),
-  );
+  for (const entry of await readModelDeliveries(root)) models.set(entry.model, entry);
+  return models;
 }
 
 export interface PreparedProjectionAsset {
@@ -249,11 +246,18 @@ export async function prepareProjectionAsset(
   if (modelPath !== entry.model) throw new Error(`Asset model path mismatch: ${entry.id}`);
   // Deployments can supply the verified source hash without serving original model bytes.
   // Local catalogs without that hash still read the original for new insertions.
-  const lossy = entry.lossy_model && lossyApplies(entry.model) ? entry.lossy_model : undefined;
+  const indexedLossy = entry.lossy_model && lossyApplies(entry.model) ? entry.lossy_model : undefined;
   const read = (path: string) => libraryFile(root, path);
   if (expected && entry.model_sha256 && expected.model_sha256 !== entry.model_sha256)
     throw new Error(`Asset model changed: ${entry.id}`);
-  const sourceHash = entry.model_sha256 ?? expected?.model_sha256;
+  const registered = sharedLoader
+    ? sharedLoader.registeredDelivery(entry.model)
+    : (await listLossyModels(root)).get(entry.model);
+  const sourceHash = entry.model_sha256 ?? expected?.model_sha256 ??
+    (typeof registered === "object" ? registered.model_sha256 : undefined);
+  const lossy = lossyApplies(entry.model)
+    ? (registered ? matchingDelivery(registered, sourceHash) : indexedLossy)
+    : undefined;
   let lossyBytes = lossy && sourceHash ? await readLossyModel(read, lossy) : null;
   let modelBytes: ArrayBuffer | null = null,
     modelHash: string;

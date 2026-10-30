@@ -23,7 +23,7 @@ function fixture() {
       async getFileHandle(name: string) {
         const key = prefix + name;
         reads.set(key, (reads.get(key) ?? 0) + 1);
-        if (!files.has(key)) throw new Error("Missing " + key);
+        if (!files.has(key)) throw new DOMException("Missing " + key, "NotFoundError");
         return { getFile: async () => files.get(key)! };
       },
     }) as unknown as FileSystemDirectoryHandle;

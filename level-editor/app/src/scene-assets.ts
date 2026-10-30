@@ -1,3 +1,4 @@
+import { matchingDelivery, readModelDeliveries, type LossyModel } from "./model-deliveries.ts";
 import { NativeExtractionLoader, type NativeExtractionPin } from "./native-extraction-loader.ts";
 import type { MissionStateContract } from "../../shared/src/mission-state.ts";
 import { retainPhaseMaterials, type LoadedPhaseMaterial } from "./state-material-frames.ts";
@@ -89,11 +90,12 @@ export class SceneAssetLoader {
   private root: FileSystemDirectoryHandle;
   private extraction: NativeExtractionLoader;
   private extractionPins = new WeakMap<THREE.Object3D, NativeExtractionPin>();
-  private lossyModels: ReadonlyMap<string, string>;
+  private lossyModels: ReadonlyMap<string, LossyModel>;
+  private stateDeliveries?: Promise<Map<string, LossyModel>>;
   /** `lossyModels` maps pinned model paths to derived lossy models (see lossy-models.ts). */
   constructor(
     root: FileSystemDirectoryHandle,
-    lossyModels: ReadonlyMap<string, string> = new Map(),
+    lossyModels: ReadonlyMap<string, LossyModel> = new Map(),
   ) {
     this.root = root;
     this.extraction = new NativeExtractionLoader(
@@ -102,7 +104,14 @@ export class SceneAssetLoader {
     this.lossyModels = lossyModels;
   }
   lossyFor(model: string): string | undefined {
+    const delivery = this.lossyModels.get(model);
+    return typeof delivery === "string" ? delivery : undefined;
+  }
+  registeredDelivery(model: string): LossyModel | undefined {
     return this.lossyModels.get(model);
+  }
+  deliveryFor(model: string, sourceHash?: string): LossyModel | undefined {
+    return matchingDelivery(this.lossyModels.get(model), sourceHash);
   }
   /** `verifiedLossy`: lossy bytes already loaded by the caller. */
   async load(
@@ -123,11 +132,21 @@ export class SceneAssetLoader {
     const applies = lossyApplies(reference.model);
     if (verifiedLossy && !applies)
       throw new Error(`Lossy model cannot replace a glTF JSON model: ${reference.model}`);
-    const lossy = applies ? this.lossyModels.get(reference.model) : undefined;
+    let lossy = applies ? this.deliveryFor(reference.model, reference.model_sha256) : undefined;
+    // State playback has no palette index. Read its small registry once, but never
+    // substitute native extraction sources. Phase materials require the explicit
+    // publication-validated material-index capability below.
+    if (applies && !verifiedLossy && !extractionPin && !this.lossyModels.has(reference.model)) {
+      this.stateDeliveries ??= readModelDeliveries(this.root).then(entries =>
+        new Map(entries.map(entry => [entry.model, entry])));
+      lossy = matchingDelivery((await this.stateDeliveries).get(reference.model), reference.model_sha256);
+    }
+    if (materialIndices.length && typeof lossy === "object" && !lossy.preserves_material_indices)
+      lossy = undefined;
     const lossyBytes =
       verifiedLossy ??
       (lossy ? await readLossyModel((path) => read(this.root, path), lossy) : null);
-    if (materialIndices.length && lossyBytes)
+    if (materialIndices.length && lossyBytes && !(typeof lossy === "object" && lossy.preserves_material_indices))
       throw new Error("Phase materials require the pinned model");
     let bytes =
       lossyBytes ?? (await checked(await read(this.root, reference.model), reference.model_sha256));
