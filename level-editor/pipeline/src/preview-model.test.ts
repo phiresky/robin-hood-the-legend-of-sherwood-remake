@@ -7,7 +7,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { meshoptReadable } from "./meshopt-glb.ts";
 import { Document, NodeIO } from "@gltf-transform/core";
-import { generatePreview, previewFingerprint, previewTextureSize } from "./preview-model.ts";
+import { cropPreviewTextures, resizePreviewImage, generatePreview, previewFingerprint, previewTextureSize } from "./preview-model.ts";
 import sharp from "sharp";
 
 test("preview texture edge follows source texels: /8, multiple of 16, clamped 32-512", () => {
@@ -135,4 +135,33 @@ test("previews drop reveal-only nodes and keep covered nodes and empty part node
     .sort();
   assert.deepEqual(names, ["building-001", "covered", "empty-part", "map"]);
   assert.equal(result.getRoot().listMeshes().length, 1);
+});
+
+
+test("opaque ownership alpha preserves hidden RGB while physical alpha weights visible colors", async () => {
+  const image = await sharp(Buffer.from([255, 0, 0, 0, 0, 0, 255, 255]),
+    { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer();
+  const opaque = await sharp(await resizePreviewImage(image, 1, 1, false)).raw().toBuffer();
+  const physical = await sharp(await resizePreviewImage(image, 1, 1, true)).raw().toBuffer();
+  assert.ok(opaque[0]! > 80, "hidden red remains part of opaque RGB");
+  assert.ok(physical[0]! < 10, "transparent red cannot bleed into physical cutout");
+});
+
+test("preview crops unused atlas borders using a texture transform without editing UVs", async () => {
+  const doc = new Document(), buffer = doc.createBuffer();
+  const image = await sharp({ create: { width: 512, height: 512, channels: 4, background: "green" } }).png().toBuffer();
+  const texture = doc.createTexture().setImage(image).setMimeType("image/png");
+  const material = doc.createMaterial().setBaseColorTexture(texture);
+  const coordinates = new Float32Array([.25,.25,.5,.25,.25,.5]);
+  const uv = doc.createAccessor().setType("VEC2").setArray(coordinates).setBuffer(buffer);
+  doc.createMesh().addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute("TEXCOORD_0", uv));
+  await cropPreviewTextures(doc);
+  assert.deepEqual(texture.getSize(), [144,144]);
+  assert.deepEqual(uv.getArray(), coordinates);
+  const transform = material.getBaseColorTextureInfo()!.getExtension<any>("KHR_texture_transform")!;
+  assert.deepEqual(transform.getScale(), [512/144,512/144]);
+  assert.deepEqual(transform.getOffset(), [-120/144,-120/144]);
+  const cropped = Buffer.from(texture.getImage()!);
+  await cropPreviewTextures(doc);
+  assert.deepEqual(texture.getImage(), cropped, "existing transforms are not cropped twice");
 });
