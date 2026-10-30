@@ -165,3 +165,19 @@ test("preview crops unused atlas borders using a texture transform without editi
   await cropPreviewTextures(doc);
   assert.deepEqual(texture.getImage(), cropped, "existing transforms are not cropped twice");
 });
+
+
+test("preview keeps tiled UV domains and source-atlas ownership mappings intact", async () => {
+  for (const mixed of [false, true]) {
+    const doc = new Document(), buffer = doc.createBuffer();
+    const image = await sharp({ create: { width: 512, height: 512, channels: 4, background: "green" } }).png().toBuffer();
+    const texture = doc.createTexture().setImage(image).setMimeType("image/png");
+    const material = doc.createMaterial().setBaseColorTexture(texture);
+    if (mixed) material.setExtras({ source_ownership_rgb_provenance: "mixed-observed-inferred" });
+    const uv = doc.createAccessor().setType("VEC2").setArray(new Float32Array(mixed ? [.25,.25,.5,.25,.25,.5] : [-.1,.25,.5,.25,.25,.5])).setBuffer(buffer);
+    doc.createMesh().addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute("TEXCOORD_0", uv));
+    await cropPreviewTextures(doc);
+    assert.deepEqual(texture.getImage(), image);
+    assert.equal(material.getBaseColorTextureInfo()!.getExtension("KHR_texture_transform"), null);
+  }
+});
