@@ -181,3 +181,12 @@ test("preview keeps tiled UV domains and source-atlas ownership mappings intact"
     assert.equal(material.getBaseColorTextureInfo()!.getExtension("KHR_texture_transform"), null);
   }
 });
+
+
+test("preview filters color in linear light without gamma-transforming data textures", async () => {
+  const image = await sharp(Buffer.from([0,0,0,255,255,255]), {raw:{width:2,height:1,channels:3}}).png().toBuffer();
+  const color = await sharp(await resizePreviewImage(image,1,1,false,true)).raw().toBuffer();
+  const data = await sharp(await resizePreviewImage(image,1,1,false,false)).raw().toBuffer();
+  assert.ok(color[0]! > 175 && color[0]! < 195, "linear-light average encodes near sRGB188");
+  assert.ok(data[0]! > 120 && data[0]! < 135, "data textures retain arithmetic midpoint");
+});

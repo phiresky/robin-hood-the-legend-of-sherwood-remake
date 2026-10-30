@@ -155,11 +155,18 @@ export async function cropPreviewTextures(document: Document): Promise<void> {
 }
 
 /** Ownership alpha is not transparency: resample its RGB independently. */
-export async function resizePreviewImage(image: Uint8Array, width: number, height: number, physicalAlpha: boolean): Promise<Buffer> {
-  if (physicalAlpha) return sharp(image).resize(width, height, { fit: "fill" }).png().toBuffer();
+export async function resizePreviewImage(image: Uint8Array, width: number, height: number, physicalAlpha: boolean, colorTexture = true): Promise<Buffer> {
+  const resize = (bytes: Uint8Array) => {
+    const pipeline = sharp(bytes);
+    // Linear-light filtering preserves the brightness of high-contrast color
+    // texels. Data textures (normals/roughness) must remain linear numeric data.
+    if (colorTexture) pipeline.gamma(2.2);
+    return pipeline.resize(width, height, { fit: "fill" }).png().toBuffer();
+  };
+  if (physicalAlpha) return resize(image);
   const input = await sharp(image).metadata();
   const independentRgb = await sharp(image).removeAlpha().png().toBuffer();
-  const rgb = await sharp(independentRgb).resize(width, height, { fit: "fill" }).png().toBuffer();
+  const rgb = await resize(independentRgb);
   if (!input.hasAlpha) return rgb;
   const alpha = await sharp(image).extractChannel("alpha").resize(width, height, { fit: "fill", kernel: "nearest" }).raw().toBuffer();
   return sharp(rgb).joinChannel(alpha, { raw: { width, height, channels: 1 } }).png().toBuffer();
@@ -216,7 +223,9 @@ export async function generatePreview(
       const fitted = size.map((value) => Math.round(value * scale));
       const uses = textureUses(document, texture);
       const physicalAlpha = !uses || uses.some(use => use.physicalAlpha);
-      const image = await resizePreviewImage(texture.getImage()!, Math.max(1, fitted[0]!), Math.max(1, fitted[1]!), physicalAlpha);
+      const colorTexture = !!uses?.every(({ material, info }) =>
+        info === material.getBaseColorTextureInfo() || info === material.getEmissiveTextureInfo());
+      const image = await resizePreviewImage(texture.getImage()!, Math.max(1, fitted[0]!), Math.max(1, fitted[1]!), physicalAlpha, colorTexture);
       texture.setImage(image).setMimeType("image/png");
       for (const { material } of uses ?? []) {
         const extras = material.getExtras();
@@ -242,6 +251,7 @@ export async function generatePreview(
         encoder: sharp,
         targetFormat: SETTINGS.targetFormat,
         quality: SETTINGS.quality,
+        chromaSubsampling: "4:4:4",
       }),
     );
   await document.transform(...transforms);
