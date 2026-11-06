@@ -47,6 +47,16 @@ UNLIT = {'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}}, 'extensions
 
 
 class LossyAssetsTest(unittest.TestCase):
+    def test_retained_layout_skips_tiny_physical_crop(self):
+        primitive = {'material': 0, 'attributes': {'TEXCOORD_0': 0}}
+        doc = {'meshes': [{'primitives': [primitive]}], 'materials': [dict(UNLIT, alphaMode='MASK')],
+               'textures': [{'source': 0}]}
+        uv = np.array([[0, .008], [1, .008], [0, .992]])
+        with patch.object(lossy_assets, 'accessor_array', return_value=uv):
+            self.assertEqual(lossy_assets.source_texture_crops(doc, [], {0: [1000, 1000]}, padding=1), {})
+            doc['materials'][0]['alphaMode'] = 'OPAQUE'
+            self.assertIn(0, lossy_assets.source_texture_crops(doc, [], {0: [1000, 1000]}, padding=1))
+
     def test_pbr_crop_pipeline_preserves_uvs_and_applies_channel_transform(self):
         import argparse
         import io
@@ -217,8 +227,8 @@ class LossyAssetsTest(unittest.TestCase):
             np.testing.assert_array_equal(lossy_assets.accessor_array(result, binary, prim['indices']), [0, 1, 2])
 
     def test_source_crop_preserves_repeat_edges_and_unions_shared_image_users(self):
-        doc = {'meshes': [{'primitives': [{'attributes': {'TEXCOORD_0': 0}},
-                                        {'attributes': {'TEXCOORD_0': 1}}]}]}
+        doc = {'materials': [{}], 'meshes': [{'primitives': [{'material': 0, 'attributes': {'TEXCOORD_0': 0}},
+                                        {'material': 0, 'attributes': {'TEXCOORD_0': 1}}]}]}
         arrays = [np.array([[.2, .3], [.3, .4]]), np.array([[.6, .5], [.7, .6]])]
         with patch.object(lossy_assets, 'display_texture', return_value=({}, 0, {})), \
                 patch.object(lossy_assets, 'accessor_array', side_effect=lambda d, b, i, **kw: arrays[i]):

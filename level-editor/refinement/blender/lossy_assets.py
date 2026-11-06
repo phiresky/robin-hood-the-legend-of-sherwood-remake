@@ -1391,13 +1391,15 @@ def source_texture_crops(doc, binary, sizes, padding=8):
     Keep an entire axis when sampling reaches its edge, preserving wrap behavior.
     Bounds include every indexed face sharing an image, across meshes/materials.
     """
-    bounds = {}
+    bounds, physical_images = {}, set()
     for mesh in doc['meshes']:
         for primitive in mesh['primitives']:
             found = display_texture(doc, primitive)
             if not found:
                 continue
             info, image, _ = found
+            if doc['materials'][primitive['material']].get('alphaMode', 'OPAQUE') != 'OPAQUE':
+                physical_images.add(image)
             uv = accessor_array(doc, binary, primitive['attributes'][f'TEXCOORD_{info.get("texCoord", 0)}'], dequantize=True)
             if 'indices' in primitive:
                 uv = uv[accessor_array(doc, binary, primitive['indices'])]
@@ -1418,6 +1420,8 @@ def source_texture_crops(doc, binary, sizes, padding=8):
         touches_edge = (start == 0) | (end == size)
         start[touches_edge], end[touches_edge] = 0, size[touches_edge]
         if np.array_equal(end - start, size):
+            continue
+        if image in physical_images and 1 - float(np.prod(end - start)) / float(np.prod(size)) < .02:
             continue
         result[image] = {'source_size': size.tolist(), 'box': [*start.tolist(), *end.tolist()],
                          'size': (end - start).tolist()}
