@@ -1799,7 +1799,7 @@ def main_derive(args):
     require(not failures, f'Failed assets: {failures}')
 
 
-ALGORITHM_VERSION = 8
+ALGORITHM_VERSION = 9
 
 SETTING_KEYS = ('density_coverage', 'density', 'nearest_density', 'pack_shape', 'multiple', 'min_size', 'max_size', 'max_atlas_expansion', 'quality', 'keep_layout', 'reencode_utilization', 'reuse_ratio', 'keep_normals',
                 'texture_file', 'no_quantize', 'normal_bits', 'speed', 'angle_limit', 'pack_margin_px', 'bake_margin')

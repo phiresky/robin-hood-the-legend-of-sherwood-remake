@@ -114,7 +114,7 @@ def plan_crops(doc, buffers, sizes, padding=8, multiple=4):
             parts = pointer.split('/')
             if len(parts) > 2 and parts[1] == 'materials':
                 animated_materials.add(int(parts[2]))
-    bounds, refused = {}, {}
+    bounds, refused, physical_images = {}, {}, set()
     def refuse(images, reason):
         for image in images:
             refused.setdefault(image, []).append(reason)
@@ -123,6 +123,8 @@ def plan_crops(doc, buffers, sizes, padding=8, multiple=4):
         coord_indices = set()
         for path, info in infos:
             images = image_sources(doc, info)
+            if material.get('alphaMode', 'OPAQUE') != 'OPAQUE' and path[-1] in ('baseColorTexture', 'diffuseTexture'):
+                physical_images.update(images)
             label = f'material {material_index}/' + '/'.join(path)
             if len(images) != 1:
                 refuse(images, label + ': alternative image sources need coordinated transforms'); continue
@@ -172,6 +174,12 @@ def plan_crops(doc, buffers, sizes, padding=8, multiple=4):
             box[axis] = max(0, multiple * math.floor((low[axis] * size - padding) / multiple))
             box[axis + 2] = min(size, multiple * math.ceil((high[axis] * size + padding) / multiple))
         if box != [0, 0, width, height]:
+            saved_fraction = 1 - (box[2] - box[0]) * (box[3] - box[1]) / (width * height)
+            # A tiny crop is not worth perturbing filtered cutout sampling through
+            # a new floating-point UV transform. Opaque channels remain independent.
+            if image in physical_images and saved_fraction < .02:
+                refuse({image}, 'Physical-opacity crop saves less than 2% of image pixels')
+                continue
             crops[image] = dict(source_size=[width, height], box=box,
                                 size=[box[2] - box[0], box[3] - box[1]],
                                 retained_wrap_axes=retained_axes)

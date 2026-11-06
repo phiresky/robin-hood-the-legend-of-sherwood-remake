@@ -24,6 +24,20 @@ def fixture():
 
 
 class IndependentCropsTest(unittest.TestCase):
+    def test_tiny_physical_crop_retained_without_blocking_emission(self):
+        doc,buffers=fixture()
+        doc['materials'][0]['alphaMode']='MASK'
+        uv=np.array([[0, .008], [1, .008], [0, .992]], dtype='<f4')
+        buffers=[uv.tobytes()+buffers[0][24:]]
+        plan=plan_crops(doc,buffers,{0:[1000,1000],1:[1000,1000]},padding=1,multiple=1)
+        self.assertNotIn(0,plan['crops'])
+        self.assertIn('less than 2%',plan['refused'][0][0])
+        self.assertIn(1,plan['crops'])
+        result=apply_crops(doc,plan['crops'])
+        self.assertEqual(result['materials'][0]['pbrMetallicRoughness'],doc['materials'][0]['pbrMetallicRoughness'])
+        doc['materials'][0]['alphaMode']='OPAQUE'
+        self.assertIn(0,plan_crops(doc,buffers,{0:[1000,1000],1:[1000,1000]},padding=1,multiple=1)['crops'])
+
     def test_independent_channels_keep_texel_addresses_and_factors(self):
         doc,buffers=fixture();frozen=copy.deepcopy(doc);plan=plan_crops(doc,buffers,{0:[100,100],1:[100,100]},padding=2,multiple=1)
         self.assertEqual(set(plan['crops']),{0,1});self.assertNotEqual(plan['crops'][0]['box'],plan['crops'][1]['box'])
