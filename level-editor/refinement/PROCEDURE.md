@@ -849,9 +849,17 @@ model or preview and are reported.
   always runs.
 - **Previews** are built only from a successfully derived lossy model
   internally by `pipeline/src/preview-model.ts` (no standalone CLI): simplified, meshopt-compressed geometry
-  and one AVIF texture. The texture edge follows the source texel count:
+  and AVIF textures. The baseline texture edge follows the source texel count:
   `ceil(sqrt(texels)/8)` rounded up to a multiple of 16 and clamped to 32–512,
-  about one texel per 8 map pixels. Previews show the covered state: nodes with
+  about one texel per 8 map pixels. Opaque ownership atlases retain a 256-pixel
+  minimum edge. Color textures also retain an estimated 128×128 sampled texels
+  based on summed triangle UV area and texture transforms, bounded by a 512-pixel
+  edge and the original resolution. Overlapping UV triangles make this an estimate,
+  not an exact occupied-area union. Shared base/emissive sampling counts once;
+  data textures do not receive the color-detail budget. Unused atlas borders may
+  be cropped without changing UVs. Color resizing uses linear-light filtering
+  and AVIF 4:4:4; ownership alpha is kept separate from physical transparency.
+  Previews show the covered state: nodes with
   `reveal_show_when_applied` extras are dropped.
 - **Receipts.** The lossy receipt binds `source` (model SHA-256), `output`,
   settings, normals policy and tool versions. The preview receipt binds

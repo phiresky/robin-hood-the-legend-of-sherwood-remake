@@ -12,8 +12,14 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { PropertyType, type Document, type Material, type Texture, type TextureInfo } from "@gltf-transform/core";
-import { KHRTextureTransform } from "@gltf-transform/extensions";
+import {
+  PropertyType,
+  type Document,
+  type Material,
+  type Texture,
+  type TextureInfo,
+} from "@gltf-transform/core";
+import { KHRTextureTransform, type Transform } from "@gltf-transform/extensions";
 import { meshoptIO, readMeshoptDocument, meshoptV1 } from "./meshopt-glb.ts";
 import {
   dequantize,
@@ -34,6 +40,7 @@ export const SETTINGS = {
   quality: 45,
   texture: { divisor: 8, multiple: 16, min: 32, max: 512 },
   opaqueDetailMin: 256,
+  sampledColorTexelsMin: 128 * 128,
   cropPadding: 8,
 } as const;
 
@@ -98,7 +105,11 @@ function textureUses(document: Document, texture: Texture): TextureUse[] | null 
     if (parent.propertyType !== PropertyType.MATERIAL) return null;
     const material = parent as Material;
     const slots = [
-      [material.getBaseColorTexture(), material.getBaseColorTextureInfo(), material.getAlphaMode() !== "OPAQUE"],
+      [
+        material.getBaseColorTexture(),
+        material.getBaseColorTextureInfo(),
+        material.getAlphaMode() !== "OPAQUE",
+      ],
       [material.getEmissiveTexture(), material.getEmissiveTextureInfo(), false],
       [material.getNormalTexture(), material.getNormalTextureInfo(), false],
       [material.getOcclusionTexture(), material.getOcclusionTextureInfo(), false],
@@ -114,19 +125,34 @@ function textureUses(document: Document, texture: Texture): TextureUse[] | null 
 export async function cropPreviewTextures(document: Document): Promise<void> {
   let extension: KHRTextureTransform | undefined;
   for (const texture of document.getRoot().listTextures()) {
-    const size = texture.getSize(), uses = textureUses(document, texture);
-    if (!size || !uses || uses.some(({ material, info }) =>
-      info.getExtension("KHR_texture_transform") || material.getExtras().source_ownership_rgb_provenance === "mixed-observed-inferred")) continue;
-    const low = [Infinity, Infinity], high = [-Infinity, -Infinity];
-    let valid = true, seen = false;
+    const size = texture.getSize(),
+      uses = textureUses(document, texture);
+    if (
+      !size ||
+      !uses ||
+      uses.some(
+        ({ material, info }) =>
+          info.getExtension("KHR_texture_transform") ||
+          material.getExtras().source_ownership_rgb_provenance === "mixed-observed-inferred",
+      )
+    )
+      continue;
+    const low = [Infinity, Infinity],
+      high = [-Infinity, -Infinity];
+    let valid = true,
+      seen = false;
     for (const { material, info } of uses) {
       for (const mesh of document.getRoot().listMeshes()) {
         for (const primitive of mesh.listPrimitives()) {
           if (primitive.getMaterial() !== material) continue;
           const uv = primitive.getAttribute(`TEXCOORD_${info.getTexCoord()}`);
-          if (!uv) { valid = false; continue; }
+          if (!uv) {
+            valid = false;
+            continue;
+          }
           const indices = primitive.getIndices()?.getArray();
-          const count = indices?.length ?? uv.getCount(), value: number[] = [];
+          const count = indices?.length ?? uv.getCount(),
+            value: number[] = [];
           for (let i = 0; i < count; i++) {
             uv.getElement(indices ? indices[i]! : i, value);
             for (let axis = 0; axis < 2; axis++) {
@@ -138,24 +164,53 @@ export async function cropPreviewTextures(document: Document): Promise<void> {
         }
       }
     }
-    if (!valid || !seen || low.some(v => !Number.isFinite(v) || v < 0) || high.some(v => !Number.isFinite(v) || v > 1)) continue;
+    if (
+      !valid ||
+      !seen ||
+      low.some((v) => !Number.isFinite(v) || v < 0) ||
+      high.some((v) => !Number.isFinite(v) || v > 1)
+    )
+      continue;
     // Keep an axis touching an image edge: repeat/mirror sampling must not wrap
     // into a newly cropped border when a preview is minified.
-    const begin = low.map((v, axis) => v <= 0 || high[axis]! >= 1 ? 0 : Math.max(0, Math.floor(v * size[axis]!) - SETTINGS.cropPadding));
-    const end = high.map((v, axis) => low[axis]! <= 0 || v >= 1 ? size[axis]! : Math.min(size[axis]!, Math.ceil(v * size[axis]!) + SETTINGS.cropPadding));
-    const width = end[0]! - begin[0]!, height = end[1]! - begin[1]!;
-    if (width * height >= size[0] * size[1] * .9) continue;
-    const image = await sharp(texture.getImage()!).extract({ left: begin[0]!, top: begin[1]!, width, height }).png().toBuffer();
+    const begin = low.map((v, axis) =>
+      v <= 0 || high[axis]! >= 1
+        ? 0
+        : Math.max(0, Math.floor(v * size[axis]!) - SETTINGS.cropPadding),
+    );
+    const end = high.map((v, axis) =>
+      low[axis]! <= 0 || v >= 1
+        ? size[axis]!
+        : Math.min(size[axis]!, Math.ceil(v * size[axis]!) + SETTINGS.cropPadding),
+    );
+    const width = end[0]! - begin[0]!,
+      height = end[1]! - begin[1]!;
+    if (width * height >= size[0] * size[1] * 0.9) continue;
+    const image = await sharp(texture.getImage()!)
+      .extract({ left: begin[0]!, top: begin[1]!, width, height })
+      .png()
+      .toBuffer();
     texture.setImage(image).setMimeType("image/png");
     extension ??= document.createExtension(KHRTextureTransform).setRequired(true);
     for (const { info } of uses)
-      info.setExtension("KHR_texture_transform", extension.createTransform()
-        .setScale([size[0] / width, size[1] / height]).setOffset([-begin[0]! / width, -begin[1]! / height]));
+      info.setExtension(
+        "KHR_texture_transform",
+        extension
+          .createTransform()
+          .setScale([size[0] / width, size[1] / height])
+          .setOffset([-begin[0]! / width, -begin[1]! / height]),
+      );
   }
 }
 
 /** Ownership alpha is not transparency: resample its RGB independently. */
-export async function resizePreviewImage(image: Uint8Array, width: number, height: number, physicalAlpha: boolean, colorTexture = true): Promise<Buffer> {
+export async function resizePreviewImage(
+  image: Uint8Array,
+  width: number,
+  height: number,
+  physicalAlpha: boolean,
+  colorTexture = true,
+): Promise<Buffer> {
   const resize = (bytes: Uint8Array) => {
     const pipeline = sharp(bytes);
     // Linear-light filtering preserves the brightness of high-contrast color
@@ -168,8 +223,67 @@ export async function resizePreviewImage(image: Uint8Array, width: number, heigh
   const independentRgb = await sharp(image).removeAlpha().png().toBuffer();
   const rgb = await resize(independentRgb);
   if (!input.hasAlpha) return rgb;
-  const alpha = await sharp(image).extractChannel("alpha").resize(width, height, { fit: "fill", kernel: "nearest" }).raw().toBuffer();
-  return sharp(rgb).joinChannel(alpha, { raw: { width, height, channels: 1 } }).png().toBuffer();
+  const alpha = await sharp(image)
+    .extractChannel("alpha")
+    .resize(width, height, { fit: "fill", kernel: "nearest" })
+    .raw()
+    .toBuffer();
+  return sharp(rgb)
+    .joinChannel(alpha, { raw: { width, height, channels: 1 } })
+    .png()
+    .toBuffer();
+}
+
+/**
+ * Estimate sampled color texels from summed triangle UV area, capped at the atlas area.
+ * This is not an exact UV union: overlapping triangles can overestimate occupied area.
+ * Shared base/emissive sampling is counted once; data textures do not set a color budget.
+ */
+export function occupiedTexels(document: Document, texture: Texture): number {
+  const size = texture.getSize(),
+    uses = textureUses(document, texture);
+  if (!size || !uses) return 0;
+  let area = 0;
+  const seen = new Set<string>();
+  for (const { material, info } of uses) {
+    if (info !== material.getBaseColorTextureInfo() && info !== material.getEmissiveTextureInfo())
+      continue;
+    const transform = info.getExtension<Transform>("KHR_texture_transform");
+    const scale = transform?.getScale() ?? [1, 1];
+    const texCoord = transform?.getTexCoord() ?? info.getTexCoord();
+    for (const [mi, mesh] of document.getRoot().listMeshes().entries()) {
+      for (const [pi, primitive] of mesh.listPrimitives().entries()) {
+        if (primitive.getMaterial() !== material || primitive.getMode() !== 4) continue;
+        const key = JSON.stringify([
+          mi,
+          pi,
+          texCoord,
+          scale,
+          transform?.getOffset(),
+          transform?.getRotation(),
+        ]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const uv = primitive.getAttribute(`TEXCOORD_${texCoord}`);
+        if (!uv) continue;
+        const indices = primitive.getIndices()?.getArray(),
+          count = indices?.length ?? uv.getCount();
+        const a: number[] = [],
+          b: number[] = [],
+          c: number[] = [];
+        for (let i = 0; i + 2 < count; i += 3) {
+          uv.getElement(indices ? indices[i]! : i, a);
+          uv.getElement(indices ? indices[i + 1]! : i + 1, b);
+          uv.getElement(indices ? indices[i + 2]! : i + 2, c);
+          area +=
+            Math.abs((b[0]! - a[0]!) * (c[1]! - a[1]!) - (b[1]! - a[1]!) * (c[0]! - a[0]!)) *
+            0.5 *
+            Math.abs(scale[0]! * scale[1]!);
+        }
+      }
+    }
+  }
+  return Math.min(1, area) * size[0] * size[1];
 }
 
 /** Preview GLB bytes for the model at `input`, plus the texture edge used (null: untextured). */
@@ -213,23 +327,54 @@ export async function generatePreview(
       if (!size) throw new Error(`Unknown texture size: ${texture.getName()}`);
       return sum + size[0] * size[1];
     }, 0);
-  const ownedOpaque = document.getRoot().listMaterials().some(material =>
-    material.getAlphaMode() === "OPAQUE" && material.getExtras().source_ownership_bake === true);
-  const edge = texels > 0 ? Math.max(previewTextureSize(texels), ownedOpaque ? SETTINGS.opaqueDetailMin : 0) : null;
+  const ownedOpaque = document
+    .getRoot()
+    .listMaterials()
+    .some(
+      (material) =>
+        material.getAlphaMode() === "OPAQUE" && material.getExtras().source_ownership_bake === true,
+    );
+  let edge =
+    texels > 0
+      ? Math.max(previewTextureSize(texels), ownedOpaque ? SETTINGS.opaqueDetailMin : 0)
+      : null;
   if (edge !== null) {
+    const baselineEdge = edge;
     for (const texture of document.getRoot().listTextures()) {
       const size = texture.getSize()!;
-      const scale = Math.min(1, edge / size[0], edge / size[1]);
+      const occupied = occupiedTexels(document, texture);
+      const detailEdge =
+        occupied > 0
+          ? Math.ceil(
+              (Math.max(...size) * Math.sqrt(SETTINGS.sampledColorTexelsMin / occupied)) /
+                SETTINGS.texture.multiple,
+            ) * SETTINGS.texture.multiple
+          : baselineEdge;
+      const textureEdge = Math.min(SETTINGS.texture.max, Math.max(baselineEdge, detailEdge));
+      edge = Math.max(edge, textureEdge);
+      const scale = Math.min(1, textureEdge / size[0], textureEdge / size[1]);
       const fitted = size.map((value) => Math.round(value * scale));
       const uses = textureUses(document, texture);
-      const physicalAlpha = !uses || uses.some(use => use.physicalAlpha);
-      const colorTexture = !!uses?.every(({ material, info }) =>
-        info === material.getBaseColorTextureInfo() || info === material.getEmissiveTextureInfo());
-      const image = await resizePreviewImage(texture.getImage()!, Math.max(1, fitted[0]!), Math.max(1, fitted[1]!), physicalAlpha, colorTexture);
+      const physicalAlpha = !uses || uses.some((use) => use.physicalAlpha);
+      const colorTexture = !!uses?.every(
+        ({ material, info }) =>
+          info === material.getBaseColorTextureInfo() || info === material.getEmissiveTextureInfo(),
+      );
+      const image = await resizePreviewImage(
+        texture.getImage()!,
+        Math.max(1, fitted[0]!),
+        Math.max(1, fitted[1]!),
+        physicalAlpha,
+        colorTexture,
+      );
       texture.setImage(image).setMimeType("image/png");
       for (const { material } of uses ?? []) {
         const extras = material.getExtras();
-        if (material.getBaseColorTexture() !== texture || extras.source_ownership_texture_domain !== "source-atlas") continue;
+        if (
+          material.getBaseColorTexture() !== texture ||
+          extras.source_ownership_texture_domain !== "source-atlas"
+        )
+          continue;
         const reference = JSON.parse(String(extras.source_ownership_derivative));
         reference.output_size = texture.getSize();
         material.setExtras({ ...extras, source_ownership_derivative: JSON.stringify(reference) });
@@ -259,5 +404,7 @@ export async function generatePreview(
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  throw new Error("Internal module; generate lossy models and previews with refinement/blender/lossy_assets.py");
+  throw new Error(
+    "Internal module; generate lossy models and previews with refinement/blender/lossy_assets.py",
+  );
 }

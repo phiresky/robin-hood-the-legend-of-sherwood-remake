@@ -6,8 +6,16 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { meshoptReadable } from "./meshopt-glb.ts";
+import { KHRTextureTransform } from "@gltf-transform/extensions";
 import { Document, NodeIO } from "@gltf-transform/core";
-import { cropPreviewTextures, resizePreviewImage, generatePreview, previewFingerprint, previewTextureSize } from "./preview-model.ts";
+import {
+  cropPreviewTextures,
+  occupiedTexels,
+  resizePreviewImage,
+  generatePreview,
+  previewFingerprint,
+  previewTextureSize,
+} from "./preview-model.ts";
 import sharp from "sharp";
 
 test("preview texture edge follows source texels: /8, multiple of 16, clamped 32-512", () => {
@@ -22,23 +30,33 @@ test("preview texture edge follows source texels: /8, multiple of 16, clamped 32
 test("preview compression keeps both axes positive for thin texture strips", async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "preview-strips-"));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
-  for (const [width, height, expected] of [
-    [2090, 1, [32, 1]],
-    [1, 1265, [1, 32]],
-    [64, 64, [32, 32]],
+  for (const [width, height, expected, expectedEdge] of [
+    [2090, 1, [512, 1], 512],
+    [1, 1265, [1, 512], 512],
+    [64, 64, [64, 64], 192],
   ] as const) {
     const doc = new Document();
     const buffer = doc.createBuffer();
     const image = await sharp({ create: { width, height, channels: 4, background: "#63884a" } })
-      .png().toBuffer();
+      .png()
+      .toBuffer();
     const texture = doc.createTexture().setImage(image).setMimeType("image/png");
     const material = doc.createMaterial().setBaseColorTexture(texture);
-    const positions = doc.createAccessor().setType("VEC3")
-      .setArray(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0])).setBuffer(buffer);
-    const uv = doc.createAccessor().setType("VEC2")
-      .setArray(new Float32Array([0, 0, 1, 0, 0, 1])).setBuffer(buffer);
-    const primitive = doc.createPrimitive().setAttribute("POSITION", positions)
-      .setAttribute("TEXCOORD_0", uv).setMaterial(material);
+    const positions = doc
+      .createAccessor()
+      .setType("VEC3")
+      .setArray(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]))
+      .setBuffer(buffer);
+    const uv = doc
+      .createAccessor()
+      .setType("VEC2")
+      .setArray(new Float32Array([0, 0, 1, 0, 0, 1]))
+      .setBuffer(buffer);
+    const primitive = doc
+      .createPrimitive()
+      .setAttribute("POSITION", positions)
+      .setAttribute("TEXCOORD_0", uv)
+      .setMaterial(material);
     doc.createScene().addChild(doc.createNode().setMesh(doc.createMesh().addPrimitive(primitive)));
     const input = path.join(root, `${width}x${height}.glb`);
     await new NodeIO().write(input, doc);
@@ -48,7 +66,7 @@ test("preview compression keeps both axes positive for thin texture strips", asy
       .registerExtensions((await import("@gltf-transform/extensions")).ALL_EXTENSIONS)
       .registerDependencies({ "meshopt.decoder": (await import("meshoptimizer")).MeshoptDecoder })
       .readBinary(meshoptReadable(bytes));
-    assert.equal(edge, 32);
+    assert.equal(edge, expectedEdge);
     const actual = output.getRoot().listTextures();
     assert.equal(actual.length, 1);
     assert.deepEqual(actual[0]!.getSize(), expected);
@@ -78,7 +96,10 @@ test("internal generator returns deterministic meshopt preview bytes; standalone
   await new NodeIO().write(input, doc);
   const run = promisify(execFile);
   const script = new URL("./preview-model.ts", import.meta.url).pathname;
-  await assert.rejects(run(process.execPath, [script, input, path.join(root, "a.glb")]), /Internal module/);
+  await assert.rejects(
+    run(process.execPath, [script, input, path.join(root, "a.glb")]),
+    /Internal module/,
+  );
   const first = await generatePreview(input);
   const second = await generatePreview(input);
   assert.equal(first.edge, null);
@@ -137,56 +158,157 @@ test("previews drop reveal-only nodes and keep covered nodes and empty part node
   assert.equal(result.getRoot().listMeshes().length, 1);
 });
 
-
 test("opaque ownership alpha preserves hidden RGB while physical alpha weights visible colors", async () => {
-  const image = await sharp(Buffer.from([255, 0, 0, 0, 0, 0, 255, 255]),
-    { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer();
-  const opaque = await sharp(await resizePreviewImage(image, 1, 1, false)).raw().toBuffer();
-  const physical = await sharp(await resizePreviewImage(image, 1, 1, true)).raw().toBuffer();
+  const image = await sharp(Buffer.from([255, 0, 0, 0, 0, 0, 255, 255]), {
+    raw: { width: 2, height: 1, channels: 4 },
+  })
+    .png()
+    .toBuffer();
+  const opaque = await sharp(await resizePreviewImage(image, 1, 1, false))
+    .raw()
+    .toBuffer();
+  const physical = await sharp(await resizePreviewImage(image, 1, 1, true))
+    .raw()
+    .toBuffer();
   assert.ok(opaque[0]! > 80, "hidden red remains part of opaque RGB");
   assert.ok(physical[0]! < 10, "transparent red cannot bleed into physical cutout");
 });
 
 test("preview crops unused atlas borders using a texture transform without editing UVs", async () => {
-  const doc = new Document(), buffer = doc.createBuffer();
-  const image = await sharp({ create: { width: 512, height: 512, channels: 4, background: "green" } }).png().toBuffer();
+  const doc = new Document(),
+    buffer = doc.createBuffer();
+  const image = await sharp({
+    create: { width: 512, height: 512, channels: 4, background: "green" },
+  })
+    .png()
+    .toBuffer();
   const texture = doc.createTexture().setImage(image).setMimeType("image/png");
   const material = doc.createMaterial().setBaseColorTexture(texture);
-  const coordinates = new Float32Array([.25,.25,.5,.25,.25,.5]);
+  const coordinates = new Float32Array([0.25, 0.25, 0.5, 0.25, 0.25, 0.5]);
   const uv = doc.createAccessor().setType("VEC2").setArray(coordinates).setBuffer(buffer);
-  doc.createMesh().addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute("TEXCOORD_0", uv));
+  doc
+    .createMesh()
+    .addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute("TEXCOORD_0", uv));
   await cropPreviewTextures(doc);
-  assert.deepEqual(texture.getSize(), [144,144]);
+  assert.deepEqual(texture.getSize(), [144, 144]);
   assert.deepEqual(uv.getArray(), coordinates);
   const transform = material.getBaseColorTextureInfo()!.getExtension<any>("KHR_texture_transform")!;
-  assert.deepEqual(transform.getScale(), [512/144,512/144]);
-  assert.deepEqual(transform.getOffset(), [-120/144,-120/144]);
+  assert.deepEqual(transform.getScale(), [512 / 144, 512 / 144]);
+  assert.deepEqual(transform.getOffset(), [-120 / 144, -120 / 144]);
   const cropped = Buffer.from(texture.getImage()!);
   await cropPreviewTextures(doc);
   assert.deepEqual(texture.getImage(), cropped, "existing transforms are not cropped twice");
 });
 
-
 test("preview keeps tiled UV domains and source-atlas ownership mappings intact", async () => {
   for (const mixed of [false, true]) {
-    const doc = new Document(), buffer = doc.createBuffer();
-    const image = await sharp({ create: { width: 512, height: 512, channels: 4, background: "green" } }).png().toBuffer();
+    const doc = new Document(),
+      buffer = doc.createBuffer();
+    const image = await sharp({
+      create: { width: 512, height: 512, channels: 4, background: "green" },
+    })
+      .png()
+      .toBuffer();
     const texture = doc.createTexture().setImage(image).setMimeType("image/png");
     const material = doc.createMaterial().setBaseColorTexture(texture);
     if (mixed) material.setExtras({ source_ownership_rgb_provenance: "mixed-observed-inferred" });
-    const uv = doc.createAccessor().setType("VEC2").setArray(new Float32Array(mixed ? [.25,.25,.5,.25,.25,.5] : [-.1,.25,.5,.25,.25,.5])).setBuffer(buffer);
-    doc.createMesh().addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute("TEXCOORD_0", uv));
+    const uv = doc
+      .createAccessor()
+      .setType("VEC2")
+      .setArray(
+        new Float32Array(
+          mixed ? [0.25, 0.25, 0.5, 0.25, 0.25, 0.5] : [-0.1, 0.25, 0.5, 0.25, 0.25, 0.5],
+        ),
+      )
+      .setBuffer(buffer);
+    doc
+      .createMesh()
+      .addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute("TEXCOORD_0", uv));
     await cropPreviewTextures(doc);
     assert.deepEqual(texture.getImage(), image);
     assert.equal(material.getBaseColorTextureInfo()!.getExtension("KHR_texture_transform"), null);
   }
 });
 
-
 test("preview filters color in linear light without gamma-transforming data textures", async () => {
-  const image = await sharp(Buffer.from([0,0,0,255,255,255]), {raw:{width:2,height:1,channels:3}}).png().toBuffer();
-  const color = await sharp(await resizePreviewImage(image,1,1,false,true)).raw().toBuffer();
-  const data = await sharp(await resizePreviewImage(image,1,1,false,false)).raw().toBuffer();
+  const image = await sharp(Buffer.from([0, 0, 0, 255, 255, 255]), {
+    raw: { width: 2, height: 1, channels: 3 },
+  })
+    .png()
+    .toBuffer();
+  const color = await sharp(await resizePreviewImage(image, 1, 1, false, true))
+    .raw()
+    .toBuffer();
+  const data = await sharp(await resizePreviewImage(image, 1, 1, false, false))
+    .raw()
+    .toBuffer();
   assert.ok(color[0]! > 175 && color[0]! < 195, "linear-light average encodes near sRGB188");
   assert.ok(data[0]! > 120 && data[0]! < 135, "data textures retain arithmetic midpoint");
+});
+
+async function fixture() {
+  const doc = new Document(),
+    buffer = doc.createBuffer();
+  const texture = doc
+    .createTexture()
+    .setImage(
+      await sharp({ create: { width: 512, height: 256, channels: 3, background: "white" } })
+        .png()
+        .toBuffer(),
+    )
+    .setMimeType("image/png");
+  const material = doc.createMaterial().setBaseColorTexture(texture);
+  const uv = doc
+    .createAccessor()
+    .setType("VEC2")
+    .setArray(new Float32Array([0, 0, 0.5, 0, 0, 0.5]))
+    .setBuffer(buffer);
+  doc
+    .createMesh()
+    .addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute("TEXCOORD_0", uv));
+  return { doc, material, texture };
+}
+test("UV texel budget measures sampled triangle area and atlas transform", async () => {
+  const { doc, material, texture } = await fixture();
+  assert.equal(occupiedTexels(doc, texture), 16384);
+  const ext = doc.createExtension(KHRTextureTransform);
+  material
+    .getBaseColorTextureInfo()!
+    .setExtension("KHR_texture_transform", ext.createTransform().setScale([2, 3]));
+  assert.equal(occupiedTexels(doc, texture), 98304);
+});
+test("UV texel budget counts shared color/emissive sampling once and excludes data maps", async () => {
+  const { doc, material, texture } = await fixture();
+  material.setEmissiveTexture(texture);
+  assert.equal(occupiedTexels(doc, texture), 16384);
+  material.setBaseColorTexture(null).setEmissiveTexture(null).setNormalTexture(texture);
+  assert.equal(occupiedTexels(doc, texture), 0);
+});
+
+test("UV budget honors transform texCoord overrides and indexed geometry", async () => {
+  const { doc, material, texture } = await fixture();
+  const primitive = doc.getRoot().listMeshes()[0]!.listPrimitives()[0]!;
+  const buffer = doc.getRoot().listBuffers()[0]!;
+  primitive.setAttribute(
+    "TEXCOORD_1",
+    doc
+      .createAccessor()
+      .setType("VEC2")
+      .setArray(new Float32Array([0, 0, 1, 0, 0, 1, 99, 99]))
+      .setBuffer(buffer),
+  );
+  primitive.setIndices(
+    doc
+      .createAccessor()
+      .setType("SCALAR")
+      .setArray(new Uint16Array([0, 1, 2]))
+      .setBuffer(buffer),
+  );
+  material
+    .getBaseColorTextureInfo()!
+    .setExtension(
+      "KHR_texture_transform",
+      doc.createExtension(KHRTextureTransform).createTransform().setTexCoord(1),
+    );
+  assert.equal(occupiedTexels(doc, texture), 65536);
 });
