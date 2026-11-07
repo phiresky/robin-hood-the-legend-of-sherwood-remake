@@ -717,6 +717,9 @@ def resize_retained_texture(source, target_size, *, physical_alpha=False, cutoff
     if target_size == source.size:
         return source, report
     require(all(0 < new <= old for new, old in zip(target_size, source.size)), 'Retained resize must not upscale')
+    if physical_alpha and 1 - math.prod(target_size) / math.prod(source.size) < .02:
+        report['retained_reason'] = 'Physical-opacity resize saves less than 2% of image pixels'
+        return source, report
     candidate = source.resize(target_size, Image.Resampling.LANCZOS)
     if physical_alpha:
         require('A' in source.getbands(), 'Physical alpha texture has no alpha channel')
@@ -1803,7 +1806,7 @@ def main_derive(args):
     require(not failures, f'Failed assets: {failures}')
 
 
-ALGORITHM_VERSION = 9
+ALGORITHM_VERSION = 10
 
 SETTING_KEYS = ('density_coverage', 'density', 'nearest_density', 'pack_shape', 'multiple', 'min_size', 'max_size', 'max_atlas_expansion', 'quality', 'keep_layout', 'reencode_utilization', 'reuse_ratio', 'keep_normals',
                 'texture_file', 'no_quantize', 'normal_bits', 'speed', 'angle_limit', 'pack_margin_px', 'bake_margin')

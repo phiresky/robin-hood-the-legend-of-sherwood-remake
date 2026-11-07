@@ -47,6 +47,16 @@ UNLIT = {'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}}, 'extensions
 
 
 class LossyAssetsTest(unittest.TestCase):
+    def test_tiny_physical_resize_keeps_original_sampling_grid(self):
+        from PIL import Image
+        source = Image.new('RGBA', (128, 128), (60, 90, 50, 255))
+        retained, report = lossy_assets.resize_retained_texture(source, (128, 127), physical_alpha=True)
+        self.assertIs(retained, source)
+        self.assertFalse(report['resized'])
+        self.assertIn('less than 2%', report['retained_reason'])
+        resized, report = lossy_assets.resize_retained_texture(source, (128, 127))
+        self.assertEqual(resized.size, (128, 127))
+
     def test_retained_layout_skips_tiny_physical_crop(self):
         primitive = {'material': 0, 'attributes': {'TEXCOORD_0': 0}}
         doc = {'meshes': [{'primitives': [primitive]}], 'materials': [dict(UNLIT, alphaMode='MASK')],
