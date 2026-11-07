@@ -856,8 +856,12 @@ model or preview and are reported.
   based on summed triangle UV area and texture transforms, bounded by a 512-pixel
   edge and the original resolution. Overlapping UV triangles make this an estimate,
   not an exact occupied-area union. Shared base/emissive sampling counts once;
-  data textures do not receive the color-detail budget. Unused atlas borders may
-  be cropped without changing UVs. Color resizing uses linear-light filtering
+  data textures do not receive the color-detail budget. Sparse opaque color
+  atlases may first relocate disconnected UV charts using exact RGBA rectangle
+  copies and matching UV translations. This preserves RGB under ownership alpha;
+  physical-alpha materials, animated/skinned models, data textures and unsupported
+  texture transforms keep their layouts. Unused atlas borders may also be
+  cropped without changing UVs. Color resizing uses linear-light filtering
   and AVIF 4:4:4; ownership alpha is kept separate from physical transparency.
   Previews show the covered state: nodes with
   `reveal_show_when_applied` extras are dropped.

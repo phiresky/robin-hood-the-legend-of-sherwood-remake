@@ -21,6 +21,7 @@ import {
 } from "@gltf-transform/core";
 import { KHRTextureTransform, type Transform } from "@gltf-transform/extensions";
 import { meshoptIO, readMeshoptDocument, meshoptV1 } from "./meshopt-glb.ts";
+import { packPreviewCharts } from "./preview-chart-packing.ts";
 import {
   dequantize,
   meshopt,
@@ -92,6 +93,9 @@ export async function previewFingerprint(): Promise<string> {
       sharp: sharp.versions,
       script: digest(await fs.readFile(fileURLToPath(import.meta.url))),
       codec: digest(await fs.readFile(new URL("./meshopt-glb.ts", import.meta.url))),
+      chartPacking: digest(
+        await fs.readFile(new URL("./preview-chart-packing.ts", import.meta.url)),
+      ),
     }),
   );
 }
@@ -318,6 +322,7 @@ export async function generatePreview(
     );
   }
   await document.transform(dequantize());
+  await packPreviewCharts(document);
   await cropPreviewTextures(document);
   const texels = document
     .getRoot()
