@@ -5,7 +5,8 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
-from prepare_publication_browser import prepare, preserved_ungrouped, validate_part_ownership
+from prepare_publication_browser import (prepare, preserved_ungrouped, validate_part_ownership,
+                                         expected_palette_asset, initial_receiver_files)
 from scene_manifest import import_document
 
 
@@ -38,6 +39,32 @@ def write_asset(root, model_bytes):
     (folder/'lossy.glb.receipt.json').write_text(json.dumps({'source': digest(model_bytes),
                                                              'output': digest(b'lossy ' + model_bytes)}))
     return folder
+
+
+class BrowserInputTest(unittest.TestCase):
+    def test_palette_expectations_do_not_duplicate_large_gameplay_payloads(self):
+        entry = dict(id='oak', name='Oak', editor_usage='scenery', inserted_id='oak--state-initial',
+                     state_variant='initial', gameplay={'movement': [1] * 100000}, parts=[1] * 100000)
+        result = expected_palette_asset(entry)
+        self.assertEqual(result, {key: entry[key] for key in
+                                 ('id', 'name', 'editor_usage', 'inserted_id', 'state_variant')})
+        self.assertLess(len(json.dumps(result)), 200)
+
+    def test_initial_receiver_pins_include_external_resources_and_reject_stale_stage(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); stage = root/'stage'; live = root/'live'
+            stage.mkdir(); live.mkdir()
+            model = live/'receiver.glb'; model.write_bytes(b'model')
+            image = live/'leaves.png'; image.write_bytes(b'image')
+            digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+            document = {'sceneMetadata': {'initialReceivers': [{'binding': {
+                'model': 'receiver.glb', 'model_sha256': digest(model),
+                'resources': [{'path': 'leaves.png', 'sha256': digest(image)}]}}]}}
+            self.assertEqual(initial_receiver_files(document, stage, live),
+                             [('receiver.glb', model), ('leaves.png', image)])
+            (stage/'receiver.glb').write_bytes(b'stale stage')
+            with self.assertRaisesRegex(ValueError, 'Initial receiver resource changed'):
+                initial_receiver_files(document, stage, live)
 
 
 class PartOwnershipTest(unittest.TestCase):

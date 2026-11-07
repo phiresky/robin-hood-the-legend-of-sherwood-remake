@@ -19,6 +19,32 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def expected_palette_asset(entry):
+    """Keep the fields the interaction audit reads, not duplicated model metadata."""
+    return {key: entry[key] for key in
+            ('id', 'name', 'editor_usage', 'inserted_id', 'state_variant') if key in entry}
+
+
+def initial_receiver_files(document, staged_library, live_library):
+    """Pin metadata-owned receivers as strictly as ordinary scene assets."""
+    files = []
+    for row in document.get('sceneMetadata', {}).get('initialReceivers', []):
+        binding = row['binding']
+        refs = [{'path': binding['model'], 'sha256': binding['model_sha256']}]
+        refs.extend(binding.get('resources', []))
+        for ref in refs:
+            relative = Path(ref['path'])
+            if relative.is_absolute() or '..' in relative.parts:
+                raise ValueError('Unsafe initial receiver path')
+            source = staged_library / relative
+            if not source.exists():
+                source = live_library / relative
+            if sha(source) != ref['sha256']:
+                raise ValueError('Initial receiver resource changed: ' + ref['path'])
+            files.append((ref['path'], source))
+    return files
+
+
 def preserved_ungrouped(document, previous):
     """Carry editor-owned placements only with their exact original asset pins."""
     objects = lambda doc: {obj['id']: obj for obj in doc['objects'] if not obj.get('group')}
@@ -203,6 +229,8 @@ def prepare(stage, scope_path, output, *, map_name="leicester", live=False, migr
             add(resource["path"], asset_library / resource["path"])
     add(f"scenes/{map_name}.rhlos-map.json", document_path)
     add("3d-assets/index.json", private_index)
+    for path, source in initial_receiver_files(staged_document, asset_library, library):
+        add(path, source)
     expanded = []
     for entry in entries:
         source = sources[entry["id"]][1]
@@ -218,8 +246,9 @@ def prepare(stage, scope_path, output, *, map_name="leicester", live=False, migr
         variants = descriptor.get("state_variants") or descriptor.get("standalone_variants")
         # The palette has one card per asset; alternate appearances open inside
         # that card. Keep their model files pinned without counting extra cards.
-        expanded.append({**entry, **({"inserted_id": entry["id"] + "--state-initial"}
-                                    if descriptor.get("state_variants") else {})})
+        expanded.append(expected_palette_asset({**entry,
+            **({"inserted_id": entry["id"] + "--state-initial"}
+               if descriptor.get("state_variants") else {})}))
         if not variants:
             continue
         for state in ("initial", "applied"):

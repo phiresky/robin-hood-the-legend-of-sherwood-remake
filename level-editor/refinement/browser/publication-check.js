@@ -14,6 +14,9 @@
  }
  const {openHttpLibrary}=await import('/src/http-library.ts');
  const library=(await openHttpLibrary()).handle;
+ const {openHttpGameData}=await import('/src/http-game-data.ts');
+ const validatedDatadir=config.files.some(item=>item.path==='game-data/index.json')
+  ?await openHttpGameData():null;
  // Independently inspect the same real GLBs through the production loader.
  const {prepareMapCandidate}=await import('/src/map-candidate.ts');
  const {PatchDisplay,applyPlacementPatches}=await import('/src/patch-display.ts');
@@ -21,7 +24,7 @@
  const {disposeObjectResources}=await import('/src/resources.ts');
  window.__publicationProgress={phase:'production-loader-and-state-preflight'};
  const {groundMeshes,groundTextures,generatedCounts,patchIds,patchChecks,selectionGroups}=await(async()=>{
- const candidate=await prepareMapCandidate(config.map,library,null);
+ const candidate=await prepareMapCandidate(config.map,library,validatedDatadir);
  assert(candidate.document.groups.length===config.expected.groups,'Map group count');
  assert(candidate.document.objects.length===config.expected.parts,'Map part count');
  assert(candidate.ground,'Missing exported ground');
@@ -96,7 +99,7 @@
  const saved=async()=>{
   const maps=await(await(await navigator.storage.getDirectory()).getDirectoryHandle('sherwood-level-editor')).getDirectoryHandle('maps');
   const stored=JSON.parse(await(await(await maps.getFileHandle(config.map+'.rhlos-map.json')).getFile()).text());
-  if(!savedParser){const candidate=await prepareMapCandidate(config.map,library,null,undefined,config.map,stored);const parsed=candidate.document;disposeObjectResources([candidate.asset,candidate.ground].filter(Boolean));return parsed;}
+  if(!savedParser){const candidate=await prepareMapCandidate(config.map,library,validatedDatadir,undefined,config.map,stored);const parsed=candidate.document;disposeObjectResources([candidate.asset,candidate.ground].filter(Boolean));return parsed;}
   const expanded=savedParser.expandStoredMap(stored);
   const descriptors=await readPinnedAssetDescriptors(library,expanded.assetSources??[],expanded.sceneAssets??[]);
   return savedParser.parseStoredMap(stored,descriptors);
