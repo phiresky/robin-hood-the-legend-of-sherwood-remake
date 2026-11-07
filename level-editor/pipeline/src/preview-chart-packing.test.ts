@@ -123,3 +123,11 @@ test("reused texture in a data slot prevents opaque chart relocation", async () 
   assert.deepEqual(await packPreviewCharts(doc), []);
   assert.equal(texture.getImage(), original);
 });
+
+test("chart relocation retains domains touching a repeating texture edge", async () => {
+  const { doc, texture, primitive } = await fixture();
+  primitive.getAttribute("TEXCOORD_0")!.setElement(0, [0, 0.12134]);
+  const image = texture.getImage();
+  assert.deepEqual(await packPreviewCharts(doc), []);
+  assert.equal(texture.getImage(), image);
+});

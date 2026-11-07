@@ -115,7 +115,7 @@ function planTexture(document: Document, texture: Texture): Plan | null {
         );
         if (
           points.some((point) =>
-            point.some((value) => !Number.isFinite(value) || value < 0 || value > 1),
+            point.some((value) => !Number.isFinite(value) || value <= 0 || value >= 1),
           )
         )
           return null;
