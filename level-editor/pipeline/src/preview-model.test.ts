@@ -174,6 +174,29 @@ test("opaque ownership alpha preserves hidden RGB while physical alpha weights v
   assert.ok(physical[0]! < 10, "transparent red cannot bleed into physical cutout");
 });
 
+test("masked preview resizing retains thin cutouts when alphaTest coverage would disappear", async () => {
+  const pixels = Buffer.alloc(64 * 64 * 4);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    const i = (y * 64 + x) * 4;
+    pixels[i] = 90; pixels[i + 1] = 160; pixels[i + 2] = 40;
+    pixels[i + 3] = x % 8 === 0 ? 255 : 0;
+  }
+  const source = await sharp(pixels, { raw: { width: 64, height: 64, channels: 4 } }).png().toBuffer();
+  const unsafe = await resizePreviewImage(source, 4, 4, true);
+  assert.equal((await sharp(unsafe).metadata()).width, 4);
+  const guarded = await resizePreviewImage(source, 4, 4, true, true, [0.5]);
+  assert.equal((await sharp(guarded).metadata()).width, 64);
+  assert.deepEqual(await sharp(guarded).raw().toBuffer(), pixels);
+});
+
+test("masked preview resizing still shrinks images with stable cutoff coverage", async () => {
+  const pixels = Buffer.alloc(64 * 64 * 4, 255);
+  for (let y = 0; y < 64; y++) for (let x = 32; x < 64; x++) pixels[(y * 64 + x) * 4 + 3] = 0;
+  const source = await sharp(pixels, { raw: { width: 64, height: 64, channels: 4 } }).png().toBuffer();
+  const guarded = await resizePreviewImage(source, 8, 8, true, true, [0.5]);
+  assert.equal((await sharp(guarded).metadata()).width, 8);
+});
+
 test("preview crops unused atlas borders using a texture transform without editing UVs", async () => {
   const doc = new Document(),
     buffer = doc.createBuffer();

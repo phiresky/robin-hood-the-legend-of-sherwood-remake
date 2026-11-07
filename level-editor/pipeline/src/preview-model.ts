@@ -214,6 +214,7 @@ export async function resizePreviewImage(
   height: number,
   physicalAlpha: boolean,
   colorTexture = true,
+  alphaCutoffs: readonly number[] = [],
 ): Promise<Buffer> {
   const resize = (bytes: Uint8Array) => {
     const pipeline = sharp(bytes);
@@ -222,7 +223,26 @@ export async function resizePreviewImage(
     if (colorTexture) pipeline.gamma(2.2);
     return pipeline.resize(width, height, { fit: "fill" }).png().toBuffer();
   };
-  if (physicalAlpha) return resize(image);
+  if (physicalAlpha) {
+    const resized = await resize(image);
+    if (alphaCutoffs.length && (await sharp(image).metadata()).hasAlpha) {
+      const sourceAlpha = await sharp(image).extractChannel("alpha").raw().toBuffer();
+      const resizedAlpha = await sharp(resized).extractChannel("alpha").raw().toBuffer();
+      for (const cutoff of alphaCutoffs) {
+        const coverage = (pixels: Buffer) => {
+          let visible = 0;
+          for (const value of pixels) if (value / 255 >= cutoff) visible++;
+          return visible / pixels.length;
+        };
+        const before = coverage(sourceAlpha), after = coverage(resizedAlpha);
+        // Thin cutouts can average entirely below alphaTest when reduced. Keep only
+        // the affected image at source resolution; other images still use the budget.
+        if (Math.abs(after - before) > Math.max(0.002, before * 0.05))
+          return sharp(image).png().toBuffer();
+      }
+    }
+    return resized;
+  }
   const input = await sharp(image).metadata();
   const independentRgb = await sharp(image).removeAlpha().png().toBuffer();
   const rgb = await resize(independentRgb);
@@ -371,8 +391,11 @@ export async function generatePreview(
         Math.max(1, fitted[1]!),
         physicalAlpha,
         colorTexture,
+        [...new Set((uses ?? []).filter(({ material }) => material.getAlphaMode() === "MASK")
+          .map(({ material }) => material.getAlphaCutoff()))],
       );
       texture.setImage(image).setMimeType("image/png");
+      edge = Math.max(edge, ...texture.getSize()!);
       for (const { material } of uses ?? []) {
         const extras = material.getExtras();
         if (

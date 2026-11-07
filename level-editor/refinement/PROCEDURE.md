@@ -863,6 +863,12 @@ model or preview and are reported.
   texture transforms keep their layouts. Unused atlas borders may also be
   cropped without changing UVs. Color resizing uses linear-light filtering
   and AVIF 4:4:4; ownership alpha is kept separate from physical transparency.
+  For masked textures, resizing is checked at each material's alpha cutoff.
+  If visible image coverage changes by more than 5% relative (with a 0.2
+  percentage-point tolerance), only that image retains its source resolution.
+  This prevents thin leaves from averaging below the cutoff; it does not exempt
+  other textures on the model from resizing. Browser review still checks the
+  filtered silhouette because image coverage alone cannot prove visual parity.
   Previews show the covered state: nodes with
   `reveal_show_when_applied` extras are dropped.
 - **Receipts.** The lossy receipt binds `source` (model SHA-256), `output`,
