@@ -6,7 +6,7 @@ import struct
 import tempfile
 import unittest
 from prepare_publication_browser import (prepare, preserved_ungrouped, validate_part_ownership,
-                                         expected_palette_asset, initial_receiver_files)
+                                         expected_palette_asset, initial_receiver_files, scoped_insertions)
 from scene_manifest import import_document
 
 
@@ -42,6 +42,19 @@ def write_asset(root, model_bytes):
 
 
 class BrowserInputTest(unittest.TestCase):
+    def test_scoped_insertions_require_unique_catalog_ids_and_pinned_models(self):
+        entries = [{'id': 'oak', 'model': 'trees/oak.glb'}, {'id': 'rock', 'model': 'rocks/rock.glb'}]
+        files = [{'path': '3d-assets/trees/oak.glb', 'sha256': 'frozen-oak'}]
+        self.assertEqual(scoped_insertions({}, entries, files), {})
+        result = scoped_insertions({'insert_asset_ids': ['oak']}, entries, files)
+        self.assertEqual(result['insert_asset_ids'], ['oak'])
+        self.assertEqual(result['insert_asset_models']['oak'],
+                         {'model': '3d-assets/trees/oak.glb', 'model_sha256': 'frozen-oak'})
+        for ids, error in [(['oak', 'oak'], 'unique'), ([], 'unique'),
+                           (['missing'], 'absent'), (['rock'], 'not pinned')]:
+            with self.assertRaisesRegex(ValueError, error):
+                scoped_insertions({'insert_asset_ids': ids}, entries, files)
+
     def test_palette_expectations_do_not_duplicate_large_gameplay_payloads(self):
         entry = dict(id='oak', name='Oak', editor_usage='scenery', inserted_id='oak--state-initial',
                      state_variant='initial', gameplay={'movement': [1] * 100000}, parts=[1] * 100000)

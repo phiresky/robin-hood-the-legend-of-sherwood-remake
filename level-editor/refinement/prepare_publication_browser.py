@@ -45,6 +45,28 @@ def initial_receiver_files(document, staged_library, live_library):
     return files
 
 
+def scoped_insertions(scope, entries, files):
+    """Optional changed-asset insertion scope; map/palette coverage stays complete."""
+    selected = scope.get('insert_asset_ids')
+    if selected is None:
+        return {}
+    if (not isinstance(selected, list) or not selected or
+            any(not isinstance(value, str) for value in selected) or
+            len(selected) != len(set(selected))):
+        raise ValueError('Insertion scope must contain unique asset IDs')
+    assets = {entry['id']: entry for entry in entries}
+    pinned = {item['path']: item for item in files}
+    models = {}
+    for identity in selected:
+        if identity not in assets:
+            raise ValueError('Insertion asset is absent from catalog: ' + identity)
+        model = '3d-assets/' + assets[identity]['model']
+        if model not in pinned:
+            raise ValueError('Insertion model is not pinned: ' + identity)
+        models[identity] = {'model': model, 'model_sha256': pinned[model]['sha256']}
+    return {'insert_asset_ids': selected, 'insert_asset_models': models}
+
+
 def preserved_ungrouped(document, previous):
     """Carry editor-owned placements only with their exact original asset pins."""
     objects = lambda doc: {obj['id']: obj for obj in doc['objects'] if not obj.get('group')}
@@ -283,6 +305,7 @@ def prepare(stage, scope_path, output, *, map_name="leicester", live=False, migr
                            "base_asset_ids": sorted(expected_ids), "new_asset_ids": scope["asset_ids"],
                            "generated_materials": generated, "required_patches": required},
               "stage": str(stage), "protected_live_files": protected}
+    config['expected'].update(scoped_insertions(scope, entries, files))
     output.write_text(json.dumps(config, indent=2) + "\n")
     return {"config": str(output), "groups": len(document["groups"]),
             "parts": len(document["objects"]), "palette": len(expanded),

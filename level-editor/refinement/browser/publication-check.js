@@ -107,8 +107,13 @@
  const save=async()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('Save'));if(!b.disabled)b.click();await wait(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Save'&&b.disabled),'save');return saved();};
  const transform=async(value)=>{const input=document.querySelector('.object-detail .transform-fields input[aria-label="X"]');assert(input,'Selected group X coordinate');input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));await sleep(50);};
  const inserted=[],stateChecks=[];
- for(const [index,asset]of config.expected.assets.entries()){
-  window.__publicationProgress={phase:'actual-editor-asset-insertion',index,total:config.expected.assets.length,asset:asset.id};
+ const requestedInsertions=config.expected.insert_asset_ids;
+ const insertionAssets=requestedInsertions
+  ?requestedInsertions.map(id=>{const matches=config.expected.assets.filter(asset=>asset.id===id);assert(matches.length===1,'Scoped insertion asset '+id);const pin=config.expected.insert_asset_models?.[id];assert(pin&&config.files.some(file=>file.path===pin.model&&file.sha256===pin.model_sha256),'Scoped insertion pin '+id);return matches[0];})
+  :config.expected.assets;
+ if(requestedInsertions)assert(requestedInsertions.length>0&&new Set(requestedInsertions).size===requestedInsertions.length,'Unique nonempty insertion scope');
+ for(const [index,asset]of insertionAssets.entries()){
+  window.__publicationProgress={phase:'actual-editor-asset-insertion',index,total:insertionAssets.length,asset:asset.id};
   // Display names are not identities: several navigation helpers share one name.
   const cards=()=>[...document.querySelectorAll('.shared-library .asset-card')].filter(card=>card.dataset.assetId===asset.id);
   await wait(()=>cards().length===1&&cards()[0].querySelector('button[aria-label^="Add "]'),'Exact palette identity '+asset.id);
@@ -129,11 +134,13 @@
  for(const [index,group]of added.entries()){const id=inserted[index];const parts=doc.objects.filter(part=>part.group===group.id);
   assert(parts.length&&parts.every(part=>part.node.startsWith('asset:'+id+':')),'Inserted group references its standalone asset '+id);
   assert(doc.assetSources.some(source=>source.id===id),'Standalone source reference '+id);}
+ if(requestedInsertions)for(const id of requestedInsertions){const pin=config.expected.insert_asset_models[id];const sourceId=insertionAssets.find(asset=>asset.id===id).inserted_id??id;assert([...(doc.assetSources??[]),...(doc.sceneAssets??[])].some(source=>source.id===sourceId&&source.model===pin.model&&source.model_sha256===pin.model_sha256),'Selected source matches pinned model '+id);}
  assert(doc.groups.length===config.expected.groups+inserted.length,'All standalone groups inserted');
  const last=doc.groups.at(-1);click('Duplicate');await sleep(100);click('Undo');await sleep(100);click('Redo');await sleep(100);
  doc=await save();assert(doc.groups.length===config.expected.groups+inserted.length+1,'Duplicate undo redo');
  assert(doc.groups.at(-1).id!==last.id&&doc.groups.at(-1).transform.dx!==last.transform.dx,'Independent duplicate');
  window.__publicationResult={status:'PASS',filesHashVerified:config.files.length,mapGroups:config.expected.groups,mapParts:config.expected.parts,groundMeshes,groundTextures,
   generatedMaterials:generatedCounts,insertedAssets:inserted,savedGroups:doc.groups.length,savedParts:doc.objects.length,
-  sourceReferences:doc.assetSources,patchChecks,stateChecks,selectionChecks,uiPatchControls:uiPatchLabels.length,checks:['actual Editor3D palette and map','ground geometry and image loaded','every map group and owned part selectable through actual editor controls','All standalone Add actions select named logical groups; ground cannot be inserted','independent duplicate and Undo/Redo','private OPFS save','covered/revealed visibility round-trips through production PatchDisplay and actual UI controls','initial/applied standalone variants or selectors'],liveWrites:false};
+  insertionScope:requestedInsertions?{kind:'selected-assets',assetIds:requestedInsertions}:{kind:'all-palette-assets'},
+  sourceReferences:doc.assetSources,patchChecks,stateChecks,selectionChecks,uiPatchControls:uiPatchLabels.length,checks:['actual Editor3D palette and map','ground geometry and image loaded','every map group and owned part selectable through actual editor controls',requestedInsertions?'Selected asset Add actions select named groups and retain exact source pins; full palette visibility checked':'All standalone Add actions select named logical groups; ground cannot be inserted','independent duplicate and Undo/Redo','private OPFS save','covered/revealed visibility round-trips through production PatchDisplay and actual UI controls','initial/applied standalone variants or selectors'],liveWrites:false};
 })().catch(error=>{window.__publicationResult={status:'FAIL',error:String(error),stack:error.stack};});
