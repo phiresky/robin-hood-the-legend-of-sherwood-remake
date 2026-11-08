@@ -1205,9 +1205,17 @@ directories for new work and when migrating existing work:
 | `work/needs-review/<job>/` | Mixed or unclassified material whose final dependencies have not been established | Keep until classified. Completion of a map alone does not make the whole directory disposable. |
 | `work/storage-maintenance/` | Retention manifests, relocation maps and cleanup receipts | Keep; these explain where the surviving assets are. |
 
-York and Croisement01, Croisement02 and Croisement03 use
-`work/active/york/`, `work/active/croisement01/`,
-`work/active/croisement02/` and `work/active/croisement03/`, respectively.
+York, Croisement01 and Croisement03 use `work/active/york/`,
+`work/active/croisement01/` and `work/active/croisement03/`, respectively.
+Croisement02 is complete: its final assets and dependencies remain in
+`work/final/croisement02/`, and its remaining historical working material lives
+in `work/needs-review/croisement02-completed-work-nov08/` pending classification.
+Do not recreate `work/active/croisement02/`. The November relocation
+[receipt](../work/storage-maintenance/c02-completed-relocation-nov08/result.json)
+and [path mapping](../work/storage-maintenance/c02-completed-relocation-nov08/path-map.json)
+record the move and localized evidence inputs. The separate
+`work/active/c02-review-followup-oct29/` contains ongoing cross-map work and is
+outside that relocation.
 Their October 2026 relocation receipts and historical-to-operational path
 mappings are retained in `work/storage-maintenance/migration-20261012/`.
 Historical approval records retain their original bytes; current scripts use
