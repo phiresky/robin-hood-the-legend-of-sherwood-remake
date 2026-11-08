@@ -1208,8 +1208,12 @@ directories for new work and when migrating existing work:
 York, Croisement01 and Croisement03 use `work/active/york/`,
 `work/active/croisement01/` and `work/active/croisement03/`, respectively.
 Croisement02 is complete: its final assets and dependencies remain in
-`work/final/croisement02/`, and its remaining historical working material lives
-in `work/needs-review/croisement02-completed-work-nov08/` pending classification.
+`work/final/croisement02/`. Its superseded historical revisions have been removed;
+`work/needs-review/croisement02-completed-work-nov08/` retains only small
+provenance and recipe records. Historical payload paths in those records may
+intentionally be absent. The [cleanup receipt](../work/storage-maintenance/cleanup-nov08/progress.json)
+records the authorized deletion and final-source verification. Earlier
+compressed-history restoration instructions are retired.
 Do not recreate `work/active/croisement02/`. The November relocation
 [receipt](../work/storage-maintenance/c02-completed-relocation-nov08/result.json)
 and [path mapping](../work/storage-maintenance/c02-completed-relocation-nov08/path-map.json)
