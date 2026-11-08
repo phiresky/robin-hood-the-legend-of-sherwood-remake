@@ -9,6 +9,7 @@ import { meshoptReadable } from "./meshopt-glb.ts";
 import { KHRTextureTransform } from "@gltf-transform/extensions";
 import { Document, NodeIO } from "@gltf-transform/core";
 import {
+  validatePreviewPolicy,
   cropPreviewTextures,
   occupiedTexels,
   resizePreviewImage,
@@ -334,4 +335,19 @@ test("UV budget honors transform texCoord overrides and indexed geometry", async
       doc.createExtension(KHRTextureTransform).createTransform().setTexCoord(1),
     );
   assert.equal(occupiedTexels(doc, texture), 65536);
+});
+
+
+test("asset-local preview policy validates and has a distinct reproducible fingerprint", async () => {
+  assert.deepEqual(validatePreviewPolicy(), {});
+  assert.deepEqual(validatePreviewPolicy({ sampled_color_texels_min: 65536 }), { sampled_color_texels_min: 65536 });
+  for (const value of [true, 0, 262145, 65536.5])
+    assert.throws(() => validatePreviewPolicy({ sampled_color_texels_min: value as number }), /preview_policy/);
+  assert.throws(() => validatePreviewPolicy({ unknown: 1 } as any), /preview_policy/);
+  const base = await previewFingerprint();
+  assert.equal(await previewFingerprint({}), base);
+  const specific = await previewFingerprint({ sampled_color_texels_min: 65536 });
+  assert.notEqual(specific, base);
+  assert.equal(specific, await previewFingerprint({ sampled_color_texels_min: 65536 }));
+  assert.notEqual(specific, await previewFingerprint({ sampled_color_texels_min: 32768 }));
 });

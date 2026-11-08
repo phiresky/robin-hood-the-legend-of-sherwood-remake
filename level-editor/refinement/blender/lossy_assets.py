@@ -79,7 +79,7 @@ ROOT = LEVEL_EDITOR / 'work'  # scratch outputs and run records stay inside the 
 PIPELINE = LEVEL_EDITOR / 'pipeline'
 RENDER_SLOTS = LEVEL_EDITOR / 'refinement'  # render_slots.py: machine-wide Blender render slot pool
 sys.path.insert(0, str(RENDER_SLOTS))
-from asset_index import write_asset_index, generate_asset_index, discover_asset_index, lossy_problems
+from asset_index import write_asset_index, generate_asset_index, discover_asset_index, lossy_problems, validate_preview_policy
 
 SOURCE_UV, NEW_UV = 'Published source', 'Lossy atlas'
 COMPONENTS = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -1729,18 +1729,29 @@ def preview_fingerprint():
     return _preview_fingerprint
 
 
-def preview_current(root, source, preview):
+def preview_policy_fingerprint(policy=None):
+    policy = validate_preview_policy(policy)
+    base = preview_fingerprint()
+    if not policy:
+        return base
+    return hashlib.sha256(json.dumps({'base': base, 'policy': policy}, separators=(',', ':')).encode()).hexdigest()
+
+
+def preview_current(root, source, preview, policy=None):
     """True when `preview` and its receipt bind the current `source` bytes and preview settings."""
     receipt_path = root / (preview + '.receipt.json')
     if not (root / preview).exists() or not receipt_path.exists():
         return False
     receipt = json.loads(receipt_path.read_text())
     return (receipt.get('source') == sha(root / source) and receipt.get('source_model') == source
-            and receipt.get('fingerprint') == preview_fingerprint() and receipt.get('output') == sha(root / preview))
+            and receipt.get('fingerprint') == preview_policy_fingerprint(policy)
+            and receipt.get('preview_policy', {}) == validate_preview_policy(policy)
+            and receipt.get('output') == sha(root / preview))
 
 
-def write_preview(source_path, source_relative, output):
+def write_preview(source_path, source_relative, output, policy=None):
     """Preview GLB (simplified, meshopt, AVIF at the size rule) + receipt chained to `source`."""
+    policy = validate_preview_policy(policy)
     source_path, output = Path(source_path).resolve(strict=True), Path(output).resolve()
     require(source_path.name == 'lossy.glb' or source_path.name.endswith('.lossy.glb'),
             'Previews require a lossy model; run lossy derivation first')
@@ -1755,11 +1766,11 @@ def write_preview(source_path, source_relative, output):
         result = subprocess.run(['node', '--input-type=module', '-e',
             'import fs from "node:fs/promises"; '
             'const {generatePreview}=await import(process.argv[1]); '
-            'const {bytes,edge,texels}=await generatePreview(process.argv[2]); '
+            'const {bytes,edge,texels}=await generatePreview(process.argv[2], JSON.parse(process.argv[4])); '
             'if(!bytes.length)throw Error("Empty preview"); '
             'await fs.writeFile(process.argv[3],bytes); '
             'console.log(JSON.stringify({bytes:bytes.length,edge,texels}));',
-            PREVIEW_MODULE.as_uri(), str(source_path), str(temporary)], cwd=PIPELINE,
+            PREVIEW_MODULE.as_uri(), str(source_path), str(temporary), json.dumps(policy)], cwd=PIPELINE,
                                 capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError(f'Preview failed for {source_relative}: {(result.stderr or result.stdout).strip()[-800:]}')
@@ -1767,7 +1778,8 @@ def write_preview(source_path, source_relative, output):
         os.replace(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
-    receipt = {'source': sha(source_path), 'source_model': source_relative, 'fingerprint': preview_fingerprint(),
+    receipt = {'source': sha(source_path), 'source_model': source_relative, 'fingerprint': preview_policy_fingerprint(policy),
+               **({'preview_policy': policy} if policy else {}),
                'output': sha(output), 'texture_edge': info['edge']}
     Path(str(output) + '.receipt.json').write_text(json.dumps(receipt) + '\n')
     return info
@@ -1919,7 +1931,7 @@ def atomic_write(path, data):
         temporary.unlink(missing_ok=True)
 
 
-def publish_one(root, run, entry_id, model, files, fields, source_sha, record):
+def publish_one(root, run, entry_id, model, files, fields, source_sha, record, *, preview_policy=None):
     """Copy staged derivative files into the library and set index fields, under the lock.
 
     `files` maps library-relative paths to staged files; `fields` maps index keys (lossy_model,
@@ -1931,6 +1943,8 @@ def publish_one(root, run, entry_id, model, files, fields, source_sha, record):
         entries = [e for e in index['assets'] if e['id'] == entry_id]
         require(len(entries) == 1, f'Asset left the index during derivation: {entry_id}')
         entry = entries[0]
+        require(validate_preview_policy(entry.get('preview_policy')) == validate_preview_policy(preview_policy),
+                f'Preview policy changed during derivation; rerun: {model}')
         require(sha(root / model) == source_sha, f'Model changed during derivation; rerun: {model}')
         generate_asset_index(root, files=files)
         backup = run / 'backup'
@@ -1971,10 +1985,11 @@ def main_library(args):
         lossy_state = 'refused' if reasons else 'current' if not args.force and receipt_current(root, model, lossy, args) else 'derive'
         # Previews are only produced from successful lossy derivation.
         preview_source = lossy
-        preview_state = ('refused' if reasons else 'derive' if lossy_state == 'derive' or args.force or not preview_current(root, preview_source, preview)
+        preview_state = ('refused' if reasons else 'derive' if lossy_state == 'derive' or args.force or not preview_current(root, preview_source, preview, entry.get('preview_policy'))
                          else 'current')
         plan.append({'id': entry['id'], 'map': entry['source_map'], 'model': model, 'lossy_model': lossy,
                      'preview_model': preview, 'preview_source': preview_source, 'state': lossy_state,
+                     'preview_policy': validate_preview_policy(entry.get('preview_policy')),
                      'preview_state': preview_state, 'reasons': reasons, 'model_bytes': (root / model).stat().st_size,
                      'preview_bytes_before': (root / entry['preview_model']).stat().st_size
                      if entry.get('preview_model') and (root / entry['preview_model']).exists() else None})
@@ -2015,7 +2030,7 @@ def main_library(args):
             continue
         lossy_done = item['state'] != 'derive' or (receipt_current(root, item['model'], item['lossy_model'], args)
                                                      and not args.force)
-        if lossy_done and preview_current(root, item['preview_source'], item['preview_model']) and not args.force:
+        if lossy_done and preview_current(root, item['preview_source'], item['preview_model'], item['preview_policy']) and not args.force:
             continue  # Resumed run: already published.
         stage = run / 'stage'
         work = run / 'work' / Path(item['model']).with_suffix('')
@@ -2034,12 +2049,13 @@ def main_library(args):
                 fields['lossy_model'] = item['lossy_model']
             # The preview source is the staged lossy model when one was just derived.
             source_path = files.get(item['preview_source'], root / item['preview_source'])
-            info = write_preview(source_path, item['preview_source'], stage / item['preview_model'])
+            info = write_preview(source_path, item['preview_source'], stage / item['preview_model'], item['preview_policy'])
             for name in (item['preview_model'], item['preview_model'] + '.receipt.json'):
                 files[name] = stage / name
             fields['preview_model'] = item['preview_model']
             row['preview'] = {'bytes': info['bytes'], 'edge': info['edge'], 'before': item['preview_bytes_before']}
-            publish_one(root, run, item['id'], item['model'], files, fields, source_sha, record)
+            publish_one(root, run, item['id'], item['model'], files, fields, source_sha, record,
+                        preview_policy=item['preview_policy'])
             record['reports'][item['model']] = row
             record['failures'].pop(item['model'], None)
             print(f'LOSSY {item["model"]}: {json.dumps(row)}', flush=True)
@@ -2114,6 +2130,8 @@ def verify_derivatives(root, *, index=None):
                 source = receipt.get('source_model')
                 if not entry.get('lossy_model') or source != entry['lossy_model'] or not (root / source).is_file() or receipt.get('source') != sha(root / source):
                     problems.append(f'{entry["id"]}: preview receipt does not bind the current lossy model')
+                if receipt.get('preview_policy', {}) != validate_preview_policy(entry.get('preview_policy')):
+                    problems.append(f'{entry["id"]}: preview policy differs from its receipt')
                 if receipt.get('output') != sha(root / entry['preview_model']):
                     problems.append(f'{entry["id"]}: preview bytes differ from its receipt')
     return problems
@@ -2192,8 +2210,8 @@ def refresh_derivatives(root, work, *, lossy=True, previews=True, ids=None, sett
             if source is None:
                 continue
             preview = str(Path(entry['model']).parent / preview_name(Path(entry['model'])))
-            if not preview_current(root, source, preview):
-                info = write_preview(root / source, source, root / preview)
+            if not preview_current(root, source, preview, entry.get('preview_policy')):
+                info = write_preview(root / source, source, root / preview, entry.get('preview_policy'))
                 report.setdefault('previews_built', []).append({'id': entry['id'], 'bytes': info['bytes'], 'edge': info['edge']})
             entry['preview_model'] = preview
     problems = verify_derivatives(root, index=index)

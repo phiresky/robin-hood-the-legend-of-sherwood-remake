@@ -373,13 +373,13 @@ class LossyAssetsTest(unittest.TestCase):
         self.derived.append(asset_id)
         return {'asset_id': asset_id}
 
-    def fake_preview(self, source_path, source_relative, output):
+    def fake_preview(self, source_path, source_relative, output, policy=None):
         """Stands in for pipeline/src/preview-model.ts, writing the same receipt chain."""
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_bytes(b'preview:' + Path(source_path).read_bytes()[:8])
         Path(str(output) + '.receipt.json').write_text(json.dumps(
             {'source': sha(Path(source_path).read_bytes()), 'source_model': source_relative,
-             'fingerprint': 'fp', 'output': sha(output.read_bytes())}))
+             'fingerprint': lossy_assets.preview_policy_fingerprint(policy), 'preview_policy': policy or {}, 'output': sha(output.read_bytes())}))
         self.previews.append(source_relative)
         return {'bytes': 10, 'edge': 32}
 
@@ -698,6 +698,25 @@ class LossyAssetsTest(unittest.TestCase):
         receipt.write_text(json.dumps(data))
         self.assertIn('house: preview receipt does not bind the current lossy model',
                       lossy_assets.verify_derivatives(self.root))
+
+    def test_asset_preview_policy_rebuilds_only_preview_and_survives_refresh(self):
+        self.refresh(previews=True)
+        descriptor = self.root / 'derby/house/asset.json'
+        data = json.loads(descriptor.read_text())
+        data['preview_policy'] = {'sampled_color_texels_min': 65536}
+        descriptor.write_text(json.dumps(data))
+        self.refresh(previews=True)
+        self.assertEqual(self.derived, [])
+        self.assertEqual(self.previews, ['derby/house/lossy.glb'])
+        row = json.loads((self.root / 'index.json').read_text())['assets'][0]
+        self.assertEqual(row['preview_policy'], data['preview_policy'])
+        self.refresh(previews=True)
+        self.assertEqual(self.previews, [])
+        del data['preview_policy']
+        descriptor.write_text(json.dumps(data))
+        self.refresh(previews=True)
+        self.assertEqual(self.derived, [])
+        self.assertEqual(self.previews, ['derby/house/lossy.glb'])
 
     def test_preview_writer_requires_a_receipted_lossy_source(self):
         model = self.root / 'derby/house/model.glb'

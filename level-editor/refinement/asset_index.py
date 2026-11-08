@@ -14,6 +14,20 @@ import sys
 import tempfile
 
 
+def validate_preview_policy(value):
+    """Optional asset-local minimum sampled color texels; never lowers the default."""
+    if value is None:
+        return {}
+    if not isinstance(value, dict) or set(value) - {'sampled_color_texels_min'}:
+        raise ValueError('Invalid preview_policy fields')
+    if not value:
+        return {}
+    minimum = value['sampled_color_texels_min']
+    if type(minimum) is not int or not 128 * 128 <= minimum <= 512 * 512:
+        raise ValueError('preview_policy sampled_color_texels_min must be an integer in [16384, 262144]')
+    return {'sampled_color_texels_min': minimum}
+
+
 def _relative(value):
     if (not isinstance(value, str) or not value or '\\' in value or '\0' in value
             or any(part in ('', '.', '..') for part in value.split('/'))
@@ -94,6 +108,8 @@ def validate_asset_index(root, index, *, files=None):
         raw = Path(descriptor_path).read_bytes()
         if hashlib.sha256(raw).hexdigest() != entry.get('descriptor_sha256'):
             raise ValueError('Asset index descriptor hash is stale: ' + entry['id'])
+        if validate_preview_policy(entry.get('preview_policy')) != validate_preview_policy(json.loads(raw).get('preview_policy')):
+            raise ValueError('Asset index preview policy is stale: ' + entry['id'])
         if entry.get('editor') != editor_descriptor(json.loads(raw)):
             raise ValueError('Asset index editor data is stale: ' + entry['id'])
     problems = lossy_problems(root, index, files=files)
@@ -197,6 +213,7 @@ def discover_asset_index(root, *, files=None, descriptors=None):
             raise ValueError(f'{name}: tags must be an array of strings')
         if 'editor_usage' in descriptor and descriptor['editor_usage'] != 'map-background':
             raise ValueError(f'{name}: invalid editor_usage')
+        preview_policy = validate_preview_policy(descriptor.get('preview_policy'))
         parent = Path(name).parent
         def local(value):
             return (parent / _relative(value)).as_posix()
@@ -205,6 +222,8 @@ def discover_asset_index(root, *, files=None, descriptors=None):
             raise ValueError(f'{name}: source model missing: {model}')
         entry = {key: descriptor[key] for key in ('id', 'name', 'source_map')}
         entry.update(descriptor=name, model=model)
+        if preview_policy:
+            entry['preview_policy'] = preview_policy
         entry['descriptor_sha256'] = hashlib.sha256(descriptor_bytes).hexdigest()
         entry['editor'] = editor_descriptor(descriptor)
         for key in ('model_scene', 'editor_usage', 'asset_type', 'tags'):

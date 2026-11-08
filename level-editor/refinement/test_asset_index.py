@@ -32,6 +32,20 @@ class AssetIndexTest(unittest.TestCase):
         self.assertEqual((self.root/'index.json').read_bytes(), self.previous)
         self.assertEqual(list(self.root.glob('.index.json-*.tmp')), [])
 
+    def test_preview_policy_survives_discovery_and_rejects_stale_projection(self):
+        self.descriptor['preview_policy'] = {'sampled_color_texels_min': 65536}
+        (self.asset/'asset.json').write_text(json.dumps(self.descriptor))
+        index = generate_asset_index(self.root)
+        self.assertEqual(index['assets'][0]['preview_policy'], self.descriptor['preview_policy'])
+        index['assets'][0]['preview_policy'] = {'sampled_color_texels_min': 32768}
+        with self.assertRaisesRegex(ValueError, 'preview policy is stale'):
+            validate_asset_index(self.root, index)
+        for value in [True, 0, 262145, 65536.5]:
+            self.descriptor['preview_policy'] = {'sampled_color_texels_min': value}
+            (self.asset/'asset.json').write_text(json.dumps(self.descriptor))
+            with self.assertRaisesRegex(ValueError, 'preview_policy'):
+                generate_asset_index(self.root)
+
     def test_generation_never_reads_previous_index_and_is_deterministic(self):
         (self.root/'index.json').write_bytes(b'not even JSON')
         write_asset_index(self.root)

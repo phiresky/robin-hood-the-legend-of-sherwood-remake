@@ -62,7 +62,21 @@ export function previewTextureSize(
 }
 
 /** Settings, installed tool versions and this script: a changed fingerprint rebuilds previews. */
-export async function previewFingerprint(): Promise<string> {
+export type PreviewPolicy = { sampled_color_texels_min?: number };
+
+export function validatePreviewPolicy(value: PreviewPolicy = {}): PreviewPolicy {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).some((key) => key !== "sampled_color_texels_min"))
+    throw new Error("Invalid preview_policy fields");
+  const minimum = value.sampled_color_texels_min;
+  if (minimum === undefined && Object.keys(value).length === 0) return {};
+  if (!Number.isInteger(minimum) || minimum! < 128 * 128 || minimum! > 512 * 512)
+    throw new Error("preview_policy sampled_color_texels_min must be an integer in [16384, 262144]");
+  return { sampled_color_texels_min: minimum };
+}
+
+export async function previewFingerprint(policy: PreviewPolicy = {}): Promise<string> {
+  policy = validatePreviewPolicy(policy);
   const require = createRequire(import.meta.url);
   const versions: Record<string, string> = {};
   for (const name of [
@@ -86,7 +100,7 @@ export async function previewFingerprint(): Promise<string> {
       directory = parent;
     }
   }
-  return digest(
+  const base = digest(
     JSON.stringify({
       settings: SETTINGS,
       versions,
@@ -98,6 +112,7 @@ export async function previewFingerprint(): Promise<string> {
       ),
     }),
   );
+  return Object.keys(policy).length ? digest(JSON.stringify({ base, policy })) : base;
 }
 
 type TextureUse = { material: Material; info: TextureInfo; physicalAlpha: boolean };
@@ -313,7 +328,10 @@ export function occupiedTexels(document: Document, texture: Texture): number {
 /** Preview GLB bytes for the model at `input`, plus the texture edge used (null: untextured). */
 export async function generatePreview(
   input: string,
+  policy: PreviewPolicy = {},
 ): Promise<{ bytes: Uint8Array; edge: number | null; texels: number }> {
+  policy = validatePreviewPolicy(policy);
+  const sampledColorTexelsMin = policy.sampled_color_texels_min ?? SETTINGS.sampledColorTexelsMin;
   const io = await meshoptIO();
   const document = await readMeshoptDocument(io, input);
   // Previews show the covered state. Nodes shown only while a patch is revealed (exported
@@ -371,7 +389,7 @@ export async function generatePreview(
       const detailEdge =
         occupied > 0
           ? Math.ceil(
-              (Math.max(...size) * Math.sqrt(SETTINGS.sampledColorTexelsMin / occupied)) /
+              (Math.max(...size) * Math.sqrt(sampledColorTexelsMin / occupied)) /
                 SETTINGS.texture.multiple,
             ) * SETTINGS.texture.multiple
           : baselineEdge;
