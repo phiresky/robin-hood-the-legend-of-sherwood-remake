@@ -10,6 +10,28 @@ import type { Vec3 } from "../../shared/src/scene.ts";
 import type { MaskTriangle } from "../../shared/src/compile-mask-geometry.ts";
 import type { MaskCoverageRectangle } from "./recover-mask-bitmap.ts";
 import type { MaskAlphaCoverage, MaskTextureWrap } from "../../shared/src/mask-alpha-sampler.ts";
+import {
+  COMPACT_FOLIAGE_EXTENSION,
+  GPU_INSTANCING_EXTENSION,
+} from "../../shared/src/compact-foliage-contract.ts";
+
+/** Compact foliage draws most of its geometry and all of its cutout in an
+ * instancing shader. Walking its primitives would silently recover one base
+ * card per mesh, so such a model must be expanded offline first.
+ * A reader that does not register these extensions drops them before this
+ * check can see them; a compact GLB marks both as required so that read fails. */
+function rejectCompactFoliage(model: Document): void {
+  const compact = model
+    .getRoot()
+    .listExtensionsUsed()
+    .map((extension) => extension.extensionName)
+    .filter((name) => name === GPU_INSTANCING_EXTENSION || name === COMPACT_FOLIAGE_EXTENSION);
+  if (compact.length)
+    throw new Error(
+      `Mask recovery cannot read instanced compact foliage (${compact.join(", ")}); ` +
+        "expand the model with compact-foliage-expand.ts first",
+    );
+}
 
 export function maskRecoveryTexturedMesh(
   model: Document,
@@ -26,6 +48,7 @@ export function maskRecoveryTexturedMesh(
 
 /** Decode physical alpha only; opaque atlas alpha may instead encode provenance. */
 export async function maskRecoveryTextures(model: Document): Promise<Map<Texture, MaskAlphaImage>> {
+  rejectCompactFoliage(model);
   const textures = new Map<Texture, MaskAlphaImage>();
   const decodedImages = new Map<string, MaskAlphaImage>();
   for (const material of model.getRoot().listMaterials()) {
@@ -84,6 +107,7 @@ export function maskRecoveryMesh(
     )
   )
     throw new Error("Invalid mask recovery bounds");
+  rejectCompactFoliage(model);
   const scene = model.getRoot().getDefaultScene();
   if (!scene) throw new Error("Mask recovery model has no selected scene");
   const matches: Node[] = [];

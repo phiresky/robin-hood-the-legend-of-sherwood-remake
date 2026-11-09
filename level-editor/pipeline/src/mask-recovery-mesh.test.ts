@@ -336,3 +336,36 @@ test("review bounds discard only triangles outside the placed projection", () =>
     /Invalid mask recovery bounds/,
   );
 });
+
+test("mask recovery rejects instanced compact foliage instead of reading one base card", async () => {
+  const { EXTMeshGPUInstancing } = await import("@gltf-transform/extensions");
+  const { Extension } = await import("@gltf-transform/core");
+  const instanced = fixture();
+  instanced.model.createExtension(EXTMeshGPUInstancing);
+  assert.throws(
+    () => maskRecoveryMesh(instanced.model, "part", (point) => point),
+    /cannot read instanced compact foliage \(EXT_mesh_gpu_instancing\).*compact-foliage-expand/,
+  );
+  await assert.rejects(maskRecoveryTextures(instanced.model), /instanced compact foliage/);
+  class CompactFoliage extends Extension {
+    static EXTENSION_NAME = "RLE_compact_foliage";
+    extensionName = "RLE_compact_foliage";
+    read() {
+      return this;
+    }
+    write() {
+      return this;
+    }
+  }
+  const compact = fixture();
+  compact.model.createExtension(CompactFoliage);
+  assert.throws(
+    () => maskRecoveryTexturedMesh(compact.model, "part", (point) => point),
+    /cannot read instanced compact foliage \(RLE_compact_foliage\)/,
+  );
+  // An unrelated extension is not a reason to refuse.
+  const { KHRMaterialsUnlit } = await import("@gltf-transform/extensions");
+  const plain = fixture();
+  plain.model.createExtension(KHRMaterialsUnlit);
+  assert.equal(maskRecoveryMesh(plain.model, "part", (point) => point).length, 1);
+});
