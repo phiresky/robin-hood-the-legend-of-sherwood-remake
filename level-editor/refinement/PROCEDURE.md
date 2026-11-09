@@ -443,6 +443,21 @@ and reports are displayed and included in the same texture decision.
 
 ## 8. Texture generation
 
+Texture synthesis and its review cover the complete asset. For trees, include
+the trunk, branches, roots and foliage together in the fixed-camera inputs,
+solid views and final saved-model review. Do not silently exclude a component
+because it already has a texture or came from an earlier approved model.
+Inspect inherited textures from every review angle as well.
+
+Whole-asset synthesis does not mean replacing known artwork: preserve verified
+source pixels locally, and expose all unknown or defective hidden materials
+to the fill. Identify those regions from source ownership and actual surface
+visibility; stale ownership metadata or an all-opaque texture alpha channel
+is not evidence that every surface is source-supported. Keep distinct physical
+surfaces independently mapped so correcting a hidden face cannot change a
+source-visible face through shared UVs. Any intentionally excluded material
+must be explicitly justified and shown in the same whole-asset review.
+
 After geometry approval, prepare two fixed-camera inputs for texture synthesis:
 
 1. source-preserved textured views, with unknown areas neutral gray;
