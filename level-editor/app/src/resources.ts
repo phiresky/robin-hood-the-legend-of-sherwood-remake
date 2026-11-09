@@ -1,6 +1,20 @@
 import * as THREE from "three";
 
 const additional = new WeakMap<THREE.Object3D, readonly THREE.Material[]>();
+const shaderTextures = new WeakMap<THREE.Material, readonly THREE.Texture[]>();
+
+/** Textures owned by validated material hooks but absent from standard slots. */
+export function retainMaterialTextures(material: THREE.Material, textures: readonly THREE.Texture[]) {
+  shaderTextures.set(material, [...new Set(textures)]);
+}
+
+export function materialTextures(material: THREE.Material): Set<THREE.Texture> {
+  const textures = new Set(shaderTextures.get(material) ?? []);
+  for (const value of Object.values(material))
+    if (value instanceof THREE.Texture) textures.add(value);
+  return textures;
+}
+
 export function retainObjectMaterials(root: THREE.Object3D, materials: readonly THREE.Material[]) {
   additional.set(root, materials);
 }
@@ -21,8 +35,7 @@ export function disposeObjectResources(roots: Iterable<THREE.Object3D>) {
           materials.add(material);
     });
   for (const material of materials)
-    for (const value of Object.values(material))
-      if (value instanceof THREE.Texture) textures.add(value);
+    for (const texture of materialTextures(material)) textures.add(texture);
   for (const texture of textures) {
     if (typeof ImageBitmap !== "undefined" && texture.source.data instanceof ImageBitmap)
       bitmaps.add(texture.source.data);
