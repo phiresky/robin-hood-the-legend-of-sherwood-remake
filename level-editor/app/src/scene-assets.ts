@@ -239,6 +239,10 @@ export class SceneAssetLoader {
         },
         loadMaterial: (index: number) => {
           const value = structuredClone(parser.json.materials[index]);
+          // Custom atlas indices are local to each GLB, not shared image identities.
+          // Keep hook-backed materials scoped until all custom dependencies are resolved.
+          if (value.extensions?.RLE_compact_foliage)
+            value.compactFoliageSourceScope = reference.model_sha256;
           for (const parent of [value, value.pbrMetallicRoughness ?? {}])
             for (const [key, texture] of Object.entries(parent)) {
               if (

@@ -106,6 +106,7 @@ import type { Selection } from "./document-commands.ts";
 import { disposeObjectResources } from "./resources.ts";
 import { prepareGpuTextures } from "./prepare-gpu-textures.ts";
 import { TextureDisplay } from "./texture-display.ts";
+import { inheritCompactFoliageMaterial } from "./compact-foliage.ts";
 import type { AmbianceColorField } from "./fog-field.ts";
 import { PatchDisplay, applyPlacementPatches } from "./patch-display.ts";
 import { setViewportRay, visibleSurface } from "./viewport-picking.ts";
@@ -3439,6 +3440,8 @@ export class EditorViewport {
           this.tinted.set(m, m.material);
           const tint = (original: THREE.Material) => {
             const mat = original.clone() as THREE.MeshBasicMaterial;
+            // Clones drop shader hooks; restore the compact atlas hook before display wrapping.
+            inheritCompactFoliageMaterial(original, mat);
             this.textureDisplay.material(mat);
             if (mat.color) mat.color.set(0xffd27a);
             return mat;

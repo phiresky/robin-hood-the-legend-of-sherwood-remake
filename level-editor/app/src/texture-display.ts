@@ -1,4 +1,12 @@
 import * as THREE from "three";
+import { materialTextures } from "./resources.ts";
+import {
+  compactFoliageTextureSampling,
+  hasQualifiedCompactFoliageShader,
+  inheritCompactFoliageMaterial,
+  retainCompactFoliageWrapper,
+  setCompactFoliageDisplay,
+} from "./compact-foliage.ts";
 import {
   AMBIANCE_FIELD_PROGRAM_KEY,
   ambianceFieldUniforms,
@@ -40,8 +48,9 @@ export function hasQualifiedSourceDisplayShader(material: THREE.Material): boole
   const known = sourceDisplayHooks.get(material);
   return known
     ? material.onBeforeCompile === known.compile && material.customProgramCacheKey === known.key
-    : material.onBeforeCompile === THREE.Material.prototype.onBeforeCompile &&
-        material.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
+    : hasQualifiedCompactFoliageShader(material) ||
+        (material.onBeforeCompile === THREE.Material.prototype.onBeforeCompile &&
+          material.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey);
 }
 
 /** Display preferences do not change the source atlas or the saved map. */
@@ -87,6 +96,10 @@ export class TextureDisplay {
         );
     } else if (material.userData.source_ownership_fill !== "synthesized") return;
     this.configured.add(material);
+    if (hasQualifiedCompactFoliageShader(material)) {
+      setCompactFoliageDisplay(material, this.synthesized);
+      return;
+    }
     const qualifiedShader = hasQualifiedSourceDisplayShader(material);
     const previous = material.onBeforeCompile.bind(material);
     material.onBeforeCompile = (shader, renderer) => {
@@ -143,6 +156,9 @@ export class TextureDisplay {
     if (!supportsAmbianceField(material) || isAmbianceNativeMaterial(material, field)) return;
     this.ambianceConfigured.add(material);
     const qualifiedShader = hasQualifiedSourceDisplayShader(material);
+    const compactShader = hasQualifiedCompactFoliageShader(material);
+    const originalCompile = material.onBeforeCompile;
+    const originalKey = material.customProgramCacheKey;
     const previous = material.onBeforeCompile.bind(material);
     material.onBeforeCompile = (shader, renderer) => {
       previous(shader, renderer);
@@ -150,6 +166,7 @@ export class TextureDisplay {
     };
     const previousKey = material.customProgramCacheKey();
     material.customProgramCacheKey = () => `${previousKey}:${AMBIANCE_FIELD_PROGRAM_KEY}`;
+    if (compactShader) retainCompactFoliageWrapper(material, originalCompile, originalKey);
     // The field is a display-only colour transform like the ownership display hook above.
     if (qualifiedShader)
       sourceDisplayHooks.set(material, {
@@ -175,6 +192,7 @@ export class TextureDisplay {
       if (roomFloor(object)) {
         const offset = (material: THREE.Material) => {
           const target = unrelated.has(material) ? material.clone() : material;
+          if (target !== material) inheritCompactFoliageMaterial(material, target);
           target.polygonOffset = true;
           target.polygonOffsetFactor = -2;
           target.polygonOffsetUnits = -2;
@@ -282,8 +300,10 @@ export class TextureDisplay {
           }
           this.samplingConfigured.add(material);
         }
-        for (const value of Object.values(material)) {
-          if (value instanceof THREE.Texture) textures.add(value);
+        for (const texture of materialTextures(material)) {
+          if (compactFoliageTextureSampling(texture) === "linear-no-mipmap")
+            this.noMipmapsRequired.add(texture);
+          textures.add(texture);
         }
       }
     });
