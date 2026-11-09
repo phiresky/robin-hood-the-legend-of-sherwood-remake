@@ -285,6 +285,54 @@ test("explicit projected RGB sampling stays nearest without affecting shared wal
   assert.equal(shared.anisotropy, 8);
 });
 
+test("observed foliage patches keep nearest unmipmapped source pixels", () => {
+  const shared = new THREE.DataTexture(new Uint8Array([49, 32, 8, 255, 74, 48, 16, 0]), 2, 1);
+  const foliage = (extras: Record<string, unknown>) => {
+    const material = new THREE.MeshBasicMaterial({
+      map: shared,
+      alphaTest: 0.5,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+    });
+    material.userData = {
+      foliage_physical_opacity: true,
+      opacity_semantics: "physical-coverage",
+      source_ownership_semantics: "separate-mask",
+      source_ownership_channel: "vertex-color-r",
+      ...extras,
+    };
+    const geometry = new THREE.PlaneGeometry();
+    geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(16).fill(1), 4));
+    return new THREE.Mesh(geometry, material);
+  };
+  const observed = foliage({ foliage_observed: true, export_rgb_sampling: "nearest-required" });
+  const ordinary = foliage({ foliage_observed: true });
+  const root = new THREE.Group();
+  root.add(observed, ordinary);
+  const display = new TextureDisplay();
+  for (const smooth of [true, false, true]) {
+    display.smooth = smooth;
+    display.apply(root, 8);
+    const isolated = observed.material.map!;
+    assert.notEqual(isolated, shared);
+    assert.equal(isolated.source, shared.source);
+    assert.equal(isolated.magFilter, THREE.NearestFilter);
+    assert.equal(isolated.minFilter, THREE.NearestFilter);
+    assert.equal(isolated.generateMipmaps, false);
+    assert.equal(isolated.anisotropy, 1);
+  }
+  assert.equal(ordinary.material.map, shared);
+  assert.equal(shared.minFilter, THREE.LinearMipmapLinearFilter);
+  // Inferred foliage cannot claim exact source sampling.
+  assert.throws(
+    () =>
+      new TextureDisplay().apply(
+        foliage({ foliage_observed: false, export_rgb_sampling: "nearest-required" }),
+      ),
+    /Required opaque RGB sampling/,
+  );
+});
+
 function opaqueSourceAtlas(map: THREE.Texture) {
   const material = new THREE.MeshBasicMaterial({ map });
   material.userData = {

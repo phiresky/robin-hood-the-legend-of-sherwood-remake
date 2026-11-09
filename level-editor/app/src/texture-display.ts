@@ -216,15 +216,23 @@ export class TextureDisplay {
           material.userData.export_rgb_sampling === "nearest-required" &&
           material.userData.export_complementary_binary_ownership !== true
         ) {
+          // Observed foliage patches hold original pixels behind a binary physical
+          // cutout. material() has already required MASK 0.5, separate COLOR_0
+          // ownership and the declared sidedness; alpha stays coverage here.
+          const observedFoliage =
+            material.userData.foliage_physical_opacity === true &&
+            material.userData.foliage_observed === true &&
+            !hasQualifiedCompactFoliageShader(material);
           if (
             !(material instanceof THREE.MeshBasicMaterial) ||
-            material.userData.source_ownership_fill !== "synthesized" ||
-            material.userData.source_ownership_alpha !==
-              "one=observed,zero=inferred;material remains opaque" ||
-            material.userData.foliage_physical_opacity ||
+            (!observedFoliage &&
+              (material.userData.source_ownership_fill !== "synthesized" ||
+                material.userData.source_ownership_alpha !==
+                  "one=observed,zero=inferred;material remains opaque" ||
+                material.userData.foliage_physical_opacity ||
+                material.alphaTest !== 0)) ||
             material.opacity !== 1 ||
             material.transparent ||
-            material.alphaTest !== 0 ||
             material.alphaHash ||
             material.alphaToCoverage ||
             material.alphaMap ||
@@ -234,7 +242,7 @@ export class TextureDisplay {
             material.map.premultiplyAlpha
           )
             throw new Error(
-              "Required opaque RGB sampling needs an unlit synthesized atlas with ownership alpha and opaque coverage",
+              "Required opaque RGB sampling needs an unlit synthesized atlas with ownership alpha and opaque coverage (or an observed physical foliage cutout)",
             );
           // Small face islands cannot share mip levels: averaging mixes both
           // unrelated source colors and their discrete ownership. Isolate the
