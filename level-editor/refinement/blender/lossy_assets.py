@@ -1897,8 +1897,32 @@ def static_check(root, model, *, quantize=True):
     return reasons
 
 
+EXTERNAL_DELIVERY_ALGORITHMS = {'rightsize-foliage-atlas': 'the foliage atlas right-sizing builder (build_deliveries.py)'}
+
+
+def external_delivery(root, model, lossy):
+    """True for a current delivery built by another tool; this module never re-derives one.
+
+    Such a receipt names its builder in `settings.algorithm`. It is current when it binds the
+    model and delivery bytes. A stale one is an error naming the builder, never a silent rebuild.
+    """
+    receipt_path = root / (lossy + '.receipt.json')
+    if not (root / lossy).exists() or not receipt_path.exists():
+        return False
+    receipt = json.loads(receipt_path.read_text())
+    settings_value = receipt.get('settings')
+    builder = EXTERNAL_DELIVERY_ALGORITHMS.get(settings_value.get('algorithm') if isinstance(settings_value, dict) else None)
+    if builder is None:
+        return False
+    require(receipt.get('source') == sha(root / model) and receipt.get('output') == sha(root / lossy),
+            f'{lossy}: stale delivery from {builder}; rebuild it with that tool instead of deriving a lossy model')
+    return True
+
+
 def receipt_current(root, model, lossy, args):
     """True when `lossy` and its receipt match the current model bytes and settings."""
+    if external_delivery(root, model, lossy):
+        return True
     receipt_path = root / (lossy + '.receipt.json')
     if not (root / lossy).exists() or not receipt_path.exists():
         return False
@@ -1982,7 +2006,8 @@ def main_library(args):
         lossy = str(Path(model).parent / lossy_name(Path(model)))
         preview = str(Path(model).parent / preview_name(Path(model)))
         reasons = static_check(root, model, quantize=not args.no_quantize)
-        lossy_state = 'refused' if reasons else 'current' if not args.force and receipt_current(root, model, lossy, args) else 'derive'
+        lossy_state = ('refused' if reasons else 'current' if external_delivery(root, model, lossy)
+                       or not args.force and receipt_current(root, model, lossy, args) else 'derive')
         # Previews are only produced from successful lossy derivation.
         preview_source = lossy
         preview_state = ('refused' if reasons else 'derive' if lossy_state == 'derive' or args.force or not preview_current(root, preview_source, preview, entry.get('preview_policy'))

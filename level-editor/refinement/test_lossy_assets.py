@@ -531,6 +531,29 @@ class LossyAssetsTest(unittest.TestCase):
         self.assertFalse(lossy_assets.receipt_current(self.root, 'derby/house/model.glb', lossy, self.args))
         self.assertIn('house: lossy model bytes differ from its receipt', lossy_assets.verify_derivatives(self.root))
 
+    def test_external_delivery_is_current_and_never_rederived(self):
+        self.refresh()
+        model, lossy = 'derby/house/model.glb', 'derby/house/lossy.glb'
+        (self.root / lossy).write_bytes(b'right-sized delivery')
+        receipt_path = self.root / (lossy + '.receipt.json')
+        receipt = {'source': lossy_assets.sha(self.root / model), 'output': lossy_assets.sha(self.root / lossy),
+                   'settings': {'algorithm': 'rightsize-foliage-atlas', 'algorithm_version': 1}}
+        receipt_path.write_text(json.dumps(receipt))
+        self.assertTrue(lossy_assets.external_delivery(self.root, model, lossy))
+        self.assertTrue(lossy_assets.receipt_current(self.root, model, lossy, self.args))
+        self.assertTrue(lossy_assets.receipt_current(self.root, model, lossy, lossy_assets.default_settings(quality=60)))
+        self.assertIn('house', self.refresh()['current'])
+        self.assertEqual(self.derived, [])
+        self.assertEqual((self.root / lossy).read_bytes(), b'right-sized delivery')
+        # A stale external delivery fails loudly and names its builder; it is not replaced.
+        (self.root / lossy).write_bytes(b'tampered')
+        with self.assertRaisesRegex(ValueError, 'stale delivery from the foliage atlas right-sizing builder'):
+            lossy_assets.receipt_current(self.root, model, lossy, self.args)
+        with self.assertRaisesRegex(ValueError, 'build_deliveries.py'):
+            self.refresh()
+        self.assertEqual(self.derived, [])
+        self.assertEqual((self.root / lossy).read_bytes(), b'tampered')
+
     def test_algorithm_revision_invalidates_previous_receipts(self):
         self.refresh()
         path = self.root / 'derby/house/lossy.glb.receipt.json'
