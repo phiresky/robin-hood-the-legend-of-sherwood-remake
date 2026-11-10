@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { DEFAULT_LIGHTING, sceneToMap, type MapCamera } from "@rle/shared";
 import { stableOpaqueSort } from "./render-order.ts";
 import { TextureDisplay } from "./texture-display.ts";
+import { inheritCompactFoliageMaterial } from "./compact-foliage.ts";
 import { SunLighting } from "./sun-lighting.ts";
 import { PatchDisplay } from "./patch-display.ts";
 import { validateBakeBounds, type BakeBounds, type BakePixels } from "./map-compile.ts";
@@ -123,6 +124,8 @@ function depthMaterial(source: THREE.Material, camera: MapCamera, bounds: BakeBo
       `Cannot compile depth for material ${source.name || source.type}. Expected a map or terrain material.`,
     );
   const material = source.clone();
+  // Clones drop shader hooks; compact leaves need theirs for the atlas charts and the cutout.
+  inheritCompactFoliageMaterial(source, material);
   if (source.userData.terrainMaterialBlend) {
     material.onBeforeCompile = (shader, renderer) => source.onBeforeCompile(shader, renderer);
     material.customProgramCacheKey = () => source.customProgramCacheKey();
@@ -145,7 +148,8 @@ function depthMaterial(source: THREE.Material, camera: MapCamera, bounds: BakeBo
       "varying float bakeGroundY;\nuniform float bakeSin;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <project_vertex>",
-      "#include <project_vertex>\nbakeGroundY = (modelMatrix * vec4(transformed, 1.0)).z * bakeSin;",
+      // Instanced meshes place each instance in the vertex shader; the ground row must follow it.
+      "#include <project_vertex>\n#ifdef USE_INSTANCING\nbakeGroundY = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).z * bakeSin;\n#else\nbakeGroundY = (modelMatrix * vec4(transformed, 1.0)).z * bakeSin;\n#endif",
     );
     shader.fragmentShader =
       "varying float bakeGroundY;\nuniform float bakeOriginY;\nuniform float bakeHeight;\n" +
@@ -214,6 +218,7 @@ function* mapBakeTiles(
         const cached = colorMaterials.get(source);
         if (cached) return cached;
         const material = source.clone();
+        inheritCompactFoliageMaterial(source, material);
         if (source.userData.terrainMaterialBlend) {
           material.onBeforeCompile = (shader, renderer) => source.onBeforeCompile(shader, renderer);
           material.customProgramCacheKey = () => source.customProgramCacheKey();
