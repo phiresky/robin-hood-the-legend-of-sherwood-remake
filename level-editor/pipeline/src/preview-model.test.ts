@@ -338,6 +338,35 @@ test("UV budget honors transform texCoord overrides and indexed geometry", async
 });
 
 
+test("forced preview texture edge reduces a thin cutout and keeps its coverage", async () => {
+  assert.deepEqual(validatePreviewPolicy({ forced_texture_edge: 64 }), { forced_texture_edge: 64 });
+  for (const value of [true, 8, 513, 64.5])
+    assert.throws(() => validatePreviewPolicy({ forced_texture_edge: value as number }), /forced_texture_edge/);
+  assert.notEqual(await previewFingerprint({ forced_texture_edge: 64 }), await previewFingerprint());
+  // Scattered one- and two-texel leaves: averaging to a quarter size drops most alpha below the cutoff.
+  const size = 128, pixels = Buffer.alloc(size * size * 4);
+  let seed = 7;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < 1400; i++) {
+    const x = Math.floor(random() * (size - 1)), y = Math.floor(random() * size);
+    pixels.set([40, 120, 30, 255], (y * size + x) * 4);
+    if (random() < 0.5) pixels.set([40, 120, 30, 255], (y * size + x + 1) * 4);
+  }
+  const image = await sharp(pixels, { raw: { width: size, height: size, channels: 4 } }).png().toBuffer();
+  const coverage = async (bytes: Uint8Array) => {
+    const alpha = await sharp(bytes).extractChannel("alpha").raw().toBuffer();
+    let visible = 0;
+    for (const value of alpha) if (value / 255 >= 0.5) visible++;
+    return visible / alpha.length;
+  };
+  const guarded = await resizePreviewImage(image, 32, 32, true, true, [0.5]);
+  assert.equal((await sharp(guarded).metadata()).width, size, "default guard keeps the source resolution");
+  const forced = await resizePreviewImage(image, 32, 32, true, true, [0.5], true);
+  assert.equal((await sharp(forced).metadata()).width, 32);
+  const before = await coverage(image), after = await coverage(forced);
+  assert.ok(Math.abs(after - before) < 0.03, `coverage ${before} -> ${after}`);
+});
+
 test("asset-local preview policy validates and has a distinct reproducible fingerprint", async () => {
   assert.deepEqual(validatePreviewPolicy(), {});
   assert.deepEqual(validatePreviewPolicy({ sampled_color_texels_min: 65536 }), { sampled_color_texels_min: 65536 });

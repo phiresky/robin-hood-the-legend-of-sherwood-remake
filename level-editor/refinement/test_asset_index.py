@@ -32,6 +32,15 @@ class AssetIndexTest(unittest.TestCase):
         self.assertEqual((self.root/'index.json').read_bytes(), self.previous)
         self.assertEqual(list(self.root.glob('.index.json-*.tmp')), [])
 
+    def test_forced_preview_texture_edge_policy_validates(self):
+        from asset_index import validate_preview_policy
+        self.assertEqual(validate_preview_policy({'forced_texture_edge': 128}), {'forced_texture_edge': 128})
+        self.assertEqual(validate_preview_policy({'forced_texture_edge': 128, 'sampled_color_texels_min': 65536}),
+                         {'sampled_color_texels_min': 65536, 'forced_texture_edge': 128})
+        for value in (True, 8, 513, 64.5):
+            with self.assertRaisesRegex(ValueError, 'forced_texture_edge'):
+                validate_preview_policy({'forced_texture_edge': value})
+
     def test_preview_policy_survives_discovery_and_rejects_stale_projection(self):
         self.descriptor['preview_policy'] = {'sampled_color_texels_min': 65536}
         (self.asset/'asset.json').write_text(json.dumps(self.descriptor))

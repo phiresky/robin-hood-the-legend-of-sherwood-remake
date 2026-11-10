@@ -18,14 +18,24 @@ def validate_preview_policy(value):
     """Optional asset-local minimum sampled color texels; never lowers the default."""
     if value is None:
         return {}
-    if not isinstance(value, dict) or set(value) - {'sampled_color_texels_min'}:
+    if not isinstance(value, dict) or set(value) - {'sampled_color_texels_min', 'forced_texture_edge'}:
         raise ValueError('Invalid preview_policy fields')
     if not value:
         return {}
-    minimum = value['sampled_color_texels_min']
-    if type(minimum) is not int or not 128 * 128 <= minimum <= 512 * 512:
-        raise ValueError('preview_policy sampled_color_texels_min must be an integer in [16384, 262144]')
-    return {'sampled_color_texels_min': minimum}
+    result = {}
+    if 'sampled_color_texels_min' in value:
+        minimum = value['sampled_color_texels_min']
+        if type(minimum) is not int or not 128 * 128 <= minimum <= 512 * 512:
+            raise ValueError('preview_policy sampled_color_texels_min must be an integer in [16384, 262144]')
+        result['sampled_color_texels_min'] = minimum
+    if 'forced_texture_edge' in value:
+        # Explicit cap that fits every preview texture to this edge, overriding the detail floor
+        # and the cutout-coverage guard for this asset only.
+        forced = value['forced_texture_edge']
+        if type(forced) is not int or not 16 <= forced <= 512:
+            raise ValueError('preview_policy forced_texture_edge must be an integer in [16, 512]')
+        result['forced_texture_edge'] = forced
+    return result
 
 
 def _relative(value):

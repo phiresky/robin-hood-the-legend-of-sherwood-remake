@@ -62,17 +62,25 @@ export function previewTextureSize(
 }
 
 /** Settings, installed tool versions and this script: a changed fingerprint rebuilds previews. */
-export type PreviewPolicy = { sampled_color_texels_min?: number };
+export type PreviewPolicy = { sampled_color_texels_min?: number; forced_texture_edge?: number };
 
 export function validatePreviewPolicy(value: PreviewPolicy = {}): PreviewPolicy {
   if (!value || typeof value !== "object" || Array.isArray(value) ||
-      Object.keys(value).some((key) => key !== "sampled_color_texels_min"))
+      Object.keys(value).some((key) => key !== "sampled_color_texels_min" && key !== "forced_texture_edge"))
     throw new Error("Invalid preview_policy fields");
-  const minimum = value.sampled_color_texels_min;
-  if (minimum === undefined && Object.keys(value).length === 0) return {};
-  if (!Number.isInteger(minimum) || minimum! < 128 * 128 || minimum! > 512 * 512)
+  const minimum = value.sampled_color_texels_min, forced = value.forced_texture_edge;
+  if (minimum === undefined && forced === undefined) return {};
+  if (minimum !== undefined &&
+      (!Number.isInteger(minimum) || minimum < 128 * 128 || minimum > 512 * 512))
     throw new Error("preview_policy sampled_color_texels_min must be an integer in [16384, 262144]");
-  return { sampled_color_texels_min: minimum };
+  // Explicit per-asset cap: every texture is fitted to this edge even where the detail floor or
+  // the cutout-coverage guard would keep it larger. Cutout coverage is then preserved by alpha scaling.
+  if (forced !== undefined && (!Number.isInteger(forced) || forced < 16 || forced > 512))
+    throw new Error("preview_policy forced_texture_edge must be an integer in [16, 512]");
+  return {
+    ...(minimum !== undefined ? { sampled_color_texels_min: minimum } : {}),
+    ...(forced !== undefined ? { forced_texture_edge: forced } : {}),
+  };
 }
 
 export async function previewFingerprint(policy: PreviewPolicy = {}): Promise<string> {
@@ -230,6 +238,7 @@ export async function resizePreviewImage(
   physicalAlpha: boolean,
   colorTexture = true,
   alphaCutoffs: readonly number[] = [],
+  forced = false,
 ): Promise<Buffer> {
   const resize = (bytes: Uint8Array) => {
     const pipeline = sharp(bytes);
@@ -250,6 +259,18 @@ export async function resizePreviewImage(
           return visible / pixels.length;
         };
         const before = coverage(sourceAlpha), after = coverage(resizedAlpha);
+        if (forced) {
+          // A forced reduction keeps the reduced image. Rescale its alpha so the cutout covers
+          // the same fraction as the source: thin leaves stay visible instead of leaving holes.
+          const sorted = Uint8Array.from(resizedAlpha).sort();
+          const keep = Math.round(before * sorted.length);
+          const level = keep <= 0 ? 256 : Math.max(1, sorted[sorted.length - keep]!);
+          const gain = (cutoff * 255) / level;
+          if (Math.abs(after - before) <= Math.max(0.002, before * 0.05) || keep <= 0) continue;
+          const { data, info } = await sharp(resized).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+          for (let i = 3; i < data.length; i += 4) data[i] = Math.min(255, Math.ceil(data[i]! * gain));
+          return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+        }
         // Thin cutouts can average entirely below alphaTest when reduced. Keep only
         // the affected image at source resolution; other images still use the budget.
         if (Math.abs(after - before) > Math.max(0.002, before * 0.05))
@@ -332,6 +353,7 @@ export async function generatePreview(
 ): Promise<{ bytes: Uint8Array; edge: number | null; texels: number }> {
   policy = validatePreviewPolicy(policy);
   const sampledColorTexelsMin = policy.sampled_color_texels_min ?? SETTINGS.sampledColorTexelsMin;
+  const forcedEdge = policy.forced_texture_edge;
   const io = await meshoptIO();
   const document = await readMeshoptDocument(io, input);
   // Previews show the covered state. Nodes shown only while a patch is revealed (exported
@@ -393,7 +415,7 @@ export async function generatePreview(
                 SETTINGS.texture.multiple,
             ) * SETTINGS.texture.multiple
           : baselineEdge;
-      const textureEdge = Math.min(SETTINGS.texture.max, Math.max(baselineEdge, detailEdge));
+      const textureEdge = forcedEdge ?? Math.min(SETTINGS.texture.max, Math.max(baselineEdge, detailEdge));
       edge = Math.max(edge, textureEdge);
       const scale = Math.min(1, textureEdge / size[0], textureEdge / size[1]);
       const fitted = size.map((value) => Math.round(value * scale));
@@ -411,6 +433,7 @@ export async function generatePreview(
         colorTexture,
         [...new Set((uses ?? []).filter(({ material }) => material.getAlphaMode() === "MASK")
           .map(({ material }) => material.getAlphaCutoff()))],
+        forcedEdge !== undefined,
       );
       texture.setImage(image).setMimeType("image/png");
       edge = Math.max(edge, ...texture.getSize()!);

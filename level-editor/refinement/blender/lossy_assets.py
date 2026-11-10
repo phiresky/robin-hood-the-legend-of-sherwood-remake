@@ -1737,8 +1737,24 @@ def preview_policy_fingerprint(policy=None):
     return hashlib.sha256(json.dumps({'base': base, 'policy': policy}, separators=(',', ':')).encode()).hexdigest()
 
 
+def effective_preview_policy(source_path, policy=None):
+    """The asset's preview policy, with any policy its lossy source's receipt declares on top.
+
+    A delivery builder can state how its output must be previewed (for example a forced texture
+    edge for an already reduced cutout atlas) without touching the asset descriptor.
+    """
+    policy = validate_preview_policy(policy)
+    receipt_path = Path(str(source_path) + '.receipt.json')
+    if receipt_path.is_file():
+        declared = json.loads(receipt_path.read_text()).get('preview_policy')
+        if declared is not None:
+            policy = validate_preview_policy({**policy, **validate_preview_policy(declared)})
+    return policy
+
+
 def preview_current(root, source, preview, policy=None):
     """True when `preview` and its receipt bind the current `source` bytes and preview settings."""
+    policy = effective_preview_policy(root / source, policy)
     receipt_path = root / (preview + '.receipt.json')
     if not (root / preview).exists() or not receipt_path.exists():
         return False
@@ -1751,7 +1767,7 @@ def preview_current(root, source, preview, policy=None):
 
 def write_preview(source_path, source_relative, output, policy=None):
     """Preview GLB (simplified, meshopt, AVIF at the size rule) + receipt chained to `source`."""
-    policy = validate_preview_policy(policy)
+    policy = effective_preview_policy(Path(source_path).resolve(strict=True), policy)
     source_path, output = Path(source_path).resolve(strict=True), Path(output).resolve()
     require(source_path.name == 'lossy.glb' or source_path.name.endswith('.lossy.glb'),
             'Previews require a lossy model; run lossy derivation first')
@@ -2155,7 +2171,8 @@ def verify_derivatives(root, *, index=None):
                 source = receipt.get('source_model')
                 if not entry.get('lossy_model') or source != entry['lossy_model'] or not (root / source).is_file() or receipt.get('source') != sha(root / source):
                     problems.append(f'{entry["id"]}: preview receipt does not bind the current lossy model')
-                if receipt.get('preview_policy', {}) != validate_preview_policy(entry.get('preview_policy')):
+                if receipt.get('preview_policy', {}) != effective_preview_policy(
+                        root / (entry.get('lossy_model') or 'missing'), entry.get('preview_policy')):
                     problems.append(f'{entry["id"]}: preview policy differs from its receipt')
                 if receipt.get('output') != sha(root / entry['preview_model']):
                     problems.append(f'{entry["id"]}: preview bytes differ from its receipt')

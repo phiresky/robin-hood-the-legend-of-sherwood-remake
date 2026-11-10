@@ -741,6 +741,31 @@ class LossyAssetsTest(unittest.TestCase):
         self.assertEqual(self.derived, [])
         self.assertEqual(self.previews, ['derby/house/lossy.glb'])
 
+    def test_lossy_receipt_can_declare_the_preview_policy_of_its_delivery(self):
+        self.refresh(previews=True)
+        with patch.object(lossy_assets, 'preview_fingerprint', lambda: 'fp'):
+            lossy, preview = 'derby/house/lossy.glb', 'derby/house/preview.glb'
+            self.assertEqual(lossy_assets.effective_preview_policy(self.root / lossy), {})
+            self.assertTrue(lossy_assets.preview_current(self.root, lossy, preview))
+            receipt_path = self.root / (lossy + '.receipt.json')
+            receipt = json.loads(receipt_path.read_text())
+            receipt['preview_policy'] = {'forced_texture_edge': 64}
+            receipt_path.write_text(json.dumps(receipt))
+            declared = {'forced_texture_edge': 64}
+            self.assertEqual(lossy_assets.effective_preview_policy(self.root / lossy), declared)
+            self.assertEqual(lossy_assets.effective_preview_policy(self.root / lossy, {'sampled_color_texels_min': 65536}),
+                             {'sampled_color_texels_min': 65536, 'forced_texture_edge': 64})
+            # The existing default-policy preview is now stale; one built with the declared policy is current.
+            self.assertFalse(lossy_assets.preview_current(self.root, lossy, preview))
+            self.assertIn('house: preview policy differs from its receipt', lossy_assets.verify_derivatives(self.root))
+            self.fake_preview(self.root / lossy, lossy, self.root / preview, declared)
+            self.assertTrue(lossy_assets.preview_current(self.root, lossy, preview))
+            self.assertEqual(lossy_assets.verify_derivatives(self.root), [])
+            receipt['preview_policy'] = {'forced_texture_edge': 8}
+            receipt_path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, 'forced_texture_edge'):
+                lossy_assets.effective_preview_policy(self.root / lossy)
+
     def test_preview_writer_requires_a_receipted_lossy_source(self):
         model = self.root / 'derby/house/model.glb'
         output = model.with_name('preview.glb')
