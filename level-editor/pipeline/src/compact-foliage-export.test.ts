@@ -400,3 +400,143 @@ test("atlas alpha that already carries data is not overwritten", async () => {
     /generated atlas alpha already carries data/,
   );
 });
+
+test("opt-in wood repack keeps the referenced texels and their bilinear neighbourhood", async () => {
+  const W = 64,
+    H = 48;
+  const wood = await png(W, H, (i) => [i % W, Math.floor(i / W), (i * 7) % 251, 255]);
+  const uvs = new Float32Array([0.1, 0.1, 0.3, 0.1, 0.1, 0.35, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]);
+  const input = await recipe((json, views) => {
+    views[json.images[0].bufferView] = new Uint8Array(wood);
+    views[json.accessors[json.meshes[0].primitives[0].attributes.TEXCOORD_0].bufferView] = new Uint8Array(uvs.buffer.slice(0));
+  });
+  const plain = await exportCompactFoliageGlb(input, options());
+  assert.equal(plain.receipt.wood_repack, undefined);
+  const selected = { ...options(), woodTextures: { repack: { marginTexels: 2, alignTexels: 1 } } };
+  const { glb, receipt } = await exportCompactFoliageGlb(input, selected);
+  const { json, bin } = parseGlb(await decodeGlb(glb)) as { json: Json; bin: Uint8Array };
+  // Wood A shrinks; wood B (2x2, nothing to gain) is reported as kept.
+  assert.equal(receipt.wood_repack!.length, 1);
+  const record = receipt.wood_repack![0]!;
+  assert.deepEqual(record.before, [W, H]);
+  assert.ok(record.after[0] * record.after[1] < (W * H) / 3);
+  assert.ok(record.max_texel_coordinate_error < 1e-4);
+  assert.deepEqual(receipt.wood_repack_kept!.map((k) => k.image), [2]);
+  const woodMesh = json.meshes.find((mesh: Json) => mesh.name === "Tree / wood A");
+  const material = json.materials[woodMesh.primitives[0].material];
+  const texture = material.pbrMetallicRoughness.baseColorTexture.index;
+  assert.deepEqual([json.samplers[texture].wrapS, json.samplers[texture].wrapT], [33071, 33071]);
+  const packed = await sharp(imageBytes(json, bin, texture)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([packed.info.width, packed.info.height], record.after);
+  const original = await sharp(wood).ensureAlpha().raw().toBuffer();
+  const out = new Float32Array(Uint8Array.from(bytesOf(json, bin, woodMesh.primitives[0].attributes.TEXCOORD_0)).buffer);
+  // Hidden-wood vertices keep their atlas coordinates.
+  assert.deepEqual([...out.subarray(6)], [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]);
+  // Every bilinear tap inside the protected face reads the texels it read before.
+  const [nw, nh] = record.after;
+  for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.4, 0.3, 0.3], [0.05, 0.9, 0.05]]) {
+    const at = (uv: Float32Array, w: number, h: number) => [
+      (a! * uv[0]! + b! * uv[2]! + c! * uv[4]!) * w,
+      (a! * uv[1]! + b! * uv[3]! + c! * uv[5]!) * h,
+    ];
+    const [ox, oy] = at(uvs, W, H),
+      [px, py] = at(out, nw, nh);
+    assert.ok(Math.abs((ox! % 1) - (px! % 1)) < 1e-3 && Math.abs((oy! % 1) - (py! % 1)) < 1e-3);
+    for (const dy of [0, 1])
+      for (const dx of [0, 1]) {
+        const sx = Math.floor(ox! - 0.5) + dx,
+          sy = Math.floor(oy! - 0.5) + dy,
+          tx = Math.floor(px! - 0.5) + dx,
+          ty = Math.floor(py! - 0.5) + dy;
+        assert.deepEqual(
+          [...packed.data.subarray((ty * nw + tx) * 4, (ty * nw + tx) * 4 + 4)],
+          [...original.subarray((sy * W + sx) * 4, (sy * W + sx) * 4 + 4)],
+        );
+      }
+  }
+  // Padding outside the islands is marked unowned.
+  let padding = 0;
+  for (let i = 3; i < packed.data.length; i += 4) if (packed.data[i] === 0) padding++;
+  assert.ok(padding > 0 || nw * nh === record.referenced_texels_with_margin);
+  // Deterministic.
+  assert.equal(sha((await exportCompactFoliageGlb(input, selected)).glb), receipt.output_sha256);
+  // Coordinates outside the unit square cannot be repacked.
+  const outside = await recipe((json, views) => {
+    views[json.images[0].bufferView] = new Uint8Array(wood);
+    views[json.accessors[json.meshes[0].primitives[0].attributes.TEXCOORD_0].bufferView] = new Uint8Array(new Float32Array([0.1, 0.1, 1.3, 0.1, 0.1, 0.35, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]).buffer);
+  });
+  await assert.rejects(() => exportCompactFoliageGlb(outside, selected), /addressed outside \[0, 1\]/);
+  await assert.rejects(() => exportCompactFoliageGlb(input, { ...options(), woodTextures: { repack: { marginTexels: 0, alignTexels: 1 } } }), /margin and alignment/);
+});
+
+test("native-projection wood, hidden-only wood meshes and undrawn leftovers", async () => {
+  const frame = await png(2, 2, (i) => [40 + i, 30, 20, i === 3 ? 0 : 255]);
+  const projected = (json: Json, views: Uint8Array[]) => {
+    // Wood A's visible faces read one frame-sized native render instead of a bark atlas.
+    views[json.images[0].bufferView] = new Uint8Array(frame);
+    json.samplers[0] = { magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 };
+    json.materials[0].extras = { fullAssetRegion: "wood-native-projection", heavy_wood_projection: "native camera" };
+  };
+  const first = await exportCompactFoliageGlb(await recipe(projected), options());
+  const one = parseGlb(await decodeGlb(first.glb)) as { json: Json; bin: Uint8Array };
+  const visible = one.json.materials.find((m: Json) => m.extras.wood_texture_projection === "native-camera");
+  assert.deepEqual(visible.extras, {
+    heavy_wood_projection: "native camera",
+    export_rgb_sampling: "nearest-required",
+    source_ownership_fill: "synthesized",
+    source_ownership_alpha: "one=observed,zero=inferred;material remains opaque",
+    projection_preserve: true,
+    wood_texture_projection: "native-camera",
+  });
+  assert.equal(visible.alphaMode, undefined);
+  assert.deepEqual(one.json.samplers[visible.pbrMetallicRoughness.baseColorTexture.index], { magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 });
+  // Ownership alpha survives exactly.
+  const texels = await sharp(imageBytes(one.json, one.bin, visible.pbrMetallicRoughness.baseColorTexture.index)).ensureAlpha().raw().toBuffer();
+  assert.deepEqual([texels[3], texels[7], texels[11], texels[15]], [255, 255, 255, 0]);
+  // Its hidden sibling takes the asset's only pinned painting (wood B's).
+  const hiddenA = one.json.materials.find((m: Json) => m.name === "Tree / wood A / inferred hidden wood");
+  assert.equal(hiddenA.extras.reprojection_source_sha256, PAINTING);
+  assert.equal(first.receipt.dropped_unreferenced, undefined);
+
+  // Wood B keeps only hidden faces; an undrawn mesh with its own image is left behind.
+  const hiddenOnly = (json: Json, views: Uint8Array[]) => {
+    projected(json, views);
+    json.meshes[1].primitives.shift();
+    json.meshes.push({ primitives: [{ mode: 4, attributes: { ...json.meshes[0].primitives[0].attributes }, indices: json.meshes[0].primitives[0].indices, material: 2 }] });
+  };
+  // Without any bark painting left, the projection image itself is the pin.
+  const pinned = await exportCompactFoliageGlb(await recipe(hiddenOnly), options());
+  const pinnedJson = (parseGlb(pinned.glb) as { json: Json }).json;
+  const pinnedB = pinnedJson.meshes.find((mesh: Json) => mesh.name === "Tree / wood B");
+  assert.equal(pinnedJson.materials[pinnedB.primitives[0].material].extras.reprojection_source_sha256, sha(new Uint8Array(frame)));
+  // The kit's tagging (protected + required nearest sampling) selects the same role.
+  const kit = await exportCompactFoliageGlb(await recipe((json, views) => {
+    projected(json, views);
+    json.materials[0].extras = { fullAssetRegion: "wood-protected", export_rgb_sampling: "nearest-required", heavy_wood_projection_texture_sha256: sha(new Uint8Array(frame)) };
+  }), options());
+  assert.ok((parseGlb(kit.glb) as { json: Json }).json.materials.some((m: Json) => m.extras.wood_texture_projection === "native-camera"));
+  await assert.rejects(async () => exportCompactFoliageGlb(await recipe((json, views) => {
+    projected(json, views);
+    json.materials[0].extras.heavy_wood_projection_texture_sha256 = "d".repeat(64);
+  }), options()), /states another texture hash/);
+  const second = await exportCompactFoliageGlb(await recipe(hiddenOnly), { ...options(), sourcePaintingSha256: "c".repeat(64) });
+  assert.deepEqual(second.receipt.dropped_unreferenced, { meshes: 1, materials: 1, textures: 1, images: 1, samplers: 1 });
+  const two = parseGlb(await decodeGlb(second.glb)) as { json: Json; bin: Uint8Array };
+  assert.equal(two.json.images.length, 4);
+  assert.equal(two.json.meshes.length, 4);
+  const woodB = two.json.meshes.find((mesh: Json) => mesh.name === "Tree / wood B");
+  assert.equal(woodB.primitives.length, 1);
+  assert.equal(two.json.materials[woodB.primitives[0].material].extras.reprojection_source_sha256, "c".repeat(64));
+  // The leaf contract still addresses the generated atlas after renumbering.
+  const leaf = two.json.materials.find((m: Json) => m.extensions.RLE_compact_foliage);
+  const atlas = await sharp(imageBytes(two.json, two.bin, parseCompactFoliageContract(leaf.extensions.RLE_compact_foliage).atlas.index)).metadata();
+  assert.deepEqual([atlas.width, atlas.height], [4, 2]);
+
+  // Contradictions and wrapped projections are rejected.
+  await assert.rejects(async () => exportCompactFoliageGlb(await recipe((json, views) => { projected(json, views); json.materials[0].extras.export_rgb_sampling = "linear-no-mipmap-required"; }), options()), /contradicts export_rgb_sampling/);
+  await assert.rejects(async () => exportCompactFoliageGlb(await recipe((json, views) => { projected(json, views); json.samplers[0].wrapS = 10497; }), options()), /must clamp/);
+  await assert.rejects(async () => exportCompactFoliageGlb(await recipe((json, views) => {
+    projected(json, views);
+    views[json.accessors[json.meshes[0].primitives[0].attributes.TEXCOORD_0].bufferView] = new Uint8Array(new Float32Array(12).fill(1.5).buffer);
+  }), options()), /outside the native frame/);
+});
