@@ -540,3 +540,22 @@ test("native-projection wood, hidden-only wood meshes and undrawn leftovers", as
     views[json.accessors[json.meshes[0].primitives[0].attributes.TEXCOORD_0].bufferView] = new Uint8Array(new Float32Array(12).fill(1.5).buffer);
   }), options()), /outside the native frame/);
 });
+
+test("a recipe without source patches exports an entirely inferred crown", async () => {
+  // The kit leaves the material, the mesh and the node out altogether.
+  const noSource = (json: Json) => {
+    json.nodes[0].children = [1];
+  };
+  const { glb, receipt } = await exportCompactFoliageGlb(await recipe(noSource), options());
+  const { json } = parseGlb(await decodeGlb(glb)) as { json: Json; bin: Uint8Array };
+  assert.equal(receipt.source_patches, "none");
+  assert.ok(!receipt.nodes.some((node) => node.region === "source-patch-protected"));
+  assert.ok(!receipt.images.some((image) => image.role === "source-patches"));
+  assert.ok(!json.nodes.some((node: Json) => node.name === "Tree / source patches"));
+  assert.ok(!json.materials.some((material: Json) => material.extras?.foliage_observed === true));
+  const leaves = json.nodes.find((node: Json) => node.name === "Tree / leaf clusters");
+  assert.equal(json.accessors[leaves.extensions.EXT_mesh_gpu_instancing.attributes.TRANSLATION].count, 2);
+  // With patches the receipt says nothing, and a node without its material is still refused.
+  assert.equal((await exportCompactFoliageGlb(await recipe(), options())).receipt.source_patches, undefined);
+  await assert.rejects(async () => exportCompactFoliageGlb(await recipe((j) => (j.materials[5].extras.fullAssetRegion = "wood-editable")), options()));
+});

@@ -129,6 +129,8 @@ export interface CompactFoliageExportReceipt {
   }[];
   /** Recipe content no scene node draws, left out of the published model. */
   dropped_unreferenced?: { meshes: number; materials: number; textures: number; images: number; samplers: number };
+  /** Present only for a recipe without observed source patches (an entirely inferred crown). */
+  source_patches?: "none";
   /** Images the option left unchanged because repacking would not shrink them. */
   wood_repack_kept?: { image: number; size: [number, number]; reason: string }[];
   added_attributes: { region: string; attribute: string; count: number; value: number[] }[];
@@ -591,8 +593,10 @@ export async function exportCompactFoliageGlb(
     if (found.length !== 1) fail(`recipe export needs exactly one ${wanted} material`);
     return found[0]!;
   };
-  const leafMaterial = only("foliage-editable"),
-    sourceMaterial = only("source-patch-protected");
+  const leafMaterial = only("foliage-editable");
+  // A tree whose crown is entirely inferred has no observed source patches: the recipe then
+  // carries neither the material nor the node, and none is emitted.
+  const sourceMaterial = region.includes("source-patch-protected") ? only("source-patch-protected") : undefined;
   const contract = parseCompactFoliageContract(
     materials[leafMaterial]!.extensions[COMPACT_FOLIAGE_EXTENSION],
   );
@@ -613,7 +617,7 @@ export async function exportCompactFoliageGlb(
       fail(`material ${index} must be a ${sided ? "double" : "single"}-sided MASK 0.5 cutout`);
   };
   mask(leafMaterial, true);
-  mask(sourceMaterial, true);
+  if (sourceMaterial !== undefined) mask(sourceMaterial, true);
   for (const [index, value] of region.entries()) {
     if (value !== "wood-protected" && value !== "wood-editable" && value !== "wood-native-projection") continue;
     if ((materials[index]!.alphaMode ?? "OPAQUE") !== "OPAQUE") fail(`wood material ${index} is not opaque`);
@@ -624,7 +628,7 @@ export async function exportCompactFoliageGlb(
     if (value === "wood-protected" && baseTexture(index) === atlasTexture)
       fail(`protected wood material ${index} uses the generated atlas`);
   }
-  if (baseTexture(sourceMaterial) === atlasTexture || baseTexture(leafMaterial) === atlasTexture)
+  if ((sourceMaterial !== undefined && baseTexture(sourceMaterial) === atlasTexture) || baseTexture(leafMaterial) === atlasTexture)
     fail("foliage base maps must be separate from the generated atlas");
 
   // --- locate nodes and their recipe world transforms ----------------------
@@ -673,10 +677,12 @@ export async function exportCompactFoliageGlb(
       woodNodes.set(key, index);
     }
   }
-  if (leafNode === undefined || sourceNode === undefined) fail("recipe export lacks leaves or source patches");
+  if (leafNode === undefined) fail("recipe export lacks leaves");
+  if ((sourceNode === undefined) !== (sourceMaterial === undefined))
+    fail(sourceNode === undefined ? "recipe export lacks source patches" : "source patch node without a source patch material");
   // Leaves and source patches were built directly in the Y-up display frame.
   for (const [what, index] of [["leaf", leafNode], ["source patch", sourceNode]] as const)
-    if (!world.get(index)!.every((value, i) => value === IDENTITY[i]))
+    if (index !== undefined && !world.get(index)!.every((value, i) => value === IDENTITY[i]))
       fail(`${what} node has an unbaked recipe transform`);
   const mapMatrix = nodeMatrix({ rotation: MAP_ROTATION });
   const claimed = new Set<string>();
@@ -760,7 +766,7 @@ export async function exportCompactFoliageGlb(
   if (droppedUnreferenced) receipt.dropped_unreferenced = droppedUnreferenced;
   // Images and textures keep their recipe indices so the leaf contract's atlas
   // index and every material slot stay valid.
-  const sourceTexture = baseTexture(sourceMaterial),
+  const sourceTexture = sourceMaterial === undefined ? undefined : baseTexture(sourceMaterial),
     leafTexture = baseTexture(leafMaterial);
   const imageRole = new Map<number, string>();
   const role = (texture: number, value: string) => {
@@ -772,7 +778,8 @@ export async function exportCompactFoliageGlb(
     imageRole.set(image, value);
   };
   role(atlasTexture, "generated-atlas");
-  role(sourceTexture, "source-patches");
+  if (sourceTexture !== undefined) role(sourceTexture, "source-patches");
+  else receipt.source_patches = "none";
   role(leafTexture, "leaf-coverage");
   for (const [index, value] of region.entries()) if (value === "wood-protected") role(baseTexture(index), "protected-wood");
   for (const [index, value] of region.entries())
@@ -1091,7 +1098,7 @@ export async function exportCompactFoliageGlb(
     }
 
   // Source patches: observed on both sides of the same physical patch.
-  {
+  if (sourceNode !== undefined) {
     const primitive = json.meshes[nodes[sourceNode]!.mesh].primitives[0] as Json;
     if (primitive.attributes.COLOR_0 !== undefined) fail("source patches already carry COLOR_0");
     const vertices = json.accessors[primitive.attributes.POSITION].count as number;
