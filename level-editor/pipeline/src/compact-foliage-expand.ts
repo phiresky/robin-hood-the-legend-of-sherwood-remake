@@ -44,7 +44,10 @@ import {
   compactFoliageChartAttribute,
   compactFoliageCutoutAlpha,
   parseCompactFoliageContract,
+  parseCompactFoliageMaterialContract,
+  sameCompactFoliageViewFade,
   type CompactFoliageContract,
+  type CompactFoliageViewFade,
 } from "../../shared/src/compact-foliage-contract.ts";
 
 export const COMPACT_FOLIAGE_EXPANSION_VERSION = 1;
@@ -101,6 +104,12 @@ export type CompactFoliageExpansionReport = {
   /** Triangles actually stored in the expanded file. */
   outputTriangles: number;
   bytes: number;
+  /** Present only for an input with a view-dependent hand-over: the expansion is the native
+   * static phase, so the shell stays as plain observed patches and back-fill is dropped. */
+  viewFade?: {
+    shellMaterials: number[];
+    droppedBackFill: { name: string | null; material: number; instances: number }[];
+  };
 };
 
 function fail(message: string): never {
@@ -665,6 +674,89 @@ function repack(json: Json, bin: Uint8Array, added: Map<Json, Uint8Array>): Uint
   return Buffer.concat(parts);
 }
 
+/** Resolve the view-dependent hand-over for the native camera, where its weight is zero:
+ * shell materials lose their fade (they become the plain observed patches they were
+ * exported from) and back-fill nodes, meshes and materials are removed. Indices of
+ * everything else are renumbered; the exporter appends back-fill last, so they stay put. */
+function resolveViewFadeForNative(json: Json): CompactFoliageExpansionReport["viewFade"] {
+  const fades: CompactFoliageViewFade[] = [];
+  const shells: number[] = [],
+    backFill = new Set<number>();
+  for (const [index, material] of ((json.materials ?? []) as Json[]).entries()) {
+    const value = material.extensions?.[COMPACT_FOLIAGE_EXTENSION];
+    if (value === undefined) continue;
+    const contract = parseCompactFoliageMaterialContract(value);
+    if (contract.kind === "observed-shell") {
+      fades.push(contract.viewFade);
+      shells.push(index);
+    } else if (contract.viewFade) {
+      fades.push(contract.viewFade);
+      backFill.add(index);
+    }
+  }
+  if (!fades.length) return undefined;
+  if (!shells.length || !backFill.size || !fades.every((fade) => sameCompactFoliageViewFade(fade, fades[0]!)))
+    fail("a view fade needs a shell and back-fill with one native camera and band");
+  if (json.skins?.length || json.animations?.length) fail("view-faded input must not be skinned or animated");
+  const report: NonNullable<CompactFoliageExpansionReport["viewFade"]> = { shellMaterials: shells, droppedBackFill: [] };
+  const nodes = (json.nodes ?? []) as Json[];
+  const uses = (mesh: Json, set: Set<number> | number[]) =>
+    (mesh.primitives as Json[]).filter((primitive) => [...set].includes(primitive.material)).length;
+  const dropNodes = new Set<number>(),
+    dropMeshes = new Set<number>();
+  for (const [index, node] of nodes.entries()) {
+    if (node.mesh === undefined) continue;
+    const mesh = json.meshes[node.mesh];
+    if (uses(mesh, shells) && node.extensions?.[GPU_INSTANCING_EXTENSION] !== undefined)
+      fail(`instanced node ${index} draws a compact foliage shell`);
+    if (!uses(mesh, backFill)) continue;
+    if (mesh.primitives.length !== 1 || node.extensions?.[GPU_INSTANCING_EXTENSION] === undefined || node.children?.length)
+      fail(`back-fill node ${index} must be one childless instanced single-primitive node`);
+    if (nodes.filter((other) => other.mesh === node.mesh).length !== 1) fail(`back-fill mesh ${node.mesh} is shared`);
+    const translation = json.accessors?.[node.extensions[GPU_INSTANCING_EXTENSION].attributes?.TRANSLATION];
+    if (!translation) fail(`back-fill node ${index} has no instance translations`);
+    report.droppedBackFill.push({ name: node.name ?? null, material: mesh.primitives[0].material, instances: translation.count });
+    dropNodes.add(index);
+    dropMeshes.add(node.mesh);
+  }
+  for (const index of backFill)
+    if (!report.droppedBackFill.some((dropped) => dropped.material === index))
+      fail(`back-fill material ${index} is not drawn by a back-fill node`);
+  for (const index of shells) {
+    const material = json.materials[index];
+    delete material.extensions[COMPACT_FOLIAGE_EXTENSION];
+    if (material.extras?.compact_foliage_view_fade !== undefined) {
+      if (material.extras.compact_foliage_view_fade !== "shell") fail(`shell material ${index} contradicts its role`);
+      delete material.extras.compact_foliage_view_fade;
+    }
+  }
+  const renumber = (table: Json[], dropped: Set<number>) => {
+    const map = new Map<number, number>();
+    const kept = table.filter((_, index) => {
+      if (dropped.has(index)) return false;
+      map.set(index, map.size);
+      return true;
+    });
+    return { kept, at: (index: number) => map.get(index) ?? fail("lost reference after dropping back-fill") };
+  };
+  const n = renumber(nodes, dropNodes),
+    m = renumber(json.meshes, dropMeshes),
+    t = renumber(json.materials, backFill);
+  json.nodes = n.kept;
+  json.meshes = m.kept;
+  json.materials = t.kept;
+  for (const node of json.nodes as Json[]) {
+    if (node.children) node.children = (node.children as number[]).filter((c) => !dropNodes.has(c)).map(n.at);
+    if (node.mesh !== undefined) node.mesh = m.at(node.mesh);
+  }
+  for (const scene of json.scenes ?? []) if (scene.nodes) scene.nodes = (scene.nodes as number[]).filter((c) => !dropNodes.has(c)).map(n.at);
+  if (json.scene !== undefined && !json.scenes?.[json.scene]) fail("default scene is missing");
+  for (const mesh of json.meshes as Json[])
+    for (const primitive of mesh.primitives) if (primitive.material !== undefined) primitive.material = t.at(primitive.material);
+  report.shellMaterials = shells.map(t.at);
+  return report;
+}
+
 /** Expand every compact leaf node of a GLB. Throws unless the input is a valid
  * compact-foliage GLB this adapter fully understands. */
 export async function expandCompactFoliageGlb(
@@ -681,6 +773,7 @@ export async function expandCompactFoliageGlb(
     if (!KNOWN_EXTENSIONS.has(name)) fail(`unsupported glTF extension ${name}`);
   if (json.buffers?.length !== 1 || json.buffers[0].uri !== undefined)
     fail("requires one embedded GLB buffer");
+  const viewFade = resolveViewFadeForNative(json);
 
   const meshUsers = new Map<number, number[]>();
   for (const [index, node] of ((json.nodes ?? []) as Json[]).entries())
@@ -727,6 +820,7 @@ export async function expandCompactFoliageGlb(
     renderEquivalentTriangles: 0,
     outputTriangles: 0,
     bytes: 0,
+    ...(viewFade ? { viewFade } : {}),
   };
   for (const node of (json.nodes ?? []) as Json[]) {
     if (node.mesh === undefined || instancedMeshes.has(node.mesh)) continue;

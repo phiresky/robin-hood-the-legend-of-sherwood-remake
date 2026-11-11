@@ -1,36 +1,24 @@
 import * as THREE from "three";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { retainMaterialTextures } from "./resources.ts";
+import {
+  COMPACT_FOLIAGE_EXTENSION,
+  parseCompactFoliageContract,
+  parseCompactFoliageMaterialContract,
+  sameCompactFoliageViewFade,
+  type CompactFoliageContract,
+  type CompactFoliageViewFade,
+} from "../../shared/src/compact-foliage-contract.ts";
 
-export const COMPACT_FOLIAGE_EXTENSION = "RLE_compact_foliage";
-export type CompactFoliageContract = {
-  version: 1;
-  kind: "sided-instanced-leaf";
-  atlas: { index: number };
-  ownership: "inferred";
-  cutout: { kind: "radial-smoothstep"; inner: 0.6; outer: 1; threshold: 0.5 };
-};
+export { COMPACT_FOLIAGE_EXTENSION, parseCompactFoliageContract, type CompactFoliageContract };
 
-function keys(value: unknown, expected: string[]): asserts value is Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value) ||
-      Object.keys(value).sort().join() !== expected.sort().join())
-    throw new Error("Invalid compact foliage contract fields");
-}
-
-export function parseCompactFoliageContract(value: unknown): CompactFoliageContract {
-  keys(value, ["version", "kind", "atlas", "ownership", "cutout"]);
-  keys(value.atlas, ["index"]);
-  keys(value.cutout, ["kind", "inner", "outer", "threshold"]);
-  if (value.version !== 1 || value.kind !== "sided-instanced-leaf" ||
-      value.ownership !== "inferred" || !Number.isSafeInteger(value.atlas.index) ||
-      (value.atlas.index as number) < 0 || value.cutout.kind !== "radial-smoothstep" ||
-      value.cutout.inner !== 0.6 || value.cutout.outer !== 1 || value.cutout.threshold !== 0.5)
-    throw new Error("Unsupported compact foliage contract");
-  return structuredClone(value) as CompactFoliageContract;
-}
+export type CompactFoliageShaderKind = "instanced-leaf" | "observed-shell";
 
 const hooks = new WeakMap<THREE.Material, {
-  atlas: THREE.Texture;
+  kind: CompactFoliageShaderKind;
+  /** Instanced leaves only. */
+  atlas?: THREE.Texture;
+  fade?: CompactFoliageViewFade;
   compile: THREE.Material["onBeforeCompile"];
   key: THREE.Material["customProgramCacheKey"];
   display: { synthesized: { value: boolean } };
@@ -42,6 +30,11 @@ export function hasQualifiedCompactFoliageShader(material: THREE.Material): bool
   const hook = hooks.get(material);
   return !!hook && material.onBeforeCompile === hook.compile &&
     material.customProgramCacheKey === hook.key;
+}
+
+/** Which compact hook a material carries, only while that hook is qualified. */
+export function compactFoliageShaderKind(material: THREE.Material): CompactFoliageShaderKind | undefined {
+  return hasQualifiedCompactFoliageShader(material) ? hooks.get(material)!.kind : undefined;
 }
 
 export function compactFoliageTextureSampling(texture: THREE.Texture): "linear-no-mipmap" | undefined {
@@ -64,7 +57,7 @@ export function retainCompactFoliageWrapper(
 
 export function setCompactFoliageDisplay(material: THREE.Material, synthesized: { value: boolean }): void {
   const hook = hooks.get(material);
-  if (!hook || !hasQualifiedCompactFoliageShader(material))
+  if (!hook || !hasQualifiedCompactFoliageShader(material) || hook.kind !== "instanced-leaf")
     throw new Error("Cannot configure an unqualified compact foliage shader");
   hook.display.synthesized = synthesized;
   for (const uniforms of hook.shaders) uniforms.showSynthesized = synthesized;
@@ -108,16 +101,83 @@ export function validateCompactFoliageGeometry(mesh: THREE.InstancedMesh): void 
   }
 }
 
-export function installCompactFoliageMaterial(material: THREE.Material, atlas: THREE.Texture): void {
-  if (!(material instanceof THREE.MeshBasicMaterial) || !material.map ||
-      material.alphaTest !== 0.5 || material.transparent || material.opacity !== 1 ||
-      material.side !== THREE.DoubleSide || material.alphaHash || material.alphaToCoverage ||
-      material.premultipliedAlpha || material.blending !== THREE.NormalBlending ||
-      material.alphaMap || material.color.getHex() !== 0xffffff || !atlas?.isTexture)
+/** A faded shell is ordinary geometry whose every vertex is observed. */
+export function validateCompactFoliageShellGeometry(mesh: THREE.Mesh): void {
+  if (!(mesh instanceof THREE.Mesh) || (mesh as THREE.InstancedMesh).isInstancedMesh)
+    throw new Error("A compact foliage shell must be ordinary geometry");
+  const position = mesh.geometry.getAttribute("position"), uv = mesh.geometry.getAttribute("uv");
+  const ownership = mesh.geometry.getAttribute("color");
+  if (!position || !uv || uv.count !== position.count || !ownership ||
+      ownership.count !== position.count || ownership.itemSize !== 4)
+    throw new Error("A compact foliage shell requires position, UV and COLOR_0 ownership");
+  for (let i = 0; i < ownership.count; i++)
+    if (ownership.getX(i) !== 1 || ownership.getW(i) !== 1)
+      throw new Error("A compact foliage shell must be observed everywhere");
+}
+
+function physical(material: THREE.Material): material is THREE.MeshBasicMaterial {
+  return material instanceof THREE.MeshBasicMaterial && !!material.map &&
+    material.alphaTest === 0.5 && !material.transparent && material.opacity === 1 &&
+    material.side === THREE.DoubleSide && !material.alphaHash && !material.alphaToCoverage &&
+    !material.premultipliedAlpha && material.blending === THREE.NormalBlending &&
+    !material.alphaMap && material.color.getHex() === 0xffffff;
+}
+
+const sameFade = (a?: CompactFoliageViewFade, b?: CompactFoliageViewFade) =>
+  a === b || (!!a && !!b && a.role === b.role && sameCompactFoliageViewFade(a, b));
+
+/** Uniforms and GLSL of the view-dependent hand-over (see `CompactFoliageViewFade`). */
+function fadeUniforms(fade: CompactFoliageViewFade) {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  return {
+    compactFadeNative: { value: new THREE.Vector3(...fade.nativeDirection) },
+    compactFadeBand: { value: new THREE.Vector2(radians(fade.band.start), radians(fade.band.end)) },
+  };
+}
+function injectFade(shader: THREE.WebGLProgramParametersWithUniforms, fade: CompactFoliageViewFade,
+  uniforms: ReturnType<typeof fadeUniforms>) {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>
+uniform vec3 compactFadeNative;
+varying vec3 vCompactFadeRay; varying vec3 vCompactFadeNative;`);
+  // The camera ray through this vertex in view space: the null direction of an affine
+  // (orthographic or oblique) projection, else the direction from the eye. Into the scene.
+  shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+{
+  vec3 compactRay = (projectionMatrix[0][3] == 0.0 && projectionMatrix[1][3] == 0.0 && projectionMatrix[2][3] == 0.0)
+    ? cross(vec3(projectionMatrix[0][0], projectionMatrix[1][0], projectionMatrix[2][0]),
+            vec3(projectionMatrix[0][1], projectionMatrix[1][1], projectionMatrix[2][1]))
+    : mvPosition.xyz;
+  vCompactFadeRay = compactRay.z > 0.0 ? -compactRay : compactRay;
+  vCompactFadeNative = mat3(modelViewMatrix) * compactFadeNative;
+}`);
+  shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+uniform vec2 compactFadeBand;
+varying vec3 vCompactFadeRay; varying vec3 vCompactFadeNative;
+float compactFadeWeight() {
+  float c = dot(normalize(vCompactFadeRay), normalize(vCompactFadeNative));
+  return smoothstep(compactFadeBand.x, compactFadeBand.y, acos(clamp(c, -1.0, 1.0)));
+}
+float compactFadeHandOver() {
+  const float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  ivec2 q = ivec2(mod(floor(gl_FragCoord.xy), 4.0));
+  return 1.0 - (bayer[q.x + q.y * 4] + 0.5) / 16.0;
+}`);
+  // w = 0 keeps every shell fragment and discards every back-fill fragment.
+  shader.fragmentShader = shader.fragmentShader.replace("#include <clipping_planes_fragment>",
+    `#include <clipping_planes_fragment>
+if (compactFadeWeight() ${fade.role === "shell" ? ">=" : "<"} compactFadeHandOver()) discard;`);
+}
+const fadeKey = (fade?: CompactFoliageViewFade) => (fade ? `:view-fade-${fade.role}:v1` : "");
+
+export function installCompactFoliageMaterial(material: THREE.Material, atlas: THREE.Texture,
+  fade?: CompactFoliageViewFade): void {
+  if (!physical(material) || !atlas?.isTexture || (fade && fade.role !== "back-fill"))
     throw new Error("Invalid compact foliage physical material");
   const prior = hooks.get(material);
   if (prior) {
-    if (prior.atlas !== atlas || !hasQualifiedCompactFoliageShader(material))
+    if (prior.kind !== "instanced-leaf" || prior.atlas !== atlas || !sameFade(prior.fade, fade) ||
+        !hasQualifiedCompactFoliageShader(material))
       throw new Error("Compact foliage material hook was replaced");
     return;
   }
@@ -139,6 +199,7 @@ export function installCompactFoliageMaterial(material: THREE.Material, atlas: T
   retainMaterialTextures(material, [atlas]);
   const display = { synthesized: { value: true } };
   const shaders = new Set<Record<string, THREE.IUniform>>();
+  const fadeValues = fade && fadeUniforms(fade);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.compactFoliageAtlas = { value: atlas };
     shader.uniforms.showSynthesized = display.synthesized;
@@ -169,16 +230,47 @@ diffuseColor.rgb = diffuse * texture2D(compactFoliageAtlas, compactRect.xy + vMa
     shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
 float sourceOwnership = clamp(vColor.r, 0.0, 1.0);
 if (!showSynthesized) diffuseColor.rgb = mix(vec3(0.24), diffuseColor.rgb, sourceOwnership);`);
+    if (fade) injectFade(shader, fade, fadeValues!);
   };
-  material.customProgramCacheKey = () => `${COMPACT_FOLIAGE_EXTENSION}:1:sided:inferred`;
-  hooks.set(material, { atlas, compile: material.onBeforeCompile, key: material.customProgramCacheKey, display, shaders });
+  material.customProgramCacheKey = () => `${COMPACT_FOLIAGE_EXTENSION}:1:sided:inferred${fadeKey(fade)}`;
+  hooks.set(material, {
+    kind: "instanced-leaf", atlas, ...(fade ? { fade } : {}),
+    compile: material.onBeforeCompile, key: material.customProgramCacheKey, display, shaders,
+  });
+  material.needsUpdate = true;
+}
+
+/** Observed source patches that hand over to back-fill away from the native camera. Only the
+ * fade is added; ownership display stays with the ordinary foliage display hook. */
+export function installCompactFoliageShellMaterial(material: THREE.Material, fade: CompactFoliageViewFade): void {
+  if (!physical(material) || fade?.role !== "shell" || material.userData.foliage_physical_opacity !== true ||
+      material.userData.foliage_observed !== true || !material.vertexColors)
+    throw new Error("Invalid compact foliage shell material");
+  const prior = hooks.get(material);
+  if (prior) {
+    if (prior.kind !== "observed-shell" || !sameFade(prior.fade, fade) || !hasQualifiedCompactFoliageShader(material))
+      throw new Error("Compact foliage material hook was replaced");
+    return;
+  }
+  if (material.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ||
+      material.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey)
+    throw new Error("Compact foliage cannot compose an unqualified shader");
+  const fadeValues = fadeUniforms(fade);
+  material.onBeforeCompile = (shader) => injectFade(shader, fade, fadeValues);
+  material.customProgramCacheKey = () => `${COMPACT_FOLIAGE_EXTENSION}:1:observed-shell${fadeKey(fade)}`;
+  hooks.set(material, {
+    kind: "observed-shell", fade, compile: material.onBeforeCompile, key: material.customProgramCacheKey,
+    display: { synthesized: { value: true } }, shaders: new Set(),
+  });
   material.needsUpdate = true;
 }
 
 /** Material.clone does not retain shader hooks or registered dependencies. */
 export function inheritCompactFoliageMaterial(source: THREE.Material, target: THREE.Material): void {
   const hook = hooks.get(source);
-  if (hook) installCompactFoliageMaterial(target, hook.atlas);
+  if (!hook) return;
+  if (hook.kind === "observed-shell") installCompactFoliageShellMaterial(target, hook.fade!);
+  else installCompactFoliageMaterial(target, hook.atlas!, hook.fade);
 }
 
 export function registerCompactFoliage(loader: GLTFLoader): GLTFLoader {
@@ -186,6 +278,7 @@ export function registerCompactFoliage(loader: GLTFLoader): GLTFLoader {
     name: COMPACT_FOLIAGE_EXTENSION,
     async afterRoot(gltf) {
       const pending: Promise<void>[] = [];
+      const fades: CompactFoliageViewFade[] = [];
       for (const scene of gltf.scenes) scene.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return;
         for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
@@ -193,14 +286,30 @@ export function registerCompactFoliage(loader: GLTFLoader): GLTFLoader {
           const value = index === undefined ? undefined :
             parser.json.materials[index]?.extensions?.[COMPACT_FOLIAGE_EXTENSION];
           if (value === undefined) continue;
-          const contract = parseCompactFoliageContract(value);
+          const contract = parseCompactFoliageMaterialContract(value);
+          if (contract.kind === "observed-shell") {
+            validateCompactFoliageShellGeometry(object);
+            installCompactFoliageShellMaterial(material, contract.viewFade);
+            fades.push(contract.viewFade);
+            continue;
+          }
           if (!parser.json.textures?.[contract.atlas.index]) throw new Error("Missing compact foliage atlas");
           validateCompactFoliageGeometry(object as THREE.InstancedMesh);
+          if (contract.viewFade) {
+            fades.push(contract.viewFade);
+            // Shadows do not follow the view; back-fill must never darken the native picture.
+            object.castShadow = false;
+            object.userData.noSunShadow = true;
+          }
           pending.push(parser.getDependency("texture", contract.atlas.index).then((atlas: THREE.Texture) => {
-            installCompactFoliageMaterial(material, atlas);
+            installCompactFoliageMaterial(material, atlas, contract.viewFade);
           }));
         }
       });
+      // A hand-over needs both sides, described for the same camera and band.
+      if (fades.length && (!fades.some((f) => f.role === "shell") || !fades.some((f) => f.role === "back-fill") ||
+          !fades.every((f) => sameCompactFoliageViewFade(f, fades[0]!))))
+        throw new Error("Compact foliage view fade needs a shell and back-fill with one native camera and band");
       await Promise.all(pending);
     },
   }));

@@ -559,3 +559,137 @@ test("a recipe without source patches exports an entirely inferred crown", async
   assert.equal((await exportCompactFoliageGlb(await recipe(), options())).receipt.source_patches, undefined);
   await assert.rejects(async () => exportCompactFoliageGlb(await recipe((j) => (j.materials[5].extras.fullAssetRegion = "wood-editable")), options()));
 });
+
+/** Opt-in back-fill: a copy of the leaf material and one more instanced node sharing the card geometry. */
+const withBackFill = (json: Json, views: Uint8Array[]) => {
+  const floatAccessor = (data: Float32Array, type: string) => {
+    views.push(new Uint8Array(data.buffer.slice(0)));
+    json.bufferViews.push({ buffer: 0 });
+    json.accessors.push({ bufferView: views.length - 1, componentType: 5126, count: data.length / { VEC3: 3, VEC4: 4 }[type]!, type });
+    return json.accessors.length - 1;
+  };
+  json.materials.push({ ...structuredClone(json.materials[4]), extras: { ...json.materials[4].extras, fullAssetRegion: "foliage-backfill" } });
+  json.meshes.push({ primitives: [{ ...structuredClone(json.meshes[2].primitives[0]), material: json.materials.length - 1 }] });
+  const chart = new Float32Array([0.25, 0, 0.25, 0.5, 0.5, 0.5, 0.25, 0.5, 0, 0.5, 0.25, 0.5]);
+  const attributes: Json = {
+    TRANSLATION: floatAccessor(new Float32Array([7, 8, 9, 1, 1, 1, 2, 2, 2]), "VEC3"),
+    ROTATION: floatAccessor(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]), "VEC4"),
+    SCALE: floatAccessor(new Float32Array([1, 1, 1, 1, 1, 1, 3, 3, 3]), "VEC3"),
+  };
+  for (const name of ["_RLE_FRONT0", "_RLE_BACK0", "_RLE_FRONT1", "_RLE_BACK1", "_RLE_FRONT2", "_RLE_BACK2"])
+    attributes[name] = floatAccessor(chart, "VEC4");
+  json.nodes.push({ name: "back-fill", mesh: json.meshes.length - 1, extensions: { EXT_mesh_gpu_instancing: { attributes } } });
+  json.nodes[1].children.push(json.nodes.length - 1);
+};
+const NATIVE: [number, number, number] = [0, -Math.sin((35 * Math.PI) / 180), -Math.cos((35 * Math.PI) / 180)];
+const fadeOptions = (): CompactFoliageExportOptions => ({
+  ...options(),
+  viewFade: { nativeDirection: NATIVE, band: { start: 8, end: 25 }, nodeName: "Tree / back-fill", materialName: "Tree / back-fill" },
+});
+
+test("opt-in view fade: shell and back-fill carry one fade; everything else is the plain export", async () => {
+  const plain = await exportCompactFoliageGlb(await recipe(), options());
+  const faded = await exportCompactFoliageGlb(await recipe(withBackFill), fadeOptions());
+  const a = parseGlb(await decodeGlb(plain.glb)) as { json: Json; bin: Uint8Array };
+  const b = parseGlb(await decodeGlb(faded.glb)) as { json: Json; bin: Uint8Array };
+  const fade = { version: 1, nativeDirection: NATIVE, band: { kind: "view-angle-smoothstep-deg", start: 8, end: 25 }, dither: "bayer4x4-screen" };
+  // Back-fill is appended last: every earlier node, material, accessor and buffer view is unchanged.
+  assert.equal(b.json.materials.length, a.json.materials.length + 1);
+  for (const key of ["accessors", "bufferViews", "images", "textures", "samplers"])
+    assert.equal(JSON.stringify(b.json[key].slice(0, a.json[key].length)), JSON.stringify(a.json[key]), key);
+  assert.equal(sha(b.bin.subarray(0, a.bin.length)), sha(a.bin));
+  assert.deepEqual(b.json.extensionsRequired, a.json.extensionsRequired);
+  const shell = b.json.materials.find((m: Json) => m.extras.foliage_observed === true);
+  assert.deepEqual(shell.extensions.RLE_compact_foliage, { version: 1, kind: "observed-shell", ownership: "observed", viewFade: { ...fade, role: "shell" } });
+  assert.equal(shell.extras.compact_foliage_view_fade, "shell");
+  // Removing the opt-in fields restores the plain shell material exactly.
+  const restored = structuredClone(shell);
+  delete restored.extensions.RLE_compact_foliage;
+  delete restored.extras.compact_foliage_view_fade;
+  assert.equal(JSON.stringify(restored), JSON.stringify(a.json.materials.find((m: Json) => m.extras.foliage_observed === true)));
+  const backFill = b.json.materials.at(-1);
+  assert.equal(backFill.name, "Tree / back-fill");
+  assert.equal(backFill.extras.compact_foliage_view_fade, "back-fill");
+  assert.deepEqual(backFill.extensions.RLE_compact_foliage.viewFade, { ...fade, role: "back-fill" });
+  const leaves = b.json.materials.find((m: Json) => m.name === "Tree / leaf clusters");
+  assert.equal(leaves.extensions.RLE_compact_foliage.viewFade, undefined);
+  // Same atlas and base map, shared card geometry and ownership; own instance data.
+  assert.equal(backFill.extensions.RLE_compact_foliage.atlas.index, leaves.extensions.RLE_compact_foliage.atlas.index);
+  assert.equal(backFill.pbrMetallicRoughness.baseColorTexture.index, leaves.pbrMetallicRoughness.baseColorTexture.index);
+  const node = (name: string) => b.json.nodes.find((n: Json) => n.name === name);
+  const [lp, bp] = [node("Tree / leaf clusters"), node("Tree / back-fill")].map((n) => b.json.meshes[n.mesh].primitives[0]);
+  assert.deepEqual(bp.attributes, lp.attributes);
+  assert.equal(bp.indices, lp.indices);
+  assert.equal(b.json.accessors[node("Tree / back-fill").extensions.EXT_mesh_gpu_instancing.attributes.TRANSLATION].count, 3);
+  assert.deepEqual(faded.receipt.view_fade, { fade, back_fill_instances: 3, back_fill_material: 6 });
+  assert.equal(faded.receipt.expanded_triangles, plain.receipt.expanded_triangles + 3 * 2);
+  assert.equal(plain.receipt.view_fade, undefined);
+});
+
+test("view fade is all-or-nothing and validated", async () => {
+  const rejects = async (mutate: (json: Json, views: Uint8Array[]) => void, selected: CompactFoliageExportOptions, pattern: RegExp) =>
+    assert.rejects(async () => exportCompactFoliageGlb(await recipe(mutate), selected), pattern);
+  await rejects(withBackFill, options(), /back-fill needs the viewFade option/);
+  await rejects(() => {}, fadeOptions(), /viewFade needs a foliage-backfill node/);
+  await rejects((json, views) => {
+    withBackFill(json, views);
+    json.nodes[0].children = [1];
+  }, fadeOptions(), /viewFade needs source patches/);
+  for (const change of [
+    (o: CompactFoliageExportOptions) => (o.viewFade!.nativeDirection = [0, -1, -1]),
+    (o: CompactFoliageExportOptions) => (o.viewFade!.band = { start: 0, end: 25 }),
+    (o: CompactFoliageExportOptions) => (o.viewFade!.band = { start: 25, end: 8 }),
+    (o: CompactFoliageExportOptions) => (o.viewFade!.band = { start: 8, end: Number.NaN }),
+  ]) {
+    const selected = fadeOptions();
+    change(selected);
+    await rejects(withBackFill, selected, /Unsupported compact foliage view fade/);
+  }
+  await rejects((json, views) => {
+    withBackFill(json, views);
+    json.materials.at(-1).pbrMetallicRoughness.baseColorTexture.index = 3 - 0;
+    json.materials.at(-1).extensions.RLE_compact_foliage.atlas.index = 4;
+  }, fadeOptions(), /same atlas/);
+  await rejects((json, views) => {
+    withBackFill(json, views);
+    json.materials[4].extensions.RLE_compact_foliage.viewFade = { version: 1, role: "back-fill", nativeDirection: NATIVE, band: { kind: "view-angle-smoothstep-deg", start: 8, end: 25 }, dither: "bayer4x4-screen" };
+  }, fadeOptions(), /leaves must not carry a view fade/);
+  await rejects((json, views) => {
+    withBackFill(json, views);
+    delete json.nodes.at(-1).extensions;
+  }, fadeOptions(), /back-fill must be exactly one instanced/);
+});
+
+test("compiler expansion of a view-faded export equals the plain export's expansion", async () => {
+  const { expandCompactFoliageGlb } = await import("./compact-foliage-expand.ts");
+  const plain = await expandCompactFoliageGlb((await exportCompactFoliageGlb(await recipe(), options())).glb);
+  const faded = await expandCompactFoliageGlb((await exportCompactFoliageGlb(await recipe(withBackFill), fadeOptions())).glb);
+  assert.equal(sha(faded.glb), sha(plain.glb));
+  assert.deepEqual(faded.report.viewFade, { shellMaterials: [5], droppedBackFill: [{ name: "Tree / back-fill", material: 6, instances: 3 }] });
+  const { viewFade, ...rest } = faded.report;
+  assert.ok(viewFade);
+  assert.deepEqual(rest, plain.report);
+});
+
+test("compiler expansion fails closed on an incomplete or inconsistent hand-over", async () => {
+  const { expandCompactFoliageGlb } = await import("./compact-foliage-expand.ts");
+  const faded = parseGlb(await decodeGlb((await exportCompactFoliageGlb(await recipe(withBackFill), fadeOptions())).glb)) as { json: Json; bin: Uint8Array };
+  const write = (json: Json) => {
+    const text = Buffer.from(JSON.stringify(json)), padded = Buffer.alloc(Math.ceil(text.length / 4) * 4, 32), header = Buffer.alloc(20), binHeader = Buffer.alloc(8);
+    text.copy(padded);
+    header.writeUInt32LE(0x46546c67, 0); header.writeUInt32LE(2, 4); header.writeUInt32LE(28 + padded.length + faded.bin.length, 8); header.writeUInt32LE(padded.length, 12); header.writeUInt32LE(0x4e4f534a, 16);
+    binHeader.writeUInt32LE(faded.bin.length, 0); binHeader.writeUInt32LE(0x004e4942, 4);
+    return new Uint8Array(Buffer.concat([header, padded, binHeader, faded.bin]));
+  };
+  const rejects = (change: (json: Json) => void, pattern: RegExp) => {
+    const json = structuredClone(faded.json);
+    change(json);
+    return assert.rejects(() => expandCompactFoliageGlb(write(json)), pattern);
+  };
+  const shell = (json: Json) => json.materials.find((m: Json) => m.extras.foliage_observed === true);
+  await rejects((json) => delete shell(json).extensions.RLE_compact_foliage, /needs a shell and back-fill/);
+  await rejects((json) => (shell(json).extensions.RLE_compact_foliage.viewFade.band.end = 30), /one native camera and band/);
+  await rejects((json) => (shell(json).extensions.RLE_compact_foliage.viewFade.role = "back-fill"), /fade as the shell/);
+  await rejects((json) => (shell(json).extensions.RLE_compact_foliage.ownership = "inferred"), /shell contract/);
+  await rejects((json) => (shell(json).extras.compact_foliage_view_fade = "back-fill"), /contradicts its role/);
+});

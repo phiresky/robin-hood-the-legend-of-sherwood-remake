@@ -36,6 +36,8 @@ import {
   GPU_INSTANCING_EXTENSION,
   assertCompactFoliageChart,
   parseCompactFoliageContract,
+  parseCompactFoliageViewFade,
+  type CompactFoliageViewFade,
 } from "../../shared/src/compact-foliage-contract.ts";
 
 export const COMPACT_FOLIAGE_EXPORT_VERSION = 1;
@@ -49,6 +51,7 @@ export type CompactFoliageRegion =
   | "wood-native-projection"
   | "wood-editable"
   | "foliage-editable"
+  | "foliage-backfill"
   | "source-patch-protected";
 
 export interface CompactFoliagePart {
@@ -86,6 +89,17 @@ export interface CompactFoliageExportOptions {
    * or anywhere in the asset) to take it from. */
   sourcePaintingSha256?: string;
   /** Opt-in. Absent: protected wood images and UVs are copied unchanged. */
+  /** Opt-in view-dependent hand-over. Requires source patches and exactly one recipe
+   * `foliage-backfill` instanced node (and a back-fill node requires this option). The source
+   * patches fade out and the back-fill fades in as the view leaves `nativeDirection` (the native
+   * camera's projection ray in the recipe's Y-up frame, pointing away from the camera); see
+   * `CompactFoliageViewFade`. Back-fill reuses the leaves' atlas and base map. */
+  viewFade?: {
+    nativeDirection: [number, number, number];
+    band: { start: number; end: number };
+    nodeName: string;
+    materialName: string;
+  };
   woodTextures?: {
     /** Keep only the texels the protected wood faces reference, moved by whole
      * texels into a smaller image. `marginTexels` of the original surrounding
@@ -131,6 +145,8 @@ export interface CompactFoliageExportReceipt {
   dropped_unreferenced?: { meshes: number; materials: number; textures: number; images: number; samplers: number };
   /** Present only for a recipe without observed source patches (an entirely inferred crown). */
   source_patches?: "none";
+  /** Present only with the `viewFade` option. */
+  view_fade?: { fade: Omit<CompactFoliageViewFade, "role">; back_fill_instances: number; back_fill_material: number };
   /** Images the option left unchanged because repacking would not shrink them. */
   wood_repack_kept?: { image: number; size: [number, number]; reason: string }[];
   added_attributes: { region: string; attribute: string; count: number; value: number[] }[];
@@ -143,6 +159,7 @@ const REGIONS: readonly CompactFoliageRegion[] = [
   "wood-native-projection",
   "wood-editable",
   "foliage-editable",
+  "foliage-backfill",
   "source-patch-protected",
 ];
 /** Recipe-private material extras that never reach a published model. */
@@ -600,8 +617,25 @@ export async function exportCompactFoliageGlb(
   const contract = parseCompactFoliageContract(
     materials[leafMaterial]!.extensions[COMPACT_FOLIAGE_EXTENSION],
   );
+  if (contract.viewFade) fail("recipe leaves must not carry a view fade; the exporter adds it");
+  // Opt-in back-fill: a second instanced leaf node drawn only away from the native camera.
+  const backFillMaterial = region.includes("foliage-backfill") ? only("foliage-backfill") : undefined;
+  if ((backFillMaterial === undefined) !== (options.viewFade === undefined))
+    fail(backFillMaterial === undefined ? "viewFade needs a foliage-backfill node" : "back-fill needs the viewFade option");
+  if (options.viewFade && sourceMaterial === undefined) fail("viewFade needs source patches to hand over from");
+  const fade = options.viewFade && {
+    version: 1 as const,
+    nativeDirection: options.viewFade.nativeDirection,
+    band: { kind: "view-angle-smoothstep-deg" as const, start: options.viewFade.band.start, end: options.viewFade.band.end },
+    dither: "bayer4x4-screen" as const,
+  };
+  if (fade) {
+    parseCompactFoliageViewFade({ ...fade, role: "shell" });
+    const own = parseCompactFoliageContract(materials[backFillMaterial!]!.extensions?.[COMPACT_FOLIAGE_EXTENSION]);
+    if (JSON.stringify(own) !== JSON.stringify(contract)) fail("back-fill must carry the leaves' contract (same atlas)");
+  }
   for (const [index, material] of materials.entries())
-    if (index !== leafMaterial && material.extensions[COMPACT_FOLIAGE_EXTENSION])
+    if (index !== leafMaterial && index !== backFillMaterial && material.extensions[COMPACT_FOLIAGE_EXTENSION])
       fail(`material ${index} carries the leaf contract outside the leaf region`);
   const baseTexture = (index: number): number => {
     const texture = materials[index]!.pbrMetallicRoughness?.baseColorTexture;
@@ -618,6 +652,10 @@ export async function exportCompactFoliageGlb(
   };
   mask(leafMaterial, true);
   if (sourceMaterial !== undefined) mask(sourceMaterial, true);
+  if (backFillMaterial !== undefined) {
+    mask(backFillMaterial, true);
+    if (baseTexture(backFillMaterial) !== baseTexture(leafMaterial)) fail("back-fill must reuse the leaves' base map");
+  }
   for (const [index, value] of region.entries()) {
     if (value !== "wood-protected" && value !== "wood-editable" && value !== "wood-native-projection") continue;
     if ((materials[index]!.alphaMode ?? "OPAQUE") !== "OPAQUE") fail(`wood material ${index} is not opaque`);
@@ -656,7 +694,7 @@ export async function exportCompactFoliageGlb(
         return value;
       }),
     );
-  let leafNode: number | undefined, sourceNode: number | undefined;
+  let leafNode: number | undefined, sourceNode: number | undefined, backFillNode: number | undefined;
   const woodNodes = new Map<string, number>();
   for (const index of meshNodes) {
     const node = nodes[index]!,
@@ -666,6 +704,10 @@ export async function exportCompactFoliageGlb(
       if (found.size !== 1 || !instanced || leafNode !== undefined || json.meshes[node.mesh].primitives.length !== 1)
         fail("inferred leaves must be exactly one instanced single-primitive node");
       leafNode = index;
+    } else if (found.has("foliage-backfill")) {
+      if (found.size !== 1 || !instanced || backFillNode !== undefined || json.meshes[node.mesh].primitives.length !== 1)
+        fail("back-fill must be exactly one instanced single-primitive node");
+      backFillNode = index;
     } else if (instanced) fail(`node ${index} instances ordinary geometry`);
     else if (found.has("source-patch-protected")) {
       if (found.size !== 1 || sourceNode !== undefined || json.meshes[node.mesh].primitives.length !== 1)
@@ -681,7 +723,7 @@ export async function exportCompactFoliageGlb(
   if ((sourceNode === undefined) !== (sourceMaterial === undefined))
     fail(sourceNode === undefined ? "recipe export lacks source patches" : "source patch node without a source patch material");
   // Leaves and source patches were built directly in the Y-up display frame.
-  for (const [what, index] of [["leaf", leafNode], ["source patch", sourceNode]] as const)
+  for (const [what, index] of [["leaf", leafNode], ["source patch", sourceNode], ["back-fill", backFillNode]] as const)
     if (index !== undefined && !world.get(index)!.every((value, i) => value === IDENTITY[i]))
       fail(`${what} node has an unbaked recipe transform`);
   const mapMatrix = nodeMatrix({ rotation: MAP_ROTATION });
@@ -1023,6 +1065,20 @@ export async function exportCompactFoliageGlb(
           "leaf",
         ),
       };
+    } else if (value === "foliage-backfill") {
+      result = {
+        name: options.viewFade!.materialName,
+        pbrMetallicRoughness: surface(index),
+        alphaMode: "MASK",
+        alphaCutoff: 0.5,
+        doubleSided: true,
+        extensions: { KHR_materials_unlit: {}, [COMPACT_FOLIAGE_EXTENSION]: { ...contract, viewFade: { ...fade!, role: "back-fill" } } },
+        extras: mergeExtras(
+          { ...FOLIAGE_EXTRAS, source_ownership_backface: "inferred", foliage_observed: false, compact_foliage_view_fade: "back-fill" },
+          options.provenance.generated,
+          "back-fill",
+        ),
+      };
     } else {
       result = {
         name: options.materialNames.sourcePatches,
@@ -1030,12 +1086,17 @@ export async function exportCompactFoliageGlb(
         alphaMode: "MASK",
         alphaCutoff: 0.5,
         doubleSided: true,
-        extensions: { KHR_materials_unlit: {} },
+        extensions: {
+          KHR_materials_unlit: {},
+          // Appended last, so a consumer that removes them restores the plain material exactly.
+          ...(fade ? { [COMPACT_FOLIAGE_EXTENSION]: { version: 1, kind: "observed-shell", ownership: "observed", viewFade: { ...fade, role: "shell" } } } : {}),
+        },
         extras: mergeExtras(
           {
             ...FOLIAGE_EXTRAS,
             foliage_observed: true,
             ...(options.sourceSampling === "nearest-required" ? { export_rgb_sampling: "nearest-required" } : {}),
+            ...(fade ? { compact_foliage_view_fade: "shell" } : {}),
           },
           options.provenance.sourcePatches,
           "source patch",
@@ -1114,59 +1175,70 @@ export async function exportCompactFoliageGlb(
     receipt.expanded_triangles += triangles(primitive);
   }
 
-  // Inferred leaves: the instanced contract geometry.
-  {
-    const node = nodes[leafNode]!;
+  // Inferred leaves (and opt-in back-fill): the instanced contract geometry.
+  const instancedLeaves = (index: number, what: "leaf" | "back-fill", name: string, regionName: CompactFoliageRegion, ownershipFor?: { position: unknown; accessor: number }) => {
+    const node = nodes[index]!;
     const primitive = json.meshes[node.mesh].primitives[0] as Json;
     const allowed = ["POSITION", "NORMAL", "TEXCOORD_0", COMPACT_FOLIAGE_PLANE_ATTRIBUTE];
     for (const name of Object.keys(primitive.attributes)) {
       if (allowed.includes(name)) continue;
-      if (!options.dropAttributes.leaves.includes(name)) fail(`leaf primitive has unexpected attribute ${name}`);
-      receipt.dropped_attributes.push({ region: "foliage-editable", attribute: name, count: json.accessors[primitive.attributes[name]].count });
+      if (!options.dropAttributes.leaves.includes(name)) fail(`${what} primitive has unexpected attribute ${name}`);
+      receipt.dropped_attributes.push({ region: regionName, attribute: name, count: json.accessors[primitive.attributes[name]].count });
     }
     for (const name of options.dropAttributes.leaves)
-      if (primitive.attributes[name] === undefined) fail(`leaf attribute ${name} to drop is absent`);
+      if (primitive.attributes[name] === undefined) fail(`${what} attribute ${name} to drop is absent`);
     const vertices = json.accessors[primitive.attributes.POSITION].count as number;
-    const plane = floats(json, bin, primitive.attributes[COMPACT_FOLIAGE_PLANE_ATTRIBUTE], 1, "leaf plane");
-    const uv = floats(json, bin, primitive.attributes.TEXCOORD_0, 2, "leaf TEXCOORD_0");
-    if (plane.length !== vertices || uv.length !== vertices * 2) fail("leaf vertex attributes have mismatched counts");
+    const plane = floats(json, bin, primitive.attributes[COMPACT_FOLIAGE_PLANE_ATTRIBUTE], 1, `${what} plane`);
+    const uv = floats(json, bin, primitive.attributes.TEXCOORD_0, 2, `${what} TEXCOORD_0`);
+    if (plane.length !== vertices || uv.length !== vertices * 2) fail(`${what} vertex attributes have mismatched counts`);
     if (plane.some((value) => !Number.isInteger(value) || value < 0 || value >= COMPACT_FOLIAGE_PLANES))
-      fail("invalid leaf plane number");
-    if (uv.some((value) => value < 0 || value > 1)) fail("leaf base UV lies outside the unit card");
+      fail(`invalid ${what} plane number`);
+    if (uv.some((value) => value < 0 || value > 1)) fail(`${what} base UV lies outside the unit card`);
     const instancing = node.extensions[GPU_INSTANCING_EXTENSION].attributes as Json;
     const expected = ["TRANSLATION", "ROTATION", "SCALE", ...COMPACT_FOLIAGE_CHART_ATTRIBUTES];
     if (Object.keys(instancing).sort().join() !== [...expected].sort().join())
-      fail("leaf instance attributes differ from the contract");
+      fail(`${what} instance attributes differ from the contract`);
     const instances = json.accessors[instancing.TRANSLATION].count as number;
-    floats(json, bin, instancing.TRANSLATION, 3, "instance TRANSLATION");
-    floats(json, bin, instancing.SCALE, 3, "instance SCALE");
-    floats(json, bin, instancing.ROTATION, 4, "instance ROTATION");
+    floats(json, bin, instancing.TRANSLATION, 3, `${what} instance TRANSLATION`);
+    floats(json, bin, instancing.SCALE, 3, `${what} instance SCALE`);
+    floats(json, bin, instancing.ROTATION, 4, `${what} instance ROTATION`);
     for (const name of COMPACT_FOLIAGE_CHART_ATTRIBUTES) {
-      const chart = floats(json, bin, instancing[name], 4, `instance ${name}`);
-      if (chart.length !== instances * 4) fail(`instance ${name} count differs from its transforms`);
+      const chart = floats(json, bin, instancing[name], 4, `${what} instance ${name}`);
+      if (chart.length !== instances * 4) fail(`${what} instance ${name} count differs from its transforms`);
       for (let i = 0; i < chart.length; i += 4)
         assertCompactFoliageChart(chart[i]!, chart[i + 1]!, chart[i + 2]!, chart[i + 3]!);
     }
     for (const name of ["ROTATION", "SCALE"])
-      if (json.accessors[instancing[name]].count !== instances) fail(`instance ${name} count differs`);
-    const result = copyPrimitive(primitive, "leaf", options.dropAttributes.leaves);
-    // Whole-primitive provenance: inferred, never a tint.
-    const ownership = new Float32Array(vertices * 4);
-    for (let i = 3; i < ownership.length; i += 4) ownership[i] = 1;
-    result.attributes.COLOR_0 = constantAccessor(ownership, false);
-    receipt.added_attributes.push({ region: "foliage-editable", attribute: "COLOR_0", count: vertices, value: [0, 0, 0, 1] });
+      if (json.accessors[instancing[name]].count !== instances) fail(`${what} instance ${name} count differs`);
+    const result = copyPrimitive(primitive, what, options.dropAttributes.leaves);
+    // Whole-primitive provenance: inferred, never a tint. Shared base cards share it too.
+    if (ownershipFor && ownershipFor.position === primitive.attributes.POSITION) result.attributes.COLOR_0 = ownershipFor.accessor;
+    else {
+      const ownership = new Float32Array(vertices * 4);
+      for (let i = 3; i < ownership.length; i += 4) ownership[i] = 1;
+      result.attributes.COLOR_0 = constantAccessor(ownership, false);
+      receipt.added_attributes.push({ region: regionName, attribute: "COLOR_0", count: vertices, value: [0, 0, 0, 1] });
+    }
     partChildren.get(options.foliagePart)!.push({
-      name: options.nodeNames.leaves,
-      mesh: addMesh([result], options.nodeNames.leaves),
+      name,
+      mesh: addMesh([result], name),
       matrix: Y_UP_BELOW_MAP,
       extensions: {
         [GPU_INSTANCING_EXTENSION]: {
-          attributes: Object.fromEntries(expected.map((name) => [name, copyAccessor(instancing[name], `instance ${name}`)])),
+          attributes: Object.fromEntries(expected.map((name) => [name, copyAccessor(instancing[name], `${what} instance ${name}`)])),
         },
       },
     });
-    receipt.nodes.push({ name: options.nodeNames.leaves, part: options.foliagePart, region: "foliage-editable", triangles: triangles(primitive), instances });
+    receipt.nodes.push({ name, part: options.foliagePart, region: regionName, triangles: triangles(primitive), instances });
     receipt.expanded_triangles += triangles(primitive) * instances;
+    return { position: primitive.attributes.POSITION as unknown, accessor: result.attributes.COLOR_0 as number, instances };
+  };
+  const leafOwnership = instancedLeaves(leafNode, "leaf", options.nodeNames.leaves, "foliage-editable");
+  if (backFillNode !== undefined) {
+    // Appended after everything else, so removing it leaves every other index in place.
+    const { instances } = instancedLeaves(backFillNode, "back-fill", options.viewFade!.nodeName, "foliage-backfill", leafOwnership);
+    const { version, nativeDirection, band, dither } = fade!;
+    receipt.view_fade = { fade: { version, nativeDirection, band, dither }, back_fill_instances: instances, back_fill_material: backFillMaterial! };
   }
 
   // --- node hierarchy: map -> group -> parts -> meshes ---------------------

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { materialTextures } from "./resources.ts";
 import {
+  compactFoliageShaderKind,
   compactFoliageTextureSampling,
   hasQualifiedCompactFoliageShader,
   inheritCompactFoliageMaterial,
@@ -96,11 +97,15 @@ export class TextureDisplay {
         );
     } else if (material.userData.source_ownership_fill !== "synthesized") return;
     this.configured.add(material);
-    if (hasQualifiedCompactFoliageShader(material)) {
+    const compactKind = compactFoliageShaderKind(material);
+    if (compactKind === "instanced-leaf") {
       setCompactFoliageDisplay(material, this.synthesized);
       return;
     }
     const qualifiedShader = hasQualifiedSourceDisplayShader(material);
+    // A view-faded shell keeps the ordinary observed-foliage display on top of its fade.
+    const originalCompile = material.onBeforeCompile;
+    const originalKey = material.customProgramCacheKey;
     const previous = material.onBeforeCompile.bind(material);
     material.onBeforeCompile = (shader, renderer) => {
       previous(shader, renderer);
@@ -133,6 +138,8 @@ export class TextureDisplay {
       ? `foliage-ownership-color-r-v1:${material.userData.source_ownership_backface}:${material.userData.foliage_backface_fill}`
       : "source-ownership-display-v1";
     material.customProgramCacheKey = () => `${previousKey}:${contractKey}`;
+    if (compactKind === "observed-shell")
+      retainCompactFoliageWrapper(material, originalCompile, originalKey);
     if (qualifiedShader)
       sourceDisplayHooks.set(material, {
         compile: material.onBeforeCompile,
@@ -222,7 +229,7 @@ export class TextureDisplay {
           const observedFoliage =
             material.userData.foliage_physical_opacity === true &&
             material.userData.foliage_observed === true &&
-            !hasQualifiedCompactFoliageShader(material);
+            compactFoliageShaderKind(material) !== "instanced-leaf";
           if (
             !(material instanceof THREE.MeshBasicMaterial) ||
             (!observedFoliage &&

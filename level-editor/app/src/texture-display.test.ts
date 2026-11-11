@@ -2,6 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { TextureDisplay, retainDisplayMaterialVariants } from "./texture-display.ts";
+import {
+  compactFoliageShaderKind,
+  inheritCompactFoliageMaterial,
+  installCompactFoliageMaterial,
+  installCompactFoliageShellMaterial,
+} from "./compact-foliage.ts";
+import { parseCompactFoliageViewFade } from "../../shared/src/compact-foliage-contract.ts";
 
 test("smooth and pixel modes apply to all imported material textures", () => {
   const map = new THREE.Texture();
@@ -579,4 +586,70 @@ test("nonmipmapped atlas marker rejects missing provenance and incompatible cove
     () => new TextureDisplay().apply(new THREE.Mesh(new THREE.PlaneGeometry(), lit)),
     /Required nonmipmapped atlas sampling/,
   );
+});
+
+test("view-faded shell keeps observed display and nearest pixels; back-fill is inferred in source-only display", () => {
+  const fade = (role: string) =>
+    parseCompactFoliageViewFade({
+      version: 1, role, nativeDirection: [0, -Math.sin((35 * Math.PI) / 180), -Math.cos((35 * Math.PI) / 180)],
+      band: { kind: "view-angle-smoothstep-deg", start: 8, end: 25 }, dither: "bayer4x4-screen",
+    });
+  const source = new THREE.DataTexture(new Uint8Array([49, 32, 8, 255]), 1, 1);
+  const shellMaterial = new THREE.MeshBasicMaterial({ map: source, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true });
+  shellMaterial.userData = {
+    foliage_physical_opacity: true, opacity_semantics: "physical-coverage", source_ownership_semantics: "separate-mask",
+    source_ownership_channel: "vertex-color-r", foliage_observed: true, export_rgb_sampling: "nearest-required",
+  };
+  const shellGeometry = new THREE.PlaneGeometry();
+  shellGeometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(16).fill(1), 4));
+  const shell = new THREE.Mesh(shellGeometry, shellMaterial);
+  installCompactFoliageShellMaterial(shellMaterial, fade("shell"));
+
+  const cards = new THREE.PlaneGeometry();
+  cards.setAttribute("_rleplane", new THREE.Float32BufferAttribute([0, 0, 0, 0], 1));
+  cards.setAttribute("color", new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]), 4));
+  const backFillMaterial = new THREE.MeshBasicMaterial({ map: new THREE.Texture(), alphaTest: 0.5, side: THREE.DoubleSide });
+  const backFill = new THREE.InstancedMesh(cards, backFillMaterial, 1);
+  const atlas = new THREE.Texture();
+  installCompactFoliageMaterial(backFillMaterial, atlas, fade("back-fill"));
+
+  const root = new THREE.Group();
+  root.add(shell, backFill);
+  const display = new TextureDisplay();
+  display.synthesized.value = false;
+  display.apply(root);
+  // The shell: fade first, then the ordinary observed-foliage ownership display, still a qualified hook.
+  assert.equal(compactFoliageShaderKind(shellMaterial), "observed-shell");
+  assert.match(shellMaterial.customProgramCacheKey(), /^RLE_compact_foliage:1:observed-shell:view-fade-shell:v1:foliage-ownership-color-r-v1:/);
+  const sh = {
+    uniforms: {} as Record<string, THREE.IUniform>,
+    vertexShader: "#include <common>\n#include <project_vertex>",
+    fragmentShader: "#include <common>\n#include <clipping_planes_fragment>\n#include <map_fragment>\n#include <color_fragment>",
+  };
+  shellMaterial.onBeforeCompile(sh as never, {} as never);
+  assert.match(sh.fragmentShader, /compactFadeWeight\(\) >= compactFadeHandOver/);
+  assert.match(sh.fragmentShader, /float sourceOwnership = clamp\(vColor\.r, 0\.0, 1\.0\);/);
+  assert.equal(sh.uniforms.showSynthesized, display.synthesized);
+  // Original pixels keep their nearest, unmipmapped sampling.
+  assert.notEqual(shellMaterial.map, source);
+  assert.equal(shellMaterial.map!.magFilter, THREE.NearestFilter);
+  assert.equal(shellMaterial.map!.generateMipmaps, false);
+  // Back-fill: the leaf display (COLOR_0 r = 0 -> neutral grey when synthesized surfaces are hidden).
+  const b = {
+    uniforms: {} as Record<string, THREE.IUniform>,
+    vertexShader: "#include <common>\n#include <begin_vertex>\n#include <project_vertex>",
+    fragmentShader: "#include <common>\n#include <clipping_planes_fragment>\n#include <map_fragment>\n#include <color_fragment>",
+  };
+  backFillMaterial.onBeforeCompile(b as never, {} as never);
+  assert.equal(b.uniforms.showSynthesized, display.synthesized);
+  assert.match(b.fragmentShader, /if \(!showSynthesized\) diffuseColor\.rgb = mix\(vec3\(0\.24\), diffuseColor\.rgb, sourceOwnership\);/);
+  assert.match(b.fragmentShader, /compactFadeWeight\(\) < compactFadeHandOver/);
+  assert.equal(atlas.generateMipmaps, false);
+  // Applying again (repeat loads, toggles) is idempotent; a selection-tint style clone keeps the fade.
+  assert.doesNotThrow(() => display.apply(root));
+  const tint = shellMaterial.clone();
+  inheritCompactFoliageMaterial(shellMaterial, tint);
+  display.material(tint);
+  assert.match(tint.customProgramCacheKey(), /view-fade-shell:v1:foliage-ownership-color-r-v1/);
+  assert.doesNotThrow(() => installCompactFoliageShellMaterial(shellMaterial, fade("shell")));
 });

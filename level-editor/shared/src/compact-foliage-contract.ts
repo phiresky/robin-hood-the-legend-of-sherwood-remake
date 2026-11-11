@@ -14,7 +14,38 @@ export type CompactFoliageContract = {
   atlas: { index: number };
   ownership: "inferred";
   cutout: { kind: "radial-smoothstep"; inner: 0.6; outer: 1; threshold: 0.5 };
+  /** Opt-in. Absent: the leaves draw from every direction, exactly as before. */
+  viewFade?: CompactFoliageViewFade & { role: "back-fill" };
 };
+
+/** View-dependent hand-over between the observed shell and inferred back-fill.
+ *
+ * `w = smoothstep(band.start, band.end, angle)`, where `angle` (degrees) lies
+ * between the ray the current camera casts through a fragment and
+ * `nativeDirection`, the native camera's projection ray (pointing away from the
+ * camera) in the local frame of the node that draws the material. A fragment is
+ * kept by an ordered screen-space dither: with `s = 1 - bayer4x4(pixel)` in (0, 1),
+ * the shell keeps it while `w < s` and the back-fill keeps it while `w >= s`, so
+ * the two hand each pixel over exactly once and nothing blends. Below
+ * `band.start` the shell is untouched and every back-fill fragment is discarded. */
+export type CompactFoliageViewFade = {
+  version: 1;
+  role: "back-fill" | "shell";
+  nativeDirection: [number, number, number];
+  band: { kind: "view-angle-smoothstep-deg"; start: number; end: number };
+  dither: "bayer4x4-screen";
+};
+
+/** Observed source patches that fade out away from the native camera. Ordinary
+ * (non-instanced) geometry with its own base map and observed COLOR_0. */
+export type CompactFoliageShellContract = {
+  version: 1;
+  kind: "observed-shell";
+  ownership: "observed";
+  viewFade: CompactFoliageViewFade & { role: "shell" };
+};
+
+export type CompactFoliageMaterialContract = CompactFoliageContract | CompactFoliageShellContract;
 
 /** Crossed-card planes addressed by the per-vertex plane attribute. */
 export const COMPACT_FOLIAGE_PLANES = 3;
@@ -40,8 +71,75 @@ function keys(value: unknown, expected: string[]): asserts value is Record<strin
     throw new Error("Invalid compact foliage contract fields");
 }
 
+/** Native view directions are stored as JSON numbers of a unit vector. */
+const UNIT_TOLERANCE = 1e-6;
+
+export function parseCompactFoliageViewFade(value: unknown): CompactFoliageViewFade {
+  keys(value, ["version", "role", "nativeDirection", "band", "dither"]);
+  keys(value.band, ["kind", "start", "end"]);
+  const direction = value.nativeDirection;
+  const { start, end } = value.band;
+  if (
+    value.version !== 1 ||
+    (value.role !== "back-fill" && value.role !== "shell") ||
+    !Array.isArray(direction) ||
+    direction.length !== 3 ||
+    !direction.every((v) => typeof v === "number" && Number.isFinite(v)) ||
+    Math.abs(Math.hypot(...(direction as number[])) - 1) > UNIT_TOLERANCE ||
+    value.band.kind !== "view-angle-smoothstep-deg" ||
+    typeof start !== "number" ||
+    typeof end !== "number" ||
+    // A zero start would let float noise at the native camera move pixels.
+    !(start > 0) ||
+    !(end > start) ||
+    !(end <= 90) ||
+    value.dither !== "bayer4x4-screen"
+  )
+    throw new Error("Unsupported compact foliage view fade");
+  return structuredClone(value) as CompactFoliageViewFade;
+}
+
+/** Shell and back-fill of one asset must describe the same native camera and band. */
+export function sameCompactFoliageViewFade(a: CompactFoliageViewFade, b: CompactFoliageViewFade) {
+  return (
+    a.version === b.version &&
+    a.dither === b.dither &&
+    a.band.kind === b.band.kind &&
+    a.band.start === b.band.start &&
+    a.band.end === b.band.end &&
+    a.nativeDirection.every((v, i) => v === b.nativeDirection[i])
+  );
+}
+
+/** Weight of the back-fill (and `1 - w` of the shell) at a view angle in degrees. */
+export function compactFoliageViewFadeWeight(fade: CompactFoliageViewFade, angleDeg: number) {
+  const t = Math.max(0, Math.min(1, (angleDeg - fade.band.start) / (fade.band.end - fade.band.start)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Any material carrying the extension: an instanced leaf (optionally back-fill) or a faded shell. */
+export function parseCompactFoliageMaterialContract(value: unknown): CompactFoliageMaterialContract {
+  if (value && typeof value === "object" && (value as Record<string, unknown>).kind === "observed-shell") {
+    keys(value, ["version", "kind", "ownership", "viewFade"]);
+    if (value.version !== 1 || value.ownership !== "observed")
+      throw new Error("Unsupported compact foliage shell contract");
+    const viewFade = parseCompactFoliageViewFade(value.viewFade);
+    if (viewFade.role !== "shell") throw new Error("A compact foliage shell must fade as the shell");
+    return { version: 1, kind: "observed-shell", ownership: "observed", viewFade: viewFade as CompactFoliageShellContract["viewFade"] };
+  }
+  return parseCompactFoliageContract(value);
+}
+
 export function parseCompactFoliageContract(value: unknown): CompactFoliageContract {
-  keys(value, ["version", "kind", "atlas", "ownership", "cutout"]);
+  const fade =
+    value && typeof value === "object" && !Array.isArray(value) && "viewFade" in value;
+  keys(value, ["version", "kind", "atlas", "ownership", "cutout", ...(fade ? ["viewFade"] : [])]);
+  if (fade) {
+    const viewFade = parseCompactFoliageViewFade(value.viewFade);
+    // Only inferred back-fill fades in; ordinary leaves never fade.
+    if (viewFade.role !== "back-fill")
+      throw new Error("Instanced compact foliage can only fade in as back-fill");
+  }
   keys(value.atlas, ["index"]);
   keys(value.cutout, ["kind", "inner", "outer", "threshold"]);
   if (
