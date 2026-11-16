@@ -342,6 +342,15 @@ covered-state silhouette. Exact preservation of a previously approved donor
 proves preservation, not source completeness; regrouped assets still need this
 comparison.
 
+Browser diagnostic renderers must apply the production `TextureDisplay` policy,
+including inactive appearance materials, before judging colors or opacity.
+Foliage `COLOR_0` can encode source ownership rather than visible color; a plain
+GLTFLoader render can incorrectly multiply that mask into the leaf texture.
+Do not remove ownership attributes to repair such a diagnostic. Compare the
+same pinned model with the production display policy, and retain misleading
+captures with their limitation recorded. Pin the display implementation alongside
+the diagnostic so its evidence identifies the material behavior actually tested.
+
 For dense foliage, rule out the renderer's transparent-surface limit before
 changing geometry to improve coverage. Render the identical saved model and
 camera at increasing transparency budgets, and compare both native-view RGBA

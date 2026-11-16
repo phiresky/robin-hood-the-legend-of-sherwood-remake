@@ -36,8 +36,8 @@ scene=bpy.data.scenes['Croisement01 Refinement'];bpy.context.window.scene=scene
 wood=next(o for o in scene.objects if o.get('source_node')=='scenery-tree14-wood')
 assert geometry_hash(wood)==packet['wood_geometry_sha256'] and [list(row) for row in wood.matrix_world]==packet['wood_matrix']
 wood_tree=BVHTree.FromPolygons([wood.matrix_world@v.co for v in wood.data.vertices],[list(p.vertices) for p in wood.data.polygons])
-crowns=[o for o in scene.objects if o.get('source_node') in ('foliage-tree14-crown94','foliage-tree14-crown94-interior')]
-assert len(crowns)==2
+crowns=[o for o in scene.objects if str(o.get('source_node','')).startswith('foliage-tree14-')]
+assert {o.name for o in crowns}==set(packet['crown_geometry_hashes'])
 layers=[]
 for obj in crowns:
  assert geometry_hash(obj)==packet['crown_geometry_hashes'][obj.name]

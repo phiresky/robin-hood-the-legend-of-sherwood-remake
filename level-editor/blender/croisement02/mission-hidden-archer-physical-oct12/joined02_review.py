@@ -10,12 +10,19 @@ import qualify as q
 from render_slots import acquire,release
 from resource_guard import check
 S,C=math.sin(math.radians(35)),math.cos(math.radians(35));RAY=Vector((0,-C,S));DEST=q.OUT/'joined02-v1'
+VIEW_REPORT=None
 def main():
  check(q.ROOT,DEST)
  assert not DEST.exists();assert shutil.disk_usage(q.ROOT).free>10*1024**3+32*1024**2;DEST.mkdir();qualification=json.loads((q.OUT/'qualification.json').read_text());row=qualification['rows'][1];selected=json.loads((q.OUT/'rounded02-selected.json').read_text());model=q.ROOT/selected['model']['path'];assert q.pin(model)==selected['model'];bpy.ops.wm.open_mainfile(filepath=str(model));screen=[o for o in bpy.context.scene.objects if o.type=='MESH'];receivers=[]
+ views={}if VIEW_REPORT is None else {r['asset']:r for r in json.loads(VIEW_REPORT.read_text())['records']}
  for candidate in row['bounds_candidates']:
   check(q.ROOT,DEST)
-  path=q.LIB/candidate['model'];assert q.pin(path)['sha256']==candidate['model_sha256'];before=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=str(path));added=set(bpy.data.objects)-before;roots=[o for o in added if o.parent not in added];t=candidate['placement']['transform'];assert t['rot_deg']==0
+  path=q.LIB/candidate['model'];assert q.pin(path)['sha256']==candidate['model_sha256']
+  if VIEW_REPORT is not None:
+   view=views[candidate['id']];assert q.pin(path)==view['source']
+   if not view['kept_nodes']:continue
+   path=q.ROOT/view['view']['path'];assert q.pin(path)==view['view']
+  before=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=str(path));added=set(bpy.data.objects)-before;roots=[o for o in added if o.parent not in added];t=candidate['placement']['transform'];assert t['rot_deg']==0
   for root in roots:root.location+=Vector((t['dx'],-t['dy']/S,t['dz']))
   for obj in added:
    if obj.get('gameplay_only'):obj.hide_render=True
@@ -33,7 +40,7 @@ def main():
   p=DEST/f'{phase}-joined.png';scene.render.filepath=str(p);bpy.ops.render.render(write_still=True);actual=Image.alpha_composite(bg,Image.open(p).convert('RGBA'));f=row['art']['states']['initial']['frames'][0]if phase=='initial'else row['art']['states']['transition']['frames'][-1];native=bg.copy();native.alpha_composite(q.rgba(f),(int(f['top_left'][0])-crop[0],int(f['top_left'][1])-crop[1]))
   for i,(label,im)in enumerate([('Base artwork',bg),('Native overlay',native),('Static geometry + screen',actual)]):sheet.paste(im.convert('RGB'),(i*w,j*(h+25)+25));draw.text((i*w+3,j*(h+25)+4),phase+' / '+label,fill='white')
   pins.append(q.pin(p))
- sheet.save(DEST/'source-context.png');(DEST/'report.json').write_text(json.dumps(dict(status='PRIVATE_JOINED_SOURCE_CAMERA_REVIEW',screen_model=q.pin(model),source_qualification=q.pin(q.OUT/'qualification.json'),retained_receivers=row['bounds_candidates'],rendered=pins,crop=crop,limits=['Native background is a backplate; nearby published geometry contributes actual depth and alpha above it.','Lighting and mip filtering differ from runtime; this diagnoses geometry/occlusion, not exact final color.','No model/placement modified or published.']),indent=2)+'\n')
+ sheet.save(DEST/'source-context.png');(DEST/'report.json').write_text(json.dumps(dict(status='PRIVATE_JOINED_SOURCE_CAMERA_REVIEW',screen_model=q.pin(model),source_qualification=q.pin(q.OUT/'qualification.json'),source_receiver_candidates=row['bounds_candidates'],camera_input=None if VIEW_REPORT is None else q.pin(VIEW_REPORT),rendered=pins,crop=crop,limits=['Native background is a backplate; nearby published geometry contributes actual depth and alpha above it.','Lighting and mip filtering differ from runtime; this diagnoses geometry/occlusion, not exact final color.','Camera-culled offscreen nodes cannot occlude the camera crop, but their indirect lighting is not validated.','No model/placement modified or published.']),indent=2)+'\n')
 if __name__=='__main__':
  acquire(slots=2)
  try:main()

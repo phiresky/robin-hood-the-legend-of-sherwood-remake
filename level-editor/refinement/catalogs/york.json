@@ -199,27 +199,45 @@
       "parts": [
         {
           "obstacle": 0,
-          "name": "Structural volume 000"
+          "name": "Structural volume 000",
+          "components": [
+            "closed-masonry"
+          ]
         },
         {
           "obstacle": 1,
-          "name": "Raised sloped section 001"
+          "name": "Raised sloped section 001",
+          "components": [
+            "front-roof-shell"
+          ]
         },
         {
           "obstacle": 2,
-          "name": "Raised sloped section 002"
+          "name": "Raised sloped section 002",
+          "components": [
+            "left-hip-shell"
+          ]
         },
         {
           "obstacle": 3,
-          "name": "Raised sloped section 003"
+          "name": "Raised sloped section 003",
+          "components": [
+            "rear-roof-shell"
+          ]
         },
         {
           "obstacle": 4,
-          "name": "Raised sloped section 004"
+          "name": "Raised sloped section 004",
+          "components": [
+            "right-hip-shell"
+          ]
         },
         {
           "obstacle": 6,
-          "name": "Structural volume 006"
+          "name": "Structural volume 006",
+          "components": [
+            "closed-chimney"
+          ]
         }
       ]
     },
@@ -229,7 +247,40 @@
       "parts": [
         {
           "obstacle": 5,
-          "name": "Structural volume 005"
+          "name": "Structural volume 005",
+          "components": [
+            "closed-wall-body",
+            "roof-plank-01",
+            "roof-plank-02",
+            "roof-plank-03",
+            "roof-plank-04",
+            "roof-plank-05",
+            "roof-plank-06",
+            "roof-plank-07",
+            "roof-plank-08",
+            "roof-plank-09",
+            "roof-plank-10",
+            "roof-shell",
+            "wall-1-plank-01",
+            "wall-1-plank-02",
+            "wall-1-plank-03",
+            "wall-1-plank-04",
+            "wall-1-plank-05",
+            "wall-1-plank-06",
+            "wall-1-plank-07",
+            "wall-1-plank-08",
+            "wall-1-plank-09",
+            "wall-1-plank-10",
+            "wall-2-plank-01",
+            "wall-2-plank-02",
+            "wall-2-plank-03",
+            "wall-2-plank-04",
+            "wall-2-plank-05",
+            "wall-2-plank-06",
+            "wall-2-plank-07",
+            "wall-2-plank-08",
+            "wall-2-plank-09"
+          ]
         }
       ]
     },
@@ -475,15 +526,28 @@
       "parts": [
         {
           "obstacle": 35,
-          "name": "Structural volume 035"
+          "name": "Structural volume 035",
+          "components": [
+            "closed-stone-ring",
+            "front-timber-post",
+            "rear-timber-post",
+            "ridge-support-beam",
+            "small-open-tapered-pail"
+          ]
         },
         {
           "obstacle": 36,
-          "name": "Raised sloped section 036"
+          "name": "Raised sloped section 036",
+          "components": [
+            "front-pitched-roof"
+          ]
         },
         {
           "obstacle": 37,
-          "name": "Raised sloped section 037"
+          "name": "Raised sloped section 037",
+          "components": [
+            "rear-pitched-roof"
+          ]
         }
       ]
     },
@@ -4058,10 +4122,6 @@
         {
           "obstacle": 737,
           "name": "Structural volume 737"
-        },
-        {
-          "obstacle": 738,
-          "name": "Raised sloped section 738"
         }
       ]
     },
@@ -4106,6 +4166,10 @@
         {
           "obstacle": 732,
           "name": "Structural volume 732"
+        },
+        {
+          "obstacle": 738,
+          "name": "Raised sloped section 738"
         }
       ]
     },
@@ -4359,7 +4423,11 @@
         },
         {
           "obstacle": 778,
-          "name": "Structural volume 778"
+          "name": "Structural volume 778",
+          "components": [
+            "structural-body",
+            "portcullis-jamb-return"
+          ]
         },
         {
           "obstacle": 779,
@@ -6417,7 +6485,7 @@
     "building-726": "york-north-river-lane-stone-house",
     "building-736": "york-north-river-lane-stone-house",
     "building-737": "york-north-river-lane-stone-house",
-    "building-738": "york-north-river-lane-stone-house",
+    "building-738": "york-north-river-lane-rear-timber-house",
     "building-716": "york-north-river-lane-round-tower",
     "building-717": "york-north-river-lane-round-tower",
     "building-718": "york-north-river-lane-round-tower",
