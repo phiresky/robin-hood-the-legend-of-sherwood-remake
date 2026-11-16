@@ -1,3 +1,4 @@
+import { initialReceivers, INITIAL_RECEIVER_PREFIX } from "./initial-receivers.ts";
 import * as THREE from "three";
 import {
   documentProvenance,
@@ -50,7 +51,8 @@ export async function prepareMapCandidate(
     const level = idx && document.sourceMap ? await loadProtoLevel(idx, document.sourceMap) : null;
     const sources = new Map<string, THREE.Object3D>();
     let ground: THREE.Object3D | null = null;
-    const total = document.sceneAssets.length + (document.assetSources?.length ?? 0);
+    const initialRows = await initialReceivers(document, level);
+    const total = document.sceneAssets.length + (document.assetSources?.length ?? 0) + initialRows.length;
     let completed = 0;
     let encoding = 0;
     const report = () =>
@@ -83,6 +85,17 @@ export async function prepareMapCandidate(
         for (const group of root.children)
           for (const node of group.children) addSource(node.name, node);
       }
+      completed++;
+      report();
+    }
+    for (const row of initialRows) {
+      signal?.throwIfAborted();
+      const receiver = await loader.load(row.binding);
+      receiver.position.add(new THREE.Vector3(...row.binding.position));
+      receiver.userData.initialReceiver = row;
+      asset.add(receiver);
+      await compressor.compress(receiver);
+      addSource(INITIAL_RECEIVER_PREFIX + row.id, receiver);
       completed++;
       report();
     }

@@ -146,6 +146,8 @@ export class MissionEntities {
   readonly warnings: string[] = [];
   private actors: ActorView[] = [];
   private sourceMission = "";
+  private sourceTargets: readonly unknown[] = [];
+  nativeTargetSources() { return this.sourceTargets; }
   private receiverBinding: ReturnType<typeof createReceiverActorFrameBinding> | undefined;
   private receiverAuthority:
     | {
@@ -428,6 +430,7 @@ export class MissionEntities {
     current: () => boolean,
   ) {
     this.sourceMission = mission.name;
+    this.sourceTargets = structuredClone(mission.data.targets ?? []) as unknown[];
     if (!index.root) throw new Error("Game data root missing for mission sprites");
     const config = await subdir(index.root, ["Data", "Configuration"]);
     if (!config) throw new Error("Data/Configuration missing");

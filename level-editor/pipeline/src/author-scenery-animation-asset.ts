@@ -16,6 +16,9 @@ export async function authorSceneryAnimationAsset(
     map: string;
     origin: Vec3;
     resources?: GameplayAssetDescriptor["resources"];
+    /** Asset-local appearance IDs gating the effect part (e.g. shown only while a reveal is
+     * applied); placements bind them to mission patches like any other appearance. */
+    appearance?: { show?: string[]; hide?: string[] };
   },
 ) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(options.id) || !options.name.trim())
@@ -23,6 +26,17 @@ export async function authorSceneryAnimationAsset(
   if (options.origin.length !== 3 || !options.origin.every(Number.isFinite))
     throw new Error("Scenery asset origin must be finite");
   if (!animations.length) throw new Error("Scenery asset needs at least one animation");
+  const appearance = options.appearance;
+  if (
+    appearance !== undefined &&
+    (!appearance ||
+      (!appearance.show?.length && !appearance.hide?.length) ||
+      Object.keys(appearance).some((key) => key !== "show" && key !== "hide") ||
+      [...(appearance.show ?? []), ...(appearance.hide ?? [])].some(
+        (id) => typeof id !== "string" || !id.trim(),
+      ))
+  )
+    throw new Error("Scenery asset appearance needs nonempty show/hide appearance IDs");
   const node = "scenery-animation";
   const descriptor: GameplayAssetDescriptor = {
     version: 1,
@@ -35,7 +49,22 @@ export async function authorSceneryAnimationAsset(
     model: "model.glb",
     model_scene: "default",
     resources: structuredClone(options.resources ?? []),
-    parts: [{ node, name: options.name, scenery: true, gameplay_only: true }],
+    parts: [
+      {
+        node,
+        name: options.name,
+        scenery: true,
+        gameplay_only: true,
+        ...(appearance
+          ? {
+              appearance: {
+                ...(appearance.show?.length ? { show: [...appearance.show] } : {}),
+                ...(appearance.hide?.length ? { hide: [...appearance.hide] } : {}),
+              },
+            }
+          : {}),
+      },
+    ],
     gameplay: {
       version: 1,
       collision: "none",

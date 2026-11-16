@@ -5,6 +5,7 @@ import { ScenerySourceClocks } from "./scenery-source-clocks.ts";
 import * as THREE from "three";
 import { gameToScene, partMatrix, sceneToGame, type Level3D } from "@rle/shared";
 import type { GameplayAssetDescriptor } from "../../shared/src/asset-gameplay.ts";
+import { sceneryDisplayAnchor, sceneryResourceDirectory, type SceneryAmbiance } from "./scenery-ambiance.ts";
 import { compileSceneryAnimation } from "../../shared/src/compile-scenery-animation.ts";
 import { libraryFile, readPinnedAssetDescriptors } from "./projection-library.ts";
 import { loadSceneryFrames, sceneryFrameAtTick } from "./scenery-frames.ts";
@@ -18,6 +19,8 @@ interface Effect {
   start: number;
   frames?: Frames;
   place?: () => void;
+  /** Placed part whose display state (reveal patch appearance) gates this sprite. */
+  partId?: string;
 }
 
 /** Borrowed map placements; owned preview resources stay outside the bake roots. */
@@ -30,6 +33,7 @@ export class SceneryLayer {
   private effects = new Map<string, Effect>();
   private resources = new Map<string, Promise<Frames>>();
   private sourceKey = "";
+  private ambiance: SceneryAmbiance = "Day";
   private descriptorLoad: Promise<void> = Promise.resolve();
   private sourceClockEpoch = 0;
   private sourceIdentities = new Map<string, string>();
@@ -37,14 +41,18 @@ export class SceneryLayer {
   private changed: () => void;
   private warning: (message: string) => void;
   private matrix: (part: string) => THREE.Matrix4 | undefined;
+  private partShown: (part: string) => boolean;
   constructor(
     changed: () => void,
     warning: (message: string) => void,
     matrix: (part: string) => THREE.Matrix4 | undefined = () => undefined,
+    /** Display state of the placed part (e.g. hidden while its reveal patch is covered). */
+    partShown: (part: string) => boolean = () => true,
   ) {
     this.changed = changed;
     this.warning = warning;
     this.matrix = matrix;
+    this.partShown = partShown;
   }
 
   setLibrary(library: FileSystemDirectoryHandle | null) {
@@ -53,6 +61,13 @@ export class SceneryLayer {
     this.clear();
     this.library = library;
     if (document) this.sync(document);
+  }
+  /** The open mission's ambiance selects the native sprite bank (Day when no mission is open). */
+  setAmbiance(ambiance: SceneryAmbiance) {
+    if (ambiance === this.ambiance) return;
+    this.clearSourceClocks();
+    this.ambiance = ambiance;
+    if (this.document) this.reconcile(this.document);
   }
   clear() {
     this.epoch++;
@@ -121,11 +136,13 @@ export class SceneryLayer {
       for (const animation of animations) {
         if (animation.node !== match[2] || !animation.active) continue;
         const id = `${part.id}/${animation.id}`;
+        const directory = sceneryResourceDirectory(animation, this.ambiance);
         const key = JSON.stringify([
           pin?.descriptor_sha256,
           descriptor.id,
           animation.id,
           document.camera,
+          directory,
         ]);
         live.add(id);
         let effect = this.effects.get(id);
@@ -150,18 +167,20 @@ export class SceneryLayer {
             key,
             descriptorSha256: pin?.descriptor_sha256,
             start: performance.now(),
+            partId: part.id,
           };
           this.effects.set(id, effect);
           this.root.add(mesh);
           let resource = this.resources.get(key);
           if (!resource) {
             const library = this.library!;
-            resource = animation.resourceDirectory
+            resource = directory
               ? loadSceneryFrames(
                   descriptor,
                   animation,
                   async (name) =>
                     new Uint8Array(await (await libraryFile(library, name)).arrayBuffer()),
+                  directory,
                   document.camera.elevation_deg,
                 )
               : Promise.reject(
@@ -199,12 +218,9 @@ export class SceneryLayer {
               ).applyMatrix4(matrix);
               return sceneToGame(document.camera, [placed.x, placed.y, placed.z]);
             });
-            const sprite = compiled.sprite;
             const [x, y, z] = gameToScene(
               document.camera,
-              sprite.position_x + animation.center[0],
-              sprite.position_y + animation.center[1] + sprite.elevation,
-              sprite.elevation,
+              ...sceneryDisplayAnchor(compiled.sprite, animation.center, animation.viewLift ?? 0),
             );
             own.mesh.position.set(x, z, -y);
             own.mesh.visible = true;
@@ -241,7 +257,9 @@ export class SceneryLayer {
     const resolved = await resolveScenerySourceCorrespondence(
       document, this.descriptors, native, level,
       async path => new Uint8Array(await (await libraryFile(library, path)).arrayBuffer()),
+      this.ambiance,
     );
+    if (epoch !== this.sourceClockEpoch || library !== this.library) return false;
     await Promise.all(resolved.bindings.map(binding => {
       const effect = this.effects.get(binding.effectId);
       const resource = effect && this.resources.get(effect.key);
@@ -265,6 +283,12 @@ export class SceneryLayer {
     } catch (error) { identityError = error; }
     for (const [id, effect] of this.effects) {
       effect.place?.();
+      if (effect.partId !== undefined && !this.partShown(effect.partId)) {
+        // A sprite on a part shown only in one appearance (e.g. candles inside a revealed keep)
+        // follows that part; its clock keeps running so it resumes in phase.
+        effect.mesh.visible = false;
+        continue;
+      }
       if (!effect.frames) continue;
       const frames = effect.frames.frames;
       let external: number | undefined;

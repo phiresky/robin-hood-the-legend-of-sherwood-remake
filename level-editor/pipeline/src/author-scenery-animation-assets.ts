@@ -52,9 +52,7 @@ export async function writeSceneryAnimationAssets(
       add(pin.path, bytes);
     }
     const banks = new Map<string, Awaited<ReturnType<typeof validateSceneryManifest>>>();
-    for (const animation of asset.descriptor.gameplay!.animations!) {
-      const directory = animation.resourceDirectory;
-      if (!directory) continue;
+    const bank = async (directory: string) => {
       let manifest = banks.get(directory);
       if (!manifest) {
         const manifestBytes = resources.get(`${directory}/manifest.json`);
@@ -70,13 +68,32 @@ export async function writeSceneryAnimationAssets(
         );
         banks.set(directory, manifest);
       }
-      const profile = manifest.profiles.find((profile) => profile.name === animation.profile);
-      if (
-        !profile ||
-        profile.center_x !== animation.center[0] ||
-        profile.center_y !== animation.center[1]
-      )
-        throw new Error(`Missing profile or changed sprite center: ${entry.id}/${animation.id}`);
+      return manifest;
+    };
+    for (const animation of asset.descriptor.gameplay!.animations!) {
+      const directory = animation.resourceDirectory;
+      if (!directory) continue;
+      const profileOf = async (dir: string) => {
+        const profile = (await bank(dir)).profiles.find(
+          (profile) => profile.name === animation.profile,
+        );
+        if (
+          !profile ||
+          profile.center_x !== animation.center[0] ||
+          profile.center_y !== animation.center[1]
+        )
+          throw new Error(`Missing profile or changed sprite center: ${entry.id}/${animation.id}`);
+        return profile;
+      };
+      const day = await profileOf(directory);
+      // Fog/Night banks repaint the same sprite: the clock and placement need identical timing.
+      const timing = (profile: typeof day) =>
+        JSON.stringify(
+          profile.rows.map((row) => row.frames.map((f) => [f.delay, f.offsetX, f.offsetY])),
+        );
+      for (const [ambiance, dir] of Object.entries(animation.ambianceResourceDirectories ?? {}))
+        if (timing(await profileOf(dir)) !== timing(day))
+          throw new Error(`${ambiance} bank timing differs from Day: ${entry.id}/${animation.id}`);
     }
     const root = `3d-assets/${entry.id}`;
     json(`${root}/asset.json`, asset.descriptor);

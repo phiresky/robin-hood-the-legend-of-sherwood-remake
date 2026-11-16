@@ -352,6 +352,14 @@ export interface AssetSceneryAnimation {
   file: string;
   /** Library-root-relative .rhs.d folder; every file must have a descriptor resource pin. */
   resourceDirectory?: string;
+  /** Per-ambiance replacement banks (same profile and centre as `resourceDirectory`): the native
+   * game loads the sprite from the open mission's ambiance folder and falls back to the Day bank
+   * when that folder has none, so an absent key means "Day bank". */
+  ambianceResourceDirectories?: Partial<Record<"Fog" | "Night", string>>;
+  /** Display-only depth: the preview sprite is moved this many game units along the camera ray
+   * (ground y and elevation both +lift), which keeps its map pixels identical while placing it in
+   * front of the owner surface it is painted on. Never enters the compiled native record. */
+  viewLift?: number;
   profile: string;
   /** Authored sprite center, used to convert the placed anchor into the runtime top-left. */
   center: Point;
@@ -975,6 +983,32 @@ export function validateAssetGameplay(
         !/^[a-zA-Z0-9_-]+(?:\.rhs)?$/i.test(animation.file))
     )
       fail(`invalid scenery resource directory ${animation.id}`);
+    if (animation.ambianceResourceDirectories !== undefined) {
+      const banks = animation.ambianceResourceDirectories;
+      if (
+        animation.resourceDirectory === undefined ||
+        !banks ||
+        typeof banks !== "object" ||
+        Array.isArray(banks) ||
+        !Object.keys(banks).length ||
+        Object.entries(banks).some(
+          ([ambiance, directory]) =>
+            !["Fog", "Night"].includes(ambiance) ||
+            typeof directory !== "string" ||
+            !safeLibraryPath(directory) ||
+            !directory.endsWith(".rhs.d") ||
+            directory === animation.resourceDirectory,
+        )
+      )
+        fail(`invalid scenery ambiance resource directories ${animation.id}`);
+    }
+    if (
+      animation.viewLift !== undefined &&
+      (typeof animation.viewLift !== "number" ||
+        !Number.isFinite(animation.viewLift) ||
+        animation.viewLift < 0)
+    )
+      fail(`invalid scenery view lift ${animation.id}`);
     if (
       !point(animation.anchor, 3) ||
       !point(animation.center, 2) ||

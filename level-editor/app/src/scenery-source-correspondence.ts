@@ -9,6 +9,7 @@ import { missionStateDataHash } from './mission-state-layer.ts';
 import { decodeSpritePixels } from './entity-projection.ts';
 import { decodeNativeResource } from './native-state-presentation.ts';
 import { loadSceneryBank } from './scenery-thumbnail.ts';
+import { sceneryResourceDirectory, type SceneryAmbiance } from './scenery-ambiance.ts';
 import type { ScenerySourceClockBinding } from './scenery-source-clocks.ts';
 
 function stable(value: any): any {
@@ -50,20 +51,24 @@ export async function resolveScenerySourceCorrespondence(
   native: NativeStatePresentationContract,
   level: ProtoLevel,
   read: (path: string) => Promise<Uint8Array>,
+  ambiance: SceneryAmbiance = 'Day',
 ) {
   const bindings: ScenerySourceClockBinding[] = [];
   const identities = new Map<string, string>();
   const owned = new Set<number>();
   for (const candidate of placedScenerySourceCandidates(document, descriptors)) {
+    // Empty frame lists retain ordering boundaries without owning an appearance or clock.
     const matching = native.elements.filter(element => element.source.kind === 'map-animation' &&
-      element.loop && key(level.animations?.[element.source.index]) === key(candidate.compiled));
+      element.frames.length > 0 && element.loop && key(level.animations?.[element.source.index]) === key(candidate.compiled));
     if (!matching.length) continue; // A separately placed palette instance is not the mission owner.
     if (matching.length !== 1) throw new Error('Ambiguous placed scenery source animation');
     const element = matching[0]!;
     if (owned.has(element.source.index)) throw new Error('Duplicate placed scenery source owner');
     if (await missionStateDataHash(level.animations![element.source.index]) !== element.source.sha256)
       throw new Error('Scenery source animation pin changed');
-    const bank = await loadSceneryBank(candidate.descriptor, candidate.animation, read);
+    // The native contract carries the frames of its own mission's ambiance bank.
+    const directory = sceneryResourceDirectory(candidate.animation, ambiance);
+    const bank = await loadSceneryBank(candidate.descriptor, candidate.animation, read, directory);
     if (bank.profile.rows[0]!.frames.length !== element.frames.length)
       throw new Error('Scenery source frame count differs');
     for (const [index, frame] of bank.profile.rows[0]!.frames.entries()) {
@@ -80,7 +85,12 @@ export async function resolveScenerySourceCorrespondence(
       }
       decodeSpritePixels(pixels, bank.legacy);
       const source = await decodeNativeResource(expected, resource => read(resource.path));
-      if (pixels.some((value, i) => value !== source.data[i])) throw new Error('Scenery source frame artwork differs');
+      // Transparent RGB may retain a color key; alpha and every visible color remain exact.
+      for (let p = 0; p < pixels.length; p += 4) {
+        if (pixels[p + 3] !== source.data[p + 3] || (pixels[p + 3]! > 0 &&
+          (pixels[p] !== source.data[p] || pixels[p + 1] !== source.data[p + 1] || pixels[p + 2] !== source.data[p + 2])))
+          throw new Error('Scenery source frame artwork differs');
+      }
     }
     owned.add(element.source.index);
     identities.set(candidate.effectId, candidate.identity);

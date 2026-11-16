@@ -160,3 +160,64 @@ test("invalid resources, profiles and duplicate assets fail before creating outp
   await assert.rejects(writeSceneryAnimationAssets(recipe, read, root), { code: "EEXIST" });
   assert.deepEqual(await fs.readdir(root), []);
 });
+
+test("revealed-only scenery parts carry asset-local appearance IDs for placement binding", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "scenery-appearance-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const { recipe, read } = await fixture();
+  recipe.entries[0]!.appearance = { show: ["appearance-1"] };
+  const result = await writeSceneryAnimationAssets(recipe, read, path.join(root, "out"));
+  const descriptor: GameplayAssetDescriptor = JSON.parse(
+    await fs.readFile(path.join(root, "out", result.assetSources[0]!.descriptor), "utf8"),
+  );
+  assert.deepEqual(descriptor.parts[0]!.appearance, { show: ["appearance-1"] });
+  for (const bad of [{}, { show: [] }, { show: [""] }, { reveal: ["x"] }]) {
+    const { recipe: again, read: readAgain } = await fixture();
+    again.entries[0]!.appearance = bad as never;
+    await assert.rejects(
+      writeSceneryAnimationAssets(again, readAgain, path.join(root, `bad-${Math.random()}`)),
+      /appearance/,
+    );
+  }
+});
+
+test("Fog/Night replacement banks are pinned and must keep the Day bank's timing", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "scenery-ambiance-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const build = async (delay: number) => {
+    const { recipe, files } = await fixture();
+    const fog = "effects/flame-fog.rhs.d";
+    const manifest = JSON.parse(
+      new TextDecoder().decode(files.get("effects/flame.rhs.d/manifest.json")!),
+    );
+    manifest.profiles[0].rows[0].frames[0].delay = delay;
+    const png = await sharp({ create: { width: 1, height: 1, channels: 4, background: "gray" } })
+      .png()
+      .toBuffer();
+    files.set(`${fog}/manifest.json`, new TextEncoder().encode(JSON.stringify(manifest)));
+    files.set(`${fog}/idle/0.png`, png);
+    recipe.entries[0]!.resources = [...files].map(([p, bytes]) => ({
+      path: p,
+      sha256: hash(bytes),
+    }));
+    recipe.entries[0]!.animations[0]!.ambianceResourceDirectories = { Fog: fog };
+    const read = async (name: string) => {
+      const bytes = files.get(name);
+      if (!bytes) throw new Error(`Missing ${name}`);
+      return bytes;
+    };
+    return { recipe, read };
+  };
+  const ok = await build(2);
+  const result = await writeSceneryAnimationAssets(ok.recipe, ok.read, path.join(root, "ok"));
+  assert.ok(
+    result.assetSources[0]!.resources?.some(
+      (pin) => pin.path === "effects/flame-fog.rhs.d/idle/0.png",
+    ),
+  );
+  const drift = await build(3);
+  await assert.rejects(
+    writeSceneryAnimationAssets(drift.recipe, drift.read, path.join(root, "drift")),
+    /Fog bank timing differs/,
+  );
+});

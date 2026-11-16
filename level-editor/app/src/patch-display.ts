@@ -7,6 +7,19 @@ export function isEffectivelyVisible(object: THREE.Object3D) {
   return true;
 }
 
+/** Whether `node` is shown by every display rule between it and `root` (exclusive). Used for
+ * effects drawn outside the object tree that must follow their placed part's appearance state,
+ * e.g. a scenery sprite whose part is only shown while a reveal patch is applied. */
+export function isShownBelow(node: THREE.Object3D, root: THREE.Object3D) {
+  for (
+    let current: THREE.Object3D | null = node;
+    current && current !== root;
+    current = current.parent
+  )
+    if (!current.visible) return false;
+  return true;
+}
+
 /** Patch appearance previews use reviewed graphics/covers, independently of sight geometry. */
 export class PatchDisplay {
   private readonly revealed = new Set<string>();

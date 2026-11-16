@@ -1,3 +1,4 @@
+import {INITIAL_RECEIVER_PREFIX, initialReceiverVisible, initialReceiverTargets, replaceInitialReceiverDraws, type InitialReceiver} from './initial-receivers.ts';
 import type { StateClockBatch } from "../../shared/src/state-event-clocks.ts";
 import {
   NativePhysicalEffectPreview,
@@ -108,7 +109,7 @@ import { prepareGpuTextures } from "./prepare-gpu-textures.ts";
 import { TextureDisplay } from "./texture-display.ts";
 import { inheritCompactFoliageMaterial } from "./compact-foliage.ts";
 import type { AmbianceColorField } from "./fog-field.ts";
-import { PatchDisplay, applyPlacementPatches } from "./patch-display.ts";
+import { PatchDisplay, applyPlacementPatches, isShownBelow } from "./patch-display.ts";
 import { setViewportRay, visibleSurface } from "./viewport-picking.ts";
 import {
   prepareWallGameplayAssets,
@@ -284,6 +285,7 @@ export class EditorViewport {
   setPatchRevealed(patch: string, revealed: boolean) {
     this.patchDisplay.set(patch, revealed);
     this.patchDisplay.apply(this.objectsRoot);
+    this.syncRefinedMissionTargets();
     if (this.loopClocks.ready) {
       this.sampleLoopClocks();
       this.nativeSurface?.update(this.nativePreviewPixels());
@@ -322,6 +324,10 @@ export class EditorViewport {
   private readonly textureDisplay = new TextureDisplay();
   private textureDisplayVersion = 0;
   private ambianceField: AmbianceColorField | null = null;
+  /** Selects the native sprite banks of the open mission's ambiance for scenery animations. */
+  setSceneryAmbiance(ambiance: "Day" | "Fog" | "Night") {
+    this.scenery.setAmbiance(ambiance);
+  }
   /** Native colour field of the open mission's ambiance; null shows the Day-painted textures. */
   setAmbianceField(field: AmbianceColorField | null) {
     if (field === this.ambianceField) return;
@@ -357,6 +363,7 @@ export class EditorViewport {
       this.ground,
       this.objectsRoot,
       this.stateDelivery.physical,
+      this.initialReceiverRoot,
       this.missionStates.root,
       this.aperturePreview?.root,
     ])
@@ -583,6 +590,7 @@ export class EditorViewport {
   private coordinateRotation = 45;
   private readonly scene = new THREE.Scene();
   private readonly mapRoot = new THREE.Group();
+  private readonly initialReceiverRoot = new THREE.Group();
   private readonly objectsRoot = new THREE.Group();
   private readonly overlayRoot = new THREE.Group();
   private readonly terrain = new TerrainLayer();
@@ -795,6 +803,7 @@ export class EditorViewport {
               this.scene,
               [
                 this.objectsRoot,
+                this.initialReceiverRoot,
                 this.terrain.root,
                 // Native effects are composited separately using their authored priority.
                 // Legacy animation planes must not become static depth receivers.
@@ -810,6 +819,11 @@ export class EditorViewport {
         } finally {
           for (const { mesh, tinted } of materials) mesh.material = tinted;
         }
+      }
+      if(this.physicalNativeReceiverEnabled){
+        const rows=this.initialReceiverRoot.children.filter(n=>n.visible).map(n=>n.userData.initialReceiver as InitialReceiver);
+        const replacement=replaceInitialReceiverDraws(source.draws,rows,source.mission);
+        source={...source,draws:replacement.kept,orderOnly:[...(source.orderOnly??[]),...replacement.replaced.map(d=>d.element)]};
       }
       const sampled = this.physicalNativeEffectsEnabled
         ? this.physicalNativeEffects!.sample(this.renderer, source)
@@ -1051,6 +1065,7 @@ export class EditorViewport {
     return this.stateDelivery.ready ? this.stateDelivery.native : this.nativeArt;
   }
   private syncRefinedMissionTargets() {
+    this.syncInitialReceivers();
     this.syncStateAperturePreview();
     this.syncDeliveredStaticPlacements();
     this.syncStateAperturePreview();
@@ -1067,7 +1082,12 @@ export class EditorViewport {
     )
       for (const index of this.deliveryFamilies.get(this.deliveryFamily) ?? [])
         if (!this.stateDelivery.nativePassthroughTargetIndices.has(index)) indices.add(index);
+    for(const node of this.initialReceiverRoot.children)if(node.visible)for(const index of initialReceiverTargets(node.userData.initialReceiver,this.entities.missionName,this.entities.nativeTargetSources()))indices.add(index);
     this.entities.setRefinedTargets(this.entities.missionName, indices);
+  }
+  private syncInitialReceivers() {
+    for(const node of this.initialReceiverRoot.children){const row=node.userData.initialReceiver as InitialReceiver;node.visible=initialReceiverVisible(row,this.patchDisplay.isRevealed(`patch-${String(row.patch_index).padStart(3,'0')}`),{family:this.deliveryFamily,physical:this.stateDelivery.physical.visible});}
+    this.clippingBoundsDirty=true;
   }
   private syncDeliveredStaticPlacements(document = this.bindings.document()) {
     if (!document) return;
@@ -1662,6 +1682,14 @@ export class EditorViewport {
       }
       return matrix;
     },
+    // The same PatchDisplay rules that show/hide the placed part's own nodes (e.g. a keep fixture
+    // in appearance-1, revealed on patch-001) gate its sprite. Hidden-part/group flags are handled
+    // by the layer itself, so only the cloned source node's display rules are consulted here.
+    (id) => {
+      const view = this.partViews.get(id);
+      const node = view?.rot.children[0];
+      return !!node && isShownBelow(node, view.rot);
+    },
   );
   bindScenerySourceClocks(bindings: readonly ScenerySourceClockBinding[]) {
     if (!this.loopClocks.ready) throw new Error("Scenery source clocks are not ready");
@@ -1761,7 +1789,7 @@ export class EditorViewport {
     this.bindings = bindings;
     this.scene.background = new THREE.Color(0x1c1c1c);
     this.mapRoot.quaternion.set(-Math.SQRT1_2, 0, 0, Math.SQRT1_2);
-    this.scene.add(this.mapRoot);
+    this.scene.add(this.mapRoot,this.initialReceiverRoot);
     this.workspaceGrid.visible = false;
     this.scene.add(this.workspaceGrid);
     this.exportFrame.visible = false;
@@ -1861,7 +1889,7 @@ export class EditorViewport {
     this.ground = ground;
     if (ground) this.mapRoot.add(ground);
     this.sunlight.setGround(ground);
-    for (const [key, value] of sources) this.sourceNodes.set(key, value);
+    for (const [key, value] of sources) { this.sourceNodes.set(key, value); if(key.startsWith(INITIAL_RECEIVER_PREFIX))this.initialReceiverRoot.add(value); }
     for (const ref of references)
       this.externalAssetHashes.set(ref.id, ref.descriptor_sha256 + ref.model_sha256);
     this.refreshTextureDisplay();
@@ -2044,6 +2072,7 @@ export class EditorViewport {
     this.syncSelection(null);
     disposeObjectResources([
       this.overlayRoot,
+      this.initialReceiverRoot,
       ...(this.sourceAsset ? [this.sourceAsset] : []),
       ...this.apertureResourceRoots,
       ...(this.groundNode ? [this.groundNode] : []),
@@ -2052,6 +2081,7 @@ export class EditorViewport {
     this.groundNode?.removeFromParent();
     this.sourceAsset = null;
     this.ground = null;
+    this.initialReceiverRoot.clear();
     this.objectsRoot.clear();
     this.overlayRoot.clear();
     this.partViews.clear();
@@ -2762,6 +2792,7 @@ export class EditorViewport {
     box.expandByObject(this.objectsRoot);
     box.expandByObject(this.scenery.root);
     box.expandByObject(this.missionStates.root);
+    box.expandByObject(this.initialReceiverRoot);
     if (this.stateDelivery.physical.visible) box.expandByObject(this.stateDelivery.physical);
     if (this.aperturePreview?.root.visible) box.expandByObject(this.aperturePreview.root);
     box.expandByObject(this.splines.root);
@@ -2949,6 +2980,7 @@ export class EditorViewport {
       v.wrapper.parent?.remove(v.wrapper);
       this.partViews.delete(id);
     }
+    this.syncInitialReceivers();
     this.syncDeliveredStaticPlacements(d);
     // Revision callbacks can run before reactive document bindings expose d.
     this.syncStateAperturePreview(d);

@@ -47,10 +47,12 @@ import {
   libraryFile,
 } from "./projection-library";
 import { prepareMapCandidate } from "./map-candidate";
+import { savedMissionPreviewSource } from "./saved-mission-preview.ts";
 import { EditorViewport } from "./editor-viewport";
 import { disposeObjectResources } from "./resources";
 import { listFiles, subdir, writeText } from "./fs";
 import { MissionEntities, missionAmbiance, readMission, type MissionData } from "./mission";
+import { sceneryAmbianceOf } from "./scenery-ambiance.ts";
 import { FIELD_AMBIANCES, loadAmbianceColorField, type AmbianceColorField } from "./fog-field.ts";
 import { loadEditableMission, remainingMissionPreview } from "./import-mission.ts";
 import type { DatadirIndex } from "./datadir";
@@ -716,6 +718,7 @@ export default function Editor3D(props: EditorProps) {
         }
         viewport.replaceEntities(preparedEntities);
         viewport.setAmbianceField(preparedAmbianceField);
+        viewport.setSceneryAmbiance(sceneryAmbianceOf(mission ? missionAmbiance(mission) : null));
         viewport.setEntitiesVisible(showEntities());
         setMissionName(mission?.name ?? "");
         setMissionInfo(
@@ -764,7 +767,34 @@ export default function Editor3D(props: EditorProps) {
           return null;
         });
       }
-      preparedAmbianceField = await ambianceField(mission, importedMission?.importWarnings);
+      let previewMission = mission;
+      if (!requestedMission && candidate.document.mission?.importedFrom) {
+        if (!idx || !candidate.level) {
+          candidate.warnings.push(
+            "Saved mission source previews and ambiance require their game data; authored mission edits are preserved.",
+          );
+        } else {
+          previewMission = await savedMissionPreviewSource(candidate.document, (name) =>
+            readMission(idx, name),
+          );
+          if (previewMission) {
+            preparedEntities = await MissionEntities.load(
+              idx,
+              remainingMissionPreview(previewMission),
+              candidate.level,
+              candidate.document.camera,
+              current,
+            ).catch((error) => {
+              candidate.warnings.push(`Saved mission source previews unavailable: ${String(error)}`);
+              return null;
+            });
+          }
+        }
+      }
+      preparedAmbianceField = await ambianceField(
+        previewMission,
+        importedMission?.importWarnings ?? candidate.warnings,
+      );
       const {
         document: baseDocument,
         directory: dir,
@@ -809,6 +839,7 @@ export default function Editor3D(props: EditorProps) {
       preparedAsset = null;
       viewport.replaceEntities(preparedEntities);
       viewport.setAmbianceField(preparedAmbianceField);
+      viewport.setSceneryAmbiance(sceneryAmbianceOf(previewMission ? missionAmbiance(previewMission) : null));
       viewport.setEntitiesVisible(showEntities());
       setMissionName(mission?.name ?? d.mission?.importedFrom ?? "");
       setMissionInfo(
@@ -869,6 +900,7 @@ export default function Editor3D(props: EditorProps) {
       session.beginLoad();
       viewport.replaceEntities(null);
       viewport.setAmbianceField(null);
+      viewport.setSceneryAmbiance("Day");
       setMissionName("");
       setMissionInfo("");
     },

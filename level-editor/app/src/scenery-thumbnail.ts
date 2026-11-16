@@ -22,8 +22,8 @@ export async function loadSceneryBank(
   descriptor: GameplayAssetDescriptor,
   animation: AssetSceneryAnimation,
   read: (name: string) => Promise<Uint8Array>,
+  directory: string | undefined = animation.resourceDirectory,
 ) {
-  const directory = animation.resourceDirectory;
   if (!directory || !safeLibraryPath(directory))
     throw new Error("Invalid scenery thumbnail resource directory");
   const files: Record<string, Uint8Array> = {};

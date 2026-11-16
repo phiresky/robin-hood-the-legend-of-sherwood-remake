@@ -116,3 +116,63 @@ test('placement mismatch during resource admission rejects without leaving a par
   await assert.rejects(pending, /placement changed during/);
   assert.equal(layer.sourceClocks.frame('placed/fire', 'b'.repeat(64), 2), undefined);
 });
+
+test('ambiance changes retire pending descriptor and resource source-clock admission', async () => {
+  for (const phase of ['descriptor', 'correspondence', 'resource']) {
+    const f = await fixture(), { layer, internal } = attachLayer(f);
+    // Keep the fixture resources in place; production reconciliation is exercised in browser review.
+    internal.reconcile = () => {};
+    let waiting = phase === 'descriptor', release!: () => void;
+    if (phase === 'descriptor') internal.descriptorLoad = new Promise<void>(resolve => { release = resolve; });
+    else if (phase === 'correspondence') {
+      const originalRead = f.bank.read;
+      let first = true;
+      f.bank.read = async (path: string) => {
+        if (first) { first = false; waiting = true; await new Promise<void>(resolve => { release = resolve; }); }
+        return originalRead(path);
+      };
+    } else internal.resources.set('fixture', { then(resolve: (value: unknown) => void) { waiting = true; release = () => resolve({}); } });
+    const pending = layer.bindNativeSourceClocks(f.native, f.level);
+    while (!waiting) await new Promise(resolve => setImmediate(resolve));
+    layer.setAmbiance('Fog'); release();
+    assert.equal(await pending, false, `${phase}: a Day admission must not install into Fog effects`);
+    assert.equal(layer.sourceClocks.frame('placed/fire', 'b'.repeat(64), 2), undefined);
+    internal.resources.set('fixture', Promise.resolve({}));
+    assert.equal(await layer.bindNativeSourceClocks(f.native, f.level), true, 'new ambiance may admit its matching fallback bank');
+    layer.setAmbiance('Night');
+    assert.equal(layer.sourceClocks.frame('placed/fire', 'b'.repeat(64), 2), undefined, 'already-bound clocks also retire');
+  }
+});
+
+
+test('ordering-only elements neither claim scenery clocks nor make an owned match ambiguous', async () => {
+  const f = await fixture();
+  const owned = f.native.elements[0]!;
+  const boundary = { ...structuredClone(owned), id: 'ordering-only', frames: [] };
+  f.native.elements = [boundary];
+  assert.equal((await f.run()).bindings.length, 0);
+  f.native.elements = [boundary, owned];
+  assert.equal((await f.run()).bindings.length, 1);
+  f.native.elements = [owned, boundary];
+  assert.equal((await f.run()).bindings.length, 1);
+  const short = { ...structuredClone(owned), frames: owned.frames.slice(0, 1) };
+  f.native.elements = [boundary, short];
+  await assert.rejects(f.run(), /frame count differs/);
+  f.native.elements = [boundary, { ...owned, source: { ...owned.source, sha256: 'f'.repeat(64) } }];
+  await assert.rejects(f.run(), /pin changed/);
+});
+
+test('transparent RGB encoding is irrelevant while every alpha and visible RGB byte remains exact', async () => {
+  for (const [values, accepted] of [
+    [[0, 251, 0, 0, 255, 0, 0, 255], true],
+    [[0, 251, 0, 1, 255, 0, 0, 255], false],
+    [[0, 251, 0, 0, 254, 0, 0, 255], false],
+    [[0, 251, 0, 0, 255, 0, 0, 254], false],
+  ] as const) {
+    const f = await fixture(), frame = f.native.elements[0]!.frames[0]!;
+    const bytes = encode({ width: 2, height: 1, channels: 4, data: new Uint8Array(values) });
+    f.bank.files.set(frame.path, bytes); frame.sha256 = await hash(bytes);
+    if (accepted) assert.equal((await f.run()).bindings.length, 1);
+    else await assert.rejects(f.run(), /artwork differs/);
+  }
+});

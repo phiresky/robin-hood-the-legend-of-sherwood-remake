@@ -24,10 +24,13 @@ export function sceneryFrameAtTick(delays: readonly number[], tick: number) {
 
 /** Animated preview resources are independent of the model and never enter baked artwork. */
 export async function loadSceneryFrames(
-  ...args: [...Parameters<typeof loadSceneryBank>, elevation: number]
+  descriptor: Parameters<typeof loadSceneryBank>[0],
+  animation: Parameters<typeof loadSceneryBank>[1],
+  read: Parameters<typeof loadSceneryBank>[2],
+  directory: string,
+  elevation: number,
 ) {
-  const [descriptor, animation, read, elevation] = args;
-  const { files, profile, legacy } = await loadSceneryBank(descriptor, animation, read);
+  const { files, profile, legacy } = await loadSceneryBank(descriptor, animation, read, directory);
   const textures = new Map<string, THREE.CanvasTexture<OffscreenCanvas>>();
   const frames: {
     geometry: THREE.PlaneGeometry;
