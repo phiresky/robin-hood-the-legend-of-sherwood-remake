@@ -27,10 +27,9 @@
     {
       "id": "sherwood-broad-woodland-oak",
       "model": "3d-assets/sherwood/sherwood-broad-woodland-oak/model.glb",
-      "model_sha256": "64d3d0a318259af84655ea4ae394aa5ae8469065eabb9d475d71e9643b9edd7d",
+      "model_sha256": "d934b0e614dccf7a775e286545a3b6115bbc6c659867600e2669e56183a4bf42",
       "descriptor": "3d-assets/sherwood/sherwood-broad-woodland-oak/asset.json",
-      "descriptor_sha256": "c8f08da3551969516b694e7be4189ec44c54e073ab098f8aae07a1fae6125ebe",
-      "resources": []
+      "descriptor_sha256": "c8f08da3551969516b694e7be4189ec44c54e073ab098f8aae07a1fae6125ebe"
     },
     {
       "id": "sherwood-camp-barrel",
@@ -99,10 +98,9 @@
     {
       "id": "sherwood-central-oak",
       "model": "3d-assets/sherwood/sherwood-central-oak/model.glb",
-      "model_sha256": "28323731205203ba1101299e96c0886fac1c9cfd1dea446c2868a69439be75ef",
+      "model_sha256": "790d3cbc4a518657b0911434fc291300379eb72bf19fed5b147ca3d2b06663f5",
       "descriptor": "3d-assets/sherwood/sherwood-central-oak/asset.json",
-      "descriptor_sha256": "e06b4ce32d8656bf27e3d18c4d5a1fd3a2cee0afc43469d5d3cb428ac37eff1a",
-      "resources": []
+      "descriptor_sha256": "e06b4ce32d8656bf27e3d18c4d5a1fd3a2cee0afc43469d5d3cb428ac37eff1a"
     },
     {
       "id": "sherwood-central-oak-platform",
@@ -147,10 +145,9 @@
     {
       "id": "sherwood-central-west-treehouse-oak",
       "model": "3d-assets/sherwood/sherwood-central-west-treehouse-oak/model.glb",
-      "model_sha256": "d5ae186222ffff79911f7596cd3e7b3a2660b118f5b6d4f8be77fbd04e730b0f",
+      "model_sha256": "ae2709af80d5295d48e1b9c0d22fd5447efb5ce4a79c3ae374f8477d7b406f57",
       "descriptor": "3d-assets/sherwood/sherwood-central-west-treehouse-oak/asset.json",
-      "descriptor_sha256": "6593a8ac56ce5a1cd51f2e68aa8481da5b83f269f28a3efa728c5e51c1c70b40",
-      "resources": []
+      "descriptor_sha256": "6593a8ac56ce5a1cd51f2e68aa8481da5b83f269f28a3efa728c5e51c1c70b40"
     },
     {
       "id": "sherwood-central-west-treehouse-platform",
@@ -179,10 +176,9 @@
     {
       "id": "sherwood-east-border-oak",
       "model": "3d-assets/sherwood/sherwood-east-border-oak/model.glb",
-      "model_sha256": "5a953ee854cdb694c0b4bad5f03787910335dc040ac603b9947af20f20ba9c0b",
+      "model_sha256": "0f3b0fc5e631fd86e0c665a9d8e89acc2d3bf51b6e7479ff6eb114050a3f8267",
       "descriptor": "3d-assets/sherwood/sherwood-east-border-oak/asset.json",
-      "descriptor_sha256": "efc8f1b5cf5c7629af9e2f9cd5f099fe4212ef5d8ace4870ddda835a1d71a318",
-      "resources": []
+      "descriptor_sha256": "efc8f1b5cf5c7629af9e2f9cd5f099fe4212ef5d8ace4870ddda835a1d71a318"
     },
     {
       "id": "sherwood-east-riverbank-rock-outcrop",
@@ -203,10 +199,9 @@
     {
       "id": "sherwood-foreground-oak",
       "model": "3d-assets/sherwood/sherwood-foreground-oak/model.glb",
-      "model_sha256": "f0e4720ec8e14be1caf32eef6e5389ac33f6ad1cbcc427d99e68e9be8c90e0b2",
+      "model_sha256": "e9b562e3f28b0cbeb6a10fb405f5ae5819b9a4cfb909c6323cca017bfd20713c",
       "descriptor": "3d-assets/sherwood/sherwood-foreground-oak/asset.json",
-      "descriptor_sha256": "3ca57d0ddfff7d26c5e0a64431e012ea68d1e093fa8c77387b72d68ceb997868",
-      "resources": []
+      "descriptor_sha256": "3ca57d0ddfff7d26c5e0a64431e012ea68d1e093fa8c77387b72d68ceb997868"
     },
     {
       "id": "sherwood-horizontal-supply-barrel",
@@ -227,10 +222,9 @@
     {
       "id": "sherwood-ladder-oak",
       "model": "3d-assets/sherwood/sherwood-ladder-oak/model.glb",
-      "model_sha256": "b5a8ee22f32f02b82a528d16c14fee6ed1cf877c310293f7cd6f1ea4e29a40a5",
+      "model_sha256": "39bdfb7382348ed7137e8872d510bb6bc7bd00f4902e59f4dd260e833bb79328",
       "descriptor": "3d-assets/sherwood/sherwood-ladder-oak/asset.json",
-      "descriptor_sha256": "196e094a8bba2092ea5c8dbe9b92e2694da2bbe5b87d90d684795264304fa45c",
-      "resources": []
+      "descriptor_sha256": "196e094a8bba2092ea5c8dbe9b92e2694da2bbe5b87d90d684795264304fa45c"
     },
     {
       "id": "sherwood-ladder-oak-platform",
@@ -251,10 +245,9 @@
     {
       "id": "sherwood-leaning-woodland-tree",
       "model": "3d-assets/sherwood/sherwood-leaning-woodland-tree/model.glb",
-      "model_sha256": "544f98590a96471bdfe9e6e87013e0f9a4696aaa65dc8f69d8fe19da72ab52ca",
+      "model_sha256": "2e86dec07bc31b089e36d9c3ba69d85e6742f5b7eae444184b681850d9c2a519",
       "descriptor": "3d-assets/sherwood/sherwood-leaning-woodland-tree/asset.json",
-      "descriptor_sha256": "4789c6463c01bae6f30ecbb9e223a2aa88a83de77c3bc0da7c1743573e925d6f",
-      "resources": []
+      "descriptor_sha256": "4789c6463c01bae6f30ecbb9e223a2aa88a83de77c3bc0da7c1743573e925d6f"
     },
     {
       "id": "sherwood-long-suspension-bridge",
@@ -275,10 +268,9 @@
     {
       "id": "sherwood-north-border-oak",
       "model": "3d-assets/sherwood/sherwood-north-border-oak/model.glb",
-      "model_sha256": "4957242f37c27ca423693173ecc6387f64bfc2affd0335b333655ef4360447a9",
+      "model_sha256": "c42bb372b2eb343238e608e3338fe204aa7926ea48056f190f26988491c0c5a9",
       "descriptor": "3d-assets/sherwood/sherwood-north-border-oak/asset.json",
-      "descriptor_sha256": "7b05cf08d7f4cb76eb7e11e41f2285c81444b1269fa91802aecfe39af9591c2f",
-      "resources": []
+      "descriptor_sha256": "7b05cf08d7f4cb76eb7e11e41f2285c81444b1269fa91802aecfe39af9591c2f"
     },
     {
       "id": "sherwood-north-camp-hut",
@@ -323,34 +315,30 @@
     {
       "id": "sherwood-northeast-forked-oak",
       "model": "3d-assets/sherwood/sherwood-northeast-forked-oak/model.glb",
-      "model_sha256": "62e0b0616013fe1e9339ede2831cba07b56f24b851fc0d7aab45915662601f5e",
+      "model_sha256": "5820a4245b3a9a84d6407dc2d20ecf69717582692577d408a8474c9c3041895d",
       "descriptor": "3d-assets/sherwood/sherwood-northeast-forked-oak/asset.json",
-      "descriptor_sha256": "87d3134d5da3fbf04d1869b62609e00b3b0e38c0c421fdcdfacb8e27fed87eaf",
-      "resources": []
+      "descriptor_sha256": "87d3134d5da3fbf04d1869b62609e00b3b0e38c0c421fdcdfacb8e27fed87eaf"
     },
     {
       "id": "sherwood-northeast-woodland-oak",
       "model": "3d-assets/sherwood/sherwood-northeast-woodland-oak/model.glb",
-      "model_sha256": "5cd42b8e00486bd70fdfb1e39c52e5a8bacda0c58a6eb85515d6c9d93ffa2a33",
+      "model_sha256": "a8dd77fc476efc207c0b057a90ab049d730240dee66b5f6950f045057ea34b20",
       "descriptor": "3d-assets/sherwood/sherwood-northeast-woodland-oak/asset.json",
-      "descriptor_sha256": "fb4580542ffe603c0fdd028059a376578d5219a04c37ba4d90b7db83a244d93f",
-      "resources": []
+      "descriptor_sha256": "fb4580542ffe603c0fdd028059a376578d5219a04c37ba4d90b7db83a244d93f"
     },
     {
       "id": "sherwood-northwest-woodland-oak",
       "model": "3d-assets/sherwood/sherwood-northwest-woodland-oak/model.glb",
-      "model_sha256": "0cacaab5ec63dd18472f9c19ce4c9ef413584b8bd7453fbecd23e2fe29bcd0cb",
+      "model_sha256": "e7d74f2338c9b8db1e6cea7373079c9fef89799c6b79e643ce15223b270ebd62",
       "descriptor": "3d-assets/sherwood/sherwood-northwest-woodland-oak/asset.json",
-      "descriptor_sha256": "1925d8f127f3412903cc2ff72571b1efb12e4a65cf81cf1befc8df4bdff0480a",
-      "resources": []
+      "descriptor_sha256": "1925d8f127f3412903cc2ff72571b1efb12e4a65cf81cf1befc8df4bdff0480a"
     },
     {
       "id": "sherwood-northwest-woodland-tree",
       "model": "3d-assets/sherwood/sherwood-northwest-woodland-tree/model.glb",
-      "model_sha256": "5551c194318ff34319332a73df1347e2f26f289771476e1311ff69a6e3be211e",
+      "model_sha256": "f4f3fbfcd66f63f17ee5d82e66f95c3033acb15f864a5b0eda756ec26e2d6855",
       "descriptor": "3d-assets/sherwood/sherwood-northwest-woodland-tree/asset.json",
-      "descriptor_sha256": "877c8a279dc0be2c171249c353ab102bf6355bd6c51c917c18023469a7896792",
-      "resources": []
+      "descriptor_sha256": "877c8a279dc0be2c171249c353ab102bf6355bd6c51c917c18023469a7896792"
     },
     {
       "id": "sherwood-river-bluff",
@@ -371,10 +359,9 @@
     {
       "id": "sherwood-river-oak",
       "model": "3d-assets/sherwood/sherwood-river-oak/model.glb",
-      "model_sha256": "96e30775d799e84bebcdbdf91d5631bb8c71ed89649c39df1bf95511418f45a5",
+      "model_sha256": "452729fa547316a19b958f9375c955e1dd53cbe3b35c0a5c2685112ebf60c190",
       "descriptor": "3d-assets/sherwood/sherwood-river-oak/asset.json",
-      "descriptor_sha256": "0f2149e0fc2e29292326f3b06ef61db40f9db74bd0ec0c3742f904493a0b041b",
-      "resources": []
+      "descriptor_sha256": "0f2149e0fc2e29292326f3b06ef61db40f9db74bd0ec0c3742f904493a0b041b"
     },
     {
       "id": "sherwood-riverbank-boulder-10",
@@ -531,10 +518,9 @@
     {
       "id": "sherwood-spreading-woodland-oak",
       "model": "3d-assets/sherwood/sherwood-spreading-woodland-oak/model.glb",
-      "model_sha256": "194185f7b19d56e26838927212ea76a95027195bccc8546a9151481786b9f565",
+      "model_sha256": "c51ace8b230e5854d414dbda33a1e2a5eb938af07196292dce3a84a0599db940",
       "descriptor": "3d-assets/sherwood/sherwood-spreading-woodland-oak/asset.json",
-      "descriptor_sha256": "0a3b8ba4c84da28f435c6ee8a672663a9c1bc55d581fe969235941e79e239ac1",
-      "resources": []
+      "descriptor_sha256": "0a3b8ba4c84da28f435c6ee8a672663a9c1bc55d581fe969235941e79e239ac1"
     },
     {
       "id": "sherwood-west-archery-target",
@@ -555,10 +541,9 @@
     {
       "id": "sherwood-west-border-treehouse-oak",
       "model": "3d-assets/sherwood/sherwood-west-border-treehouse-oak/model.glb",
-      "model_sha256": "d24967b7562529a7fd3568fd88f1fac76d8f43aa752a7ccd9a60d746cdf4657a",
+      "model_sha256": "85ff5ac1e4e7937dfa34e96ed3652202c0906c0feaec55bddeceacaaa18106ab",
       "descriptor": "3d-assets/sherwood/sherwood-west-border-treehouse-oak/asset.json",
-      "descriptor_sha256": "177e119c069d3a85f3a090fb3b649612b63bfbc2ebcffc6b39757f212394057a",
-      "resources": []
+      "descriptor_sha256": "177e119c069d3a85f3a090fb3b649612b63bfbc2ebcffc6b39757f212394057a"
     },
     {
       "id": "sherwood-west-border-woodland-oak",
@@ -627,10 +612,9 @@
     {
       "id": "sherwood-west-treehouse-oak",
       "model": "3d-assets/sherwood/sherwood-west-treehouse-oak/model.glb",
-      "model_sha256": "f3a353df2cc86b3c27cd3eeaccd88fb07aa57e5053cd823ad0eefbfc2521ae74",
+      "model_sha256": "b168cbf32fbf93ab2fe78046fa1c10f639ce73a0b70d05a6fd79174cc6ecb874",
       "descriptor": "3d-assets/sherwood/sherwood-west-treehouse-oak/asset.json",
-      "descriptor_sha256": "1a0b5032c1d4c8345ac5bc32ae6edb6aa36712a73cc3c1bcf01d205ba73b300f",
-      "resources": []
+      "descriptor_sha256": "1a0b5032c1d4c8345ac5bc32ae6edb6aa36712a73cc3c1bcf01d205ba73b300f"
     },
     {
       "id": "sherwood-west-woodland-branch",
@@ -643,10 +627,9 @@
     {
       "id": "sherwood-west-woodland-oak",
       "model": "3d-assets/sherwood/sherwood-west-woodland-oak/model.glb",
-      "model_sha256": "5b0a777d16a6d9e6269d74161c9a7c2843f71ad290fd4c87369ac1487a6a5612",
+      "model_sha256": "04d4844d8593695d651897de3a0966171ecedf570bc78a37c652b29053cc7a28",
       "descriptor": "3d-assets/sherwood/sherwood-west-woodland-oak/asset.json",
-      "descriptor_sha256": "afaab861c2dea8cc332ab8565be2cd419a58fb43d96410d17b7358abf6640c24",
-      "resources": []
+      "descriptor_sha256": "afaab861c2dea8cc332ab8565be2cd419a58fb43d96410d17b7358abf6640c24"
     },
     {
       "id": "sherwood-west-woodland-tree",

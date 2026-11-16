@@ -438,11 +438,10 @@
     },
     {
       "model": "3d-assets/sherwood/sherwood-leaning-woodland-tree/model.glb",
-      "model_sha256": "544f98590a96471bdfe9e6e87013e0f9a4696aaa65dc8f69d8fe19da72ab52ca",
+      "model_sha256": "2e86dec07bc31b089e36d9c3ba69d85e6742f5b7eae444184b681850d9c2a519",
       "descriptor": "3d-assets/sherwood/sherwood-leaning-woodland-tree/asset.json",
       "descriptor_sha256": "4789c6463c01bae6f30ecbb9e223a2aa88a83de77c3bc0da7c1743573e925d6f",
-      "id": "sherwood-leaning-woodland-tree",
-      "resources": []
+      "id": "sherwood-leaning-woodland-tree"
     },
     {
       "model": "3d-assets/leicester/leicester-moat-bank-tree/model.glb",
@@ -453,7 +452,7 @@
     },
     {
       "model": "3d-assets/sherwood/sherwood-spreading-oak/model.glb",
-      "model_sha256": "ac5e715a64c7d9c52ad9cd506ee3b2d0bb24fe57c6f9b96c0424e0b761c0df80",
+      "model_sha256": "7e01f96add7d568dacc3f8f2c2db5f013c79b9704b2a0ff76c9ee7f51c2ae246",
       "descriptor": "3d-assets/sherwood/sherwood-spreading-oak/asset.json",
       "descriptor_sha256": "5cefedc03c92db26675023217555a579d9ec154a0806e23aa59de5d4047d5018",
       "id": "sherwood-spreading-oak"
@@ -572,9 +571,9 @@
     },
     {
       "model": "3d-assets/sherwood/sherwood-logs-118/model.glb",
-      "model_sha256": "55956301ad1034e2e4f6cb8ae00db8e38cada246052a757cef5a5064aa2507b7",
+      "model_sha256": "1ae96b931c5ef471e83a509026fd01d6678200fab028f1e71fa5d99a7f01177a",
       "descriptor": "3d-assets/sherwood/sherwood-logs-118/asset.json",
-      "descriptor_sha256": "300b7ced96959cebc2ba8ed51a0df0a8a01cacd511721dc423446bbcaaa987e7",
+      "descriptor_sha256": "2085ebade4188e5878026b92fa3e0ba27f77322b9cb11e1ddbdee68bbd9605c7",
       "id": "sherwood-logs-118"
     },
     {

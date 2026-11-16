@@ -14,9 +14,9 @@
       "id": "croisement03-terrain",
       "role": "ground",
       "model": "3d-assets/croisement03/croisement03-terrain/model.glb",
-      "model_sha256": "ab505cb2bcc3d4b27c4179518b489a7e69a199299c96fb6e34ce1743fbff1a82",
+      "model_sha256": "b1d9578eded3c0d84fd8488ae5eb21d3cfb32f6c88d7cecfdb4253ff6bd2cba6",
       "descriptor": "3d-assets/croisement03/croisement03-terrain/asset.json",
-      "descriptor_sha256": "06d2b9fdbf8801874b57eb84cbde10416be7fce1049df9e2825480fa299725df"
+      "descriptor_sha256": "cbd74d5a2b7a4140bb04eb35cb1d44fcaaf00171b885eeb4455ae751687c43ca"
     }
   ],
   "provenance": {
@@ -25,52 +25,10 @@
   "assetSources": [
     {
       "model": "3d-assets/croisement03/croisement03-group-000/model.glb",
-      "model_sha256": "3824655064da81dc62241b27f32b52f99a0f5dda270add33eaebd2c0dfa60978",
+      "model_sha256": "34172d86c62ba6b1d26198cd0f1bf057b477ba126c25b5856a814c140b0848ac",
       "descriptor": "3d-assets/croisement03/croisement03-group-000/asset.json",
       "descriptor_sha256": "6212a2d8457c97cdf0154a9a19176c43a602c3b555fa0d9f0a31e3697f3a6328",
       "id": "croisement03-group-000"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-006/model.glb",
-      "model_sha256": "2ae2fafbcb2df7ce46f20d150c59b95ba7462576193cb248c5612daaa446386d",
-      "descriptor": "3d-assets/croisement03/croisement03-group-006/asset.json",
-      "descriptor_sha256": "e717cba91a62489bedc5beb3d0bc0ba06ecce5a359740d28e6ca4e108a42f4ac",
-      "id": "croisement03-group-006"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-007/model.glb",
-      "model_sha256": "07991a1b3d8526452137db0002b88db41b4287bc0c501c2dbf68ce388487b66e",
-      "descriptor": "3d-assets/croisement03/croisement03-group-007/asset.json",
-      "descriptor_sha256": "f1f8b7fa5bc43f5ea2d8b71e5543eb6802edf1169b9f3c81d8e04f9a993fc8fe",
-      "id": "croisement03-group-007"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-008/model.glb",
-      "model_sha256": "de25265609b0db28bb2673c7be2488319e8104f72054bb0222915f19fe7d69cc",
-      "descriptor": "3d-assets/croisement03/croisement03-group-008/asset.json",
-      "descriptor_sha256": "f40dfef981345499a8add7f9e582348a58d1bfb74f021cc33a5fbcfa29fb67c6",
-      "id": "croisement03-group-008"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-009/model.glb",
-      "model_sha256": "50115d759b648b381e4c29680cc68226c58c128680bf2a386f9ba2344ec87b73",
-      "descriptor": "3d-assets/croisement03/croisement03-group-009/asset.json",
-      "descriptor_sha256": "afcf472bd8ee8281aff1ac203cae9e87fb98c119ebd237961d6c618a23decfca",
-      "id": "croisement03-group-009"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-010/model.glb",
-      "model_sha256": "0fe3b7e8918d743b91fb187f0f9ca8ffdceabac5c371fd6ad9c40231943019c7",
-      "descriptor": "3d-assets/croisement03/croisement03-group-010/asset.json",
-      "descriptor_sha256": "433d19ceae54f672c1c50393c85940061a7fe970e131ae35a6291dea176c5db4",
-      "id": "croisement03-group-010"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-011/model.glb",
-      "model_sha256": "5179ba7d7e8fded629d5aad055e521f84f82e9e889f373d0032518799261929f",
-      "descriptor": "3d-assets/croisement03/croisement03-group-011/asset.json",
-      "descriptor_sha256": "04f27dd362c23ea45986a5d95488e3c9223a7290e181eb0aa5cb2e42a79d0f04",
-      "id": "croisement03-group-011"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-012/model.glb",
@@ -80,102 +38,25 @@
       "id": "croisement03-group-012"
     },
     {
-      "model": "3d-assets/croisement03/croisement03-group-013/model.glb",
-      "model_sha256": "7f3108130507387fb2349a738ba3ebd8b241fe0b35e5026a704f8f8f690caaae",
-      "descriptor": "3d-assets/croisement03/croisement03-group-013/asset.json",
-      "descriptor_sha256": "c0254af61955ba94059afcd67d7aaf439feb63dc47ea46445e78282e69f4bdcc",
-      "id": "croisement03-group-013"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-014/model.glb",
-      "model_sha256": "76cdc87fd5c07d86c92431d4ffd38f9cd949a07665e7b8b77f6b7bbfb8c42f65",
-      "descriptor": "3d-assets/croisement03/croisement03-group-014/asset.json",
-      "descriptor_sha256": "75ad9d14a1ac2ed046a091a0edec56812535f0739194a6df972567eabaddfe27",
-      "id": "croisement03-group-014"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-015/model.glb",
-      "model_sha256": "d09fdde4dce97908108e93764dcae9647d1ffbb80b722c6cb2ffbc08bbe0d0dc",
-      "descriptor": "3d-assets/croisement03/croisement03-group-015/asset.json",
-      "descriptor_sha256": "933fd1b6940be7c3b50b5da766bf68a506be885487b967a4792609ed75094e73",
-      "id": "croisement03-group-015"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-016/model.glb",
-      "model_sha256": "53ca23b3358d2ba15f23afe8e129de4c48eba392a8dfb6f7979862b54e627a6a",
-      "descriptor": "3d-assets/croisement03/croisement03-group-016/asset.json",
-      "descriptor_sha256": "9ff20f9d34b02f46b1c191ea0f5c6c1e62268176a2c7dbbb8ac01f5c54cfaeee",
-      "id": "croisement03-group-016"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-017/model.glb",
-      "model_sha256": "dfcebb644a10381013ebecd2f6776bffc0a4bde4f15e569a6f848ebfa640cc9c",
-      "descriptor": "3d-assets/croisement03/croisement03-group-017/asset.json",
-      "descriptor_sha256": "a27b747e4a390e6c8eba543221ff9935fda8d863fef9464e12bb882d566ab2c1",
-      "id": "croisement03-group-017"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-018/model.glb",
-      "model_sha256": "3dfb2a165b82b103acaafcbf8084fa528d5c8a1c1ac2aeb9f861f042446d121e",
-      "descriptor": "3d-assets/croisement03/croisement03-group-018/asset.json",
-      "descriptor_sha256": "07ba8dae2d83833d1176d59579d7e366147ce06496dd661c820faec54859ac6c",
-      "id": "croisement03-group-018"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-019/model.glb",
-      "model_sha256": "c00a4c62ee4327766ee8ba3c1f5f85f3f64f55093a499c563b9fc4e854e95b71",
-      "descriptor": "3d-assets/croisement03/croisement03-group-019/asset.json",
-      "descriptor_sha256": "b2b6bebc14081bd8783fbd66ece3771fb667202896bcff30d3cdb5dff73ae94d",
-      "id": "croisement03-group-019"
-    },
-    {
       "model": "3d-assets/croisement03/croisement03-group-020/model.glb",
-      "model_sha256": "e54aee80dcacdce27142d9f13965f6986aa47e6867db600108ac49c91604f849",
+      "model_sha256": "9bb0b2febbeb285a169a5fa4a96f8acef9ed28ef059660df950d5704fa38dfbf",
       "descriptor": "3d-assets/croisement03/croisement03-group-020/asset.json",
-      "descriptor_sha256": "33639c95e48a963ef9971b9495af367c4e59bf2751e2b81383857ca74cfe0597",
+      "descriptor_sha256": "4a79c1dd46bc5890fbf26088482211c2487f249472683bde00043f4d27a8936b",
       "id": "croisement03-group-020"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-021/model.glb",
-      "model_sha256": "65a51e500b11e263ae42c30004e83e296c9e598176c48bac0ad731dfa2bf8e8b",
+      "model_sha256": "fb5c9989eaa44bfe797f885938b88cb9e314849cf55511ef5c39847e288878c6",
       "descriptor": "3d-assets/croisement03/croisement03-group-021/asset.json",
-      "descriptor_sha256": "d91b0454390dc4f35123ce833ca1ea87ef5bb86935acd11b12541a409f102cba",
+      "descriptor_sha256": "e6289aa6d76677e49a6bf770f47c1866221951f3910f7d4787157e0ca0fbccef",
       "id": "croisement03-group-021"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-023/model.glb",
-      "model_sha256": "f5b2fd5ad47eeb8a06b44a4893c683477d14bf3bffd9ca900936352a325f83aa",
+      "model_sha256": "a590a0a0680a886e161fa2abf9ef49ea3abc65e9d8a6815041bc88c4329f56f6",
       "descriptor": "3d-assets/croisement03/croisement03-group-023/asset.json",
-      "descriptor_sha256": "71e3c911d697d8bd882ebdc1e1b6d2befa7ed9b187b81e57e968b7c07f490bc9",
+      "descriptor_sha256": "2245f85da84c9ab03c3d9f4c58a0d4d656b884471d3a581315af1c79a16c8182",
       "id": "croisement03-group-023"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-024/model.glb",
-      "model_sha256": "c9000fc10c4605791220968cffc2ff531e22c1d86e3dd3ea6899de6ea04a94a7",
-      "descriptor": "3d-assets/croisement03/croisement03-group-024/asset.json",
-      "descriptor_sha256": "44f09a89010b11794f53e0fec1c6011ec743e6a3c439622bacef0e17d89877ea",
-      "id": "croisement03-group-024"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-025/model.glb",
-      "model_sha256": "c92cdcca257889f672815102170d7b2e12d6577dcf09579c5e72e676ea8b97c7",
-      "descriptor": "3d-assets/croisement03/croisement03-group-025/asset.json",
-      "descriptor_sha256": "7c1403daf3d8ef0a1e162c2d6fdba221b0b0be820b8284a1b88631dfbae107a1",
-      "id": "croisement03-group-025"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-026/model.glb",
-      "model_sha256": "c71f75969093eebf77e1be2d347f2e4eb6b4a8959f7975fcc96de145191234ea",
-      "descriptor": "3d-assets/croisement03/croisement03-group-026/asset.json",
-      "descriptor_sha256": "cdb50ca878babb22e0a2c3f2fee28a337dca76552f809afcb2da5956ff5a4f38",
-      "id": "croisement03-group-026"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-027/model.glb",
-      "model_sha256": "ea794b8fbfe28cd716e2a0269782738c8bc1c2a2b7b04e3ce4c7db80282d6ead",
-      "descriptor": "3d-assets/croisement03/croisement03-group-027/asset.json",
-      "descriptor_sha256": "292148fc067d8d398e4f7628af001d731e69e32600488505d9bde831c51c06ac",
-      "id": "croisement03-group-027"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-028/model.glb",
@@ -199,25 +80,12 @@
       "id": "croisement03-group-030"
     },
     {
-      "model": "3d-assets/croisement03/croisement03-group-031/model.glb",
-      "model_sha256": "2c3db01eb2c25bdd51bdc1768b62067f868bfe543f59d05abbb06299cd9bf405",
-      "descriptor": "3d-assets/croisement03/croisement03-group-031/asset.json",
-      "descriptor_sha256": "597ca225c351975dddf1db2b37cf53c42c4ebb3467230cc90eb8c4d4b931a0f1",
-      "id": "croisement03-group-031"
-    },
-    {
-      "model": "3d-assets/croisement03/croisement03-group-032/model.glb",
-      "model_sha256": "f5904f2680fedb123ddae242f2f24158dda42e42394e9d7f56d86de71505d685",
-      "descriptor": "3d-assets/croisement03/croisement03-group-032/asset.json",
-      "descriptor_sha256": "575b9048c6f8efd42c77351dc3e0a2f352fb90c307263b6806f30034ebfb46f1",
-      "id": "croisement03-group-032"
-    },
-    {
       "model": "3d-assets/croisement03/croisement03-group-033/model.glb",
-      "model_sha256": "321ec7af72fc742b3784c44fefdd145478e8d96f1895685935b1518357f3f8f9",
+      "model_sha256": "e006e9e0f7902c2e4be0bebcd4f2afcfda1e36421b3b970ed55ee99047889490",
       "descriptor": "3d-assets/croisement03/croisement03-group-033/asset.json",
-      "descriptor_sha256": "e5455429707cdd1d0509c24f45c909c680476472e68a6a347d78594918e8d3a8",
-      "id": "croisement03-group-033"
+      "descriptor_sha256": "8857485ab4bc0ccd7111242cb17718ebb4df5de251854d0cfcf38962f6e27cbb",
+      "id": "croisement03-group-033",
+      "model_scene": "default"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-035/model.glb",
@@ -290,13 +158,6 @@
       "id": "croisement03-group-045"
     },
     {
-      "model": "3d-assets/croisement03/croisement03-group-048/model.glb",
-      "model_sha256": "8093cf9b52bfb2ade3470dc137b69df2c00f37d822ae7ab8d2a933857f15310e",
-      "descriptor": "3d-assets/croisement03/croisement03-group-048/asset.json",
-      "descriptor_sha256": "47ee8a744cd1a8431b279ecb8cfdec45a32ecee722f31a95bbb353c3a276721f",
-      "id": "croisement03-group-048"
-    },
-    {
       "model": "3d-assets/croisement03/croisement03-group-050/model.glb",
       "model_sha256": "5ba5df9710b14139a2c0c39d40a958fc556dad69ac80cc269caa107fa4df7382",
       "descriptor": "3d-assets/croisement03/croisement03-group-050/asset.json",
@@ -312,23 +173,23 @@
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-052/model.glb",
-      "model_sha256": "a48c5a8786ec0f1bfd20b09f663e1a06890a7ea1c0cf891e999e95a8c53b968e",
+      "model_sha256": "4c10aa8f497eed6245660ba60a1ff39538dadf0d294910cf16ca5e99d10cbf79",
       "descriptor": "3d-assets/croisement03/croisement03-group-052/asset.json",
-      "descriptor_sha256": "428c864744a907638f1e0cea65c9ec1f50ec6fcc53f692a68b6f55936a7e85d1",
+      "descriptor_sha256": "70cafffc028a5cf8957249f9573bd71dedcdfd5229e3e0dd44cfa9999111b086",
       "id": "croisement03-group-052"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-053/model.glb",
-      "model_sha256": "a8ba67773178ad174ba22a5c9fa26a21d5aa3ed49e1f940312b78836578c4323",
+      "model_sha256": "82206301b007203c31ca3e5a973b937bf77697dad3a3adc9806be36a232d23d6",
       "descriptor": "3d-assets/croisement03/croisement03-group-053/asset.json",
-      "descriptor_sha256": "2b04109d3194b4777f8662b3b12fef4483701398520aa0c7e6be249e3229c3a4",
+      "descriptor_sha256": "3d5678610a172fa7e99f95331b1fe7307eafdee1b6c28b8b66a784e46b4ac6c1",
       "id": "croisement03-group-053"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-054/model.glb",
-      "model_sha256": "590874edce84f01c382a005727d4249befa42f3eda972cfe264063a6d8a3e68c",
+      "model_sha256": "b6015c37b0b41728d4fea96b89946e327e9791d27c67d9f8ad36df9cbdba6de3",
       "descriptor": "3d-assets/croisement03/croisement03-group-054/asset.json",
-      "descriptor_sha256": "17c677a4e9e203c211b2b5ff6faf1a71c3615e52143f8845d294a4efcaadbe88",
+      "descriptor_sha256": "9c5da06aa64338cb806aca5c551586cc896a7e073f5f0880e129d82576c4f19c",
       "id": "croisement03-group-054"
     },
     {
@@ -508,23 +369,23 @@
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-094/model.glb",
-      "model_sha256": "9d8f806b3f2821ca2789417fed5a0ee097ddc064d87913ada6c0854c90e4c9f4",
+      "model_sha256": "14255fe42d6a395918dc3f04d35a8fe1c1ff638b7e8a010b345d8a4d9c894be2",
       "descriptor": "3d-assets/croisement03/croisement03-group-094/asset.json",
-      "descriptor_sha256": "3f17404a9fd01557bb92e0bfc25c361cf72d34e72bc05c68849a5d912093a063",
+      "descriptor_sha256": "5657efdc4b6c2dccbeeba6996486d25503fbdffd156f08ae7663ba4c2f054de2",
       "id": "croisement03-group-094"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-095/model.glb",
-      "model_sha256": "94216152069094d66ec172bae67f2c1fa4ae2003f8860735d08e90cd85ef404e",
+      "model_sha256": "26f3bcdc9848e3fb1f21a13972803a434d7f24f2526f210da8c95581591dbfa1",
       "descriptor": "3d-assets/croisement03/croisement03-group-095/asset.json",
-      "descriptor_sha256": "995124408ea51e4417f11f3779ac89c833762d70854fd5d1c0557d3d0fda1376",
+      "descriptor_sha256": "68e3c9d33d07c8b39814f250d041b215947274a220b3d824671bb712d6c72ca4",
       "id": "croisement03-group-095"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-096/model.glb",
-      "model_sha256": "d02fd2be6ba06e3fba23b4329dc1580d6aba532b81969372b875685dbf7acfd6",
+      "model_sha256": "8896977290618b94a907dfe34f75c6bf49a97f1225c793334ddc830f25b21b8c",
       "descriptor": "3d-assets/croisement03/croisement03-group-096/asset.json",
-      "descriptor_sha256": "1eee0aa5c42ce29c9cec50775246f3726bab6975904344b3a3bb537ca1c68f65",
+      "descriptor_sha256": "492b36b33fdac4af35ac09f4f467409739151457f2ef579f5319a0cbb6b56323",
       "id": "croisement03-group-096"
     },
     {
@@ -652,7 +513,7 @@
     {
       "id": "croisement03-stream-fallen-log",
       "descriptor": "3d-assets/croisement03/croisement03-stream-fallen-log/asset.json",
-      "descriptor_sha256": "e9fdf5b170269be7d716b848f7b20287f7153503f0103f7c7ea3aca6047836f3",
+      "descriptor_sha256": "566cb8a183e3b4b2bf6fe7e4ede986fc51765a03ea1f6e0e10746afe3305cac8",
       "model": "3d-assets/croisement03/croisement03-stream-fallen-log/model.glb",
       "model_sha256": "de741427559185cf70fda9ddbeede614c2aceecf2368f7af2f7b2266859a0920",
       "model_scene": "default"
@@ -660,7 +521,7 @@
     {
       "id": "croisement03-timber-bridge",
       "descriptor": "3d-assets/croisement03/croisement03-timber-bridge/asset.json",
-      "descriptor_sha256": "47654add948543113a45c530cbea0da81319fc6033474ddc3a365c32b17666ff",
+      "descriptor_sha256": "6bbecf5610e02c79132779b557b44f4d7b476c1482e3021af4b2649c759affb9",
       "model": "3d-assets/croisement03/croisement03-timber-bridge/model.glb",
       "model_sha256": "ae661c35e3b06214620f25e236b9202a3026a0366361be694e813d6d79fc96d6",
       "model_scene": "default"
@@ -676,7 +537,7 @@
     {
       "id": "croisement03-east-tree-rocks",
       "descriptor": "3d-assets/croisement03/croisement03-east-tree-rocks/asset.json",
-      "descriptor_sha256": "b6d41c6dfed4294e219b881accc3ca4e4d71f4bb91ecbb13ca7a0c07868abccc",
+      "descriptor_sha256": "f4193712f42a0f158c8761b53d524a83426d31584aa7f9b8c3410b5574986dc8",
       "model": "3d-assets/croisement03/croisement03-east-tree-rocks/model.glb",
       "model_sha256": "ad6af4541cf222306b5630230c6d0b716918a3670ebc403cd07f67fbe5ba5501",
       "model_scene": "default"
@@ -684,7 +545,7 @@
     {
       "id": "croisement03-southeast-stone-wall",
       "descriptor": "3d-assets/croisement03/croisement03-southeast-stone-wall/asset.json",
-      "descriptor_sha256": "c2734c77564a8aab1ea2365a58b0f3e44f2e4c915a28b2255a86abe476cfa244",
+      "descriptor_sha256": "4e20b007800acfec7cd5c7375b11acbb3d4bfd92d739ae7dedc884f5028b49ca",
       "model": "3d-assets/croisement03/croisement03-southeast-stone-wall/model.glb",
       "model_sha256": "b70bf09301d72b9e4366cc8cbcf6d2fabc0330d0064e4db9aabb22d43242c1e5",
       "model_scene": "default"
@@ -692,9 +553,605 @@
     {
       "id": "croisement03-tree-25",
       "descriptor": "3d-assets/croisement03/croisement03-tree-25/asset.json",
-      "descriptor_sha256": "fa6b2d324be40750f59fb12886a0b615f71337ac653502f2620124ab85a516c7",
+      "descriptor_sha256": "4e22e6c1b69cf7b52c69d83d76e6b23f82593f6be9665f71a4d7895132981f1c",
       "model": "3d-assets/croisement03/croisement03-tree-25/model.glb",
-      "model_sha256": "834dd8a2b112e377dca92fdd804a480fddedf73a0dbf6304a026e678a79b336f",
+      "model_sha256": "6187bf3a615bc159bd4713c343b68f1f0bae4ba7dcae5b38e70747c55ee332f6",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-12",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-12/asset.json",
+      "descriptor_sha256": "7720e12e7ba7c659ca72a29c1d105a9e7be6507b0754c4a07b9efafbcbd0b47b",
+      "model": "3d-assets/croisement03/croisement03-tree-12/model.glb",
+      "model_sha256": "b60f648c3db344931df5f985abb1a4267b9c31f9ab5c609f456cece08ce685be",
+      "model_scene": "Croisement03 Editor Export"
+    },
+    {
+      "id": "croisement03-tree-13",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-13/asset.json",
+      "descriptor_sha256": "4cd25ed87f2243f68a6ecd9a6d3a66ca30aac4fbf3da292ac218c1b854540edf",
+      "model": "3d-assets/croisement03/croisement03-tree-13/model.glb",
+      "model_sha256": "e571d6abb722a2b5c72c50246e64305428e9ce6e2e9452de301d7f7237097381",
+      "model_scene": "Croisement03 Editor Export"
+    },
+    {
+      "id": "croisement03-tree-14",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-14/asset.json",
+      "descriptor_sha256": "4cd3d60eefb105c7198f6d329ebcee63c513e5b30ef2d08bc8b27441a86cb18e",
+      "model": "3d-assets/croisement03/croisement03-tree-14/model.glb",
+      "model_sha256": "34411e80f66cb605cb8ab2efb5b16b08de3693649ff9a6892a5835d6b3452aa4",
+      "model_scene": "Croisement03 Editor Export"
+    },
+    {
+      "id": "croisement03-native-arbre06",
+      "descriptor": "3d-assets/croisement03-native-arbre06/asset.json",
+      "model": "3d-assets/croisement03-native-arbre06/model.glb",
+      "descriptor_sha256": "037334a82f90a9482c9846226b168b412507c544c848bc7ba49016e9296666bf",
+      "model_sha256": "ef07c718b9ad5d0303361fad0343ed18e96fc6c5d1af64b9b2fe3674f1eb4f1b",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "63ab8224c782c02a5e400159220f06097e491ff2010b5f941429e6cfd5595f78"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/01.png",
+          "sha256": "87eb0cd501b27916f7ddf4b9ad8515a058e5868df6ca13df5b37ecca9be96325"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/02.png",
+          "sha256": "ea8f63ca1534d4634cf679b871929f580447b45ce9aee9985a714e6560fa3064"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/03.png",
+          "sha256": "63d1fa6e10d799494e766b967a418b7278f1b536408f9eabd8963f6169770165"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/04.png",
+          "sha256": "8d4d5a0b298b7091f84a9f6ccf7606c4f3f3a681d9cb4a7073048cbc5511741e"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/05.png",
+          "sha256": "670592efe86e6324df295390129ddf61d89f7a5ca3896eebe1a374ce9b468cce"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/06.png",
+          "sha256": "8e26deb70a5956e5e36a81970d3e3ad9acfcc89a173751a4a05e20e62e414daa"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/07.png",
+          "sha256": "04d7a6dcac70f3d8728bdfc3f0021f0c1f2438017dbf8ba9659812e90c33f036"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/08.png",
+          "sha256": "8e26deb70a5956e5e36a81970d3e3ad9acfcc89a173751a4a05e20e62e414daa"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/09.png",
+          "sha256": "670592efe86e6324df295390129ddf61d89f7a5ca3896eebe1a374ce9b468cce"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/10.png",
+          "sha256": "8d4d5a0b298b7091f84a9f6ccf7606c4f3f3a681d9cb4a7073048cbc5511741e"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/11.png",
+          "sha256": "63d1fa6e10d799494e766b967a418b7278f1b536408f9eabd8963f6169770165"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/12.png",
+          "sha256": "ea8f63ca1534d4634cf679b871929f580447b45ce9aee9985a714e6560fa3064"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/WaitingUprightBored/13.png",
+          "sha256": "87eb0cd501b27916f7ddf4b9ad8515a058e5868df6ca13df5b37ecca9be96325"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre06.rhs.d/manifest.json",
+          "sha256": "083d97e7fc66e685b3ad5b76f3e43529dcf5474acd4d1364dc620ec08a790dea"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre01",
+      "descriptor": "3d-assets/croisement03-native-arbre01/asset.json",
+      "model": "3d-assets/croisement03-native-arbre01/model.glb",
+      "descriptor_sha256": "f840085b1bd891cd9788e5048baa6a4bb031dedb752fac51194775b24675c290",
+      "model_sha256": "f24b3294e7a835d401e69f71117e893ada4efddd186bb440e3fc510e2ea301b8",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "fe645482dddbb8a403205c3d3f3b7e012bca5560cc1c55a5e318ee01579e1d3d"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/01.png",
+          "sha256": "633bf7e9b71a584037e998f1a66b87501b594edc7afeea326e847fc5aae7d730"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/02.png",
+          "sha256": "f5161b2db775bbc0c9eb92364886720b23b2c2449ba9318ce026c6ed60eb27da"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/03.png",
+          "sha256": "d3aa455e95e51fe134643e82a8b24edbdd05e5d27f6279cc3a770e6b2d16e6f3"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/04.png",
+          "sha256": "bc0f6c24b32048fc34bb9f0f2741c6bf6bd2c2a70faf46484a02c4cbdc2052c2"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/05.png",
+          "sha256": "a82223d3796cc2412b350e5a7e54323c2b7dc93669a373c2a98c63af1fe00330"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/06.png",
+          "sha256": "18c13bc88bb92c0faa339b2d9350577b4a0ced20ea5f4406db6bd27c6ebe216d"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/07.png",
+          "sha256": "90591964127eb32d024c724cb8e7fadf42fa098b84e4253c89dadbf90caddb08"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/08.png",
+          "sha256": "18c13bc88bb92c0faa339b2d9350577b4a0ced20ea5f4406db6bd27c6ebe216d"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/09.png",
+          "sha256": "a82223d3796cc2412b350e5a7e54323c2b7dc93669a373c2a98c63af1fe00330"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/10.png",
+          "sha256": "bc0f6c24b32048fc34bb9f0f2741c6bf6bd2c2a70faf46484a02c4cbdc2052c2"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/11.png",
+          "sha256": "d3aa455e95e51fe134643e82a8b24edbdd05e5d27f6279cc3a770e6b2d16e6f3"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/12.png",
+          "sha256": "f5161b2db775bbc0c9eb92364886720b23b2c2449ba9318ce026c6ed60eb27da"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/WaitingUprightBored/13.png",
+          "sha256": "633bf7e9b71a584037e998f1a66b87501b594edc7afeea326e847fc5aae7d730"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre01.rhs.d/manifest.json",
+          "sha256": "b030e7d65660010eb078db7beaf312014a9f85f53541e05422a10175d4395c16"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre02",
+      "descriptor": "3d-assets/croisement03-native-arbre02/asset.json",
+      "model": "3d-assets/croisement03-native-arbre02/model.glb",
+      "descriptor_sha256": "8dc41ddf8e72a3068bcdb5ae36b0c0adc3b628b99f1fd401720fc63f57ced254",
+      "model_sha256": "7c81b199658fceeb47f62dd3ab3cf0b913e3af31f2501831007b8bdfc0d296ff",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "934bcf5bbfc0382eb30aa149ae6ae309e2aa4919a9bb4406b139259baf615764"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/01.png",
+          "sha256": "39197f14a7091184e3d425db446108226e6b29265afabd771d9ab5d30de18eff"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/02.png",
+          "sha256": "3a120013362a278d30e288e82fd9fb1c97ec60312a9c22f257d5efdd3be65a03"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/03.png",
+          "sha256": "cc089b208fa41cb572273ad677b283133ebbafade1030535f8439aaf1d3df00b"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/04.png",
+          "sha256": "0eae80dc4bc56d2a68d15bbd741abacf53b4b17d09594f346de1080615f182cd"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/05.png",
+          "sha256": "fd2225579f09ee7ae6f43df455f2a53a5730971e2c7aa902fe0bff9c71bc33bf"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/06.png",
+          "sha256": "5f7c3252207e344bdfc2400ab40be6768cea5f48fcf8adc5096d5e5768515327"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/07.png",
+          "sha256": "d8fd9db7ab3322dd665afd8d67106110bcfc14cf1535a956684d4a15a3233a8f"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/08.png",
+          "sha256": "5f7c3252207e344bdfc2400ab40be6768cea5f48fcf8adc5096d5e5768515327"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/09.png",
+          "sha256": "fd2225579f09ee7ae6f43df455f2a53a5730971e2c7aa902fe0bff9c71bc33bf"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/10.png",
+          "sha256": "0eae80dc4bc56d2a68d15bbd741abacf53b4b17d09594f346de1080615f182cd"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/11.png",
+          "sha256": "cc089b208fa41cb572273ad677b283133ebbafade1030535f8439aaf1d3df00b"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/12.png",
+          "sha256": "3a120013362a278d30e288e82fd9fb1c97ec60312a9c22f257d5efdd3be65a03"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/WaitingUprightBored/13.png",
+          "sha256": "39197f14a7091184e3d425db446108226e6b29265afabd771d9ab5d30de18eff"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre02.rhs.d/manifest.json",
+          "sha256": "8513040b072734f40006cff9d39e12dbbe43beb1a59254cdda5362cf68fe02da"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre03",
+      "descriptor": "3d-assets/croisement03-native-arbre03/asset.json",
+      "model": "3d-assets/croisement03-native-arbre03/model.glb",
+      "descriptor_sha256": "d5503ac7b29a6c9f323354468ef7d86a25221dd52c12cba47157c4833efe1cfe",
+      "model_sha256": "64dc1f055984d061ae9b2533d2cbac5f52199ded7d10eddbdcfaf06377f85a4c",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "5e48089606a3cf5e64ad9e4407cf2faddbc5193ab57aa5e1a59196f554c9c4db"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/01.png",
+          "sha256": "79e0f347911ab35b7bc3f499cd5295a9c39029ba15e49512925910810ed8141d"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/02.png",
+          "sha256": "9b477f5f37474b2632559cedc6b8f5d9815f0364abcce53883b4fd775beb2acc"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/03.png",
+          "sha256": "4d7431a204e7cb1010cddb78cf97425647166a732636cca2a7952e3873acab66"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/04.png",
+          "sha256": "92e3152628feb786c274d26909234588af22848a21e360a39dcb03e706748487"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/05.png",
+          "sha256": "3c5912003ebb90290d430c3918c3b74b630d724ec39075efa0a921e5d9aa4702"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/06.png",
+          "sha256": "b5d00c44cd57ffc8d9adb2af1b236cac7252c06440060cbcb546eff75b96ed04"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/07.png",
+          "sha256": "38f9642f957f66d2c56fb74eb1b10a99c43fd5c259529ac213c5ec52b904c935"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/08.png",
+          "sha256": "b5d00c44cd57ffc8d9adb2af1b236cac7252c06440060cbcb546eff75b96ed04"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/09.png",
+          "sha256": "3c5912003ebb90290d430c3918c3b74b630d724ec39075efa0a921e5d9aa4702"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/10.png",
+          "sha256": "92e3152628feb786c274d26909234588af22848a21e360a39dcb03e706748487"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/11.png",
+          "sha256": "4d7431a204e7cb1010cddb78cf97425647166a732636cca2a7952e3873acab66"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/12.png",
+          "sha256": "9b477f5f37474b2632559cedc6b8f5d9815f0364abcce53883b4fd775beb2acc"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/WaitingUprightBored/13.png",
+          "sha256": "79e0f347911ab35b7bc3f499cd5295a9c39029ba15e49512925910810ed8141d"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre03.rhs.d/manifest.json",
+          "sha256": "809293695288132820e040d8e65f0cb1ab4d56e525b314b8f276aa757f5d7983"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre04",
+      "descriptor": "3d-assets/croisement03-native-arbre04/asset.json",
+      "model": "3d-assets/croisement03-native-arbre04/model.glb",
+      "descriptor_sha256": "09f8e090ac9f1e377e5d22bdfb7c788ff7b31a88047716b531d37a41c9eb197f",
+      "model_sha256": "55b714eda2923d697ac1d6ff7f4e4ba6e15f4cbd289fa003341c913ceb95dcd5",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "7318f8b5c07b5f26c76e40d0f673383888c2797ce3af001d4a63e6dbad5e02b6"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/01.png",
+          "sha256": "bf4aef78f6a9100a8d7e515dfad62f1277b84211c6458e5d500afcdf2ac77e84"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/02.png",
+          "sha256": "97228ec952d4adae6b46c1d1dbe67771152f4b5bd703e8c1e7e09682f519f65b"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/03.png",
+          "sha256": "0aebf34a020069fa5946cffd889986e45405d75b1798e83ea1f87a239a4b4ad4"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/04.png",
+          "sha256": "5fa495793ffa2dbca31343c38828ee7a8ed11f61aa11f292180c85bfcc48f58b"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/05.png",
+          "sha256": "ae2f3d2d0e3fa763cbe2e37154da4d254b131b785151238cb66768f12a2a0ed9"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/06.png",
+          "sha256": "ceb425921ceb891e90f789d97e28ab6bc3e20bde10d734317930515021648506"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/07.png",
+          "sha256": "6162c930a4544cfcc8e5484e0884c813bb2797785e4e4e5f12ddd24b7427d2d8"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/08.png",
+          "sha256": "ceb425921ceb891e90f789d97e28ab6bc3e20bde10d734317930515021648506"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/09.png",
+          "sha256": "ae2f3d2d0e3fa763cbe2e37154da4d254b131b785151238cb66768f12a2a0ed9"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/10.png",
+          "sha256": "5fa495793ffa2dbca31343c38828ee7a8ed11f61aa11f292180c85bfcc48f58b"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/11.png",
+          "sha256": "0aebf34a020069fa5946cffd889986e45405d75b1798e83ea1f87a239a4b4ad4"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/12.png",
+          "sha256": "97228ec952d4adae6b46c1d1dbe67771152f4b5bd703e8c1e7e09682f519f65b"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/WaitingUprightBored/13.png",
+          "sha256": "bf4aef78f6a9100a8d7e515dfad62f1277b84211c6458e5d500afcdf2ac77e84"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre04.rhs.d/manifest.json",
+          "sha256": "57a16d7ab4433cb0eb640b7c61cd9edd4c1e4023605b527244b5f409b44ef40a"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre07",
+      "descriptor": "3d-assets/croisement03-native-arbre07/asset.json",
+      "model": "3d-assets/croisement03-native-arbre07/model.glb",
+      "descriptor_sha256": "58d86adfadda757cf85d557f0f10a7bbf3372f4bd60f9e86871ee254b7a22fa3",
+      "model_sha256": "7fa110ef721ba419e589cb1ebfa8d5ebe697211d9a73cb17799214addec82b65",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "e5f89ed3489734ef7c65315c71a0dedb5cc9f94a072df042fcc3b41543d58daa"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/01.png",
+          "sha256": "e25cc06e9f94db483c76b2e7c25ef47f486ecb97b0f89a533b19957c2f8fbb68"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/02.png",
+          "sha256": "7cfce98ec8035ca37f3a571e88144fdc049438b04b166d8dda37076d989d6783"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/03.png",
+          "sha256": "a6d457ebd6d497e33d75372fa6f81978f69fb0adb980e9fbb93bbac093b9b1ae"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/04.png",
+          "sha256": "56e16e3e8dfe171acfa48f082f667b67f166a163665610919b963891daa3a9aa"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/05.png",
+          "sha256": "a12fe99a3781d9c5bf9ac5a7d28856c44ba48f6118c99ff75c89edcfcfdcbfb9"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/06.png",
+          "sha256": "ce0c1a35a77b724d591d3937bfda3f908ea4a58a7f7ef8d80fd76455d6d5c989"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/07.png",
+          "sha256": "76dd57ce02c8a44ef1c24241a067f63dfd0fa5c41a90ed6111da745957b471db"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/08.png",
+          "sha256": "ce0c1a35a77b724d591d3937bfda3f908ea4a58a7f7ef8d80fd76455d6d5c989"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/09.png",
+          "sha256": "a12fe99a3781d9c5bf9ac5a7d28856c44ba48f6118c99ff75c89edcfcfdcbfb9"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/10.png",
+          "sha256": "56e16e3e8dfe171acfa48f082f667b67f166a163665610919b963891daa3a9aa"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/11.png",
+          "sha256": "a6d457ebd6d497e33d75372fa6f81978f69fb0adb980e9fbb93bbac093b9b1ae"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/12.png",
+          "sha256": "7cfce98ec8035ca37f3a571e88144fdc049438b04b166d8dda37076d989d6783"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/WaitingUprightBored/13.png",
+          "sha256": "e25cc06e9f94db483c76b2e7c25ef47f486ecb97b0f89a533b19957c2f8fbb68"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre07.rhs.d/manifest.json",
+          "sha256": "e03d0ab49ee5f22bb73f5e8e6aef224ebb69e3fd7cc291a2b0d5b15b0e3c2cc7"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre08",
+      "descriptor": "3d-assets/croisement03-native-arbre08/asset.json",
+      "model": "3d-assets/croisement03-native-arbre08/model.glb",
+      "descriptor_sha256": "75d0548375546f8c71306e22c767cba25ac37f0cc121f8847044cf79c829cd25",
+      "model_sha256": "040867c202ce66a21802c5940fddbd13f7557865c04ea31702776fce2f9b9b2a",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "8612d0460177bf2ebfa7d4a78c3a60cfecf6e2e256d4c19331c57bfd3a0c9b0d"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/01.png",
+          "sha256": "03a0d9e6c469c97fc88b80903ec19d68d89cf24cc09ed77c9a3e412454420fec"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/02.png",
+          "sha256": "324c64a1251dcf6d7e2a028dc35dbef9933f8d432af04299482a79c6d83d8c34"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/03.png",
+          "sha256": "e63d0822c0574dc1c7941f5881e0bdc0114e4aa7f5f43c20d88543fb2542caa7"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/04.png",
+          "sha256": "0853cd2a6795cafd02d9ad8bb46483190d4e71cef5ca5f2a6d091e60169ee0aa"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/05.png",
+          "sha256": "0d99d6e7154cf7fa8caf9b1369d27542248a8e5573237b7c594f5ae989d5b2a1"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/06.png",
+          "sha256": "f87361298c2ee7da6e3bce4c7c9c3267cb7c186c2aa0df5e1ca11404798a7cab"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/07.png",
+          "sha256": "e52c0babbb057361bf83e20ab9e82f6eb86bfe0396b2fc06aaa29aeceecfab8b"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/08.png",
+          "sha256": "f87361298c2ee7da6e3bce4c7c9c3267cb7c186c2aa0df5e1ca11404798a7cab"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/09.png",
+          "sha256": "0d99d6e7154cf7fa8caf9b1369d27542248a8e5573237b7c594f5ae989d5b2a1"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/10.png",
+          "sha256": "0853cd2a6795cafd02d9ad8bb46483190d4e71cef5ca5f2a6d091e60169ee0aa"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/11.png",
+          "sha256": "e63d0822c0574dc1c7941f5881e0bdc0114e4aa7f5f43c20d88543fb2542caa7"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/12.png",
+          "sha256": "324c64a1251dcf6d7e2a028dc35dbef9933f8d432af04299482a79c6d83d8c34"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/WaitingUprightBored/13.png",
+          "sha256": "03a0d9e6c469c97fc88b80903ec19d68d89cf24cc09ed77c9a3e412454420fec"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre08.rhs.d/manifest.json",
+          "sha256": "a9198c470144908a6b8a76c92e6402d4d07de877c77b2929e8a8781b9dc2b09d"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre09",
+      "descriptor": "3d-assets/croisement03-native-arbre09/asset.json",
+      "model": "3d-assets/croisement03-native-arbre09/model.glb",
+      "descriptor_sha256": "23f2d1f0dcf1f39654bd8aa20e119333a9e611bc1a52f4baa2756af56fa2bc18",
+      "model_sha256": "946dc3b2e5d07375ef37d546abf48893c8586034dc46992f7f3857ecacb76823",
+      "model_scene": "default",
+      "resources": [
+        {
+          "path": "scenery/croisement03-native-arbre09.rhs.d/WaitingUprightBored/00.png",
+          "sha256": "a42c8eabd5c31793d92180aa181cd43dbea2f31b7598fd89139b4e0927f86a05"
+        },
+        {
+          "path": "scenery/croisement03-native-arbre09.rhs.d/manifest.json",
+          "sha256": "189831ca851f21a4e68999064b6bc51d8e966a21b784ba11068007c1d089593f"
+        }
+      ]
+    },
+    {
+      "id": "croisement03-tree-02",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-02/asset.json",
+      "descriptor_sha256": "a12caaf7d3feece8ff5578b1e18ee9a9c6ba697d69739ed01c0557cb985fb3e1",
+      "model": "3d-assets/croisement03/croisement03-tree-02/model.glb",
+      "model_sha256": "b2f438e86da42200712400d9567cecf35317568860e5b8846263364b9bfc7034",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-03",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-03/asset.json",
+      "descriptor_sha256": "84f980fd2a7521eba824161ce2bb1764807018dedfc4cd999608ebf468313b22",
+      "model": "3d-assets/croisement03/croisement03-tree-03/model.glb",
+      "model_sha256": "90eff4f62ea6b3eda9d8bdbdc1d8801efaa680ccd14df37cda9380c4fd22fdc9",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-04",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-04/asset.json",
+      "descriptor_sha256": "11fb39ce5a5b9bebb4499b1d20d17c2f9eefebc03dba5e1d05196103da777b1e",
+      "model": "3d-assets/croisement03/croisement03-tree-04/model.glb",
+      "model_sha256": "9d9bbe712700b5d6bafa587e6ebe88a575443aebf4cbf63cb1acc9d6b3ac1acb",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-05",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-05/asset.json",
+      "descriptor_sha256": "cf319b14afd5d1b4029d9dc821e996bc991c2fc3366cb77ce42a799e1a43d639",
+      "model": "3d-assets/croisement03/croisement03-tree-05/model.glb",
+      "model_sha256": "f42e468c9cf5be4998746ad120ff6d2a0f83ddb1cfb82013a126f1db81c46652",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-06",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-06/asset.json",
+      "descriptor_sha256": "d41a669fab5f5f3a574eccc7494f59d1d7f42c6c7a9562f56e3e324259f0100f",
+      "model": "3d-assets/croisement03/croisement03-tree-06/model.glb",
+      "model_sha256": "89de519153d017beae6be6aba234161bd203bc55784463e9e3da57175c91e4bd",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-07",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-07/asset.json",
+      "descriptor_sha256": "9958161af23bd6a6318c63153f0208cab03e50cb8a8fef28a34f4ddbc14c3fe9",
+      "model": "3d-assets/croisement03/croisement03-tree-07/model.glb",
+      "model_sha256": "551c10ad23ba373325c7c44cd876e5270112ddf9068f1f603cec9c716ea73f14",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-08",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-08/asset.json",
+      "descriptor_sha256": "7a800288e1ba8692315de2cbc4aadaaed3bbd7b7aed588f17723de36d4f79827",
+      "model": "3d-assets/croisement03/croisement03-tree-08/model.glb",
+      "model_sha256": "1327e7c0d08019db89a13f6c5c42c0077f637b8da8832b920c6f1c4d0e2c608a",
+      "model_scene": "default"
+    },
+    {
+      "id": "croisement03-tree-09",
+      "descriptor": "3d-assets/croisement03/croisement03-tree-09/asset.json",
+      "descriptor_sha256": "e9ccbcf9442544057b4adce59ba807b760757609d339ddf4ec7a7daac87afd5b",
+      "model": "3d-assets/croisement03/croisement03-tree-09/model.glb",
+      "model_sha256": "d955d9276654d23632b5a8da00f0ead47da6da15342130c7048831e3a4107aa7",
       "model_scene": "default"
     }
   ],
@@ -714,78 +1171,6 @@
       ]
     },
     {
-      "id": "group-006",
-      "transform": {
-        "dx": 202,
-        "dy": 232.29845672217365,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-006"
-      ]
-    },
-    {
-      "id": "group-007",
-      "transform": {
-        "dx": 294,
-        "dy": 223.1212337405569,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-007"
-      ]
-    },
-    {
-      "id": "group-008",
-      "transform": {
-        "dx": 439,
-        "dy": 189.85380043219624,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-008"
-      ]
-    },
-    {
-      "id": "group-009",
-      "transform": {
-        "dx": 405,
-        "dy": 191.5745297412494,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-009"
-      ]
-    },
-    {
-      "id": "group-010",
-      "transform": {
-        "dx": 459,
-        "dy": 185.83876537773892,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-010"
-      ]
-    },
-    {
-      "id": "group-011",
-      "transform": {
-        "dx": 517,
-        "dy": 220.82692799515272,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-011"
-      ]
-    },
-    {
       "id": "group-012",
       "transform": {
         "dx": 501,
@@ -795,90 +1180,6 @@
       },
       "assets": [
         "croisement03-group-012"
-      ]
-    },
-    {
-      "id": "group-013",
-      "transform": {
-        "dx": 577,
-        "dy": 192.72168261395146,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-013"
-      ]
-    },
-    {
-      "id": "group-014",
-      "transform": {
-        "dx": 563,
-        "dy": 186.98591825044102,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-014"
-      ]
-    },
-    {
-      "id": "group-015",
-      "transform": {
-        "dx": 677,
-        "dy": 244.91713832189666,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-015"
-      ]
-    },
-    {
-      "id": "group-016",
-      "transform": {
-        "dx": 660,
-        "dy": 253.52078486716235,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-016"
-      ]
-    },
-    {
-      "id": "group-017",
-      "transform": {
-        "dx": 692,
-        "dy": 250.07932624905607,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-017"
-      ]
-    },
-    {
-      "id": "group-018",
-      "transform": {
-        "dx": 774,
-        "dy": 198.45744697746193,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-018"
-      ]
-    },
-    {
-      "id": "group-019",
-      "transform": {
-        "dx": 799,
-        "dy": 162.89570792369707,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-019"
       ]
     },
     {
@@ -918,54 +1219,6 @@
       ]
     },
     {
-      "id": "group-024",
-      "transform": {
-        "dx": 1006,
-        "dy": 187.55949468679205,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-024"
-      ]
-    },
-    {
-      "id": "group-025",
-      "transform": {
-        "dx": 986,
-        "dy": 180.10300101422845,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-025"
-      ]
-    },
-    {
-      "id": "group-026",
-      "transform": {
-        "dx": 1136,
-        "dy": 127.33396886993222,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-026"
-      ]
-    },
-    {
-      "id": "group-027",
-      "transform": {
-        "dx": 1124,
-        "dy": 130.20185105168744,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-027"
-      ]
-    },
-    {
       "id": "group-028",
       "transform": {
         "dx": 1199,
@@ -999,30 +1252,6 @@
       },
       "assets": [
         "croisement03-group-030"
-      ]
-    },
-    {
-      "id": "group-031",
-      "transform": {
-        "dx": 1065,
-        "dy": 83.74215970725272,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-031"
-      ]
-    },
-    {
-      "id": "group-032",
-      "transform": {
-        "dx": 1090,
-        "dy": 88.90434763441213,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-032"
       ]
     },
     {
@@ -1155,18 +1384,6 @@
       },
       "assets": [
         "croisement03-group-045"
-      ]
-    },
-    {
-      "id": "group-048",
-      "transform": {
-        "dx": 1043,
-        "dy": 96.93441774332678,
-        "dz": 0,
-        "rot_deg": 0
-      },
-      "assets": [
-        "croisement03-group-048"
       ]
     },
     {
@@ -1940,6 +2157,241 @@
         "dx": 1275.8089599609375,
         "dy": 771.0651328923077,
         "dz": -0.00021434837991395227,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-12",
+      "transform": {
+        "dx": 997.3848876953125,
+        "dy": 202.2451029453653,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-tree-12"
+      ]
+    },
+    {
+      "id": "croisement03-tree-13",
+      "transform": {
+        "dx": 1065.181884765625,
+        "dy": 96.77728286572902,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-tree-13"
+      ]
+    },
+    {
+      "id": "croisement03-tree-14",
+      "transform": {
+        "dx": 1125.2333984375,
+        "dy": 151.19041109036914,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-tree-14"
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre06",
+      "transform": {
+        "dx": 915,
+        "dy": 200,
+        "dz": 100,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre06"
+      ]
+    },
+    {
+      "id": "croisement03-native-arbre01",
+      "transform": {
+        "dx": 1259,
+        "dy": 811,
+        "dz": 100,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre01"
+      ],
+      "idMode": "group"
+    },
+    {
+      "id": "croisement03-native-arbre02",
+      "transform": {
+        "dx": 904,
+        "dy": 581,
+        "dz": 100,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre02"
+      ],
+      "idMode": "group"
+    },
+    {
+      "id": "croisement03-native-arbre03",
+      "transform": {
+        "dx": 1247,
+        "dy": 440,
+        "dz": 100,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre03"
+      ],
+      "idMode": "group"
+    },
+    {
+      "id": "croisement03-native-arbre04",
+      "transform": {
+        "dx": 348,
+        "dy": 806,
+        "dz": 50,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre04"
+      ],
+      "idMode": "group"
+    },
+    {
+      "id": "croisement03-native-arbre07",
+      "transform": {
+        "dx": 579,
+        "dy": 200,
+        "dz": 100,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre07"
+      ],
+      "idMode": "group"
+    },
+    {
+      "id": "croisement03-native-arbre08",
+      "transform": {
+        "dx": 200,
+        "dy": 300,
+        "dz": 150,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre08"
+      ],
+      "idMode": "group"
+    },
+    {
+      "id": "croisement03-native-arbre09",
+      "transform": {
+        "dx": 574,
+        "dy": 690,
+        "dz": 40,
+        "rot_deg": 0
+      },
+      "assets": [
+        "croisement03-native-arbre09"
+      ],
+      "idMode": "group"
+    },
+    {
+      "id": "croisement03-tree-02",
+      "assets": [
+        "croisement03-tree-02"
+      ],
+      "transform": {
+        "dx": 217.1024169921875,
+        "dy": 230.74214402282038,
+        "dz": -0.053250263911418315,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-03",
+      "assets": [
+        "croisement03-tree-03"
+      ],
+      "transform": {
+        "dx": 325.4647216796875,
+        "dy": 227.64171902621763,
+        "dz": -0.14377247910754773,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-04",
+      "assets": [
+        "croisement03-tree-04"
+      ],
+      "transform": {
+        "dx": 411.5000305175781,
+        "dy": 195.15945248509826,
+        "dz": 0,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-05",
+      "assets": [
+        "croisement03-tree-05"
+      ],
+      "transform": {
+        "dx": 538,
+        "dy": 199.06239087517594,
+        "dz": 0,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-06",
+      "assets": [
+        "croisement03-tree-06"
+      ],
+      "transform": {
+        "dx": 591.2794189453125,
+        "dy": 200.80176211857702,
+        "dz": 0,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-07",
+      "assets": [
+        "croisement03-tree-07"
+      ],
+      "transform": {
+        "dx": 668.7724609375,
+        "dy": 251.39311876024883,
+        "dz": 0,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-08",
+      "assets": [
+        "croisement03-tree-08"
+      ],
+      "transform": {
+        "dx": 775,
+        "dy": 159.20534009767724,
+        "dz": 0,
+        "rot_deg": 0
+      }
+    },
+    {
+      "id": "croisement03-tree-09",
+      "assets": [
+        "croisement03-tree-09"
+      ],
+      "transform": {
+        "dx": 785.5006103515625,
+        "dy": 160.239661131124,
+        "dz": 0,
         "rot_deg": 0
       }
     }
