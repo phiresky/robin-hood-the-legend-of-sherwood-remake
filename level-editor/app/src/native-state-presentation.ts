@@ -474,6 +474,10 @@ export class NativeStatePresentation {
   get ready() {
     return !!this.contract;
   }
+  get cameraElevation() {
+    if (!this.contract) throw new Error("Native artwork preview is not loaded");
+    return this.contract.camera_elevation_deg;
+  }
   get tick() {
     return this.currentTick;
   }

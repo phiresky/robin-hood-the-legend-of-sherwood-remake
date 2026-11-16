@@ -78,7 +78,7 @@ def main():
   for mode in ('textured','solid'):
    sheet=Image.new('RGB',(1536,768),'#333333')
    for i in range(8):
-    im=Image.open(O/'views'/f'view-{i}-{mode}.png').convert('RGBA');bg=Image.new('RGBA',im.size,'#333333');bg.alpha_composite(im);sheet.paste(bg.convert('RGB'),((i%4)*384,(i//4)*384))
+    im=Image.open(O/'views'/f'view-{i}-{mode}.png').convert('RGBA');bg=Image.new('RGBA',im.size,'#112b3b');bg.alpha_composite(im);sheet.paste(bg.convert('RGB'),((i%4)*384,(i//4)*384))
    sheet.save(O/f'{mode}8.png')
   assert sha(O/'worker.blend')==modelhash;assert all(sha(Path(p))==h for p,h in pins.items());size=sum(p.stat().st_size for p in O.rglob('*') if p.is_file());assert size<32*1024**2
   write_json(O/'receipt.json',dict(status='Private full-bank support prototype; visual and source-neighbor guards pending',model_sha256=modelhash,input_hashes=pins,owned_nodes=[52,53,54],unchanged_context_nodes=[94,95,96,97],seed_pixels=int(seed.sum()),assigned_pixels=sum(map(len,assignments.values())),seed_misses=misses,assigned_face_count=len(assignments),bytes=size,limits=['Native bank source seeds are proposals, not final source ownership.','Coarse complete side walls retain shelf planes but rock strata and ivy separation still require refinement.','Source tree first-hit constraints and native exact-camera comparison are pending.','No gameplay or canonical data written.']))

@@ -726,8 +726,8 @@ export class EditorViewport {
     }
   }
   setNativePhysicalReceiver(enabled: boolean) {
-    if (enabled && !this.physicalNativeEffectsEnabled)
-      throw new Error("Enable 3D effects before selecting the refined receiver");
+    if (enabled && !this.currentNativeArt.ready)
+      throw new Error("Load source-bound artwork before selecting the refined receiver");
     this.physicalNativeReceiverEnabled = enabled;
     try {
       this.nativeSurface?.update(this.nativePreviewPixels());
@@ -765,19 +765,16 @@ export class EditorViewport {
     if (this.stateDelivery.ready && this.stateDelivery.mode === "native-remainder")
       return this.deliveredRemainderPixels();
     let snapshot = this.currentNativeArt.loopDrawSnapshot.bind(this.currentNativeArt);
-    if (this.physicalNativeEffectsEnabled) {
-      if (!this.renderer || !this.physicalNativeEffects)
-        throw new Error("Physical effect preview is not ready");
+    if (this.physicalNativeEffectsEnabled || this.physicalNativeReceiverEnabled) {
+      if (!this.renderer || (this.physicalNativeEffectsEnabled && !this.physicalNativeEffects))
+        throw new Error("Native receiver or physical effect preview is not ready");
       let source = snapshot();
       if (this.physicalNativeReceiverEnabled) {
         const document = this.bindings.document();
-        if (
-          !document ||
-          document.camera.elevation_deg !== this.physicalNativeEffects.cameraElevation
-        )
+        if (!document || document.camera.elevation_deg !== this.currentNativeArt.cameraElevation)
           throw new Error("Refined receiver camera differs from source effect camera");
         const excluded: THREE.Object3D[] = [];
-        if (this.loopStaticReplacements) {
+        if (this.physicalNativeEffectsEnabled && this.loopStaticReplacements) {
           verifyStaticReplacementRows(this.loopStaticReplacements, document);
           for (const replacement of this.loopStaticReplacements) {
             const view = this.partViews.get(replacement.object_id);
@@ -814,7 +811,9 @@ export class EditorViewport {
           for (const { mesh, tinted } of materials) mesh.material = tinted;
         }
       }
-      const sampled = this.physicalNativeEffects.sample(this.renderer, source);
+      const sampled = this.physicalNativeEffectsEnabled
+        ? this.physicalNativeEffects!.sample(this.renderer, source)
+        : source;
       // A separate image revision prevents cached artwork surviving the preview toggle.
       const imageRevision = --this.physicalNativeImageRevision;
       snapshot = () => ({ ...sampled, revision: imageRevision });

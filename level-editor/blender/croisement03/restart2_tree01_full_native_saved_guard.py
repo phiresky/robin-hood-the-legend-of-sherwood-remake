@@ -17,18 +17,36 @@ def main():
  from mathutils.geometry import barycentric_transform
  sys.path.insert(0,str(R/'level-editor/refinement'))
  from render_slots import acquire,release
- p=argparse.ArgumentParser();p.add_argument('--model',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);a.model=a.model.resolve();a.output=a.output.resolve();assert a.model.is_file() and not a.output.exists();pins={};S=math.sin(math.radians(35));C=math.cos(math.radians(35));ray=Vector((0,-C,S));epsilon=1e-5
+ p=argparse.ArgumentParser();p.add_argument('--model',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--source-packet',type=Path);p.add_argument('--placement-receipt',type=Path);p.add_argument('--pool',type=Path);a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);a.model=a.model.resolve();a.output=a.output.resolve();assert a.model.is_file() and not a.output.exists();pins={};S=math.sin(math.radians(35));C=math.cos(math.radians(35));ray=Vector((0,-C,S));epsilon=1e-5
  def pin(path):pins[str(path)]=sha(path);return path
- placement=json.loads(pin(W/'tree01-full-native-placement-v2/receipt.json').read_text());source=json.loads(pin(W/'tree01-bark-completeness-v2/receipt.json').read_text());pin(Path(__file__).resolve());pin(R/'level-editor/refinement/render_slots.py')
- for name,digest in placement['pins'].items():
-  path=Path(name);assert sha(path)==digest,('placement input drift',name);pins[name]=digest
  frames=[]
- for row in source['raw_frame_conversion_proof']:
-  rawpath=pin(Path(row['raw_path']));normalpath=pin(Path(row['normalized_path']));assert sha(rawpath)==row['raw_sha256'] and sha(normalpath)==row['normalized_sha256'];raw=np.array(Image.open(rawpath).convert('RGBA'));normal=np.array(Image.open(normalpath).convert('RGBA'));key=np.all(raw[:,:,:3]==[0,251,0],axis=2);raw[key]=0;assert np.array_equal(raw,normal);assert row['native_source_box']==[0,0,456,265] and row['map_offset_xy']==[0,0];frames.append(normal)
+ if a.source_packet:
+  assert a.placement_receipt, 'Staged source requires an explicit placement receipt'
+  packet=a.source_packet.resolve(); transfer=json.loads(pin(packet/'transfer.json').read_text())
+  for item in transfer['files']:
+   path=pin(packet/item['destination']);assert sha(path)==item['sha256'],('staged source drift',str(path))
+  source=json.loads(pin(packet/'bark-completeness-v2/receipt.json').read_text());placement=json.loads(pin(a.placement_receipt.resolve()).read_text())
+  assert placement['production_editor_native_placement']['source_pixel_to_scene']=='[sourceX, -300/sin35, (300-sourceY)/cos35]'
+  assert source['status']=='HUMAN_REVIEW_PROPOSALS_NO_ASSIGNMENTS'
+  for row in source['raw_frame_conversion_proof']:
+   rawpath=pin(packet/f"full-native-frames/{row['phase']:02}.png");assert sha(rawpath)==row['raw_sha256'];raw=np.array(Image.open(rawpath).convert('RGBA'));assert raw.shape==(265,456,4);key=np.all(raw[:,:,:3]==[0,251,0],axis=2);assert int(key.sum())==row['key_pixels'];raw[key]=0;frames.append(raw)
+  # This branch validates staged raw source bytes and performs normalization anew.
+  # It makes no claim that unrelated historical placement dependencies were rerun.
+ else:
+  placement=json.loads(pin(W/'tree01-full-native-placement-v2/receipt.json').read_text());source=json.loads(pin(W/'tree01-bark-completeness-v2/receipt.json').read_text());pin(Path(__file__).resolve());pin(R/'level-editor/refinement/render_slots.py')
+  for name,digest in placement['pins'].items():
+   path=Path(name);assert sha(path)==digest,('placement input drift',name);pins[name]=digest
+  frames=[]
+  for row in source['raw_frame_conversion_proof']:
+   rawpath=pin(Path(row['raw_path']));normalpath=pin(Path(row['normalized_path']));assert sha(rawpath)==row['raw_sha256'] and sha(normalpath)==row['normalized_sha256'];raw=np.array(Image.open(rawpath).convert('RGBA'));normal=np.array(Image.open(normalpath).convert('RGBA'));key=np.all(raw[:,:,:3]==[0,251,0],axis=2);raw[key]=0;assert np.array_equal(raw,normal);assert row['native_source_box']==[0,0,456,265] and row['map_offset_xy']==[0,0];frames.append(normal)
  assert len(frames)==14;union=np.logical_or.reduce([im[:,:,3]>0 for im in frames]);modelhash=sha(pin(a.model))
  def resources():
   memory={line.split(':')[0]:int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines()};assert memory['MemAvailable']>=6*1024**3,'Need6GiB available memory';assert shutil.disk_usage(R).free>=10*1024**3,'Need10GiB free disk'
- resources();acquire(slots=2)
+ resources()
+ if a.pool:
+  import render_slots
+  render_slots.POOL=a.pool.resolve()
+ acquire()
  try:
   resources()
   bpy.ops.wm.open_mainfile(filepath=str(a.model));scene=bpy.context.scene
@@ -139,7 +157,7 @@ def main():
     if hits:conflicts.append([int(x),int(y),im[y,x].tolist(),shared_index[(int(x),int(y))]])
    packet={'phase':i,'native_actual_alpha_pixels':int((im[:,:,3]>0).sum()),'conflicts':conflicts,'conflict_pixels':len(conflicts),'render_visible_conflict_pixels':sum(any(not h['original_hide_render']for h in shared[q[3]]['hits'])for q in conflicts)};outputs[f'phase-{i:02}.json']=json.dumps(packet,separators=(',',':'))+'\n';phase_reports.append({k:v for k,v in packet.items()if k!='conflicts'})
   after={o.name:fingerprint(o)for o in scene.objects if o.type=='MESH'};assert before==after and sha(a.model)==modelhash
-  report={'status':'HOLD_EDITOR_PLANE_CONFLICTS'if any(p['conflict_pixels']for p in phase_reports)else'PASS_SCOPED_EDITOR_PLANE_NO_CONFLICTS','pins':pins,'model_sha256':modelhash,'blender_version':bpy.app.version_string,'numpy_version':np.__version__,'omitted_in_ray_test_only':omitted,'all_mesh_geometry_material_indices_transforms_unchanged':True,'geometry_fingerprints':before,'tested_objects':[{'name':r['name'],'original_hide_render':r['original_hide_render'],'triangles':len(r['triangles'])}for r in rows],'materials':material_records,'textures':{k:{key:value for key,value in v.items()if key!='pixels'}for k,v in textures.items()},'phases':phase_reports,'union_pixels_tested':len(cached),'max_alpha_traversal_steps':max_steps,'float64_fallback_count':len(fallbacks),'float64_fallbacks':fallbacks,'ray_step_and_plane_tolerance_world':epsilon,'coplanar_ambiguities':coplanar,'conflict_encoding':'Each phase conflict=[sourceX,sourceY,nativeRGBA,shared-conflict-hits.json index]; shared records retain all per-object firsthits. No phase or pixel evidence discarded.','native_card_world_y':-300/S,'limits':['Exact full shared native alpha at current editor plane300; primary-camera opacity only (Is Camera Ray=1), not secondary rays, display-polyline sorting proof or physical tree ownership.','All saved mesh receivers included even if hidden; original visibility recorded to distinguish diagnostic context conflicts. Missing neighboring scene geometry is not certified.','Two observed cell objects omitted only from ray receiver list; no saved or in-memory mesh edits. Inferred crown, wood and native pixels retained exactly.','Partial nonzero opacity counts conservatively as conflict; unsupported materials/modifiers fail explicitly. No alpha-mask complement or nearest-color ownership inference.','Each affected source pixel reported for every phase; each object contributes its nearest nontransparent hit before/touching native card.','Any conflict is a placement/runtime diagnostic; never delete native pixels or distort geometry merely to satisfy this plane.']};outputs['receipt.json']=json.dumps(report,indent=2)+'\n';total=sum(len(v.encode())for v in outputs.values());assert total<=32*1024**2,('output budget exceeded before writing',total);a.output.mkdir()
+  report={'status':'HOLD_EDITOR_PLANE_CONFLICTS'if any(p['conflict_pixels']for p in phase_reports)else'PASS_SCOPED_EDITOR_PLANE_NO_CONFLICTS','pins':pins,'source_packet_mode':bool(a.source_packet),'source_role_approval':'No ownership assignments inferred from source proposal or this read-only guard','historical_placement_dependencies_reexecuted':False,'model_sha256':modelhash,'blender_version':bpy.app.version_string,'numpy_version':np.__version__,'omitted_in_ray_test_only':omitted,'all_mesh_geometry_material_indices_transforms_unchanged':True,'geometry_fingerprints':before,'tested_objects':[{'name':r['name'],'original_hide_render':r['original_hide_render'],'triangles':len(r['triangles'])}for r in rows],'materials':material_records,'textures':{k:{key:value for key,value in v.items()if key!='pixels'}for k,v in textures.items()},'phases':phase_reports,'union_pixels_tested':len(cached),'max_alpha_traversal_steps':max_steps,'float64_fallback_count':len(fallbacks),'float64_fallbacks':fallbacks,'ray_step_and_plane_tolerance_world':epsilon,'coplanar_ambiguities':coplanar,'conflict_encoding':'Each phase conflict=[sourceX,sourceY,nativeRGBA,shared-conflict-hits.json index]; shared records retain all per-object firsthits. No phase or pixel evidence discarded.','native_card_world_y':-300/S,'limits':['Exact full shared native alpha at current editor plane300; primary-camera opacity only (Is Camera Ray=1), not secondary rays, display-polyline sorting proof or physical tree ownership.','All saved mesh receivers included even if hidden; original visibility recorded to distinguish diagnostic context conflicts. Missing neighboring scene geometry is not certified.','Two observed cell objects omitted only from ray receiver list; no saved or in-memory mesh edits. Inferred crown, wood and native pixels retained exactly.','Partial nonzero opacity counts conservatively as conflict; unsupported materials/modifiers fail explicitly. No alpha-mask complement or nearest-color ownership inference.','Each affected source pixel reported for every phase; each object contributes its nearest nontransparent hit before/touching native card.','Any conflict is a placement/runtime diagnostic; never delete native pixels or distort geometry merely to satisfy this plane.']};outputs['receipt.json']=json.dumps(report,indent=2)+'\n';total=sum(len(v.encode())for v in outputs.values());assert total<=32*1024**2,('output budget exceeded before writing',total);a.output.mkdir()
   for name,contents in outputs.items():(a.output/name).write_text(contents)
   assert sum(p.stat().st_size for p in a.output.iterdir())<=32*1024**2
   print(json.dumps({'status':report['status'],'phases':phase_reports}));assert sha(a.model)==modelhash
