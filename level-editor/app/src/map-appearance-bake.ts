@@ -35,13 +35,16 @@ export function bindBakeAppearances(
   assets: ReadonlyMap<string, GameplayAssetDescriptor>,
   transitions: readonly { id: string; aliases?: string[] }[],
   warn?: (message: string) => void,
+  nativeBindings?: ReadonlyMap<string, Record<string, string>>,
 ) {
-  const bindings = compileAppearanceBindings(document, assets, transitions, warn);
+  const bindings = nativeBindings ?? compileAppearanceBindings(document, assets, transitions, warn);
   const compiled = new Set(transitions.map((transition) => transition.id));
+  const matched = new Set<string>();
   root.traverse((wrapper) => {
     const part = wrapper.userData.map_bake_object_id;
     const mapping = bindings.get(part);
     if (!mapping) return;
+    matched.add(part);
     for (const id of Object.values(mapping))
       if (!compiled.has(id)) throw new Error(`Appearance has no compiled transition: ${id}`);
     wrapper.traverse((node) => {
@@ -78,6 +81,10 @@ export function bindBakeAppearances(
       node.userData = remapPatchExtras(node.userData, mapping);
     });
   });
+  if (nativeBindings)
+    for (const part of nativeBindings.keys())
+      if (!matched.has(part))
+        throw new Error(`Native appearance geometry missing from bake: ${part}`);
 }
 
 interface AppearancePlan {

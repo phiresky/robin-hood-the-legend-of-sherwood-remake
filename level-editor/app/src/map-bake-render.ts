@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { DEFAULT_LIGHTING, sceneToMap, type MapCamera } from "@rle/shared";
 import { stableOpaqueSort } from "./render-order.ts";
+import { bakeTextureDisplay, syncBakeLighting, type BakeAppearance } from "./bake-appearance.ts";
 import { TextureDisplay } from "./texture-display.ts";
 import { inheritCompactFoliageMaterial } from "./compact-foliage.ts";
 import { SunLighting } from "./sun-lighting.ts";
@@ -177,6 +178,8 @@ function* mapBakeTiles(
   depthExcludedObjects: ReadonlySet<string> = new Set(),
   tileLimit = 1024,
   region?: BakeBounds,
+  transparentCutout = false,
+  appearance: BakeAppearance = "map",
 ): Generator<BakeProgress, BakePixels> {
   const [, , width, height] = validateBakeBounds(bounds);
   const [regionX, regionY, outputWidth, outputHeight] = region ?? [0, 0, width, height];
@@ -190,7 +193,7 @@ function* mapBakeTiles(
     regionY + outputHeight > height
   )
     throw new Error("Bake region must be an integer rectangle inside the export frame");
-  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: transparentCutout });
   renderer.setPixelRatio(1);
   renderer.setOpaqueSort(stableOpaqueSort);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -198,7 +201,8 @@ function* mapBakeTiles(
     throw new Error(`Map bake shader failed: ${gl.getProgramInfoLog(program)}`);
   };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0);
+  scene.background = transparentCutout ? null : new THREE.Color(0);
+  renderer.setClearColor(0, transparentCutout ? 0 : 1);
   const frame = new THREE.Group();
   frame.quaternion.set(-Math.SQRT1_2, 0, 0, Math.SQRT1_2);
   const parent = root.parent;
@@ -210,7 +214,7 @@ function* mapBakeTiles(
   const materials = new Set<THREE.Material>();
   const original = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   const colorMaterials = new Map<THREE.Material, THREE.Material>();
-  const display = new TextureDisplay();
+  const display = bakeTextureDisplay(appearance);
   try {
     root.traverseVisible((node) => {
       if (!(node instanceof THREE.Mesh)) return;
@@ -235,8 +239,9 @@ function* mapBakeTiles(
     const box = new THREE.Box3().setFromObject(root);
     if (box.isEmpty()) throw new Error("The map has no renderable geometry.");
     sunlight.setGround(ground ?? null);
-    sunlight.sync(lighting, [root], box);
-    renderer.shadowMap.enabled = lighting?.enabled ?? DEFAULT_LIGHTING.enabled;
+    syncBakeLighting(sunlight, appearance, lighting, [root], box);
+    renderer.shadowMap.enabled =
+      appearance === "map" && (lighting?.enabled ?? DEFAULT_LIGHTING.enabled);
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // Every tile sees the same scene and full-map light camera; rebuild once per appearance.
     renderer.shadowMap.autoUpdate = false;
@@ -336,6 +341,17 @@ function* mapBakeTiles(
     } finally {
       restoreVisibility();
     }
+    if (transparentCutout) {
+      for (let i = 0; i < depth.length; i++) {
+        const alpha = color[i * 4 + 3]!;
+        if (alpha !== 0 && alpha !== 255)
+          throw new Error("Native physical frames require binary cutout alpha.");
+        if (!alpha) {
+          color.fill(0, i * 4, i * 4 + 4);
+          depth[i] = 0;
+        }
+      }
+    }
     return { color, depth };
   } finally {
     sunlight.dispose();
@@ -371,6 +387,8 @@ export async function renderMapBakeAsync(
   progress: (progress: BakeProgress) => void = () => {},
   checkCurrent: () => void = () => {},
   region?: BakeBounds,
+  transparentCutout = false,
+  appearance: BakeAppearance = "map",
 ): Promise<BakePixels> {
   const tiles = mapBakeTiles(
     root,
@@ -381,6 +399,8 @@ export async function renderMapBakeAsync(
     depthExcludedObjects,
     512,
     region,
+    transparentCutout,
+    appearance,
   );
   try {
     while (true) {

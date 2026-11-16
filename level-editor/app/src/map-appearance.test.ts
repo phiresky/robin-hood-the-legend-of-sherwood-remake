@@ -127,3 +127,33 @@ test("appearance packaging rejects incomplete or conflicting state tables", () =
     );
   }
 });
+
+test("native appearance slots retain source indices and reject ambiguous or invalid mappings", () => {
+  const native = [
+    { id: "gate", patch_index: 10 },
+    { id: "roof", patch_index: 9 },
+  ];
+  const files = packageAppearanceRegions(prefix, 2, 2, base, regions, native);
+  const manifest = JSON.parse(new TextDecoder().decode(files[`${prefix}.appearance.json`]!));
+  assert.deepEqual(
+    manifest.regions.map((r: { patches: number[] }) => r.patches),
+    [[9, 10], [10]],
+  );
+  assert.throws(
+    () =>
+      packageAppearanceRegions(prefix, 2, 2, base, regions, [
+        { id: "gate", patch_index: 10 },
+        { id: "roof", patch_index: 10 },
+      ]),
+    /same runtime patch/,
+  );
+  for (const patch_index of [-1, 0.5, 65536, NaN])
+    assert.throws(
+      () =>
+        packageAppearanceRegions(prefix, 2, 2, base, regions, [
+          { id: "gate", patch_index },
+          { id: "roof", patch_index: 9 },
+        ]),
+      /runtime range/,
+    );
+});

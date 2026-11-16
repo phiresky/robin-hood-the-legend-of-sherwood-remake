@@ -10,7 +10,7 @@ use std::{
     path::PathBuf,
     sync::{Arc, Mutex},
 };
-use tracing_subscriber::{layer::SubscriberExt, Layer};
+use tracing_subscriber::{Layer, layer::SubscriberExt};
 
 #[derive(Clone)]
 struct ScriptErrors(Arc<Mutex<Vec<String>>>);
@@ -64,6 +64,9 @@ struct Mission {
     mission: Pin,
     proto: Pin,
     program: Pin,
+    /// Compiled SCB bytes; required only by the exported-source test.
+    #[serde(default)]
+    program_binary: Option<Pin>,
     background_dimensions: [u32; 2],
 }
 #[derive(Serialize, Deserialize)]
@@ -120,7 +123,12 @@ struct Manifest {
     #[serde(default)]
     expected_arrow_callbacks: Option<usize>,
 }
-fn construct(input: &Manifest, row: &Mission, script_enabled: bool) -> (Engine, LevelAssets) {
+fn construct(
+    input: &Manifest,
+    row: &Mission,
+    script_enabled: bool,
+    exported: bool,
+) -> (Engine, LevelAssets) {
     let vfs = Arc::new(robin_util::asset_fs::AssetVfs::new());
     vfs.mount_directory(&input.binary_data_root).unwrap();
     let files = crate::sbfile::SbFileSystem::new(vfs);
@@ -175,11 +183,79 @@ fn construct(input: &Manifest, row: &Mission, script_enabled: bool) -> (Engine, 
     .enumerate()
     .map(|(i, name)| (name.to_owned(), strings[144 + i - offset].clone()))
     .collect();
-    let loaded = crate::level_data::LoadedLevel {
+    let mut loaded = crate::level_data::LoadedLevel {
         proto: row.proto.json(),
         mission: row.mission.json(),
         diplomacy: None,
     };
+    if exported {
+        use robin_level_data::native_mission::{
+            NativeAppearanceBinding, NativeAppearanceDelivery, NativeMissionSource,
+            NativeSourceElement, PinnedMissionResource,
+        };
+        let prefix = "Data/Levels/editor-proof-source";
+        let files: BTreeMap<String, Vec<u8>> = [
+            (
+                format!("{prefix}/{}.rhp.json", row.proto_name),
+                row.proto.bytes(),
+            ),
+            (
+                format!("{prefix}/{}.rhm.json", row.name),
+                row.mission.bytes(),
+            ),
+            (
+                format!("{prefix}/{}.scb", row.name),
+                row.program_binary
+                    .as_ref()
+                    .expect("exported fixture requires program_binary")
+                    .bytes(),
+            ),
+        ]
+        .into();
+        let pin = |path: String| PinnedMissionResource {
+            sha256: hex::encode(Sha256::digest(&files[&path])),
+            path,
+        };
+        let source = NativeMissionSource {
+            version: 1,
+            mission: row.name.clone(),
+            map: row.proto_name.clone(),
+            mission_data: pin(format!("{prefix}/{}.rhm.json", row.name)),
+            level_data: pin(format!("{prefix}/{}.rhp.json", row.proto_name)),
+            script: pin(format!("{prefix}/{}.scb", row.name)),
+            runtime_resources: vec![],
+            appearance_bindings: (0..loaded.proto.patches.len())
+                .map(|index| NativeSourceElement::MapPatch { index })
+                .chain(
+                    (0..loaded.mission.mission_patches.len())
+                        .map(|index| NativeSourceElement::MissionPatch { index }),
+                )
+                .chain(
+                    (0..loaded.proto.animations.len())
+                        .map(|index| NativeSourceElement::MapAnimation { index }),
+                )
+                .map(|source| NativeAppearanceBinding {
+                    source,
+                    delivery: NativeAppearanceDelivery::SourceNative,
+                })
+                .collect(),
+        };
+        let map_name = format!("editor-proof-{}", row.name);
+        let descriptor = serde_json::json!({"map_filename":map_name,"walkable_polygon":[],"native_mission":source});
+        let prepared = crate::level_data::LoadedLevel::hackable_from_json_with_reader(
+            &serde_json::to_vec(&descriptor).unwrap(),
+            &mut |path| files.get(path).cloned().ok_or_else(|| path.into()),
+        )
+        .unwrap();
+        loaded.mission.header.map_filename = map_name;
+        assert_eq!(
+            serde_json::to_value(&prepared).unwrap(),
+            serde_json::to_value(&loaded).unwrap(),
+            "exported source topology differs"
+        );
+        loaded = prepared;
+        assets.scripts.mission_name = Some(row.name.clone());
+    }
     let engine = Engine::new(EngineArgs {
         campaign,
         level: LevelLoadArgs {
@@ -229,7 +305,7 @@ fn door_rights(engine: &Engine) -> Vec<[bool; 8]> {
 fn pinned_native_mission_startup_and_arrow_callbacks() {
     let failures = Arc::new(Mutex::new(Vec::new()));
     let subscriber = tracing_subscriber::registry().with(ScriptErrors(failures.clone()));
-    tracing::subscriber::with_default(subscriber, run_pinned_missions);
+    tracing::subscriber::with_default(subscriber, || run_pinned_missions(false));
     let failures = failures.lock().unwrap();
     assert!(
         failures.is_empty(),
@@ -237,7 +313,19 @@ fn pinned_native_mission_startup_and_arrow_callbacks() {
     );
 }
 
-fn run_pinned_missions() {
+#[test]
+#[ignore = "requires explicitly pinned licensed mission data and sufficient build/run resources"]
+fn pinned_exported_native_mission_startup_and_arrow_callbacks() {
+    let failures = Arc::new(Mutex::new(Vec::new()));
+    let subscriber = tracing_subscriber::registry().with(ScriptErrors(failures.clone()));
+    tracing::subscriber::with_default(subscriber, || run_pinned_missions(true));
+    assert!(
+        failures.lock().unwrap().is_empty(),
+        "exported native mission initialization failed"
+    );
+}
+
+fn run_pinned_missions(exported: bool) {
     let manifest = std::env::var_os("ROBIN_NATIVE_MISSION_PROOF_MANIFEST")
         .expect("set ROBIN_NATIVE_MISSION_PROOF_MANIFEST");
     let input: Manifest = serde_json::from_slice(&fs::read(manifest).unwrap()).unwrap();
@@ -288,7 +376,7 @@ fn run_pinned_missions() {
             );
             (rights, authored_count, reinforcement_count, jump_count)
         });
-        let (mut engine, assets) = construct(&input, row, true);
+        let (mut engine, assets) = construct(&input, row, true, exported);
         assert!(
             engine.scripts.mission.is_some(),
             "{} has no executing mission VM",
@@ -540,8 +628,11 @@ fn run_pinned_missions() {
         );
     }
     assert_eq!(callbacks, input.expected_arrow_callbacks.unwrap_or(15));
-    run_owner_action_cases(&input);
-    run_net_arrow_cases(&input);
+    // Owner-action and net-arrow cases exercise source-loaded missions only.
+    if !exported {
+        run_owner_action_cases(&input);
+        run_net_arrow_cases(&input);
+    }
 }
 
 // Exercise the installed owner VM through the action-change dispatcher.
@@ -571,7 +662,7 @@ fn run_owner_action_cases(input: &Manifest) {
             .iter()
             .find(|r| r.name == case.mission)
             .expect("case mission fixture");
-        let (mut engine, assets) = construct(input, row, true);
+        let (mut engine, assets) = construct(input, row, true, false);
         let owners: Vec<_> = engine
             .world
             .entities
@@ -590,12 +681,14 @@ fn run_owner_action_cases(input: &Manifest) {
         );
         let owner: crate::element::EntityId = owners[0].into();
         let handle = crate::natives::ScriptHandleCodec::actor_handle(owner);
-        assert!(engine
-            .scripts
-            .mission
-            .as_ref()
-            .unwrap()
-            .has_script_vm(crate::engine::ScriptVmKey::Actor(handle)));
+        assert!(
+            engine
+                .scripts
+                .mission
+                .as_ref()
+                .unwrap()
+                .has_script_vm(crate::engine::ScriptVmKey::Actor(handle))
+        );
         let mut steps = Vec::new();
         for step in &case.steps {
             let before: Vec<_> = engine
@@ -714,7 +807,7 @@ fn run_net_arrow_cases(input: &Manifest) {
             .iter()
             .find(|r| r.name == case.mission)
             .expect("net mission fixture");
-        let (mut engine, assets) = construct(input, row, true);
+        let (mut engine, assets) = construct(input, row, true, false);
         // Resolve actually loaded target identities; authored GetActorScript indices are not runtime entity IDs.
         let owners: Vec<_> = engine
             .world

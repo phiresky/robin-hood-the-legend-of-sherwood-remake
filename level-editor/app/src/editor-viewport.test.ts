@@ -2307,3 +2307,86 @@ test("target clip motion shows native artwork until its start tick and links its
   });
   f.viewport.dispose();
 });
+
+test("selection tint owns temporary clones and restores exact textured source materials", () => {
+  const { viewport, publish } = fixture();
+  const texture = new THREE.Texture();
+  const materials = [
+    new THREE.MeshStandardMaterial({
+      color: 0,
+      emissive: 0xffffff,
+      emissiveMap: texture,
+      metalness: 1,
+      roughness: 1,
+      side: THREE.DoubleSide,
+    }),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, map: texture, side: THREE.DoubleSide }),
+  ];
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(), materials);
+  const source = new THREE.Group();
+  source.add(mesh);
+  viewport.replaceMap(source, null, new Map([["building-000", mesh]]));
+  publish(documentFixture());
+  const internals = viewport as unknown as {
+    partViews: Map<string, { meshes: THREE.Mesh[] }>;
+    tinted: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
+  };
+  const placed = internals.partViews.get("part")!.meshes[0]!;
+  const original = placed.material;
+  let sourceDisposals = 0;
+  for (const material of materials) material.addEventListener("dispose", () => sourceDisposals++);
+  try {
+    for (let i = 0; i < 2; i++) {
+      viewport.select({ kind: "group", id: "house" });
+      assert.equal(internals.tinted.get(placed), original);
+      const highlighted = placed.material as typeof materials;
+      assert.notEqual(highlighted, original);
+      for (const material of highlighted)
+        assert.deepEqual(material.color.toArray(), new THREE.Color(0xffd27a).toArray());
+      assert.deepEqual(materials[0]!.color.toArray(), [0, 0, 0]);
+      assert.deepEqual(materials[1]!.color.toArray(), [1, 1, 1]);
+      assert.equal((highlighted[0] as THREE.MeshStandardMaterial).emissiveMap, texture);
+      assert.equal((highlighted[1] as THREE.MeshBasicMaterial).map, texture);
+      viewport.select(null);
+      assert.equal(placed.material, original);
+      assert.equal(internals.tinted.size, 0);
+      assert.equal(sourceDisposals, 0);
+    }
+  } finally {
+    viewport.dispose();
+  }
+});
+
+test("map bake omits selection tint while preserving the published editor selection", () => {
+  const { viewport, publish, selection } = fixture();
+  const material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(), material);
+  const source = new THREE.Group();
+  source.add(mesh);
+  viewport.replaceMap(source, null, new Map([["building-000", mesh]]));
+  const document = documentFixture();
+  publish(document);
+  const internals = viewport as unknown as {
+    partViews: Map<string, { meshes: THREE.Mesh[] }>;
+    prepareMapBake(document: Level3D): { root: THREE.Group };
+  };
+  const placed = internals.partViews.get("part")!.meshes[0]!;
+  viewport.select({ kind: "group", id: "house" });
+  const highlighted = placed.material;
+  try {
+    const { root } = internals.prepareMapBake(document);
+    const baked: THREE.Mesh[] = [];
+    root.traverse((node) => {
+      if (node instanceof THREE.Mesh) baked.push(node);
+    });
+    assert.equal(baked.length, 1);
+    assert.equal(baked[0]!.material, material);
+    assert.deepEqual(material.color.toArray(), [1, 1, 1]);
+    assert.equal(placed.material, highlighted);
+    assert.deepEqual(selection(), { kind: "group", id: "house" });
+    viewport.select(null);
+    assert.equal(placed.material, material);
+  } finally {
+    viewport.dispose();
+  }
+});

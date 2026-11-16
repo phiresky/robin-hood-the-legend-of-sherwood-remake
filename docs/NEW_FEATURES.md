@@ -66,6 +66,17 @@
   replaces the observed owner clocks. Staged activation, seeking and playback
   require independent source samples; the shared-tick preview controls reject
   these families before changing presentation state.
+- **Source-backed mission export.** The explicit native-scripted compiler path
+  packages pinned mission, map and bytecode sources without renumbering gameplay
+  topology. Source files and the baked background use an export namespace; the
+  mission VM retains its source identity. The sandbox remains the default.
+  Native state ownership must be exhaustive and explicit. Non-animated endpoint
+  appearance regions bind to existing source patch slots; they never append a
+  second gameplay patch. The explicit stationary-endpoint subtype additionally
+  qualifies decoded single-frame source rows and replaces only renderer packets,
+  retaining native FX entities, clocks and interaction state. Animated transitions
+  and background-integrating replacements remain unsupported until their exact
+  source-frame appearance delivery is qualified.
 
 - **Compiled floor passages.** Export partitions joined floors that overlap at
   different heights and prepares ordinary passages at matching-height seams.
@@ -2823,6 +2834,20 @@ Publishing requires the updated client, website, API/worker, verifier and the
 existing runs, metrics and achievements while raising the participant limit to
 five.
 
+### Qualified native mission export
+
+The level editor offers a native export for the selected source mission. It
+loads a published mission recipe, verifies source resources and the reviewed
+color/depth receiver, and sends the prepared inputs through the export worker
+with strict compilation. Missing recipes, changed receiver geometry, and
+unqualified painted source artwork stop export with an explicit error.
+
+The physical-frame sampler renders pinned GLB clip poses through the editor's
+color/depth bake and records their exact source row/frame metadata, placement,
+and resource hashes. It does not advance an independent animation clock.
+Generated frames still require visual and receiver review; runtime frame
+substitution and depth-based occlusion are separate integration requirements.
+
 ### Basic Desperados reconstruction
 
 Basic Desperados scene reconstruction is available through
@@ -2900,3 +2925,20 @@ perform the exact component decoding and normalized Number arithmetic, and
 retain all identity, topology, morph, and mutation checks. GLB, manifest, and
 parser inputs are owned before asynchronous hashing to prevent caller aliases
 from changing verification authority.
+
+Native physical sampling also accepts explicitly tagged complementary source/inferred
+surfaces with nearest binary coverage on UV1 and unlit emissive RGB on UV0.
+Diffuse color must remain black; unsupported alpha, lighting, shader, or sampling
+state is rejected. This preserves authored materials and does not qualify receiver
+ownership or source ordering.
+
+Opaque exact ownership partitions can retain either UV0 RGB emission or a finite
+constant emitted color. Sampling requires their partition metadata, black diffuse
+base, and opaque coverage; it never adds illumination or changes their textures.
+
+Native physical frame sampling can select complete mesh-node components using a
+hash-bound, exhaustive source-role manifest. Static receivers and source-owned
+components retain their complete geometry, material, clip transforms, and camera;
+selection changes only render layers and is recorded in the sampled manifest.
+Missing, duplicate, unknown, or mismatched assignments fail before rendering.
+Component capture does not itself qualify native compositing order or publication.

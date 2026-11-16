@@ -194,17 +194,39 @@ test("resizing omits out-of-frame mission markers even in strict export and reta
 
 test("native source staging keeps complete patch slots and script topology without claiming execution", async () => {
   const { prepareNativeMissionSource } = await import("./compile-mission.ts");
-  const { readFile } = await import("node:fs/promises");
-  const source = new URL("../../library/mission-states/croisement02/source/", import.meta.url);
+  const mission = {
+    format: "Fullgame",
+    header: { map_filename: "Croisement02", ambiance: 1 },
+    element_chunk_order: ["Patch", "Element", "Bonus", "Scroll", "Mobile"],
+    element_group_order: ["Animal", "BeamMe", "Civilian", "PcToRescue", "Soldier", "Target"],
+    mission_patches: [{}],
+    beam_mes: [],
+    soldiers: [],
+    civilians: [],
+    targets: [{ script_class: "filet01_80000019" }],
+    bonuses: [],
+    pcs_to_rescue: [],
+    scrolls: [],
+    building_tenants: [],
+    hiking_paths: [],
+    mobile_elements: [],
+    script_objects: { points: [], lines: [], sectors: [] },
+    tactic_data: {},
+  };
+  const level = {
+    format: "Fullgame",
+    element_chunk_order: ["Animation", "Patch"],
+    patches: Array.from({ length: 9 }, () => ({})),
+    animations: Array.from({ length: 15 }, () => ({})),
+    masks: [],
+    sight_obstacles: [],
+    buildings: [],
+    lifts: [],
+    motion_data: { layers: [] },
+  };
   const bytes = new Map([
-    [
-      "Data/Levels/Emb05_FoB_MP.rhm.json",
-      new Uint8Array(await readFile(new URL("Emb05_FoB_MP.rhm.json", source))),
-    ],
-    [
-      "Data/Levels/Croisement02.rhp.json",
-      new Uint8Array(await readFile(new URL("Croisement02.rhp.json", source))),
-    ],
+    ["Data/Levels/Emb05_FoB_MP.rhm.json", new TextEncoder().encode(JSON.stringify(mission))],
+    ["Data/Levels/Croisement02.rhp.json", new TextEncoder().encode(JSON.stringify(level))],
     // Pinning alone deliberately does not attest that a program decodes or can execute.
     ["Data/Levels/Emb05_FoB_MP.scb", new Uint8Array([1, 2, 3])],
   ]);
@@ -281,4 +303,193 @@ test("native appearance mapping is exhaustive and has one authoritative patch pe
       }),
     /sandbox fallback is forbidden/,
   );
+});
+
+test("native packaging namespaces source bytes, retains explicit ownership and requires full pinned frame", async () => {
+  const { prepareNativeMissionSource } = await import("./compile-mission.ts");
+  const { packageCompiledMap } = await import("./map-compile.ts");
+  const { encode } = await import("fast-png");
+  const { unzipSync } = await import("fflate");
+  const endpointPatch = {
+    start_animation_valid: false,
+    transition_animation_valid: false,
+    end_animation_valid: false,
+    integrate_in_background: false,
+  };
+  const fixture = {
+    format: "Fullgame",
+    header: { map_filename: "Source", ambiance: 4 },
+    element_chunk_order: ["Patch", "Element", "Bonus", "Scroll", "Mobile"],
+    element_group_order: ["Animal", "BeamMe", "Civilian", "PcToRescue", "Soldier", "Target"],
+    mission_patches: [{ ...endpointPatch }, { ...endpointPatch }],
+    beam_mes: [],
+    soldiers: [],
+    civilians: [],
+    targets: [],
+    bonuses: [],
+    pcs_to_rescue: [],
+    scrolls: [],
+    building_tenants: [],
+    hiking_paths: [],
+    mobile_elements: [],
+    script_objects: {},
+    tactic_data: {},
+  };
+  const level = {
+    format: "Fullgame",
+    element_chunk_order: ["Animation", "Patch"],
+    patches: Array.from({ length: 9 }, () => ({ ...endpointPatch })),
+    animations: [],
+    masks: [],
+    sight_obstacles: [],
+    buildings: [],
+    lifts: [],
+    motion_data: {},
+  };
+  const pixels = { color: new Uint8Array(16 * 16 * 4), depth: new Uint16Array(16 * 16) };
+  pixels.color.fill(255);
+  const files: Record<string, Uint8Array> = {
+    "Data/Levels/Mission.rhm.json": new TextEncoder().encode(JSON.stringify(fixture)),
+    "Data/Levels/Source.rhp.json": new TextEncoder().encode(JSON.stringify(level)),
+    "Data/Levels/Mission.scb": new Uint8Array([1, 2, 3]),
+    "Data/Levels/Night/Source.map.png": encode({
+      width: 16,
+      height: 16,
+      data: pixels.color,
+      channels: 4,
+    }),
+  };
+  const pin = async (path: string) => ({
+    path,
+    sha256: Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(files[path]!))),
+    )
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join(""),
+  });
+  const native = await prepareNativeMissionSource(
+    {
+      version: 1,
+      mission: "Mission",
+      map: "Source",
+      mission_data: await pin("Data/Levels/Mission.rhm.json"),
+      level_data: await pin("Data/Levels/Source.rhp.json"),
+      script: await pin("Data/Levels/Mission.scb"),
+      runtime_resources: [await pin("Data/Levels/Night/Source.map.png")],
+    },
+    async (path) => files[path]!,
+  );
+  const doc = { map: "Source", objects: [], groups: [], appearances: [] } as unknown as Level3D;
+  const options = {
+    missionMode: "native-scripted" as const,
+    nativeSource: native,
+    nativeBindings: native.identities.map(({ kind, index }) => ({
+      source: { kind, index },
+      delivery: { kind: "source-native" as const },
+    })),
+  };
+  assert.throws(() => compileMap(doc, [0, 0, 8, 8], undefined, options), /complete pinned/);
+  assert.throws(
+    () => compileMap(doc, [0, 0, 16, 16], undefined, { ...options, nativeBindings: [] }),
+    /Incomplete/,
+  );
+  const compiled = compileMap(doc, [0, 0, 16, 16], undefined, options);
+  const archive = unzipSync(await packageCompiledMap(compiled, pixels));
+  assert.ok(archive[`Data/Levels/Night/${compiled.name}.map.png`]);
+  assert.equal(archive["Data/Levels/Mission.scb"], undefined);
+  const spec = compiled.descriptor.native_mission!;
+  assert.deepEqual(archive[spec.script.path], files["Data/Levels/Mission.scb"]);
+  const backgroundPath = "Data/Levels/Night/Source.map.png";
+  assert.deepEqual(archive[backgroundPath], files[backgroundPath]);
+  const originalBackground = compiled.nativeFiles[backgroundPath]!;
+  compiled.nativeFiles[backgroundPath] = new Uint8Array([0]);
+  await assert.rejects(packageCompiledMap(compiled, pixels), /Packaged native resource hash differs/);
+  delete compiled.nativeFiles[backgroundPath];
+  await assert.rejects(packageCompiledMap(compiled, pixels), /Missing packaged native source/);
+  compiled.nativeFiles[backgroundPath] = originalBackground;
+  const generatedBackgroundPath = `Data/Levels/Night/${compiled.name}.map.png`;
+  compiled.nativeFiles[generatedBackgroundPath] = originalBackground;
+  spec.runtime_resources.push({
+    ...spec.runtime_resources[0]!,
+    path: generatedBackgroundPath,
+  });
+  await assert.rejects(packageCompiledMap(compiled, pixels), /Generated resource conflicts/);
+  spec.runtime_resources.pop();
+  delete compiled.nativeFiles[generatedBackgroundPath];
+  assert.equal(spec.mission, "Mission");
+  assert.equal(spec.appearance_bindings[0]!.source.index, 0);
+  const boundOptions = {
+    ...options,
+    nativeBindings: options.nativeBindings.map((binding) =>
+      binding.source.kind === "mission-patch" && binding.source.index === 1
+        ? { ...binding, delivery: { kind: "compiled-transition" as const, transition_id: "gate" } }
+        : binding,
+    ),
+  };
+  const bound = compileMap(doc, [0, 0, 16, 16], undefined, boundOptions);
+  assert.deepEqual(bound.nativeAppearance, [{ id: "gate", has_appearance: true, patch_index: 10 }]);
+  await assert.rejects(packageCompiledMap(bound, pixels), /Missing rendered/);
+  const region = {
+    bounds: [0, 0, 1, 1] as [number, number, number, number],
+    patches: ["gate"],
+    states: [
+      { color: new Uint8Array([255, 255, 255, 255]), depth: new Uint16Array([0]) },
+      { color: new Uint8Array([0, 0, 0, 255]), depth: new Uint16Array([1]) },
+    ],
+  };
+  const boundArchive = unzipSync(await packageCompiledMap(bound, pixels, [region]));
+  const appearance = JSON.parse(
+    new TextDecoder().decode(boundArchive[`Data/Levels/Night/${bound.name}.appearance.json`]!),
+  );
+  assert.deepEqual(appearance.regions[0].patches, [10]);
+  const boundDescriptor = JSON.parse(
+    new TextDecoder().decode(boundArchive[`Data/Levels/${bound.name}.level.json`]!),
+  );
+  const generatedPins = boundDescriptor.native_mission.runtime_resources.filter(
+    (pin: { path: string }) => pin.path.includes(".appearance"),
+  );
+  assert.equal(generatedPins.length, 3);
+  for (const pin of generatedPins) {
+    const hash = Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", new Uint8Array(boundArchive[pin.path]!)),
+      ),
+    )
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    assert.equal(hash, pin.sha256);
+  }
+  assert.equal(bound.descriptor.native_mission!.runtime_resources.length, 1);
+
+  assert.deepEqual(
+    boundArchive[bound.descriptor.native_mission!.level_data.path],
+    files["Data/Levels/Source.rhp.json"],
+  );
+  for (const flag of [
+    "start_animation_valid",
+    "transition_animation_valid",
+    "end_animation_valid",
+    "integrate_in_background",
+  ]) {
+    native.mission.mission_patches[1][flag] = true;
+    assert.throws(
+      () => compileMap(doc, [0, 0, 16, 16], undefined, boundOptions),
+      /source-clock and presentation ownership/,
+    );
+    const staticOptions = {
+      ...boundOptions,
+      nativeBindings: boundOptions.nativeBindings.map((binding) =>
+        binding.delivery.kind === "compiled-transition"
+          ? { ...binding, delivery: { ...binding.delivery, kind: "compiled-static-endpoints" as const } }
+          : binding,
+      ),
+    };
+    if (flag === "start_animation_valid" || flag === "end_animation_valid")
+      assert.deepEqual(compileMap(doc, [0, 0, 16, 16], undefined, staticOptions).nativeAppearance,
+        [{ id: "gate", has_appearance: true, patch_index: 10 }]);
+    else assert.throws(() => compileMap(doc, [0, 0, 16, 16], undefined, staticOptions), /source-clock/);
+    native.mission.mission_patches[1][flag] = false;
+  }
+  compiled.nativeFiles[spec.script.path]![0] = 7;
+  await assert.rejects(packageCompiledMap(compiled, pixels), /hash differs/);
 });

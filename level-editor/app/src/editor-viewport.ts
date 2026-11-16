@@ -1,5 +1,6 @@
 import {INITIAL_RECEIVER_PREFIX, initialReceiverVisible, initialReceiverTargets, replaceInitialReceiverDraws, type InitialReceiver} from './initial-receivers.ts';
 import type { StateClockBatch } from "../../shared/src/state-event-clocks.ts";
+import type { PreparedNativeExport } from "./compile-mission.ts";
 import {
   NativePhysicalEffectPreview,
   renderNativeRemainderLayer,
@@ -143,18 +144,42 @@ export interface ViewportBindings {
  * selection are borrowed from the session/UI, never copied into another model.
  * Editable clones share source resources; only source roots own their disposal. */
 export class EditorViewport {
-  private prepareMapBake(document: Level3D) {
+  private prepareMapBake(document: Level3D, native?: PreparedNativeExport) {
     if (this.disposed || this.bindings.document() !== document)
       throw new Error("The map changed before compilation started. Export the current map again.");
     // Reapply committed transforms so an in-progress numeric preview cannot leak into export.
     this.syncViews(document);
-    const root = bakeScene([
-      this.objectsRoot,
-      ...(this.ground ? [this.ground] : []),
-      ...this.splines.bakeObjects(),
-      this.terrain.root,
-    ]);
+    // Selection owns temporary display materials; exported geometry must borrow
+    // the saved materials while the visible editor retains its selection.
+    const root = (() => {
+      const highlighted = [...this.tinted].map(([mesh, original]) => {
+        const material = mesh.material;
+        mesh.material = original;
+        return { mesh, material };
+      });
+      try {
+        return bakeScene([
+          this.objectsRoot,
+          ...(this.ground ? [this.ground] : []),
+          ...this.splines.bakeObjects(),
+          this.terrain.root,
+        ]);
+      } finally {
+        for (const { mesh, material } of highlighted) mesh.material = material;
+      }
+    })();
+    if (native) {
+      const excluded = new Set(native.receiver.exclude_parts);
+      const remove: THREE.Object3D[] = [];
+      root.traverse((node) => {
+        if (excluded.has(node.userData.map_bake_object_id)) remove.push(node);
+      });
+      for (const node of remove) node.removeFromParent();
+    }
     const bounds =
+      (native?.nativeSource.sourceFrame
+        ? ([0, 0, ...native.nativeSource.sourceFrame] as BakeBounds)
+        : undefined) ??
       document.exportBounds ??
       (document.size
         ? ([0, 0, ...document.size] as [number, number, number, number])
@@ -207,6 +232,7 @@ export class EditorViewport {
       bounds: BakeBounds,
       assets: ReadonlyMap<string, import("@rle/shared").ProjectionAssetDescriptor> | undefined,
     ) => Promise<CompiledMap>,
+    native?: PreparedNativeExport,
   ) {
     const checkCurrent = () => {
       if (this.disposed || this.bindings.document() !== document)
@@ -215,30 +241,45 @@ export class EditorViewport {
     progress({ stage: "Preparing map geometry", completed: 0, total: 0 });
     await yieldBakeFrame();
     checkCurrent();
-    const { root, bounds } = this.prepareMapBake(document);
+    const { root, bounds } = this.prepareMapBake(document, native);
     progress({ stage: "Calibrating wall sources", completed: 0, total: 0 });
-    const prepared = await prepareWallGameplayAssetsAsync(
-      document,
-      assets ?? new Map(),
-      this.sourceNodes,
-      async () => {
-        await yieldBakeFrame();
-        checkCurrent();
-      },
-    );
+    const prepared = native
+      ? { assets: assets ?? new Map(), warnings: [] }
+      : await prepareWallGameplayAssetsAsync(
+          document,
+          assets ?? new Map(),
+          this.sourceNodes,
+          async () => {
+            await yieldBakeFrame();
+            checkCurrent();
+          },
+        );
     progress({ stage: "Compiling gameplay", completed: 0, total: 0 });
     await yieldBakeFrame();
     checkCurrent();
     const compiled = compiler
       ? await compiler(bounds, assets ? prepared.assets : assets)
-      : compileMap(document, bounds, assets ? prepared.assets : assets, { bestEffort: true });
+      : compileMap(document, bounds, assets ? prepared.assets : assets, {
+          bestEffort: !native,
+          ...(native ?? {}),
+        });
     compiled.warnings.push(...prepared.warnings);
     checkCurrent();
     this.adoptCompiledGameplay(document, compiled);
-    const transitions = compiled.descriptor.asset_geometry?.movement_transitions ?? [];
-    bindBakeAppearances(root, document, assets ?? new Map(), transitions, (message) => {
-      if (!compiled.warnings.includes(message)) compiled.warnings.push(message);
-    });
+    const transitions =
+      compiled.nativeAppearance ?? compiled.descriptor.asset_geometry?.movement_transitions ?? [];
+    bindBakeAppearances(
+      root,
+      document,
+      assets ?? new Map(),
+      transitions,
+      native
+        ? undefined
+        : (message) => {
+            if (!compiled.warnings.includes(message)) compiled.warnings.push(message);
+          },
+      native ? new Map(Object.entries(native.appearanceBindings)) : undefined,
+    );
     const plans = planAppearanceRegions(
       root,
       document.camera,

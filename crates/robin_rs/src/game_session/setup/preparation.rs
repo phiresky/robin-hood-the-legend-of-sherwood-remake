@@ -406,6 +406,7 @@ pub(super) fn load_mission_binaries(
 }
 
 pub(super) fn prepare_mission_programs(
+    native_source: Option<&robin_engine::level_data::NativeMissionSource>,
     resources: &engine_sprite_script::MissionResourceEnvironment,
     assets: &mut LevelAssets,
     mission_name: Option<&str>,
@@ -416,11 +417,23 @@ pub(super) fn prepare_mission_programs(
     // Arcs rather than cloning SCBs and decoding a second runtime copy.
     let mut script_programs = resources.programs().clone();
     if let Some(name) = mission_name
-        && !script_programs.contains_key(name)
+        && (native_source.is_some() || !script_programs.contains_key(name))
     {
-        let path = format!("Data/Levels/{name}.scb");
-        match resources
-            .read_required_asset(&path)
+        let path = native_source
+            .map(|source| source.script.path.clone())
+            .unwrap_or_else(|| format!("Data/Levels/{name}.scb"));
+        let bytes = if let Some(source) = native_source {
+            source
+                .read_verified(&mut |path| resources.read_required_asset(path))
+                .map(|mut verified| {
+                    verified
+                        .remove(&source.script.path)
+                        .expect("verified script pin")
+                })
+        } else {
+            resources.read_required_asset(&path)
+        };
+        match bytes
             .and_then(|b| assets_scb::parse_bytes(&b).map_err(|e| format!("parse {path}: {e}")))
         {
             Ok(scb) => {
@@ -431,10 +444,11 @@ pub(super) fn prepare_mission_programs(
                 script_programs.insert(name.to_owned(), std::sync::Arc::new(program));
             }
             Err(e)
-                if engine_sprite_script::original_mission_program_required(
-                    assets,
-                    script_enabled,
-                ) =>
+                if native_source.is_some()
+                    || engine_sprite_script::original_mission_program_required(
+                        assets,
+                        script_enabled,
+                    ) =>
             {
                 return Err(MissionError::script(format!("Mission script {name}: {e}")));
             }

@@ -1,6 +1,8 @@
-import { validateMission, type Level3D, type Point } from "@rle/shared";
+import { validateMission, type Level3D, type MapCamera, type Point } from "@rle/shared";
 import type { CompiledAssetGeometry } from "../../shared/src/asset-gameplay.ts";
 import { heightPlane, planeHeight } from "../../shared/src/gameplay-plane.ts";
+import type { BakeBounds } from "./map-compile.ts";
+import type { NativeComponentRole } from "./native-component-roles.ts";
 
 function contains(polygon: Point[], point: Point): boolean {
   let inside = false;
@@ -178,7 +180,7 @@ export interface NativeMissionSourceRequest {
 }
 
 export interface NativeSourceIdentity {
-  kind: "map-patch" | "mission-patch" | "map-animation";
+  kind: "map-patch" | "mission-patch" | "map-animation" | "mission-target";
   index: number;
   /** Runtime patch index includes every map patch, including invisible rows. */
   patch_slot?: number;
@@ -200,6 +202,7 @@ export async function prepareNativeMissionSource(
   )
     throw new Error("Invalid native mission source identity or script path");
   const files = new Map<string, Uint8Array>();
+  const paths = new Set<string>();
   for (const resource of [
     spec.mission_data,
     spec.level_data,
@@ -211,9 +214,10 @@ export async function prepareNativeMissionSource(
       /[\\\0]/.test(resource.path) ||
       resource.path.split("/").some((part) => !part || part === "." || part === "..") ||
       !/^[a-f0-9]{64}$/.test(resource.sha256) ||
-      files.has(resource.path)
+      paths.has(resource.path.toLowerCase())
     )
       throw new Error(`Invalid or duplicate native source resource: ${resource.path}`);
+    paths.add(resource.path.toLowerCase());
     const bytes = new Uint8Array(await read(resource.path));
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)))
       .map((byte) => byte.toString(16).padStart(2, "0"))
@@ -273,6 +277,12 @@ export async function prepareNativeMissionSource(
       index,
     })),
   ];
+  identities.push(
+    ...mission.targets.map((_: unknown, index: number) => ({
+      kind: "mission-target" as const,
+      index,
+    })),
+  );
   const classes = new Set<string>();
   const inspect = (value: unknown): void => {
     if (!value || typeof value !== "object") return;
@@ -286,10 +296,39 @@ export async function prepareNativeMissionSource(
     }
   };
   inspect(mission);
+  const ambiance = (
+    {
+      1: "Day",
+      2: "Fog",
+      4: "Night",
+      8: "Attack",
+      16: "Custom1",
+      32: "Custom2",
+      64: "Custom3",
+      128: "Custom4",
+    } as Record<number, string>
+  )[mission.header.ambiance];
+  if (!ambiance) throw new Error("Unsupported native mission ambiance");
+  const background = files.get(`Data/Levels/${ambiance}/${spec.map}.map.png`);
+  let sourceFrame: [number, number] | undefined;
+  if (background) {
+    if (
+      background.length < 33 ||
+      Array.from(background.slice(0, 8)).join(",") !== "137,80,78,71,13,10,26,10" ||
+      new TextDecoder().decode(background.slice(12, 16)) !== "IHDR"
+    )
+      throw new Error("Native background pin is not a PNG image");
+    const header = new DataView(background.buffer, background.byteOffset, background.byteLength);
+    sourceFrame = [header.getUint32(16), header.getUint32(20)];
+    if (sourceFrame.some((size) => size === 0))
+      throw new Error("Empty native background dimensions");
+  }
   return {
     version: 1 as const,
     status: "source-pinned-runtime-validation-required" as const,
     request: spec,
+    sourceFrame,
+    ambiance,
     files,
     mission,
     level,
@@ -297,5 +336,205 @@ export async function prepareNativeMissionSource(
     required_script_classes: [...classes].sort(),
     // A pinned SCB is not proof that classes, profiles and runtime resources resolve.
     runtime_validation_required: true as const,
+  };
+}
+
+export type PreparedNativeMissionSource = Awaited<ReturnType<typeof prepareNativeMissionSource>>;
+
+/** Preserve native slots; stationary source rows require additional host qualification. */
+export function nativeAppearanceTransitions(
+  source: PreparedNativeMissionSource,
+  bindings: readonly import("../../shared/src/compile-appearance-bindings.ts").NativeCompiledAppearanceBinding[],
+) {
+  return bindings.flatMap((binding) => {
+    if (
+      binding.delivery.kind === "source-native" ||
+      binding.delivery.kind === "compiled-source-frames"
+    )
+      return [];
+    if (binding.source.kind === "map-animation" || binding.source.kind === "mission-target")
+      throw new Error("Native loop replacement needs source clock ownership");
+    const patch = (
+      binding.source.kind === "map-patch" ? source.level.patches : source.mission.mission_patches
+    )[binding.source.index];
+    if (
+      !patch ||
+      [
+        ...(binding.delivery.kind === "compiled-static-endpoints"
+          ? []
+          : [patch.start_animation_valid, patch.end_animation_valid]),
+        patch.transition_animation_valid,
+        patch.integrate_in_background,
+      ].some((value) => value !== false)
+    )
+      throw new Error(
+        "Animated native patch replacement needs qualified source-clock and presentation ownership",
+      );
+    const identity = source.identities.find(
+      (row) => row.kind === binding.source.kind && row.index === binding.source.index,
+    );
+    if (identity?.patch_slot === undefined) throw new Error("Missing native patch slot");
+    return [
+      {
+        id: binding.delivery.transition_id,
+        has_appearance: true,
+        patch_index: identity.patch_slot,
+      },
+    ];
+  });
+}
+
+export interface NativeFramePin {
+  path: string;
+  sha256: string;
+}
+export interface NativeFrameSample {
+  source_delay: number;
+  source_distance: number;
+  source_offset: [number, number];
+  source_sound: number;
+  /** Explicit reviewed time, never an independent clock or inferred interpolation. */
+  clip_time_seconds: number;
+}
+export interface NativePhysicalFrameRequest {
+  version: 1;
+  owner: {
+    kind: "map-patch" | "mission-patch" | "map-animation" | "mission-target";
+    index: number;
+  };
+  source: NativeFramePin;
+  profile: string;
+  model: NativeFramePin;
+  clip: string;
+  /** Column-major GLB-local to map Z-up, including native placement. Hash is JSON array bytes. */
+  placement: { matrix: number[]; sha256: string };
+  camera: MapCamera;
+  source_bounds: BakeBounds;
+  crop: BakeBounds;
+  native_anchor_minus_center: [number, number];
+  receiver: NativeFramePin;
+  component_selection?: { manifest: NativeFramePin; role: NativeComponentRole };
+  lighting: Level3D["lighting"];
+  rows: { row: number; action: number; action_done_frame: number; frames: NativeFrameSample[] }[];
+}
+/** Published alongside mission contracts after the static receiver has been reviewed.
+ * The document pin covers terrain, source assets, placements, lighting and camera.
+ * Excluding an animated mesh alone is never a clean-ground qualification. */
+export interface NativeExportRecipe {
+  version: 1;
+  source: NativeMissionSourceRequest;
+  bindings: import("../../shared/src/compile-appearance-bindings.ts").NativeCompiledAppearanceBinding[];
+  appearance_bindings: Record<string, Record<string, string>>;
+  physical_frames?: NativePhysicalFrameRequest[];
+  receiver: {
+    document_sha256: string;
+    exclude_parts: string[];
+    qualification: { path: string; sha256: string };
+  };
+}
+
+export interface PreparedNativeExport {
+  missionMode: "native-scripted";
+  nativeSource: PreparedNativeMissionSource;
+  nativeBindings: NativeExportRecipe["bindings"];
+  receiver: NativeExportRecipe["receiver"];
+  appearanceBindings: NativeExportRecipe["appearance_bindings"];
+  physicalFrames: NonNullable<NativeExportRecipe["physical_frames"]>;
+}
+
+export async function prepareNativeExport(
+  document: import("@rle/shared").Level3D,
+  mission: string,
+  readLibrary: (path: string) => Promise<Uint8Array>,
+  readSource: (path: string) => Promise<Uint8Array>,
+): Promise<PreparedNativeExport> {
+  if (!/^[A-Za-z0-9_-]+$/.test(mission))
+    throw new Error("Select a source mission before native export.");
+  const path = `native-exports/${mission}.json`;
+  let recipe: NativeExportRecipe;
+  try {
+    recipe = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readLibrary(path)));
+  } catch (cause) {
+    throw new Error(`Native export qualification is unavailable for ${mission}: ${path}`, {
+      cause,
+    });
+  }
+  if (
+    recipe.version !== 1 ||
+    recipe.source?.mission !== mission ||
+    recipe.source.map.toLowerCase() !== document.map.toLowerCase() ||
+    !Array.isArray(recipe.bindings) ||
+    !recipe.receiver
+  )
+    throw new Error("Native export recipe does not match the selected map and mission.");
+  const digest = async (bytes: Uint8Array) =>
+    Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  const documentHash = await digest(new TextEncoder().encode(JSON.stringify(document)));
+  if (documentHash !== recipe.receiver.document_sha256)
+    throw new Error(
+      "Native receiver qualification is stale: map geometry, terrain, camera or placements changed.",
+    );
+  const pin = recipe.receiver.qualification;
+  if (
+    !pin ||
+    !/^[a-f0-9]{64}$/.test(pin.sha256) ||
+    !pin.path ||
+    pin.path.startsWith("/") ||
+    /[\\\0]/.test(pin.path) ||
+    pin.path.split("/").some((part) => !part || part === "." || part === "..")
+  )
+    throw new Error("Invalid native receiver qualification resource.");
+  const bytes = await readLibrary(pin.path);
+  if ((await digest(bytes)) !== pin.sha256)
+    throw new Error("Native receiver qualification hash differs.");
+  const qualification = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  const nativeSource = await prepareNativeMissionSource(recipe.source, readSource);
+  const owners = nativeSource.identities.map((row) => `${row.kind}:${row.index}`).sort();
+  const parts = recipe.receiver.exclude_parts;
+  if (
+    !Array.isArray(parts) ||
+    new Set(parts).size !== parts.length ||
+    parts.some((id) => !document.objects.some((part) => part.id === id))
+  )
+    throw new Error("Native receiver exclusions contain missing or duplicate map parts.");
+  if (
+    !recipe.appearance_bindings ||
+    typeof recipe.appearance_bindings !== "object" ||
+    Array.isArray(recipe.appearance_bindings)
+  )
+    throw new Error("Native export needs explicit placed appearance mappings.");
+  const transitions = new Set(
+    nativeAppearanceTransitions(nativeSource, recipe.bindings).map((t) => t.id),
+  );
+  for (const [part, mapping] of Object.entries(recipe.appearance_bindings)) {
+    if (
+      !document.objects.some((o) => o.id === part) ||
+      parts.includes(part) ||
+      !mapping ||
+      Object.values(mapping).some((id) => !transitions.has(id))
+    )
+      throw new Error(`Native appearance mapping has no retained geometry or transition: ${part}`);
+  }
+  if (
+    qualification.version !== 1 ||
+    qualification.status !== "reviewed-clean-color-and-depth" ||
+    qualification.document_sha256 !== documentHash ||
+    qualification.mission !== mission ||
+    JSON.stringify(qualification.exclude_parts) !== JSON.stringify(parts) ||
+    JSON.stringify(qualification.owners) !== JSON.stringify(owners) ||
+    qualification.painted_source_artwork !== "removed-from-receiver"
+  )
+    throw new Error(
+      "Native receiver needs reviewed color/depth and painted-ground qualification for every source owner.",
+    );
+  return {
+    missionMode: "native-scripted",
+    nativeSource,
+    nativeBindings: recipe.bindings,
+    receiver: recipe.receiver,
+    appearanceBindings: recipe.appearance_bindings,
+    physicalFrames: recipe.physical_frames ?? [],
   };
 }

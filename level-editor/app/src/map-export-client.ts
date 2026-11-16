@@ -1,3 +1,4 @@
+import type { PreparedNativeExport } from "./compile-mission.ts";
 import type { Level3D, ProjectionAssetDescriptor } from "@rle/shared";
 import type { BakeBounds, BakePixels } from "./map-compile.ts";
 import type { BakedAppearanceRegion } from "./map-appearance.ts";
@@ -60,12 +61,14 @@ export class MapExportWorker {
     document: Level3D,
     bounds: BakeBounds,
     assets: ReadonlyMap<string, ProjectionAssetDescriptor>,
+    native?: PreparedNativeExport,
   ) {
     const response = await this.request({
       kind: "compile",
       document,
       bounds,
       assets: new Map(assets),
+      native,
     });
     if (response.kind !== "compiled") throw new Error("Unexpected map compilation response.");
     return response.compiled;

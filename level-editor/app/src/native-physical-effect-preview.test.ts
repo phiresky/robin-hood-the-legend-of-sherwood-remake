@@ -558,3 +558,171 @@ test("complementary roots accept only the explicit two-UV binary emission contra
     assert.throws(() => validateNativeEffectMaterial(material), /rejected unsupported/, name);
   }
 });
+
+async function complementaryMaterial(role: "native" | "inferred") {
+  const { TextureDisplay } = await import("./texture-display.ts");
+  const coverage = new THREE.Texture();
+  coverage.channel = 1;
+  const rgb = new THREE.Texture();
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    map: coverage,
+    emissiveMap: rgb,
+    emissive: 0xffffff,
+    metalness: 0,
+    side: THREE.DoubleSide,
+    alphaTest: 0.5,
+  });
+  Object.assign(material.userData, {
+    export_complementary_binary_ownership: true,
+    export_composite_role: role,
+  });
+  new TextureDisplay().apply(new THREE.Mesh(new THREE.BufferGeometry(), material));
+  return material;
+}
+
+test("complementary ownership preserves independent RGB UVs and nearest binary coverage", async () => {
+  for (const role of ["native", "inferred"] as const) {
+    const material = await complementaryMaterial(role);
+    const coverage = material.map;
+    const rgb = material.emissiveMap;
+    assert.notEqual(coverage, rgb);
+    assert.equal(coverage!.channel, 1);
+    assert.equal(rgb!.channel, 0);
+    assert.equal(coverage!.magFilter, THREE.NearestFilter);
+    assert.equal(coverage!.minFilter, THREE.NearestFilter);
+    assert.equal(coverage!.generateMipmaps, false);
+    assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+    assert.equal(material.map, coverage);
+    assert.equal(material.emissiveMap, rgb);
+    assert.equal(material.color.getHex(), 0x000000);
+  }
+});
+
+test("complementary qualification rejects diffuse light, interpolated masks and unowned shaders", async () => {
+  const changes: Array<(m: THREE.MeshStandardMaterial) => void> = [
+    (m) => {
+      m.color.setRGB(0.01, 0, 0);
+    },
+    (m) => {
+      m.map!.channel = 0;
+    },
+    (m) => {
+      m.emissiveMap!.channel = 1;
+    },
+    (m) => {
+      m.map!.magFilter = THREE.LinearFilter;
+    },
+    (m) => {
+      m.map!.minFilter = THREE.LinearMipmapLinearFilter;
+    },
+    (m) => {
+      m.map!.generateMipmaps = true;
+    },
+    (m) => {
+      m.vertexColors = true;
+    },
+    (m) => {
+      m.alphaTest = 0;
+    },
+    (m) => {
+      m.transparent = true;
+    },
+    (m) => {
+      m.emissiveIntensity = 2;
+    },
+    (m) => {
+      m.userData.export_composite_role = "other";
+    },
+    (m) => {
+      m.userData.export_complementary_binary_ownership = false;
+    },
+    (m) => {
+      m.userData.foliage_physical_opacity = true;
+    },
+    (m) => {
+      m.onBeforeCompile = () => {};
+    },
+    (m) => {
+      m.envMap = new THREE.Texture();
+    },
+  ];
+  for (const change of changes) {
+    const material = await complementaryMaterial("native");
+    change(material);
+    assert.throws(() => validateNativeEffectMaterial(material), /unsupported source-emissive/);
+  }
+});
+
+test("foliage allows duplicate texture wrappers only when source and sampling are identical", () => {
+  const material = sourceEmissiveMaterial();
+  material.emissiveMap = material.map!.clone();
+  assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+  material.emissiveMap.wrapS = THREE.RepeatWrapping;
+  assert.throws(() => validateNativeEffectMaterial(material));
+});
+
+function exactPartitionMaterial() {
+  const material = new THREE.MeshStandardMaterial({
+    color: 0,
+    emissive: 0xffffff,
+    emissiveMap: new THREE.Texture(),
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
+  material.userData = {
+    exact_binary_partition_leaf: 0,
+    original_rgb_packed_sha256: "a".repeat(64),
+  };
+  return material;
+}
+test("opaque exact partitions retain emission without introducing diffuse lighting or coverage", () => {
+  const material = exactPartitionMaterial();
+  assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+  const changes: Array<(m: THREE.MeshStandardMaterial) => void> = [
+    (m) => {
+      m.color.setHex(0x010000);
+    },
+    (m) => {
+      m.map = new THREE.Texture();
+    },
+    (m) => {
+      m.alphaTest = 0.5;
+    },
+    (m) => {
+      m.transparent = true;
+    },
+    (m) => {
+      m.emissiveMap!.channel = 1;
+    },
+    (m) => {
+      m.userData.exact_binary_partition_leaf = -1;
+    },
+    (m) => {
+      m.userData.original_rgb_packed_sha256 = "unproven";
+    },
+    (m) => {
+      m.onBeforeCompile = () => {};
+    },
+    (m) => {
+      m.lightMap = new THREE.Texture();
+    },
+  ];
+  for (const change of changes) {
+    const altered = exactPartitionMaterial();
+    change(altered);
+    assert.throws(() => validateNativeEffectMaterial(altered));
+  }
+});
+
+test("untextured partition constants remain opaque emitted colors", () => {
+  const material = exactPartitionMaterial();
+  material.emissiveMap = null;
+  delete material.userData.original_rgb_packed_sha256;
+  material.emissive.setRGB(0.18, 0.18, 0.18);
+  assert.doesNotThrow(() => validateNativeEffectMaterial(material));
+  for (const value of [NaN, Infinity, -0.1, 1.1]) {
+    material.emissive.r = value;
+    assert.throws(() => validateNativeEffectMaterial(material));
+  }
+});

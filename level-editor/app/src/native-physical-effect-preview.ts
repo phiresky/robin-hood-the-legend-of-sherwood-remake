@@ -25,6 +25,58 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
     emissive = material.emissiveMap;
   if (map?.matrixAutoUpdate) map.updateMatrix();
   if (emissive?.matrixAutoUpdate) emissive.updateMatrix();
+  // Opaque exact ownership partitions keep either UV0 RGB emission or a finite
+  // constant emitted color over a black base; any partition tag commits to this contract.
+  if (
+    material.userData.exact_binary_partition_leaf !== undefined ||
+    material.userData.original_rgb_packed_sha256 !== undefined
+  ) {
+    const exactPartition =
+      Number.isSafeInteger(material.userData.exact_binary_partition_leaf) &&
+      material.userData.exact_binary_partition_leaf >= 0 &&
+      material.color.equals(new THREE.Color(0, 0, 0)) &&
+      !material.vertexColors &&
+      material.side === THREE.DoubleSide &&
+      map === null &&
+      ((emissive instanceof THREE.Texture &&
+        emissive.channel === 0 &&
+        material.emissive.equals(new THREE.Color(1, 1, 1)) &&
+        typeof material.userData.original_rgb_packed_sha256 === "string" &&
+        /^[0-9a-f]{64}$/.test(material.userData.original_rgb_packed_sha256)) ||
+        (emissive === null &&
+          material.userData.original_rgb_packed_sha256 === undefined &&
+          material.emissive.toArray().every((c) => Number.isFinite(c) && c >= 0 && c <= 1))) &&
+      material.alphaTest === 0;
+    if (
+      !exactPartition ||
+      !hasQualifiedSourceDisplayShader(material) ||
+      material.emissiveIntensity !== 1 ||
+      material.metalness !== 0 ||
+      material.opacity !== 1 ||
+      material.transparent ||
+      material.alphaHash ||
+      material.alphaToCoverage ||
+      material.blending !== THREE.NormalBlending ||
+      material.premultipliedAlpha ||
+      material.alphaMap ||
+      material.envMap ||
+      material.lightMap ||
+      material.aoMap ||
+      material.normalMap ||
+      material.bumpMap ||
+      material.displacementMap ||
+      material.metalnessMap ||
+      material.roughnessMap ||
+      material.wireframe ||
+      material.flatShading ||
+      material.clippingPlanes?.length ||
+      (material.defines && Object.keys(material.defines).some((k) => k !== "STANDARD"))
+    )
+      throw new Error(
+        `Physical native preview rejected unsupported source-emissive material: ${material.name || material.type}`,
+      );
+    return;
+  }
   // Opaque timber exports carry their source RGB only in emission. With no
   // lights or environment, a black base adds no reflected contribution.
   const opaqueEmission =
@@ -71,6 +123,9 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
     material.emissive.equals(new THREE.Color(1, 1, 1)) &&
     material.emissiveIntensity === 1 &&
     map instanceof THREE.Texture && map.channel === 1 &&
+    // Binary coverage must stay nearest-sampled so the two surfaces never blend.
+    map.magFilter === THREE.NearestFilter && map.minFilter === THREE.NearestFilter &&
+    !map.generateMipmaps &&
     emissive instanceof THREE.Texture && emissive.channel === 0 &&
     material.metalness === 0 && material.roughness === 1 &&
     !material.vertexColors && material.side === THREE.DoubleSide &&
@@ -138,7 +193,9 @@ export function validateNativeEffectMaterial(material: THREE.Material) {
     material.userData.source_ownership_semantics !== "separate-mask" ||
     material.userData.source_ownership_channel !== "vertex-color-r"
   )
-    throw new Error("Physical native preview rejected unsupported source-emissive material");
+    throw new Error(
+      `Physical native preview rejected unsupported source-emissive material: ${material.name || material.type}`,
+    );
 }
 
 export interface PhysicalEffectBinding {

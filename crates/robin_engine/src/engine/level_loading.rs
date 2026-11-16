@@ -1423,7 +1423,12 @@ pub fn load_mission_for_campaign_with_files(
             )))
         })?;
         let level =
-            crate::level_data::LoadedLevel::hackable_from_json(&bytes).map_err(|error| {
+            crate::level_data::LoadedLevel::hackable_from_json_with_reader(&bytes, &mut |path| {
+                files
+                    .read_all(path)
+                    .map_err(|error| format!("native mission resource {path}: {error}"))
+            })
+            .map_err(|error| {
                 EngineError::Io(std::io::Error::other(format!(
                     "failed to load {path}: {error}"
                 )))

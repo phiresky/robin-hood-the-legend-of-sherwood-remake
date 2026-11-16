@@ -871,14 +871,16 @@ pub(crate) fn initial_sim_config(
     if config.capture.map_output.is_some() {
         sim_config.fog_of_war = config.capture.fog_of_war;
     }
-    if config
-        .cli
-        .mission
-        .as_deref()
-        .is_some_and(robin_engine::level_data::hackable_level_exists)
-    {
-        // Hackable JSON levels are unscripted sandboxes, not legacy scripted
-        // missions, so requiring an SCB StartUp class would reject them.
+    if config.cli.mission.as_deref().is_some_and(|mission| {
+        robin_engine::level_data::hackable_level_exists(mission)
+            && robin_engine::level_data::native_mission_source_with_files(
+                mission,
+                &engine_sbfile::SbFile::snapshot_legacy_file_system(),
+            )
+            .unwrap_or_else(|error| panic!("native mission configuration: {error}"))
+            .is_none()
+    }) {
+        // Geometry sandboxes omit scripts; explicit source-backed exports retain the chosen script policy.
         sim_config.script_enabled = false;
     }
     sim_config
@@ -944,6 +946,7 @@ struct PreparedMissionPresentation {
         engine_api::level_loading::PreDecodedMinimap,
     )>,
     legacy_capture_scb: Option<assets_scb::ScbFile>,
+    native_endpoint_slots: Vec<usize>,
     dynamic_visuals: bool,
     initial_shadow_key: u16,
     timer: PhaseTimer,
@@ -1062,6 +1065,21 @@ pub(super) fn prepare_mission(
             .mission_filename
             .clone()
     });
+    let native_source = match mission_name
+        .as_deref()
+        .map(|name| robin_engine::level_data::native_mission_source_with_files(name, &files))
+        .transpose()
+    {
+        Ok(source) => source.flatten(),
+        Err(error) => return Err(MissionLoadError::new(campaign, MissionError::asset(error))),
+    };
+    let script_mission_name = native_source
+        .as_ref()
+        .map(|source| source.mission.as_str())
+        .or(mission_name.as_deref());
+    if native_source.is_some() {
+        assets.scripts.mission_name = script_mission_name.map(str::to_owned);
+    }
     assets.attachments.spellforge_runtime = host
         .scripting
         .lua_session
@@ -1138,11 +1156,16 @@ pub(super) fn prepare_mission(
     // remaining occlusion/minimap reads retain this preparation snapshot.
     // Resource environments clone/validate mission RHS and scripts. Start the
     // independent terrain job first so this work overlaps pixel decoding.
-    let resources =
-        match preparation::mission_resource_environment(host, mission_name.as_deref(), &files) {
-            Ok(resources) => resources,
-            Err(message) => return Err(MissionLoadError::new(campaign, message)),
-        };
+    let resources = match if native_source.is_some() {
+        Ok(std::sync::Arc::new(
+            engine_sprite_script::MissionResourceEnvironment::from_files(&files),
+        ))
+    } else {
+        preparation::mission_resource_environment(host, mission_name.as_deref(), &files)
+    } {
+        Ok(resources) => resources,
+        Err(message) => return Err(MissionLoadError::new(campaign, message)),
+    };
     assets.sprite_scriptor = std::sync::Arc::new(
         engine_sprite_script::SpriteScriptor::with_resources(resources.clone()),
     );
@@ -1182,9 +1205,10 @@ pub(super) fn prepare_mission(
     // Shipping programs have already crossed bytecode validation. Retain their
     // Arcs rather than cloning SCBs and decoding a second runtime copy.
     let legacy_capture_scb = match preparation::prepare_mission_programs(
+        native_source.as_ref(),
         &resources,
         &mut assets,
-        mission_name.as_deref(),
+        script_mission_name,
         authoritative_sim_config.script_enabled,
         args.config.capture.legacy_save.is_some(),
     ) {
@@ -1265,6 +1289,14 @@ pub(super) fn prepare_mission(
         };
 
     timer.step("scheduled ambiance preparation");
+    let native_endpoint_slots = match native_source
+        .as_ref()
+        .map(|source| source.static_endpoint_patch_slots(loaded.proto.patches.len()))
+        .transpose()
+    {
+        Ok(slots) => slots.unwrap_or_default(),
+        Err(error) => return Err(MissionLoadError::new(campaign, MissionError::asset(error))),
+    };
 
     // Resolve the engine's initial RNG seed before construction so
     // `Engine::new` is the only site that touches RNG state during
@@ -1311,6 +1343,7 @@ pub(super) fn prepare_mission(
             ambience_backgrounds: pre_decoded_ambience_backgrounds,
             ambience_minimaps: pre_decoded_ambience_minimaps,
             legacy_capture_scb,
+            native_endpoint_slots,
             dynamic_visuals,
             initial_shadow_key,
             timer,
@@ -1410,6 +1443,7 @@ impl ConstructedMission {
             ambience_backgrounds: pre_decoded_ambience_backgrounds,
             ambience_minimaps: pre_decoded_ambience_minimaps,
             legacy_capture_scb,
+            native_endpoint_slots,
             dynamic_visuals,
             initial_shadow_key,
             mut timer,
@@ -1489,6 +1523,12 @@ impl ConstructedMission {
                 .set_selected_view_element(loaded_host.selected_view_element());
             tracing::info!("adopted Original v48 save for frame-zero viewport capture");
         }
+        let native_endpoint_owners =
+            crate::native_presentation::qualify_endpoint_owners(&engine, &native_endpoint_slots)
+                .map_err(|error| {
+                    MissionLoadError::new(replay_campaign.clone(), MissionError::asset(error))
+                })?;
+        host.frontend.resources.native_endpoint_owners = native_endpoint_owners;
         if rng_seed != 0 {
             tracing::info!(seed = rng_seed, "engine RNG seeded at construction");
         }
@@ -1936,6 +1976,7 @@ mod tests {
                 ambience_backgrounds: Vec::new(),
                 ambience_minimaps: Vec::new(),
                 legacy_capture_scb: None,
+                native_endpoint_slots: Vec::new(),
                 dynamic_visuals: true,
                 initial_shadow_key: robin_util::color::rgb565(r, g, b),
                 timer: PhaseTimer::new("stage fixture"),
