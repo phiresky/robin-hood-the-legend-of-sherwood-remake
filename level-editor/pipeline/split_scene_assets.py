@@ -16,7 +16,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read_glb(path, *, allow_external=False):
+def read_glb(path, *, allow_external=False, metadata_only=False):
     raw = Path(path).read_bytes()
     magic, version, length = struct.unpack_from('<III', raw)
     if magic != 0x46546c67 or version != 2 or length != len(raw):
@@ -34,7 +34,9 @@ def read_glb(path, *, allow_external=False):
         binary = raw[pos+8:pos+8+size]
     if model.get('animations') or model.get('skins') or model.get('cameras'):
         raise ValueError('Animated, skinned, or camera-bearing imports require explicit support')
-    if set(model.get('extensionsUsed', [])) - {'KHR_materials_unlit'}:
+    # Importers convert the binary payload and must refuse unknown extensions. Metadata readers only use the
+    # JSON (node names, extras, materials), which compressed or compact extensions leave intact.
+    if not metadata_only and set(model.get('extensionsUsed', [])) - {'KHR_materials_unlit'}:
         raise ValueError('Unsupported GLB extension; refusing a lossy conversion')
     if not allow_external and any('uri' in buffer for buffer in model.get('buffers', [])):
         raise ValueError('Expected embedded GLB buffers')
