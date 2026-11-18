@@ -44,7 +44,6 @@
   loading preserves that point and computes its normal door penalty; animation
   execution and per-tick movement stay unchanged. This field requires an engine
   build that supports it.
-||||||| parent of 42b37173d (Add read-only native parity frame extraction)
 
 - Native parity recordings can export an inclusive frame range with `--extract-native` without starting simulation, retaining all source identities and refusing output overwrite.
 
