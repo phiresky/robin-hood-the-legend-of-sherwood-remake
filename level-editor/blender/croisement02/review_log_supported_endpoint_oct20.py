@@ -1,0 +1,21 @@
+"""Reopen exact textured solids, apply endpoint poses, and review all eight directions."""
+from pathlib import Path
+import sys,json,hashlib,shutil
+import numpy as np
+from scipy.spatial import cKDTree
+R=Path.cwd();sys.path[:0]=[str(R/'level-editor/refinement'),str(R/'level-editor/refinement/blender')];import bpy
+from mathutils import Matrix,Vector
+from render_slots import acquire,release
+from render_multiview_asset import render
+D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';O=D/'eighteen-endpoint-review-oct20-v1';O.mkdir(exist_ok=True);assert not(O/'model.blend').exists();source=D/'approved-v46-texture-baked-oct20-v4/model.blend';endpath=D/'eighteen-terminal-ray-supported-oct20-v2/fit.json';end=json.loads(endpath.read_text());orig=json.loads((D/'source-short-blunt-left-end-v46/fit.json').read_text());oldframes=json.loads((D/'approved-v46-texture-input-oct20-v1/actual-frames.json').read_text());M=np.array([[1,0,0],[0,0,-1],[0,1,0]])
+acquire(directory=Path('/home/phire/data/dev/2026/robin-hood-the-legend-of-sherwood/level-editor/work/needs-review/lincoln-refinement/render-slots'))
+try:
+ assert shutil.disk_usage(R).free>10*1024**3;bpy.ops.wm.open_mainfile(filepath=str(source));bpy.context.view_layer.update();objects=[];checks=[];initial=[]
+ for i,p in enumerate(end['poses']):
+  obj=bpy.data.objects.get(f'Source-sized static log {i:02d}');assert obj and obj.type=='MESH';world=np.array([obj.matrix_world@v.co for v in obj.data.vertices]);expected=np.array(orig['custom_vertices'][i])@M.T;error=float(cKDTree(expected).query(world)[0].max());assert error<.001,(i,error);initial.extend(world);before=[tuple(v.co)for v in obj.data.vertices];rot=np.array(p['rotation']);translation=np.array(p['center'])-rot@np.array(p['source_center']);delta=np.eye(4);delta[:3,:3]=M@rot@M.T;delta[:3,3]=M@translation;obj.matrix_world=Matrix(delta.tolist())@obj.matrix_world;assert before==[tuple(v.co)for v in obj.data.vertices];objects.append(obj);checks.append({'piece':i,'baseline_world_vertex_error':error,'mesh_vertices_unchanged':True})
+ bpy.context.view_layer.update();points=np.array([obj.matrix_world@v.co for obj in objects for v in obj.data.vertices]);full=np.concatenate([points,np.array(initial)]);center=(full.min(0)+full.max(0))/2;views=[]
+ for old in oldframes['views']:
+  matrix=np.array(old['camera_matrix_world']);rot=matrix[:3,:3];local=(full-center)@rot;mid=(local.min(0)+local.max(0))/2;target=center+rot@mid;matrix[:3,3]=target+rot[:,2]*10000;scale=float(max(np.ptp(local[:,0]),np.ptp(local[:,1]))*1.10);views.append({'index':old['index'],'azimuth_degrees':old.get('azimuth_degrees'),'camera_matrix_world':matrix.tolist(),'ortho_scale':scale,'crop':{'width':384,'height':384}})
+ frames={'version':1,'asset_id':oldframes['asset_id'],'scene_name':oldframes['scene_name'],'views':views,'layout':{'columns':4,'rows':2},'scope':'Endpoint geometry; existing static appearance is illustrative and not a terminal texture approval.'};(O/'frames.json').write_text(json.dumps(frames,indent=2)+'\n');scene=bpy.data.scenes[oldframes['scene_name']];scene.world=scene.world or bpy.data.worlds.new('Endpoint review navy');scene.world.color=(.015,.045,.095);scene.display.shading.background_type='WORLD';scene.render.film_transparent=True;bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=str(O/'model.blend'));bpy.ops.wm.open_mainfile(filepath=str(O/'model.blend'));render(O/'frames.json',O/'actual',modes=('solid','textured'),width=384)
+ shutil.copy2(D.parent/'state-target-evidence/log-trap/full-motion/087.png',O/'native-source.png');(O/'validation.json').write_text(json.dumps({'status':'PRIVATE_REOPENED_ENDPOINT_GEOMETRY_REVIEW','model_sha256':hashlib.sha256((O/'model.blend').read_bytes()).hexdigest(),'static_source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'endpoint_fit_sha256':hashlib.sha256(endpath.read_bytes()).hexdigest(),'objects':checks,'limits':['Endpoint support is geometric; no physical-simulator equilibrium claimed.','Static appearance candidate retained unchanged; terminal source projection and texture fill are separate pending scopes.','Complete trajectory and context validation remain separate.']},indent=2)+'\n')
+finally:release()

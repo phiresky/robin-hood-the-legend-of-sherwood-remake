@@ -1,0 +1,12 @@
+"""Project private cylinder hypotheses in the exact source camera for diagnosis."""
+from pathlib import Path
+import json,argparse
+import numpy as np
+from PIL import Image,ImageDraw
+from scipy.spatial import ConvexHull
+R=Path(__file__).resolve().parents[3];D=R/'level-editor/work/active/croisement02/log-trap-completion-oct13-v1';p=argparse.ArgumentParser();p.add_argument('--candidate',required=True);a=p.parse_args();out=D/a.candidate;f=json.loads((out/'diagnostic.json').read_text());src=Image.open(D/'static-ready-source-oct20-v1/static-ready-crop.png').convert('RGBA');S=np.sin(np.deg2rad(35));C=np.cos(np.deg2rad(35));P=np.array([[1,0,0],[0,-C,S]]);view=np.array([0,S,C]);im=Image.new('RGB',src.size,(17,36,53));draw=ImageDraw.Draw(im);mask=Image.new('1',src.size);md=ImageDraw.Draw(mask);labels=[]
+colors=[(170,110,65),(190,145,90),(125,165,100),(160,125,180),(90,155,185)]
+for i in sorted(range(len(f['centers'])),key=lambda i:np.array(f['centers'][i])@view):
+ c=np.array(f['centers'][i]);u=np.array(f['axes'][i]);l=f['lengths'][i];v=np.cross(u,[0,1,0]);v/=np.linalg.norm(v);w=np.cross(v,u);theta=np.arange(96)*2*np.pi/96;ring=f.get('radii',[f['radius']]*len(f['centers']))[i]*(np.cos(theta)[:,None]*v+np.sin(theta)[:,None]*w);verts=np.concatenate([c-u*l/2+ring,c+u*l/2+ring]);xy=verts@P.T-[390,441];h=xy[ConvexHull(xy).vertices];pts=[tuple(x)for x in h];draw.polygon(pts,fill=colors[i%len(colors)],outline=(20,20,20));md.polygon(pts,fill=1);end=(c+u*l/2+ring)@P.T-[390,441];draw.polygon([tuple(x)for x in end],fill=tuple(min(255,x+30)for x in colors[i%len(colors)]),outline=(20,20,20));labels.append((i,tuple((c+u*l/2)@P.T-[390,441])))
+for i,xy in labels:draw.text(xy,str(i),fill='white',stroke_width=1,stroke_fill='black')
+alpha=np.array(src)[:,:,3]>0;m=np.array(mask);diff=np.zeros((*m.shape,3),dtype=np.uint8);diff[alpha&m]=[90,150,90];diff[alpha&~m]=[255,70,70];diff[m&~alpha]=[70,130,255];orig=Image.new('RGB',src.size,(17,36,53));orig.paste(src,mask=src.getchannel('A'));sheet=Image.new('RGB',(src.width*3,src.height),(17,36,53));sheet.paste(orig,(0,0));sheet.paste(im,(src.width,0));sheet.paste(Image.fromarray(diff),(src.width*2,0));sheet.resize((1536,474),Image.Resampling.NEAREST).save(out/'source-geometry-diagnostic.png');(out/'silhouette-diagnostic.json').write_text(json.dumps({'missing':int((alpha&~m).sum()),'extra':int((m&~alpha).sum()),'limits':'Painter ordered diagnostic only; exact saved render and first-hit proof remain required.'},indent=2)+'\n')
