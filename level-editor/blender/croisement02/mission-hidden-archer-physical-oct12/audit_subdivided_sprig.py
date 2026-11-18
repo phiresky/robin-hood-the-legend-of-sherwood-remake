@@ -1,0 +1,11 @@
+"""Fixed-scope first-hit audit of the saved conforming subdivision."""
+from pathlib import Path
+import ast,json,io,sys,numpy as np
+from PIL import Image
+from build_retained_receiver_leaf_proof import load,arr,sha
+from audit_retained_receiver_leaf_proof import image_bytes
+from qualify import matrix
+ROOT=Path(__file__).resolve().parents[4];BASE=ROOT/'level-editor/work/active/croisement02';C=BASE/'connected-sprig-candidate-v12';source=Path(__file__).with_name('diagnose_sprig_owner_extra.py');tree=ast.parse(source.read_text());fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='trace');ns=dict(np=np,arr=arr,image_bytes=image_bytes,matrix=matrix,Image=Image,io=io,sys=sys,r=np.deg2rad(35),cache={});exec(compile(ast.Module(body=[fn],type_ignores=[]),str(source),'exec'),ns);trace=ns['trace'];yy,xx=np.mgrid[9:40,490:526];points=np.c_[xx.ravel()+.5,yy.ravel()+.5];old=BASE/'connected-sprig-candidate-v11/extraction-browser-v3';bg=np.asarray(Image.open(old/'background-window.png').convert('RGBA')).reshape(-1,4);rows=[]
+for frame in range(14):
+ model=C/f'combined-source-context-v1/frame-{frame:02}.glb';d,b=load(model);scope=np.asarray(Image.open(old/f'scope-{frame:02}.png'))[:,:,3].ravel()>0;native=np.asarray(Image.open(BASE/f'temporal-v3-diagnostic-input/input/independent-native-windows/frame-{frame:02}-source-window.png')).reshape(-1,4);owner=scope&(native[:,3]>0);od,oc,_,_=trace(d,b,[0,2],frame,points);sd,sc,_,_=trace(d,b,[1,3,4,5],frame,points);visible=np.isfinite(od)&(od>=sd);full=np.where(visible[:,None],oc,sc);expected=np.where(owner[:,None],native,bg);rows.append(dict(frame=frame,model_sha256=sha(model),visible_role_mismatches=int((scope&(visible!=owner)).sum()),full_rgba_mismatches=int((scope&(full!=expected).any(1)).sum()),missing=int((scope&~np.isfinite(np.maximum(od,sd))).sum())));print(rows[-1],flush=True)
+passed=all(not(r['visible_role_mismatches']or r['full_rgba_mismatches']or r['missing'])for r in rows);(C/'cpu-full-scene-first-hit-witnesses.json').write_text(json.dumps(dict(status='PASS_CPU_FIXED_SCOPE'if passed else 'FAIL_CPU_FIXED_SCOPE',rows=rows,limits=['Ideal ray test is not GPU raster qualification.','Source artwork, original comparator scope and independent background unchanged.']),indent=2)+'\n');assert passed

@@ -1,0 +1,201 @@
+{
+  "output": "level-editor/work/active/croisement02/connected-sprig-receiver-v2",
+  "grid_bounds": [
+    [
+      495,
+      519
+    ],
+    [
+      12,
+      32
+    ],
+    [
+      933,
+      953
+    ]
+  ],
+  "controls": [
+    {
+      "name": "common inferred woody junction",
+      "start": [
+        498.4,
+        20.7,
+        950
+      ],
+      "end": [
+        502,
+        22,
+        944
+      ],
+      "half_width": 0.7,
+      "half_depth": 0.9
+    },
+    {
+      "name": "rear branching support",
+      "start": [
+        501,
+        21,
+        944
+      ],
+      "end": [
+        510,
+        25,
+        939
+      ],
+      "half_width": 0.65,
+      "half_depth": 0.9
+    },
+    {
+      "name": "inferred rear tapered leaf 1",
+      "start": [
+        501,
+        21,
+        944
+      ],
+      "end": [
+        497,
+        18.5,
+        942
+      ],
+      "half_width": 1.7,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 15
+    },
+    {
+      "name": "inferred rear tapered leaf 2",
+      "start": [
+        501,
+        21,
+        944
+      ],
+      "end": [
+        497,
+        24.5,
+        942
+      ],
+      "half_width": 1.8,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -15
+    },
+    {
+      "name": "inferred rear tapered leaf 3",
+      "start": [
+        503,
+        22,
+        943
+      ],
+      "end": [
+        501.5,
+        17,
+        941
+      ],
+      "half_width": 2.1,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 10
+    },
+    {
+      "name": "inferred rear tapered leaf 4",
+      "start": [
+        504,
+        22,
+        942
+      ],
+      "end": [
+        509,
+        15.3,
+        940
+      ],
+      "half_width": 2.2,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -12
+    },
+    {
+      "name": "inferred rear tapered leaf 5",
+      "start": [
+        506,
+        23,
+        941
+      ],
+      "end": [
+        511.8,
+        18.8,
+        939
+      ],
+      "half_width": 2.2,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 15
+    },
+    {
+      "name": "inferred rear tapered leaf 6",
+      "start": [
+        507.5,
+        24,
+        940
+      ],
+      "end": [
+        515,
+        23.5,
+        938
+      ],
+      "half_width": 2.2,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -10
+    },
+    {
+      "name": "inferred rear tapered leaf 7",
+      "start": [
+        507.5,
+        24,
+        940
+      ],
+      "end": [
+        514,
+        28,
+        938
+      ],
+      "half_width": 2.3,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 10
+    },
+    {
+      "name": "inferred rear tapered leaf 8",
+      "start": [
+        505,
+        23,
+        942
+      ],
+      "end": [
+        500,
+        25,
+        940
+      ],
+      "half_width": 1.9,
+      "half_depth": 0.45,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": -10
+    }
+  ],
+  "source_interpretation": "Connected branched rear foliage with pointed cambered leaf groups instead of smooth inflated masses. Native complement identity is still unresolved; source appearance and exterior geometry must stay exact.",
+  "limits": [
+    "Geometry proposal requires new approval.",
+    "No claim of independent native receiver identity.",
+    "Known original-front texture bytes preserved only at later export; no texture synthesis."
+  ],
+  "grid_step": 0.22,
+  "union_sharpness": 12
+}

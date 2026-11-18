@@ -1,0 +1,30 @@
+import {spawn} from 'node:child_process';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {createServer} from '../../../app/node_modules/vite/dist/node/index.js';
+import {extractionViteConfig} from './extraction_vite_config.mjs';
+import {chromeEndpoint,socketOpen,evaluate} from '../../../app/tests/cdp.mjs';
+if(process.env.ARCHER_DISCRETE_BROWSER_ADMITTED!=='1')throw Error('Root admission wrapper required');
+const root=process.cwd(),packet=path.resolve(process.argv[2]),out=path.join(packet,'captures');await fs.mkdir(out);
+const request=JSON.parse(await fs.readFile(path.join(packet,'browser-request.json')));
+for(const [file,expected] of Object.entries(request.pins)){if(createHash('sha256').update(await fs.readFile(file)).digest('hex')!==expected)throw Error('Changed input '+file)}
+const html=`<!doctype html><meta charset="utf-8"><script>
+window.result={status:'BOOTING'};
+window.addEventListener('error',e=>{window.result={status:'FAIL',stage:'bootstrap',error:e.message||('Resource load failed: '+(e.target?.src||e.target?.href||'unknown'))}},true);
+window.addEventListener('unhandledrejection',e=>{window.result={status:'FAIL',stage:'bootstrap',error:String(e.reason),stack:e.reason?.stack}});
+</script><script type="module">try{const {runExtraction}=await import('/@fs${request.module}');window.result={status:'RUNNING'};window.result=await runExtraction(${JSON.stringify(request.config)});}catch(e){window.result={status:'FAIL',stage:'module-load-or-runtime',error:String(e),stack:e.stack};}</script>`;
+await fs.writeFile(path.join(packet,'index.html'),html,{flag:'wx'});
+const server=await createServer(extractionViteConfig(root,packet));await server.listen();
+const port=server.httpServer.address().port,profile=await fs.mkdtemp('/home/phire/.cache/archer-discrete-');
+const browser=spawn('/usr/lib/chromium/chromium',['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--enable-unsafe-swiftshader','--use-angle=swiftshader','--remote-debugging-port=0','--user-data-dir='+profile,`http://127.0.0.1:${port}/@fs${packet}/index.html`],{stdio:['ignore','ignore','pipe']});
+const closed=new Promise(r=>browser.once('close',r));browser.stderr.on('data',b=>fs.appendFile(path.join(out,'browser.log'),b));let ws,id=0;
+try{
+ const endpoint=new URL(await chromeEndpoint(browser,{timeoutMs:30000})),pages=await(await fetch('http://'+endpoint.host+'/json/list')).json();
+ ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);await socketOpen(ws);let result;
+ for(let i=0;i<600;i++){result=await evaluate(ws,++id,'window.result',{timeoutMs:60000});if(result?.status==='FAIL')throw Error(JSON.stringify(result));if(i>=30&&(!result||result.status==='BOOTING'))throw Error('Module bootstrap did not complete: '+JSON.stringify(result));if(result?.status?.startsWith('PASS_'))break;await new Promise(r=>setTimeout(r,1000));}
+ if(!result?.status?.startsWith('PASS_'))throw Error('Lifecycle timeout');
+ const pins={};for(const capture of result.captures){const file=path.join(out,capture.name+'.png'),b=Buffer.from(capture.image.split(',')[1],'base64');await fs.writeFile(file,b,{flag:'wx'});pins[file]=createHash('sha256').update(b).digest('hex')}
+ delete result.captures;result.images=pins;await fs.writeFile(path.join(out,'runtime.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({status:result.status,occurrences:result.results.length,images:Object.keys(pins).length}));
+}catch(error){await fs.writeFile(path.join(out,'failure.json'),JSON.stringify({error:String(error)},null,2));throw error}
+finally{ws?.close();browser.kill('SIGTERM');await closed;await server.close();await fs.rm(profile,{recursive:true,force:true});await fs.writeFile(path.join(out,'process-final.json'),JSON.stringify({browserClosed:true,serverClosed:true}));}

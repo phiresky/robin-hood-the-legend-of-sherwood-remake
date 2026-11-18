@@ -1,0 +1,30 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const root=process.cwd();
+const base=path.join(root,'level-editor/work/active/croisement02/profile01-current-input-v1/contact-candidate-v4');
+const THREE=await import(pathToFileURL(path.join(root,'level-editor/app/node_modules/three/build/three.module.js')));
+const {GLTFLoader}=await import(pathToFileURL(path.join(root,'level-editor/app/node_modules/three/examples/jsm/loaders/GLTFLoader.js')));
+const raw=await fs.readFile(path.join(base,'initial.glb'));
+const manifest=JSON.parse(await fs.readFile(path.join(base,'components.json')));
+assert.equal(createHash('sha256').update(raw).digest('hex'),manifest.model_sha256);
+const loader=new GLTFLoader();
+loader.register(parser=>{parser.loadTexture=async()=>new THREE.Texture();return{name:'CPU_no_image_decode'};});
+const result=await loader.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
+const rows=[];
+result.scene.traverse(object=>{
+ if(!object.isMesh)return;
+ let source;
+ for(let current=object;current;current=current.parent){const a=result.parser.associations.get(current);if(a?.nodes!==undefined){source=a.nodes;break;}}
+ assert(manifest.components.some(component=>component.node===source));
+ const geometry=object.geometry;const count=geometry.attributes.position.count;
+ for(const attribute of Object.values(geometry.attributes))assert.equal(attribute.count,count);
+ for(const index of geometry.index.array)assert(index<count);
+ for(const value of geometry.attributes.position.array)assert(Number.isFinite(value));
+ rows.push({node:source,triangles:geometry.index.count/3,vertices:count});
+});
+assert.deepEqual([...new Set(rows.map(row=>row.node))].sort(),[0,1,2,3,4,5,6]);
+await fs.writeFile(path.join(base,'actual-loader-proof.json'),JSON.stringify({status:'PASS_CPU_LOADER_ONLY',model_sha256:manifest.model_sha256,rows,limits:['Image decoding, GPU rasterization and native source fidelity are separate checks.']},null,2)+'\n');
+console.log('PASS loaded',rows.length,'primitives');

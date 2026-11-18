@@ -1,0 +1,261 @@
+{
+  "output": "level-editor/work/active/croisement02/connected-sprig-owner-v5",
+  "grid_bounds": [
+    [
+      495,
+      517
+    ],
+    [
+      12,
+      30
+    ],
+    [
+      945,
+      960
+    ]
+  ],
+  "controls": [
+    {
+      "name": "observed rising woody attachment",
+      "start": [
+        498.4,
+        20.7,
+        950
+      ],
+      "end": [
+        502.2,
+        17.5,
+        951
+      ],
+      "half_width": 0.65,
+      "half_depth": 0.8
+    },
+    {
+      "name": "observed downward attachment fork",
+      "start": [
+        498.6,
+        19.8,
+        950
+      ],
+      "end": [
+        499.5,
+        22.4,
+        950.5
+      ],
+      "half_width": 0.65,
+      "half_depth": 0.8
+    },
+    {
+      "name": "observed upper branch bend",
+      "start": [
+        502.2,
+        17.5,
+        951
+      ],
+      "end": [
+        505.5,
+        18.5,
+        952
+      ],
+      "half_width": 0.65,
+      "half_depth": 0.8
+    },
+    {
+      "name": "upper fork",
+      "start": [
+        502.5,
+        19.5,
+        950.5
+      ],
+      "end": [
+        509.4,
+        14.8,
+        952
+      ],
+      "half_width": 0.35,
+      "half_depth": 0.55
+    },
+    {
+      "name": "lower fork",
+      "start": [
+        502.5,
+        19.5,
+        950.5
+      ],
+      "end": [
+        507.5,
+        23.5,
+        952
+      ],
+      "half_width": 0.65,
+      "half_depth": 0.8
+    },
+    {
+      "name": "terminal branch",
+      "start": [
+        507.5,
+        23.5,
+        952
+      ],
+      "end": [
+        513.2,
+        26.4,
+        953
+      ],
+      "half_width": 0.3,
+      "half_depth": 0.5
+    },
+    {
+      "name": "upper cluster base",
+      "start": [
+        503.5,
+        19.4,
+        951
+      ],
+      "end": [
+        506.6,
+        17.8,
+        952
+      ],
+      "half_width": 2.4375,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    },
+    {
+      "name": "upper cluster tip",
+      "start": [
+        506.8,
+        17.3,
+        952
+      ],
+      "end": [
+        509.3,
+        15,
+        953
+      ],
+      "half_width": 1.9375,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    },
+    {
+      "name": "lower cluster root",
+      "start": [
+        502.5,
+        23,
+        951.8
+      ],
+      "end": [
+        506.3,
+        23.1,
+        952
+      ],
+      "half_width": 2.125,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    },
+    {
+      "name": "lower cluster upper",
+      "start": [
+        506.3,
+        22,
+        952
+      ],
+      "end": [
+        511.5,
+        22.8,
+        953
+      ],
+      "half_width": 2.0,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    },
+    {
+      "name": "lower cluster middle",
+      "start": [
+        506.8,
+        25.3,
+        952.5
+      ],
+      "end": [
+        510.8,
+        25.1,
+        953.5
+      ],
+      "half_width": 2.3125,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    },
+    {
+      "name": "lower cluster edge",
+      "start": [
+        510.5,
+        24.3,
+        953
+      ],
+      "end": [
+        513.6,
+        25.1,
+        954
+      ],
+      "half_width": 1.6875,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    },
+    {
+      "name": "lower cluster tip",
+      "start": [
+        508,
+        26.5,
+        953
+      ],
+      "end": [
+        512.5,
+        26.9,
+        954
+      ],
+      "half_width": 1.6875,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    },
+    {
+      "name": "native foliage shoulder",
+      "start": [
+        509.8,
+        19.3,
+        952.4
+      ],
+      "end": [
+        508.8,
+        21.6,
+        952.2
+      ],
+      "half_width": 1.6875,
+      "half_depth": 0.38,
+      "kind": "tapered-leaf",
+      "camber": 0.22,
+      "roll_deg": 0
+    }
+  ],
+  "source_interpretation": "Source-supported branch axis retained. Pointed, cambered leaf groups replace inflated lobes, informed only by the two permitted Leicester references. Leaf identities/depth remain inferred; native source pixels will remain unmodified.",
+  "limits": [
+    "No native source ownership inferred for retained complement.",
+    "No rendering/model approval claimed.",
+    "Depth needs review jointly with receiver reconstruction."
+  ],
+  "grid_step": 0.22,
+  "union_sharpness": 12
+}
