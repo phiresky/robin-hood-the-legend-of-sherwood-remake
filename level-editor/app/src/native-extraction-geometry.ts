@@ -158,7 +158,8 @@ function verifyOwnedGeometry(
       throw new Error("Native extraction morph semantics changed");
   });
   for (const [semantic, index] of Object.entries(primitive.attributes)) {
-    const name = attributeNames[semantic];
+    // Application-specific "_NAME" attributes load under their lowercased name (GLTFLoader convention).
+    const name = attributeNames[semantic] ?? (/^_[A-Z0-9_]+$/.test(semantic) ? semantic.toLowerCase() : undefined);
     if (!name) throw new Error("Native extraction unsupported attribute semantic");
     const attribute = geometry.getAttribute(name);
     verify(index, attribute);
