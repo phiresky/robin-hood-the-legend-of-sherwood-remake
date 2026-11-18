@@ -14,7 +14,7 @@ const terminal=manifest.keys.at(-1).local_tick;
 player.select(manifest.clip,{mode:'clamp',terminalTick:terminal});
 let rig;const meshes=[];
 player.content.traverse(o=>{if(o.name===manifest.clip.replaceAll(' ','_'))rig=o;if(o.isMesh)meshes.push(o)});
-assert.ok(rig);assert.equal(meshes.length,4);
+assert.ok(rig);assert.equal(meshes.length,manifest.parts.length);
 const pivot=new THREE.Vector3().fromArray(manifest.pivot);
 const binding=new THREE.Vector3().fromArray(manifest.position);
 let maximumWorldError=0;
@@ -36,5 +36,5 @@ for(const key of manifest.keys){
 }
 player.sampleExternalTick(terminal+100);assert.ok(rig.position.distanceTo(pivot)<.0002);assert.ok(rig.quaternion.angleTo(new THREE.Quaternion())<.0002);
 player.sampleExternalTick(0);assert.ok(rig.position.distanceTo(new THREE.Vector3().fromArray(manifest.keys[0].translation))<.0002);
-const report={status:'PASS isolated rigid panel clip and reset; no early motion, RGB or contact claim',modelSha256:manifest.model_sha256,nativeFrameRange:[manifest.keys[0].native_frame,99],sampleCount:manifest.keys.length,terminalTick:terminal,maximumWorldError,finalIdentity:true,reset:true};
+const report={status:'PASS isolated rigid clip and reset; no source fidelity, RGB or contact claim',modelSha256:manifest.model_sha256,nativeFrameRange:[manifest.keys[0].native_frame,99],sampleCount:manifest.keys.length,terminalTick:terminal,maximumWorldError,finalIdentity:true,reset:true};
 fs.writeFileSync(folder+'/cpu-playback.json',JSON.stringify(report,null,2)+'\n');console.log(report);player.dispose();
