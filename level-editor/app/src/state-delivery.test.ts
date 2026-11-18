@@ -2081,3 +2081,173 @@ test("component clips load a morphed hybrid at source frame zero, preserve nativ
   delivery.dispose();
   assert.equal(disposed, 2);
 });
+
+test("owner initial survives independent companion Apply until owner event; resets and stale events are isolated", async () => {
+  const f = await motionFixture(),
+    owner = (await fixture()).contract.native.elements[0]!;
+  owner.frames = [];
+  owner.initial_frame = structuredClone(f.contract.native.background);
+  f.contract.native.elements = [owner];
+  const body = f.contract.families[0]!,
+    patch = f.contract.native.patch_states![0]!;
+  body.hidden_initial_element_ids = [owner.id];
+  body.physical.initial_visibility = { kind: "source-element-inactive", element_id: owner.id };
+  body.companion_family_ids = ["ground"];
+  assert.ok(Array.isArray(body.physical.applied));
+  const binding = body.physical.applied[0]!;
+  body.physical.motion = {
+    kind: "native-patch-clips",
+    patch_id: patch.id,
+    source_motion_sha256: "b".repeat(64),
+    transition: {
+      binding: { ...binding, id: "lift", model: "lift.glb" },
+      clip: "lift",
+      duration_ticks: 90,
+    },
+    final: { kind: "absent" },
+  };
+  body.physical.applied = { kind: "absent" };
+  f.source.data.mission_patches!.push(structuredClone(f.source.data.mission_patches![0]!));
+  f.contract.native.mission_data_sha256 = await missionStateDataHash(f.source.data);
+  const groundPatch = structuredClone(patch);
+  groundPatch.id = "ground-patch";
+  groundPatch.source.index = 1;
+  groundPatch.creation_order = 2;
+  f.contract.native.patch_states!.push(groundPatch);
+  const ground = structuredClone(body);
+  ground.id = "ground";
+  ground.patch_ids = [groundPatch.id];
+  delete ground.hidden_initial_element_ids;
+  delete ground.companion_family_ids;
+  delete ground.physical.initial_visibility;
+  ground.physical.initial = { kind: "absent" };
+  assert.equal(ground.physical.motion?.kind, "native-patch-clips");
+  if (ground.physical.motion?.kind !== "native-patch-clips") throw Error();
+  ground.physical.motion.patch_id = groundPatch.id;
+  f.contract.families.push(ground);
+  const stampBinding = { ...binding, id: "ground-stamp", model: "ground-stamp.glb" };
+  ground.physical.applied = [stampBinding];
+  ground.physical.motion.final = { binding: stampBinding, clip: "stamp", duration_ticks: 2 };
+  groundPatch.final = [{ ...f.contract.native.background, delay: 1 }];
+  f.source.data.mission_patches![1]!.end_animation_valid = true;
+  groundPatch.source.sha256 = await missionStateDataHash(f.source.data.mission_patches![1]!);
+  f.contract.native.mission_data_sha256 = await missionStateDataHash(f.source.data);
+  const stamp = f.template.clone(true);
+  stamp.animations = [
+    new THREE.AnimationClip("stamp", -1, [
+      new THREE.VectorKeyframeTrack(stamp.uuid + ".position", [0, 2 / 25], [0, 0, 0, 0, 0, 0]),
+    ]),
+  ];
+  const template = f.template.clone(true);
+  template.animations = [
+    new THREE.AnimationClip("lift", -1, [
+      new THREE.VectorKeyframeTrack(template.uuid + ".position", [0, 90 / 25], [0, 0, 0, 90, 0, 0]),
+    ]),
+  ];
+  const p = new StateDelivery(() => ({
+    load: async (binding) =>
+      binding.id === "lift" ? template : binding.id === "ground-stamp" ? stamp : f.template,
+    dispose() {},
+  }));
+  await p.set(f.contract, f.source, f.library, f.read);
+  p.selectMode("physical-motion");
+  assert.throws(() => p.seekFamily("trap", 0), /independent source events/);
+  assert.throws(() => p.setPlaying(true), /independent source events/);
+  const roots = (
+    p as unknown as { roots: Map<string, { initial: THREE.Group; frames: THREE.Group[] }> }
+  ).roots;
+  const send = (sequence: number, samples: unknown[]) =>
+    p.sampleSourceState({
+      mission: f.contract.native.mission,
+      mission_data_sha256: f.contract.native.mission_data_sha256,
+      level_data_sha256: f.contract.native.level_data_sha256,
+      sequence,
+      simulation_tick: sequence,
+      samples,
+    } as Parameters<typeof p.sampleSourceState>[0]);
+  const ps = (id: string, phase: "initial" | "forward" | "reverse", tick: number) => ({
+    kind: "patch",
+    id,
+    source: f.contract.native.patch_states!.find((x) => x.id === id)!.source,
+    phase,
+    tick,
+  });
+  send(0, [ps(groundPatch.id, "forward", 3)]);
+  assert.equal(roots.get("trap")!.initial.visible, true);
+  assert.equal(roots.get("ground")!.frames[0]!.visible, true);
+  send(1, [ps(patch.id, "forward", 0)]);
+  assert.equal(roots.get("trap")!.initial.visible, true);
+  assert.equal(roots.get("trap")!.frames[0]!.visible, true);
+  assert.equal(p.familyTick("ground"), 3);
+  assert.equal(p.familyTick("trap"), 0);
+  const os = (active: boolean) => ({
+    kind: "element",
+    id: owner.id,
+    source: owner.source,
+    active,
+    visible: true,
+    tick: 0,
+  });
+  send(2, [os(true)]);
+  assert.equal(roots.get("trap")!.initial.visible, false);
+  p.selectMode("physical-endpoint");
+  p.selectEndpoint("trap", "applied");
+  const endpointRoots = (p as unknown as { roots: Map<string, { applied: THREE.Group }> }).roots;
+  assert.equal(endpointRoots.get("ground")!.applied.visible, true);
+  assert.ok(endpointRoots.get("ground")!.applied.children.length > 0);
+  p.selectEndpoint("ground", "applied");
+  assert.equal(endpointRoots.get("trap")!.applied.visible, false);
+  p.selectEndpoint("trap", "initial");
+  assert.equal(roots.get("trap")!.initial.visible, true);
+  p.selectMode("physical-motion");
+  assert.equal(roots.get("trap")!.initial.visible, false);
+  assert.equal(roots.get("trap")!.frames[0]!.visible, true);
+  assert.equal(roots.get("ground")!.frames[0]!.visible, true);
+  assert.equal(p.familyTick("ground"), 3);
+  assert.equal(p.familyTick("trap"), 0);
+  assert.throws(() => send(2, [os(false)]), /out-of-order/);
+  assert.equal(roots.get("trap")!.initial.visible, false);
+  assert.throws(() => send(3, [ps(patch.id, "reverse", 0)]), /Invalid source patch phase/);
+  send(3, [ps(patch.id, "initial", 0), ps(groundPatch.id, "initial", 0), os(false)]);
+  assert.equal(roots.get("trap")!.initial.visible, true);
+  assert.equal(roots.get("trap")!.frames[0]!.visible, false);
+  assert.equal(roots.get("ground")!.frames[0]!.visible, false);
+  // A fresh load is a new clock epoch, with source initial artwork restored.
+  await p.set(f.contract, f.source, f.library, f.read);
+  p.selectMode("physical-motion");
+  assert.equal(
+    (p as unknown as { roots: Map<string, { initial: THREE.Group }> }).roots.get("trap")!.initial
+      .visible,
+    true,
+  );
+  send(0, [ps(patch.id, "forward", 89)]);
+  assert.equal(
+    (p as unknown as { roots: Map<string, { initial: THREE.Group }> }).roots.get("trap")!.initial
+      .visible,
+    true,
+  );
+  send(1, [{ ...os(false), visible: false }]);
+  assert.equal(
+    (p as unknown as { roots: Map<string, { initial: THREE.Group }> }).roots.get("trap")!.initial
+      .visible,
+    false,
+  );
+  p.dispose();
+  const { validateStateDelivery } = await import("../../shared/src/state-delivery.ts");
+  validateStateDelivery(f.contract);
+  for (const invalid of ["missing", "ground"]) {
+    const bad = structuredClone(f.contract);
+    bad.families[0]!.physical.initial_visibility!.element_id = invalid;
+    assert.throws(() => validateStateDelivery(bad), /owner initial visibility/);
+  }
+  const malformed = structuredClone(f.contract);
+  (malformed.families[0]!.physical as unknown as { initial_visibility: null }).initial_visibility =
+    null;
+  assert.throws(() => validateStateDelivery(malformed), /owner initial visibility/);
+  const cycle = structuredClone(f.contract);
+  cycle.families[1]!.companion_family_ids = ["trap"];
+  assert.throws(() => validateStateDelivery(cycle), /cyclic/);
+  const unknown = structuredClone(f.contract);
+  unknown.families[0]!.companion_family_ids = ["absent"];
+  assert.throws(() => validateStateDelivery(unknown), /companion/);
+});

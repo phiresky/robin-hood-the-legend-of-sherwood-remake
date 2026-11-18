@@ -13,6 +13,7 @@ import * as THREE from "three";
 import {
   validateStateDelivery,
   physicalEndpointSources,
+  physicalCompanionFamilies,
   physicalFamilyEndpoints,
   physicalPatchPose,
   nativeRemainderFrame,
@@ -393,11 +394,12 @@ export class StateDelivery {
         player.sampleExternalTick(0);
         this.materialFrames.get(player)?.sample(player.tick);
       }
+    const selected = new Set(physicalCompanionFamilies(this.contract!, id));
     for (const [key, pair] of this.roots) {
       pair.initial.position.set(0, 0, 0);
       pair.applied.position.set(0, 0, 0);
-      pair.initial.visible = key === id && endpoint === "initial";
-      pair.applied.visible = key === id && endpoint === "applied";
+      pair.initial.visible = selected.has(key) && endpoint === "initial";
+      pair.applied.visible = selected.has(key) && endpoint === "applied";
       for (const frame of pair.frames) frame.visible = false;
     }
     this.sampleMotion();
@@ -426,6 +428,8 @@ export class StateDelivery {
     if (this.sourceClocks)
       throw new Error("Source events own state clocks; reload to use preview playback");
     const family = this.family(id);
+    if (family.physical.initial_visibility || family.companion_family_ids?.length)
+      throw new Error("Composed owner visibility requires independent source events");
     if (
       family.physical.motion?.kind === "native-element-stage-poses" ||
       family.physical.motion?.kind === "native-element-component-poses" ||
@@ -448,6 +452,8 @@ export class StateDelivery {
     if (this.sourceClocks)
       throw new Error("Source events own state clocks; reset through source events");
     const family = this.family(id);
+    if (family.physical.initial_visibility || family.companion_family_ids?.length)
+      throw new Error("Composed owner visibility resets through source events");
     this.starts.delete(id);
     for (const element of [...family.element_ids, ...(family.hidden_initial_element_ids ?? [])])
       this.native.setElementState(element, false);
@@ -477,22 +483,40 @@ export class StateDelivery {
       ].includes(this.family(this.selectedFamily).physical.motion?.kind ?? "")
     )
       throw new Error("Staged motion requires independent source clocks");
+    if (
+      playing &&
+      this.selectedFamily &&
+      (this.family(this.selectedFamily).physical.initial_visibility ||
+        this.family(this.selectedFamily).companion_family_ids?.length)
+    )
+      throw new Error("Composed owner visibility requires independent source events");
     this.native.setPlaying(playing);
   }
   private sampleMotion() {
     if (this.mode !== "physical-motion" || !this.selectedFamily) return;
+    const selected = new Set(physicalCompanionFamilies(this.contract!, this.selectedFamily));
+    for (const [id, pair] of this.roots) {
+      if (selected.has(id)) this.sampleFamilyMotion(id);
+      else {
+        pair.initial.visible = false;
+        pair.applied.visible = false;
+        for (const frame of pair.frames) frame.visible = false;
+      }
+    }
+  }
+  private sampleFamilyMotion(familyId: string) {
     const pose =
-      this.sourceClocks?.physicalPose(this.selectedFamily) ??
-      physicalPatchPose(this.contract!, this.selectedFamily, this.familyTick(this.selectedFamily));
-    const pair = this.roots.get(this.selectedFamily)!;
-    const componentClips = this.componentClips.get(this.selectedFamily);
+      this.sourceClocks?.physicalPose(familyId) ??
+      physicalPatchPose(this.contract!, familyId, this.familyTick(familyId));
+    const pair = this.roots.get(familyId)!;
+    const componentClips = this.componentClips.get(familyId);
     if (componentClips) {
       componentClips.apply(pose.component_clips ?? []);
       pair.initial.visible = pose.endpoint === "initial" && pose.visible !== false;
       pair.applied.visible = false;
       return;
     }
-    const components = this.componentPoses.get(this.selectedFamily);
+    const components = this.componentPoses.get(familyId);
     if (components) {
       components.apply(pose.component_frames ?? []);
       pair.initial.visible = pose.endpoint === "initial" && pose.visible !== false;
@@ -500,12 +524,12 @@ export class StateDelivery {
       return;
     }
     if (pose.clip_phase !== undefined) {
-      const player = this.clips.get(this.selectedFamily)?.[pose.clip_phase];
+      const player = this.clips.get(familyId)?.[pose.clip_phase];
       if (!player || pose.clip_tick === undefined) throw new Error("Patch clip player missing");
       player.sampleExternalTick(pose.clip_tick);
       this.materialFrames.get(player)?.sample(player.tick);
     }
-    const nodes = this.nodePoses.get(this.selectedFamily);
+    const nodes = this.nodePoses.get(familyId);
     if (pose.node_frame === undefined) nodes?.reset();
     else {
       if (!nodes) throw new Error("Reviewed node pose binding missing");
@@ -515,19 +539,24 @@ export class StateDelivery {
     pair.applied.position.set(0, 0, 0);
     if (pose.model_frame !== undefined && !pair.frames[pose.model_frame])
       throw new Error("Reviewed model frame binding missing");
-    pair.initial.visible = pose.model_frame === undefined && pose.endpoint === "initial";
+    pair.initial.visible = this.family(familyId).physical.initial_visibility
+      ? (this.sourceClocks?.initialVisible(familyId) ?? true)
+      : pose.model_frame === undefined && pose.endpoint === "initial";
     pair.applied.visible = pose.model_frame === undefined && pose.endpoint === "applied";
     pair.frames.forEach((frame, index) => {
       frame.visible = index === pose.model_frame;
     });
     if (
       pose.visible === false ||
-      (this.sourceClocks && !this.sourceClocks.physicalVisible(this.selectedFamily))
+      (this.sourceClocks && !this.sourceClocks.physicalVisible(familyId))
     ) {
       pair.initial.visible = false;
       pair.applied.visible = false;
       for (const frame of pair.frames) frame.visible = false;
     }
+    // Patch absence does not retire a separately owned initial appearance.
+    if (this.family(familyId).physical.initial_visibility)
+      pair.initial.visible = this.sourceClocks?.initialVisible(familyId) ?? true;
   }
   /** Physical roots drawn with each currently bound remainder frame, keyed by element. */
   remainderPhysicalRoots(): Map<string, THREE.Object3D> {

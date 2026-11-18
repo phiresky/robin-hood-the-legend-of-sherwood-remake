@@ -171,6 +171,16 @@ export class StateEventClocks {
     return sample ? structuredClone(sample) : undefined;
   }
 
+  /** Omitted owner samples retain the source initial state; patch events cannot hide it. */
+  initialVisible(familyId: string): boolean | undefined {
+    const family = this.contract.families.find((f) => f.id === familyId);
+    if (!family) throw new Error(`Unknown state family: ${familyId}`);
+    const rule = family.physical.initial_visibility;
+    if (!rule) return undefined;
+    const owner = this.sample("element", rule.element_id);
+    return owner?.kind !== "element" || (!owner.active && owner.visible !== false);
+  }
+
   physicalVisible(familyId: string): boolean {
     const family = this.contract.families.find((f) => f.id === familyId);
     if (!family) throw new Error(`Unknown state family: ${familyId}`);

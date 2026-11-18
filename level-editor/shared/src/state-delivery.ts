@@ -203,6 +203,8 @@ export interface StateDeliveryContract {
     background_ids: string[];
     patch_ids?: string[];
     hidden_initial_element_ids?: string[];
+    /** Explicitly composed families retain their independent source clocks. */
+    companion_family_ids?: string[];
     /** Compiled placed movement transitions that switch with this family: the initial endpoint is
      * the not-applied transition state and the applied endpoint its applied state. Verified
      * against a compiled map (verifyStateGameplayLinks), never inferred.
@@ -212,6 +214,8 @@ export interface StateDeliveryContract {
     body_terminal_tick: number;
     physical: {
       initial: PhysicalEndpoint;
+      /** Initial owner artwork survives patch Apply until its own action event. */
+      initial_visibility?: { kind: "source-element-inactive"; element_id: string };
       applied: PhysicalEndpoint;
       motion?:
         | PhysicalPatchClips
@@ -329,6 +333,19 @@ export function validateStateDelivery(value: unknown): asserts value is StateDel
     }
     if (!family.physical) fail("missing physical endpoints");
     const motion = family.physical.motion;
+    const initialVisibility = family.physical.initial_visibility;
+    if (
+      initialVisibility !== undefined &&
+      (!initialVisibility ||
+        typeof initialVisibility !== "object" ||
+        initialVisibility.kind !== "source-element-inactive" ||
+        motion?.kind !== "native-patch-clips" ||
+        !family.hidden_initial_element_ids?.includes(initialVisibility.element_id) ||
+        !c.native.elements.some((e) => e.id === initialVisibility.element_id) ||
+        !Array.isArray(family.physical.initial) ||
+        !family.physical.initial.length)
+    )
+      fail("invalid owner initial visibility");
     if (motion?.kind === "native-element-component-clips")
       validateComponentClips(c, family, motion);
     else if (motion?.kind === "native-element-clip") validateElementClip(c, family, motion);
@@ -609,6 +626,43 @@ export function validateStateDelivery(value: unknown): asserts value is StateDel
         fail("terminal model frame differs from applied bindings");
     }
   }
+  for (const family of c.families) {
+    const companions = family.companion_family_ids;
+    if (
+      companions !== undefined &&
+      (!Array.isArray(companions) ||
+        !companions.length ||
+        new Set(companions).size !== companions.length ||
+        companions.some((id) => typeof id !== "string" || !families.has(id) || id === family.id) ||
+        family.physical.motion?.kind !== "native-patch-clips" ||
+        companions.some(
+          (id) =>
+            c.families.find((f) => f.id === id)?.physical.motion?.kind !== "native-patch-clips",
+        ))
+    )
+      fail("invalid companion families");
+  }
+  for (const family of c.families) physicalCompanionFamilies(c, family.id);
+}
+
+/** Resolve a selected assembly without advancing or merging any source clock. */
+export function physicalCompanionFamilies(contract: StateDeliveryContract, id: string): string[] {
+  const result: string[] = [],
+    visited = new Set<string>(),
+    visiting = new Set<string>();
+  const visit = (key: string) => {
+    if (visiting.has(key)) throw new Error("State delivery: cyclic companion families");
+    if (visited.has(key)) return;
+    const family = contract.families.find((f) => f.id === key);
+    if (!family) throw new Error("State delivery: unknown companion family");
+    visiting.add(key);
+    result.push(key);
+    for (const companion of family.companion_family_ids ?? []) visit(companion);
+    visiting.delete(key);
+    visited.add(key);
+  };
+  visit(id);
+  return result;
 }
 
 function validateElementClip(
