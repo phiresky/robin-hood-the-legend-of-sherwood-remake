@@ -84,9 +84,24 @@ export interface ProjectionAssetDescriptor {
   ))[];
 }
 
+export interface GameplayReference {
+  path: string;
+  sha256: string;
+  key: "gameplay" | "";
+  /** Number of gameplay animations, for palette classification without loading the gameplay. */
+  animations: number;
+}
+
 export interface ProjectionAssetEntry {
   /** Generated editor view of the descriptor; the full descriptor is publication evidence. */
   editor?: ProjectionAssetDescriptor;
+  /**
+   * Gameplay omitted from `editor` because it carries bulky typed masks. `path` is
+   * library-relative after listing (catalog files store it relative to 3d-assets); `sha256`
+   * pins the referenced file's bytes and `key` names the member holding the gameplay object
+   * ('' when the file is the gameplay object itself, as in deployed sidecars).
+   */
+  gameplay_ref?: GameplayReference;
   descriptor_sha256?: string;
   /** Verified source hash supplied by deployments that omit original model bytes. */
   model_sha256?: string;

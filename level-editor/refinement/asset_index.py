@@ -118,10 +118,17 @@ def validate_asset_index(root, index, *, files=None):
         raw = Path(descriptor_path).read_bytes()
         if hashlib.sha256(raw).hexdigest() != entry.get('descriptor_sha256'):
             raise ValueError('Asset index descriptor hash is stale: ' + entry['id'])
-        if validate_preview_policy(entry.get('preview_policy')) != validate_preview_policy(json.loads(raw).get('preview_policy')):
+        descriptor = json.loads(raw)
+        if validate_preview_policy(entry.get('preview_policy')) != validate_preview_policy(descriptor.get('preview_policy')):
             raise ValueError('Asset index preview policy is stale: ' + entry['id'])
-        if entry.get('editor') != editor_descriptor(json.loads(raw)):
+        reference = gameplay_ref(descriptor, descriptor_name, entry['descriptor_sha256'])
+        # Rows published before gameplay references existed still embed their masks; both forms
+        # describe the same descriptor bytes until the catalog migration rewrites them.
+        legacy = 'gameplay_ref' not in entry and reference is not None
+        if entry.get('editor') != editor_descriptor(descriptor, embed_gameplay=legacy):
             raise ValueError('Asset index editor data is stale: ' + entry['id'])
+        if not legacy and entry.get('gameplay_ref') != reference:
+            raise ValueError('Asset index gameplay reference is stale: ' + entry['id'])
     problems = lossy_problems(root, index, files=files)
     if problems:
         raise ValueError('Asset index has non-current lossy assets:\n' + '\n'.join(problems))
@@ -138,12 +145,35 @@ _EDITOR_PART_FIELDS = ('node', 'name', 'default_hidden', 'appearance', 'gameplay
                        'obstacle_local_game', 'collision', 'sight_join_edges', 'sight_join_caps')
 
 
-def editor_descriptor(descriptor):
-    """Only the catalog fields needed to insert, display, and save editor assets."""
+def external_gameplay(descriptor):
+    """Gameplay with typed masks stays in its descriptor; mask triangles can be tens of MB per asset."""
+    gameplay = descriptor.get('gameplay')
+    return isinstance(gameplay, dict) and bool(gameplay.get('masks'))
+
+
+def gameplay_ref(descriptor, descriptor_name, descriptor_sha256):
+    """Hash-pinned location of gameplay omitted from the catalog row, or None when it is embedded.
+
+    `key` names the member holding the gameplay object in the referenced JSON file; a deployed
+    sidecar holds the gameplay object itself (key ''). `animations` lets the palette classify
+    helper assets without loading the gameplay.
+    """
+    if not external_gameplay(descriptor):
+        return None
+    return {'path': descriptor_name, 'sha256': descriptor_sha256, 'key': 'gameplay',
+            'animations': len(descriptor['gameplay'].get('animations') or [])}
+
+
+def editor_descriptor(descriptor, *, embed_gameplay=False):
+    """Only the catalog fields needed to insert, display, and save editor assets.
+
+    Gameplay with masks is omitted here and referenced by the row's `gameplay_ref`;
+    `embed_gameplay` reproduces the legacy row that still embeds it."""
     def parts(values):
         return [{key: value[key] for key in _EDITOR_PART_FIELDS if key in value}
                 for value in values]
-    result = {key: descriptor[key] for key in _EDITOR_FIELDS if key in descriptor}
+    result = {key: descriptor[key] for key in _EDITOR_FIELDS
+              if key in descriptor and (embed_gameplay or not (key == 'gameplay' and external_gameplay(descriptor)))}
     if descriptor.get('editor_usage') == 'map-background':
         result['components'] = descriptor['components']
     result['parts'] = parts(descriptor.get('parts', []))
@@ -236,6 +266,9 @@ def discover_asset_index(root, *, files=None, descriptors=None):
             entry['preview_policy'] = preview_policy
         entry['descriptor_sha256'] = hashlib.sha256(descriptor_bytes).hexdigest()
         entry['editor'] = editor_descriptor(descriptor)
+        reference = gameplay_ref(descriptor, name, entry['descriptor_sha256'])
+        if reference is not None:
+            entry['gameplay_ref'] = reference
         for key in ('model_scene', 'editor_usage', 'asset_type', 'tags'):
             if key in descriptor: entry[key] = descriptor[key]
         for kind in ('lossy', 'preview'):

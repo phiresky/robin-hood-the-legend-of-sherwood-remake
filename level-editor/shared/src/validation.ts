@@ -939,6 +939,26 @@ export function parseProjectionAssetIndex(value: unknown): ProjectionAssetEntry[
         "editor catalog identity mismatch",
       );
       check(editor.model_scene === entry.model_scene, entry.id, "editor catalog scene mismatch");
+      if (entry.gameplay_ref !== undefined) {
+        const ref = object(entry.gameplay_ref, "gameplay_ref");
+        check(safeLibraryPath(ref.path), entry.id, "invalid gameplay reference path");
+        check(
+          typeof ref.sha256 === "string" && /^[a-f0-9]{64}$/.test(ref.sha256),
+          entry.id,
+          "invalid gameplay reference hash",
+        );
+        check(ref.key === "gameplay" || ref.key === "", entry.id, "invalid gameplay reference key");
+        check(
+          Number.isSafeInteger(ref.animations) && ref.animations >= 0,
+          entry.id,
+          "invalid gameplay reference animation count",
+        );
+        check(
+          entry.editor.gameplay === undefined,
+          entry.id,
+          "gameplay is both embedded and referenced",
+        );
+      }
       const parent = entry.descriptor.split("/").slice(0, -1).join("/");
       check(
         entry.model === (parent ? `${parent}/${editor.model}` : editor.model),
@@ -946,6 +966,11 @@ export function parseProjectionAssetIndex(value: unknown): ProjectionAssetEntry[
         "editor catalog model mismatch",
       );
     }
+    check(
+      entry.gameplay_ref === undefined || entry.editor !== undefined,
+      entry.id,
+      "gameplay reference requires editor data",
+    );
     if (entry.model_scene !== undefined)
       check(
         typeof entry.model_scene === "string" && !!entry.model_scene.trim(),

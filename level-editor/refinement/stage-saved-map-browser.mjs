@@ -47,7 +47,9 @@ if (gameplayStage) {
     const entry = catalog.assets.find((entry) => entry.id === edit.asset);
     assert.ok(entry, `Missing catalog entry: ${edit.asset}`);
     assert.ok(entry.editor, `Missing embedded editor descriptor: ${edit.asset}`);
+    // The staged catalog embeds the edited gameplay; any reference to the old descriptor is stale.
     entry.editor.gameplay = structuredClone(edit.gameplay);
+    delete entry.gameplay_ref;
     entry.descriptor_sha256 = source.descriptor_sha256;
     const modelEdit = modelEdits.find((candidate) => candidate.asset === edit.asset);
     if (modelEdit) {

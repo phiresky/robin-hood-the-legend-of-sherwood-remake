@@ -49,6 +49,21 @@ test("animated scenery stays visible in the default library while empty gameplay
   descriptor.gameplay!.animations = [];
   assert.deepEqual(filterAssets([entry], "", "", REFINED_LEVELS_FILTER), []);
   assert.deepEqual(filterAssets([entry], "", "", REFINED_LEVELS_FILTER, true), [entry]);
+  // Referenced gameplay is classified from the catalog's animation count, without loading it.
+  const { gameplay: _omitted, ...withoutGameplay } = descriptor;
+  const referenced = {
+    ...entry,
+    editor: withoutGameplay,
+    gameplay_ref: {
+      path: "fire/asset.json",
+      sha256: "a".repeat(64),
+      key: "gameplay" as const,
+      animations: 1,
+    },
+  };
+  assert.deepEqual(filterAssets([referenced], "", "", REFINED_LEVELS_FILTER), [referenced]);
+  referenced.gameplay_ref.animations = 0;
+  assert.deepEqual(filterAssets([referenced], "", "", REFINED_LEVELS_FILTER), []);
 });
 test("type, source and multiword search combine over the shared library", () => {
   assert.equal(filterAssets(entries, "", "", "").length, 3);

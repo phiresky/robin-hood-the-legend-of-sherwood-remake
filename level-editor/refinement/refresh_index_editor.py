@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from asset_index import _relative, editor_descriptor, encoded, generate_asset_index
+from asset_index import _relative, editor_descriptor, encoded, gameplay_ref, generate_asset_index
 
 
 def refresh_index_editor(root, *, repair=False):
@@ -36,15 +36,17 @@ def _refresh_index_editor(root, *, repair):
         descriptor_bytes = (root / name).read_bytes()
         if hashlib.sha256(descriptor_bytes).hexdigest() != entry['descriptor_sha256']:
             raise ValueError('Descriptor pin must be published first: ' + entry['id'])
-        expected = editor_descriptor(json.loads(descriptor_bytes))
+        descriptor = json.loads(descriptor_bytes)
+        expected = editor_descriptor(descriptor)
         actual = entry.get('editor', {})
-        if actual == expected:
+        expected_ref = gameplay_ref(descriptor, name, entry['descriptor_sha256'])
+        if actual == expected and entry.get('gameplay_ref') == expected_ref:
             continue
-        changes.append({
-            'asset': entry['id'],
-            'fields': sorted(key for key in actual.keys() | expected.keys()
-                             if actual.get(key) != expected.get(key)),
-        })
+        fields = sorted(key for key in actual.keys() | expected.keys()
+                        if actual.get(key) != expected.get(key))
+        if entry.get('gameplay_ref') != expected_ref:
+            fields.append('$gameplay_ref')
+        changes.append({'asset': entry['id'], 'fields': fields})
         selected.append(name)
     report = {
         'scope': 'embedded-editor-data; changed-entry-derivatives-only',
@@ -67,6 +69,10 @@ def _refresh_index_editor(root, *, repair):
             if entry[key] != replacement[key]:
                 raise ValueError('Asset changed during refresh: ' + entry['id'])
         entry['editor'] = replacement['editor']
+        if 'gameplay_ref' in replacement:
+            entry['gameplay_ref'] = replacement['gameplay_ref']
+        else:
+            entry.pop('gameplay_ref', None)
     data = encoded(index)
     mode = target.stat().st_mode & 0o777
     fd, temporary = tempfile.mkstemp(prefix='.index-editor-', suffix='.tmp', dir=root)

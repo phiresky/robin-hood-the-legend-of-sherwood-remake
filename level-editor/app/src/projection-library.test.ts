@@ -1343,3 +1343,90 @@ test("projection direct and shared loaders retain clips on the extracted logical
     mock.mock.restore();
   }
 });
+
+test("referenced mask gameplay stays out of palette listing and loads verified on use", async (t) => {
+  const f = fixture();
+  const gameplay = {
+    version: 1,
+    collision: "none",
+    doors: [],
+    surfaces: [],
+    masks: [
+      {
+        id: "cover",
+        node: "building-000",
+        anchor: [0, 0, 0],
+        view: true,
+        triangles: [
+          [
+            [0, 0, 0],
+            [1, 0, 0],
+            [0, 1, 0],
+          ],
+        ],
+        obstacles: [],
+      },
+    ],
+  };
+  const sha = (value: string) => createHash("sha256").update(value).digest("hex");
+  const descriptorBytes = JSON.stringify({ ...f.descriptor, gameplay });
+  const sidecar = JSON.stringify(gameplay);
+  const sidecarPath = `house/gameplay-${sha(sidecar)}.json`;
+  const writeIndex = (gameplay_ref: Record<string, unknown>) =>
+    f.files.set(
+      "3d-assets/index.json",
+      new File(
+        [
+          JSON.stringify({
+            version: 1,
+            assets: [
+              {
+                ...f.entry,
+                descriptor: "house/asset.json",
+                model: "house/model.glb",
+                descriptor_sha256: sha(descriptorBytes),
+                editor: f.descriptor,
+                gameplay_ref,
+              },
+            ],
+          }),
+        ],
+        "index.json",
+      ),
+    );
+  t.mock.method(GLTFLoader.prototype, "parseAsync", async () => ({ scene: f.asset }));
+  const cases = [
+    { ref: { path: sidecarPath, sha256: sha(sidecar), key: "", animations: 0 }, sidecar: true },
+    {
+      ref: {
+        path: "house/asset.json",
+        sha256: sha(descriptorBytes),
+        key: "gameplay",
+        animations: 0,
+      },
+      sidecar: false,
+    },
+  ];
+  for (const { ref, sidecar: deployed } of cases) {
+    writeIndex(ref);
+    // Deployments ship the sidecar and never the descriptor; local libraries are the reverse.
+    f.files.delete(`3d-assets/${sidecarPath}`);
+    f.files.delete(f.entry.descriptor);
+    const [listed] = await listProjectionAssets(f.directory);
+    assert.equal(listed!.editor!.gameplay, undefined);
+    assert.equal(listed!.gameplay_ref!.path, `3d-assets/${ref.path}`);
+    if (deployed) f.files.set(`3d-assets/${sidecarPath}`, new File([sidecar], "gameplay.json"));
+    else f.files.set(f.entry.descriptor, new File([descriptorBytes], "asset.json"));
+    const prepared = await prepareProjectionAsset(f.directory, listed!, "Leicester");
+    assert.deepEqual(prepared.descriptor.gameplay, gameplay);
+    disposeObjectResources([prepared.asset]);
+    const pinned = await readPinnedAssetDescriptors(f.directory, [prepared.reference]);
+    assert.deepEqual(pinned.get("house")!.gameplay, gameplay);
+  }
+  writeIndex({ path: "house/asset.json", sha256: "0".repeat(64), key: "gameplay", animations: 0 });
+  const [stale] = await listProjectionAssets(f.directory);
+  await assert.rejects(
+    prepareProjectionAsset(f.directory, stale!, "Leicester"),
+    /gameplay changed/,
+  );
+});

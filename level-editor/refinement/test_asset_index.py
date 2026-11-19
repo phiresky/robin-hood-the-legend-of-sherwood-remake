@@ -78,6 +78,37 @@ class AssetIndexTest(unittest.TestCase):
         fresh = write_asset_index(self.root)
         self.assertEqual(fresh['assets'][0]['editor']['gameplay'], {'version': 1, 'surfaces': []})
 
+    def test_masked_gameplay_is_referenced_not_embedded(self):
+        gameplay = {'version': 1, 'surfaces': [], 'animations': [{'id': 'a'}], 'masks': [
+            {'id': 'cover', 'node': 'house', 'triangles': [[[0, 0, 0], [1, 0, 0], [0, 1, 0]]]}]}
+        raw = json.dumps({**self.descriptor, 'gameplay': gameplay}).encode()
+        (self.asset/'asset.json').write_bytes(raw)
+        entry = write_asset_index(self.root)['assets'][0]
+        self.assertNotIn('gameplay', entry['editor'])
+        self.assertEqual(entry['gameplay_ref'], {'path': 'derby/house/asset.json',
+                                                 'sha256': hashlib.sha256(raw).hexdigest(),
+                                                 'key': 'gameplay', 'animations': 1})
+        index = json.loads((self.root/'index.json').read_bytes())
+        # A legacy row embedding the same gameplay remains valid until migrated, but a row that
+        # neither embeds nor references it is stale.
+        del index['assets'][0]['gameplay_ref']
+        with self.assertRaisesRegex(ValueError, 'editor data is stale: house'):
+            validate_asset_index(self.root, index)
+        index['assets'][0]['editor']['gameplay'] = gameplay
+        validate_asset_index(self.root, index)
+        index['assets'][0]['gameplay_ref'] = entry['gameplay_ref']
+        with self.assertRaisesRegex(ValueError, 'editor data is stale: house'):
+            validate_asset_index(self.root, index)
+        del index['assets'][0]['editor']['gameplay']
+        index['assets'][0]['gameplay_ref'] = {**entry['gameplay_ref'], 'animations': 0}
+        with self.assertRaisesRegex(ValueError, 'gameplay reference is stale: house'):
+            validate_asset_index(self.root, index)
+        # Gameplay without masks stays embedded, so small rows need no extra read.
+        (self.asset/'asset.json').write_text(json.dumps({**self.descriptor, 'gameplay': {'version': 1}}))
+        entry = write_asset_index(self.root)['assets'][0]
+        self.assertEqual(entry['editor']['gameplay'], {'version': 1})
+        self.assertNotIn('gameplay_ref', entry)
+
     def test_index_validation_binds_editor_data_to_descriptor_bytes(self):
         index = json.loads(self.previous)
         index['assets'][0]['descriptor_sha256'] = '0' * 64

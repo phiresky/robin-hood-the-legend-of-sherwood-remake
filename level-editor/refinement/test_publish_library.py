@@ -114,6 +114,45 @@ class PublishLibraryTest(unittest.TestCase):
         self.assertEqual(editor['parts'], descriptor['parts'])
         self.assertEqual(editor['gameplay'], descriptor['gameplay'])
 
+    def masked_gameplay(self):
+        descriptor = json.loads((self.asset/'asset.json').read_bytes())
+        descriptor['gameplay'] = {'version': 1, 'surfaces': [], 'doors': [], 'masks': [
+            {'id': 'cover', 'node': 'house', 'triangles': [[[0, 0, 0], [1, 0, 0], [0, 1, 0.5]]] * 40,
+             'anchor': [0, 0, 0], 'view': True, 'obstacles': []}]}
+        (self.asset/'asset.json').write_text(json.dumps(descriptor))
+        return descriptor
+
+    def test_masked_gameplay_ships_as_hash_named_sidecar(self):
+        descriptor = self.masked_gameplay()
+        report = self.stage()
+        site = self.root/'deploy/site/editor/library'
+        entry = json.loads((site/'3d-assets/index.json').read_bytes())['assets'][0]
+        self.assertNotIn('gameplay', entry['editor'])
+        ref = entry['gameplay_ref']
+        sidecar = (site/'3d-assets'/ref['path']).read_bytes()
+        self.assertEqual(ref, {'path': f'house/gameplay-{hashlib.sha256(sidecar).hexdigest()}.json',
+                               'sha256': hashlib.sha256(sidecar).hexdigest(), 'key': '', 'animations': 0})
+        self.assertEqual(json.loads(sidecar), descriptor['gameplay'])
+        self.assertIn('3d-assets/' + ref['path'], report['payloads'])
+        self.assertFalse((site/'3d-assets/house/asset.json').exists())
+
+    def test_oversized_gameplay_sidecar_uses_verified_parts(self):
+        descriptor = self.masked_gameplay()
+        with patch('publish_library.MAX_FILE_BYTES', 1000):
+            self.stage()
+        site = self.root/'deploy/site/editor/library'
+        manifest = json.loads((site/'3d-assets/index.json').read_bytes())
+        if 'asset_shards' in manifest:
+            entry = json.loads((site/manifest['asset_shards'][0]['path']).read_bytes())['assets'][0]
+        else:
+            entry = manifest['assets'][0]
+        path = '3d-assets/' + entry['gameplay_ref']['path']
+        self.assertFalse((site/path).exists())
+        shard = manifest['model_shards'][path]
+        data = b''.join((site/part['path']).read_bytes() for part in shard['parts'])
+        self.assertEqual(hashlib.sha256(data).hexdigest(), entry['gameplay_ref']['sha256'])
+        self.assertEqual(json.loads(data), descriptor['gameplay'])
+
     def scenery_bank(self):
         directory = 'effects/fire.rhs.d'
         resources = {directory + '/manifest.json': b'{"profiles":[]}',

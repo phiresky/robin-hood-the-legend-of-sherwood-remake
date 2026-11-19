@@ -114,6 +114,49 @@ test("library paths and identities reject traversal and duplicate source records
   );
 });
 
+test("catalog gameplay references are validated and exclusive with embedded gameplay", () => {
+  const row = (extra: Record<string, unknown>, editor: Record<string, unknown> = descriptor) => ({
+    version: 1,
+    assets: [
+      {
+        id: "house",
+        name: "House",
+        source_map: "Leicester",
+        descriptor: "house/asset.json",
+        model: "house/model.glb",
+        descriptor_sha256: "a".repeat(64),
+        editor,
+        ...extra,
+      },
+    ],
+  });
+  const ref = { path: "house/asset.json", sha256: "b".repeat(64), key: "gameplay", animations: 0 };
+  assert.equal(parseProjectionAssetIndex(row({ gameplay_ref: ref }))[0]!.gameplay_ref, ref);
+  assert.ok(parseProjectionAssetIndex(row({ gameplay_ref: { ...ref, key: "" } })));
+  for (const bad of [
+    { ...ref, path: "../x.json" },
+    { ...ref, sha256: "x" },
+    { ...ref, key: "masks" },
+    { ...ref, animations: -1 },
+  ])
+    assert.throws(
+      () => parseProjectionAssetIndex(row({ gameplay_ref: bad })),
+      /gameplay reference/,
+    );
+  assert.throws(
+    () =>
+      parseProjectionAssetIndex(
+        row({ gameplay_ref: ref }, { ...descriptor, gameplay: { version: 1 } }),
+      ),
+    /both embedded and referenced/,
+  );
+  const { editor: _editor, ...withoutEditor } = row({ gameplay_ref: ref }).assets[0]!;
+  assert.throws(
+    () => parseProjectionAssetIndex({ version: 1, assets: [withoutEditor] }),
+    /requires editor data/,
+  );
+});
+
 test("documents preserve pinned external sources and reject dangling namespaces", () => {
   const document = {
     version: 1,

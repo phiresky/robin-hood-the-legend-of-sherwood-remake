@@ -15,7 +15,7 @@ export const ASSET_DRAG_TYPE = "application/x-rle-asset";
 
 export function isGameplayHelper(entry: ProjectionAssetEntry): boolean {
   const descriptor: GameplayAssetDescriptor | undefined = entry.editor;
-  if (descriptor?.gameplay?.animations?.length) return false;
+  if (descriptor?.gameplay?.animations?.length || entry.gameplay_ref?.animations) return false;
   const parts = entry.editor?.parts;
   return !!parts?.length && parts.every((part) => part.gameplay_only === true);
 }

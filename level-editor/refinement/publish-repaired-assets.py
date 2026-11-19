@@ -218,6 +218,10 @@ def publish(library, stage, gameplay_stage, fixture, output, apply=False, archiv
                     replacements[str(Path('3d-assets') / relative)] = data
                 current[field] = entry[field]
             current['editor'] = entry['editor']
+            if 'gameplay_ref' in entry:
+                current['gameplay_ref'] = entry['gameplay_ref']
+            else:
+                current.pop('gameplay_ref', None)
             current['descriptor_sha256'] = digest(new)
             current['model_sha256'] = digest(model)
             pins[asset] = (str(Path('3d-assets') / descriptor_path), str(Path('3d-assets') / model_path),

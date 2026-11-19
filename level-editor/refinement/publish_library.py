@@ -205,6 +205,17 @@ def stage_library(library, output, *, worker_name='robinhood-editor-library'):
             for variant in descriptor.get(field, {}).values():
                 if variant['model'] != descriptor['model']:
                     raise ValueError(f'Bundle separate variant models before publication: {entry["id"]}')
+        if entry.get('gameplay_ref'):
+            # Descriptors are never uploaded; publish the omitted gameplay as a runtime sidecar.
+            # Oversized sidecars travel as verified model-style chunks (served by readModel).
+            if entry['gameplay_ref'] != {**entry['gameplay_ref'], 'path': entry['descriptor'],
+                                         'sha256': entry['descriptor_sha256'], 'key': 'gameplay'}:
+                raise ValueError(f'Invalid gameplay reference: {entry["id"]}')
+            sidecar = encoded(descriptor['gameplay'])
+            relative = str(Path(entry['descriptor']).parent / f'gameplay-{digest(sidecar)}.json')
+            put_model('3d-assets/' + relative, sidecar, index, put)
+            entry['gameplay_ref'] = {**entry['gameplay_ref'], 'path': relative,
+                                     'sha256': digest(sidecar), 'key': ''}
         descriptors[descriptor_path] = entry['descriptor_sha256']
         models[model] = source_hash
         if entry.get('preview_model'):

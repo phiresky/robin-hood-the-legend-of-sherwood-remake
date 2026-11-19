@@ -13,6 +13,7 @@ import {
   safeLibraryPath,
   selectGlbScene,
   type ExternalAssetSource,
+  type GameplayAssetDescriptor,
   type SceneAssetSource,
   type ProjectionAssetDescriptor,
   type ProjectionAssetEntry,
@@ -42,16 +43,46 @@ async function hash(bytes: ArrayBuffer): Promise<string> {
   ).join("");
 }
 
+/**
+ * Restore gameplay that the catalog keeps out of its rows (bulky typed masks). The referenced
+ * file is read only when a descriptor is actually used and must match its catalog hash.
+ */
+export async function withGameplay<
+  T extends Pick<ProjectionAssetEntry, "id" | "editor" | "gameplay_ref">,
+>(
+  root: FileSystemDirectoryHandle,
+  entry: T,
+): Promise<T> {
+  const ref = entry.gameplay_ref;
+  if (!ref || !entry.editor || (entry.editor as GameplayAssetDescriptor).gameplay !== undefined)
+    return entry;
+  const bytes = await (await libraryFile(root, ref.path)).arrayBuffer();
+  if ((await hash(bytes)) !== ref.sha256)
+    throw new Error(`Asset gameplay changed: ${entry.id}`);
+  const document: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  const gameplay = ref.key ? (document as Record<string, unknown> | null)?.[ref.key] : document;
+  if (!gameplay || typeof gameplay !== "object" || Array.isArray(gameplay))
+    throw new Error(`Asset gameplay reference is invalid: ${entry.id}`);
+  const editor = parseProjectionAssetDescriptor({ ...entry.editor, gameplay });
+  if (editor.id !== entry.editor.id)
+    throw new Error(`Asset gameplay identity mismatch: ${entry.id}`);
+  return { ...entry, editor };
+}
+
 async function indexedAsset(
   root: FileSystemDirectoryHandle,
-  entry: Pick<ProjectionAssetEntry, "id" | "editor" | "descriptor_sha256">,
+  entry: Pick<ProjectionAssetEntry, "id" | "editor" | "descriptor_sha256" | "gameplay_ref">,
+  gameplay = false,
 ): Promise<ProjectionAssetEntry> {
-  if (entry.editor && entry.descriptor_sha256) return entry as ProjectionAssetEntry;
-  const id = entry.id.replace(/--state-(initial|applied)$/, "");
-  const indexed = (await listProjectionAssets(root)).find((asset) => asset.id === id);
-  if (!indexed?.editor || !indexed.descriptor_sha256)
-    throw new Error(`Asset index lacks editor data: ${id}`);
-  return indexed;
+  let indexed: ProjectionAssetEntry | undefined;
+  if (entry.editor && entry.descriptor_sha256) indexed = entry as ProjectionAssetEntry;
+  else {
+    const id = entry.id.replace(/--state-(initial|applied)$/, "");
+    indexed = (await listProjectionAssets(root)).find((asset) => asset.id === id);
+    if (!indexed?.editor || !indexed.descriptor_sha256)
+      throw new Error(`Asset index lacks editor data: ${id}`);
+  }
+  return gameplay ? withGameplay(root, indexed) : indexed;
 }
 
 function restoreNodeNames(gltf: Awaited<ReturnType<GLTFLoader["parseAsync"]>>) {
@@ -90,6 +121,9 @@ export async function listProjectionAssets(
       model: `3d-assets/${entry.model}`,
       ...(entry.preview_model ? { preview_model: `3d-assets/${entry.preview_model}` } : {}),
       ...(entry.lossy_model ? { lossy_model: `3d-assets/${entry.lossy_model}` } : {}),
+      ...(entry.gameplay_ref
+        ? { gameplay_ref: { ...entry.gameplay_ref, path: `3d-assets/${entry.gameplay_ref.path}` } }
+        : {}),
     }));
   return entries;
 }
@@ -99,7 +133,7 @@ export async function listProjectionAppearances(
   root: FileSystemDirectoryHandle,
   entry: ProjectionAssetEntry,
 ): Promise<ProjectionAssetEntry[]> {
-  const indexed = await indexedAsset(root, entry);
+  const indexed = await indexedAsset(root, entry, true);
   const descriptor = parseProjectionAssetDescriptor(indexed.editor);
   if (
     descriptor.id !== entry.id ||
@@ -175,11 +209,21 @@ export async function readPinnedAssetDescriptors(
   const pinned = [...references, ...sceneAssets.filter((source) => source.descriptor)];
   if (!pinned.length) return new Map();
   const catalog = new Map((await listProjectionAssets(root)).map((entry) => [entry.id, entry]));
-  return new Map(
+  // Hydrate each referenced catalog entry once, however many saved references share it.
+  const hydrated = new Map<string, Promise<ProjectionAssetEntry>>();
+  const entries = await Promise.all(
     pinned.map((reference) => {
       const id = reference.id.replace(/--state-(initial|applied)$/, "");
       const entry = catalog.get(id);
       if (!entry?.editor) throw new Error(`Missing asset descriptor: ${reference.id}`);
+      if (!hydrated.has(id)) hydrated.set(id, withGameplay(root, entry));
+      return hydrated.get(id)!;
+    }),
+  );
+  return new Map(
+    pinned.map((reference, index) => {
+      const entry = entries[index]!;
+      if (!entry.editor) throw new Error(`Missing asset descriptor: ${reference.id}`);
       if (entry.descriptor !== reference.descriptor)
         throw new Error(`Asset descriptor path changed: ${reference.id}`);
       if (entry.descriptor_sha256 !== reference.descriptor_sha256)
@@ -205,7 +249,7 @@ export async function prepareProjectionAsset(
   pinnedDescriptor?: ProjectionAssetDescriptor,
 ): Promise<PreparedProjectionAsset> {
   if (expected) parseExternalAssetSources([expected]);
-  const indexed = pinnedDescriptor ? undefined : await indexedAsset(root, entry);
+  const indexed = pinnedDescriptor ? undefined : await indexedAsset(root, entry, true);
   const descriptorHash = indexed?.descriptor_sha256 ?? expected?.descriptor_sha256;
   if (!descriptorHash) throw new Error(`Missing descriptor pin: ${entry.id}`);
   if (expected && expected.descriptor_sha256 !== descriptorHash)
@@ -401,7 +445,9 @@ export async function prepareProjectionPlacement(
 ): Promise<PreparedProjectionAsset & { additionalAssets: PlacementAsset[] }> {
   if (
     entry.state_variant &&
-    hasGameplayEndpoints(parseProjectionAssetDescriptor((await indexedAsset(root, entry)).editor))
+    hasGameplayEndpoints(
+      parseProjectionAssetDescriptor((await indexedAsset(root, entry, true)).editor),
+    )
   )
     throw new Error("Insert the complete gameplay asset instead of a single endpoint");
   const primary = await prepareProjectionAsset(root, entry, map);

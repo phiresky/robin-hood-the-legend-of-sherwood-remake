@@ -42,6 +42,24 @@ class RefreshIndexEditorTest(unittest.TestCase):
         self.assertEqual(actual, expected)
         self.assertEqual(refresh_index_editor(self.root)['changes'], [])
 
+    def test_repair_moves_embedded_masks_to_a_gameplay_reference(self):
+        gameplay = {'version': 1, 'masks': [{'id': 'cover', 'node': 'house',
+                                             'triangles': [[[0, 0, 0], [1, 0, 0], [0, 1, 0]]]}]}
+        raw = json.dumps({**self.descriptor, 'gameplay': gameplay}).encode()
+        (self.asset / 'asset.json').write_bytes(raw)
+        legacy = json.loads(self.before)
+        legacy['assets'][0]['descriptor_sha256'] = hashlib.sha256(raw).hexdigest()
+        legacy['assets'][0]['editor']['gameplay'] = gameplay
+        (self.root / 'index.json').write_text(json.dumps(legacy))
+        report = refresh_index_editor(self.root)
+        self.assertEqual(report['changes'], [{'asset': 'house', 'fields': ['gameplay', '$gameplay_ref']}])
+        refresh_index_editor(self.root, repair=True)
+        entry = json.loads((self.root / 'index.json').read_bytes())['assets'][0]
+        self.assertNotIn('gameplay', entry['editor'])
+        self.assertEqual(entry['gameplay_ref'], {'path': 'house/asset.json', 'key': 'gameplay',
+                                                 'sha256': hashlib.sha256(raw).hexdigest(), 'animations': 0})
+        self.assertEqual(refresh_index_editor(self.root)['changes'], [])
+
     def test_unpublished_descriptor_changes_are_not_adopted(self):
         (self.asset / 'asset.json').write_text(json.dumps({**self.descriptor, 'name': 'Draft'}))
         with self.assertRaisesRegex(ValueError, 'Descriptor pin must be published first'):
