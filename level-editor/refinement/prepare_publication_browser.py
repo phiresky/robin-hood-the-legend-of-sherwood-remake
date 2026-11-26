@@ -1,7 +1,8 @@
 """Prepare immutable staged or live library inputs for the private browser audit.
 
 Preserves the live editor document when canonical group and part identities match.
-The scope lists asset_ids, already_published, and optional required_patches.
+The scope lists asset_ids, already_published, and optional required_patches and
+ungrouped_pin_updates (republished assets of ungrouped placements).
 """
 import argparse
 import hashlib
@@ -67,16 +68,32 @@ def scoped_insertions(scope, entries, files):
     return {'insert_asset_ids': selected, 'insert_asset_models': models}
 
 
-def preserved_ungrouped(document, previous):
-    """Carry editor-owned placements only with their exact original asset pins."""
+def preserved_ungrouped(document, previous, replaced=()):
+    """Carry editor-owned placements only with their exact original asset pins.
+
+    `replaced` names ungrouped assets the publication deliberately republishes (scope
+    `ungrouped_pin_updates`): their placement must still be identical and only the file
+    pins (model/descriptor paths and hashes, external resources) may change; every other pin stays exact."""
     objects = lambda doc: {obj['id']: obj for obj in doc['objects'] if not obj.get('group')}
     current, before = objects(document), objects(previous)
     if current != before:
         raise ValueError('Ungrouped editor placements changed during publication')
     ids = {obj['node'].split(':', 2)[1] for obj in current.values()}
+    replaced = set(replaced)
+    if not replaced <= ids:
+        raise ValueError('Ungrouped pin update names an asset without an ungrouped placement: ' + ', '.join(sorted(replaced - ids)))
     pins = lambda doc: {ref['id']: ref for ref in doc.get('assetSources', []) if ref['id'] in ids}
-    if set(pins(document)) != ids or pins(document) != pins(previous):
+    now, then = pins(document), pins(previous)
+    if set(now) != ids:
         raise ValueError('Ungrouped editor asset pins changed during publication')
+    files = ('model', 'model_sha256', 'descriptor', 'descriptor_sha256', 'resources')   # expanded pins carry the descriptor's external resources
+    for identity in ids:
+        if identity in replaced:
+            strip = lambda ref: {k: v for k, v in ref.items() if k not in files}
+            if strip(now[identity]) != strip(then[identity]) or now[identity] == then[identity]:
+                raise ValueError('Ungrouped pin update must change only the file pins of ' + identity)
+        elif now[identity] != then[identity]:
+            raise ValueError('Ungrouped editor asset pins changed during publication')
     return len(current)
 
 
@@ -174,7 +191,10 @@ def prepare(stage, scope_path, output, *, map_name="leicester", live=False, migr
     ungrouped_count = 0
     if live_document.exists():
         previous = expand_document(library, json.loads(live_document.read_text()))
-        ungrouped_count = preserved_ungrouped(document, previous)
+        updates = scope.get('ungrouped_pin_updates', [])
+        if not set(updates) <= set(scope['asset_ids']):
+            raise ValueError('Ungrouped pin updates must be published assets of this scope')
+        ungrouped_count = preserved_ungrouped(document, previous, updates)
     elif any(not obj.get('group') for obj in document['objects']):
         raise ValueError('Ungrouped placements require existing publication evidence')
     grouped_objects = [obj for obj in document['objects'] if obj.get('group')]
@@ -251,6 +271,12 @@ def prepare(stage, scope_path, output, *, map_name="leicester", live=False, migr
             add(resource["path"], asset_library / resource["path"])
     add(f"scenes/{map_name}.rhlos-map.json", document_path)
     add("3d-assets/index.json", private_index)
+    # Rows whose gameplay payload moved to the descriptor (index row `gameplay_ref`) make the editor
+    # read that descriptor; serve it from the same source as the row.
+    for row in json.loads(private_index.read_text())["assets"]:
+        ref = row.get("gameplay_ref") or row.get("editor", {}).get("gameplay_ref")
+        if ref and row["id"] in sources:
+            add("3d-assets/" + ref["path"], sources[row["id"]][1] / ref["path"])
     for path, source in initial_receiver_files(staged_document, asset_library, library):
         add(path, source)
     expanded = []

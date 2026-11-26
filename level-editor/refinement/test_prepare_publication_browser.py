@@ -113,6 +113,30 @@ class FirstPublicationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'asset pins changed'):
             preserved_ungrouped(changed, previous)
 
+    def test_ungrouped_pin_update_changes_only_named_file_pins(self):
+        from copy import deepcopy
+        previous = {'objects': [{'id': 'terrace', 'node': 'asset:terrace:terrace', 'transform': {'dx': 4}},
+                                {'id': 'ambient', 'node': 'asset:sound:emitter', 'transform': {'dx': 1}}],
+                    'assetSources': [{'id': 'terrace', 'model': 'a.glb', 'model_sha256': 'old', 'descriptor_sha256': 'd0'},
+                                     {'id': 'sound', 'model_sha256': 'original'}]}
+        changed = deepcopy(previous); changed['assetSources'][0].update(model_sha256='new', descriptor_sha256='d1', resources=[])
+        self.assertEqual(preserved_ungrouped(changed, previous, ['terrace']), 2)
+        with self.assertRaisesRegex(ValueError, 'asset pins changed'):
+            preserved_ungrouped(changed, previous)
+        with self.assertRaisesRegex(ValueError, 'only the file pins'):
+            preserved_ungrouped(deepcopy(previous), previous, ['terrace'])
+        other = deepcopy(changed); other['assetSources'][0]['kind'] = 'swapped'
+        with self.assertRaisesRegex(ValueError, 'only the file pins'):
+            preserved_ungrouped(other, previous, ['terrace'])
+        other = deepcopy(changed); other['assetSources'][1]['model_sha256'] = 'replaced'
+        with self.assertRaisesRegex(ValueError, 'asset pins changed'):
+            preserved_ungrouped(other, previous, ['terrace'])
+        moved = deepcopy(changed); moved['objects'][0]['transform']['dx'] = 9
+        with self.assertRaisesRegex(ValueError, 'placements changed'):
+            preserved_ungrouped(moved, previous, ['terrace'])
+        with self.assertRaisesRegex(ValueError, 'without an ungrouped placement'):
+            preserved_ungrouped(changed, previous, ['missing'])
+
     def test_explicit_document_is_staged_without_creating_live_document(self):
         previous = Path.cwd()
         with tempfile.TemporaryDirectory() as temporary:
