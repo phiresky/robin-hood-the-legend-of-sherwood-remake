@@ -20,14 +20,18 @@ export type CompactFoliageContract = {
 
 /** View-dependent hand-over between the observed shell and inferred back-fill.
  *
- * `w = smoothstep(band.start, band.end, angle)`, where `angle` (degrees) lies
- * between the ray the current camera casts through a fragment and
- * `nativeDirection`, the native camera's projection ray (pointing away from the
- * camera) in the local frame of the node that draws the material. A fragment is
- * kept by an ordered screen-space dither: with `s = 1 - bayer4x4(pixel)` in (0, 1),
- * the shell keeps it while `w < s` and the back-fill keeps it while `w >= s`, so
- * the two hand each pixel over exactly once and nothing blends. Below
- * `band.start` the shell is untouched and every back-fill fragment is discarded. */
+ * `angle` (degrees) lies between the ray the current camera casts through a
+ * fragment and `nativeDirection`, the native camera's projection ray (pointing
+ * away from the camera) in the local frame of the node that draws the material.
+ * The displayed weight eases over a band wider than the authored one:
+ * `w = smootherstep(band.start * 0.5, band.end * 1.6, angle)` (8..25 authored ->
+ * 4..40 degrees displayed). A fragment is kept against a threshold `s` in
+ * (0.02, 0.98): mostly a hash of the shell's ~6-unit local-position chunk or of
+ * the back-fill cluster's instance centre, plus 15% of the `bayer4x4-screen`
+ * dither to soften chunk edges; the shell keeps it while `w < s`, the back-fill
+ * while `w >= s`. Below `band.start * 0.5` the shell is untouched and every
+ * back-fill fragment is discarded, so the native picture never changes. The same
+ * weight gates the leaves' off-angle crown shading (app compact-foliage.ts). */
 export type CompactFoliageViewFade = {
   version: 1;
   role: "back-fill" | "shell";

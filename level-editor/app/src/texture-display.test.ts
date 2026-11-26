@@ -620,7 +620,7 @@ test("view-faded shell keeps observed display and nearest pixels; back-fill is i
   display.apply(root);
   // The shell: fade first, then the ordinary observed-foliage ownership display, still a qualified hook.
   assert.equal(compactFoliageShaderKind(shellMaterial), "observed-shell");
-  assert.match(shellMaterial.customProgramCacheKey(), /^RLE_compact_foliage:1:observed-shell:view-fade-shell:v1:foliage-ownership-color-r-v1:/);
+  assert.match(shellMaterial.customProgramCacheKey(), /^RLE_compact_foliage:1:observed-shell:view-fade-shell:v2:foliage-ownership-color-r-v1:/);
   const sh = {
     uniforms: {} as Record<string, THREE.IUniform>,
     vertexShader: "#include <common>\n#include <project_vertex>",
@@ -650,6 +650,6 @@ test("view-faded shell keeps observed display and nearest pixels; back-fill is i
   const tint = shellMaterial.clone();
   inheritCompactFoliageMaterial(shellMaterial, tint);
   display.material(tint);
-  assert.match(tint.customProgramCacheKey(), /view-fade-shell:v1:foliage-ownership-color-r-v1/);
+  assert.match(tint.customProgramCacheKey(), /view-fade-shell:v2:foliage-ownership-color-r-v1/);
   assert.doesNotThrow(() => installCompactFoliageShellMaterial(shellMaterial, fade("shell")));
 });

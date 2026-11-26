@@ -7,6 +7,7 @@ import {
   compactFoliageTextureSampling, inheritCompactFoliageMaterial,
   retainCompactFoliageWrapper, setCompactFoliageDisplay,
   installCompactFoliageShellMaterial, compactFoliageShaderKind, validateCompactFoliageShellGeometry,
+  createCompactFoliageShading, bakeCompactFoliageShading, compactFadeBandRadians,
 } from "./compact-foliage.ts";
 import { parseCompactFoliageViewFade, type CompactFoliageViewFade } from "../../shared/src/compact-foliage-contract.ts";
 import { TextureDisplay } from "./texture-display.ts";
@@ -152,15 +153,19 @@ test("leaves without a view fade keep the exact pre-fade shader and program key"
   assert.equal(compactFoliageShaderKind(mesh.material), "instanced-leaf");
 });
 
-test("back-fill discards below the band, the shell keeps; both share the band in radians", () => {
+test("back-fill discards below the widened band, the shell keeps; both share the band in radians", () => {
   const backFill = fixture();
   installCompactFoliageMaterial(backFill.material, new THREE.Texture(), fade("back-fill"));
   const b = chunks();
   backFill.material.onBeforeCompile(b as never, {} as never);
-  assert.equal(backFill.material.customProgramCacheKey(), "RLE_compact_foliage:1:sided:inferred:view-fade-back-fill:v1");
+  assert.equal(backFill.material.customProgramCacheKey(), "RLE_compact_foliage:1:sided:inferred:view-fade-back-fill:v2");
   assert.match(b.fragmentShader, /if \(compactFadeWeight\(\) < compactFadeHandOver\(\)\) discard;/);
   assert.match(b.vertexShader, /vCompactFadeNative = mat3\(modelViewMatrix\) \* compactFadeNative;/);
-  assert.ok(Math.abs((b.uniforms.compactFadeBand!.value as THREE.Vector2).x - (8 * Math.PI) / 180) < 1e-12);
+  // Authored 8..25 degrees hand over gradually over 4..40 degrees (smootherstep), in hashed chunks / per cluster.
+  assert.ok(Math.abs((b.uniforms.compactFadeBand!.value as THREE.Vector2).x - (4 * Math.PI) / 180) < 1e-12);
+  assert.ok(Math.abs((b.uniforms.compactFadeBand!.value as THREE.Vector2).y - (40 * Math.PI) / 180) < 1e-12);
+  assert.match(b.vertexShader, /vCompactFadeKey = \(instanceMatrix \* vec4\(0\.0, 0\.0, 0\.0, 1\.0\)\)\.xyz;/);
+  assert.match(b.fragmentShader, /compactSmootherstep\(compactFadeBand/);
   assert.deepEqual((b.uniforms.compactFadeNative!.value as THREE.Vector3).toArray(), fade("back-fill").nativeDirection);
   // The leaf cutout and chart hook are still there.
   assert.match(b.fragmentShader, /texture2D\(compactFoliageAtlas/);
@@ -171,7 +176,7 @@ test("back-fill discards below the band, the shell keeps; both share the band in
   assert.equal(compactFoliageShaderKind(shell.material), "observed-shell");
   const sh = chunks();
   shell.material.onBeforeCompile(sh as never, {} as never);
-  assert.equal(shell.material.customProgramCacheKey(), "RLE_compact_foliage:1:observed-shell:view-fade-shell:v1");
+  assert.equal(shell.material.customProgramCacheKey(), "RLE_compact_foliage:1:observed-shell:view-fade-shell:v2");
   assert.match(sh.fragmentShader, /if \(compactFadeWeight\(\) >= compactFadeHandOver\(\)\) discard;/);
   // Ownership display is not the shell hook's business; the ordinary foliage display adds it.
   assert.match(sh.fragmentShader, /#include <color_fragment>/);
@@ -211,4 +216,56 @@ test("view-faded hooks fail closed and survive clones", () => {
   const bare = shellFixture();
   bare.geometry.deleteAttribute("color");
   assert.throws(() => validateCompactFoliageShellGeometry(bare), /COLOR_0/);
+});
+
+test("view-faded trees get weight-gated crown shading; leaves without a fade do not", () => {
+  const shading = createCompactFoliageShading(fade("back-fill"));
+  assert.deepEqual(shading.band, compactFadeBandRadians(fade("back-fill")));
+  assert.ok(shading.band[0] > 0, "the native camera (angle 0) lies below the band: weight exactly 0");
+  const leaves = fixture(), atlas = new THREE.Texture();
+  installCompactFoliageMaterial(leaves.material, atlas, undefined, shading);
+  assert.equal(leaves.material.customProgramCacheKey(), "RLE_compact_foliage:1:sided:inferred:shaded-v3");
+  const sh = chunks();
+  leaves.material.onBeforeCompile(sh as never, {} as never);
+  // Every new term sits inside `compactShadeOn > 0.5` and `compactW > 0.0` and is mixed in by compactW.
+  assert.match(sh.fragmentShader, /if \(compactShadeOn > 0\.5\) \{[\s\S]*if \(compactW > 0\.0\) \{[\s\S]*diffuseColor\.rgb = mix\(diffuseColor\.rgb, clamp\(grouped \* compactShadeGain \* light, 0\.0, 1\.0\), compactW\);/);
+  assert.match(sh.vertexShader, /texelFetch\(compactShadeTex, ivec2\(gl_InstanceID % compactW, gl_InstanceID \/ compactW\), 0\)\.rg/);
+  assert.equal((sh.uniforms.compactShadeOn as THREE.IUniform).value, 0);
+  // Re-install must name the same shading; clones keep it.
+  assert.throws(() => installCompactFoliageMaterial(leaves.material, atlas), /replaced/);
+  assert.doesNotThrow(() => installCompactFoliageMaterial(leaves.material, atlas, undefined, shading));
+  const clone = leaves.material.clone();
+  inheritCompactFoliageMaterial(leaves.material, clone);
+  assert.match(clone.customProgramCacheKey(), /:shaded-v3$/);
+  // Back-fill with fade and shading composes both.
+  const back = fixture();
+  installCompactFoliageMaterial(back.material, atlas, fade("back-fill"), shading);
+  assert.equal(back.material.customProgramCacheKey(), "RLE_compact_foliage:1:sided:inferred:view-fade-back-fill:v2:shaded-v3");
+});
+
+test("crown shading bake: per-cluster self-shadow and AO, calibrated, then switched on", () => {
+  const shading = createCompactFoliageShading(fade("back-fill"));
+  const geometry = fixture().geometry, material = new THREE.MeshBasicMaterial({ map: new THREE.Texture(), alphaTest: 0.5, side: THREE.DoubleSide });
+  const count = 300, mesh = new THREE.InstancedMesh(geometry, material, count), m = new THREE.Matrix4();
+  let seed = 7; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < count; i++) {
+    const v = new THREE.Vector3(rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1).normalize().multiplyScalar(80 * Math.cbrt(rand()));
+    m.compose(v.add(new THREE.Vector3(0, 200, 0)), new THREE.Quaternion(), new THREE.Vector3(15, 15, 15)); mesh.setMatrixAt(i, m);
+  }
+  installCompactFoliageMaterial(material, new THREE.Texture(), undefined, shading);
+  const result = bakeCompactFoliageShading(shading, [mesh], null, null);
+  assert.equal(result.instances, count);
+  assert.equal(shading.uniforms.compactShadeOn.value, 1);
+  assert.deepEqual(shading.uniforms.compactShadeGain.value.toArray(), [1, 1, 1], "unreadable images keep the tone gain at 1");
+  const slot = shading.perMaterial.get(material)!, data = (slot.compactShadeTex.value as THREE.DataTexture).image.data as Float32Array;
+  const shadow = [], ao = [];
+  for (let i = 0; i < count; i++) { shadow.push(data[i * 4]!); ao.push(data[i * 4 + 1]!); }
+  assert.ok(shadow.every((v) => v > 0 && v <= 1) && ao.every((v) => v >= 0.35 - 1e-6 && v <= 1));
+  const median = [...shadow].sort((a, b) => a - b)[Math.floor((count - 1) / 2)]!;
+  assert.ok(Math.abs(median - 0.38) < 0.05, `median self-shadow ${median}`);
+  // Clusters on the lit side are less shadowed than clusters on the far side of the crown.
+  const L = shading.uniforms.compactShadeLight.value, p = new THREE.Vector3(); let lit = 0, nl = 0, dark = 0, nd = 0;
+  for (let i = 0; i < count; i++) { mesh.getMatrixAt(i, m); p.setFromMatrixPosition(m).sub(new THREE.Vector3(0, 200, 0));
+    if (p.dot(L) > 30) { lit += shadow[i]!; nl++; } else if (p.dot(L) < -30) { dark += shadow[i]!; nd++; } }
+  assert.ok(lit / nl > dark / nd + 0.2, `lit ${lit / nl} vs far ${dark / nd}`);
 });
