@@ -198,8 +198,9 @@ const fadeKey = (fade?: CompactFoliageViewFade) => (fade ? `:view-fade-${fade.ro
  * light/shadow mass the cluster belongs to. Clusters on the art's visible surface (seen from the native camera) take the
  * low-passed observed-shell art at their native projection; hidden clusters take an inverse-distance blend of their nearest
  * visible clusters in 3D, so a mass that is dark in the art stays dark from the side and from behind. A small directional term
- * (crown-ellipsoid normal against the art's light, relative to the clusters the value came from) and a moderate crown occlusion
- * (self-shadow along that light and interior AO, a grey multiplier normalised over the visible clusters) are the generated parts.
+ * (crown-ellipsoid normal against the art's light, relative to the clusters the value came from) and the crown occlusion
+ * (self-shadow along that light and interior AO, a grey multiplier) are the generated parts; one exposure per crown keeps its
+ * overall value at the art's.
  * In the fragment the leaf texel keeps its own detail (value contrast raised toward the art) and is scaled so its chart mean
  * meets the cluster's colour; the result is mixed in by the tree's view weight w (exactly 0 at the native camera), so the
  * native picture is unchanged. Rotating the camera changes which clusters are seen, never their colour (once w = 1).
@@ -219,11 +220,12 @@ export type CompactFoliageShading = {
  * nodes' local (Y-up display) frame. Only drives the small directional term of hidden clusters. */
 export const COMPACT_SHADE_LIGHT: [number, number, number] = [0.6, 0.7, 0.45];
 /** lowpass: Gaussian sigma (art pixels) of a light/shadow mass; bright: exponent of the luminance weight of the low-pass;
- * shadow / ao: strength (0..1) of the crown self-shadow and ambient occlusion multipliers (v3 calibration: shadowMedian, aoLow); contrast: exponent on the leaf texel's value relative to its chart
+ * occlusion: exponent on the crown self-shadow x AO multiplier (1 = v3 strength; calibration shadowMedian, aoLow); exposure:
+ * crown mean luminance relative to the art's plain mean; contrast: exponent on the leaf texel's value relative to its chart
  * mean (the art is more contrasted than the generated charts); directional: largest
  * relative change of a hidden cluster from the art's light; neighbours: visible clusters blended into a hidden one; gain: clamp
  * of the per-channel target / chart-mean scale. */
-export const COMPACT_ART_SHADE = { lowpass: 4, bright: 0.5, contrast: 1.6, shadow: 0.5, shadowMedian: 0.38, ao: 0.5, aoLow: 0.35, directional: 0.2, neighbours: 12, gainLow: 0.2, gainHigh: 3.0 };
+export const COMPACT_ART_SHADE = { lowpass: 4, bright: 0.5, contrast: 1.6, occlusion: 1.5, exposure: 0.75, shadowMedian: 0.38, aoLow: 0.35, directional: 0.2, neighbours: 12, gainLow: 0.2, gainHigh: 3.0 };
 
 export function createCompactFoliageShading(fade: CompactFoliageViewFade): CompactFoliageShading {
   const band = compactFadeBandRadians(fade);
@@ -360,15 +362,15 @@ export function bakeCompactFoliageArtValues(clusters: CompactArtCluster[], shell
       }
     }
   }
-  // Brightness-weighted normalised Gaussian low-pass: (rgb x weight, weight, coverage), weight = (luminance + 0.01)^bright, so a
+  // Brightness-weighted normalised Gaussian low-pass: (rgb x weight, weight, coverage, plain luminance), weight = (luminance + 0.01)^bright, so a
   // mass reads as its lit leaves rather than as the mean with the dark gaps between them (bright tops stay bright).
   const S = COMPACT_ART_SHADE.lowpass, R = Math.ceil(3 * S), kernel = Array.from({ length: 2 * R + 1 }, (_, i) => Math.exp(-((i - R) ** 2) / (2 * S * S)));
-  const C5 = 5;
+  const C5 = 6;
   let acc = new Float32Array(W * H * C5);
   for (let i = 0; i < W * H; i++) if (depth[i]! < Infinity) {
     const r = rgb[i * 3]!, g = rgb[i * 3 + 1]!, b = rgb[i * 3 + 2]!;
     const w = (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.01) ** COMPACT_ART_SHADE.bright;
-    acc.set([r * w, g * w, b * w, w, 1], i * C5);
+    acc.set([r * w, g * w, b * w, w, 1, 0.2126 * r + 0.7152 * g + 0.0722 * b], i * C5);
   }
   for (const [dx, dy] of [[1, 0], [0, 1]] as const) {
     const out = new Float32Array(W * H * C5);
@@ -384,7 +386,8 @@ export function bakeCompactFoliageArtValues(clusters: CompactArtCluster[], shell
     acc = out;
   }
   const kernelSum = kernel.reduce((s, x) => s + x, 0) ** 2;
-  const lowpass = (x: number, y: number): [number, number, number] | null => {
+  /** Brightness-weighted colour and plain (unweighted) mean luminance of the mass at a native-plane point. */
+  const lowpass = (x: number, y: number): [number, number, number, number] | null => {
     const fx = x - ox - 0.5, fy = y - oy - 0.5, ix = Math.floor(fx), iy = Math.floor(fy), ax = fx - ix, ay = fy - iy;
     if (fx < 0 || fy < 0 || fx > W - 1 || fy > H - 1) return null;
     const sum = new Float64Array(C5);
@@ -393,7 +396,7 @@ export function bakeCompactFoliageArtValues(clusters: CompactArtCluster[], shell
       for (let k = 0; k < C5; k++) sum[k] = sum[k]! + acc[o + k]! * f;
     }
     // Under a fifth of the kernel covered: too far from the art to read a mass.
-    return sum[4]! < 0.2 * kernelSum ? null : [sum[0]! / sum[3]!, sum[1]! / sum[3]!, sum[2]! / sum[3]!];
+    return sum[4]! < 0.2 * kernelSum ? null : [sum[0]! / sum[3]!, sum[1]! / sum[3]!, sum[2]! / sum[3]!, sum[5]! / sum[4]!];
   };
   // Front surface near a cell (nearest covered depth in a 5x5 window).
   const front = (x: number, y: number) => {
@@ -405,7 +408,7 @@ export function bakeCompactFoliageArtValues(clusters: CompactArtCluster[], shell
     return z;
   };
   const n = clusters.length, colour = new Float32Array(n * 3), visible = new Uint8Array(n);
-  let behind = 0, off = 0, covered = 0;
+  let behind = 0, off = 0, covered = 0, artLum = 0;
   for (let i = 0; i < depth.length; i++) if (depth[i]! < Infinity) covered++;
   // A cluster reads the art when its centre lies within its radius plus a fifth of the crown's depth behind the art surface.
   const along = clusters.map((a) => project(...a.c)[2]), thickness = Math.max(...along) - Math.min(...along);
@@ -414,7 +417,7 @@ export function bakeCompactFoliageArtValues(clusters: CompactArtCluster[], shell
     if (z > front(x, y) + r + 2 + 0.2 * thickness) { behind++; continue; }
     const value = lowpass(x, y);
     if (!value) { off++; continue; }
-    visible[i] = 1; colour.set(value, i * 3);
+    visible[i] = 1; colour.set(value.slice(0, 3), i * 3); artLum += value[3];
   }
   const seen = [...visible.keys()].filter((i) => visible[i]);
   const stats = { clusters: n, visible: seen.length, behind, off, covered, plane: [W, H, ox, oy] };
@@ -448,13 +451,20 @@ export function bakeCompactFoliageArtValues(clusters: CompactArtCluster[], shell
     const scale = 1 + COMPACT_ART_SHADE.directional * Math.max(-1, Math.min(1, ndl[i]! - source / w));
     colour[i * 3] = (r / w) * scale; colour[i * 3 + 1] = (g / w) * scale; colour[i * 3 + 2] = (b / w) * scale;
   }
-  // Moderate crown occlusion as a grey multiplier (keeps the art's hue), normalised to mean 1 over the visible clusters so the
-  // value the art shows is kept on average.
+  // Crown occlusion as a grey multiplier (keeps the art's hue): (self-shadow x AO)^occlusion. Then one exposure for the whole
+  // crown: the luminance mean over all clusters, each weighted by how exposed it is (1 on the art surface, else its AO openness),
+  // meets `exposure` x the art's plain mean luminance under the visible clusters, so seen from any side the crown keeps the art's
+  // value (the brightness-weighted colours and the occlusion change hue and depth, not overall brightness).
   const { shadow, ao } = compactCrownOcclusion(clusters, light);
-  const occlusion = shadow.map((sh, i) =>
-    (1 - COMPACT_ART_SHADE.shadow * (1 - sh)) * (1 - COMPACT_ART_SHADE.ao * (1 - ao[i]!)));
-  const mean = seen.reduce((t, i) => t + occlusion[i]!, 0) / seen.length;
-  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) colour[i * 3 + k] = colour[i * 3 + k]! * occlusion[i]! / mean;
+  let weighted = 0, weights = 0;
+  for (let i = 0; i < n; i++) {
+    const occlusion = (shadow[i]! * ao[i]!) ** COMPACT_ART_SHADE.occlusion;
+    for (let k = 0; k < 3; k++) colour[i * 3 + k] = colour[i * 3 + k]! * occlusion;
+    const v = visible[i] ? 1 : ao[i]!;
+    weighted += v * (0.2126 * colour[i * 3]! + 0.7152 * colour[i * 3 + 1]! + 0.0722 * colour[i * 3 + 2]!); weights += v;
+  }
+  const exposure = (COMPACT_ART_SHADE.exposure * artLum / seen.length) / Math.max(weighted / weights, 1e-6);
+  for (let i = 0; i < n * 3; i++) colour[i] = colour[i]! * exposure;
   return { colour, stats };
 }
 
