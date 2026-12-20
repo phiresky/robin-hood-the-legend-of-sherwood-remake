@@ -526,7 +526,7 @@ impl NetDrain<'_> {
                     "multiplayer: peer disconnected — transport will auto-reconnect; \
                      simulation is held until an authoritative snapshot arrives"
                 );
-                self.host.transport.await_authoritative_snapshot();
+                self.host.transport.on_stream_disconnect();
                 self.admission_events
                     .push(MultiplayerAdmissionEvent::Disconnected);
                 // Everything derived from the disconnected process's future

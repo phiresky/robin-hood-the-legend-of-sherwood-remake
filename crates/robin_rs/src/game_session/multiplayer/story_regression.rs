@@ -580,6 +580,66 @@ fn modal_session_reconnect_recovers_lost_ack_and_next_scroll() {
 }
 
 #[test]
+fn reconnect_after_lost_commit_releases_the_replacement_mission() {
+    use crate::game_session::runtime::MultiplayerAdmission;
+    use robin_engine::game_operation::GameCode;
+    use robin_engine::multiplayer::SnapshotTransitionPayload;
+
+    let host = Peer::new(PlayerId::HOST);
+    let mut client = Peer::new(PlayerId(1));
+    let engine_bytes = host.manager.engine.encode_native_snapshot();
+    let exit_code = GameCode::LevelFailed;
+    let id = host
+        .net()
+        .begin_campaign_exit_transition(exit_code, engine_bytes.clone())
+        .unwrap();
+    client
+        .incoming
+        .send(NetEvent::PrepareSnapshotTransition {
+            id,
+            payload: SnapshotTransitionPayload::CampaignExit {
+                exit_code,
+                engine_bytes,
+            },
+        })
+        .unwrap();
+    client.drain();
+    assert!(
+        matches!(client.outgoing.try_recv().unwrap(), NetOutbound::SnapshotTransitionReady { id: ack } if ack == id)
+    );
+
+    // The host committed and restarted before the commit reached this seat.
+    client.incoming.send(NetEvent::Disconnected).unwrap();
+    assert!(client.drain());
+    client.incoming.send(NetEvent::Reconnected).unwrap();
+    let replacement = Peer::new_at(PlayerId::HOST, 0);
+    client
+        .incoming
+        .send(NetEvent::InitialSnapshot {
+            frame: 0,
+            engine_bytes: replacement.manager.engine.encode_native_snapshot(),
+        })
+        .unwrap();
+    client.drain();
+    assert_eq!(
+        client.timeline.multiplayer().admission(),
+        MultiplayerAdmission::PeerWaitingForBegin { snapshot_frame: 0 }
+    );
+    client
+        .incoming
+        .send(NetEvent::BeginSim {
+            frame: 0,
+            start_epoch_ms: 0,
+        })
+        .unwrap();
+    client.drain();
+    assert_eq!(
+        client.timeline.multiplayer().admission(),
+        MultiplayerAdmission::Running
+    );
+}
+
+#[test]
 fn completed_mission_snapshot_commits_the_hosts_campaign_before_rebuilding() {
     use crate::host::{PendingSnapshotTransition, PendingSnapshotTransitionPayload};
     use robin_engine::game_operation::GameCode;

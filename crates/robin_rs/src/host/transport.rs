@@ -193,6 +193,24 @@ impl HostTransport {
             self.synchronization = TransportSynchronization::AwaitingSnapshot;
         }
     }
+
+    /// Only the stream that delivered a prepare can still commit it. A host
+    /// with a pending transition resends the prepare on the replacement stream.
+    pub(crate) fn on_stream_disconnect(&mut self) {
+        if self.local_seat != engine_player_command::PlayerId::HOST
+            && let TransportSynchronization::Prepared(pending) = &self.synchronization
+            && !pending.committed
+        {
+            tracing::warn!(
+                sequence = pending.id.sequence,
+                "multiplayer: discarding uncommitted snapshot preparation from disconnected stream"
+            );
+            self.synchronization = TransportSynchronization::AwaitingSnapshot;
+        } else {
+            self.await_authoritative_snapshot();
+        }
+    }
+
     pub(crate) fn begin_simulation(&mut self) {
         assert!(
             !self.has_snapshot_transition(),
@@ -399,6 +417,29 @@ mod transport_lifecycle_tests {
     }
 
     #[test]
+    fn reconnect_can_reprepare_but_cannot_drop_a_commit() {
+        let mut transport = installed(PlayerId(1));
+        prepare(&mut transport);
+        transport.on_stream_disconnect();
+        assert!(transport.reconnecting());
+        assert!(!transport.has_snapshot_transition());
+        assert!(
+            transport
+                .commit_snapshot_transition(transition_id())
+                .is_err()
+        );
+        prepare(&mut transport);
+        transport
+            .commit_snapshot_transition(transition_id())
+            .unwrap();
+        transport.on_stream_disconnect();
+        assert_eq!(
+            transport.take_committed_snapshot_transition().unwrap().id(),
+            transition_id()
+        );
+    }
+
+    #[test]
     fn committed_payload_is_consumed_once_and_keeps_simulation_held() {
         let mut transport = installed(PlayerId::HOST);
         prepare(&mut transport);
@@ -411,10 +452,10 @@ mod transport_lifecycle_tests {
                 })
                 .is_err()
         );
-        transport.await_authoritative_snapshot();
+        transport.on_stream_disconnect();
         assert!(
             transport.has_snapshot_transition(),
-            "disconnect cannot discard an authenticated preparation"
+            "disconnect cannot discard the host's preparation"
         );
         transport
             .commit_snapshot_transition(transition_id())
