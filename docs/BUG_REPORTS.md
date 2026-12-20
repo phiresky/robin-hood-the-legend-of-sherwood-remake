@@ -5,6 +5,11 @@ Use the full report ID for deduplication. Row numbers below refer to this snapsh
 For the next pass, compare IDs across the database and backups, including reports
 from older builds. Check the build before attributing a regression to this branch.
 
+The VPS runs retention release `6c674f022` (schema 8) since 2026-12-20.
+All 114 live payloads matched the pre-deploy snapshot. No automatic expiry.
+Monitor the 512 MiB storage cap. The operator list shows only the latest 100.
+Recovered historical uploads stay in the private archive.
+
 ## Coverage
 
 The 114 current reports, 326 additional reports from server backups and 16 from
@@ -54,6 +59,10 @@ reported session was replayed. Keep raw payloads, logs, saves and replay data pr
 - **Replay** (399–400, 412, 415–416, 419–420, 536). Journal popup dismissals in new recordings. A missing terminal update now returns an error. Investigate the writer if it recurs. Historical ID `a81b62ae24ee` has the same terminal failure.
 - **Client** (350–354, 357, 447–448, 450, 506). Handle missing sprite offsets, short briefing text, canonical manifest paths and occluded GPU uploads. Recheck on Windows/Wine and macOS.
 - **Fork** (461, 464–467, 469, 475, 478–479, 495–496). Save fields and outline allegiance differ. See fork commits `e2cfe7f59`, `1be7460ea` and `8c06b4e65`.
+
+Checked at `eede139ba` with the full client, verifier and highscore suites,
+the engine, assets, codecs, data I/O and level-data library suites, plus the
+headless Vulkan contract on a software adapter. Client fixes await release.
 
 Earlier evidence is in the October [6](diagnostic-audit-2026-10-06.json),
 [7](diagnostic-audit-2026-10-07.json), [9](diagnostic-audit-2026-10-09.json),
