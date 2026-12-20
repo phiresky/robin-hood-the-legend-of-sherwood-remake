@@ -203,7 +203,7 @@ pub(super) async fn establish(
                                 break;
                             }
                             Ok(NetEvent::Note(s)) => tracing::info!(note = %s, "mp note"),
-                            Ok(event) => channels.defer_events(vec![event]),
+                            Ok(event) => channels.defer_transport_events(vec![event]),
                             Err(_) => continue,
                         }
                     }

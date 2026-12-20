@@ -349,7 +349,7 @@ impl NetChannels {
         for event in retained {
             self.defer_modal_event(event)?;
         }
-        self.defer_events(other);
+        self.defer_transport_events(other);
         if is_host {
             let active: Vec<_> = self
                 .modal_sync

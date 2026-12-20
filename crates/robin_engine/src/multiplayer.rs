@@ -903,7 +903,8 @@ impl NetChannels {
         self.incoming.try_recv()
     }
 
-    /// Push events back in front of the main game-loop drain.
+    /// Return a prefix read through try_recv_event before the remainder.
+    /// A transport-only read must instead use defer_transport_events.
     pub fn defer_events(&self, events: Vec<NetEvent>) {
         if events.is_empty() {
             return;
@@ -914,6 +915,17 @@ impl NetChannels {
             .expect("multiplayer deferred event queue poisoned");
         for event in events.into_iter().rev() {
             deferred.push_front(event);
+        }
+    }
+
+    /// Transport-only reads bypass the deferred queue. Their events arrived
+    /// after every retained batch, including those from previous modal polls.
+    pub fn defer_transport_events(&self, events: Vec<NetEvent>) {
+        if !events.is_empty() {
+            self.deferred_events
+                .lock()
+                .expect("multiplayer deferred event queue poisoned")
+                .extend(events);
         }
     }
 
@@ -1279,6 +1291,29 @@ mod tests {
             channels.try_recv_transport_event(),
             Err(std::sync::mpsc::TryRecvError::Disconnected)
         ));
+    }
+
+    #[test]
+    fn modal_polls_keep_same_frame_inputs_in_arrival_order() {
+        use super::*;
+        let (channels, incoming, _outgoing, _, _) = NetChannels::new();
+        for command in [PlayerCommand::CrouchDown, PlayerCommand::StandUp] {
+            incoming
+                .send(NetEvent::Input {
+                    server_frame: 0,
+                    origin_frame: 0,
+                    target_frame: 2,
+                    input: PlayerInput::new(PlayerId::HOST, command),
+                })
+                .unwrap();
+            channels.service_modal_session(false).unwrap();
+        }
+        let next = || match channels.try_recv_event().unwrap() {
+            NetEvent::Input { input, .. } => input.command,
+            _ => panic!("expected deferred command"),
+        };
+        assert!(matches!(next(), PlayerCommand::CrouchDown));
+        assert!(matches!(next(), PlayerCommand::StandUp));
     }
 
     #[test]
