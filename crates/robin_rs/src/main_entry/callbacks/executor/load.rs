@@ -128,6 +128,29 @@ impl AppliedLoad {
     }
 }
 
+fn restore_error(
+    error: engine_api::SnapshotRestoreError,
+    saved: engine_api::Ambiance,
+    loaded: engine_api::Ambiance,
+) -> anyhow::Error {
+    // Static shadow sectors are filtered by the mission's initial ambience.
+    // The current weather can change during play without changing the grid.
+    if saved != loaded
+        && matches!(
+            error,
+            engine_api::SnapshotRestoreError::FastGridLengthMismatch {
+                component: engine_api::SnapshotGridComponent::Sectors,
+                ..
+            }
+        )
+    {
+        return anyhow::Error::new(error).context(format!(
+            "The saved mission started with {saved:?} ambience, but the loaded mission starts with {loaded:?}. Restore the mission files and mods used when saving, then try again."
+        ));
+    }
+    error.into()
+}
+
 pub(super) fn apply(
     prepared: CurrentMissionLoad,
     engine: &mut engine_api::Engine,
@@ -146,10 +169,12 @@ pub(super) fn apply(
     // Dereference the process-local prepared-save wrapper: the replay carries
     // the public save envelope, never the checkpoint's local authority.
     let snapshot = serde_json::to_vec(&*save).context("encode loaded save replay snapshot")?;
+    let saved_ambiance = save.engine.initial_mission_ambiance();
     if let Err(error) = save.apply_to_with_game(engine, host, game, assets) {
+        let error = restore_error(error, saved_ambiance, engine.initial_mission_ambiance());
         #[cfg(not(target_arch = "wasm32"))]
         crate::bug_report::remember_failed_save_bytes(&format!("{error:#}"), snapshot);
-        return Err(error.into());
+        return Err(error);
     }
     Ok(AppliedLoad { snapshot, identity })
 }
@@ -161,6 +186,28 @@ mod tests {
         SaveBannerKind, operation_outcome_tests::diagnostic_callback_fixture,
     };
     use crate::savegame::SpecialSlot;
+
+    #[test]
+    fn sector_mismatch_explains_changed_ambience_and_preserves_grid_error() {
+        use robin_engine::engine::{Ambiance, SnapshotGridComponent, SnapshotRestoreError};
+
+        let mismatch = SnapshotRestoreError::FastGridLengthMismatch {
+            component: SnapshotGridComponent::Sectors,
+            snapshot_len: 189,
+            level_len: 216,
+        };
+        let error = super::restore_error(mismatch.clone(), Ambiance::Day, Ambiance::Night);
+        assert_eq!(
+            error.downcast_ref::<SnapshotRestoreError>(),
+            Some(&mismatch)
+        );
+        let report = format!("{error:#}");
+        for expected in ["Day", "Night", "mission files", "189", "216"] {
+            assert!(report.contains(expected), "{report}");
+        }
+        let same = super::restore_error(mismatch.clone(), Ambiance::Day, Ambiance::Day);
+        assert_eq!(same.to_string(), mismatch.to_string());
+    }
 
     #[test]
     fn continue_mirror_policy_matrix() {
