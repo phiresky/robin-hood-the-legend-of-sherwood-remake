@@ -1625,13 +1625,44 @@ pub(super) fn setup_local_seat(
     // snapshot has the same roster as the already-created party.
     // Runtime input still owns disconnect/reconnect handling.
     if host.transport.net().is_none() && args.multiplayer.expected_players.is_some() {
-        for seat in 1..engine.sim_config().coop.players {
-            let player_id = robin_engine::player_command::PlayerId(seat as u8);
-            engine
-                .connect_seat(assets, player_id, format!("Player {}", seat + 1))
-                .expect("bootstrap local co-op ConnectSeat admission");
-            tracing::info!(?player_id, "bootstrap local co-op seat connected");
-        }
+        connect_local_guests(engine, assets).expect("bootstrap local co-op ConnectSeat admission");
+    }
+}
+
+fn connect_local_guests(
+    engine: &mut Engine,
+    assets: &LevelAssets,
+) -> Result<(), engine_api::FrameAdvanceError> {
+    for seat in 1..engine.sim_config().coop.players {
+        let player_id = robin_engine::player_command::PlayerId(seat);
+        engine.connect_seat(assets, player_id, format!("Player {}", seat + 1))?;
+    }
+    Ok(())
+}
+
+/// The recording stores party size but not whether guests were admitted
+/// locally before Restart or joined a network host through later commands.
+/// Only install the local roster if the complete recorded state matches.
+/// The ordinary playback check still validates the marker before pinning it.
+pub(super) fn restore_local_replay_guests(
+    engine: &mut Engine,
+    assets: &LevelAssets,
+    marker: robin_engine::replay::ReplaySaveMarker,
+) {
+    use robin_engine::replay::state_hash;
+    if marker.timeline_frame != 0
+        || engine.sim_config().coop.players < 2
+        || state_hash(engine) == marker.state_hash
+    {
+        return;
+    }
+    let mut local = engine.clone();
+    if let Err(error) = connect_local_guests(&mut local, assets) {
+        tracing::warn!("Could not reconstruct local co-op seats for replay: {error}");
+        return;
+    }
+    if state_hash(&local) == marker.state_hash {
+        *engine = local;
     }
 }
 
@@ -2119,6 +2150,58 @@ mod tests {
             assert_eq!(prepared.launch.sim_config.coop.players, players as u8);
             assert!(prepared.launch.sim_config.coop.validate().is_ok());
         }
+    }
+
+    #[test]
+    fn replay_bootstrap_requires_exact_marker_for_local_coop_guests() {
+        use robin_engine::replay::{ReplaySaveMarker, state_hash};
+
+        let mut assets = LevelAssets::new();
+        let mut config = engine_api::SimConfig {
+            script_enabled: false,
+            ..Default::default()
+        };
+        config.coop.players = 2;
+        let build = |assets: &mut LevelAssets| {
+            Engine::new_for_test_with_simulation(
+                800.0,
+                600.0,
+                Campaign::default(),
+                assets,
+                0,
+                config,
+            )
+            .unwrap()
+        };
+        let mut recorded = build(&mut assets);
+        let mut playback = build(&mut assets);
+        let mut host = Host::scratch(800.0, 600.0);
+        let mut args = crate::main_entry::MissionRequest::default();
+        args.multiplayer.expected_players = Some(2);
+        setup_local_seat(&mut recorded, &mut host, &assets, &args);
+        recorded.finish_mission_bootstrap(engine_api::MissionBootstrapCompletion::StartClock);
+        args.multiplayer.expected_players = None;
+        setup_local_seat(&mut playback, &mut host, &assets, &args);
+        playback.finish_mission_bootstrap(engine_api::MissionBootstrapCompletion::StartClock);
+        let marker = ReplaySaveMarker {
+            timeline_frame: 0,
+            state_hash: state_hash(&recorded),
+        };
+        let host_hash = state_hash(&playback);
+        assert_ne!(host_hash, marker.state_hash);
+        for expected in [host_hash, marker.state_hash ^ 1] {
+            restore_local_replay_guests(
+                &mut playback,
+                &assets,
+                ReplaySaveMarker {
+                    state_hash: expected,
+                    ..marker
+                },
+            );
+            assert_eq!(state_hash(&playback), host_hash);
+        }
+        restore_local_replay_guests(&mut playback, &assets, marker);
+        assert_eq!(state_hash(&playback), marker.state_hash);
     }
 
     #[test]

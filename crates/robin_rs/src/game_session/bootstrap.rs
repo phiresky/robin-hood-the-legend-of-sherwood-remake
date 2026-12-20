@@ -420,6 +420,14 @@ impl MissionBootstrap {
             self.host.transport.local_seat() == robin_engine::player_command::PlayerId::HOST,
         );
         debug_assert_eq!(timeline.lifecycle().contract(), contract);
+        if args.multiplayer.expected_players.is_none()
+            && let Some(marker) = timeline
+                .replay()
+                .playback()
+                .and_then(|player| player.save_marker_for_frame(0))
+        {
+            super::setup::restore_local_replay_guests(&mut self.loaded.engine, &assets, marker);
+        }
         timeline
             .replay_mut()
             .register_bootstrap(match self.restart_save {
