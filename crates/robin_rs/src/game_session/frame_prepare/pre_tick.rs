@@ -1178,6 +1178,8 @@ mod tests {
         }
         let (channels, incoming, _outgoing, _, _) = NetChannels::new();
         let mut host = Host::scratch(640.0, 480.0);
+        // The graphical driver below samples and retains a live audio boundary.
+        host.audio.resolves_live_sound = true;
         host.transport = crate::host::HostTransport::test_session(channels, PlayerId::HOST);
         let mut frame = MissionFrame::new(17);
         frame.adopt_authoritative_input(

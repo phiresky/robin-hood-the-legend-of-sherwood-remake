@@ -281,6 +281,7 @@ mod tests {
         .unwrap();
         assert!(committed.is_committed() && committed.slot().is_some());
         callbacks.queue_operation(SaveLoadRequest::ApplyLoad(committed));
+        let saved_mission = game.mission_assets().unwrap().clone();
         game.set_mission_assets(
             robin_engine::mission_assets::MissionAssetDescriptor::built_in(
                 "OtherMission",
@@ -303,6 +304,8 @@ mod tests {
         let transition = outcome
             .take_transition()
             .expect("different descriptor requires a mission handoff");
+        // The replacement must itself be a valid capture of mission 17.
+        game.set_mission_assets(saved_mission).unwrap();
         engine.test_set_frame_counter(99);
         callbacks
             .save_manager
