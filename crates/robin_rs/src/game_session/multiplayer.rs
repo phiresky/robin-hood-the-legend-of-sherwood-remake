@@ -1030,12 +1030,14 @@ impl NetDrain<'_> {
         if needs_rewind {
             let rollback_start = web_time::Instant::now();
             let mut reconstructed_stories = Vec::new();
+            let resolves_live_sound = host.audio.resolves_live_sound;
             if let Some((new_engine, mut telemetry)) = rewind_from_recent_timeline_history(
                 effective_frame,
                 assets,
                 rewind_buffer,
                 earliest,
                 late_input_count,
+                resolves_live_sound,
                 &mut reconstructed_stories,
             ) {
                 telemetry.total = rollback_start.elapsed();
@@ -1063,7 +1065,12 @@ impl NetDrain<'_> {
                     assets,
                     effective_frame,
                     |engine, frame| {
-                        super::tick::reconstruct_live_sound_boundary(engine, assets, frame)
+                        super::tick::reconstruct_network_sound_boundary(
+                            engine,
+                            assets,
+                            frame,
+                            resolves_live_sound,
+                        )
                     },
                     |frame, output| {
                         collect_reconstructed_stories(frame, output, &mut reconstructed_stories);
@@ -1336,6 +1343,7 @@ fn rewind_from_recent_timeline_history(
     rewind_buffer: &mut RewindBuffer,
     start_frame: u32,
     late_input_count: usize,
+    resolves_live_sound: bool,
     reconstructed_stories: &mut Vec<(u32, Vec<robin_engine::player_command::ModalKind>)>,
 ) -> Option<(Engine, MultiplayerRollbackTelemetry)> {
     let restore_start = web_time::Instant::now();
@@ -1362,7 +1370,12 @@ fn rewind_from_recent_timeline_history(
         let boundary = snapshot.frame;
         let (replayed_frame, corrected) =
             rewind_buffer.reconstruct_frame(&mut snapshot, assets, |engine, frame| {
-                super::tick::reconstruct_live_sound_boundary(engine, assets, frame)
+                super::tick::reconstruct_network_sound_boundary(
+                    engine,
+                    assets,
+                    frame,
+                    resolves_live_sound,
+                )
             })?;
         corrected_frames.push(corrected);
         replay_command_lookup +=
@@ -2443,9 +2456,17 @@ mod tests {
             }
             assert!(rewind.splice_late_input(0, quit));
             let corrected = if dense_checkpoint {
-                rewind_from_recent_timeline_history(3, &assets, &mut rewind, 0, 1, &mut Vec::new())
-                    .unwrap()
-                    .0
+                rewind_from_recent_timeline_history(
+                    3,
+                    &assets,
+                    &mut rewind,
+                    0,
+                    1,
+                    true,
+                    &mut Vec::new(),
+                )
+                .unwrap()
+                .0
             } else {
                 rewind.clear_recent_checkpoints();
                 rewind
@@ -2476,6 +2497,15 @@ mod tests {
 
     #[test]
     fn late_speech_command_resolves_at_previously_silent_boundary() {
+        check_late_speech(true);
+    }
+
+    #[test]
+    fn late_speech_command_stays_pending_without_audio() {
+        check_late_speech(false);
+    }
+
+    fn check_late_speech(resolves_live_sound: bool) {
         use robin_engine::engine::{
             SimulationFrameInput, SpeechTimingCatalog, SpeechTimingGroup, SpeechTimingVariant,
         };
@@ -2544,34 +2574,57 @@ mod tests {
                 rewind.clear_recent_checkpoints();
             }
             let corrected = if dense_checkpoint {
-                rewind_from_recent_timeline_history(2, &assets, &mut rewind, 0, 1, &mut Vec::new())
-                    .unwrap()
-                    .0
+                rewind_from_recent_timeline_history(
+                    2,
+                    &assets,
+                    &mut rewind,
+                    0,
+                    1,
+                    resolves_live_sound,
+                    &mut Vec::new(),
+                )
+                .unwrap()
+                .0
             } else {
                 rewind
                     .rewind_to_corrected_observe(
                         &assets,
                         2,
                         |engine, frame| {
-                            super::super::tick::reconstruct_live_sound_boundary(
-                                engine, &assets, frame,
+                            super::super::tick::reconstruct_network_sound_boundary(
+                                engine,
+                                &assets,
+                                frame,
+                                resolves_live_sound,
                             )
                         },
                         |_, _| {},
                     )
                     .unwrap()
             };
-            let speech = rewind
-                .frame_for(1)
-                .unwrap()
-                .external_facts
-                .sound_boundary
-                .as_ref()
-                .expect("late speech gains a boundary even when prediction was silent");
-            assert_eq!(speech.resolutions.len(), 1);
-            assert_eq!(speech.resolutions[0].actor_id, pc.index());
-            assert_eq!(speech.resolutions[0].duration_frames, 25);
-            assert!(corrected.sound_sim().pending_exclamations.is_empty());
+            if resolves_live_sound {
+                let speech = rewind
+                    .frame_for(1)
+                    .unwrap()
+                    .external_facts
+                    .sound_boundary
+                    .as_ref()
+                    .expect("late speech gains a boundary even when prediction was silent");
+                assert_eq!(speech.resolutions.len(), 1);
+                assert_eq!(speech.resolutions[0].actor_id, pc.index());
+                assert_eq!(speech.resolutions[0].duration_frames, 25);
+                assert!(corrected.sound_sim().pending_exclamations.is_empty());
+            } else {
+                assert!(
+                    rewind
+                        .frame_for(1)
+                        .unwrap()
+                        .external_facts
+                        .sound_boundary
+                        .is_none()
+                );
+                assert_eq!(corrected.sound_sim().pending_exclamations.len(), 1);
+            }
             let replayed = rewind.rewind_to(&assets, 2).unwrap();
             assert_eq!(
                 replayed.encode_native_snapshot(),
@@ -2606,6 +2659,7 @@ mod tests {
                         &mut rewind,
                         1,
                         1,
+                        true,
                         &mut Vec::new()
                     )
                     .is_none()

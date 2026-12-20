@@ -13,6 +13,9 @@ pub enum DeferredAudioRequest {
 
 #[derive(Default)]
 pub struct HostAudio {
+    /// Whether this driver runs the live speech pass in MissionAudio::tick.
+    /// Saved mixer settings may describe another process or a previous session.
+    pub(crate) resolves_live_sound: bool,
     pub sound: SoundManager,
     pub deferred: Vec<DeferredAudioRequest>,
 }

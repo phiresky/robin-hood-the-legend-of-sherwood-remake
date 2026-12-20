@@ -24,7 +24,7 @@ fn drain_pre_tick_network(
         .trace(FrameContractStage::SecondNetworkDrain);
     let drain = drain_mission_network(runtime, host, manager, assets, false, current_epoch_ms())?;
     if drain.rewrote_sim_state {
-        frame.refresh_live_sound_boundary(&manager.engine, assets);
+        frame.refresh_live_sound_boundary(&manager.engine, assets, host.audio.resolves_live_sound);
         // Every correction invalidates the open history capture. Snapshot
         // admission can also move its boundary forward or backward.
         runtime.reopen_after_pre_tick_network_correction(

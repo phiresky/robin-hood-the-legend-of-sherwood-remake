@@ -139,15 +139,39 @@ pub(super) fn refresh_live_sound_boundary(
     boundary: &mut Option<engine_api::SoundBoundary>,
     engine: &engine_api::Engine,
     assets: &engine_api::LevelAssets,
+    resolves_live_sound: bool,
 ) {
-    if let Some(boundary) = boundary
-        && matches!(boundary.policy, engine_api::SoundBoundaryPolicy::Live)
+    if boundary
+        .as_ref()
+        .is_some_and(|fact| matches!(fact.policy, engine_api::SoundBoundaryPolicy::Live))
     {
-        *boundary = resolve_pending_speech(
-            &engine.sound_sim().pending_exclamations,
-            assets.audio.speech_timing_catalog(),
-        )
-        .unwrap_or_else(|| engine_api::SoundBoundary::live(Vec::new()));
+        *boundary = resolves_live_sound.then(|| {
+            resolve_pending_speech(
+                &engine.sound_sim().pending_exclamations,
+                assets.audio.speech_timing_catalog(),
+            )
+            .unwrap_or_else(|| engine_api::SoundBoundary::live(Vec::new()))
+        });
+    }
+}
+
+/// Rollback must run the same speech pass as a forward tick. A driver without
+/// audio leaves the queue pending. Replay upgrades sample it explicitly.
+pub(super) fn reconstruct_network_sound_boundary(
+    engine: &engine_api::Engine,
+    assets: &engine_api::LevelAssets,
+    frame: &mut engine_api::SimulationFrameInput,
+    resolves_live_sound: bool,
+) {
+    if resolves_live_sound {
+        reconstruct_live_sound_boundary(engine, assets, frame);
+    } else {
+        refresh_live_sound_boundary(
+            &mut frame.external_facts.sound_boundary,
+            engine,
+            assets,
+            false,
+        );
     }
 }
 
@@ -1465,10 +1489,27 @@ mod tests {
             duration_frames: 25,
         };
         let mut live = Some(engine_api::SoundBoundary::live(vec![stale.clone()]));
-        refresh_live_sound_boundary(&mut live, &manager.engine, &assets);
+        refresh_live_sound_boundary(&mut live, &manager.engine, &assets, true);
         assert!(live.unwrap().resolutions.is_empty());
+        let mut frame = engine_api::SimulationFrameInput::default();
+        frame.external_facts.sound_boundary =
+            Some(engine_api::SoundBoundary::live(vec![stale.clone()]));
+        reconstruct_network_sound_boundary(&manager.engine, &assets, &mut frame, false);
+        assert!(frame.external_facts.sound_boundary.is_none());
+        frame.external_facts.sound_boundary =
+            Some(engine_api::SoundBoundary::replay(vec![stale.clone()]));
+        reconstruct_network_sound_boundary(&manager.engine, &assets, &mut frame, false);
+        assert_eq!(
+            frame
+                .external_facts
+                .sound_boundary
+                .unwrap()
+                .resolutions
+                .len(),
+            1
+        );
         let mut recorded = Some(engine_api::SoundBoundary::replay(vec![stale]));
-        refresh_live_sound_boundary(&mut recorded, &manager.engine, &assets);
+        refresh_live_sound_boundary(&mut recorded, &manager.engine, &assets, true);
         assert_eq!(recorded.unwrap().resolutions.len(), 1);
     }
 

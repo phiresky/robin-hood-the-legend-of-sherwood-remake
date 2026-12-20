@@ -727,6 +727,7 @@ impl InteractiveRendererAssembly {
         }
         timer.step("in-game menu resources");
 
+        host.audio.resolves_live_sound = audio_backend.is_some();
         Ok(InteractiveFrontendAssembly {
             input: MissionInput::new(threaded_input, input_translator),
             audio: MissionAudio::new(audio_backend, sample_loader, sound_rng),
