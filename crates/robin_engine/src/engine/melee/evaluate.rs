@@ -187,6 +187,31 @@ fn trace_reactive_step_back_after_goto(
 }
 
 impl EngineInner {
+    /// Proposals need real timings for the whole candidate set. Passing
+    /// missing timings through to the scorer would enable estimated timings
+    /// for animations this actor cannot perform.
+    pub(super) fn melee_startup_frames(
+        &self,
+        id: EntityId,
+    ) -> Option<([i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES], i16)> {
+        let sprite = self.expect_entity(id, "melee proposal owner").sprite();
+        let startup = |anim| {
+            let frames = sprite.try_frames_from_start_till_action_done(anim);
+            if frames.is_none() {
+                tracing::warn!(?id, ?anim, profile = %sprite.frame_profile_name,
+                    alternate = sprite.use_alternate_profile,
+                    "Skipping melee proposal with missing animation timing");
+            }
+            frames.map(|n| n as i16)
+        };
+        let mut frames = [0; crate::weapons::NUM_NORMAL_SWORD_STRIKES];
+        for (frame, &strike) in frames.iter_mut().zip(&crate::combat::NORMAL_STRIKES) {
+            *frame = startup(strike_to_animation(strike))?;
+        }
+        let parry = startup(crate::order::OrderType::TransitionWaitingSwordParryingSword)?;
+        Some((frames, parry))
+    }
+
     /// The victim's creation order when the reactive-sword diagnostic selects
     /// it on `frame`. The frame filter is tested before identity is resolved.
     fn reactive_sword_debug_creation_order(&self, frame: u32, victim: EntityId) -> Option<u32> {
@@ -413,6 +438,12 @@ impl EngineInner {
             .expect_entity(attacker_id, "parade timer diagnostic attacker")
             .element_data()
             .sprite;
+        if sprite
+            .try_frames_from_start_till_action_done(anim)
+            .is_none()
+        {
+            return;
+        }
         let row = sprite.current_conversion()[anim as usize];
         let waits = |r: u16| {
             (0..sprite.num_frames_for_row(r))
@@ -1618,27 +1649,9 @@ impl EngineInner {
                 )
             });
 
-        // Sprite-derived timing data for the strike-selection context.
-        let attacker_sprite_frames: Option<[i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES]> = self
-            .get_entity(pc_id)
-            .map(|e| &e.element_data().sprite)
-            .map(|sprite| {
-                use crate::combat::NORMAL_STRIKES;
-                let mut frames = [0i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES];
-                for (i, &s) in NORMAL_STRIKES.iter().enumerate() {
-                    let anim = strike_to_animation(s);
-                    frames[i] = sprite.frames_from_start_till_action_done(anim) as i16;
-                }
-                frames
-            });
-        let parry_startup: Option<i16> = self
-            .get_entity(pc_id)
-            .map(|e| &e.element_data().sprite)
-            .map(|sprite| {
-                sprite.frames_from_start_till_action_done(
-                    crate::order::OrderType::TransitionWaitingSwordParryingSword,
-                ) as i16
-            });
+        let Some((strike_frames, parry_frames)) = self.melee_startup_frames(pc_id) else {
+            return false;
+        };
         self.world.entities.expect_actor_data(
             target_id,
             format_args!("swordfight evaluation strike proposal PC {pc_id:?} target"),
@@ -1665,8 +1678,8 @@ impl EngineInner {
             diplomacy: &self.mission_domain.diplomacy,
             is_swordfighting,
             opponent_time_limit,
-            strike_startup_frames: attacker_sprite_frames,
-            parry_startup_frames: parry_startup,
+            strike_startup_frames: Some(strike_frames),
+            parry_startup_frames: Some(parry_frames),
             is_npc: false,
         };
 
@@ -2130,27 +2143,9 @@ impl EngineInner {
                     None => continue,
                 };
 
-            // Read strike startup frames from the PC's sprite data.
-            let pc_sprite_frames: Option<[i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES]> = self
-                .get_entity(victim_id)
-                .map(|e| &e.element_data().sprite)
-                .map(|sprite| {
-                    use crate::combat::NORMAL_STRIKES;
-                    let mut frames = [0i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES];
-                    for (i, &s) in NORMAL_STRIKES.iter().enumerate() {
-                        let anim = strike_to_animation(s);
-                        frames[i] = sprite.frames_from_start_till_action_done(anim) as i16;
-                    }
-                    frames
-                });
-            let pc_parry_startup: Option<i16> = self
-                .get_entity(victim_id)
-                .map(|e| &e.element_data().sprite)
-                .map(|sprite| {
-                    sprite.frames_from_start_till_action_done(
-                        crate::order::OrderType::TransitionWaitingSwordParryingSword,
-                    ) as i16
-                });
+            let Some((strike_frames, parry_frames)) = self.melee_startup_frames(victim_id) else {
+                continue;
+            };
 
             let frame = self.control.frame_counter;
             let debug = reactive_sword_debug_frame_matches(frame)
@@ -2229,8 +2224,8 @@ impl EngineInner {
                 diplomacy: &self.mission_domain.diplomacy,
                 is_swordfighting,
                 opponent_time_limit,
-                strike_startup_frames: pc_sprite_frames,
-                parry_startup_frames: pc_parry_startup,
+                strike_startup_frames: Some(strike_frames),
+                parry_startup_frames: Some(parry_frames),
                 is_npc: false, // PC path — different skill gate
             };
 
@@ -2682,35 +2677,7 @@ impl EngineInner {
             self.opponent_sword_strike_time_limit_for_actor(victim_id, opponent)
         });
 
-        // Compute per-strike startup frames from the victim's sprite.
-        let victim_sprite_frames: Option<[i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES]> = self
-            .get_entity(victim_id)
-            .map(|e| &e.element_data().sprite)
-            .map(|sprite| {
-                use crate::combat::NORMAL_STRIKES;
-                let mut frames = [0i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES];
-                for (i, &s) in NORMAL_STRIKES.iter().enumerate() {
-                    let anim = strike_to_animation(s);
-                    frames[i] = sprite.frames_from_start_till_action_done(anim) as i16;
-                }
-                frames
-            });
-        if victim_sprite_frames.is_none() {
-            tracing::warn!(
-                ?victim_id,
-                "ConsiderToBeginParade: no sprite data for victim, using estimated strike startup frames"
-            );
-        }
-
-        // Parry startup frames from victim's sprite.
-        let parry_startup: Option<i16> = self
-            .get_entity(victim_id)
-            .map(|e| &e.element_data().sprite)
-            .map(|sprite| {
-                sprite.frames_from_start_till_action_done(
-                    crate::order::OrderType::TransitionWaitingSwordParryingSword,
-                ) as i16
-            });
+        let (strike_frames, parry_frames) = self.melee_startup_frames(victim_id)?;
 
         let strike_ctx = crate::combat::StrikeSelectionContext {
             attacker_profile: victim_profile,
@@ -2725,8 +2692,8 @@ impl EngineInner {
             // empty opponent list; the proposal bails out for it.
             is_swordfighting: principal_opponent.is_some(),
             opponent_time_limit,
-            strike_startup_frames: victim_sprite_frames,
-            parry_startup_frames: parry_startup,
+            strike_startup_frames: Some(strike_frames),
+            parry_startup_frames: Some(parry_frames),
             is_npc: true,
         };
 
@@ -2892,6 +2859,14 @@ impl EngineInner {
         attacker_id: EntityId,
         animation_strike: SwordStrike,
     ) {
+        // Avoid entering a timer-driven substate without a usable deadline.
+        let hitter = self.expect_entity(attacker_id, "parry attacker").sprite();
+        let Some(startup) = hitter.try_frames_from_start_till_action_done(hitter.last_action)
+        else {
+            tracing::warn!(?attacker_id, ?victim_id, animation = ?hitter.last_action,
+                profile = %hitter.frame_profile_name, "Cannot time reactive parry");
+            return;
+        };
         // Normal parade.  Launch parry sequence element.
         let mut seq = crate::sequence::Sequence::new();
         let parry_elem =
@@ -2909,7 +2884,14 @@ impl EngineInner {
             .expect_entity(attacker_id, "parry attacker after state callback")
             .element_data()
             .sprite;
-        let attacker_anim_frames = sprite.frames_from_start_till_action_done(sprite.last_action);
+        // State callbacks can change the hitter's current animation.
+        let attacker_anim_frames = sprite
+            .try_frames_from_start_till_action_done(sprite.last_action)
+            .unwrap_or_else(|| {
+                tracing::warn!(?attacker_id, ?victim_id, animation = ?sprite.last_action,
+                    "Animation timing disappeared during parry, retaining incoming strike timing");
+                startup
+            });
         let strike_frames = attacker_anim_frames as u32 + 10;
 
         // Opt-in trace for the reactive-parade heartbeat timer.

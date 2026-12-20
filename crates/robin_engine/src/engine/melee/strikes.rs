@@ -2324,30 +2324,9 @@ impl EngineInner {
             selected_opponent_time_limit
         });
 
-        // Compute per-strike startup frames from attacker's
-        // sprite (`frames_from_start_till_action_done(anim)`).
-        let attacker_sprite_frames: Option<[i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES]> = self
-            .get_entity(owner)
-            .map(|e| &e.element_data().sprite)
-            .map(|sprite| {
-                use crate::combat::NORMAL_STRIKES;
-                let mut frames = [0i16; crate::weapons::NUM_NORMAL_SWORD_STRIKES];
-                for (i, &s) in NORMAL_STRIKES.iter().enumerate() {
-                    let anim = strike_to_animation(s);
-                    frames[i] = sprite.frames_from_start_till_action_done(anim) as i16;
-                }
-                frames
-            });
-
-        // Parry startup frames from attacker's sprite.
-        let parry_startup: Option<i16> = self
-            .get_entity(owner)
-            .map(|e| &e.element_data().sprite)
-            .map(|sprite| {
-                sprite.frames_from_start_till_action_done(
-                    crate::order::OrderType::TransitionWaitingSwordParryingSword,
-                ) as i16
-            });
+        let Some((strike_frames, parry_frames)) = self.melee_startup_frames(owner) else {
+            return;
+        };
 
         // Collect nearby victims for multi-target strike
         // estimation.  Use `INVERSE_SWORDFIGHT_ASPECT_RATIO`
@@ -2372,8 +2351,8 @@ impl EngineInner {
             diplomacy: &self.mission_domain.diplomacy,
             is_swordfighting: is_swordfighting,
             opponent_time_limit,
-            strike_startup_frames: attacker_sprite_frames,
-            parry_startup_frames: parry_startup,
+            strike_startup_frames: Some(strike_frames),
+            parry_startup_frames: Some(parry_frames),
             is_npc: true,
         };
         let debug = super::evaluate::reactive_sword_debug_frame_matches(current_frame)

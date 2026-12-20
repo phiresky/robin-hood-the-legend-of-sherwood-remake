@@ -3083,6 +3083,42 @@ fn autonomous_pc_duel_fixture() -> (EngineInner, LevelAssets, EntityId, EntityId
 }
 
 #[test]
+fn melee_startup_missing_conversion_skips_reactive_pc_proposal() {
+    let (mut engine, assets, defender, attacker) = autonomous_pc_duel_fixture();
+    assert!(engine.melee_startup_frames(defender).is_some());
+    engine.elem_mut(defender).sprite.conversion = Default::default();
+    assert!(engine.melee_startup_frames(defender).is_none());
+    let before = bitcode::encode(&engine.orders.sequence_manager);
+    engine.control.rng = SimulationRng::with_original_replay(vec![]);
+    engine.with_simulation_context(|engine, sim| {
+        engine.warn_for_strike(
+            TickCtx::new(sim, &assets),
+            attacker,
+            &[defender],
+            SwordStrike::A,
+        );
+    });
+    assert_eq!(before, bitcode::encode(&engine.orders.sequence_manager));
+}
+
+#[test]
+fn melee_startup_unavailable_does_not_replace_a_soldiers_current_order() {
+    let (mut engine, assets, victim, attacker, _) = reactive_counterstrike_fixture();
+    engine.elem_mut(victim).sprite.scripts = Default::default();
+    let before = bitcode::encode(&engine.orders.sequence_manager);
+    engine.with_simulation_context(|engine, sim| {
+        engine.consider_to_begin_parade(
+            TickCtx::new(sim, &assets),
+            victim,
+            attacker,
+            Some(SwordStrike::A),
+            SwordStrike::A,
+        );
+    });
+    assert_eq!(before, bitcode::encode(&engine.orders.sequence_manager));
+}
+
+#[test]
 fn player_selected_combat_does_not_inject_autonomous_strikes_or_parries() {
     for seat in [0, 1] {
         let (mut engine, assets, owner, opponent) = autonomous_pc_duel_fixture();

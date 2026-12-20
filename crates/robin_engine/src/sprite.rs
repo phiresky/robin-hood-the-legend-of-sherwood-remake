@@ -2108,14 +2108,29 @@ impl Sprite {
 
     /// Frames from the start of an animation until its action-done.
     pub fn frames_from_start_till_action_done(&self, anim: OrderType) -> u16 {
-        let row = self.current_conversion()[anim as usize];
-        let ad = self.action_done_for_row(row);
-        let num = self.num_frames_for_row(row);
-        let mut sum: u16 = 0;
-        for i in 0..=ad.min(num.saturating_sub(1)) {
-            sum = sum.saturating_add(self.wait_time(row, i));
+        self.try_frames_from_start_till_action_done(anim)
+            .unwrap_or_else(|| panic!("missing startup timing for {anim:?}"))
+    }
+
+    /// A zero wait is valid. An absent mapping, missing row or empty delay
+    /// table cannot supply a deadline for a combat decision.
+    pub(crate) fn try_frames_from_start_till_action_done(&self, anim: OrderType) -> Option<u16> {
+        let conversion = if self.use_alternate_profile {
+            self.alternate_conversion.as_deref()?
+        } else {
+            &self.conversion
+        };
+        let row = *conversion.get(anim as usize)?;
+        if row == UNMAPPED {
+            return None;
         }
-        sum
+        let script = self.current_scripts_opt()?.get(usize::from(row))?;
+        script
+            .delays
+            .iter()
+            .copied()
+            .take(usize::from(script.action_done) + 1)
+            .reduce(u16::saturating_add)
     }
 
     /// Total distance covered by an animation.
@@ -2399,6 +2414,28 @@ mod tests {
         assert_eq!(s.current_frame, 0);
         assert_eq!(s.frame_count, 0xFFFF);
         assert_eq!(s.last_action, OrderType::NonanimationEnd);
+    }
+
+    #[test]
+    fn melee_startup_distinguishes_zero_delay_from_missing_animation() {
+        let anim = OrderType::StrikingStraightSword;
+        let mut sprite = Sprite::default();
+        let timing = |sprite: &Sprite| sprite.try_frames_from_start_till_action_done(anim);
+        assert_eq!(timing(&sprite), None);
+        sprite.conversion = std::sync::Arc::new(vec![UNMAPPED; anim as usize + 1]);
+        assert_eq!(timing(&sprite), None);
+        std::sync::Arc::make_mut(&mut sprite.conversion)[anim as usize] = 0;
+        assert_eq!(timing(&sprite), None);
+        sprite.scripts = std::sync::Arc::new(vec![SpriteScript::default()]);
+        assert_eq!(timing(&sprite), None);
+        let row = &mut std::sync::Arc::make_mut(&mut sprite.scripts)[0];
+        row.delays = vec![0, 3, 5];
+        row.action_done = 0;
+        assert_eq!(timing(&sprite), Some(0));
+        std::sync::Arc::make_mut(&mut sprite.scripts)[0].action_done = 1;
+        assert_eq!(timing(&sprite), Some(3));
+        sprite.use_alternate_profile = true;
+        assert_eq!(timing(&sprite), None);
     }
 
     #[test]
