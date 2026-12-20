@@ -231,7 +231,7 @@ impl HeadlessMission {
                 paused: false,
             },
             &mut frame,
-        );
+        )?;
         super::frame_perf::record(super::frame_perf::Phase::Simulation, simulation_start);
         self.runtime.drain_host_rpc(&mut frame);
         self.drain_headless_modals(&mut frame, args.config.cli.replay_upgrade_capture);
@@ -516,7 +516,10 @@ mod tests {
         assert!(policy.exit_when_replay_finishes);
     }
 
-    fn terminal_replay(record_update: bool) -> HeadlessMission {
+    fn terminal_replay(
+        record_update: bool,
+        restored_sound: Option<robin_engine::engine::SoundBoundary>,
+    ) -> HeadlessMission {
         use robin_engine::engine::SimulationFrameInput;
         use robin_engine::game_operation::GameCode;
         use robin_engine::replay::{
@@ -540,6 +543,8 @@ mod tests {
                 .into(),
             );
         }
+        let mut restored = stationary.clone();
+        restored.external_facts.sound_boundary = restored_sound;
         let replay = ReplayFile {
             header: ReplayHeader {
                 mission_profiles: None,
@@ -558,7 +563,7 @@ mod tests {
                 rankability: robin_engine::replay_rankability::ReplayRankability::rankable(),
                 campaign: bitcode::encode(engine.campaign()),
             },
-            frames: [stationary.clone(), terminal.clone(), stationary, terminal]
+            frames: [stationary, terminal.clone(), restored, terminal]
                 .into_iter()
                 .enumerate()
                 .map(|(ordinal, input)| {
@@ -691,8 +696,32 @@ mod tests {
     }
 
     #[test]
+    fn replay_rejects_stale_speech_after_load_back_without_panicking() {
+        let stale = robin_engine::engine::SoundBoundary::live(vec![
+            robin_engine::sound::ResolvedExclamation {
+                actor_id: 57,
+                identifier: 77,
+                exclamation_id: 77,
+                duration_frames: 5,
+            },
+        ]);
+        let mut mission = terminal_replay(true, Some(stale));
+        let args = crate::main_entry::MissionRequest::default();
+        for _ in 0..2 {
+            assert_eq!(mission.run_frame(&args).unwrap().exit, None);
+        }
+        let error = mission.run_frame(&args).unwrap_err();
+        assert!(matches!(
+            error,
+            crate::game_session::MissionError::Replay(_)
+        ));
+        assert!(error.to_string().contains("replay frame 2 rejected"));
+        assert!(error.to_string().contains("no pending request"));
+    }
+
+    #[test]
     fn replay_terminal_without_campaign_update_returns_replay_error() {
-        let mut mission = terminal_replay(false);
+        let mut mission = terminal_replay(false, None);
         let args = crate::main_entry::MissionRequest::default();
         assert_eq!(mission.run_frame(&args).unwrap().exit, None);
         let error = mission.run_frame(&args).unwrap_err();
@@ -709,7 +738,7 @@ mod tests {
 
     #[test]
     fn replay_keeps_abandoned_terminal_and_continues_through_restore() {
-        let mut mission = terminal_replay(true);
+        let mut mission = terminal_replay(true, None);
         for _ in 0..3 {
             assert_eq!(
                 mission
@@ -881,13 +910,16 @@ mod tests {
             policy: HeadlessPolicy::replay_runner(),
         };
         let mut frame = mission.runtime.begin_frame(0);
-        mission.runtime.run_tick(
-            super::TickPolicy {
-                skip_tick: false,
-                paused: false,
-            },
-            &mut frame,
-        );
+        mission
+            .runtime
+            .run_tick(
+                super::TickPolicy {
+                    skip_tick: false,
+                    paused: false,
+                },
+                &mut frame,
+            )
+            .unwrap();
 
         // This is the ordering enforced by run_frame: publish the normal
         // frame before run_forward_ticks opens and commits its own frame.

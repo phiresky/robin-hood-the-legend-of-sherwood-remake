@@ -882,7 +882,7 @@ impl InteractiveFrameSimulation {
         mission: &mut InteractiveMission,
         services: &mut MissionServices<'_>,
     ) -> Result<FrameSimulationOutcome, MissionError> {
-        let state = Self::advance_simulation(self, mission, services);
+        let state = Self::advance_simulation(self, mission, services)?;
         Self::drive_modals(mission, services, state).await
     }
 
@@ -890,7 +890,7 @@ impl InteractiveFrameSimulation {
         this: Self,
         mission: &mut InteractiveMission,
         services: &mut MissionServices<'_>,
-    ) -> SimulationModalState {
+    ) -> Result<SimulationModalState, MissionError> {
         let args = services.args;
         // File-backed screenshot runs have no player to dismiss a dialogue
         // which appears before their requested frame. Use the established
@@ -940,7 +940,7 @@ impl InteractiveFrameSimulation {
             },
             &mut frame,
             execution,
-        );
+        )?;
         let history_commit_pending = frame.timeline_advances(execution.advances_live_timeline());
         SimulationVisualRefresh {
             last_shadow_color,
@@ -953,7 +953,7 @@ impl InteractiveFrameSimulation {
         }
         .run();
 
-        SimulationModalState {
+        Ok(SimulationModalState {
             frame,
             rewind_active: execution == FrameExecutionMode::Rewind,
             consumed_buffered: execution == FrameExecutionMode::Buffered,
@@ -962,7 +962,7 @@ impl InteractiveFrameSimulation {
             auto_dismiss_modals,
             tick_exit_code,
             history_commit_pending,
-        }
+        })
     }
 
     fn dispatch_options_simulation_changes(
@@ -1519,7 +1519,7 @@ impl InteractiveFrameSimulation {
         world: SimulationTickWorld<'_>,
         frame: &mut MissionFrame,
         execution: FrameExecutionMode,
-    ) -> Option<GameCode> {
+    ) -> Result<Option<GameCode>, MissionError> {
         let SimulationTickWorld {
             host,
             game,
@@ -1550,13 +1550,13 @@ impl InteractiveFrameSimulation {
         // reconstruction of an earlier frame and must not be
         // advanced this frame.
         let replay_idle = runtime.replay().playback().is_some() && !frame.has_recorded_input();
-        let tick_exit_code = runtime.lifecycle_mut().run_simulation(|| {
+        let tick = runtime.lifecycle_mut().run_simulation(|| {
             if replay_idle {
                 frame.admit_simulation();
-                return None;
+                return Ok(None);
             }
             if execution == FrameExecutionMode::Rewind {
-                return None;
+                return Ok(None);
             }
             let paused = execution == FrameExecutionMode::Paused;
             let application_context = host.application_context().clone();
@@ -1570,7 +1570,7 @@ impl InteractiveFrameSimulation {
             ));
             let simulation_frame = frame.hourglass_input();
             frame.admit_simulation();
-            let result = game.run_engine_tick(
+            game.run_engine_tick(
                 &mut host.frontend,
                 &mut host.audio,
                 &mut host.effects,
@@ -1582,10 +1582,9 @@ impl InteractiveFrameSimulation {
                 simulation_frame,
                 false,
                 paused,
-            );
-
-            result
+            )
         });
+        let tick_exit_code = tick.map_err(|error| runtime.admission_error(error))?;
 
         // ── Drain pending script-RPC requests ──
         // External tools (HTTP /native, /command, /console, /state, …)
@@ -1630,7 +1629,7 @@ impl InteractiveFrameSimulation {
         runtime
             .lifecycle_mut()
             .trace(FrameContractStage::HostRpcAndTimelineCommit);
-        tick_exit_code
+        Ok(tick_exit_code)
     }
 
     /// Apply queued and keyboard-driven single-frame timeline movement.

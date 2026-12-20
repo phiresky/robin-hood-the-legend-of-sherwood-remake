@@ -384,7 +384,7 @@ impl MissionRuntime {
         &mut self,
         policy: TickPolicy,
         mission_frame: &mut MissionFrame,
-    ) -> Option<GameCode> {
+    ) -> Result<Option<GameCode>, MissionError> {
         if policy.skip_tick || policy.paused {
             self.timeline
                 .lifecycle
@@ -393,7 +393,7 @@ impl MissionRuntime {
         self.timeline
             .lifecycle
             .trace(FrameContractStage::Simulation);
-        self.timeline.lifecycle.run_simulation(|| {
+        let tick = self.timeline.lifecycle.run_simulation(|| {
             let application_context = self.world.host.application_context().clone();
             let mission_transitioning = !self
                 .world
@@ -410,7 +410,7 @@ impl MissionRuntime {
             );
             let frame = mission_frame.hourglass_input();
             mission_frame.admit_simulation();
-            let result = self.world.game.run_engine_tick(
+            self.world.game.run_engine_tick(
                 &mut self.world.host.frontend,
                 &mut self.world.host.audio,
                 &mut self.world.host.effects,
@@ -422,10 +422,9 @@ impl MissionRuntime {
                 frame,
                 false,
                 policy.paused,
-            );
-
-            result
-        })
+            )
+        });
+        tick.map_err(|error| self.timeline.admission_error(error))
     }
 
     /// Drain host RPC requests at the shared post-tick boundary.
@@ -1141,6 +1140,23 @@ impl TimelineRuntime {
             self.multiplayer.admission.apply(*event)?;
         }
         Ok(())
+    }
+
+    pub(super) fn admission_error(
+        &self,
+        error: robin_engine::engine::FrameAdvanceError,
+    ) -> MissionError {
+        if self.replay.playback().is_some() {
+            MissionError::replay(format!(
+                "replay frame {} rejected: {error}",
+                self.replay.ordinal.number()
+            ))
+        } else {
+            MissionError::frame(format!(
+                "simulation frame {} rejected: {error}",
+                self.frame_number()
+            ))
+        }
     }
 
     /// Capture timeline state into an already-created driver frame.

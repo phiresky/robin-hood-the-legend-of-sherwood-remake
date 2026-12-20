@@ -511,7 +511,7 @@ impl Game {
         mut frame: engine_api::SimulationFrameInput,
         console_displayed: bool,
         dummy_pause: bool,
-    ) -> Option<GameCode> {
+    ) -> Result<Option<GameCode>, engine_api::FrameAdvanceError> {
         let mission_transitioning = !self.operation.is(GameCode::LevelInProgress);
         frame.run_hourglass &=
             self.should_run_hourglass(console_displayed, mission_transitioning, dummy_pause);
@@ -553,7 +553,7 @@ impl Game {
             );
         }
 
-        let output = crate::sim_timeline::run_engine_frame_core(
+        let output = crate::sim_timeline::try_run_engine_frame_core(
             frontend,
             audio,
             effects,
@@ -563,9 +563,9 @@ impl Game {
             engine,
             dev,
             frame,
-        );
+        )?;
         if !output.hourglass_ran {
-            return None;
+            return Ok(None);
         }
         let result = output.game_code;
 
@@ -604,9 +604,9 @@ impl Game {
 
         if result != GameCode::LevelInProgress {
             self.operation.set(result);
-            Some(result)
+            Ok(Some(result))
         } else {
-            None
+            Ok(None)
         }
     }
 
@@ -1071,7 +1071,7 @@ mod tests {
             console_displayed,
             dummy_pause,
         );
-        assert_eq!(result, expected);
+        assert_eq!(result.unwrap(), expected);
         assert!(
             game.operation
                 .is(expected.unwrap_or(GameCode::LevelInProgress))

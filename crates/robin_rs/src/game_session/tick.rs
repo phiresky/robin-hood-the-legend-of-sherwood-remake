@@ -1045,19 +1045,21 @@ pub(super) fn run_forward_ticks_with_session_modals(
             .begin_recording(&mut transaction, record_live_input);
         transaction.admit_inline_transaction();
         let history_input = append_history.then(|| simulation_frame.clone());
-        let tick_exit_code = game.run_engine_tick(
-            &mut host.frontend,
-            &mut host.audio,
-            &mut host.effects,
-            &application_context,
-            host.transport.local_seat(),
-            assets,
-            engine,
-            dev,
-            simulation_frame,
-            false,
-            false,
-        );
+        let tick_exit_code = game
+            .run_engine_tick(
+                &mut host.frontend,
+                &mut host.audio,
+                &mut host.effects,
+                &application_context,
+                host.transport.local_seat(),
+                assets,
+                engine,
+                dev,
+                simulation_frame,
+                false,
+                false,
+            )
+            .map_err(|error| RpcError::internal(error.to_string()))?;
 
         if replay_timeline_after.is_some()
             && let Some(code) = tick_exit_code
@@ -1717,6 +1719,7 @@ mod tests {
                 false,
                 false,
             )
+            .unwrap()
         });
 
         timeline.advance_frame();

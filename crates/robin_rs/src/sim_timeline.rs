@@ -37,12 +37,39 @@ pub fn run_engine_frame_core(
     dev: &mut DevState,
     frame: robin_engine::engine::SimulationFrameInput,
 ) -> HostFrameOutcome {
+    try_run_engine_frame_core(
+        frontend,
+        audio,
+        effects,
+        application_context,
+        local_seat,
+        assets,
+        engine,
+        dev,
+        frame,
+    )
+    .unwrap_or_else(|error| panic!("authoritative frame admission failed: {error}"))
+}
+
+/// Recorded external facts can fail validation after a timeline restore.
+/// Let mission drivers reject the input without dispatching partial effects.
+pub(crate) fn try_run_engine_frame_core(
+    frontend: &mut HostFrontend,
+    audio: &mut HostAudio,
+    effects: &mut HostEffectBatches,
+    application_context: &ApplicationContext,
+    local_seat: robin_engine::player_command::PlayerId,
+    assets: &LevelAssets,
+    engine: &mut Engine,
+    dev: &mut DevState,
+    frame: robin_engine::engine::SimulationFrameInput,
+) -> Result<HostFrameOutcome, robin_engine::engine::FrameAdvanceError> {
     audio.sound.set_listen_point(
         frontend.viewport.sound_listen_point(),
         frontend.viewport.zoom_factor,
     );
     let camera_before = engine.director_camera_frame();
-    let output = execute_frame(engine, assets, frame);
+    let output = execute_frame(engine, assets, frame)?;
     let outcome = apply_frame_effects(
         frontend,
         audio,
@@ -57,7 +84,7 @@ pub fn run_engine_frame_core(
         engine.director_camera_frame(),
         engine.director_camera_view_size(),
     );
-    outcome
+    Ok(outcome)
 }
 
 fn apply_frame_effects(
@@ -123,10 +150,9 @@ fn execute_frame(
     engine: &mut Engine,
     assets: &LevelAssets,
     frame: robin_engine::engine::SimulationFrameInput,
-) -> robin_engine::engine::SimulationFrameOutput<()> {
-    let output = engine
-        .advance_frame_without_hash(assets, frame)
-        .unwrap_or_else(|error| panic!("authoritative frame admission failed: {error}"));
+) -> Result<robin_engine::engine::SimulationFrameOutput<()>, robin_engine::engine::FrameAdvanceError>
+{
+    let output = engine.advance_frame_without_hash(assets, frame)?;
     if let Some(failure) = &output.spellforge_abort {
         tracing::error!(
             kind = ?failure.kind,
@@ -136,7 +162,7 @@ fn execute_frame(
             "Spellforge mission aborted; ending the mission and multiplayer session"
         );
     }
-    output
+    Ok(output)
 }
 
 /// Compatibility helper for tests and setup callers which need one empty,
@@ -528,7 +554,10 @@ mod tests {
             &mut Engine,
             &LevelAssets,
             robin_engine::engine::SimulationFrameInput,
-        ) -> robin_engine::engine::SimulationFrameOutput<()> = execute_frame;
+        ) -> Result<
+            robin_engine::engine::SimulationFrameOutput<()>,
+            robin_engine::engine::FrameAdvanceError,
+        > = execute_frame;
     }
 
     #[test]
