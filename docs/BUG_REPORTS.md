@@ -45,11 +45,11 @@ reported session was replayed. Keep raw payloads, logs, saves and replay data pr
 
 | Rows | Evidence, changes and remaining checks |
 | --- | --- |
-| 336, 340 | Reproduced both client hashes from snapshots. Reapplying achievement promotion alone produced both host hashes. Late-input rollback now restores that decision for the same attempt. |
-| 388, 489, fragment 339 | **Open.** Reproduced 388 through frame 2975 from two checkpoints. Command order and speech tests did not reproduce the host hash. Need host state. 489 reached debriefing on snapshot format RHNS19 and replay schema 81. 339 lacks a snapshot. |
-| 338, 387, 389, 407 | Interactive campaign reconnect remounts the destination with the authenticated peer, accepts first seed publication and clears abandoned preparations. Wire inputs stay in order across modal polls. Verify a live two-peer handoff. Headless mission changes remain unsupported. |
+| 336, 340, 489 | Reproduced all three client hashes from snapshots. Achievement promotion alone yielded each host hash. For 489, used fork revision `114e438b5deb` with RHNS19 and replay schema 81. Local rollback restores promotion for the same attempt. |
+| 388, fragment 339 | **Open.** Reproduced the client at frame 2975 from two checkpoints. Neither command order nor speech explains the host hash. No matching host recording among 327 native reports. 339 lacks a snapshot. |
+| 338, 387, 389, 407 | Campaign reconnect retains the authenticated peer and refreshes mission settings. Fixed duplicate start messages. A native loopback test verified seat recovery, snapshot restoration, start and input echo across missions. Full graphical map reload remains unverified. Headless mission changes remain unsupported. |
 | 373, 515, 534, 536 | Clear obsolete speech after loading, retain empty advancing frames and recognize echoed host terminal commands. Added regression cases. Missing recordings prevent exact confirmation. |
-| 525, 527–529, 533 | Logs show two or five characters assigned and only seat zero connected. Test both party sizes. Restore guests only on an exact hash match. Need recordings to confirm the cause. |
+| 525, 527–529, 533 | Logs show two or five characters assigned and only seat zero connected. Both party sizes passed regression tests. Restore guests only on an exact hash match. Need recordings to confirm the cause. |
 | 393, 414, 421, 429–432, 463 | Reject locked choices and repeated transitions. 414 and 421 show a failed attempt followed by restore and victory. Distinguish retries and replay links by completion time. Unknown or identical times still conflict. Older clients may reject profiles with same-sequence retries. |
 | 259, fragment 355 | Report invalid York placement slot 168 at load. Skip melee proposals missing startup timing. Need the affected level and actor to verify the historical triggers. |
 | 264–265 | **Open.** Neither Nottingham reconstruction failed with GOG data. Added both observation heights and failure reasons to guard diagnostics. Need affected Steam data. |
@@ -58,7 +58,7 @@ reported session was replayed. Keep raw payloads, logs, saves and replay data pr
 
 The native executable built successfully. The engine library (4,403 passed,
 78 ignored), full client (2,352 passed, 28 ignored), multiplayer client library
-(2,370 passed, 26 ignored) and replay format (29 passed) had no failures.
+(2,372 passed, 26 ignored) and replay format (29 passed) had no failures.
 The client suites overlap. No client release yet.
 
 ## Earlier fixes and remaining limits

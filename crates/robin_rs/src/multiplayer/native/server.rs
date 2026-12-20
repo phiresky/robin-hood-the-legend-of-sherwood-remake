@@ -1038,11 +1038,11 @@ pub(super) fn prepare_peer_session(
                     })
                     .map_err(|_| writer_closed("writer queue closed before transition Prepare"))?;
             }
-            // TODO(mp-duplicate-cached-begin): a reconnecting (non-sim-connected)
-            // seat also receives the cached BeginSim from
-            // `connect_all_provisional_seats` below, so it sees it twice. Clients
-            // tolerate the repeat; consider sending it from one place only.
-            if p.transitions.pending().is_none()
+            // Provisional seats receive the cached barrier when admitted
+            // below. Only an already connected seat replacing its stream
+            // bypasses that admission and needs the barrier here.
+            if p.sessions.is_sim_connected(&assigned_seat_u8)
+                && p.transitions.pending().is_none()
                 && let Some((frame, start_epoch_ms)) = p.readiness.begun
             {
                 let begin_frame =

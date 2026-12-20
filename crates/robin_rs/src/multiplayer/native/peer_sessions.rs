@@ -114,7 +114,6 @@ impl PeerSessions {
             .filter_map(|(seat, session)| session.sim_connected.then_some(seat))
     }
 
-    #[cfg(test)]
     pub(super) fn is_sim_connected(&self, seat: &u8) -> bool {
         self.seats
             .get(seat)

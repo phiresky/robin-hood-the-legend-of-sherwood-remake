@@ -1338,3 +1338,178 @@ fn story_modal_progress_recovers_authenticated_names_before_sim_seat_admission()
         matches!(recovered.as_slice(), [NetMsg::ModalProgress(progress)] if progress == &remote)
     );
 }
+
+#[test]
+fn returning_and_replaced_seats_each_receive_one_cached_start() {
+    let (context, _events) = dispatch_test_context();
+    let owner = PeerOwner::Native([6; 32]);
+    *context.initial_snapshot.lock().unwrap() = Some((25, vec![1, 2]));
+    {
+        let mut peers = context.peers.lock();
+        peers.readiness.host_frame = Some(0);
+        peers.readiness.begun = Some((0, 500));
+    }
+    for kind in [
+        SeatClaimKind::Fresh,
+        SeatClaimKind::Reconnect,
+        SeatClaimKind::ActiveReplacement,
+    ] {
+        let (claim, mut wire) = super::prepare_peer_session(&context, owner, "peer").unwrap();
+        assert_eq!(claim.kind, kind);
+        assert!(matches!(wire.try_recv(), Ok(super::NetMsg::Welcome { .. })));
+        assert!(matches!(
+            wire.try_recv(),
+            Ok(super::NetMsg::InitialSnapshot { frame: 25, .. })
+        ));
+        let mut starts = Vec::new();
+        while let Ok(message) = wire.try_recv() {
+            if let super::NetMsg::BeginSim { frame, .. } = message {
+                starts.push(frame);
+            }
+        }
+        assert_eq!(starts, [25], "{kind:?}");
+        if kind == SeatClaimKind::Fresh {
+            super::release_peer_session(&context, PlayerId(claim.seat), owner, claim.generation);
+        }
+    }
+}
+
+/// Keep a single loopback address across missions so the test exercises
+/// stream recovery and campaign identity independently of relay discovery.
+#[tokio::test]
+async fn loopback_campaign_reconnect_admits_destination_snapshot_before_start() {
+    use crate::multiplayer::identity::GAME_ALPN;
+    use robin_engine::engine::Engine;
+    use robin_engine::replay::state_hash;
+    let endpoint = iroh::Endpoint::builder(iroh::endpoint::presets::Minimal)
+        .secret_key(iroh::SecretKey::generate())
+        .alpns(vec![GAME_ALPN.to_vec()])
+        .clear_ip_transports()
+        .bind_addr("127.0.0.1:0")
+        .unwrap()
+        .bind()
+        .await
+        .unwrap();
+    let addr = iroh::EndpointAddr::new(endpoint.id()).with_ip_addr(
+        endpoint
+            .bound_sockets()
+            .into_iter()
+            .find(|s| s.is_ipv4())
+            .unwrap(),
+    );
+    let (mut first, _events) = dispatch_test_context();
+    first.host_endpoint_id = endpoint.id();
+    first.sim_config.script_enabled = false;
+    first.sim_config.coop.players = 2;
+    first.sim_config.coop.campaign = true;
+    first.peers.lock().readiness.host_frame = Some(10);
+    let first = Arc::new(first);
+    let mut assets = robin_engine::engine::LevelAssets::new();
+    let engine = Engine::new_for_test_with_simulation(
+        800.,
+        600.,
+        Default::default(),
+        &mut assets,
+        42,
+        first.sim_config,
+    )
+    .unwrap();
+    let snapshot = engine.encode_native_snapshot();
+    let expected = state_hash(&engine);
+    let timeout = Duration::from_secs(15);
+    let peer = tokio::task::spawn_blocking(move || {
+        let (incoming, events) = channel();
+        let (send, outgoing) = channel();
+        let mut client = connect_client_with_key(
+            iroh::SecretKey::generate(),
+            serde_json::to_string(&addr).unwrap(),
+            "returning peer".into(),
+            incoming,
+            outgoing,
+        )
+        .unwrap();
+        recv_matching(&events, timeout, |event| {
+            matches!(event, NetEvent::AssignedLocalSeat(PlayerId(1)))
+        });
+        send.send(NetOutbound::ReadyToSim { frame: 10 }).unwrap();
+        recv_matching(&events, timeout, |event| {
+            matches!(event, NetEvent::BeginSim { frame: 10, .. })
+        });
+        send.send(NetOutbound::ReconnectForSnapshot {
+            player_id: PlayerId(1),
+            reason: "campaign handoff".into(),
+        })
+        .unwrap();
+        recv_matching(&events, timeout, |event| {
+            matches!(event, NetEvent::Disconnected)
+        });
+        let next = || {
+            recv_matching(&events, timeout, |event| {
+                !matches!(event, NetEvent::Note(_))
+            })
+        };
+        assert!(matches!(next(), NetEvent::AssignedLocalSeat(PlayerId(1))));
+        assert!(
+            matches!(next(), NetEvent::MissionConfig {mission_id, rng_seed: 42, sim_config, ..} if mission_id == "Sherwood" && sim_config.coop.campaign)
+        );
+        assert!(matches!(next(), NetEvent::Reconnected));
+        let NetEvent::InitialSnapshot {
+            frame: 0,
+            engine_bytes,
+        } = next()
+        else {
+            panic!("expected destination snapshot before gameplay");
+        };
+        let restored = Engine::adopt_authoritative_snapshot(
+            Engine::decode_native_snapshot(&engine_bytes).unwrap(),
+            &assets,
+        )
+        .unwrap();
+        assert_eq!(state_hash(&restored), expected);
+        send.send(NetOutbound::ReadyToSim { frame: 0 }).unwrap();
+        recv_matching(&events, timeout, |event| {
+            matches!(event, NetEvent::BeginSim { frame: 0, .. })
+        });
+        send.send(NetOutbound::Input {
+            origin_frame: 0,
+            command: super::PlayerCommand::CrouchDown,
+        })
+        .unwrap();
+        recv_matching(&events, timeout, |event| {
+            matches!(event,
+                NetEvent::Input { input, target_frame: super::INPUT_DELAY_FRAMES, .. }
+                    if input.player_id == PlayerId(1) && matches!(input.command, super::PlayerCommand::CrouchDown)
+            )
+        });
+        client.shutdown();
+    });
+    let accept = || async {
+        tokio::time::timeout(timeout, endpoint.accept())
+            .await
+            .unwrap()
+            .unwrap()
+    };
+    let initial = tokio::spawn(super::handle_incoming_peer(first.clone(), accept().await));
+    let returning = accept().await;
+    super::publish_context_continuation(&first);
+    let continuation = super::pending_host_session_continuation(&first.campaign, endpoint.id(), 2)
+        .unwrap()
+        .unwrap();
+    assert_eq!(continuation.owner_seats.len(), 1);
+    let (mut next, _next_events) = dispatch_test_context();
+    next.host_endpoint_id = endpoint.id();
+    next.session_id = continuation.session_id;
+    next.continued_session = true;
+    next.sim_config = first.sim_config;
+    next.mission_id = "Sherwood".into();
+    next.mission_seed = 42;
+    next.frame_cursor.store(0, super::Ordering::Relaxed);
+    *next.initial_snapshot.lock().unwrap() = Some((0, snapshot));
+    *next.peers.lock() = ServerPeers::from_continuation(&continuation);
+    next.peers.lock().readiness.host_frame = Some(0);
+    let destination = tokio::spawn(super::handle_incoming_peer(Arc::new(next), returning));
+    peer.await.unwrap();
+    endpoint.close().await;
+    initial.abort();
+    destination.abort();
+}
