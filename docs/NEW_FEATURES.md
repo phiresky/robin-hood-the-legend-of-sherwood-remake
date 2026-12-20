@@ -1,5 +1,9 @@
 # Post-port Features
 
+- **Intro Duel.** The `intro_duel` example mod adds Robin Hood and the
+  Commander as custom sword fighters with 16-direction sprites. Launch
+  `--mission IntroDuel` to watch them fight on Open Battlefield.
+
 - **Source-clock component clips with retained artwork.** A separate strict
   preview contract supports independently clocked rigid parts, flexible-cover
   morphs and explicit visibility phases. Source frame hashes, delays, gaps and

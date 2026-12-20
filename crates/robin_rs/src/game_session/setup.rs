@@ -875,13 +875,17 @@ pub(crate) fn initial_sim_config(
         sim_config.fog_of_war = config.capture.fog_of_war;
     }
     if config.cli.mission.as_deref().is_some_and(|mission| {
-        robin_engine::level_data::hackable_level_exists(mission)
-            && robin_engine::level_data::native_mission_source_with_files(
-                mission,
-                &engine_sbfile::SbFile::snapshot_legacy_file_system(),
-            )
-            .unwrap_or_else(|error| panic!("native mission configuration: {error}"))
-            .is_none()
+        let files = config
+            .global_options
+            .preparation_files()
+            .expect("mission launch requires application resource preparation");
+        let path = robin_engine::level_data::hackable_level_descriptor_path(mission);
+        files
+            .try_exists(&path)
+            .unwrap_or_else(|error| panic!("cannot inspect level descriptor {path:?}: {error:?}"))
+            && robin_engine::level_data::native_mission_source_with_files(mission, files)
+                .unwrap_or_else(|error| panic!("native mission configuration: {error}"))
+                .is_none()
     }) {
         // Geometry sandboxes omit scripts; explicit source-backed exports retain the chosen script policy.
         sim_config.script_enabled = false;
@@ -2368,6 +2372,45 @@ mod tests {
         .unwrap();
         assert_eq!(focus, engine_coordinates::MapPoint::new(200.0, 300.0));
         assert!(spectator_actor_centroid(std::iter::empty()).is_none());
+    }
+
+    #[test]
+    fn direct_sandbox_launch_checks_the_application_overlay_for_scripts() {
+        use std::sync::Arc;
+        let root = tempfile::tempdir().unwrap();
+        let directory = root.path().to_str().unwrap();
+        let files = Arc::new(engine_sbfile::SbFileSystem::new(Arc::new(
+            robin_util::asset_fs::AssetVfs::default(),
+        )));
+        let levels = root.path().join("Data/Levels");
+        std::fs::create_dir_all(&levels).unwrap();
+        std::fs::write(
+            levels.join("LocalSandbox.level.json"),
+            br#"{"map_filename":"Test","spawn_points":[],"walkable_polygon":[[0,0],[100,0],[100,100]]}"#,
+        ).unwrap();
+        files.set_primary_path(directory).unwrap();
+        let mut players = robin_engine::player_profile::PlayerProfileManager::new(directory.into());
+        let player = players.create_profile(
+            "Sandbox".into(),
+            robin_engine::player_profile::DifficultyLevel::Medium,
+        );
+        players.set_active(player);
+        let mut config = crate::main_entry::LaunchConfig::default();
+        config.global_options =
+            crate::host::ApplicationContext::complete_with_localization_and_files(
+                crate::player_profile_store::PlayerProfileStore::for_directory(directory),
+                engine_api::GlobalOptions::default(),
+                players,
+                crate::key_config_store::KeyConfigStore::new(directory.into()),
+                None,
+                crate::localization::LocalizationService::disabled(),
+                Some(files),
+            )
+            .unwrap();
+        config.cli.mission = Some("LocalSandbox".into());
+        assert!(!initial_sim_config(&config).script_enabled);
+        config.cli.mission = Some("ScriptedMission".into());
+        assert!(initial_sim_config(&config).script_enabled);
     }
 
     #[test]

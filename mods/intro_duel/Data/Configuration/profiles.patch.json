@@ -1,0 +1,8 @@
+[
+  {"op": "copy", "from": "/soldiers/Soldier B04", "path": "/soldiers/Intro Robin"},
+  {"op": "replace", "path": "/soldiers/Intro Robin/filename", "value": "Intro Robin"},
+  {"op": "replace", "path": "/soldiers/Intro Robin/display_name", "value": "Robin Hood"},
+  {"op": "copy", "from": "/soldiers/Officier B04", "path": "/soldiers/Intro Commander"},
+  {"op": "replace", "path": "/soldiers/Intro Commander/filename", "value": "Intro Commander"},
+  {"op": "replace", "path": "/soldiers/Intro Commander/display_name", "value": "Commander"}
+]
