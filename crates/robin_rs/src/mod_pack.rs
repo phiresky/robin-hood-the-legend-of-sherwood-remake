@@ -922,6 +922,22 @@ mod tests {
     }
 
     #[test]
+    fn bundled_timed_ambience_demo_has_a_launchable_mission() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../mods");
+        let demo = scan_mods_dir(&root)
+            .into_iter()
+            .find(|entry| entry.details.slug == "timed-ambience-demo")
+            .expect("bundled timed ambience demo must be discoverable");
+        let files = SbFileSystem::new(std::sync::Arc::new(robin_util::asset_fs::AssetVfs::new()));
+        mount_mod_overlay(&files, &demo.mod_dir).unwrap();
+        let entries = enumerate_missions(&[demo], &files);
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].rhm_basename, "TimedAmbienceDemo");
+        assert!(entries[0].hackable);
+        assert!(matches!(entries[0].status, MissionStatus::Ok { .. }));
+    }
+
+    #[test]
     fn discover_and_enumerate_json_missions_from_directory_and_root_or_wrapped_zip() {
         use std::io::Write;
         let root = tempfile::tempdir().unwrap();

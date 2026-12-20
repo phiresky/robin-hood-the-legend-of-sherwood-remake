@@ -889,7 +889,11 @@ impl SbFileSystem {
                 }
             }
             OverlayRoot::Zip(zip) => {
-                let prefix = format!("{}/", path.trim_end_matches('/').to_ascii_lowercase());
+                // A normalized "." denotes the root. ZIP entry keys are relative.
+                let mut prefix = path.trim_end_matches('/').to_ascii_lowercase();
+                if !prefix.is_empty() {
+                    prefix.push('/');
+                }
                 for (key, spelling) in &zip.names {
                     if key.starts_with(&prefix) {
                         let rest = &spelling[prefix.len()..];
@@ -3230,6 +3234,19 @@ mod tests {
         let sources = files.overlay_sources();
         assert_eq!(sources.len(), 3);
         for source in &sources {
+            assert_eq!(
+                files.list_overlay_dir(source, ".").unwrap(),
+                vec![
+                    OverlayEntry {
+                        name: "Data".into(),
+                        is_dir: true,
+                    },
+                    OverlayEntry {
+                        name: "details.json".into(),
+                        is_dir: false,
+                    },
+                ]
+            );
             assert_eq!(
                 files.list_overlay_dir(source, "data/CHARACTERS").unwrap(),
                 vec![
