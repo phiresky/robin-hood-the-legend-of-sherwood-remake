@@ -134,7 +134,7 @@ impl RecordingIndex {
                     path,
                 },
             )?;
-            file.persist(recording_link_path(dir, key))?;
+            file.persist(recording_link_path(dir, key, completed_at))?;
             Ok(())
         };
         if let Err(error) = save() {
@@ -307,7 +307,7 @@ fn backfill(
             },
         )?;
         // A newly completed live attempt wins over an older background scan.
-        match file.persist_noclobber(recording_link_path(dir, key)) {
+        match file.persist_noclobber(recording_link_path(dir, key, completed_at)) {
             Ok(_) => {}
             Err(error) if error.error.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(error) => return Err(error.into()),
@@ -323,8 +323,16 @@ struct RecordingLink {
     path: PathBuf,
 }
 
-fn recording_link_path(dir: &std::path::Path, key: MissionAttemptKey) -> PathBuf {
-    dir.join(format!("{}-{}.json", key.campaign_run_id, key.sequence))
+fn recording_link_path(
+    dir: &std::path::Path,
+    key: MissionAttemptKey,
+    completed_at: Option<i64>,
+) -> PathBuf {
+    let stem = format!("{}-{}", key.campaign_run_id, key.sequence);
+    match completed_at {
+        Some(seconds) => dir.join(format!("{stem}-{seconds}.json")),
+        None => dir.join(format!("{stem}.json")),
+    }
 }
 
 fn stage_recording_link(
@@ -349,8 +357,16 @@ fn find_in(
     key: MissionAttemptKey,
     completed_at: Option<i64>,
 ) -> Option<PathBuf> {
-    let file = recording_link_path(dir, key);
-    let input = match std::fs::File::open(file) {
+    // Older links used only run and sequence. A retry from the same save
+    // shares those fields, so new links include the recorded completion time.
+    let file = std::fs::File::open(recording_link_path(dir, key, completed_at)).or_else(|error| {
+        if completed_at.is_some() && error.kind() == std::io::ErrorKind::NotFound {
+            std::fs::File::open(recording_link_path(dir, key, None))
+        } else {
+            Err(error)
+        }
+    });
+    let input = match file {
         Ok(input) => std::io::BufReader::new(input),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
         Err(error) => {
@@ -411,7 +427,11 @@ mod tests {
     };
 
     fn write_recording(path: &std::path::Path, nonce: u64) {
-        let data = recording(&Campaign::default(), &[nonce]);
+        write_recording_at(path, nonce, 100);
+    }
+
+    fn write_recording_at(path: &std::path::Path, nonce: u64, seconds: i64) {
+        let data = recording_at(&Campaign::default(), &[nonce], seconds);
         std::fs::write(
             path,
             format!(
@@ -454,15 +474,15 @@ mod tests {
         };
         stage_recording_link(&attempts, link.clone())
             .unwrap()
-            .persist(recording_link_path(&attempts, key))
+            .persist(recording_link_path(&attempts, key, None))
             .unwrap();
         assert_eq!(find_in(&attempts, key, Some(200)), Some(path));
         assert_eq!(find_in(&attempts, key, Some(201)), None);
         let mut bytes = serde_json::to_vec(&link).unwrap();
         bytes.extend_from_slice(b" {}");
-        std::fs::write(recording_link_path(&attempts, key), bytes).unwrap();
+        std::fs::write(recording_link_path(&attempts, key, None), bytes).unwrap();
         assert_eq!(find_in(&attempts, key, Some(200)), None);
-        std::fs::write(recording_link_path(&attempts, key), b"{").unwrap();
+        std::fs::write(recording_link_path(&attempts, key, None), b"{").unwrap();
         assert_eq!(find_in(&attempts, key, Some(200)), None);
     }
 
@@ -485,10 +505,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            recording_link_path(&attempts, key),
+            recording_link_path(&attempts, key, None),
             attempts.join("41-7.json")
         );
-        assert!(!recording_link_path(&attempts, key).exists());
+        assert!(!recording_link_path(&attempts, key, None).exists());
         let decoded: RecordingLink =
             serde_json::from_slice(&std::fs::read(file.path()).unwrap()).unwrap();
         assert_eq!(decoded.key, key);
@@ -497,7 +517,7 @@ mod tests {
         let temporary_path = file.path().to_owned();
         drop(file);
         assert!(!temporary_path.exists());
-        assert!(!recording_link_path(&attempts, key).exists());
+        assert!(!recording_link_path(&attempts, key, None).exists());
     }
 
     #[test]
@@ -600,14 +620,13 @@ mod tests {
         let old = dir.path().join("old.rhrec.jsonl");
         let live = dir.path().join("live.rhrec.jsonl");
         write_recording(&old, 41);
-        write_recording(&live, 41);
+        write_recording_at(&live, 41, 200);
         let key = MissionAttemptKey {
             campaign_run_id: 41,
             sequence: 1,
         };
         index.recording_started(&live);
-        // Deliberately different completion time: lookup cannot short-circuit the
-        // scan, so persist_noclobber must preserve the authoritative live link.
+        // A retry shares its run and sequence with the older recording.
         index.recording_finished(key, Some(200));
         index.refresh_index().unwrap();
         completion(&index).unwrap();
@@ -615,7 +634,10 @@ mod tests {
             index.find(key, Some(200)),
             Some(live.canonicalize().unwrap())
         );
-        assert!(index.find(key, Some(100)).is_none());
+        assert_eq!(
+            index.find(key, Some(100)),
+            Some(old.canonicalize().unwrap())
+        );
     }
 
     #[test]
@@ -707,6 +729,10 @@ mod tests {
     }
 
     fn recording(campaign: &Campaign, nonces: &[u64]) -> ReplayData {
+        recording_at(campaign, nonces, 100)
+    }
+
+    fn recording_at(campaign: &Campaign, nonces: &[u64], seconds: i64) -> ReplayData {
         ReplayData::try_from(ReplayFile {
             header: ReplayHeader {
                 mission_profiles: None,
@@ -723,7 +749,7 @@ mod tests {
                 input: SimulationFrameInput {
                     post_commands: nonces.iter().map(|nonce| SimCommand::host(robin_engine::player_command::PlayerCommand::ApplyQuitMissionUpdates {
                         exit_code: robin_engine::game_operation::GameCode::LevelFailed,
-                        difficulty: Default::default(), completed_at_unix_seconds: Some(100), campaign_run_nonce: Some(*nonce),
+                        difficulty: Default::default(), completed_at_unix_seconds: Some(seconds), campaign_run_nonce: Some(*nonce),
                     })).collect(),
                     ..Default::default()
                 }, host_controls: Vec::new(),
