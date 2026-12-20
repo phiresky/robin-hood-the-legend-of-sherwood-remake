@@ -1,47 +1,313 @@
 {
-  "title": "The King’s Return",
-  "map_filename": "OpenBattlefield",
-  "reveal_all": true,
-  "spawn_points": [
-    {
-      "position": [
-        1094,
-        1254
-      ],
-      "profile": 11,
-      "direction": 4
-    }
-  ],
-  "walkable_polygon": [
-    [
-      80,
-      80
-    ],
-    [
-      2428,
-      80
-    ],
-    [
-      2428,
-      2428
-    ],
-    [
-      80,
-      2428
+  "title": "The King's Return",
+  "map_filename": "editor-kings-forest",
+  "native_mission": {
+    "version": 1,
+    "mission": "KingsReturn",
+    "map": "Croisement01",
+    "mission_data": {
+      "path": "Data/Levels/KingsReturn/KingsReturn.rhm.json",
+      "sha256": "9d0c5028cc5a73f0103ec4fa703c111b3452955a16320a516faf16c22b9af2c2"
+    },
+    "level_data": {
+      "path": "Data/Levels/KingsReturn/Croisement01.rhp.json",
+      "sha256": "f264546138bf8859e04505fe3ccc7770e9c00b735a80f8fd9a125f88062c2d2b"
+    },
+    "script": {
+      "path": "Data/Levels/KingsReturn/KingsReturn.scb",
+      "sha256": "5262b94ef41da2044bb48a87f3f19d6dad126b18f2d3a77a3f947f6df75d4ad1"
+    },
+    "runtime_resources": [],
+    "appearance_bindings": [
+      {
+        "source": {
+          "kind": "map-patch",
+          "index": 0
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-patch",
+          "index": 1
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-patch",
+          "index": 2
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-patch",
+          "index": 3
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-patch",
+          "index": 4
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-patch",
+          "index": 5
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 0
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 1
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 2
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 3
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 4
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 5
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 6
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 7
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 8
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 9
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 10
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 11
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "mission-patch",
+          "index": 12
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 0
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 1
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 2
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 3
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 4
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 5
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 6
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 7
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 8
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 9
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 10
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 11
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      },
+      {
+        "source": {
+          "kind": "map-animation",
+          "index": 12
+        },
+        "delivery": {
+          "kind": "source-native"
+        }
+      }
     ]
-  ],
-  "volumes": [],
-  "soldiers": [
-    {
-      "position": [
-        1414,
-        1254
-      ],
-      "profile": "intro_commander",
-      "allegiance": 1,
-      "direction": 12,
-      "combat_stance": "aggressive"
-    }
-  ],
-  "pcs": []
+  },
+  "walkable_polygon": []
 }

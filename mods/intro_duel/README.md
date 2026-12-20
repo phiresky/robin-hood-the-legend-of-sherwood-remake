@@ -1,41 +1,50 @@
-# Intro Duel
+# Intro Duel and The King's Return
 
-Choose a duel from the custom mission list. The three missions use the same
-battlefield and Commander so you can compare the playable characters.
-
-| Mission | Playable character |
-| --- | --- |
-| IntroDuel | Robin Hood |
-| KingsReturn | King Richard |
-| HoodedTraveller | Richard in his travelling hood |
-
-Select the hero and issue normal movement and combat orders. Approach the
-Commander for a sword fight. Robin also carries a bow. Richard can punch
-and throw a purse. Choose the other mission to change his costume.
-
-With the Leicester demo installed, launch from the repository root with
+Choose **KingsReturn** in Custom Missions to play Richard in the forest.
+This mission uses the full game. From the repository root, launch it with
 
 ```sh
-cargo build -p robin_rs --bin robin
-ROBINHOOD_DATA_DIR="$PWD/datadirs/demo_leicester_ecoste" target/debug/robin --mission KingsReturn
+ROBINHOOD_DATA_DIR="$PWD/datadirs/fullgame_gog" target/debug/robin --mission KingsReturn
 ```
 
-## Using the characters
+Dismiss the briefing and wait for the opening camera pan to finish.
+Then select Richard and give him a move order.
+He starts hooded and pushes the hood back when he leaves the starting
+idle pose. Normal movement, combat and waiting use the revealed face.
+Robin accompanies him in a standard launch.
 
-The mod copies Robin Hood's playable profile and assigns each copy a separate
-sprite bank. The ten standard characters keep their profiles and artwork.
-The three levels use slots 10, 11 and 12 respectively. If another installed
-mod extends `character_order` first, adjust the levels' numeric spawn profiles
-to match the combined order. The Commander uses the `intro_commander` soldier
-profile. The new heroes inherit interface and sound data from Robin.
+| Mission | Playable character | Setting |
+| --- | --- | --- |
+| KingsReturn | King Richard | Forest convoy ambush on Croisement01 |
+| IntroDuel | Robin Hood | Duel with the Commander on Open Battlefield |
+| HoodedTraveller | Richard with his hood up throughout | Duel with the Commander on Open Battlefield |
 
-Each playable bank has 1,056 frames across 16 directions. The Commander has
-704. The sprites have directional lighting and projected shadows. Tripo H3.5
-on fal generated the base meshes from reconstructed full-body references.
+Both duels also work with the Leicester demo. The demo lacks characters
+and scenery required by the forest ambush.
+
+## Mod files
+
+The forest mission adapts Emb01_FoA_EC, retaining its wagon, patrols,
+script, terrain, sight lines and navigation. The mission descriptor pins
+its level, mission and script files by SHA-256. Update the corresponding
+digest when editing any of those files.
+
+The mod copies Robin's profile for the three playable variants and assigns
+each a separate sprite bank. The ten standard characters retain their
+profiles and artwork. The new slots are 10 for Intro Robin, 11 for King
+Richard and 12 for Hooded Richard. Mods that insert earlier slots require
+adjusting the duel spawn profiles and the forest mission's first spawn
+override. The Commander uses the intro_commander soldier profile.
+
+Robin can use his bow. Richard can punch and throw a purse. Both versions
+of Richard inherit Robin's interface portrait and sounds. The banks contain
+1,200 frames for Richard, 1,056 each for the permanently hooded traveller
+and Intro Robin, and 704 for the Commander. All cover 16 directions with
+directional lighting and projected shadows.
+
+Tripo H3.5 on fal generated the base meshes from full-body references.
 Meshy supplied the skeletons and walk, run, slash and parry animations.
-The travelling hood is a separate mesh skinned to Richard's rig. The game
+The hood is a separate mesh skinned to Richard's rig. His reveal uses
+the standard five-frame transition. Some actions such as climbing reuse
+nearby poses. The cloaks can follow the legs during a stride. The game
 loads compressed sprites directly and needs no external services.
-
-The sprites retain the base profiles' movement, sound and combat timing.
-Some actions such as climbing reuse nearby poses. The cloaks use joint
-weights and can follow the legs during a stride.

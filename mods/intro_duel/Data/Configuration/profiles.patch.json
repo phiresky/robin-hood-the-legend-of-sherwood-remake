@@ -20,5 +20,7 @@
   {"op": "replace", "path": "/characters/Hooded Richard/action_max_ammo", "value": [0, 6, 0]},
   {"op": "replace", "path": "/characters/Hooded Richard/shooting", "value": 0},
   {"op": "replace", "path": "/characters/Hooded Richard/shooting_weapon_id", "value": 0},
-  {"op": "add", "path": "/character_order/-", "value": "Hooded Richard"}
+  {"op": "add", "path": "/character_order/-", "value": "Hooded Richard"},
+  {"op": "add", "path": "/missions/KingsReturn", "value": {"access_probability": 0, "ares_sensible": false, "ares_state_lost": -1, "ares_state_refused": -1, "ares_state_succeeded": -1, "available_in_ares_state": [false, false, false, false, false, false, false, false, false, false], "blazon_inflation": 2, "blazon_price": 10, "green_music": "Cross_Amb", "id": 21067, "length": 300, "life_time": 1, "location": "Cross1", "map_resource_ids": [], "max_gang_size": 10000, "max_new_team_members": 0, "max_ransom": 70000, "min_gang_size": 0, "min_new_team_members": 0, "min_ransom": 25000, "mission_filename": "KingsReturn", "mission_name": "The King's Return", "mission_type": "Ambush", "missions_required_not_to_be_done": [], "missions_required_to_be_done": [], "number_of_beam_mes": 5, "number_of_blazons_to_be_collected": 0, "number_of_blazons_to_win": 0, "obligatory": false, "pass_through_hq": true, "peasant_to_blazon_quotation": 3, "priority": 53, "proto_level_filename": "KingsReturn", "red_music": "Cross_Fight", "required_actions": [], "required_character_indices": [], "yellow_music": "Cross_Alarm"}},
+  {"op": "add", "path": "/mission_order/-", "value": "KingsReturn"}
 ]

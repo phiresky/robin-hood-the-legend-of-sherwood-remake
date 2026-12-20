@@ -1,18 +1,18 @@
 {
   "slug": "intro_duel",
-  "title": "Duel",
+  "title": "Sherwood",
   "page_url": "",
   "author": "Robin Rust port",
-  "map": "Open Battlefield",
+  "map": "Croisement01 and Open Battlefield",
   "uploaded": "Dec 20, 2026",
   "tags": [
     "Hackable",
     "Battle"
   ],
-  "description": "Challenge the Commander as Robin, King Richard or the hooded traveller.",
+  "description": "KingsReturn starts King Richard in a forest ambush and requires the full game. The other two missions are duels with the Commander.",
   "hackable_missions": [
-    "IntroDuel",
     "KingsReturn",
+    "IntroDuel",
     "HoodedTraveller"
   ]
 }
