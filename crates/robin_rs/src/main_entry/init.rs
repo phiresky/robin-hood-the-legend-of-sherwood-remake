@@ -437,10 +437,7 @@ pub(crate) fn rust_init_with_roots(
 
     // Load the shipping datadir if one exists. When present, subsystem
     // loaders prefer it over legacy disk I/O.
-    let shipping = if let Some(path) = files.resolve_data_path("Data/datadir.bin") {
-        let datadir =
-            assets_shipping_datadir::ShippingDatadir::load_from_vfs(files.asset_vfs(), &path)
-                .map_err(|source| InitError::ContentShippingDatadir { source })?;
+    let shipping = if let Some(datadir) = load_shipping_manifest(&files)? {
         Some(
             assets_shipping_datadir::ShippingAssets::install(
                 std::sync::Arc::new(datadir),
@@ -455,6 +452,25 @@ pub(crate) fn rust_init_with_roots(
     };
 
     rust_init_finish(shipping, files)
+}
+
+fn load_shipping_manifest(
+    files: &SbFileSystem,
+) -> Result<Option<assets_shipping_datadir::ShippingDatadir>, InitError> {
+    let Some(path) = files.resolve_data_path("Data/datadir.bin") else {
+        return Ok(None);
+    };
+    // A native primary or overlay mount returns the contained, canonical
+    // file (including verbatim Windows paths). The VFS takes relative keys
+    // only. Keep the resolved parent for loading adjacent mission payloads.
+    let loaded = if path.is_absolute() {
+        assets_shipping_datadir::ShippingDatadir::load_from_file(&path)
+    } else {
+        assets_shipping_datadir::ShippingDatadir::load_from_vfs(files.asset_vfs(), &path)
+    };
+    loaded
+        .map(Some)
+        .map_err(|source| InitError::ContentShippingDatadir { source })
 }
 
 /// Initialize from a shipping datadir decoded and installed by the platform
@@ -787,6 +803,48 @@ mod tests {
     use std::error::Error as _;
 
     use super::*;
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn shipping_manifest_loads_from_canonical_primary_path_and_keeps_payload_root() {
+        use assets_shipping_datadir::{ShippingDatadir, encode_native, zstd_compress_with_window};
+
+        let root = tempfile::tempdir().unwrap();
+        let data = root.path().join("Data");
+        std::fs::create_dir(&data).unwrap();
+        let files = SbFileSystem::new(std::sync::Arc::new(robin_util::asset_fs::AssetVfs::new()));
+        files
+            .set_primary_path(root.path().to_str().unwrap())
+            .unwrap();
+        assert!(load_shipping_manifest(&files).unwrap().is_none());
+
+        let path = data.join("datadir.bin");
+        let mut fixture = ShippingDatadir::default();
+        fixture.raw.insert("marker.bin".into(), vec![7]);
+        std::fs::write(
+            &path,
+            zstd_compress_with_window(&encode_native(&fixture), 30).unwrap(),
+        )
+        .unwrap();
+        let resolved = files.resolve_data_path("Data/datadir.bin").unwrap();
+        assert!(resolved.is_absolute());
+        assert!(matches!(
+            files.asset_vfs().read_shared(&resolved),
+            Err(robin_util::asset_fs::AssetError::InvalidPath(_))
+        ));
+        let loaded = load_shipping_manifest(&files).unwrap().unwrap();
+        assert_eq!(loaded.raw["marker.bin"], [7]);
+        assert_eq!(
+            loaded.source_file_path("part.bin").unwrap(),
+            data.canonicalize().unwrap().join("part.bin")
+        );
+
+        std::fs::write(&path, b"broken manifest").unwrap();
+        assert!(matches!(
+            load_shipping_manifest(&files),
+            Err(InitError::ContentShippingDatadir { .. })
+        ));
+    }
 
     #[test]
     fn invalid_demo_start_text_keeps_reader_local_bootstrap_language_fallback() {
