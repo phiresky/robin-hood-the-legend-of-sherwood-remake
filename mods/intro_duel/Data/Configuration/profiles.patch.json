@@ -1,7 +1,7 @@
 [
-  {"op": "copy", "from": "/soldiers/Soldier B04", "path": "/soldiers/Intro Robin"},
-  {"op": "replace", "path": "/soldiers/Intro Robin/filename", "value": "Intro Robin"},
-  {"op": "replace", "path": "/soldiers/Intro Robin/display_name", "value": "Robin Hood"},
+  {"op": "copy", "from": "/characters/RobinHood", "path": "/characters/Intro Robin"},
+  {"op": "replace", "path": "/characters/Intro Robin/filename", "value": "Intro Robin"},
+  {"op": "add", "path": "/character_order/-", "value": "Intro Robin"},
   {"op": "copy", "from": "/soldiers/Officier B04", "path": "/soldiers/Intro Commander"},
   {"op": "replace", "path": "/soldiers/Intro Commander/filename", "value": "Intro Commander"},
   {"op": "replace", "path": "/soldiers/Intro Commander/display_name", "value": "Commander"}

@@ -2,23 +2,14 @@
   "title": "Robin Hood and the Commander",
   "map_filename": "OpenBattlefield",
   "reveal_all": true,
-  "spawn_points": [],
+  "spawn_points": [{"position": [1094, 1254], "profile": 10, "direction": 4}],
   "walkable_polygon": [[80, 80], [2428, 80], [2428, 2428], [80, 2428]],
   "volumes": [],
   "soldiers": [
     {
-      "position": [1174, 1254],
-      "profile": "intro_robin",
-      "allegiance": 2,
-      "command_interface": "tactical_orders",
-      "mission_role": "tactical_ally",
-      "direction": 4,
-      "combat_stance": "aggressive"
-    },
-    {
-      "position": [1334, 1254],
+      "position": [1414, 1254],
       "profile": "intro_commander",
-      "allegiance": 3,
+      "allegiance": 1,
       "direction": 12,
       "combat_stance": "aggressive"
     }
