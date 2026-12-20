@@ -222,6 +222,8 @@ impl FrameState {
             wgpu::CurrentSurfaceTexture::Success(frame) => (frame, false),
             // Reconfigure only after this acquired texture has been presented.
             wgpu::CurrentSurfaceTexture::Suboptimal(frame) => (frame, true),
+            // A minimized window can stay occluded for many frames.
+            wgpu::CurrentSurfaceTexture::Occluded => return Err(()),
             wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
                 self.reconfigure_surface(gpu);
                 return Err(());
@@ -275,11 +277,6 @@ impl FrameState {
             return false;
         }
         let presentation_frame_count = self.presentation_frame_count;
-        if compose_logical_frame {
-            self.push_implicit_base_quad();
-            self.upload_queue_geometry(gpu);
-        }
-
         let (frame, reconfigure_after_present, acquire_us) = match self
             .acquired_surface
             .take()
@@ -288,11 +285,18 @@ impl FrameState {
             Ok(acquired) => acquired,
             Err(()) => {
                 if compose_logical_frame {
+                    // Atlas and texture writes can already be staged while recording.
+                    // wgpu frees their staging allocations only after a submission.
+                    gpu.queue.submit([]);
                     self.clear_recording();
                 }
                 return false;
             }
         };
+        if compose_logical_frame {
+            self.push_implicit_base_quad();
+            self.upload_queue_geometry(gpu);
+        }
         let swap_view = frame
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
@@ -1553,6 +1557,21 @@ impl FrameState {
             };
         }
         flush_run!();
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+pub(super) fn verify_skipped_present(gpu: GpuContext) {
+    let mut renderer = super::Renderer::offscreen(gpu, 2, 2);
+    for _ in 0..8 {
+        renderer.begin_gpu_frame_clear();
+        renderer.render_gpu_rect(0, 0, 2, 2, [255; 4]);
+        assert!(!renderer.frame.queued.is_empty());
+        // Simulate prepare_presentation failing to acquire an occluded surface.
+        renderer.frame.acquired_surface = Some(Err(()));
+        assert!(!renderer.try_present_unannounced());
+        assert!(renderer.frame.queued.is_empty());
+        assert!(renderer.frame.vertex_buffer.is_none());
     }
 }
 
