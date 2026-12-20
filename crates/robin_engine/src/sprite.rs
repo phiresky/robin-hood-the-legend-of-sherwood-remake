@@ -2015,8 +2015,18 @@ impl Sprite {
 
     /// Compute the current sprite AABB from position and active frame size.
     pub fn bounding_box_at(&self, sprite_pos: SpriteTopLeft) -> BBox {
-        let offset = self.current_offset();
-        BBox::new(
+        self.try_bounding_box_at(sprite_pos)
+            .expect("sprite bounds require an active frame offset")
+    }
+
+    /// Placeholder profiles and empty animation rows have no frame bounds.
+    pub(crate) fn try_bounding_box_at(&self, sprite_pos: SpriteTopLeft) -> Option<BBox> {
+        let offset = self
+            .current_scripts_opt()?
+            .get(usize::from(self.current_row))?
+            .offsets
+            .get(usize::from(self.current_frame))?;
+        Some(BBox::new(
             ScreenPoint {
                 x: sprite_pos.x + offset.x,
                 y: sprite_pos.y + offset.y,
@@ -2025,7 +2035,7 @@ impl Sprite {
                 x: sprite_pos.x + offset.x + self.current_width as f32,
                 y: sprite_pos.y + offset.y + self.current_height as f32,
             },
-        )
+        ))
     }
 
     // -- Frame timing queries --

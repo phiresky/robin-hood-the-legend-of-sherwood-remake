@@ -1225,6 +1225,25 @@ impl EngineInner {
         true
     }
 
+    fn box_hits_pc(bounds: &crate::sprite::BBox, pc_id: EntityId, entity: &Entity) -> bool {
+        let map_pos = entity.element_data().position_map();
+        let map_pt = crate::coordinates::ScreenPoint::new(map_pos.x, map_pos.y);
+        if bounds.contains_point(map_pt) {
+            return true;
+        }
+        let sprite = entity.sprite();
+        let Some(sprite_box) = sprite.try_bounding_box_at(entity.gameplay_sprite_position()) else {
+            tracing::warn!(
+                ?pc_id,
+                row = sprite.current_row,
+                frame = sprite.current_frame,
+                "Missing sprite frame offset during box selection, only map position available"
+            );
+            return false;
+        };
+        bounds.is_intersecting(&sprite_box)
+    }
+
     pub(crate) fn perform_box_selection(
         &mut self,
         tcx: TickCtx<'_>,
@@ -1249,20 +1268,10 @@ impl EngineInner {
             if !self.is_pc_selectable(tcx.assets, pc_id) || !self.coop_can_select(seat, pc_id) {
                 continue;
             }
-            if let Some(entity) = self.get_entity(pc_id) {
-                // Sprite-AABB-vs-drag-box overlap, matching the same
-                // hit-test also used by the corresponding box-unselection
-                // path below.
-                let map_pos = entity.element_data().position_map();
-                let map_pt = crate::coordinates::ScreenPoint::new(map_pos.x, map_pos.y);
-                let sprite_box = entity
-                    .sprite()
-                    .bounding_box_at(entity.gameplay_sprite_position());
-                if box_multi_selection.is_intersecting(&sprite_box)
-                    || box_multi_selection.contains_point(map_pt)
-                {
-                    self.select_pc(tcx, seat, pc_id, true, true);
-                }
+            if let Some(entity) = self.get_entity(pc_id)
+                && Self::box_hits_pc(&box_multi_selection, pc_id, entity)
+            {
+                self.select_pc(tcx, seat, pc_id, true, true);
             }
         }
     }
@@ -1295,14 +1304,7 @@ impl EngineInner {
             if !playable {
                 continue;
             }
-            // Bbox-vs-bbox overlap, not point-in-rect.
-            let map_pos = entity.element_data().position_map();
-            let map_pt = crate::coordinates::ScreenPoint::new(map_pos.x, map_pos.y);
-            let sprite_box = entity
-                .sprite()
-                .bounding_box_at(entity.gameplay_sprite_position());
-            if (box_multi_selection.is_intersecting(&sprite_box)
-                || box_multi_selection.contains_point(map_pt))
+            if Self::box_hits_pc(&box_multi_selection, pc_id, entity)
                 && let Some(idx) = self.players.seats[seat]
                     .selection
                     .iter()
@@ -1522,6 +1524,32 @@ mod tests {
             human: Default::default(),
             pc: Default::default(),
         }))
+    }
+
+    #[test]
+    fn box_selection_uses_map_position_when_sprite_has_no_frame_offset() {
+        use crate::coordinates::MapPoint;
+        let assets = LevelAssets::default();
+        let sim = crate::sim_rng::test_context();
+        let mut engine = EngineInner::new();
+        engine.control.chorus_timer = 1; // Isolate selection from hero speech.
+        let pc = add_selectable_test_pc(&mut engine);
+        let sprite = engine.get_entity_mut(pc).unwrap().sprite_mut();
+        sprite.scripts = std::sync::Arc::new(vec![crate::sprite_script::SpriteScript::default()]);
+        sprite
+            .position_iface
+            .set_map_position(MapPoint::new(50.0, 50.0));
+        let near = MapPoint::new(40.0, 40.0);
+        let far = MapPoint::new(60.0, 60.0);
+        let outside = MapPoint::new(80.0, 80.0);
+        engine.perform_box_selection(TickCtx::new(&sim, &assets), 0, far, outside, false);
+        assert!(engine.players.seats[0].selection.is_empty());
+        engine.perform_box_selection(TickCtx::new(&sim, &assets), 0, near, far, false);
+        assert_eq!(engine.players.seats[0].selection, vec![pc]);
+        engine.perform_box_unselection(0, far, outside);
+        assert_eq!(engine.players.seats[0].selection, vec![pc]);
+        engine.perform_box_unselection(0, far, near);
+        assert!(engine.players.seats[0].selection.is_empty());
     }
 
     #[test]
