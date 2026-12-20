@@ -55,6 +55,9 @@ pub enum LevelError {
 
     #[error("unsupported mobile-element data: {0}")]
     UnsupportedMobileData(String),
+
+    #[error("unsupported animal chunk with {0} entries")]
+    UnsupportedAnimalChunk(u16),
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -4760,20 +4763,11 @@ fn read_civilians(
 }
 
 fn read_animals(reader: &mut ChunkReader, format: LevelFormat) -> Result<(), LevelError> {
-    // The BETE/MEOW animal chunk is a Desperados leftover.  In Robin Hood
-    // the loader skips it with an "Unimplemented chunk" warning and
-    // Animal-actor mission initialization asserts false — no
-    // shipped level carries any animals.  The Rust port has ripped the animal
-    // system out entirely, so we only accept an empty header and panic on
-    // anything else (which would indicate a modded/corrupt level we can't
-    // handle).
+    // Shipped missions only require the empty BETE/MEOW header.
     reader.chunk_start(format.animal_tag(), format.animal_ver())?;
     let count = reader.read_u16()?;
     if count != 0 {
-        panic!(
-            "animal chunk has {count} entries but Robin Hood has no animals; \
-             this level is unshippable or corrupt"
-        );
+        return Err(LevelError::UnsupportedAnimalChunk(count));
     }
     reader.chunk_end()?;
     Ok(())
@@ -7151,6 +7145,26 @@ mod tests {
                     &path,
                 );
             }
+        }
+    }
+
+    #[test]
+    fn animal_chunks_accept_only_empty_headers() {
+        for format in [LevelFormat::Demo, LevelFormat::Fullgame] {
+            let read = |count: u16| {
+                let bytes = build_chunk(
+                    format.animal_tag(),
+                    format.animal_ver(),
+                    &count.to_le_bytes(),
+                );
+                let mut reader = ChunkReader::new(SbFile::from_owned_bytes(bytes, "animals.rhm"));
+                read_animals(&mut reader, format)
+            };
+            read(0).unwrap();
+            assert!(matches!(
+                read(2),
+                Err(LevelError::UnsupportedAnimalChunk(2))
+            ));
         }
     }
 
