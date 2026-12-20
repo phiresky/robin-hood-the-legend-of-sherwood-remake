@@ -5,6 +5,8 @@ use robin_engine::player_command::PlayerInput;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
+const MAX_HASH_SAMPLES: usize = 256;
+
 #[derive(Default, Serialize)]
 pub(in crate::game_session) struct NetworkReconciliation {
     pending_inputs: BTreeMap<TimelineFrame, Vec<PlayerInput>>,
@@ -65,12 +67,16 @@ impl NetworkReconciliation {
 
     pub(in crate::game_session) fn admit_remote_hash(&mut self, frame: u32, hash: u64) {
         self.peer_hashes.insert(frame, hash);
+        // Compare in frame order. A far-future sample must not displace a due one.
+        if self.peer_hashes.len() > MAX_HASH_SAMPLES {
+            self.peer_hashes.pop_last();
+        }
     }
 
     pub(in crate::game_session) fn remember_local_hash(&mut self, frame: u32, hash: u64) {
         // Preserve the first pre-tick sample across repeated paused presentations.
         self.local_hashes.entry(frame).or_insert(hash);
-        while self.local_hashes.len() > 256 {
+        while self.local_hashes.len() > MAX_HASH_SAMPLES {
             self.local_hashes.pop_first();
         }
     }
@@ -151,6 +157,26 @@ mod tests {
                 .take_due_comparisons(TimelineFrame::from_wire(100))
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn remote_hash_window_keeps_earliest_comparisons_even_when_they_arrive_last() {
+        let mut network = NetworkReconciliation::default();
+        for frame in (0..MAX_HASH_SAMPLES as u32 + 32).rev() {
+            network.admit_remote_hash(frame, u64::from(frame));
+        }
+        network.admit_remote_hash(u32::MAX, 42);
+        network.admit_remote_hash(0, 123);
+        network.remember_local_hash(0, 123);
+        assert_eq!(
+            network.take_due_comparisons(TimelineFrame::from_wire(0)),
+            vec![(0, 123, Some(123))]
+        );
+        let remaining = network.take_due_comparisons(TimelineFrame::from_wire(u32::MAX));
+        let expected: Vec<_> = (1..MAX_HASH_SAMPLES as u32)
+            .map(|frame| (frame, u64::from(frame), None))
+            .collect();
+        assert_eq!(remaining, expected);
     }
 
     #[test]
