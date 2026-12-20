@@ -183,16 +183,22 @@ impl TerminalDecisionOrder {
 /// belongs to live play and must not keep an abandoned attempt alive after lb.
 pub(super) fn validate_replay_terminal(
     outcome: robin_engine::game_operation::GameCode,
+    commands: &[robin_engine::player_command::PlayerInput],
     post_commands: &[robin_engine::player_command::PlayerInput],
 ) -> Result<(), String> {
-    let recorded = post_commands
+    // Match seal_terminal_recording: an echoed host update can arrive
+    // before simulation, while local debriefing stages it afterwards.
+    let recorded = commands
         .iter()
+        .chain(post_commands)
         .filter_map(|input| match input.command {
-            PlayerCommand::ApplyQuitMissionUpdates { exit_code, .. } => Some(exit_code),
+            PlayerCommand::ApplyQuitMissionUpdates { exit_code, .. } => {
+                Some((input.player_id, exit_code))
+            }
             _ => None,
         })
         .collect::<Vec<_>>();
-    if recorded != [outcome] {
+    if recorded != [(robin_engine::player_command::PlayerId::HOST, outcome)] {
         return Err(format!(
             "replay terminal {outcome:?} must match exactly one recorded campaign update, got {recorded:?}"
         ));
@@ -574,13 +580,21 @@ mod tests {
                 },
             )
         };
-        validate_replay_terminal(GameCode::LevelFailed, &[update(GameCode::LevelFailed)]).unwrap();
+        let host_update = [update(GameCode::LevelFailed)];
+        validate_replay_terminal(GameCode::LevelFailed, &[], &host_update).unwrap();
+        validate_replay_terminal(GameCode::LevelFailed, &host_update, &[]).unwrap();
+        assert!(
+            validate_replay_terminal(GameCode::LevelFailed, &host_update, &host_update).is_err()
+        );
+        let mut peer_update = host_update;
+        peer_update[0].player_id = robin_engine::player_command::PlayerId(1);
+        assert!(validate_replay_terminal(GameCode::LevelFailed, &peer_update, &[]).is_err());
         for commands in [
             vec![],
             vec![update(GameCode::LevelSucceeded)],
             vec![update(GameCode::LevelFailed), update(GameCode::LevelFailed)],
         ] {
-            assert!(validate_replay_terminal(GameCode::LevelFailed, &commands).is_err());
+            assert!(validate_replay_terminal(GameCode::LevelFailed, &[], &commands).is_err());
         }
     }
 

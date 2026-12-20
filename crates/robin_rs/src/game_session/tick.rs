@@ -1062,8 +1062,12 @@ pub(super) fn run_forward_ticks_with_session_modals(
         if replay_timeline_after.is_some()
             && let Some(code) = tick_exit_code
         {
-            super::session_policy::validate_replay_terminal(code, transaction.post_commands())
-                .map_err(RpcError::internal)?;
+            super::session_policy::validate_replay_terminal(
+                code,
+                transaction.commands(),
+                transaction.post_commands(),
+            )
+            .map_err(RpcError::internal)?;
             game.operation
                 .set(robin_engine::game_operation::GameCode::LevelInProgress);
         }

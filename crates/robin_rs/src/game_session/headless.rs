@@ -294,8 +294,12 @@ impl HeadlessMission {
             .trace(FrameContractStage::Presentation);
         let replaying = self.runtime.timeline.replay().playback().is_some();
         if replaying && let Some(code) = tick_exit_code {
-            super::session_policy::validate_replay_terminal(code, frame.post_commands())
-                .map_err(super::MissionError::replay)?;
+            super::session_policy::validate_replay_terminal(
+                code,
+                frame.commands(),
+                frame.post_commands(),
+            )
+            .map_err(super::MissionError::replay)?;
         }
         let (exit_code, exit) = if let Some(code) = tick_exit_code.filter(|_| !replaying) {
             (Some(code), Some(HeadlessFrameExit::Mission))
