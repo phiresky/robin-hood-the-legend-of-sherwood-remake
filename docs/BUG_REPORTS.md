@@ -12,7 +12,10 @@ unused database pages yielded 456 distinct payloads verified against their SHA-2
 IDs. The WAL added none. Of these, 327 are native (64 bugs, 104 panics, 159 fatal
 errors), 127 browser reports are deferred and two gzip uploads are unreadable.
 Of 83 gaps in rows 1–539, earlier audits describe 47 native reports and one more
-unreadable upload. The remaining 35 gaps have no known report ID.
+unreadable upload. Five more IDs survive only as unverified fragments. Rows 334 and 337 have no
+readable description, 339 suggests a desync at frame 7175, 355 suggests an
+empty melee animation conversion table and 372 is a browser error. These
+fragments are excluded from the counts below. The remaining 30 gaps have no ID.
 
 | Native reports | Primary disposition |
 | ---: | --- |
