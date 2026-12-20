@@ -187,6 +187,40 @@ impl HostTransport {
         );
     }
 
+    /// Only a replacement Welcome can retire an admitted client's mission.
+    /// The caller must stop draining before consuming the new map's snapshot.
+    pub(crate) fn accept_reconnect_mission(&mut self, mission_id: String, seed: u64) -> bool {
+        if self.local_seat == engine_player_command::PlayerId::HOST
+            || !matches!(
+                self.synchronization,
+                TransportSynchronization::AwaitingSnapshot
+            )
+            || self.net.is_none()
+            || robin_engine::multiplayer::validate_mission_id(&mission_id).is_err()
+        {
+            return false;
+        }
+        let changed = self.mission_id() != Some(&mission_id);
+        if changed {
+            if !self
+                .mission_sim_config
+                .is_some_and(|config| config.coop.campaign)
+            {
+                return false;
+            }
+            #[cfg(feature = "multiplayer")]
+            if self.distributed_mod.is_some() {
+                return false;
+            }
+            self.pending_campaign_exit = None;
+        } else if self.mission_seed != Some(0) && self.mission_seed != Some(seed) {
+            return false;
+        }
+        self.mission_id = Some(mission_id);
+        self.mission_seed = Some(seed);
+        true
+    }
+
     /// Hold simulation without losing the admitted seat, campaign, or runtime.
     pub(crate) fn await_authoritative_snapshot(&mut self) {
         if !self.has_snapshot_transition() {

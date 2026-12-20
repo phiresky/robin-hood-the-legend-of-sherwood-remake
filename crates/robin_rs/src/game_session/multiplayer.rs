@@ -32,6 +32,10 @@ fn canonicalize_player_input_order(inputs: &mut Vec<PlayerInput>) {
 /// Not serde: carries the transport's `NetFatal` and source errors.
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum MultiplayerSessionError {
+    /// Stop this drain with the replacement snapshot still queued. The
+    /// interactive mission owner rebuilds the destination before consuming it.
+    #[error("reconnected campaign requires a new mission")]
+    RebuildCampaignMission,
     /// The running session broke a protocol, transport or snapshot rule.
     #[error("multiplayer protocol failure: {0}")]
     Protocol(#[from] SessionProtocolFailure),
@@ -560,15 +564,27 @@ impl NetDrain<'_> {
                 sim_config,
                 speech_timing_locale,
             } => {
-                let host = &*self.host;
-                // Welcome is awaited before Engine construction; retain the
-                // event copy for diagnostics and reconnect validation.
-                if host.transport.mission_id() != Some(mission_id.as_str())
-                    || host.transport.mission_seed() != Some(rng_seed)
-                    || host.transport.mission_sim_config() != Some(sim_config)
-                    || host.transport.speech_timing_locale() != speech_timing_locale.as_deref()
+                let transport = &mut self.host.transport;
+                if transport.mission_sim_config() != Some(sim_config)
+                    || transport.speech_timing_locale() != speech_timing_locale.as_deref()
                 {
                     return Err(SessionProtocolFailure::MissionConfigChanged.into());
+                }
+                let changed_map = transport.mission_id() != Some(mission_id.as_str());
+                if (changed_map || transport.mission_seed() != Some(rng_seed))
+                    && !transport.accept_reconnect_mission(mission_id, rng_seed)
+                {
+                    return Err(SessionProtocolFailure::MissionConfigChanged.into());
+                }
+                if changed_map {
+                    let net = transport
+                        .net()
+                        .expect("reconnect retains admitted channels");
+                    net.set_gameplay_input_enabled(false);
+                    net.reset_campaign_modal_journal().map_err(|error| {
+                        channel_failure("failed to retire old mission modals", error)
+                    })?;
+                    return Err(MultiplayerSessionError::RebuildCampaignMission);
                 }
             }
             NetEvent::ContentOffer(offer) => {
@@ -2116,6 +2132,128 @@ mod tests {
         )
         .expect("network drain succeeds");
         assert!(!host.transport.reconnecting());
+    }
+
+    #[test]
+    fn reconnect_campaign_handoff_keeps_snapshot_queued_for_destination_assets() {
+        let (mut host, mut manager, mut assets, _, _) = network_drain_fixture();
+        let (channels, incoming, _outgoing, _, _) = NetChannels::new();
+        let session = robin_engine::multiplayer::MultiplayerSessionId([42; 32]);
+        channels.install_session_id(session).unwrap();
+        let kind = robin_engine::player_command::ModalKind::SherwoodReport;
+        channels
+            .modal_effect_admission()
+            .admit(std::slice::from_ref(&kind))
+            .unwrap();
+        channels.open_modal_instance(&kind).unwrap();
+        let mut config = robin_engine::engine::SimConfig::default();
+        config.coop.campaign = true;
+        host.transport = Default::default();
+        host.transport
+            .install_session(channels, PlayerId(1), "S01_Not_VL".into(), 7, config, None);
+        let welcome = || NetEvent::MissionConfig {
+            mission_id: "Sherwood".into(),
+            rng_seed: 42,
+            sim_config: config,
+            speech_timing_locale: None,
+        };
+        let mut drain = |host: &mut Host| {
+            drain_net_inputs(
+                host,
+                &mut manager,
+                123,
+                &mut super::super::runtime::reconciliation::NetworkReconciliation::default(),
+                &mut assets,
+                &mut RewindBuffer::new(),
+            )
+        };
+        incoming.send(welcome()).unwrap();
+        assert!(matches!(
+            drain(&mut host),
+            Err(MultiplayerSessionError::Protocol(_))
+        ));
+        for event in [
+            NetEvent::Disconnected,
+            NetEvent::AssignedLocalSeat(PlayerId(1)),
+            welcome(),
+            NetEvent::Reconnected,
+            NetEvent::InitialSnapshot {
+                frame: 0,
+                engine_bytes: vec![1, 2, 3],
+            },
+        ] {
+            incoming.send(event).unwrap();
+        }
+        assert!(matches!(
+            drain(&mut host),
+            Err(MultiplayerSessionError::RebuildCampaignMission)
+        ));
+        assert!(host.transport.reconnecting());
+        let retained = host.transport.net().unwrap();
+        assert_eq!(retained.session_id().unwrap(), session);
+        assert!(retained.current_modal_instance(&kind).is_err());
+        assert_eq!(host.transport.mission_id(), Some("Sherwood"));
+        assert_eq!(host.transport.mission_seed(), Some(42));
+        assert!(matches!(
+            host.transport.net().unwrap().try_recv_event(),
+            Ok(NetEvent::Reconnected)
+        ));
+        assert!(matches!(
+            host.transport.net().unwrap().try_recv_event(),
+            Ok(NetEvent::InitialSnapshot { frame: 0, .. })
+        ));
+        let mut campaign = Campaign::new();
+        let mut profiles = robin_engine::profiles::ProfileManager::new();
+        assert!(
+            super::super::reconnect_mission_start(&mut campaign, &profiles, &host.transport)
+                .is_err()
+        );
+        let index = campaign
+            .force_next_mission_by_name(&mut profiles, "Sherwood", "Sherwood", true)
+            .unwrap();
+        let start =
+            super::super::reconnect_mission_start(&mut campaign, &profiles, &host.transport)
+                .unwrap();
+        assert_eq!(start.mission_idx, index);
+        assert_eq!(campaign.current_mission_idx, Some(index));
+        assert_eq!(start.rng_seed, 42);
+    }
+
+    #[test]
+    fn reconnect_can_replace_unset_seed_once_without_rebuilding_the_same_level() {
+        let (mut host, mut manager, mut assets, _, _) = network_drain_fixture();
+        let (channels, incoming, _outgoing, _, _) = NetChannels::new();
+        let config = robin_engine::engine::SimConfig::default();
+        host.transport = Default::default();
+        host.transport
+            .install_session(channels, PlayerId(1), "S01_Not_VL".into(), 0, config, None);
+        let welcome = |rng_seed| NetEvent::MissionConfig {
+            mission_id: "S01_Not_VL".into(),
+            rng_seed,
+            sim_config: config,
+            speech_timing_locale: None,
+        };
+        incoming.send(NetEvent::Disconnected).unwrap();
+        incoming.send(NetEvent::Reconnected).unwrap();
+        incoming.send(welcome(42)).unwrap();
+        let mut drain = |host: &mut Host| {
+            drain_net_inputs(
+                host,
+                &mut manager,
+                123,
+                &mut super::super::runtime::reconciliation::NetworkReconciliation::default(),
+                &mut assets,
+                &mut RewindBuffer::new(),
+            )
+        };
+        drain(&mut host).unwrap();
+        assert_eq!(host.transport.mission_seed(), Some(42));
+        assert!(host.transport.reconnecting());
+        incoming.send(welcome(43)).unwrap();
+        assert!(matches!(
+            drain(&mut host),
+            Err(MultiplayerSessionError::Protocol(_))
+        ));
     }
 
     #[test]

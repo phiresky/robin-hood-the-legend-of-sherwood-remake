@@ -259,7 +259,13 @@ impl MissionBootstrap {
         // Playback pins its frame-0 save markers in TimelineRuntime and replays
         // load-back records from those immutable snapshots. It must not create
         // a live disk Restart save or replace the user's previous recovery point.
-        if !playing_back && !self.game.is_sherwood && args.config.capture.map_output.is_none() {
+        // A reconnect bootstrap only prepares assets. The host's replacement
+        // snapshot has not arrived yet, so it cannot produce a local save.
+        if !self.host.transport.reconnecting()
+            && !playing_back
+            && !self.game.is_sherwood
+            && args.config.capture.map_output.is_none()
+        {
             let campaign = self.loaded.engine.campaign();
             let mission_id = current_mission_id(campaign, &self.loaded.assets.profile_manager);
             self.restart_save = match callbacks.save_manager.write_restart_save_background(
@@ -795,6 +801,7 @@ impl MultiplayerSetupFailurePolicy {
 struct MultiplayerSessionEntry<'a> {
     campaign: &'a crate::multiplayer::MultiplayerCampaignSession,
     failure_policy: MultiplayerSetupFailurePolicy,
+    resumed_peer: Option<crate::host::HostTransport>,
 }
 
 impl InteractiveLoadStage {
@@ -811,6 +818,7 @@ impl InteractiveLoadStage {
         let MultiplayerSessionEntry {
             campaign: multiplayer_campaign,
             failure_policy: multiplayer_setup_failure_policy,
+            resumed_peer,
         } = multiplayer;
         let super::MissionStart {
             mission_idx,
@@ -839,7 +847,15 @@ impl InteractiveLoadStage {
         .map_err(MissionError::application)?;
         install_pending_lua_session(&mut host, args)?;
         install_cold_save_lua_session(&mut host, args, cold_save_lua)?;
-        if let Some(code) = multiplayer_setup_failure_policy.resolve(
+        if let Some(transport) = resumed_peer {
+            // Keep the authenticated channel and its queued InitialSnapshot.
+            // Reconnecting again here could allocate another seat.
+            if transport.mission_id() != Some(&mission_id) || !transport.reconnecting() {
+                return Err(MissionError::frame("invalid campaign reconnect handoff"));
+            }
+            host.transport = transport;
+            host.effects.bind_remote_modal_session();
+        } else if let Some(code) = multiplayer_setup_failure_policy.resolve(
             setup_multiplayer_session(
                 &mut host,
                 args,
@@ -1162,6 +1178,10 @@ impl BuiltInteractiveMission {
         self.mission.run(&mut services).await
     }
 
+    pub(super) fn take_reconnecting_peer(&mut self) -> crate::host::HostTransport {
+        std::mem::take(&mut self.mission.runtime.world.host_phase().host.transport)
+    }
+
     pub(super) fn finish(mut self, result: Result<GameCode, MissionError>) -> MissionOutcome {
         self.mission
             .runtime
@@ -1461,6 +1481,7 @@ impl InteractiveMissionBuilder {
         start: super::MissionStart,
         args: &crate::main_entry::MissionRequest,
         multiplayer_setup_failure_policy: MultiplayerSetupFailurePolicy,
+        resumed_peer: Option<crate::host::HostTransport>,
     ) -> InteractiveBuildOutcome {
         let super::MissionStart {
             mission_idx,
@@ -1577,6 +1598,7 @@ impl InteractiveMissionBuilder {
             MultiplayerSessionEntry {
                 campaign: &callbacks.multiplayer_campaign,
                 failure_policy: multiplayer_setup_failure_policy,
+                resumed_peer,
             },
             &campaign,
             profiles,

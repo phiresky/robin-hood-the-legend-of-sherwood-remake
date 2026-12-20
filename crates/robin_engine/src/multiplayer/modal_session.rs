@@ -620,6 +620,22 @@ impl NetChannels {
         self.try_recv_transport_event()
     }
 
+    /// The host starts a fresh modal journal on each campaign map. Retain
+    /// the authenticated roster, but never replay votes from the previous map.
+    pub fn reset_campaign_modal_journal(&self) -> Result<(), String> {
+        let mut sync = self
+            .modal_sync
+            .lock()
+            .map_err(|_| "modal state lock poisoned")?;
+        *sync = ModalSyncState {
+            session_id: sync.session_id,
+            required_players: sync.required_players,
+            player_names: std::mem::take(&mut sync.player_names),
+            ..Default::default()
+        };
+        Ok(())
+    }
+
     /// The admitted lobby roster must acknowledge story pages before the host closes them.
     pub fn set_modal_player_count(&self, count: u8) {
         assert!((1..=crate::coop::MAX_PLAYERS as u8).contains(&count));

@@ -679,8 +679,8 @@ pub(super) async fn run_client_io<T: ClientTransport>(
     }
     let WelcomeData {
         seat: your_seat,
-        mission_id,
-        mission_seed,
+        mut mission_id,
+        mut mission_seed,
         sim_config,
         speech_timing_locale,
         session_id,
@@ -767,6 +767,16 @@ pub(super) async fn run_client_io<T: ClientTransport>(
                 Ok(prelude) => {
                     match resolve_reconnect_prelude::<T>(prelude, admitted_offer.as_ref()).await {
                         Ok((new_session, welcome)) => {
+                            let metadata = match ClientSessionMetadata::from_welcome(
+                                &welcome,
+                                admitted_offer.clone(),
+                            ) {
+                                Ok(metadata) => metadata,
+                                Err(error) => {
+                                    let _ = incoming.send(NetEvent::Fatal(NetFatal::new(error)));
+                                    return;
+                                }
+                            };
                             let WelcomeData {
                                 seat: new_seat,
                                 mission_id: new_mission_id,
@@ -797,11 +807,14 @@ pub(super) async fn run_client_io<T: ClientTransport>(
                                 return;
                             }
                             tracing::info!(?new_seat, seed = new_seed, "client reconnected");
-                            // Reconnect validation proved the published identity is unchanged.
+                            // A later reconnect must compare against this admission, including
+                            // when a campaign returns to an earlier mission with a new seed.
+                            mission_id.clone_from(&new_mission_id);
+                            mission_seed = new_seed;
+                            *slot(&slots.session_metadata) = Some(metadata);
                             if deliver_lifecycle(
                                 &incoming,
                                 [
-                                    NetEvent::Reconnected,
                                     NetEvent::AssignedLocalSeat(new_seat),
                                     NetEvent::MissionConfig {
                                         mission_id: new_mission_id,
@@ -809,6 +822,9 @@ pub(super) async fn run_client_io<T: ClientTransport>(
                                         sim_config: new_config,
                                         speech_timing_locale: new_speech_timing_locale,
                                     },
+                                    // Reconnected re-sends modal proposals. The new
+                                    // mission must retire the old journal first.
+                                    NetEvent::Reconnected,
                                 ],
                             )
                             .is_err()

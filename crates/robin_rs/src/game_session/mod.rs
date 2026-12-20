@@ -968,48 +968,140 @@ async fn run_mission_body(
 async fn run_mission_with_seed(
     window: &mut GameWindow,
     callbacks: &mut RustCallbacks,
-    campaign: Campaign,
+    mut campaign: Campaign,
     profiles: &engine_profiles::ProfileManager,
-    start: MissionStart,
+    mut start: MissionStart,
     args: &crate::main_entry::MissionRequest,
     multiplayer_setup_failure_policy: MultiplayerSetupFailurePolicy,
 ) -> MissionOutcome {
-    #[cfg(not(target_arch = "wasm32"))]
-    crate::diagnostic_context::begin_mission(
-        &campaign.missions[start.mission_idx]
-            .profile(profiles)
-            .mission_filename,
-        args,
-    );
-    let outcome = match InteractiveMissionBuilder::build(
-        window,
-        callbacks,
-        campaign,
-        profiles,
-        start,
-        args,
-        multiplayer_setup_failure_policy,
-    )
-    .await
-    {
-        InteractiveBuildOutcome::Ready(mut mission) => {
-            let result = mission.run(window, callbacks, profiles, args).await;
-            mission.finish(result)
+    let mut resumed_peer = None;
+    loop {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::diagnostic_context::begin_mission(
+            &campaign.missions[start.mission_idx]
+                .profile(profiles)
+                .mission_filename,
+            args,
+        );
+        let mut handoff = None;
+        let outcome = match InteractiveMissionBuilder::build(
+            window,
+            callbacks,
+            campaign,
+            profiles,
+            start,
+            args,
+            multiplayer_setup_failure_policy,
+            resumed_peer.take(),
+        )
+        .await
+        {
+            InteractiveBuildOutcome::Ready(mut mission) => {
+                let result = mission.run(window, callbacks, profiles, args).await;
+                if matches!(
+                    result,
+                    Err(MissionError::Session(
+                        multiplayer::MultiplayerSessionError::RebuildCampaignMission
+                    ))
+                ) {
+                    handoff = Some(mission.take_reconnecting_peer());
+                }
+                mission.finish(result)
+            }
+            InteractiveBuildOutcome::Finished(outcome) => outcome,
+        };
+        #[cfg(target_arch = "wasm32")]
+        let outcome = {
+            let mut outcome = outcome;
+            if let Err(error) = crate::replay_archive::retire_browser_mission().await {
+                outcome.result = Err(MissionError::replay(format!(
+                    "retire browser replay: {error:#}"
+                )));
+                outcome.transition = None;
+            }
+            outcome
+        };
+        let Some(transport) = handoff else {
+            return outcome;
+        };
+        if !matches!(
+            outcome.result,
+            Err(MissionError::Session(
+                multiplayer::MultiplayerSessionError::RebuildCampaignMission
+            ))
+        ) {
+            return outcome;
         }
-        InteractiveBuildOutcome::Finished(outcome) => outcome,
-    };
-    #[cfg(target_arch = "wasm32")]
-    let outcome = {
         let mut outcome = outcome;
-        if let Err(error) = crate::replay_archive::retire_browser_mission().await {
-            outcome.result = Err(MissionError::replay(format!(
-                "retire browser replay: {error:#}"
-            )));
-            outcome.transition = None;
+        if args.replay.is_some()
+            || args.replay_data.is_some()
+            || args.content.custom_mission.is_some()
+            || args.content.pending_distributed_mod.is_some()
+            || args.content.pending_lua_mission.is_some()
+            || args.content.resolved_mission_assets.is_some()
+        {
+            outcome.result = Err(MissionError::frame(
+                "campaign reconnect cannot replace pinned mission content",
+            ));
+            return outcome;
         }
-        outcome
+        match reconnect_mission_start(&mut outcome.campaign, profiles, &transport) {
+            Ok(next) => start = next,
+            Err(error) => {
+                outcome.result = Err(error);
+                return outcome;
+            }
+        }
+        campaign = outcome.campaign;
+        resumed_peer = Some(transport);
+    }
+}
+
+/// Pick only a known built-in campaign level for asset preparation. The peer
+/// stays paused until the replacement engine passes snapshot validation.
+fn reconnect_mission_start(
+    campaign: &mut Campaign,
+    profiles: &engine_profiles::ProfileManager,
+    transport: &crate::host::HostTransport,
+) -> Result<MissionStart, MissionError> {
+    let (Some(name), Some(rng_seed), Some(sim_config)) = (
+        transport.mission_id(),
+        transport.mission_seed(),
+        transport.mission_sim_config(),
+    ) else {
+        return Err(MissionError::frame("missing reconnect mission context"));
     };
-    outcome
+    let mut targets = campaign
+        .missions
+        .iter()
+        .enumerate()
+        .filter_map(|(idx, mission)| {
+            let profile = profiles.missions.get(mission.profile_idx? as usize)?;
+            (profile.mission_filename == name
+                && profile.mission_type != engine_profiles::MissionType::Pseudo
+                && !name.eq_ignore_ascii_case("Impossible_mission"))
+            .then_some((idx, profile.location))
+        });
+    let Some((mission_idx, location)) = targets.next() else {
+        return Err(MissionError::frame(format!(
+            "unknown reconnect mission {name}"
+        )));
+    };
+    if targets.next().is_some() {
+        return Err(MissionError::frame(format!(
+            "ambiguous reconnect mission {name}"
+        )));
+    }
+    campaign.last_mission_idx = campaign.current_mission_idx;
+    campaign.current_mission_idx = Some(mission_idx);
+    campaign.next_mission_idx = None;
+    campaign.snapshot_preselected_with_simulation(rng_seed, sim_config);
+    Ok(MissionStart {
+        mission_idx,
+        location,
+        rng_seed,
+        sim_config,
+    })
 }
 
 #[cfg(test)]

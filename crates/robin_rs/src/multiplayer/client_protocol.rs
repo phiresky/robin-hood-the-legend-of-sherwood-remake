@@ -258,6 +258,39 @@ mod tests {
 
     #[cfg_attr(not(target_arch = "wasm32"), test)]
     #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+    fn reconnect_accepts_campaign_handoff_and_initial_seed_publication() {
+        let HandshakeAction::Welcome(mut expected) =
+            ClientHandshake::new("endpoint-key".into(), None)
+                .receive(Some(welcome()))
+                .unwrap()
+        else {
+            panic!("expected Welcome")
+        };
+        expected.mission_seed = 0;
+        let mut next = expected.clone();
+        next.mission_seed = 42;
+        let check = |old: &WelcomeData, new: &WelcomeData| {
+            validate_reconnect_state(old.reconnect_identity(), new.reconnect_identity())
+        };
+        assert!(check(&expected, &next).is_ok());
+        next.mission_id = "Sherwood".into();
+        assert!(check(&expected, &next).is_err());
+        expected.sim_config.coop.campaign = true;
+        next.sim_config = expected.sim_config;
+        expected.mission_seed = 7;
+        assert!(check(&expected, &next).is_ok());
+        next.seat = PlayerId(2);
+        assert!(check(&expected, &next).is_err());
+        next.seat = expected.seat;
+        next.session_id = MultiplayerSessionId([3; 32]);
+        assert!(check(&expected, &next).is_err());
+        next.session_id = expected.session_id;
+        next.mission_id = "../Sherwood".into();
+        assert!(check(&expected, &next).is_err());
+    }
+
+    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     fn reconnect_rejects_each_authoritative_metadata_change() {
         let HandshakeAction::Welcome(expected) = ClientHandshake::new("endpoint-key".into(), None)
             .receive(Some(welcome()))
@@ -554,7 +587,7 @@ pub(super) fn validate_reconnect_content(
     Err(MultiplayerError::ContentMismatch(message.into()))
 }
 
-/// The authoritative Welcome identity a reconnect must reproduce exactly.
+/// Session identity and the last host-authored mission context.
 #[derive(Debug, Clone)]
 pub(super) struct ReconnectIdentity<'a> {
     pub(super) seat: PlayerId,
@@ -567,7 +600,7 @@ pub(super) struct ReconnectIdentity<'a> {
 
 #[cfg(test)]
 impl WelcomeData {
-    /// Borrow the fields a reconnect Welcome must repeat unchanged.
+    /// Borrow the fields evaluated during reconnect admission.
     pub(super) fn reconnect_identity(&self) -> ReconnectIdentity<'_> {
         ReconnectIdentity {
             seat: self.seat,
@@ -600,9 +633,13 @@ pub(super) fn validate_reconnect_state(
         speech_timing_locale,
         session_id,
     } = actual;
+    // A campaign can move on while its client is offline. A zero seed is
+    // also used before the host publishes its first mission's RNG state.
+    let campaign_transition = expected_config.coop.campaign && mission_id != expected_mission_id;
     if seat != expected_seat
-        || mission_id != expected_mission_id
-        || seed != expected_seed
+        || robin_engine::multiplayer::validate_mission_id(mission_id).is_err()
+        || (!campaign_transition && mission_id != expected_mission_id)
+        || (!campaign_transition && expected_seed != 0 && seed != expected_seed)
         || config != expected_config
         || speech_timing_locale != expected_speech_timing_locale
         || session_id != expected_session_id
