@@ -5,9 +5,11 @@ Use the full report ID for deduplication. Row numbers below refer to this snapsh
 For the next pass, compare IDs across the database and backups, including reports
 from older builds. Check the build before attributing a regression to this branch.
 
-The VPS runs retention release `6c674f022` (schema 8) since 2026-12-20.
-All 114 live payloads matched the pre-deploy snapshot. No automatic expiry.
-Monitor the 512 MiB storage cap. The operator list shows only the latest 100.
+The VPS runs retention release `c145b55ae` (schema 8) since 2026-12-20.
+All 114 live payloads matched the pre-deploy snapshot. Reports have no
+automatic expiry or aggregate quota. Monitor free space for the database and
+backups. The 100 MiB per-report limit and hourly rate limits remain in force.
+The operator list shows only the latest 100.
 Recovered historical uploads stay in the private archive.
 
 ## Coverage
