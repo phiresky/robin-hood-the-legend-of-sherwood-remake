@@ -2405,20 +2405,19 @@ existing operator bearer token protects list, detail and deletion endpoints:
 `GET /api/v1/operator/diagnostics/{report_id}`, and
 `DELETE /api/v1/operator/diagnostics/{report_id}`.
 The latest 100 reports are listed. Identical compressed bytes share a receipt, allowing
-safe retries. Admission limits are 10 reports per IP/hour, 100 globally/hour,
-100 MiB compressed per complete report, and 512 MiB total stored payload. The
-native client compresses JSON with zstd; browsers use their built-in gzip
-`CompressionStream`. Compression happens before upload and size validation.
-The VPS stores the original compressed bytes and counts that size toward its
-storage budget. The server never decompresses diagnostic reports, either on
-submission or download, and there is no decoded-size or decompression-memory limit.
+safe retries. Admission limits are 10 reports per IP/hour, 100 globally/hour and
+100 MiB compressed per complete report. The native client compresses JSON with
+zstd. Browsers use their built-in gzip `CompressionStream`. Both clients compress
+reports before upload and size validation. The VPS stores the original compressed
+bytes and never decompresses them during submission or download. The server
+imposes no decoded-size or decompression-memory limit.
 Kind and build metadata come from client-supplied headers and are untrusted.
 The detail endpoint downloads the original compressed attachment without
 Content-Encoding, so browsers preserve its compression. Receipts hash the exact
 uploaded bytes. Legacy uncompressed entries remain downloadable as JSON.
 The VPS retains bug, panic and fatal error reports indefinitely unless an
-operator explicitly deletes them. If a new upload would exceed the total
-storage limit, the VPS rejects it and preserves all existing reports.
+operator explicitly deletes them. There is no aggregate storage quota. Monitor
+free disk space for the database and its backups.
 
 Deployment requires database migrations 0003–0005 and a matching schema-version-5
 VPS release. Existing nginx and Cloudflare API routing covers the new endpoints.
