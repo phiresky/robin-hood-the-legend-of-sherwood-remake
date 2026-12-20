@@ -57,7 +57,7 @@ fn snapshots_are_pure_and_recording_boundaries_are_explicit() {
         17,
         game.mission_assets().unwrap().clone(),
         "snapshot".into(),
-        required_save_provenance(&host, &engine, 17, Some(&profiles)).unwrap(),
+        required_save_provenance(&host, &game, &engine, 17, Some(&profiles)).unwrap(),
     )
     .unwrap();
     let mut restart =
@@ -108,7 +108,7 @@ fn snapshots_are_pure_and_recording_boundaries_are_explicit() {
             17,
             game.mission_assets().unwrap().clone(),
             name.into(),
-            required_save_provenance(&host, &engine, 17, Some(&profiles)).unwrap(),
+            required_save_provenance(&host, &game, &engine, 17, Some(&profiles)).unwrap(),
         )
         .unwrap();
         recording.attach_save_boundary(&mut completed).unwrap();
@@ -205,7 +205,7 @@ fn unarchived_save_boundary_keeps_the_runtime_marker_lane() {
         17,
         game.mission_assets().unwrap().clone(),
         "snapshot".into(),
-        required_save_provenance(&host, &engine, 17, Some(&profiles)).unwrap(),
+        required_save_provenance(&host, &game, &engine, 17, Some(&profiles)).unwrap(),
     )
     .unwrap();
     recording.attach_save_boundary(&mut save).unwrap();
@@ -575,7 +575,8 @@ fn failed_session_restart_capture_invalidates_previous_checkpoint() {
 #[test]
 fn save_provenance_owns_identity_and_requires_an_active_profile() {
     let (engine, _, profiles, host) = fresh_save_session("Robin 雪");
-    let captured = required_save_provenance(&host, &engine, 17, Some(&profiles)).unwrap();
+    let game = game_for_save(&profiles, 17);
+    let captured = required_save_provenance(&host, &game, &engine, 17, Some(&profiles)).unwrap();
     assert_eq!(
         captured,
         SaveProvenance::new("Mission 17".into(), 0, "Robin 雪".into()).unwrap()
@@ -587,7 +588,7 @@ fn save_provenance_owns_identity_and_requires_an_active_profile() {
         .unwrap();
     assert_eq!(captured.player_name, "Robin 雪");
     assert_eq!(
-        required_save_provenance(&host, &engine, 17, Some(&profiles))
+        required_save_provenance(&host, &game, &engine, 17, Some(&profiles))
             .unwrap()
             .player_name,
         "Renamed Robin"
@@ -597,7 +598,8 @@ fn save_provenance_owns_identity_and_requires_an_active_profile() {
         .application_context()
         .active_profile_snapshot()
         .unwrap_err();
-    let error = required_save_provenance(&scratch, &engine, 17, Some(&profiles)).unwrap_err();
+    let error =
+        required_save_provenance(&scratch, &game, &engine, 17, Some(&profiles)).unwrap_err();
     assert_eq!(error.to_string(), "save requires an active player profile");
     assert!(format!("{error:#}").contains(&expected));
 }
@@ -1062,7 +1064,7 @@ fn unavailable_history_keeps_a_local_unranked_continuation() {
         17,
         game.mission_assets().unwrap().clone(),
         "snapshot".into(),
-        required_save_provenance(&host, &engine, 17, Some(&profiles)).unwrap(),
+        required_save_provenance(&host, &game, &engine, 17, Some(&profiles)).unwrap(),
     )
     .unwrap();
     recording.attach_save_boundary(&mut save).unwrap();
@@ -1193,4 +1195,57 @@ fn stale_save_mission_id_cannot_replace_a_valid_continue_slot() {
     );
     assert_eq!(std::fs::read(manager.save_path(index)).unwrap(), before);
     assert_eq!(manager.get(index).unwrap().mission_id, 17);
+}
+
+#[test]
+fn stale_world_descriptor_cannot_replace_continue_or_queue_an_autosave() {
+    use crate::autosave::{AutosaveCoordinator, AutosaveRequest};
+
+    let root = tempfile::tempdir().unwrap();
+    let (engine, _, profiles, mut host) = fresh_save_session("Transition");
+    let game = game_for_save(&profiles, 17);
+    let mut manager = SaveGameManager::new(root.path().to_string_lossy().into_owned());
+    manager
+        .write_continue_save(&mut host, &game, &engine, 17, Some(&profiles), None)
+        .unwrap();
+    let index = manager.find_by_filename(special_slots::CONTINUE).unwrap();
+    let before = std::fs::read(manager.save_path(index)).unwrap();
+
+    let mut autosaves = AutosaveCoordinator::default();
+    let reason = autosaves.plan(true, true, 17, 0, false, false).unwrap();
+    for (mission, map) in [("Mission_1", "Map_17"), ("Mission_17", "Map_1")] {
+        let mut stale = Game::default();
+        stale
+            .set_mission_assets(
+                robin_engine::mission_assets::MissionAssetDescriptor::built_in(mission, map, map)
+                    .unwrap(),
+            )
+            .unwrap();
+        let err = manager
+            .write_continue_save(&mut host, &stale, &engine, 17, Some(&profiles), None)
+            .unwrap_err();
+        assert!(
+            err.to_string().contains("does not match active profile"),
+            "{err:#}"
+        );
+        assert_eq!(std::fs::read(manager.save_path(index)).unwrap(), before);
+        let err = autosaves
+            .enqueue(
+                &manager,
+                AutosaveRequest {
+                    host: &host,
+                    game: &stale,
+                    engine: &engine,
+                    mission_id: 17,
+                    profiles: &profiles,
+                },
+                None,
+                reason,
+            )
+            .unwrap_err();
+        assert!(
+            err.to_string().contains("does not match active profile"),
+            "{err:#}"
+        );
+    }
 }

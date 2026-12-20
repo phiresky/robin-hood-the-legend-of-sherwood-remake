@@ -710,7 +710,7 @@ impl SaveGameManager {
     ) -> Result<()> {
         // Invalidate the previous mission's checkpoint even if capture fails.
         self.session_restart = None;
-        let provenance = required_save_provenance(host, engine, mission_id, profiles)?;
+        let provenance = required_save_provenance(host, game, engine, mission_id, profiles)?;
         let mut header = SaveHeader::new(
             mission_id,
             game.mission_assets().map_err(anyhow::Error::msg)?.clone(),
@@ -806,7 +806,7 @@ fn capture_save(capture: SaveCapture<'_>, display_text: String) -> Result<GameSa
         profiles,
         ..
     } = capture;
-    let provenance = required_save_provenance(host, engine, mission_id, profiles)?;
+    let provenance = required_save_provenance(host, game, engine, mission_id, profiles)?;
     let mut save = GameSaveFile::capture_with_game(
         engine,
         host,

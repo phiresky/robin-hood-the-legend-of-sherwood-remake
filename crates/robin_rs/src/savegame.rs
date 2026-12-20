@@ -351,8 +351,9 @@ impl SaveGame {
     }
 }
 
-fn required_save_provenance(
+pub(crate) fn required_save_provenance(
     host: &Host,
+    game: &crate::game::Game,
     engine: &Engine,
     mission_id: u32,
     profiles: Option<&ProfileManager>,
@@ -379,6 +380,19 @@ fn required_save_provenance(
         mission_profile.id == mission_id,
         "save request mission ID {mission_id} differs from active mission ID {}; refusing to label another mission's snapshot",
         mission_profile.id,
+    );
+    // During transitions the campaign can already point at the next mission
+    // while the loaded world still belongs to the previous one. Require the
+    // same descriptor match as a cold load before publishing any snapshot.
+    let descriptor = game.mission_assets().map_err(anyhow::Error::msg)?;
+    anyhow::ensure!(
+        descriptor.mission_basename == mission_profile.mission_filename
+            && descriptor.proto_level_filename == mission_profile.proto_level_filename,
+        "save mission descriptor {}/{} does not match active profile {}/{}",
+        descriptor.mission_basename,
+        descriptor.proto_level_filename,
+        mission_profile.mission_filename,
+        mission_profile.proto_level_filename,
     );
     let mission_name = if mission_profile.mission_name.trim().is_empty() {
         if mission_profile.mission_filename.trim().is_empty() {

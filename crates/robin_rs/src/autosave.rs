@@ -8,7 +8,7 @@
 
 use crate::game::Game;
 use crate::host::Host;
-use crate::save_file::{GameSaveFile, SaveProvenance, Thumbnail};
+use crate::save_file::{GameSaveFile, Thumbnail};
 #[cfg(all(test, not(target_arch = "wasm32")))]
 pub(crate) use crate::savegame::autosave_store::payload_exists;
 use crate::savegame::autosave_store::*;
@@ -287,13 +287,14 @@ impl AutosaveCoordinator {
             .filter(|planned| planned.mission_id == mission_id && planned.reason == reason)
             .context("autosave enqueue did not match the current schedule decision")?;
         let filename = self.next_unique_filename(manager)?;
-        let display_text = mission_display_name(engine, mission_id, profiles)?;
-        let (player_id, player_name) = host
-            .application_context()
-            .with_active_profile(|player| (player.id, player.name.clone()))
-            .map_err(anyhow::Error::msg)
-            .context("autosave requires an active player profile")?;
-        let provenance = SaveProvenance::new(display_text.clone(), player_id, player_name)?;
+        let provenance = crate::savegame::required_save_provenance(
+            host,
+            game,
+            engine,
+            mission_id,
+            Some(profiles),
+        )?;
+        let display_text = provenance.mission_name.clone();
         let mut payload = GameSaveFile::capture_with_game(
             engine,
             host,
@@ -419,25 +420,6 @@ fn current_unix_timestamp() -> Result<u64> {
         .duration_since(web_time::UNIX_EPOCH)
         .context("autosave clock is before the Unix epoch")
         .map(|duration| duration.as_secs())
-}
-
-fn mission_display_name(
-    engine: &Engine,
-    mission_id: u32,
-    profiles: &ProfileManager,
-) -> Result<String> {
-    let mission = engine
-        .campaign()
-        .get_mission(mission_id, profiles)
-        .with_context(|| format!("autosave mission ID {mission_id} is absent from the campaign"))?;
-    let profile = mission.profile(profiles);
-    if !profile.mission_name.trim().is_empty() {
-        return Ok(profile.mission_name.clone());
-    }
-    if !profile.mission_filename.trim().is_empty() {
-        return Ok(profile.mission_filename.clone());
-    }
-    bail!("autosave mission ID {mission_id} has neither a display name nor a filename")
 }
 
 fn metadata_from_payload(
