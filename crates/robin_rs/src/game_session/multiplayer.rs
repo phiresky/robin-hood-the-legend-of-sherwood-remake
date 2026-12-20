@@ -5,7 +5,9 @@
 use super::runtime::TimelineFrame;
 use crate::host::Host;
 use crate::rewind::RewindBuffer;
-use robin_engine::engine::{Engine, LevelAssets};
+use robin_engine::engine::{
+    Ambiance, Engine, LevelAssets, SnapshotGridComponent, SnapshotRestoreError,
+};
 use robin_engine::engine_manager as engine_manager_api;
 use robin_engine::player_command::PlayerCommand;
 use robin_engine::player_command::PlayerInput;
@@ -25,6 +27,34 @@ pub(crate) enum MultiplayerAdmissionEvent {
 
 fn canonicalize_player_input_order(inputs: &mut Vec<PlayerInput>) {
     inputs.sort_by_key(|input| input.player_id.0);
+}
+
+fn incompatible_snapshot(
+    frame: u32,
+    host: Ambiance,
+    client: Ambiance,
+    source: SnapshotRestoreError,
+) -> SessionProtocolFailure {
+    if host != client
+        && matches!(
+            source,
+            SnapshotRestoreError::FastGridLengthMismatch {
+                component: SnapshotGridComponent::Sectors,
+                ..
+            }
+        )
+    {
+        SessionProtocolFailure::ShadowSectorMismatch {
+            frame,
+            host,
+            client,
+            source,
+        }
+    } else if frame == 0 {
+        SessionProtocolFailure::InitialSnapshotIncompatible(source)
+    } else {
+        SessionProtocolFailure::SnapshotIncompatible { frame, source }
+    }
 }
 
 /// Why an authoritative multiplayer mission session failed.
@@ -97,6 +127,16 @@ pub(crate) enum SessionProtocolFailure {
         frame: u32,
         #[source]
         source: robin_engine::engine::SnapshotRestoreError,
+    },
+    #[error(
+        "multiplayer: incompatible shadow sectors at frame {frame}. The host started with {host:?} ambience and the client with {client:?}. Match the mission files and ambience mods on both machines. {source}"
+    )]
+    ShadowSectorMismatch {
+        frame: u32,
+        host: Ambiance,
+        client: Ambiance,
+        #[source]
+        source: SnapshotRestoreError,
     },
     #[error("multiplayer snapshot transition payload is invalid: {0}")]
     TransitionPayload(#[source] serde_json::Error),
@@ -727,6 +767,7 @@ impl NetDrain<'_> {
                     }
                     .into());
                 }
+                let host_ambiance = snapshot.initial_mission_ambiance();
                 match Engine::adopt_authoritative_snapshot(snapshot, self.assets.as_ref()) {
                     Ok(adopted_engine) => {
                         self.manager.engine = adopted_engine;
@@ -759,10 +800,12 @@ impl NetDrain<'_> {
                         self.rewrote_sim_state = true;
                     }
                     Err(error) => {
-                        return Err(SessionProtocolFailure::SnapshotIncompatible {
+                        return Err(incompatible_snapshot(
                             frame,
-                            source: error,
-                        }
+                            host_ambiance,
+                            self.manager.engine.initial_mission_ambiance(),
+                            error,
+                        )
                         .into());
                     }
                 }
@@ -819,6 +862,7 @@ impl NetDrain<'_> {
                     {
                         return Err(SessionProtocolFailure::InitialSpellforgeAttach(error).into());
                     }
+                    let host_ambiance = snapshot.initial_mission_ambiance();
                     match Engine::adopt_authoritative_snapshot(snapshot, self.assets.as_ref()) {
                         Ok(adopted) => {
                             self.manager.engine = adopted;
@@ -851,9 +895,13 @@ impl NetDrain<'_> {
                             }
                         }
                         Err(error) => {
-                            return Err(
-                                SessionProtocolFailure::InitialSnapshotIncompatible(error).into()
-                            );
+                            return Err(incompatible_snapshot(
+                                frame,
+                                host_ambiance,
+                                self.manager.engine.initial_mission_ambiance(),
+                                error,
+                            )
+                            .into());
                         }
                     }
                 }
@@ -1613,7 +1661,9 @@ mod tests {
     use crate::multiplayer::{NetChannels, NetEvent, NetOutbound};
     use crate::rewind::RewindBuffer;
     use robin_engine::campaign::Campaign;
-    use robin_engine::engine::{Engine, LevelAssets};
+    use robin_engine::engine::{
+        Ambiance, Engine, LevelAssets, SnapshotGridComponent, SnapshotRestoreError,
+    };
     use robin_engine::engine_manager::EngineManager;
     use robin_engine::player_command::{PlayerCommand, PlayerId, PlayerInput};
     use robin_engine::sim_timeline::RestorePolicy;
@@ -2578,6 +2628,25 @@ mod tests {
                 manager.engine.encode_native_snapshot()
             );
         }
+    }
+
+    #[test]
+    fn incompatible_shadow_grid_explains_the_host_and_client_settings() {
+        use super::{SessionProtocolFailure, incompatible_snapshot};
+        let source = SnapshotRestoreError::FastGridLengthMismatch {
+            component: SnapshotGridComponent::Sectors,
+            snapshot_len: 324,
+            level_len: 346,
+        };
+        let report =
+            incompatible_snapshot(0, Ambiance::Day, Ambiance::Night, source.clone()).to_string();
+        for detail in ["Day", "Night", "324", "346", "ambience mods"] {
+            assert!(report.contains(detail), "{report}");
+        }
+        assert!(matches!(
+            incompatible_snapshot(25, Ambiance::Day, Ambiance::Day, source),
+            SessionProtocolFailure::SnapshotIncompatible { frame: 25, .. }
+        ));
     }
 
     #[test]
