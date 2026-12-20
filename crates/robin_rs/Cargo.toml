@@ -51,7 +51,7 @@ bytemuck = { workspace = true, features = ["derive"] }
 clap = { workspace = true, features = ["derive"] }
 # Playback needs demuxing/decoding, scaling, and resampling—not device capture
 # or filter graphs, whose native dependencies also burden isolated workers.
-ffmpeg-next = { version = "9", optional = true, default-features = false, features = ["format", "software-resampling", "software-scaling"] }
+ffmpeg-next = { version = "9.1", optional = true, default-features = false, features = ["format", "software-resampling", "software-scaling"] }
 png.workspace = true
 bitcode.workspace = true
 zstd.workspace = true
