@@ -238,7 +238,7 @@ mod tests {
         let record = |campaign: &mut Campaign, mission| {
             campaign.record_mission_attempt(
                 mission,
-                robin_engine::campaign_history::MissionAttemptOutcome::Failed,
+                robin_engine::campaign_history::MissionAttemptOutcome::Lost,
                 Some(100),
                 Some(0xbeef),
                 70,
