@@ -293,7 +293,7 @@ impl Picture {
     /// Tight bounds `(x_min, y_min, width, height)` of the non-transparent
     /// region of a 16-bit (RGB565 or RGB15) picture, using the engine's
     /// `0x07C0` color key. Returns `None` for other formats or if the image
-    /// is fully transparent.
+    /// is fully transparent or its rows are incomplete.
     ///
     /// This is the auto-crop step used when packing sprites: it scans for
     /// pixels `!= 0x07C0` and records the offset plus the tight
@@ -306,7 +306,9 @@ impl Picture {
         }
         let w = self.width as usize;
         let h = self.height as usize;
-        if self.data.len() < w * h * 2 || w == 0 || h == 0 {
+        let pitch = self.pitch as usize;
+        // The last row may end immediately after its pixels, without padding.
+        if w == 0 || h == 0 || pitch < w * 2 || self.data.len() < (h - 1) * pitch + w * 2 {
             return None;
         }
         const KEY: u16 = 0x07C0;
@@ -315,7 +317,7 @@ impl Picture {
         let mut x_max = 0usize;
         let mut y_max = 0usize;
         for y in 0..h {
-            let row = y * w * 2;
+            let row = y * pitch;
             for x in 0..w {
                 let off = row + x * 2;
                 let px = u16::from_le_bytes([self.data[off], self.data[off + 1]]);
@@ -1388,6 +1390,28 @@ mod tests {
         assert_eq!(SixteenPacking::from_u32(1).unwrap(), SixteenPacking::Zip);
         assert_eq!(SixteenPacking::from_u32(2).unwrap(), SixteenPacking::Bzip);
         assert!(SixteenPacking::from_u32(99).is_err());
+    }
+
+    #[test]
+    fn opaque_bounds_16_respects_the_row_pitch() {
+        let mut picture = Picture {
+            width: 2,
+            height: 2,
+            pitch: 8,
+            pixel_format: PixelFormat::Rgb16,
+            data: vec![
+                0xc0, 0x07, 0xc0, 0x07, // Transparent first row
+                0x00, 0x00, 0x00, 0x00, // Padding must not count as opaque pixels
+                0xc0, 0x07, 0x34, 0x12, // Only the bottom right pixel is opaque
+            ],
+            palette: None,
+        };
+        assert_eq!(picture.opaque_bounds_16(), Some((1, 1, 1, 1)));
+        picture.pitch = 3;
+        assert_eq!(picture.opaque_bounds_16(), None);
+        picture.pitch = 8;
+        picture.data.pop();
+        assert_eq!(picture.opaque_bounds_16(), None);
     }
 
     #[test]
