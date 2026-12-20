@@ -1047,15 +1047,16 @@ impl NetDrain<'_> {
             let rollback_start = web_time::Instant::now();
             let mut reconstructed_stories = Vec::new();
             let resolves_live_sound = host.audio.resolves_live_sound;
-            if let Some((new_engine, mut telemetry)) = rewind_from_recent_timeline_history(
-                effective_frame,
-                assets,
-                rewind_buffer,
-                earliest,
-                late_input_count,
-                resolves_live_sound,
-                &mut reconstructed_stories,
-            ) {
+            let mut corrected = if let Some((new_engine, mut telemetry)) =
+                rewind_from_recent_timeline_history(
+                    effective_frame,
+                    assets,
+                    rewind_buffer,
+                    earliest,
+                    late_input_count,
+                    resolves_live_sound,
+                    &mut reconstructed_stories,
+                ) {
                 telemetry.total = rollback_start.elapsed();
                 tracing::info!(
                     path = telemetry.path,
@@ -1072,9 +1073,8 @@ impl NetDrain<'_> {
                     replay_tick_us = telemetry.replay_tick.as_micros(),
                     "multiplayer rollback timing"
                 );
-                manager.engine = new_engine;
                 self.rollback_telemetry = Some(telemetry);
-                self.rewrote_sim_state = true;
+                new_engine
             } else if let Some(new_engine) = {
                 reconstructed_stories.clear();
                 rewind_buffer.rewind_to_corrected_observe(
@@ -1116,10 +1116,9 @@ impl NetDrain<'_> {
                     total_us = telemetry.total.as_micros(),
                     "multiplayer rollback timing"
                 );
-                manager.engine = new_engine;
                 rewind_buffer.truncate_recent_after(earliest);
                 self.rollback_telemetry = Some(telemetry);
-                self.rewrote_sim_state = true;
+                new_engine
             } else {
                 let reason = format!(
                     "multiplayer rollback failed: accepted {late_input_count} late input(s) from frame {earliest}, but retained history cannot reconstruct frame {effective_frame}"
@@ -1143,7 +1142,37 @@ impl NetDrain<'_> {
                     .push(MultiplayerAdmissionEvent::Disconnected);
                 tracing::warn!(%reason, "multiplayer: waiting for authoritative rollback recovery");
                 return Ok(());
+            };
+
+            // The input journal replays ApplyQuitMissionUpdates, but the
+            // debriefing applies eligibility afterwards, outside that journal.
+            // Re-evaluate only a previously settled attempt, using its corrected
+            // results. Do not reopen the UI or repeat profile persistence.
+            if manager.engine.mission_achievement_promotion_attempted()
+                && !corrected.mission_achievement_promotion_attempted()
+                && corrected.mission_achievement_results().is_some()
+                && manager.engine.campaign().latest_mission_attempt_key()
+                    == corrected.campaign().latest_mission_attempt_key()
+            {
+                let context = host
+                    .session_achievement_eligibility()
+                    .map_err(|detail| {
+                        channel_failure("missing rollback achievement policy", detail)
+                    })?
+                    .promotion_context(true);
+                corrected
+                    .promote_mission_achievement_results(
+                        Default::default(),
+                        context,
+                        &assets.profile_manager,
+                    )
+                    .map_err(|detail| {
+                        channel_failure("rollback achievement promotion failed", detail)
+                    })?;
+                rewind_buffer.checkpoint_recent(effective_frame, &corrected);
             }
+            manager.engine = corrected;
+            self.rewrote_sim_state = true;
             if !local_is_peer {
                 let admission = host
                     .transport
@@ -2548,6 +2577,98 @@ mod tests {
                 replayed.encode_native_snapshot(),
                 manager.engine.encode_native_snapshot()
             );
+        }
+    }
+
+    #[test]
+    fn late_input_preserves_debriefing_achievement_promotion() {
+        use crate::session_achievement::{SessionAchievementEligibility, SessionExecutionMode};
+        use robin_engine::engine::SimulationFrameInput;
+        use robin_engine::game_operation::GameCode;
+        use robin_engine::replay::state_hash;
+        use std::sync::Arc;
+
+        for (dense, audio) in [(true, true), (true, false), (false, true), (false, false)] {
+            let (mut host, mut manager, mut assets, incoming, _outgoing) = network_drain_fixture();
+            host.audio.resolves_live_sound = audio;
+            let eligibility = SessionAchievementEligibility::from_launch(
+                &crate::main_entry::MissionRequest::default(),
+                SessionExecutionMode::Interactive,
+            );
+            host.bind_session_achievement_eligibility(eligibility)
+                .unwrap();
+            let level = Arc::make_mut(&mut assets);
+            Arc::make_mut(&mut level.profile_manager)
+                .missions
+                .push(Default::default());
+            let mut campaign = Campaign::default();
+            campaign.missions.push(robin_engine::mission::Mission {
+                profile_idx: Some(0),
+                ..Default::default()
+            });
+            campaign.current_mission_idx = Some(0);
+            manager.engine = Engine::new_for_test(800.0, 600.0, campaign, level).unwrap();
+
+            let update = PlayerInput::new(
+                PlayerId::HOST,
+                PlayerCommand::ApplyQuitMissionUpdates {
+                    exit_code: GameCode::LevelSucceeded,
+                    difficulty: Default::default(),
+                    completed_at_unix_seconds: Some(1),
+                    campaign_run_nonce: Some(42),
+                },
+            );
+            let input = SimulationFrameInput::new(vec![update.into()]).with_hourglass(false);
+            let mut rewind = RewindBuffer::new();
+            rewind.begin_frame(0, &manager.engine);
+            manager
+                .engine
+                .advance_frame(&assets, input.clone())
+                .unwrap();
+            rewind.end_frame_input(input);
+            let raw = state_hash(&manager.engine);
+            manager
+                .engine
+                .promote_mission_achievement_results(
+                    Default::default(),
+                    eligibility.promotion_context(true),
+                    &assets.profile_manager,
+                )
+                .unwrap()
+                .unwrap();
+            let settled = state_hash(&manager.engine);
+            assert_ne!(raw, settled);
+            if !dense {
+                rewind.clear_recent_checkpoints();
+            }
+            incoming
+                .send(NetEvent::Input {
+                    server_frame: 1,
+                    origin_frame: 0,
+                    target_frame: 0,
+                    input: PlayerInput::new(
+                        PlayerId::HOST,
+                        PlayerCommand::PerformOrientation {
+                            mouse_map: robin_engine::coordinates::MapPoint::new(278., 323.),
+                        },
+                    ),
+                })
+                .unwrap();
+            let drain = drain_net_inputs(
+                &mut host,
+                &mut manager,
+                1,
+                &mut Default::default(),
+                &mut assets,
+                &mut rewind,
+            )
+            .unwrap();
+            assert!(drain.rollback.is_some());
+            assert_eq!(state_hash(&manager.engine), settled);
+            let retained = rewind
+                .restore_recent(&assets, 1, RestorePolicy::Exact)
+                .unwrap();
+            assert_eq!(state_hash(&retained.engine), settled);
         }
     }
 

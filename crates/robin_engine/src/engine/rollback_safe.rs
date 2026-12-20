@@ -1738,6 +1738,16 @@ impl Engine {
             .promote_mission_achievement_results(policy, context, profiles)
     }
 
+    /// Whether settlement has already applied the session's achievement
+    /// policy to this mission. Rollback may reconstruct the raw attempt
+    /// without crossing that host-owned boundary.
+    pub fn mission_achievement_promotion_attempted(&self) -> bool {
+        self.inner
+            .mission_domain
+            .achievements
+            .history_promotion_attempted()
+    }
+
     /// Live deterministic achievement evidence for optional host HUDs.
     pub fn achievement_progress(&self) -> crate::achievement::AchievementProgressSnapshot {
         self.inner.achievement_progress()
