@@ -202,9 +202,6 @@ impl HeadlessMission {
             }
         }
 
-        if self.policy.auto_dismiss_modals && self.runtime.timeline.replay().playback().is_none() {
-            let _ = self.runtime.world.dismiss_pending_modals();
-        }
         self.runtime
             .timeline
             .lifecycle_mut()
@@ -365,6 +362,8 @@ impl HeadlessMission {
         Ok(result)
     }
 
+    // Post-initialize can enqueue popups after the previous frame's drain.
+    // Leave them queued until this point so their dismissals enter the replay.
     fn drain_headless_modals(
         &mut self,
         frame: &mut super::runtime::MissionFrame,
@@ -591,6 +590,15 @@ mod tests {
         }
         .try_into()
         .unwrap();
+        test_mission(engine, assets, Some(ReplayPlayer::new(replay)), None)
+    }
+
+    fn test_mission(
+        engine: robin_engine::engine::Engine,
+        assets: robin_engine::engine::LevelAssets,
+        player: Option<robin_engine::replay::ReplayPlayer>,
+        recorder: Option<crate::replay_recording::SharedReplayRecorder>,
+    ) -> HeadlessMission {
         let manager = EngineManager::new(engine);
         let control = MissionControl::new(
             false,
@@ -601,8 +609,8 @@ mod tests {
             ReplayAndRollback {
                 recording_control: Arc::<crate::replay_service::ReplayService>::default()
                     .recording(),
-                recorder: None,
-                player: Some(ReplayPlayer::new(replay)),
+                recorder,
+                player,
                 rollback_checker: None,
                 rewind_buffer: RewindBuffer::new(),
                 start_paused: false,
@@ -629,6 +637,53 @@ mod tests {
             policy: HeadlessPolicy::replay_runner(),
             modals: SessionModalScheduler::default(),
         }
+    }
+
+    #[test]
+    fn popup_queued_between_headless_frames_is_recorded_on_the_next_frame() {
+        use robin_engine::player_command::{DialogResult, ModalKind};
+        use robin_engine::replay::{ReplayData, ReplayHostControl, ReplayRecorder};
+
+        let temp = tempfile::tempdir().unwrap();
+        let recording = temp.path().join("popup.rhrec.jsonl");
+        let path = recording.to_str().unwrap();
+        let (engine, assets) = robin_engine::test_support::fresh_engine_sized(640.0, 480.0);
+        let recorder = ReplayRecorder::new(
+            path,
+            "H01".into(),
+            robin_engine::mission_assets::MissionAssetDescriptor::built_in("H01", "H01", "H01")
+                .unwrap(),
+            3,
+            engine.sim_config(),
+            engine.campaign(),
+        )
+        .unwrap();
+        let mut mission = test_mission(engine, assets, None, Some(recorder.into()));
+        let args = crate::main_entry::MissionRequest::default();
+        mission.run_frame(&args).unwrap();
+        mission
+            .runtime
+            .world
+            .host_phase()
+            .host
+            .effects
+            .extend_popup_texts([34]);
+        mission.run_frame(&args).unwrap();
+        assert_eq!(
+            mission.runtime.world.view().host.effects.popup_text_count(),
+            0
+        );
+        drop(mission);
+
+        let replay = ReplayData::from_file(path).unwrap();
+        assert!(replay.frame(0).unwrap().host_controls.is_empty());
+        assert!(matches!(
+            replay.frame(1).unwrap().host_controls.as_slice(),
+            [ReplayHostControl::ModalDismiss {
+                modal: ModalKind::PopupText { text_id: 34 },
+                result: DialogResult::Completed,
+            }]
+        ));
     }
 
     #[test]
