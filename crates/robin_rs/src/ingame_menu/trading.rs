@@ -102,11 +102,10 @@ impl TradingModalState {
                     });
                 TradingRow {
                     prod_type: definition.prod_type,
-                    name: resources
-                        .menu_text
-                        .get(robin_engine::sherwood_stat::bonus_text_id(
-                            definition.prod_type,
-                        )),
+                    name: robin_engine::sherwood_stat::bonus_item_label(
+                        &resources.menu_text,
+                        definition.prod_type,
+                    ),
                     stock: sector.amount,
                     unit_price: definition.unit_price,
                 }
@@ -608,6 +607,31 @@ mod tests {
 
     fn trading_state(stock: u16) -> (IngameMenuResources, TradingModalState) {
         let resources = IngameMenuResources::stub();
+        let state = trading_state_with_resources(stock, &resources);
+        (resources, state)
+    }
+
+    #[test]
+    fn trading_rows_keep_the_count_separate_from_localized_item_names() {
+        let mut resources = IngameMenuResources::stub();
+        let id = robin_engine::sherwood_stat::bonus_text_id(Type::MakeArrow);
+        let mut strings = vec![String::new(); id + 1];
+        strings[id] = "Arrows: %i".into();
+        resources.menu_text.replace_strings_for_test(strings);
+        let state = trading_state_with_resources(7, &resources);
+        let arrows = state
+            .rows
+            .iter()
+            .find(|row| row.prod_type == Type::MakeArrow)
+            .unwrap();
+        assert_eq!(arrows.name, "Arrows");
+        assert_eq!(arrows.stock, 7);
+    }
+
+    fn trading_state_with_resources(
+        stock: u16,
+        resources: &IngameMenuResources,
+    ) -> TradingModalState {
         let sectors: Vec<_> = TRADE_ITEMS
             .iter()
             .map(|item| {
@@ -616,8 +640,7 @@ mod tests {
                 sector
             })
             .collect();
-        let state = TradingModalState::build(&resources, &sectors, 100, ModalInputState::new());
-        (resources, state)
+        TradingModalState::build(resources, &sectors, 100, ModalInputState::new())
     }
 
     #[test]

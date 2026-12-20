@@ -134,6 +134,16 @@ fn find_specialist<'a>(
     None
 }
 
+/// Forecasts and trades already show quantities in separate fields. Strip the
+/// count slot and its separator from labels such as "Arrows: %i".
+pub fn bonus_item_label(menu_text: &dyn MenuTextLookup, prod_type: Type) -> String {
+    let template = menu_text.get(bonus_text_id(prod_type));
+    let label = substitute_printf(&template, &[""]);
+    label
+        .trim_matches(|c: char| c.is_whitespace() || c == ':' || c == '：')
+        .to_owned()
+}
+
 /// Menu-text id for the item name of a production sector type.
 pub fn bonus_text_id(t: Type) -> usize {
     match t {
@@ -376,7 +386,7 @@ impl SherwoodStat {
         {
             let specialist = find_specialist(sector, characters, profiles).is_some();
             let forecast = sector.forecast(cycle_seconds, specialist);
-            let item = menu_text.get(bonus_text_id(sector.prod_type));
+            let item = bonus_item_label(menu_text, sector.prod_type);
             let specialist_suffix = if specialist {
                 menu_text.get(MT_STR_PRODUCTION_FORECAST_SPECIALIST)
             } else {
@@ -403,8 +413,15 @@ impl SherwoodStat {
     /// Format the item-production line for a single sector.
     /// Returns the item name and quantity string.
     fn get_ammo_text(sector: &SectorProduction, menu_text: &dyn MenuTextLookup) -> String {
-        let item = menu_text.get(bonus_text_id(sector.prod_type));
-        format!("{} {item}", sector.get_produced_amount())
+        let template = menu_text.get(bonus_text_id(sector.prod_type));
+        let amount = sector.get_produced_amount().to_string();
+        let text = substitute_printf(&template, &[&amount]);
+        if text == template {
+            // The built-in fallback strings are bare nouns.
+            format!("{amount} {template}")
+        } else {
+            text
+        }
     }
 
     /// Append production text for one sector if it produced anything.
@@ -656,6 +673,22 @@ mod tests {
 
         let s = make_sector(Type::MakeWaspNest, 5, vec![]);
         assert_eq!(SherwoodStat::get_ammo_text(&s, &text), "5 wasp nests");
+    }
+
+    #[test]
+    fn production_uses_localized_count_slots_and_keeps_standalone_labels() {
+        let mut text = FakeMenuText::english();
+        let sector = make_sector(Type::MakeArrow, 42, vec![]);
+        for (template, expected, label) in [
+            ("Arrows: %i", "Arrows: 42", "Arrows"),
+            ("%lu Pfeile", "42 Pfeile", "Pfeile"),
+            ("Flèches : %d", "Flèches : 42", "Flèches"),
+            ("arrows", "42 arrows", "arrows"),
+        ] {
+            text.map.insert(MT_STR_DB_BONUS_ARROW, template);
+            assert_eq!(SherwoodStat::get_ammo_text(&sector, &text), expected);
+            assert_eq!(bonus_item_label(&text, sector.prod_type), label);
+        }
     }
 
     #[test]
