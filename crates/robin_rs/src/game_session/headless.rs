@@ -298,7 +298,7 @@ impl HeadlessMission {
         let replaying = self.runtime.timeline.replay().playback().is_some();
         if replaying && let Some(code) = tick_exit_code {
             super::session_policy::validate_replay_terminal(code, frame.post_commands())
-                .expect("invalid replay terminal");
+                .map_err(super::MissionError::replay)?;
         }
         let (exit_code, exit) = if let Some(code) = tick_exit_code.filter(|_| !replaying) {
             (Some(code), Some(HeadlessFrameExit::Mission))
@@ -513,8 +513,7 @@ mod tests {
         assert!(policy.exit_when_replay_finishes);
     }
 
-    #[test]
-    fn replay_keeps_abandoned_terminal_and_continues_through_restore() {
+    fn terminal_replay(record_update: bool) -> HeadlessMission {
         use robin_engine::engine::SimulationFrameInput;
         use robin_engine::game_operation::GameCode;
         use robin_engine::replay::{
@@ -527,15 +526,17 @@ mod tests {
         let mut terminal = SimulationFrameInput::from_player_inputs(vec![PlayerInput::host(
             PlayerCommand::QuitMissionRequested,
         )]);
-        terminal.post_commands.push(
-            PlayerInput::host(PlayerCommand::ApplyQuitMissionUpdates {
-                exit_code: GameCode::LevelInterrupted,
-                difficulty: engine.sim_config().difficulty,
-                completed_at_unix_seconds: None,
-                campaign_run_nonce: Some(1),
-            })
-            .into(),
-        );
+        if record_update {
+            terminal.post_commands.push(
+                PlayerInput::host(PlayerCommand::ApplyQuitMissionUpdates {
+                    exit_code: GameCode::LevelInterrupted,
+                    difficulty: engine.sim_config().difficulty,
+                    completed_at_unix_seconds: None,
+                    campaign_run_nonce: Some(1),
+                })
+                .into(),
+            );
+        }
         let replay = ReplayFile {
             header: ReplayHeader {
                 mission_profiles: None,
@@ -623,11 +624,33 @@ mod tests {
             control,
             None,
         );
-        let mut mission = HeadlessMission {
+        HeadlessMission {
             runtime,
             policy: HeadlessPolicy::replay_runner(),
             modals: SessionModalScheduler::default(),
-        };
+        }
+    }
+
+    #[test]
+    fn replay_terminal_without_campaign_update_returns_replay_error() {
+        let mut mission = terminal_replay(false);
+        let args = crate::main_entry::MissionRequest::default();
+        assert_eq!(mission.run_frame(&args).unwrap().exit, None);
+        let error = mission.run_frame(&args).unwrap_err();
+        assert!(matches!(
+            error,
+            crate::game_session::MissionError::Replay(_)
+        ));
+        assert!(
+            error
+                .to_string()
+                .contains("must match exactly one recorded campaign update, got []")
+        );
+    }
+
+    #[test]
+    fn replay_keeps_abandoned_terminal_and_continues_through_restore() {
+        let mut mission = terminal_replay(true);
         for _ in 0..3 {
             assert_eq!(
                 mission
