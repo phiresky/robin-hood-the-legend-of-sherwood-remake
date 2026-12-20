@@ -2199,24 +2199,26 @@ impl Campaign {
         if self.practice_holds_selection(target) {
             return;
         }
-        let target_idx = target.expect("select_next_mission: no mission specified");
-
-        assert!(
-            target_idx < self.missions.len(),
-            "select_next_mission: mission index {target_idx} out of range"
-        );
+        let Some(target_idx) = target else {
+            tracing::warn!("cannot confirm a mission without a pending selection");
+            return;
+        };
+        let Some(mission) = self.missions.get(target_idx) else {
+            tracing::warn!(target_idx, "refusing an unknown campaign mission");
+            return;
+        };
         if !self.accessible_mission_indices.contains(&target_idx) {
-            let replayable = self.missions[target_idx].attempt_history.has_success()
-                || self.missions[target_idx].status == MissionStatus::Won;
-            assert!(
-                replayable,
-                "select_next_mission: locked mission {target_idx} is neither accessible nor completed"
-            );
-            assert_ne!(
-                target_idx,
-                self.get_sherwood_mission_idx(),
-                "select_next_mission: Sherwood cannot be launched as a history replay"
-            );
+            // Committing a choice removes it from the accessible list. Returning
+            // to the map can confirm it again before another choice is made.
+            let replayable =
+                mission.attempt_history.has_success() || mission.status == MissionStatus::Won;
+            if self.next_mission_idx == Some(target_idx) && (mission_idx.is_none() || !replayable) {
+                return;
+            }
+            if !replayable || target_idx == self.get_sherwood_mission_idx() {
+                tracing::warn!(target_idx, "refusing a locked campaign mission");
+                return;
+            }
             assert!(
                 self.history_replay_mission_idx.is_none()
                     && self.practice_return_snapshot.is_none(),
@@ -3727,6 +3729,25 @@ mod tests {
             );
         }
         assert!(summary.earned().is_empty());
+    }
+
+    #[test]
+    fn repeated_campaign_selection_does_not_consume_or_age_missions_twice() {
+        let profiles = achievement_test_profiles();
+        let mut campaign = achievement_test_campaign(&profiles);
+        campaign.accessible_mission_indices = vec![1, 2];
+        campaign.select_next_mission(Some(1), &profiles);
+        assert_eq!(campaign.next_mission_idx, Some(1));
+        assert_eq!(campaign.accessible_mission_indices, vec![2]);
+        let committed = bitcode::encode(&campaign);
+        for choice in [None, Some(1), Some(0), Some(99)] {
+            campaign.select_next_mission(choice, &profiles);
+            assert_eq!(bitcode::encode(&campaign), committed);
+        }
+        campaign.select_next_mission(Some(2), &profiles);
+        assert_eq!(campaign.next_mission_idx, Some(2));
+        campaign.select_next_mission(Some(1), &profiles);
+        assert_eq!(campaign.next_mission_idx, Some(2));
     }
 
     #[test]
