@@ -61,9 +61,16 @@ pub(super) struct PendingSnapshotTransition {
 #[derive(Default, Serialize, Deserialize)]
 pub(super) struct SnapshotTransitions {
     pending: Option<PendingSnapshotTransition>,
+    /// Once the old mission commits, only the replacement server may admit seats.
+    #[serde(default)]
+    departing: bool,
 }
 
 impl SnapshotTransitions {
+    pub(super) fn departing(&self) -> bool {
+        self.departing
+    }
+
     pub(super) fn pending(&self) -> Option<&PendingSnapshotTransition> {
         self.pending.as_ref()
     }
@@ -112,6 +119,7 @@ impl SnapshotTransitions {
         if !self.pending.as_ref()?.awaiting.is_empty() {
             return None;
         }
+        self.departing = true;
         Some(self.pending.take().expect("checked pending transition").id)
     }
 }

@@ -376,6 +376,13 @@ fn prepared_transition_suppresses_new_and_cached_simulation_barriers() {
 }
 
 #[test]
+fn advertised_native_only_override_disables_browser_links() {
+    let args = std::iter::once("robin").chain(super::NATIVE_ONLY_OVERRIDE.split_whitespace());
+    let cli = crate::main_entry::try_parse_cli_from(args).unwrap();
+    assert_eq!(cli.mp_browser_join_links, Some(false));
+}
+
+#[test]
 fn current_snapshot_ack_commits_once_and_detaches_authority() {
     let (context, events) = dispatch_test_context();
     let (sender, mut wire) = unbounded_channel();
@@ -422,6 +429,9 @@ fn current_snapshot_ack_commits_once_and_detaches_authority() {
     )
     .unwrap_err();
     assert!(error.to_string().contains("detached writer"));
+    let error = super::prepare_peer_session(&context, PeerOwner::Native([1; 32]), "peer")
+        .expect_err("the exiting mission must not send a stale Welcome");
+    assert!(error.to_string().contains("changing missions"));
     assert!(events.try_recv().is_err());
 }
 

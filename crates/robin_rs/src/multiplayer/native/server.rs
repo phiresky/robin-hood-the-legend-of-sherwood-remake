@@ -594,6 +594,8 @@ pub(super) fn start_server_inner(
     })
 }
 
+const NATIVE_ONLY_OVERRIDE: &str = "--mp-browser-join-links false";
+
 pub(super) async fn run_server(
     key: SecretKey,
     context: Arc<ServerContext>,
@@ -617,8 +619,7 @@ pub(super) async fn run_server(
         {
             endpoint.close().await;
             let _ = startup_tx.send(Err(MultiplayerError::Unavailable(
-                "iroh relay did not become reachable within 15 seconds; disable browser join-link publication for a native-only game"
-                    .into(),
+                format!("iroh relay did not become reachable within 15 seconds. Check DNS and relay connectivity. For a native-only game, disable browser join links in Multiplayer/Privacy or launch with {NATIVE_ONLY_OVERRIDE}.").into(),
             )));
             return;
         }
@@ -939,6 +940,13 @@ pub(super) fn prepare_peer_session(
     // Claim/reclaim a seat by authenticated owner, never by editable nickname.
     let seat_claim = {
         let mut p = context.peers.lock();
+        // A reconnect can race shutdown after the old stream's commit. Its
+        // cached snapshot and BeginSim must never welcome a returning peer.
+        if p.transitions.departing() {
+            return Err(MultiplayerError::Handshake(
+                "host is changing missions; the previous mission has committed its exit".into(),
+            ));
+        }
         let returning_seat = p.sessions.owner_seat(owner);
         if let Some(transition) = p.transitions.pending()
             && !returning_seat.is_some_and(|seat| transition.awaiting.contains(&seat))
