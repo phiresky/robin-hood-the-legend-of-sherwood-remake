@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdtemp,mkdir,rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve,dirname,join} from 'node:path';
 import {chromeEndpoint,socketOpen,evaluate as boundedEvaluate} from '../../app/tests/cdp.mjs';
+import { glFlags } from "../browser-gl-flags.mjs";
 const evaluate=(socket,id,expression)=>boundedEvaluate(socket,id,expression,{timeoutMs:config.cdp_timeout_ms??60000});
 if(!process.argv[2])throw Error('Usage: node verify_publication.mjs config.json [editor URL]');
 const configPath=resolve(process.argv[2]);
@@ -15,7 +16,7 @@ console.log('Live hashes verified; starting Chromium');
 // Profile root: config.browser_profile_root, else TMPDIR (sandboxed runs), else the historical cache path.
 const temporaryRoot=config.browser_profile_root??(process.env.TMPDIR?join(process.env.TMPDIR,'publication-browser'):'/home/phire/.cache/sccache/leicester-browser');await mkdir(temporaryRoot,{recursive:true});
 const profile=await mkdtemp(join(temporaryRoot,'p-'));
-const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--window-size='+(config.viewport?.width??1500)+','+(config.viewport?.height??1200),'--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--enable-unsafe-swiftshader','--use-angle=swiftshader','--remote-debugging-port=0','--user-data-dir='+profile,base],{stdio:['ignore','ignore','pipe'],env:{...process.env,TMPDIR:temporaryRoot}});
+const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--window-size='+(config.viewport?.width??1500)+','+(config.viewport?.height??1200),'--no-sandbox','--disable-dev-shm-usage','--disable-background-networking',...glFlags(),'--remote-debugging-port=0','--user-data-dir='+profile,base],{stdio:['ignore','ignore','pipe'],env:{...process.env,TMPDIR:temporaryRoot}});
 chrome.stderr.on('data',data=>process.stderr.write(data));
 const closed=new Promise(resolve=>chrome.on('close',resolve));let ws,id=0;
 try{

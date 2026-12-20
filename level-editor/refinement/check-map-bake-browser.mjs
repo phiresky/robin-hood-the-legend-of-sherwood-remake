@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { chromeEndpoint, evaluate, socketOpen } from "../app/tests/cdp.mjs";
+import { glFlags } from "./browser-gl-flags.mjs";
 
 const [url, directory, filename, timeoutText = "3600000"] = process.argv.slice(2);
 assert.ok(url && directory && filename, "Supply bake URL, output directory and ZIP filename");
@@ -21,8 +22,7 @@ const chrome = spawn(
     "--no-sandbox",
     "--disable-dev-shm-usage",
     "--disable-background-networking",
-    "--enable-unsafe-swiftshader",
-    "--use-angle=swiftshader",
+    ...glFlags(),
     "--remote-debugging-port=0",
     "--user-data-dir=" + profile,
     url,

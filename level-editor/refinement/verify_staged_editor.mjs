@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {chromeEndpoint, socketOpen, evaluate} from '../app/tests/cdp.mjs';
 import {appendSupplementalMissionParts} from '../shared/src/authored-assets.ts';
+import { glFlags } from "./browser-gl-flags.mjs";
 
 const stage = resolve(process.argv[2]);
 const live = process.argv.includes('--live');
@@ -39,7 +40,7 @@ const profile = await mkdtemp(join(stage, 'browser-profile-'));
 // copies of a large map can exhaust the software WebGL renderer during startup.
 const harness = new URL('/@fs/' + fileURLToPath(new URL('./verify-staged.html', import.meta.url)), base).href;
 const chrome = spawn('/usr/lib/chromium/chromium', ['--headless', '--window-size=1000,1150', '--no-sandbox',
-  '--disable-dev-shm-usage', '--disable-background-networking', '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
+  '--disable-dev-shm-usage', '--disable-background-networking', ...glFlags(),
   '--remote-debugging-port=0', '--user-data-dir=' + profile, harness], {stdio:['ignore','ignore','pipe'],env:{...process.env,TMPDIR:'/tmp'}});
 chrome.stderr.on('data', data=>process.stderr.write(data));
 const closed = new Promise(resolve => chrome.on('close', resolve));
