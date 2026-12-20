@@ -88,7 +88,7 @@ pub fn validate_vq(
         .iter()
         .find(|&&index| usize::from(index) >= dictionary_entries)
     {
-        bail!("VQ dictionary index {index} exceeds {dictionary_entries} entries");
+        bail!("VQ dictionary index {index} is out of range for {dictionary_entries} entries");
     }
     Ok(())
 }

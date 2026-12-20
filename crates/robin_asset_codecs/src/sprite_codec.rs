@@ -1726,6 +1726,7 @@ pub fn decode_grids_auxref(
             dims.len()
         ));
     }
+    anyhow::ensure!(alphabet != 0, "cannot decode an empty VQ alphabet");
     let mut dec = RangeDecoder::new(blob)?;
     let mut model = Model::new(alphabet, false, aux.iter().any(Option::is_some));
     let mut out = Vec::with_capacity(dims.len());
@@ -1871,6 +1872,7 @@ pub fn decode_grids_shipping(
             ));
         }
     }
+    anyhow::ensure!(alphabet != 0, "cannot decode an empty VQ alphabet");
     let mut dec = RangeDecoder::new(blob)?;
     let mut model = Model::new(
         alphabet,
@@ -2094,6 +2096,7 @@ pub fn decode_grids_multi(
             ));
         }
     }
+    anyhow::ensure!(alphabet != 0, "cannot decode an empty VQ alphabet");
     let mut dec = RangeDecoder::new(blob)?;
     let mut model = Model::new(
         alphabet,
@@ -2791,5 +2794,23 @@ mod tests {
             indices: &[4096],
         }];
         assert!(encode_grids(4096, &g, None).is_err());
+    }
+
+    #[test]
+    fn all_grid_decoders_reject_empty_alphabets_before_range_decoding() {
+        let dims = &[(1, 1)];
+        let blob = &[0; 5];
+        for result in [
+            decode_grids(0, dims, None, blob),
+            decode_grids_auxref(0, dims, &[None], blob),
+            decode_grids_shipping(0, dims, None, None, &[None], blob),
+        ] {
+            assert!(
+                result
+                    .unwrap_err()
+                    .to_string()
+                    .contains("empty VQ alphabet")
+            );
+        }
     }
 }
