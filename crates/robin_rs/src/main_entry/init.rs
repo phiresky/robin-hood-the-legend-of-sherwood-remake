@@ -218,9 +218,12 @@ pub(super) fn add_overlay_data_dirs(
     let core_dir =
         resolve_install_resource_dir(install_root, CORE_OVERLAY_DIR).ok_or_else(|| {
             InitError::PlatformCoreOverlay {
-                path: PathBuf::from(CORE_OVERLAY_DIR),
+                path: install_root.map(Path::to_owned)
+                    .or_else(|| std::env::current_exe().ok()?.parent().map(Path::to_owned))
+                    .unwrap_or_default()
+                    .join(CORE_OVERLAY_DIR),
                 source: anyhow::anyhow!(
-                    "required core overlay directory was not found next to the game"
+                    "required core overlay directory was not found next to the game. Extract the complete release with assets/core-datadir beside the executable. This folder ships separately from the game data."
                 ),
             }
         })?;
@@ -803,6 +806,19 @@ mod tests {
     use std::error::Error as _;
 
     use super::*;
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn missing_overlay_identifies_the_incomplete_installation() {
+        let root = tempfile::tempdir().unwrap();
+        let files = SbFileSystem::new(std::sync::Arc::new(robin_util::asset_fs::AssetVfs::new()));
+        let error = add_overlay_data_dirs(&files, Some(root.path())).unwrap_err();
+        let InitError::PlatformCoreOverlay { path, source } = error else {
+            panic!("unexpected failure: {error}");
+        };
+        assert_eq!(path, root.path().join(CORE_OVERLAY_DIR));
+        assert!(source.to_string().contains("complete release"));
+    }
 
     #[cfg(not(target_arch = "wasm32"))]
     #[test]

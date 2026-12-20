@@ -254,9 +254,8 @@ fn collect_replay_with_budget(
                     file.metadata()?.len() <= remaining as u64,
                     "replay exceeds attachment budget"
                 );
-                let mut content = String::new();
-                file.take(remaining as u64 + 1)
-                    .read_to_string(&mut content)?;
+                let mut content = Vec::new();
+                file.take(remaining as u64 + 1).read_to_end(&mut content)?;
                 anyhow::ensure!(
                     content.len() <= remaining,
                     "replay exceeds attachment budget"
@@ -273,7 +272,30 @@ fn collect_replay_with_budget(
                         .any(|item| item.filename == filename),
                     "duplicate attachment filename"
                 );
-                Ok(DiagnosticAttachmentV1 { filename, content })
+                // A concurrent write may end even in the middle of a UTF-8
+                // character. Keep complete records, including a complete final
+                // value without a newline. Never modify the recording itself.
+                if filename.ends_with(".rhrec.jsonl")
+                    && !content.ends_with(b"\n")
+                    && let Some(last) = content.iter().rposition(|&b| b == b'\n')
+                    && let tail = &content[last + 1..]
+                    && (std::str::from_utf8(tail).is_err_and(|e| e.error_len().is_none())
+                        || serde_json::from_slice::<serde::de::IgnoredAny>(tail)
+                            .is_err_and(|e| e.is_eof()))
+                {
+                    report.warnings.push(bound_text(
+                        format!(
+                            "Omitted incomplete final replay record ({} bytes) from {filename}",
+                            tail.len()
+                        ),
+                        1024,
+                    ));
+                    content.truncate(last + 1);
+                }
+                Ok(DiagnosticAttachmentV1 {
+                    filename,
+                    content: String::from_utf8(content)?,
+                })
             })();
             match attachment {
                 Ok(attachment) => {
@@ -605,6 +627,36 @@ mod tests {
         assert_eq!(report.attachments[0].filename, "mission.json");
         collect_replay(&mut report, Some(&root.path().join("missing")));
         assert!(report.warnings.iter().any(|s| s.contains("missing")));
+    }
+
+    #[test]
+    fn diagnostic_copy_keeps_complete_records_when_the_writer_is_interrupted() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("test.rhrec.jsonl");
+        let prefix = b"{}\n{\"frame\":0}\n";
+        for tail in [
+            b"{\"frame\":".as_slice(),
+            b"{\"text\":\"\xe2\x82",
+            b"{\"frame\":1}",
+        ] {
+            let bytes = [prefix.as_slice(), tail].concat();
+            std::fs::write(&path, &bytes).unwrap();
+            let mut captured = report();
+            collect_replay(&mut captured, Some(&path));
+            let complete = tail.ends_with(b"}");
+            assert_eq!(
+                captured.attachments[0].content.as_bytes(),
+                if complete { bytes.as_slice() } else { prefix }
+            );
+            assert_eq!(
+                captured
+                    .warnings
+                    .iter()
+                    .any(|w| w.contains("Omitted incomplete")),
+                !complete
+            );
+            assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        }
     }
 
     #[test]

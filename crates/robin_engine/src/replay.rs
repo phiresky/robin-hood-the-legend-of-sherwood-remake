@@ -779,6 +779,16 @@ impl ReplayData {
             .map_err(|error| format!("bad header UTF-8: {error}"))?;
         let header_value: serde_json::Value =
             serde_json::from_str(header_line).map_err(|e| format!("bad header: {e}"))?;
+        if header_value.get("version").is_none()
+            && header_value
+                .get("recording")
+                .is_some_and(serde_json::Value::is_object)
+            && header_value
+                .get("chunk")
+                .is_some_and(serde_json::Value::is_object)
+        {
+            return Err("bad header: detached replay chunk. Open the mission folder containing mission.json and all numbered chunks".to_owned());
+        }
         let version = header_value
             .get("version")
             .and_then(serde_json::Value::as_u64)

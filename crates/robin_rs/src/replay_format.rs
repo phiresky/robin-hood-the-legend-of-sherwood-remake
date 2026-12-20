@@ -139,12 +139,13 @@ pub fn load_replay_spec(spec: &str) -> Result<robin_engine::replay::ReplayData, 
                 .filter(|parent| parent.join("mission.json").is_file())
         };
         if let Some(directory) = archive {
-            let replay = if path.is_dir() {
-                crate::replay_archive::load_directory(directory)
-            } else {
-                crate::replay_archive::load_through_chunk(path)
-            }
-            .map_err(|error| ReplayLoadError::LocalJsonl(format!("{error:#}")))?;
+            let replay =
+                if path.is_dir() || path.file_name().is_some_and(|name| name == "mission.json") {
+                    crate::replay_archive::load_directory(directory)
+                } else {
+                    crate::replay_archive::load_through_chunk(path)
+                }
+                .map_err(|error| ReplayLoadError::LocalJsonl(format!("{error:#}")))?;
             validate_replay_data(&replay)?;
             return Ok(replay);
         }

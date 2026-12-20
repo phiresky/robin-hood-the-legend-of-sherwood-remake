@@ -1886,6 +1886,21 @@ mod required_state_tests {
     }
 
     #[test]
+    fn replay_preparation_identifies_truncated_campaign() {
+        let (mut profiles, mut data) = replay_fixture(Some(0));
+        data.try_edit_header(|header| header.campaign.truncate(2))
+            .unwrap();
+        let error = prepare_replay_mission(&mut profiles, &Default::default(), data, false)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("failed to restore replay campaign"),
+            "{error}"
+        );
+        assert!(error.contains("campaign length 2 bytes"), "{error}");
+    }
+
+    #[test]
     fn replay_preparation_rejects_current_mission_mismatch() {
         let (mut profiles, data) = replay_fixture(None);
         let error = prepare_replay_mission(

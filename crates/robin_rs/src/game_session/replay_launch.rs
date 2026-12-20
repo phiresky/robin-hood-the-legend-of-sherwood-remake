@@ -47,7 +47,11 @@ fn prepare_replay_mission_inner(
         })?;
     }
     let campaign: Campaign = bitcode::decode(&data.header().campaign).map_err(|error| {
-        MissionError::replay(format!("failed to restore replay campaign: {error}"))
+        MissionError::replay(format!(
+            "failed to restore replay campaign: {error} (schema {}, campaign length {} bytes). Check the recording is complete and use the build that recorded it.",
+            data.header().version,
+            data.header().campaign.len()
+        ))
     })?;
     campaign.validate_history_schema().map_err(|error| {
         MissionError::replay(format!("invalid replay campaign history: {error}"))

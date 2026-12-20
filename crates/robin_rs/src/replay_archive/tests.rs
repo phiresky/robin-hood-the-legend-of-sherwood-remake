@@ -229,6 +229,20 @@ fn manifest_failure_obeys_disk_visibility_and_reopens_valid_history() {
 }
 
 #[test]
+fn open_manifest_as_archive_and_explain_detached_chunks() {
+    let temporary = tempfile::tempdir().unwrap();
+    let directory = temporary.path().join("mission");
+    let (_archive, _, _) = root(&directory);
+    let manifest = directory.join("mission.json");
+    let replay = crate::replay_format::load_replay_spec(manifest.to_str().unwrap()).unwrap();
+    assert_eq!(replay.frame_count(), 1);
+    let detached = temporary.path().join("detached.rhrec.jsonl");
+    std::fs::copy(directory.join(chunk_name(0)), &detached).unwrap();
+    let error = crate::replay_format::load_replay_spec(detached.to_str().unwrap()).unwrap_err();
+    assert!(error.to_string().contains("mission.json"), "{error}");
+}
+
+#[test]
 fn retry_does_not_move_an_unexpected_directory_or_referenced_chunk() {
     let temporary = tempfile::tempdir().unwrap();
     let directory = temporary.path().join("mission");
