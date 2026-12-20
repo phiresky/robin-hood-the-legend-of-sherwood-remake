@@ -1,0 +1,47 @@
+{
+  "title": "The Hooded Traveller",
+  "map_filename": "OpenBattlefield",
+  "reveal_all": true,
+  "spawn_points": [
+    {
+      "position": [
+        1094,
+        1254
+      ],
+      "profile": 12,
+      "direction": 4
+    }
+  ],
+  "walkable_polygon": [
+    [
+      80,
+      80
+    ],
+    [
+      2428,
+      80
+    ],
+    [
+      2428,
+      2428
+    ],
+    [
+      80,
+      2428
+    ]
+  ],
+  "volumes": [],
+  "soldiers": [
+    {
+      "position": [
+        1414,
+        1254
+      ],
+      "profile": "intro_commander",
+      "allegiance": 1,
+      "direction": 12,
+      "combat_stance": "aggressive"
+    }
+  ],
+  "pcs": []
+}

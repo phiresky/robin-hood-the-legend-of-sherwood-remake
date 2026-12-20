@@ -4,5 +4,21 @@
   {"op": "add", "path": "/character_order/-", "value": "Intro Robin"},
   {"op": "copy", "from": "/soldiers/Officier B04", "path": "/soldiers/Intro Commander"},
   {"op": "replace", "path": "/soldiers/Intro Commander/filename", "value": "Intro Commander"},
-  {"op": "replace", "path": "/soldiers/Intro Commander/display_name", "value": "Commander"}
+  {"op": "replace", "path": "/soldiers/Intro Commander/display_name", "value": "Commander"},
+  {"op": "copy", "from": "/characters/RobinHood", "path": "/characters/King Richard"},
+  {"op": "replace", "path": "/characters/King Richard/filename", "value": "King Richard"},
+  {"op": "replace", "path": "/characters/King Richard/display_name", "value": "King Richard"},
+  {"op": "replace", "path": "/characters/King Richard/actions", "value": ["Hit", "Purse", "NoAction"]},
+  {"op": "replace", "path": "/characters/King Richard/action_max_ammo", "value": [0, 6, 0]},
+  {"op": "replace", "path": "/characters/King Richard/shooting", "value": 0},
+  {"op": "replace", "path": "/characters/King Richard/shooting_weapon_id", "value": 0},
+  {"op": "add", "path": "/character_order/-", "value": "King Richard"},
+  {"op": "copy", "from": "/characters/RobinHood", "path": "/characters/Hooded Richard"},
+  {"op": "replace", "path": "/characters/Hooded Richard/filename", "value": "Hooded Richard"},
+  {"op": "replace", "path": "/characters/Hooded Richard/display_name", "value": "King Richard"},
+  {"op": "replace", "path": "/characters/Hooded Richard/actions", "value": ["Hit", "Purse", "NoAction"]},
+  {"op": "replace", "path": "/characters/Hooded Richard/action_max_ammo", "value": [0, 6, 0]},
+  {"op": "replace", "path": "/characters/Hooded Richard/shooting", "value": 0},
+  {"op": "replace", "path": "/characters/Hooded Richard/shooting_weapon_id", "value": 0},
+  {"op": "add", "path": "/character_order/-", "value": "Hooded Richard"}
 ]

@@ -1,11 +1,18 @@
 {
   "slug": "intro_duel",
-  "title": "Robin Hood and the Commander",
+  "title": "Robin Hood, King Richard and the Commander",
   "page_url": "",
   "author": "Robin Rust port",
   "map": "Open Battlefield",
   "uploaded": "Dec 20, 2026",
-  "tags": ["Hackable", "Battle"],
-  "description": "Take control of Robin Hood and face the commander in a one-on-one duel.",
-  "hackable_missions": ["IntroDuel"]
+  "tags": [
+    "Hackable",
+    "Battle"
+  ],
+  "description": "Challenge the Commander as Robin, King Richard or the hooded traveller.",
+  "hackable_missions": [
+    "IntroDuel",
+    "KingsReturn",
+    "HoodedTraveller"
+  ]
 }
