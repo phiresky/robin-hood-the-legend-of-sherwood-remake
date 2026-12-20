@@ -12,7 +12,7 @@ backups. The 100 MiB per-report limit and hourly rate limits remain in force.
 The operator list shows only the latest 100.
 Recovered historical uploads stay in the private archive.
 
-## Coverage
+## First-pass coverage
 
 The 114 current reports, 326 additional reports from server backups and 16 from
 unused database pages yielded 456 distinct payloads verified against their SHA-256
@@ -29,7 +29,7 @@ fragments are excluded from the counts below. The remaining 30 gaps have no ID.
 | 94 | Prior fixes located in source |
 | 24 | Patched in this pass |
 | 22 | Partial mitigation or uncertain reproduction |
-| 21 | Open investigations below |
+| 21 | Queued for the second pass |
 | 12 | Need input replay or campaign bytes |
 | 67 | Missing or incompatible game data, overlays or custom content |
 | 35 | Display, window backend or keyboard library |
@@ -41,24 +41,30 @@ fragments are excluded from the counts below. The remaining 30 gaps have no ID.
 Counts include repeated submissions. A source fix does not establish that the exact
 reported session was replayed. Keep raw payloads, logs, saves and replay data private.
 
-## Next investigations
+## Second pass
 
-| Priority | Rows | Next evidence or test |
-| --- | --- | --- |
-| High | 336, 340, 388, 489 | Compare host and client state around frames 9200, 5350, 2975 and 100. Only client evidence available. Check rollback with and without a mixer. |
-| High | 338, 387, 389, 407 | Reconnect across a mission transition and trace seat, seed, mission and BeginSim acknowledgements. Preserve identity checks. |
-| High | 373, 393 | Replay a restore followed by stale speech admission. Separately reproduce selection of locked mission 10 outside practice. |
-| High | 515, 525, 527–529, 533–534 | Obtain pre-assembly chunks for two one-frame gaps and five frame-zero save-marker mismatches. Compare the saved state before advancing. |
-| Medium | 259, 264–265 | Need affected York sparse soldier slot and Nottingham visibility fixtures. Standard data did not reproduce. |
-| Medium | 427 | Check relay reachability at lobby launch. |
-| Awaiting input | 401–406, 418, 446, 449, 451, 454, 458 | Obtain the exact replay files for missing header versions and campaign decode failures. |
+| Rows | Evidence, changes and remaining checks |
+| --- | --- |
+| 336, 340 | Reproduced both client hashes from snapshots. Reapplying achievement promotion alone produced both host hashes. Late-input rollback now restores that decision for the same attempt. |
+| 388, 489, fragment 339 | **Open.** Reproduced 388 through frame 2975 from two checkpoints. Command order and speech tests did not reproduce the host hash. Need host state. 489 reached debriefing on snapshot format RHNS19 and replay schema 81. 339 lacks a snapshot. |
+| 338, 387, 389, 407 | Interactive campaign reconnect remounts the destination with the authenticated peer, accepts first seed publication and clears abandoned preparations. Wire inputs stay in order across modal polls. Verify a live two-peer handoff. Headless mission changes remain unsupported. |
+| 373, 515, 534, 536 | Clear obsolete speech after loading, retain empty advancing frames and recognize echoed host terminal commands. Added regression cases. Missing recordings prevent exact confirmation. |
+| 525, 527–529, 533 | Logs show two or five characters assigned and only seat zero connected. Test both party sizes. Restore guests only on an exact hash match. Need recordings to confirm the cause. |
+| 393, 414, 421, 429–432, 463 | Reject locked choices and repeated transitions. 414 and 421 show a failed attempt followed by restore and victory. Distinguish retries and replay links by completion time. Unknown or identical times still conflict. Older clients may reject profiles with same-sequence retries. |
+| 259, fragment 355 | Report invalid York placement slot 168 at load. Skip melee proposals missing startup timing. Need the affected level and actor to verify the historical triggers. |
+| 264–265 | **Open.** Neither Nottingham reconstruction failed with GOG data. Added both observation heights and failure reasons to guard diagnostics. Need affected Steam data. |
+| 427, installation errors | Explain relay DNS failures and where to extract the bundled core overlay. External outages and missing files require local remediation. |
+| 401–406, 418, 446, 449, 451, 454, 458 | Accept mission.json through archive validation. Identify detached chunks and include schema and byte count on campaign decode failure. Still need exact inputs and matching builds. |
 
-## Fixes and remaining limits
+The engine suite passed (4,403 passed, 78 ignored). Client, multiplayer and
+replay-format checks paused before completion. No client release yet.
+
+## Earlier fixes and remaining limits
 
 - **Sherwood speech** (391–392, 435–437, 509). Include resident voices after the deployment team clears. Reports 437 and 509 lack a complete save. Silent rollback also keeps pending speech intact.
-- **Save integrity** (438–440). Guard manual and automatic capture against an active profile pointing to another map. The identical damaged save still needs replacement. Report 335 confirms Day to Night adds 27 shadow sectors (189 to 216). Restore matching data, never resize the grid. Check 254 and 263 independently.
-- **Campaign** (414, 421, 429–432, 463, 487–488). Preserve prior history on conflict and protect practice return state. The source of conflicting attempts remains open.
-- **Replay** (399–400, 412, 415–416, 419–420, 536). Journal popup dismissals in new recordings. A missing terminal update now returns an error. Investigate the writer if it recurs. Historical ID `a81b62ae24ee` has the same terminal failure.
+- **Save integrity** (438–440). Guard manual and automatic capture against an active profile pointing to another map. The identical damaged save still needs replacement. Report 335 confirms Day to Night adds 27 shadow sectors (189 to 216). Restore matching data, never resize the grid. 263 has the reverse counts on the same map. In 254 the client loaded 22 shadow sectors, matching the 324 to 346 difference. Neither has a source snapshot. Explain mismatched lighting during network admission.
+- **Campaign** (487–488). Protect practice return state.
+- **Replay** (399–400, 412, 415–416, 419–420, 536). Journal popup dismissals in new recordings. Interactive, headless and RPC playback return errors for missing terminal updates. Historical ID `a81b62ae24ee` has the same terminal failure.
 - **Client** (350–354, 357, 447–448, 450, 506). Handle missing sprite offsets, short briefing text, canonical manifest paths and occluded GPU uploads. Recheck on Windows/Wine and macOS.
 - **Fork** (461, 464–467, 469, 475, 478–479, 495–496). Save fields and outline allegiance differ. See fork commits `e2cfe7f59`, `1be7460ea` and `8c06b4e65`.
 
@@ -75,7 +81,8 @@ Earlier evidence is in the October [6](diagnostic-audit-2026-10-06.json),
 Screened 1,336 commit subjects in [DataHoarder6's branch](https://github.com/DataHoarder6/robin-hood-the-legend-of-sherwood-remake/compare/85aa8699b645...6b2f5f487c27)
 and inspected selected diffs. The review grouped 281 network and replay, 256
 campaign and save, 263 gameplay, 153 platform and 383 operational changes.
-Kept local save and replay versions. Revisit bounded seek decompression
-(`a891e1ee5f7a`), interrupted diagnostic attachments (`ead01aff1e36`) and
-snapshot round trips (`88ad54dcad0e`). Avoid importing the automatic story
+Kept local save and replay versions. Applied seek window limits
+(`a891e1ee5f7a`) and snapshot round-trip coverage (`88ad54dcad0e`). Adapted
+interrupted attachment handling (`ead01aff1e36`) to keep complete native records.
+Avoid importing the automatic story
 rescue table (`078f419325dc`) into normal victories. It belongs to cheat wins.
