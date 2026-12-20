@@ -49,9 +49,17 @@ fn promote_recorded_history(
     campaign: &Campaign,
     profiles: &ProfileManager,
 ) {
-    profile
-        .promote_campaign_history(campaign, profiles)
-        .unwrap_or_else(|error| panic!("campaign-history promotion failed: {error}"));
+    // Import can append attempts or refresh attestations before encountering
+    // a conflicting key. Commit history as a unit so independent play-time
+    // credits can still be saved when this campaign diverges from the archive.
+    let mut history = profile.campaign_history.clone();
+    match history.promote_campaign(campaign, profiles) {
+        Ok(_) => profile.campaign_history = history,
+        Err(error) => tracing::error!(
+            profile_id = profile.id,
+            "Campaign history import rejected, keeping previous lifetime history: {error}"
+        ),
+    }
 }
 
 pub(super) fn synchronize_metrics(
@@ -216,6 +224,90 @@ mod tests {
             store.load().unwrap().profiles[0]
                 .lifetime_campaign_totals()
                 .attempts,
+            2
+        );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn late_history_conflict_preserves_the_archive_and_independent_clock_credits() {
+        let directory = tempfile::tempdir().unwrap();
+        let (callbacks, _host, engine, _assets, _game, mut profiles) =
+            super::super::operation_outcome_tests::diagnostic_callback_fixture(directory.path());
+        let application = &callbacks.application_context;
+        let record = |campaign: &mut Campaign, mission| {
+            campaign.record_mission_attempt(
+                mission,
+                robin_engine::campaign_history::MissionAttemptOutcome::Failed,
+                Some(100),
+                Some(0xbeef),
+                70,
+                engine_api::SimConfig::default(),
+                &robin_engine::mission_stat::MissionStat::default(),
+                None,
+            );
+        };
+        let mut original = engine.campaign().clone();
+        record(&mut original, 0);
+        RustCallbacks::promote_terminal_profile(application, &original, &profiles);
+        let before = application
+            .active_profile_snapshot()
+            .unwrap()
+            .campaign_history;
+        assert_eq!(before.attempts().len(), 1);
+
+        // A divergent branch reuses sequence 1 on mission B. Import visits
+        // mission A first and stages its new sequence 2 before seeing B.
+        profiles
+            .missions
+            .push(robin_engine::profiles::MissionProfile {
+                id: 18,
+                mission_name: "Mission 18".into(),
+                ..Default::default()
+            });
+        let mut branch = engine.campaign().clone();
+        branch.missions.push(robin_engine::mission::Mission {
+            profile_idx: Some(1),
+            ..Default::default()
+        });
+        record(&mut branch, 1);
+        record(&mut branch, 0);
+        assert!(matches!(
+            before.clone().promote_campaign(&branch, &profiles),
+            Err(
+                robin_engine::campaign_history::ProfileHistoryPromotionError::ConflictingAttempt(_)
+            )
+        ));
+        RustCallbacks::promote_terminal_profile(application, &branch, &profiles);
+        assert_eq!(
+            application
+                .active_profile_snapshot()
+                .unwrap()
+                .campaign_history,
+            before
+        );
+
+        let mut credits = ProfileClockCredits::default();
+        for _ in 0..2 {
+            synchronize_metrics(application, &mut credits, &branch, &profiles, 70);
+        }
+        let stored = crate::player_profile_store::PlayerProfileStore::for_directory(
+            directory.path().to_str().unwrap(),
+        )
+        .load()
+        .unwrap();
+        assert_eq!(stored.profiles[0].campaign_history, before);
+        assert_eq!(stored.profiles[0].play_time, 70);
+
+        record(&mut original, 0);
+        RustCallbacks::promote_terminal_profile(application, &original, &profiles);
+        assert_eq!(
+            application
+                .active_profile_snapshot()
+                .unwrap()
+                .campaign_history
+                .attempts()
+                .len(),
             2
         );
     }
