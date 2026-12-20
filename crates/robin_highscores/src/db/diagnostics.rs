@@ -61,6 +61,46 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn old_diagnostics_survive_new_uploads_until_explicit_deletion() {
+        let root = tempfile::tempdir().unwrap();
+        let database = Database::migrate(&ServerConfig {
+            database_path: root.path().join("reports.sqlite3"),
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+        let mut old = Vec::new();
+        for kind in ["bug", "panic", "fatal_error"] {
+            let payload = kind.as_bytes().to_vec();
+            let receipt = database
+                .insert_diagnostic(payload.clone(), "zstd", kind, "test", [1; 32])
+                .await
+                .unwrap();
+            old.push((receipt.report_id, payload));
+        }
+        sqlx::query("UPDATE diagnostic_reports SET received_at_ms = 1")
+            .execute(&database.pool)
+            .await
+            .unwrap();
+        database
+            .insert_diagnostic(vec![42], "gzip", "bug", "test", [1; 32])
+            .await
+            .unwrap();
+
+        for (id, payload) in old {
+            assert_eq!(
+                database.diagnostic_report(&id).await.unwrap().bytes,
+                payload
+            );
+            database.delete_diagnostic_report(&id).await.unwrap();
+            assert!(matches!(
+                database.diagnostic_report(&id).await,
+                Err(DbError::NotFound)
+            ));
+        }
+    }
+
+    #[tokio::test]
     async fn storage_accounts_for_compressed_bytes() {
         let root = tempfile::tempdir().unwrap();
         let database = Database::migrate(&ServerConfig {
@@ -165,10 +205,6 @@ impl Database {
                 .map_err(|e| DbError::Corrupt(e.to_string()))?;
         let now = now_epoch_ms()?;
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        sqlx::query("DELETE FROM diagnostic_reports WHERE received_at_ms < ?")
-            .bind(now.saturating_sub(30 * 24 * 60 * 60 * 1000))
-            .execute(&mut *tx)
-            .await?;
         let exists: i64 =
             sqlx::query_scalar("SELECT COUNT(*) FROM diagnostic_reports WHERE id = ?")
                 .bind(&id)

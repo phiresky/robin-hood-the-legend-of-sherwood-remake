@@ -2416,8 +2416,9 @@ Kind and build metadata come from client-supplied headers and are untrusted.
 The detail endpoint downloads the original compressed attachment without
 Content-Encoding, so browsers preserve its compression. Receipts hash the exact
 uploaded bytes. Legacy uncompressed entries remain downloadable as JSON.
-Entries older than 30 days
-are removed during the next successful submission transaction.
+The VPS retains bug, panic and fatal error reports indefinitely unless an
+operator explicitly deletes them. If a new upload would exceed the total
+storage limit, the VPS rejects it and preserves all existing reports.
 
 Deployment requires database migrations 0003–0005 and a matching schema-version-5
 VPS release. Existing nginx and Cloudflare API routing covers the new endpoints.
