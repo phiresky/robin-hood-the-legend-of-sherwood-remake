@@ -101,6 +101,42 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn aggregate_size_does_not_block_uploads_but_rate_limits_still_apply() {
+        let root = tempfile::tempdir().unwrap();
+        let database = Database::migrate(&ServerConfig {
+            database_path: root.path().join("reports.sqlite3"),
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+        for n in 0..6 {
+            database
+                .insert_diagnostic(vec![n], "zstd", "bug", "test", [1; 32])
+                .await
+                .unwrap();
+        }
+        // Exercise the former aggregate check without allocating 600 MiB.
+        sqlx::query("UPDATE diagnostic_reports SET payload_bytes = ?")
+            .bind(MAX_DIAGNOSTIC_BODY_BYTES as i64)
+            .execute(&database.pool)
+            .await
+            .unwrap();
+        for n in 6..10 {
+            database
+                .insert_diagnostic(vec![n], "zstd", "panic", "test", [1; 32])
+                .await
+                .unwrap();
+        }
+        assert!(matches!(
+            database
+                .insert_diagnostic(vec![10], "zstd", "bug", "test", [1; 32])
+                .await,
+            Err(DbError::QueueFull)
+        ));
+        assert_eq!(database.diagnostic_reports().await.unwrap().len(), 10);
+    }
+
+    #[tokio::test]
     async fn storage_accounts_for_compressed_bytes() {
         let root = tempfile::tempdir().unwrap();
         let database = Database::migrate(&ServerConfig {
@@ -219,12 +255,7 @@ impl Database {
             .fetch_one(&mut *tx)
             .await?;
             let per_ip: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM diagnostic_reports WHERE received_at_ms >= ? AND reporter_ip_hash = ?").bind(hour).bind(ip_hash.as_slice()).fetch_one(&mut *tx).await?;
-            let bytes: i64 = sqlx::query_scalar(
-                "SELECT COALESCE(SUM(payload_bytes), 0) FROM diagnostic_reports",
-            )
-            .fetch_one(&mut *tx)
-            .await?;
-            if global >= 100 || per_ip >= 10 || bytes + payload.len() as i64 > 512 * 1024 * 1024 {
+            if global >= 100 || per_ip >= 10 {
                 return Err(DbError::QueueFull);
             }
             sqlx::query("INSERT INTO diagnostic_reports (id, received_at_ms, reporter_ip_hash, payload, payload_bytes, encoding, kind, engine_commit) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
