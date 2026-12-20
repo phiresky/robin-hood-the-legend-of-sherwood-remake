@@ -25,8 +25,8 @@ const MARGIN: i32 = 15;
 /// sections when both are present.
 ///
 /// Briefing text is resolved from the level's short-briefing text-table id via
-/// the supplied lookup. Missing authored text is a required-content error;
-/// drawing a numeric placeholder would conceal an invalid language pack.
+/// the supplied lookup. An absent entry displays an error in its usual slot
+/// so the rest of the pause menu remains accessible.
 pub fn draw_short_briefings(
     renderer: &mut Renderer,
     resources: &IngameMenuResources,
@@ -69,6 +69,17 @@ pub fn draw_short_briefings(
     }
 }
 
+fn short_briefing_text(id: u32, lookup: &dyn Fn(u32) -> Option<String>) -> String {
+    lookup(id).unwrap_or_else(|| {
+        // This lookup runs on every frame while the pause menu is open.
+        static WARN_MISSING_TEXT: std::sync::Once = std::sync::Once::new();
+        WARN_MISSING_TEXT.call_once(|| {
+            tracing::warn!(id, "Missing localized short briefing text. Check Data/Text/Level.res and mission overrides.");
+        });
+        "Invalid short briefing ID...".to_owned()
+    })
+}
+
 /// Render a single primary/secondary briefing section and return the new
 /// cursor Y after the last entry.
 fn draw_section(
@@ -82,8 +93,7 @@ fn draw_section(
 ) -> i32 {
     let mut y = start_y;
     for &ShortBriefing { id, done } in entries {
-        let text = lookup(id)
-            .unwrap_or_else(|| panic!("required localized short briefing string {id} is missing"));
+        let text = short_briefing_text(id, lookup);
 
         let font = if done {
             resources.inactive_briefing_font_any()
@@ -136,4 +146,24 @@ fn draw_section(
         y += needed_h + SPACING;
     }
     y
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn missing_short_briefing_shows_error_and_preserves_sparse_custom_entries() {
+        let lookup = |id| match id {
+            1 => Some(String::new()),
+            2 => Some("Find the gate".to_owned()),
+            _ => None,
+        };
+        assert_eq!(
+            short_briefing_text(0, &lookup),
+            "Invalid short briefing ID..."
+        );
+        assert_eq!(short_briefing_text(1, &lookup), "");
+        assert_eq!(short_briefing_text(2, &lookup), "Find the gate");
+    }
 }
