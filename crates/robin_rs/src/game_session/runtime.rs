@@ -798,6 +798,9 @@ impl FrameLifecycle {
     }
 
     pub(super) fn note_state_restored(&mut self) {
+        // The mixer resolved requests against the abandoned sound queue.
+        // Leave recorded facts to replay injection after restoration.
+        self.pending_external_facts.sound_boundary = None;
         self.state_restored = true;
     }
 
@@ -1324,6 +1327,8 @@ impl TimelineRuntime {
                 is_continue,
             } => {
                 self.lifecycle.note_state_restored();
+                // open_frame may already have moved the previous boundary here.
+                frame.external_facts.sound_boundary = None;
                 let Self {
                     current_frame,
                     replay,
@@ -2651,6 +2656,16 @@ mod tests {
         assert!(!engine.is_fast_forward());
         let mut frame = MissionFrame::new(0);
         frame.bind_timeline(live.current_frame());
+        // A live speech completion from before the load is invalid on the restored FIFO.
+        frame.external_facts.sound_boundary =
+            Some(robin_engine::engine::SoundBoundary::live(vec![
+                robin_engine::sound::ResolvedExclamation {
+                    actor_id: 57,
+                    identifier: 77,
+                    exclamation_id: 77,
+                    duration_frames: 5,
+                },
+            ]));
         live.note_save_load_event(
             &crate::mission_replays::RecordingIndex::disabled(),
             crate::main_entry::SaveLoadEvent::LoadApplied {
@@ -2660,6 +2675,13 @@ mod tests {
             },
             &mut frame,
             &engine,
+        );
+        assert!(
+            frame
+                .authoritative_input()
+                .external_facts
+                .sound_boundary
+                .is_none()
         );
         assert_eq!(live.current_frame(), TimelineFrame::ZERO);
         live.lifecycle_mut()
@@ -4168,6 +4190,22 @@ mod tests {
         assert!(!recorded.run_hourglass);
         assert!(!recorded.simulation_body_allowed);
         assert!(!recorded.run_post_initialize);
+    }
+
+    #[test]
+    fn restoration_discards_unconsumed_live_sound_boundary() {
+        let mut timeline = timeline_for_trace_test(FrameContract::Graphical);
+        timeline
+            .lifecycle
+            .queue_sound_boundary(robin_engine::engine::SoundBoundary::live(Vec::new()));
+        timeline.lifecycle.note_state_restored();
+        assert!(
+            timeline
+                .lifecycle
+                .pending_external_facts
+                .sound_boundary
+                .is_none()
+        );
     }
 
     #[test]
