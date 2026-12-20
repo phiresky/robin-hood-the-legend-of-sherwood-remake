@@ -285,7 +285,8 @@ fn required_mission_exclamation_ids(
         .missions
         .get(mission_index)
         .ok_or_else(|| format!("current campaign mission {mission_index} does not exist"))?;
-    for &index in &mission.profile(profiles).required_character_indices {
+    let mission_profile = mission.profile(profiles);
+    for &index in &mission_profile.required_character_indices {
         add_character(&mut ids, index)?;
     }
     for soldier in &loaded.mission.soldiers {
@@ -324,22 +325,23 @@ fn required_mission_exclamation_ids(
             .ok_or_else(|| format!("mission-team character {character} has no profile"))?;
         add_character(&mut ids, profile.0)?;
     }
+    // Match cold client loads after Sherwood placement clears the mission team.
+    let in_camp = mission_profile.location == robin_engine::profiles::MissionLocation::Sherwood;
     for &character in &campaign.gang_indices {
         let description = campaign
             .characters
             .get(character)
             .ok_or_else(|| format!("gang references missing character {character}"))?;
-        if description.instanced {
+        if !in_camp && description.instanced {
             continue;
         }
         let profile = description
             .character_profile_idx
             .ok_or_else(|| format!("gang character {character} has no profile"))?;
-        if !profiles
+        let profile_data = profiles
             .get_character(profile)
-            .ok_or_else(|| format!("gang references missing profile {}", profile.0))?
-            .vip
-        {
+            .ok_or_else(|| format!("gang references missing profile {}", profile.0))?;
+        if in_camp || !profile_data.vip {
             add_character(&mut ids, profile.0)?;
         }
     }

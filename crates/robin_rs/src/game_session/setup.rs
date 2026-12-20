@@ -309,13 +309,16 @@ fn required_mission_exclamation_ids(
         })?;
         add_character(&mut ids, profile.0)?;
     }
+    // Sherwood clears the mission team after placing the gang. Cold loads
+    // must still time speech for those already-instanced PCs, including VIPs.
+    let in_camp = mission_profile.location == MissionLocation::Sherwood;
     for &character_index in &campaign.gang_indices {
         let description = campaign.characters.get(character_index).ok_or_else(|| {
             MissionError::asset(format!(
                 "gang references missing character {character_index}"
             ))
         })?;
-        if description.instanced {
+        if !in_camp && description.instanced {
             continue;
         }
         let profile_index = description.character_profile_idx.ok_or_else(|| {
@@ -327,7 +330,7 @@ fn required_mission_exclamation_ids(
                 profile_index.0
             ))
         })?;
-        if !profile.vip {
+        if in_camp || !profile.vip {
             add_character(&mut ids, profile_index.0)?;
         }
     }
@@ -1877,6 +1880,68 @@ mod tests {
                 &mut (None, &mut screen),
             )
             .is_err()
+        );
+    }
+
+    #[test]
+    fn sherwood_speech_survives_cold_load_after_the_team_is_cleared() {
+        use engine_profiles::{CharacterProfile, CharacterProfileIdx, MissionProfile};
+        use robin_engine::audio_durations::{AudioDurations, speech_duration_frames};
+
+        let mut profiles = engine_profiles::ProfileManager::new();
+        profiles.missions.push(MissionProfile {
+            location: MissionLocation::Sherwood,
+            ..Default::default()
+        });
+        let mut campaign = Campaign::new();
+        let mut mission = robin_engine::mission::Mission::new();
+        mission.profile_idx = Some(0);
+        campaign.missions.push(mission);
+        campaign.current_mission_idx = Some(0);
+        for (filename, exclamation_id) in [("RobinHood", 0x4852_0000), ("Stutely", 0x5453_0000)] {
+            let index = profiles.characters.len();
+            profiles.characters.push(CharacterProfile {
+                filename: filename.into(),
+                exclamation_id,
+                vip: true,
+                ..Default::default()
+            });
+            campaign
+                .characters
+                .push(robin_engine::campaign::PcDescription {
+                    character_profile_idx: Some(CharacterProfileIdx(index as u32)),
+                    instanced: true,
+                    ..Default::default()
+                });
+            campaign.gang_indices.push(index);
+        }
+        let mut loaded = robin_engine::level_data::LoadedLevel::empty();
+        loaded.proto.misc = Some(robin_engine::level_data::ProtoMisc {
+            control_crc: 0,
+            forest_level: true,
+            default_material: 0,
+        });
+        campaign.add_all_to_mission_team();
+        let initial = required_mission_exclamation_ids(&loaded, &campaign, &profiles).unwrap();
+        campaign.reset_mission_team();
+        let mut audio = engine_api::LevelAudioAssets::default();
+        audio.required_exclamation_ids =
+            required_mission_exclamation_ids(&loaded, &campaign, &profiles).unwrap();
+        assert_eq!(audio.required_exclamation_ids, initial);
+        let timings = AudioDurations::from_json(include_bytes!(
+            "../../../../assets/core-datadir/Data/AudioDurations.json"
+        ))
+        .unwrap();
+        timings.populate(&mut audio, &profiles).unwrap();
+        for group in [0x4852_0000, 0x4852_0003, 0x4852_000e, 0x5453_000e] {
+            assert!(speech_duration_frames(audio.speech_timing_catalog(), group, -1).unwrap() > 0);
+        }
+
+        profiles.missions[0].location = MissionLocation::Lincoln;
+        assert!(
+            required_mission_exclamation_ids(&loaded, &campaign, &profiles)
+                .unwrap()
+                .is_empty()
         );
     }
 
