@@ -253,7 +253,7 @@ impl EngineInner {
                 civ_half_diag,
                 MapPoint::new(raw.position_x as f32, raw.position_y as f32),
             );
-            Self::place_raw_sprite(&mut sprite, raw, assets);
+            Self::place_raw_sprite(&mut sprite, raw, assets, "civilian", npc_register_number)?;
             prime_mission_start_sprite(
                 &mut sprite,
                 raw.action,
@@ -438,7 +438,7 @@ impl EngineInner {
             // `load_frame_info` above) is the authoritative original-game sprite
             // anchor used by rendering and gameplay hotspot lookups.
             // `RawPcRescue::placement_map_position` is `initial_position`.
-            Self::place_raw_sprite(&mut sprite, raw, assets);
+            Self::place_raw_sprite(&mut sprite, raw, assets, "rescue PC", index)?;
             prime_mission_start_sprite(
                 &mut sprite,
                 raw.action,
@@ -876,7 +876,7 @@ impl EngineInner {
                 MapPoint::new(raw.position_x as f32, raw.position_y as f32),
             );
             // Applies the initial facing from level data (0-15 sector).
-            Self::place_raw_sprite(&mut sprite, raw, assets);
+            Self::place_raw_sprite(&mut sprite, raw, assets, "soldier", soldier_index)?;
             prime_mission_start_sprite(
                 &mut sprite,
                 raw.action,
@@ -982,7 +982,7 @@ impl EngineInner {
         &mut self,
         assets: &mut LevelAssets,
         loaded: &crate::level_data::LoadedLevel,
-    ) {
+    ) -> Result<(), EngineError> {
         let bank_signature = assets.bank_signature;
         // Spawn targets.
         //
@@ -1047,7 +1047,7 @@ impl EngineInner {
             // plane projection can derive a baseline 3D location. The map is
             // later overwritten with the action point (see below). Also
             // applies the initial facing from level data (0-15 sector).
-            Self::place_raw_sprite(&mut sprite, raw, assets);
+            Self::place_raw_sprite(&mut sprite, raw, assets, "target", index)?;
 
             // When the authored Z is non-negative, override the
             // plane-derived 3D with an explicit lift.  Elevated targets
@@ -1137,6 +1137,7 @@ impl EngineInner {
             let named_eid = self.add_entity(entity);
             bind_named_entity(assets, loaded, "targets", index, named_eid);
         }
+        Ok(())
     }
 
     pub(super) fn spawn_bonuses_stage(
@@ -1144,7 +1145,7 @@ impl EngineInner {
         sim: &crate::sim_rng::SimulationContext,
         assets: &mut LevelAssets,
         loaded: &crate::level_data::LoadedLevel,
-    ) {
+    ) -> Result<(), EngineError> {
         let char_base_dir = "Data/Characters";
         let bank_signature = assets.bank_signature;
         // Preload sprites for sim-tick spawn paths so they can hit the
@@ -1252,7 +1253,7 @@ impl EngineInner {
                 );
             }
             // Applies the initial facing from level data (0-15 sector).
-            Self::place_raw_sprite(&mut sprite, raw, assets);
+            Self::place_raw_sprite(&mut sprite, raw, assets, "bonus", index)?;
             // Original-game bonus loading computes the placed 3D
             // position, then copies both current coordinates into the old
             // coordinates before the element enters its first update. Without this the
@@ -1289,6 +1290,7 @@ impl EngineInner {
                 self.mission_domain.mission_stat.bonus_money += stored_quantity as u32;
             }
         }
+        Ok(())
     }
 
     pub(super) fn spawn_scrolls_stage(
@@ -1296,7 +1298,7 @@ impl EngineInner {
         assets: &mut LevelAssets,
         loaded: &crate::level_data::LoadedLevel,
         config: SimConfig,
-    ) -> Vec<crate::element::EntityId> {
+    ) -> Result<Vec<crate::element::EntityId>, EngineError> {
         let char_base_dir = "Data/Characters";
         let bank_signature = assets.bank_signature;
         // Spawn scrolls (PARC chunk).
@@ -1362,7 +1364,7 @@ impl EngineInner {
             } else {
                 raw.presence.get(difficulty_idx).copied().unwrap_or(false)
             };
-            Self::place_raw_sprite(&mut sprite, raw, assets);
+            Self::place_raw_sprite(&mut sprite, raw, assets, "scroll", index)?;
             // Original-game scroll loading performs the same
             // current-to-old settlement immediately after recomputing position.
             let current_position = sprite.position_iface.get_position();
@@ -1413,7 +1415,7 @@ impl EngineInner {
         // the MissionLevelBuilder so it can operate on fully-
         // initialised entities.
 
-        force_visible_scroll_ids
+        Ok(force_visible_scroll_ids)
     }
 }
 
@@ -1470,7 +1472,7 @@ pub(super) trait RawPlacement {
     fn placement_map_position(&self) -> MapPoint;
     fn placement_layer(&self) -> u16;
     /// Sparse position-sector slot, resolved via
-    /// `EngineInner::resolve_sparse_position_handle`.
+    /// `EngineInner::try_sparse_position_handle`.
     fn placement_sector(&self) -> u16;
     /// Raw authored direction; only the low nibble (0-15 sector) is applied.
     fn placement_direction(&self) -> u32;
@@ -1549,29 +1551,36 @@ impl RawPlacement for crate::level_data::BeamMe {
 }
 
 impl EngineInner {
-    /// Apply a raw record's authored placement to `sprite`. The obstacle and
-    /// its plane resolve first, then the `apply_placement` arguments evaluate
-    /// left to right (map position, layer, sparse sector handle, facing,
-    /// material).
+    /// Do not substitute a public sector number for a missing placement slot.
     pub(super) fn place_raw_sprite(
         sprite: &mut crate::sprite::Sprite,
         raw: &impl RawPlacement,
         assets: &LevelAssets,
-    ) {
+        kind: &'static str,
+        index: usize,
+    ) -> Result<(), EngineError> {
+        let sector =
+            Self::try_sparse_position_handle(assets, raw.placement_sector()).map_err(|reason| {
+                EngineError::MissionLevelStage {
+                    stage: "sprite placement",
+                    reason: format!(
+                        "{kind} {index} on layer {}: {reason}",
+                        raw.placement_layer()
+                    ),
+                }
+            })?;
         let (placement_obstacle, placement_plane) =
             resolve_placement_obstacle(assets, raw.placement_obstacle());
         sprite.apply_placement(
             raw.placement_map_position(),
             raw.placement_layer(),
-            Some(Self::resolve_sparse_position_handle(
-                assets,
-                raw.placement_sector(),
-            )),
+            Some(sector),
             (raw.placement_direction() & 15) as i16,
             raw.placement_material(assets),
             placement_obstacle,
             placement_plane,
         );
+        Ok(())
     }
 }
 

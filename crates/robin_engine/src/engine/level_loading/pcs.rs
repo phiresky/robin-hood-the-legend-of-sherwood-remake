@@ -1147,11 +1147,8 @@ impl EngineInner {
         }
         // Applies the initial facing from the beam-me point (0-15
         // sector) and the material with its out-of-range grid-default
-        // fallback. The obstacle/plane lookup and the material
-        // conversion are pure and cannot panic, so resolving them
-        // around the (panicking) sparse sector-handle lookup is
-        // unobservable.
-        Self::place_raw_sprite(&mut sprite, beam_me, assets);
+        // fallback.
+        Self::place_raw_sprite(&mut sprite, beam_me, assets, "beam-me", bm_idx)?;
         prime_mission_start_sprite(
             &mut sprite,
             beam_me.action,

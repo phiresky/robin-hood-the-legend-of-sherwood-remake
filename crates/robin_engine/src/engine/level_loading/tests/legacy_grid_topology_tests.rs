@@ -269,6 +269,59 @@ fn door_sparse_endpoints_resolve_distinct_arena_objects_with_same_public_number(
 }
 
 #[test]
+fn soldier_placement_rejects_an_unmapped_slot_even_when_its_public_number_exists() {
+    let mut assets = LevelAssets::new();
+    let mut topology = LegacyGridTopologyAssets {
+        sectors: vec![LegacyGridSectorAsset::NullOrOrdinary; 169],
+        position_sector_numbers: vec![None; 169],
+        position_sector_indices: vec![None; 169],
+        ..LegacyGridTopologyAssets::default()
+    };
+    topology.position_sector_numbers[0] = Some(168);
+    topology.position_sector_indices[0] = crate::fast_find_grid::SectorIndex::new(0);
+    assets.navigation.legacy_grid_topology = Some(topology);
+    let mut soldier = crate::level_data::RawSoldier {
+        position_x: 0,
+        position_y: 0,
+        direction: 0,
+        action: 0,
+        obstacle_index: u16::MAX,
+        sector: 168,
+        layer: 1,
+        material: 0,
+        profile_number: 0,
+        profile_id: None,
+        allegiance: None,
+        command_interface: crate::human_control::CommandInterface::None,
+        mission_role: crate::human_control::MissionRole::Combatant,
+        combat_stance: crate::human_control::CombatStance::Aggressive,
+        revealed: false,
+        tower_guard: false,
+        company_number: 0,
+        drunk_level: 0,
+        money: 0,
+        subordinate_ids: Vec::new(),
+        path_id: 0,
+        alert_path_id: 0,
+        script_class: None,
+    };
+    let mut sprite = crate::sprite::Sprite::default();
+    let error =
+        EngineInner::place_raw_sprite(&mut sprite, &soldier, &assets, "soldier", 12).unwrap_err();
+    assert!(matches!(
+        error,
+        EngineError::MissionLevelStage { stage: "sprite placement", reason }
+            if reason == "soldier 12 on layer 1: unmappable sparse sector slot 168"
+    ));
+
+    soldier.sector = 0;
+    EngineInner::place_raw_sprite(&mut sprite, &soldier, &assets, "soldier", 12).unwrap();
+    let (sector, index) = sprite.position_iface.get_sector_topology();
+    assert_eq!(sector.unwrap().get(), 168);
+    assert_eq!(index, crate::fast_find_grid::SectorIndex::new(0));
+}
+
+#[test]
 fn mission_element_placement_retains_sparse_sector_object_identity() {
     let mut assets = LevelAssets::new();
     assets.navigation.legacy_grid_topology = Some(LegacyGridTopologyAssets {

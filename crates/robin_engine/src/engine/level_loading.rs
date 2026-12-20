@@ -2047,13 +2047,13 @@ impl EngineInner {
         self.spawn_soldiers_stage(assets, &loaded, config)?;
         progress(1.0);
 
-        self.spawn_targets_stage(assets, &loaded);
+        self.spawn_targets_stage(assets, &loaded)?;
         progress(1.0);
 
-        self.spawn_bonuses_stage(sim, assets, &loaded);
+        self.spawn_bonuses_stage(sim, assets, &loaded)?;
         progress(1.0);
 
-        let force_visible_scroll_ids = self.spawn_scrolls_stage(assets, &loaded, config);
+        let force_visible_scroll_ids = self.spawn_scrolls_stage(assets, &loaded, config)?;
         progress(1.0);
 
         self.spawn_beam_me_pcs_stage(sim, assets, &mut loaded)?;
@@ -4023,51 +4023,65 @@ impl EngineInner {
         crate::sector::SectorNumber,
         crate::fast_find_grid::SectorIndex,
     ) {
+        Self::try_sparse_position_sector(assets, sparse_slot)
+            .unwrap_or_else(|reason| panic!("door endpoint: {reason}"))
+    }
+
+    fn try_sparse_position_sector(
+        assets: &LevelAssets,
+        sparse_slot: u16,
+    ) -> Result<
+        (
+            crate::sector::SectorNumber,
+            crate::fast_find_grid::SectorIndex,
+        ),
+        String,
+    > {
         let retained = assets
             .navigation
             .legacy_grid_topology
             .as_ref()
-            .expect("door endpoint resolution requires retained Original sector topology");
+            .ok_or_else(|| format!("missing topology for sparse sector slot {sparse_slot}"))?;
         let slot = usize::from(sparse_slot);
         let number = retained
             .position_sector_numbers
             .get(slot)
             .copied()
             .flatten()
-            .unwrap_or_else(|| {
-                panic!("door endpoint references unmappable Original sector slot {sparse_slot}")
-            });
+            .ok_or_else(|| format!("unmappable sparse sector slot {sparse_slot}"))?;
         let index = retained
             .position_sector_indices
             .get(slot)
             .copied()
             .flatten()
-            .unwrap_or_else(|| {
-                panic!("door endpoint slot {sparse_slot} has no exact runtime sector identity")
-            });
-        (crate::sector::SectorNumber::new(number), index)
+            .ok_or_else(|| format!("sparse sector slot {sparse_slot} has no runtime identity"))?;
+        Ok((crate::sector::SectorNumber::new(number), index))
     }
 
-    /// Resolve an original-game sparse sector slot into the exact saved position
-    /// sector handle carried by tactic points and other serialized positions.
     fn resolve_sparse_position_handle(
         assets: &LevelAssets,
         sparse_slot: u16,
     ) -> crate::position_interface::SectorHandle {
-        let (number, index) = Self::resolve_sparse_position_sector(assets, sparse_slot);
-        let public = u16::try_from(number.get()).unwrap_or_else(|_| {
-            panic!(
-                "sparse position sector slot {sparse_slot} resolves to invalid public sector {}",
-                number.get()
-            )
-        });
-        crate::position_interface::SectorHandle::new(public)
-            .unwrap_or_else(|| {
-                panic!(
-                    "sparse position sector slot {sparse_slot} resolves to the null sector sentinel"
+        Self::try_sparse_position_handle(assets, sparse_slot)
+            .unwrap_or_else(|reason| panic!("tactic position: {reason}"))
+    }
+
+    /// Keep the exact arena identity even when another sector has the same public number.
+    fn try_sparse_position_handle(
+        assets: &LevelAssets,
+        sparse_slot: u16,
+    ) -> Result<crate::position_interface::SectorHandle, String> {
+        let (number, index) = Self::try_sparse_position_sector(assets, sparse_slot)?;
+        let handle = u16::try_from(number.get())
+            .ok()
+            .and_then(crate::position_interface::SectorHandle::new)
+            .ok_or_else(|| {
+                format!(
+                    "sparse sector slot {sparse_slot} resolves to invalid public sector {}",
+                    number.get()
                 )
-            })
-            .with_arena_index(index)
+            })?;
+        Ok(handle.with_arena_index(index))
     }
 
     /// Building loading replaces a door's stream-read inside pointer with
