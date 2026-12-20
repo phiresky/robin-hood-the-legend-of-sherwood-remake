@@ -1454,7 +1454,7 @@ impl InteractiveFrameSimulation {
             leaderboard,
             presentation,
             frame: &mut frame,
-        });
+        })?;
         if terminal_progress == TerminalDebriefingProgress::Pending {
             modal_rendered_this_frame = true;
         }

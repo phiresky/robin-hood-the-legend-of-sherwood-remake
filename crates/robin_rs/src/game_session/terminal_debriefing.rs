@@ -1082,7 +1082,7 @@ fn settle_terminal_debriefing(
 /// Advance the terminal mission-state/debrief/load sequence by one outer frame.
 pub(super) fn drive_tick_exit_modals(
     mut context: TerminalDebriefingContext<'_>,
-) -> TerminalDebriefingProgress {
+) -> Result<TerminalDebriefingProgress, super::MissionError> {
     if context.playing_back {
         // Terminal records already carry ApplyQuitMissionUpdates. Reopening
         // live debriefing here would retain a stale modal across the next load
@@ -1093,17 +1093,17 @@ pub(super) fn drive_tick_exit_modals(
                 context.frame.commands(),
                 context.frame.post_commands(),
             )
-            .expect("invalid replay terminal");
+            .map_err(super::MissionError::replay)?;
             context.game.operation.set(GameCode::LevelInProgress);
         }
-        return TerminalDebriefingProgress::Inactive;
+        return Ok(TerminalDebriefingProgress::Inactive);
     }
     if let Some(mut state) = context.ui.terminal_debriefing.take() {
         let progress = state.tick(&mut context);
         if progress == TerminalDebriefingProgress::Pending {
             context.ui.terminal_debriefing = Some(state);
         }
-        return progress;
+        return Ok(progress);
     }
 
     if let Some(pending) = context.ui.pending_terminal_debriefing.take() {
@@ -1112,18 +1112,18 @@ pub(super) fn drive_tick_exit_modals(
             pending.previous_attempt_sequence,
         ) {
             context.ui.pending_terminal_debriefing = Some(pending);
-            return TerminalDebriefingProgress::Pending;
+            return Ok(TerminalDebriefingProgress::Pending);
         }
         tracing::info!(
             exit_code = ?pending.exit_code,
             attempt_sequence = context.manager.engine.campaign().mission_attempt_sequence,
             "mission completion update applied; opening debriefing"
         );
-        return settle_terminal_debriefing(&mut context, pending);
+        return Ok(settle_terminal_debriefing(&mut context, pending));
     }
 
     let Some(exit_code) = context.tick_exit_code else {
-        return TerminalDebriefingProgress::Inactive;
+        return Ok(TerminalDebriefingProgress::Inactive);
     };
     super::session_policy::TerminalAdapter::Interactive
         .admit_campaign_transition()
@@ -1163,7 +1163,7 @@ pub(super) fn drive_tick_exit_modals(
     // Hold the operation in progress while the deterministic terminal command
     // is applied and the frame-driven debrief/leaderboard sequence settles.
     context.game.operation.set(GameCode::LevelInProgress);
-    TerminalDebriefingProgress::Pending
+    Ok(TerminalDebriefingProgress::Pending)
 }
 
 #[cfg(test)]
