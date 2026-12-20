@@ -377,8 +377,9 @@ fn prepared_transition_suppresses_new_and_cached_simulation_barriers() {
 
 #[test]
 fn advertised_native_only_override_disables_browser_links() {
+    use clap::Parser;
     let args = std::iter::once("robin").chain(super::NATIVE_ONLY_OVERRIDE.split_whitespace());
-    let cli = crate::main_entry::try_parse_cli_from(args).unwrap();
+    let cli = crate::main_entry::CliArgs::try_parse_from(args).unwrap();
     assert_eq!(cli.mp_browser_join_links, Some(false));
 }
 
