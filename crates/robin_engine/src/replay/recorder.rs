@@ -215,7 +215,11 @@ impl ReplayRecorder {
             ordinal, self.next_expected_ordinal,
             "replay frame ordinal must be dense"
         );
-        let meaningful = input.run_hourglass
+        // A live mission transition can suppress the hourglass while advancing
+        // lockstep. Dropping that empty input would leave a hole before the
+        // next record. Only stationary no-ops can be omitted.
+        let meaningful = timeline_after != timeline_before
+            || input.run_hourglass
             || !input.external_facts.is_empty()
             || !input.external_actions.is_empty()
             || !input.commands.is_empty()

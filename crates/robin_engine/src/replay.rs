@@ -1368,6 +1368,31 @@ mod tests {
     }
 
     #[test]
+    fn recorder_keeps_empty_advancing_frames_between_ticks() {
+        let path = unique_replay_path("empty_advancing_frame");
+        let mut recorder = ReplayRecorder::new(
+            &path,
+            "timeline".into(),
+            test_mission_assets("timeline"),
+            7,
+            crate::engine::SimConfig::default(),
+            &crate::campaign::Campaign::default(),
+        )
+        .unwrap();
+        assert!(recorder.write_frame(0, 0, 1, Default::default(), vec![], None));
+        assert!(recorder.write_frame(1, 1, 2, SimulationFrameInput::no_hourglass(), vec![], None,));
+        assert!(recorder.write_frame(2, 2, 3, Default::default(), vec![], None));
+        drop(recorder);
+
+        let data = ReplayData::from_file(&path).unwrap();
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(data.frame_count(), 3);
+        let frame = data.frame(1).unwrap();
+        assert_eq!((frame.timeline_before, frame.timeline_after), (1, 2));
+        assert!(!frame.input.run_hourglass);
+    }
+
+    #[test]
     fn recorder_skips_only_pure_paused_noops_and_round_trips_complete_phases() {
         let path = unique_replay_path("complete_frame_phases");
         let campaign = crate::campaign::Campaign::default();
