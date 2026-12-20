@@ -4,7 +4,6 @@ use robin_engine::{
     replay::{ReplayData, state_hash},
 };
 use serde::{Deserialize, Serialize};
-use std::io::Read;
 
 pub const INTERVAL: u32 = 250;
 pub const MAX_BYTES: usize = 64 * 1024 * 1024;
@@ -177,15 +176,12 @@ impl ReplaySeekSidecar {
         let compressed = bytes
             .strip_prefix(MAGIC)
             .ok_or("invalid seek sidecar header")?;
-        let decoder = zstd::stream::read::Decoder::new(compressed).map_err(|e| e.to_string())?;
-        let mut raw = Vec::new();
-        decoder
-            .take(MAX_DECODED_BYTES as u64 + 1)
-            .read_to_end(&mut raw)
-            .map_err(|e| e.to_string())?;
-        if raw.len() > MAX_DECODED_BYTES {
-            return Err("seek sidecar exceeds decoded limit".into());
-        }
+        let raw = crate::decode_zstd_bounded(
+            compressed,
+            Some(MAX_DECODED_BYTES),
+            Some(crate::DEFAULT_REPLAY_ADMISSION_LIMITS.max_zstd_window_log),
+        )
+        .map_err(|error| format!("seek sidecar: {error}"))?;
         let sidecar: Self = bitcode::decode(&raw).map_err(|e| e.to_string())?;
         if sidecar.replay_sha256 != replay_sha256
             || !(sidecar.engine_version == crate::ENGINE_VERSION_HASH
@@ -243,5 +239,50 @@ impl ReplaySeekSidecar {
             }
         }
         Ok(sidecar)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    /// A zstd frame header declaring a `2^window_exponent` byte window,
+    /// followed by one empty last block.
+    fn forged_frame(window_exponent: u32) -> Vec<u8> {
+        let mut bytes = MAGIC.to_vec();
+        // Non-single-segment, no content size, no dictionary ID.
+        bytes.extend([
+            0x28,
+            0xb5,
+            0x2f,
+            0xfd,
+            0x00,
+            ((window_exponent - 10) << 3) as u8,
+        ]);
+        bytes.extend([0x01, 0x00, 0x00]);
+        bytes
+    }
+
+    #[test]
+    fn decode_rejects_a_zstd_window_above_the_admission_limit() {
+        let replay = ReplayData::try_from(crate::tests::sample_file()).unwrap();
+        let Err(error) = ReplaySeekSidecar::decode(&forged_frame(25), [0; 32], &replay) else {
+            panic!("a forged 2^25 window must be rejected");
+        };
+        assert!(error.contains("ZstdWindowBytes"), "{error}");
+        // Exactly 2^24 is the cap: it passes the window gate and fails later at bitcode.
+        let Err(error) = ReplaySeekSidecar::decode(&forged_frame(24), [0; 32], &replay) else {
+            panic!("the forged payload is not valid bitcode");
+        };
+        assert!(!error.contains("ZstdWindowBytes"), "{error}");
+    }
+
+    #[test]
+    fn decode_rejects_a_compressed_sidecar_above_the_limit() {
+        let replay = ReplayData::try_from(crate::tests::sample_file()).unwrap();
+        let bytes = vec![0; MAX_BYTES + 1];
+        let Err(error) = ReplaySeekSidecar::decode(&bytes, [0; 32], &replay) else {
+            panic!("an oversized sidecar must be rejected");
+        };
+        assert_eq!(error, "seek sidecar exceeds compressed limit");
     }
 }

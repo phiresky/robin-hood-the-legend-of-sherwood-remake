@@ -1291,7 +1291,7 @@ mod tests {
 
     const TEST_HASH: &str = "0123456789ab";
 
-    fn sample_file() -> ReplayFile {
+    pub(super) fn sample_file() -> ReplayFile {
         ReplayFile {
             header: ReplayHeader {
                 mission_profiles: None,
