@@ -2175,13 +2175,31 @@ impl Campaign {
 
     // ── select_next_mission ──────────────────────────────────────────
 
+    /// Only the selected practice mission can consume its return snapshot.
+    /// Even a repeated selection must leave the prepared team untouched.
+    fn practice_holds_selection(&self, requested: Option<usize>) -> bool {
+        let Some(practice) = self.history_replay_mission_idx else {
+            return false;
+        };
+        if requested != Some(practice) {
+            tracing::warn!(
+                practice,
+                ?requested,
+                "cannot switch missions during practice"
+            );
+        }
+        true
+    }
+
     /// Select a mission from the accessible list as the next to play.
     /// Non-selected missions get their age increased; if they exceed
     /// lifetime, ARES refused state is set.
     pub fn select_next_mission(&mut self, mission_idx: Option<usize>, profiles: &ProfileManager) {
-        let target_idx = mission_idx
-            .or(self.next_mission_idx)
-            .expect("select_next_mission: no mission specified");
+        let target = mission_idx.or(self.next_mission_idx);
+        if self.practice_holds_selection(target) {
+            return;
+        }
+        let target_idx = target.expect("select_next_mission: no mission specified");
 
         assert!(
             target_idx < self.missions.len(),
@@ -2246,6 +2264,9 @@ impl Campaign {
 
     /// Force a specific mission (by index) as the next mission.
     pub fn force_next_mission(&mut self, mission_idx: usize) {
+        if self.practice_holds_selection(Some(mission_idx)) {
+            return;
+        }
         self.next_mission_idx = Some(mission_idx);
         self.add_all_to_mission_team();
     }
@@ -2278,6 +2299,9 @@ impl Campaign {
             .then_some(i)
         });
 
+        if self.practice_holds_selection(found) {
+            return found.filter(|&i| self.history_replay_mission_idx == Some(i));
+        }
         if let Some(i) = found {
             self.next_mission_idx = Some(i);
             self.add_all_to_mission_team();
@@ -3703,6 +3727,35 @@ mod tests {
             );
         }
         assert!(summary.earned().is_empty());
+    }
+
+    #[test]
+    fn history_replay_keeps_selection_until_practice_returns() {
+        let mut profiles = achievement_test_profiles();
+        profiles.missions[1].mission_filename = "practice".into();
+        profiles.missions[2].mission_filename = "other".into();
+        let mut campaign = achievement_test_campaign(&profiles);
+        campaign.missions[1].status = MissionStatus::Won;
+        campaign.accessible_mission_indices = vec![2];
+        campaign.characters.push(PcDescription::default());
+        campaign.gang_indices.push(0);
+        campaign.select_next_mission(Some(1), &profiles);
+        campaign.mission_team_indices.clear();
+        let selected = bitcode::encode(&campaign);
+
+        campaign.select_next_mission(Some(2), &profiles);
+        campaign.select_next_mission(None, &profiles);
+        campaign.select_next_mission(Some(1), &profiles);
+        campaign.force_next_mission(2);
+        campaign.force_next_mission(1);
+        for (name, expected) in [("practice", Some(1)), ("other", None), ("new", None)] {
+            assert_eq!(
+                campaign.force_next_mission_by_name(&mut profiles, name, "", true),
+                expected
+            );
+        }
+        assert_eq!(profiles.missions.len(), 3);
+        assert_eq!(bitcode::encode(&campaign), selected);
     }
 
     #[test]
