@@ -67,18 +67,18 @@ impl EngineInner {
         )
     }
 
-    fn friend_check_detects_point(
+    fn check_friend_point_visibility(
         &self,
         owner: EntityId,
         assets: &LevelAssets,
         point: crate::coordinates::WorldPoint3D,
-    ) -> bool {
+    ) -> Result<(), &'static str> {
         let entity = self.expect_entity(owner, "friend-check observer");
         if self
             .entity_building_sector(entity.element_data().sector())
             .is_some()
         {
-            return false;
+            return Err("observer inside building");
         }
         let eye = entity
             .compute_eyes_point(None)
@@ -91,7 +91,7 @@ impl EngineInner {
         let dy = (point.y - eye.y) * crate::position_interface::INVERSE_ASPECT_RATIO;
         let dz = point.z - eye.z;
         if dx * dx + dy * dy + dz * dz > radius * radius {
-            return false;
+            return Err("outside view radius");
         }
         crate::sight_obstacle::is_reachable_3d(
             crate::sight_obstacle::ObstacleList {
@@ -103,6 +103,8 @@ impl EngineInner {
             [point.x, point.y, point.z],
             crate::sight_obstacle::SIGHTOBSTACLE_OPAQUE,
         )
+        .then_some(())
+        .ok_or("opaque obstruction")
     }
 }
 
@@ -224,16 +226,28 @@ impl AiOwnerCtx<'_> {
         if !partner.has_patrol_path {
             let post = partner.initial_position;
             let mut point = self.engine.friend_check_world_point(self.tcx.assets, post);
-            if !self
-                .engine
-                .friend_check_detects_point(self.owner, self.tcx.assets, point)
+            if let Err(ground) =
+                self.engine
+                    .check_friend_point_visibility(self.owner, self.tcx.assets, point)
             {
                 point.z += 15.0;
-                assert!(
+                if let Err(raised) =
                     self.engine
-                        .friend_check_detects_point(self.owner, self.tcx.assets, point),
-                    "friend-check partner's post is not visible"
-                );
+                        .check_friend_point_visibility(self.owner, self.tcx.assets, point)
+                {
+                    let observer = self
+                        .engine
+                        .expect_entity(self.owner, "friend-check observer");
+                    panic!(
+                        "friend-check partner's post is not visible: owner={:?} eyes={:?} radius={} partner={target:?} friend_id={friend_id} post={post:?} raised_point={point:?} ground={ground} raised={raised}",
+                        self.owner,
+                        observer.compute_eyes_point(None),
+                        observer
+                            .ai_actor_data()
+                            .expect("friend-check observer requires AI")
+                            .view_radius,
+                    );
+                }
             }
             assert_eq!(
                 index,
@@ -265,7 +279,8 @@ impl AiOwnerCtx<'_> {
                 point.z += 15.0;
                 if self
                     .engine
-                    .friend_check_detects_point(self.owner, self.tcx.assets, point)
+                    .check_friend_point_visibility(self.owner, self.tcx.assets, point)
+                    .is_ok()
                 {
                     visible = true;
                     break;
@@ -382,6 +397,53 @@ mod tests {
         (engine, assets, owner, target)
     }
 
+    fn stationary_pair(radius: u16) -> (EngineInner, LevelAssets, EntityId) {
+        let (mut engine, assets, owner, target) = checking_pair();
+        let observer = engine.world.entities.get_mut(owner).unwrap();
+        observer.npc_data_mut().unwrap().view_radius = radius;
+        let sector = observer.element_data().sector();
+        let partner = engine.friend_check_owner_mut(target);
+        partner.has_patrol_path = false;
+        partner.initial_position = Position {
+            x: 20.0,
+            y: 10.0,
+            level: 0,
+            sector,
+        };
+        (engine, assets, owner)
+    }
+
+    #[test]
+    fn stationary_partner_visible_only_at_raised_point_starts_look() {
+        let (mut engine, assets, owner) = stationary_pair(35);
+        engine.initialize_ai_friend_check(
+            TickCtx::new(&crate::sim_rng::test_context(), &assets),
+            owner,
+            0,
+            225,
+            u16::MAX,
+        );
+        let ai = engine.friend_check_owner_mut(owner);
+        assert_eq!(
+            ai.current_substate,
+            Substate::DefaultLookingSidewardsForCharly
+        );
+        assert_eq!(ai.macro_command_offset, 17);
+    }
+
+    #[test]
+    #[should_panic(expected = "ground=outside view radius raised=outside view radius")]
+    fn stationary_partner_beyond_both_heights_reports_why_each_check_failed() {
+        let (mut engine, assets, owner) = stationary_pair(30);
+        engine.initialize_ai_friend_check(
+            TickCtx::new(&crate::sim_rng::test_context(), &assets),
+            owner,
+            0,
+            225,
+            u16::MAX,
+        );
+    }
+
     #[test]
     fn detached_partner_path_is_visible_without_consuming_following_wait() {
         let (mut engine, assets, owner, target) = checking_pair();
@@ -468,7 +530,9 @@ mod tests {
             y: 0.0,
             z: 45.0,
         };
-        assert!(engine.friend_check_detects_point(owner, &assets, point));
+        engine
+            .check_friend_point_visibility(owner, &assets, point)
+            .unwrap();
         engine
             .world
             .entities
@@ -477,7 +541,10 @@ mod tests {
             .npc_data_mut()
             .unwrap()
             .view_radius = 9;
-        assert!(!engine.friend_check_detects_point(owner, &assets, point));
+        assert_eq!(
+            engine.check_friend_point_visibility(owner, &assets, point),
+            Err("outside view radius")
+        );
     }
 
     #[test]
