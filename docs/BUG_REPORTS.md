@@ -56,8 +56,10 @@ reported session was replayed. Keep raw payloads, logs, saves and replay data pr
 | 427, installation errors | Explain relay DNS failures and where to extract the bundled core overlay. External outages and missing files require local remediation. |
 | 401–406, 418, 446, 449, 451, 454, 458 | Accept mission.json through archive validation. Identify detached chunks and include schema and byte count on campaign decode failure. Still need exact inputs and matching builds. |
 
-The engine suite passed (4,403 passed, 78 ignored). Client, multiplayer and
-replay-format checks paused before completion. No client release yet.
+The native executable built successfully. The engine library (4,403 passed,
+78 ignored), full client (2,352 passed, 28 ignored), multiplayer client library
+(2,370 passed, 26 ignored) and replay format (29 passed) had no failures.
+The client suites overlap. No client release yet.
 
 ## Earlier fixes and remaining limits
 

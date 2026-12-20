@@ -1960,7 +1960,8 @@ mod tests {
                 },
                 &mut frame,
                 mode,
-            );
+            )
+            .expect("paused or rewound frame should be admitted");
             assert_eq!(engine.simulation_tick(), before_tick);
             assert_eq!(engine.is_lock_alt(), mode != FrameExecutionMode::Rewind);
             assert_eq!(
