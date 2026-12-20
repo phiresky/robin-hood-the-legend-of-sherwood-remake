@@ -230,7 +230,9 @@ fn mission_plays(
 ) -> Vec<MissionPlay> {
     let mut plays = Vec::new();
     let current_run_id = campaign.history_run_id();
-    let mut current_run_sequences = HashSet::new();
+    let mut current_run_attempts = HashSet::new();
+    let identity =
+        |attempt: &MissionAttempt| (attempt.sequence(), attempt.completed_at_unix_seconds());
     if let Some(history) = lifetime {
         for entry in history
             .attempts()
@@ -238,7 +240,7 @@ fn mission_plays(
             .filter(|entry| entry.mission_id() == mission_id)
         {
             if Some(entry.campaign_run_id()) == current_run_id {
-                current_run_sequences.insert(entry.attempt().sequence());
+                current_run_attempts.insert(identity(entry.attempt()));
             }
             plays.push(MissionPlay {
                 campaign_run_id: Some(entry.campaign_run_id()),
@@ -248,7 +250,7 @@ fn mission_plays(
         }
     }
     for attempt in attempts {
-        if current_run_sequences.insert(attempt.sequence()) {
+        if current_run_attempts.insert(identity(attempt)) {
             plays.push(MissionPlay {
                 campaign_run_id: current_run_id,
                 attempt: attempt.clone(),
@@ -1217,7 +1219,7 @@ mod tests {
             mission_name: "The Rescue".into(),
             ..Default::default()
         });
-        let campaign_with_attempt = |run_id| {
+        let campaign_with_attempt = |run_id, completed_at| {
             let mut campaign = Campaign::default();
             for idx in 0..2 {
                 campaign.missions.push(Mission {
@@ -1229,7 +1231,7 @@ mod tests {
             campaign.record_mission_attempt(
                 1,
                 MissionAttemptOutcome::Won,
-                Some(100),
+                Some(completed_at),
                 Some(run_id),
                 60,
                 robin_engine::engine::SimConfig::default(),
@@ -1239,8 +1241,8 @@ mod tests {
             campaign
         };
 
-        let previous_campaign = campaign_with_attempt(1);
-        let current_campaign = campaign_with_attempt(2);
+        let previous_campaign = campaign_with_attempt(1, 100);
+        let current_campaign = campaign_with_attempt(2, 100);
         let mut lifetime = robin_engine::campaign_history::ProfileCampaignHistory::default();
         assert_eq!(
             lifetime
@@ -1266,7 +1268,14 @@ mod tests {
         );
         assert_eq!(graph.nodes[0].plays[0].campaign_run_id, Some(2));
         assert_eq!(graph.nodes[0].plays[1].campaign_run_id, Some(1));
-        let mut unarchived = campaign_with_attempt(3);
+        let retry = campaign_with_attempt(2, 200);
+        let graph = CampaignProgressGraph::build(&retry, &profiles, Some(&lifetime));
+        assert_eq!(
+            graph.nodes[0].plays.len(),
+            3,
+            "include a retry after restore"
+        );
+        let mut unarchived = campaign_with_attempt(3, 100);
         let graph = CampaignProgressGraph::build(&unarchived, &profiles, Some(&lifetime));
         assert_eq!(
             graph.nodes[0].plays.len(),
@@ -1310,6 +1319,8 @@ mod tests {
                             if !expected.iter().any(|play| {
                                 play.campaign_run_id == campaign.history_run_id()
                                     && play.attempt.sequence() == attempt.sequence()
+                                    && play.attempt.completed_at_unix_seconds()
+                                        == attempt.completed_at_unix_seconds()
                             }) {
                                 expected.push(MissionPlay {
                                     campaign_run_id: campaign.history_run_id(),

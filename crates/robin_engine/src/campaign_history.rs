@@ -689,6 +689,14 @@ impl LifetimeCampaignAchievementEnvelope {
 }
 
 impl LifetimeMissionAttempt {
+    fn archive_key(&self) -> (u64, u64, Option<i64>) {
+        (
+            self.campaign_run_id,
+            self.attempt.sequence(),
+            self.attempt.completed_at_unix_seconds(),
+        )
+    }
+
     pub const fn campaign_run_id(&self) -> u64 {
         self.campaign_run_id
     }
@@ -906,7 +914,10 @@ impl ProfileCampaignHistory {
     }
 
     /// Idempotently promote every campaign attempt into lifetime
-    /// storage. `(campaign_run_id, attempt.sequence)` is the durable key.
+    /// storage. Loading an earlier save rewinds the sequence within a run.
+    /// Use the recorded completion time to distinguish those attempts just
+    /// as the replay index does. Without two distinct timestamps the original
+    /// conflict checks must still apply.
     /// The returned count includes an existing raw entry refreshed with its
     /// later exactly-once eligibility attestation.
     pub fn promote_campaign(
@@ -961,6 +972,10 @@ impl ProfileCampaignHistory {
                 let existing = self.attempts.iter_mut().find(|entry| {
                     entry.campaign_run_id == campaign_run_id
                         && entry.attempt.sequence() == attempt.sequence()
+                        && !matches!(
+                            (entry.attempt.completed_at_unix_seconds(), attempt.completed_at_unix_seconds()),
+                            (Some(a), Some(b)) if a != b
+                        )
                 });
                 if let Some(existing) = existing {
                     if existing.mission_id != profile.id
@@ -992,7 +1007,7 @@ impl ProfileCampaignHistory {
             }
         }
         self.attempts
-            .sort_by_key(|entry| (entry.campaign_run_id, entry.attempt.sequence()));
+            .sort_by_key(LifetimeMissionAttempt::archive_key);
 
         if campaign.achievement_envelope_complete(profiles) {
             match self
@@ -1052,12 +1067,11 @@ impl ProfileCampaignHistory {
         if self.schema_version != PROFILE_HISTORY_SCHEMA_VERSION {
             return Err(self.schema_version);
         }
-        let mut keys = std::collections::BTreeSet::new();
         let mut previous_key = None;
         for entry in &self.attempts {
-            let key = (entry.campaign_run_id, entry.attempt.sequence());
-            if previous_key.is_some_and(|previous| key <= previous)
-                || !keys.insert(key)
+            let key = entry.archive_key();
+            if previous_key
+                .is_some_and(|previous| key <= previous || previous == (key.0, key.1, None))
                 || entry.attempt.validate_evidence().is_err()
             {
                 return Err(self.schema_version);
@@ -1673,6 +1687,75 @@ mod tests {
         assert_eq!(lifetime.attempts().len(), 1);
         assert_eq!(lifetime.attempts()[0].mission_id(), 42);
         assert_eq!(lifetime.totals().wins, 1);
+    }
+
+    #[test]
+    fn lifetime_history_distinguishes_retries_after_loading_an_earlier_save() {
+        let mut profiles = ProfileManager::new();
+        profiles.missions.push(crate::profiles::MissionProfile {
+            id: 42,
+            mission_name: "The Rescue".into(),
+            ..Default::default()
+        });
+        let mut campaign = crate::campaign::Campaign::default();
+        campaign.missions.push(crate::mission::Mission {
+            profile_idx: Some(0),
+            ..crate::mission::Mission::new()
+        });
+        campaign.current_mission_idx = Some(0);
+        let lose = |campaign: &mut crate::campaign::Campaign, time| {
+            campaign.record_mission_attempt(
+                0,
+                MissionAttemptOutcome::Lost,
+                time,
+                Some(123),
+                45,
+                SimConfig::default(),
+                &MissionStat::default(),
+                None,
+            );
+        };
+        lose(&mut campaign, Some(10));
+        let mut retry = campaign.clone();
+        let mut ambiguous = campaign.clone();
+        lose(&mut campaign, Some(50));
+        lose(&mut ambiguous, None);
+        record_attested_win(
+            &mut retry,
+            &profiles,
+            0,
+            AchievementId::PileOBones,
+            AchievementEvaluation::Earned,
+            123,
+        );
+
+        let mut lifetime = ProfileCampaignHistory::default();
+        assert_eq!(lifetime.promote_campaign(&campaign, &profiles).unwrap(), 2);
+        assert_eq!(lifetime.promote_campaign(&retry, &profiles).unwrap(), 1);
+        let mut restored: ProfileCampaignHistory =
+            serde_json::from_slice(&serde_json::to_vec(&lifetime).unwrap()).unwrap();
+        restored.validate_schema().unwrap();
+        assert_eq!(restored.promote_campaign(&retry, &profiles).unwrap(), 0);
+        assert_eq!(restored.promote_campaign(&campaign, &profiles).unwrap(), 0);
+        assert_eq!(restored.totals().attempts, 3);
+        assert_eq!(restored.totals().wins, 1);
+        assert!(
+            restored.attempts()[1]
+                .attempt()
+                .achievement_attestation()
+                .is_none()
+        );
+        assert!(
+            restored.attempts()[2]
+                .attempt()
+                .achievement_attestation()
+                .is_some()
+        );
+        assert!(matches!(
+            restored.promote_campaign(&ambiguous, &profiles),
+            Err(ProfileHistoryPromotionError::ConflictingAttempt(_))
+        ));
+        assert_eq!(restored, lifetime);
     }
 
     #[test]
