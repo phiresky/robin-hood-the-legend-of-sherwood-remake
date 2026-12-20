@@ -191,6 +191,7 @@ fn main() -> std::process::ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use robin_engine::vm::Opcode;
 
     // Minimal real SCB encoding exercises the same directory/parser/program
     // path as the command-line tool; this is not a replacement interpreter.
@@ -232,7 +233,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         for (name, bytes) in [
             ("a-corrupt.scb", script_bytes(255, false)),
-            ("b-valid.scb", script_bytes(58, true)),
+            ("b-valid.scb", script_bytes(Opcode::Empty as u8, true)),
             ("c-parse.scb", b"not a script".to_vec()),
         ] {
             std::fs::write(directory.path().join(name), bytes).unwrap();
@@ -256,7 +257,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         std::fs::write(
             directory.path().join("no-init.scb"),
-            script_bytes(58, false),
+            script_bytes(Opcode::Empty as u8, false),
         )
         .unwrap();
         let report = run_directory(directory.path()).unwrap();
