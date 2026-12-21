@@ -163,16 +163,111 @@ def turn(n):
         yield im
 
 
+@lru_cache(8)
+def comparison(bank, width):
+    """Frame each track once across the whole motion and all four facings."""
+    import numpy as np
+    from film_actions import facings, roster_action
+
+    from roster import source
+
+    root = source(bank)
+    cache = F / "roster" / bank
+    profile = json.loads((root / "manifest.json").read_text())["profiles"][0]
+    index = json.loads((cache / "index.json").read_text())
+    if index["source"][:3] != [
+        Path("models", bank + ".glb").stat().st_mtime_ns,
+        roster_action(bank),
+        list(facings(bank)),
+    ]:
+        raise ValueError(f"Refresh filmposes.py for {bank}")
+    model_boxes = index["boxes"]
+    original_boxes = {}
+    originals = {}
+    timeline = {}
+    for direction in facings(bank):
+        row = next(
+            r
+            for r in profile["rows"]
+            if r["direction"] == direction and r["action"] == roster_action(bank)
+        )
+        sequence = []
+        for k, f in enumerate(row["frames"]):
+            key = f"{direction}-{k}"
+            sequence.extend([key] * (f["delay"] + 1))
+            a = np.array(Image.open(root / row["path"] / f["file"]).convert("RGBA"))
+            a[(a[:, :, :3] == [0, 251, 0]).all(2)] = 0
+            a[(a[:, :, :3] == [0, 0, 255]).all(2)] = [4, 14, 12, 135]
+            image = Image.fromarray(a)
+            box = image.getbbox()
+            if box is None:
+                raise ValueError(f"Empty sprite for {bank} {key}")
+            originals[key] = image.crop(box)
+            original_boxes[key] = np.array(box) + [f["offset_x"], f["offset_y"]] * 2
+        timeline[direction] = sequence
+
+    def layout(boxes, height, bottom):
+        coords = np.array(list(boxes.values()))
+        left, top = coords.min(axis=0)[:2]
+        right, base = coords.max(axis=0)[2:]
+        scale = min(height / (base - top), (width - 14) / (right - left))
+        if bank == "Child":
+            scale *= 0.8
+        center = (left + right) / 2
+        return {
+            key: (
+                round((l - center) * scale),
+                round(bottom - (base - t) * scale),
+                max(1, round((r - l) * scale)),
+                max(1, round((b - t) * scale)),
+            )
+            for key, (l, t, r, b) in boxes.items()
+        }
+
+    for key, (x, y, w, h) in layout(original_boxes, 209, 440).items():
+        originals[key] = (originals[key].resize((w, h), Image.Resampling.NEAREST), x, y)
+    return timeline, originals, layout(model_boxes, 369, 851)
+
+
+@lru_cache(300)
+def model_frame(bank, key, w, h):
+    return Image.open(F / "roster" / bank / (key + ".png")).resize(
+        (w, h), Image.Resampling.LANCZOS
+    )
+
+
+def pair(p, n, t, x, width, duration):
+    from film_actions import facings
+
+    timeline, originals, models = comparison(n, width)
+    directions = facings(n)
+    direction = directions[len(directions) * t // duration]
+    sequence = timeline[direction]
+    key = sequence[t % len(sequence)]
+    src, l, u = originals[key]
+    p.paste(src, (x + l, u), src)
+    l, u, w, h = models[key]
+    art = model_frame(n, key, w, h)
+    p.paste(art, (x + l, u), art)
+
+
+def row_header(title, sub):
+    im = header(title, sub)
+    text(im, 1832, 147, "ORIGINAL SPRITE    /    3D MODEL BELOW", 23, muted, 1, "rm")
+    rule(im, 86, 457, 1748)
+    return im
+
+
 def robins():
-    im = header("Two versions of Robin", "01    /    CHARACTER DESIGN")
+    im = row_header("Two versions of Robin", "01    /    CHARACTER DESIGN")
     for j, n in enumerate(["RobinHood", "RobinTown"]):
         x = 510 + j * 900
-        middle(im, x, 948, label(n), 41)
-        middle(im, x, 1014, str(counts[n]) + " CLIPS", 23, gold, 1)
+        middle(im, x, 928, label(n), 41)
+        middle(im, x, 990, str(counts[n]) + " CLIPS", 23, gold, 1)
     for i in range(125):
         p = im.copy()
         for j, n in enumerate(["RobinHood", "RobinTown"]):
-            pose(p, n, i, 510 + j * 900, 565, 710)
+            pair(p, n, i, 510 + j * 900, 900, 125)
         yield p
 
 
@@ -203,32 +298,27 @@ def portraits():
             yield p
 
 
-def parade():
+def parade(page=None):
+    from film_actions import LABELS, roster_action
+
     for j, (title, line) in enumerate(groups):
+        if page is not None and j != page:
+            continue
         ns = line.split("|")
         w = 1810 / len(ns)
-        im = header(
+        im = row_header(
             title,
             f"04    /    CAMPAIGN ROSTER                                      {j + 1:02}   /   {len(groups)}",
         )
         for l, n in enumerate(ns):
             x = round(55 + w * (l + 0.5))
             middle(im, x, 906, label(n), 31 if len(ns) < 6 else 27)
-            middle(im, x, 972, str(counts[n]) + " CLIPS", 21, gold, 1)
+            middle(im, x, 966, LABELS[roster_action(n)], 26, gold, 1)
+            middle(im, x, 1018, str(counts[n]) + " CLIPS", 20, muted, 1)
         for i in range(90):
             p = im.copy()
             for l, n in enumerate(ns):
-                size = min(740, w * 1.44)
-                if n == "Child":
-                    size *= 0.76
-                pose(
-                    p,
-                    n,
-                    i + l * 5,
-                    round(55 + w * (l + 0.5)),
-                    round(832 - size * 0.39),
-                    size,
-                )
+                pair(p, n, i, round(55 + w * (l + 0.5)), w, 90)
             yield p
 
 
