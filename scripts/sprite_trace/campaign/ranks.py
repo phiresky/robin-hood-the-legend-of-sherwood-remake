@@ -1,7 +1,9 @@
 """Render the campaign roster with complete sequences for each fighting role.
 
-From the cast staging directory run ranks.py after filmposes.py. The civilian
-pages use the existing roster cache. The action pages prepare their own views.
+Run ranks.py from the cast staging directory. Both the story and combat pages
+prepare matching source sprites and rendered views before encoding.
+Use --action-pages to encode only the ten combat pages as separate MP4s.
+Each model turns continuously between the eight native sprite directions.
 """
 
 import argparse
@@ -10,6 +12,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from showfilm import (
@@ -21,7 +24,6 @@ from showfilm import (
     label,
     middle,
     muted,
-    parade,
     row_header,
 )
 
@@ -180,7 +182,7 @@ def check():
             missing.update(n for n, _ in actions if n not in CAPTIONS)
             if missing:
                 raise ValueError(f"{bank}: {missing}")
-    print(TOTAL, "frames", flush=True)
+    print(TOTAL, "roster frames,", len(ACTIVE) * DURATION, "combat frames", flush=True)
 
 
 def worker(bank):
@@ -194,19 +196,24 @@ def worker(bank):
     raise ValueError(bank)
 
 
-def cache(jobs):
-    banks = [
-        bank
-        for page in (15, 11, 12, 9, 10, 7, 8, 13, 14, 0)
-        for bank, _, _ in columns(page)
-    ]
+def cache(jobs, separate=False):
+    # Begin encoding a finished page while the workers prepare the next one.
+    pages = (15, 11, 12, 9, 10, 7, 8, 13, 14, 0)
 
     def launch(bank):
         subprocess.run([sys.executable, __file__, "--bank", bank], check=True)
         print("ready", bank, flush=True)
 
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        list(pool.map(launch, banks))
+        work = {
+            page: [pool.submit(launch, bank) for bank, _, _ in columns(page)]
+            for page in pages
+        }
+        for page, futures in work.items():
+            for future in futures:
+                future.result()
+            if separate:
+                encode_page(page)
 
 
 CAPTIONS = {
@@ -255,7 +262,10 @@ def present(page):
     from sequence import pair
 
     if page not in ACTIVE:
-        yield from parade(page)
+        from smooth_story import frames, prepare
+
+        prepare(page)
+        yield from frames(page)
         return
     title = groups[page][0]
     cols = columns(page)
@@ -299,6 +309,21 @@ def render_roster():
     if updated.exists():
         raise FileExistsError(updated)
     encode(key, film())
+    verify_frames(updated, TOTAL)
+    updated.replace(target)
+
+
+def encode_page(page):
+    name = f"smooth-{page:02}"
+    with tempfile.TemporaryDirectory(dir=F) as tmp:
+        key = Path(tmp).name + "/" + name
+        encode(key, present(page))
+        part = F / (key + ".mp4")
+        verify_frames(part, DURATION)
+        part.replace(F / (name + ".mp4"))
+
+
+def verify_frames(updated, expected):
     count = subprocess.check_output(
         [
             "ffprobe",
@@ -314,9 +339,8 @@ def render_roster():
             str(updated),
         ]
     )
-    if int(count) != TOTAL:
-        raise ValueError(f"Expected {TOTAL} decoded frames, got {count!r}")
-    updated.replace(target)
+    if int(count) != expected:
+        raise ValueError(f"Expected {expected} decoded frames, got {count!r}")
 
 
 if __name__ == "__main__":
@@ -325,12 +349,16 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--cached", action="store_true")
+    parser.add_argument("--action-pages", action="store_true")
     args = parser.parse_args()
     if args.bank:
         worker(args.bank)
     else:
         check()
         if not args.check and not args.cached:
-            cache(args.jobs)
-        if not args.check:
+            cache(args.jobs, args.action_pages)
+        elif args.cached and args.action_pages and not args.check:
+            for page in ACTIVE:
+                encode_page(page)
+        if not args.check and not args.action_pages:
             render_roster()

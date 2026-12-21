@@ -41,9 +41,19 @@ def mat(key, q):
 
 
 class Model:
-    def __init__(self, name, size=720):
+    def __init__(self, name, size=720, *, actions=None):
         self.name = name
-        self.m = m = Actor("models/" + name + ".glb")
+        path = "models/" + name + ".glb"
+        if actions is None:
+            m = Actor(path)
+        else:
+            # A short shot needs only a handful of the bank's animation channels.
+            from pathlib import Path
+
+            from carryfit import subset
+
+            m, _ = subset(Path(path), tuple(actions))
+        self.m = m
         self.size = size
         self.fb = ctx.simple_framebuffer((size, size), components=4)
         self.tex = ctx.texture(m.pic.size, 3, m.pic.tobytes())
