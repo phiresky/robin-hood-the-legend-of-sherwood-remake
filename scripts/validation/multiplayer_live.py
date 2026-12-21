@@ -182,6 +182,15 @@ def main():
         def log(path):
             return ANSI.sub("", path.read_text(errors="replace"))
 
+        def rollback_count(role, *stderr_paths):
+            # Reconstruction can emit timings only to the replay log. Both
+            # sinks can receive the same event, so never sum across sinks.
+            marker = "multiplayer rollback timing"
+            stderr_count = sum(log(path).count(marker) for path in dict.fromkeys(stderr_paths))
+            replay_root = evidence / role / "data" / "robin_hood" / "replays"
+            replay_count = sum(log(path).count(marker) for path in replay_root.glob("*/replay.debug.log"))
+            return max(stderr_count, replay_count)
+
         host, host_log = launch("host", 7780)
 
         def endpoint_id():
@@ -248,9 +257,9 @@ def main():
             finally:
                 os.kill(host.pid, signal.SIGCONT)
             time.sleep(0.4)
-            if "multiplayer rollback timing" in log(peer_log):
+            if rollback_count("peer", peer_log):
                 break
-        summary["checks"]["late_input_rollback_observed"] = "multiplayer rollback timing" in log(peer_log)
+        summary["checks"]["late_input_rollback_observed"] = rollback_count("peer", peer_log) > 0
         event("rollback_observation", observed=summary["checks"]["late_input_rollback_observed"])
 
         if args.observe_hashes_before_reconnect:
@@ -297,7 +306,7 @@ def main():
         summary["hash_ok_count"] = all_logs.count("multiplayer hash OK")
         summary["hash_ok_frames"] = sorted(set(map(int, re.findall(r"multiplayer hash OK frame=(\d+)", all_logs))))
         summary["desync_count"] = all_logs.count("multiplayer DESYNC")
-        summary["rollback_count"] = all_logs.count("multiplayer rollback timing")
+        summary["rollback_count"] = rollback_count("host", host_log) + rollback_count("peer", peer_log, restarted_log)
         summary["missed_hash_comparisons"] = all_logs.count("multiplayer hash comparison missed")
         summary["checks"]["periodic_hash_agreement_observed"] = summary["hash_ok_count"] > 0
         summary["checks"]["no_desync_reported"] = summary["desync_count"] == 0
