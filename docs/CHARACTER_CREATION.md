@@ -124,7 +124,7 @@ The production pass used a Python orthographic renderer with ModernGL. Another r
 | --- | --- |
 | View | Fixed 32° pitch. For direction `d = 0…15`, use yaw `180° − 22.5° × d`. Keep the light fixed as the body turns. |
 | Canvas | Render at 640 × 640 and downsample to 160 × 160. The nominal foot anchor is (80, 112). |
-| Light and shadow | Use a warm key from normalized `(-0.65, 1, 0.48)` with cooler ambient fill. Project each posed vertex to ground X/Z at `(x + 0.65y, z − 0.48y)`. Encode visible ground shadow as opaque blue `#0000ff` for `legacy_color_keys`. Keep the background transparent. |
+| Light and shadow | Use a warm key from normalized `(-0.65, 1, 0.48)` with cooler ambient fill. For Intro Robin, project each posed vertex almost straight down to ground X/Z at `(x, z + 0.065y)` after turning the character. Compare the footprint against the source sprites at the same foot anchor. The cast shadow has a separate direction from the key light. Encode visible ground shadow as opaque blue `#0000ff` for `legacy_color_keys`. Keep the background transparent. |
 | Core poses per direction | Idle 4, walk 8, run 8, attack 8, guard 4, hit 4, fall 8. Sample loops without repeating the endpoint. |
 | Player additions | Bow 6, crouch 8, ready 4, stride 8, sprint 8. Preserve the player action rows even when an ability is disabled. |
 | Attack timing | Sample phases `0, .16, .265, .36, .422, .53, .73, 1`. Map the fifth pose to the template row’s `action_done` event. |
