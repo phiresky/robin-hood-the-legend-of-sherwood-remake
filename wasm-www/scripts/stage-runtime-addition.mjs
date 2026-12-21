@@ -43,7 +43,7 @@ function output(command, args) {
 }
 
 export async function stageRuntimeAddition({
-    root = 'target/static-runtime-addition', bindgen = 'wasm-bindgen', datadirRelease, fullSha,
+    root = 'target/static-runtime-addition', bindgen = 'wasm-bindgen', datadirRelease, datadirRoot, fullSha,
 }) {
     if (datadirRelease === undefined) throw new Error('runtime staging requires --datadir-release');
     const demo = await readDatadirRelease(datadirRelease);
@@ -62,8 +62,9 @@ export async function stageRuntimeAddition({
     // cannot detect a stale generated document after an engine protocol change.
     run('cargo', ['build', '--locked', '-p', 'robin_rs', '--example', 'export_runtime_contract'],
         { env: { ...process.env, ROBIN_REQUIRE_BUILD_IDENTITY: '1' } });
-    run(resolve('target/debug/examples/export_runtime_contract'),
-        ['--check', 'wasm-www/runtime-contract.json']);
+    const checks = ['--check', 'wasm-www/runtime-contract.json'];
+    if (datadirRoot !== undefined) checks.push('--demo', join(datadirRoot, new URL(demo.url).pathname));
+    run(resolve('target/debug/examples/export_runtime_contract'), checks);
     buildRuntime({ outDir: artifact, bindgen, ...RUNTIME_ADDITION_BUILD });
     await rm(join(artifact, 'robin.d.ts'));
     await rm(join(artifact, 'robin_bg.wasm.d.ts'));
@@ -106,13 +107,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         root: { type: 'string' },
         bindgen: { type: 'string' },
         'datadir-release': { type: 'string' },
+        'datadir-root': { type: 'string' },
         'full-content-manifest-sha256': { type: 'string' },
     } });
     // Resolve operator paths before moving to the repository root.
     const datadirRelease = values['datadir-release'] === undefined ? undefined : resolve(values['datadir-release']);
+    const datadirRoot = values['datadir-root'] === undefined ? undefined : resolve(values['datadir-root']);
     const root = values.root === undefined ? undefined : resolve(values.root);
     process.chdir(resolve(import.meta.dirname, '../..'));
-    const short = await stageRuntimeAddition({ root, bindgen: values.bindgen, datadirRelease,
+    const short = await stageRuntimeAddition({ root, bindgen: values.bindgen, datadirRelease, datadirRoot,
         fullSha: values['full-content-manifest-sha256'] });
     console.log(`staged immutable runtime addition ${short}`);
 }

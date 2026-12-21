@@ -245,7 +245,7 @@ release_web() {
     step "web: stage runtime $short and assemble the complete runtime corpus"
     full=$(jq -r '.multiplayerContent.full.manifestSha256 // empty' <<<"$latest")
     run node wasm-www/scripts/stage-runtime-addition.mjs --root "$stage/runtime-addition" --bindgen "$ROBINHOOD_WASM_BINDGEN" \
-        --datadir-release "$stage/datadir-release.json" ${full:+--full-content-manifest-sha256 "$full"}
+        --datadir-release "$stage/datadir-release.json" --datadir-root "$stage/datadir-dist" ${full:+--full-content-manifest-sha256 "$full"}
     run node wasm-www/scripts/assemble-runtime-corpus.mjs --update "$prior/runtime-dist" "$stage/runtime-addition" "$stage/runtime-dist"
     stage_checkout "$stage/runtime-dist" wasm-www/runtime-dist
 

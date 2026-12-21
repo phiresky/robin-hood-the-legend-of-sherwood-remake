@@ -219,7 +219,7 @@ stage=$staging/release-111111111111
 [[ -f $stage/datadir-release.json ]] || fail 'migration did not write datadir-release.json'
 [[ $(jq -cS . "$stage/datadir-release.json") == "$(jq -cS . <<<"$expected_release")" ]] ||
     fail "derived datadir-release.json differs: $(cat "$stage/datadir-release.json")"
-called "node wasm-www/scripts/stage-runtime-addition.mjs --root $stage/runtime-addition --bindgen $toolchain/wasm-bindgen-0.2.129/bin/wasm-bindgen --datadir-release $stage/datadir-release.json"
+called "node wasm-www/scripts/stage-runtime-addition.mjs --root $stage/runtime-addition --bindgen $toolchain/wasm-bindgen-0.2.129/bin/wasm-bindgen --datadir-release $stage/datadir-release.json --datadir-root $stage/datadir-dist"
 called "node wasm-www/scripts/assemble-runtime-corpus.mjs --update $staging/prior/runtime-dist $stage/runtime-addition $stage/runtime-dist"
 rm -rf "$stage"
 

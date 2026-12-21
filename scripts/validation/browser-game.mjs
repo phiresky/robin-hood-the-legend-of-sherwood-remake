@@ -7,6 +7,7 @@ import { resolve, join, extname, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
+import { DEMO_PATH, DEMO_ROOT } from '../../wasm-www/scripts/verify-datadir-corpus.mjs';
 
 const { values } = parseArgs({ options: {
     data: { type: 'string' }, pkg: { type: 'string', default: 'wasm-www/pkg' },
@@ -29,8 +30,8 @@ const gameHost = 'robinhood.phiresky.xyz', signerHost = 'identity.robinhood.phir
 const gameOrigin = `https://${gameHost}`, signerOrigin = `https://${signerHost}`;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 // `--data` holds the published layout of the current Demo generation directory.
-const demoPrefix = '/datadirs/demo-leicester/v18/';
-const demoDatadirName = 'v18-web-opus-q80.rhdata.zst';
+const demoPrefix = `/${DEMO_ROOT}/`;
+const demoDatadirName = DEMO_PATH.slice(DEMO_ROOT.length + 1);
 const result = { source, chrome: execFileSync('google-chrome', ['--version'], { encoding: 'utf8' }).trim(),
     shellCheckout: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     runtime: pkg, data, softwareGpuRequested: true, isolationHeadersAdded: !!values.isolated,

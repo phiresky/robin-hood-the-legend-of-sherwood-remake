@@ -25,6 +25,7 @@ test('production runtime additions are the threaded game build', () => {
 
 test('staging reads the compatibility numbers from the checked-in runtime contract', async () => {
     const contract = await readRuntimeContract();
+    assert.ok(CURRENT_DEMO_URL.includes(`/demo-leicester/v${contract.shippingDatadirSchema}/`));
     for (const key of ['netProtocol', 'ticketSchema', 'contentSchema']) assert(Number.isSafeInteger(contract[key]));
     assert.equal(validateFullManifestSha256(''), null);
     assert.throws(() => validateFullManifestSha256('bad'), /Full manifest/u);

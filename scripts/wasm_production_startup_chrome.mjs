@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { gzipSync, brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { performance } from 'node:perf_hooks';
 import { parseArgs } from 'node:util';
+import { DEMO_PATH, DEMO_ROOT } from '../wasm-www/scripts/verify-datadir-corpus.mjs';
 import { SharedBandwidth } from './startup_throttle.mjs';
 const { values } = parseArgs({ options: {
     pkg: { type: 'string' }, datadir: { type: 'string' }, output: { type: 'string' },
@@ -86,8 +87,8 @@ for (const [kind, file] of [['wasm', 'robin_bg.wasm'], ['admission', 'replay_adm
 }
 const hash = replayBuild ?? '000000000000'; // Replay builds retain their real envelope identity.
 const runtimePrefix = `/wasm/${hash}/`;
-const dataPrefix = '/datadirs/demo-leicester/v18/';
-const demoDatadirName = 'v18-web-opus-q80.rhdata.zst';
+const dataPrefix = `/${DEMO_ROOT}/`;
+const demoDatadirName = DEMO_PATH.slice(DEMO_ROOT.length + 1);
 const preload = [];
 const { readdir } = await import('node:fs/promises');
 preload.push({ path: 'Data/AudioDurations.json', url: 'Data/AudioDurations.json' });

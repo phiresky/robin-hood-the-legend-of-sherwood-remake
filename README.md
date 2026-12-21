@@ -202,25 +202,26 @@ The runtime Worker stores only wasm builds under `/wasm/`, indexed by the same
 
 The dedicated datadir Worker stores only the Demo closures. Its objects are served `immutable`, so every native datadir format
 is a separate generation directory, and so is any rebuild that changes bytes.
-The current generation (format 18, AVIF web images) is:
+The next release uses format 24 and mission format 15. Its files are
 
-    /datadirs/demo-leicester/v18/v18-web-opus-q80.rhdata.zst
-    /datadirs/demo-leicester/v18/robinhood-web-content.json
-    /datadirs/demo-leicester/v18/missions/*.rhmission.zst
-    /datadirs/demo-leicester/v18/rhs/*.rhmission.zst
-    /datadirs/demo-leicester/v18/terrain/*.rhmission.zst
-    /datadirs/demo-leicester/v18/audio/*.rhmission.zst
-    /datadirs/demo-leicester/v18/audio/assets/*.opus
-    /datadirs/demo-leicester/v18/audio/bundles/*.bin
+    /datadirs/demo-leicester/v24/v24-web-opus-q80.rhdata.zst
+    /datadirs/demo-leicester/v24/robinhood-web-content.json
+    /datadirs/demo-leicester/v24/missions/*.rhmission.zst
+    /datadirs/demo-leicester/v24/rhs/*.rhmission.zst
+    /datadirs/demo-leicester/v24/terrain/*.rhmission.zst
+    /datadirs/demo-leicester/v24/audio/*.rhmission.zst
+    /datadirs/demo-leicester/v24/audio/assets/*.opus
+    /datadirs/demo-leicester/v24/audio/bundles/*.bin
 
 Earlier generations stay published byte-for-byte because older wasm builds and
 replay links pin them. They are listed with their digests in
 `RETAINED_DEMO_GENERATIONS` (`wasm-www/scripts/verify-datadir-corpus.mjs`);
 format 15 is the `/datadirs/demo-leicester/v8-web-opus-q80.rhdata.zst` closure
 directly under `/datadirs/demo-leicester/`, the format-16 builds are
-`/datadirs/demo-leicester/v16/` and `/datadirs/demo-leicester/v16r2/`, and the
+`/datadirs/demo-leicester/v16/` and `/datadirs/demo-leicester/v16r2/`. The
 format-17 (JPEG XL) builds are `/datadirs/demo-leicester/v17/` and
-`/datadirs/demo-leicester/v17r2/`.
+`/datadirs/demo-leicester/v17r2/`. AVIF generations 18 and 23 remain available
+under their respective version directories.
 
 The shell fetches `/wasm/latest.json` when no query parameter is present. It
 loads the exact static JavaScript import closure declared by that manifest.
@@ -256,7 +257,7 @@ window):
         datadirs/demo_leicester_ecoste /tmp/robin-web-shipping
 
 Publish the generated `Data/datadir.bin` as
-`/datadirs/demo-leicester/v18/v18-web-opus-q80.rhdata.zst`, preserving its generated
+`/datadirs/demo-leicester/v24/v24-web-opus-q80.rhdata.zst`, preserving its generated
 `Data/robinhood-web-content.json`, `Data/missions/`, `Data/rhs/`,
 `Data/terrain/`, and `Data/audio/` closure beside it
 (`node wasm-www/scripts/assemble-datadir-corpus.mjs --update PRIOR_CORPUS
