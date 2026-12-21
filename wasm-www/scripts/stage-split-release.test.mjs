@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { splitPlan } from './stage-split-release.mjs';
+import { checkBuildIds, splitPlan } from './stage-split-release.mjs';
 import { DEPLOYMENT, EXPECTED_PUBLIC_ROUTES } from './verify-cloudflare-deployment.mjs';
+
+test('rejects a moving checkout during either build', () => {
+    const commit = 'a'.repeat(40);
+    const manifest = { commit, short: commit.slice(0, 12) };
+    const engine = Buffer.from(commit);
+    const validator = Buffer.from(manifest.short);
+    checkBuildIds(manifest, engine, validator);
+    assert.throws(() => checkBuildIds(manifest, validator, validator), /same commit/);
+    assert.throws(() => checkBuildIds(manifest, engine, Buffer.from('b'.repeat(12))), /same commit/);
+});
 
 test('split release preserves archives and switches latest separately', () => {
     const short = '0123456789ab';

@@ -32,6 +32,13 @@ export function splitPlan(short) {
     };
 }
 
+// Cargo can observe a new HEAD while waiting for another build to finish.
+export function checkBuildIds({ commit, short }, engine, validator) {
+    if (!engine.includes(commit) || !validator.includes(short)) {
+        throw new Error('engine, replay validator and manifest must come from the same commit');
+    }
+}
+
 async function stage(mode, root, demo) {
     const path = name => resolve(root, name);
     if (mode === 'demo' && demo) {
@@ -42,6 +49,8 @@ async function stage(mode, root, demo) {
     }
     if (mode !== 'plan' || demo) throw new Error('expected demo ROOT INPUT or plan ROOT');
     const { latest } = await verifyRuntimeCorpus(path('runtime'), { addition: true });
+    const binary = file => readFile(path(`runtime/wasm/${latest.short}/${file}`));
+    checkBuildIds(latest, await binary(latest.files.wasm), await binary(latest.files.replayAdmissionWasm));
     const { demo: data } = await verifyDatadirCorpus(path('datadir'));
     const pinned = latest.multiplayerContent.demo;
     if (pinned.url !== data.datadir_url || pinned.sha256 !== data.datadir_sha256
