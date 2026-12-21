@@ -6,11 +6,10 @@ import sys
 from pathlib import Path
 
 from sequence import pair, prepare
-
 from showfilm import counts, encode, gold, label, middle, muted, row_header
 
 DURATION = 225
-DIRECTIONS = (8, 7, 6, 5, 5, 5, 6, 7, 8)
+DIRECTIONS = (8, 7, 6, 5.25, 5, 5.25, 6, 7, 8)
 # The source gestures are short. Extend the draw, guard and release to
 # keep the original and rigged hands easy to compare at the game angle.
 ACTIONS = {

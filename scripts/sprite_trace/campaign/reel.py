@@ -6,14 +6,13 @@ import sys
 from pathlib import Path
 
 from sequence import pair, prepare
-
 from showfilm import counts, encode, gold, label, middle, muted, row_header
 
 DURATION = 300
 GROUPS = [
     (
         "Fieldcraft",
-        (8, 7, 6, 5, 5, 5, 6, 7, 8),
+        (8, 7, 6, 5.25, 5, 5.25, 6, 7, 8),
         [
             ("Stuteley", "UnlockingTrap", "Disarm trap"),
             ("LadyMarian", "Healing", "Heal"),
@@ -22,7 +21,7 @@ GROUPS = [
     ),
     (
         "Distractions and ambushes",
-        (0, 1, 2, 3, 4, 4, 5, 6, 7),
+        (0, 1, 2, 3, 3.75, 4.25, 5, 6, 7),
         [
             ("WillScarlet", "Strangling", "Strangle"),
             ("RobinHood", "ThrowingPurse", "Throw purse"),

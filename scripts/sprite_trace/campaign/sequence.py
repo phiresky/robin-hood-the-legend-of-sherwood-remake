@@ -14,6 +14,17 @@ from PIL import Image
 from roster import source
 
 
+def facings(directions, duration):
+    """Smoothly orbit through native directions, taking the short arc across north."""
+    from scipy.interpolate import PchipInterpolator
+
+    if len(directions) == 1:
+        return np.full(duration, directions[0], dtype=float)
+    stops = np.unwrap(np.array(directions, dtype=float), period=16)
+    times = np.linspace(0, duration - 1, len(stops))
+    return PchipInterpolator(times, stops)(np.arange(duration))
+
+
 def _schedule(bank, actions, directions, duration):
     if (
         not actions
@@ -23,7 +34,7 @@ def _schedule(bank, actions, directions, duration):
     ):
         raise ValueError(f"Incorrect sequence duration or facings for {bank}")
     manifest = source(bank) / "manifest.json"
-    d = Path("film", "sequences", bank)
+    d = Path("film", "sequences", str(duration), bank)
     stamp = [
         Path("models", bank + ".glb").stat().st_mtime_ns,
         manifest.stat().st_mtime_ns,
@@ -55,27 +66,31 @@ def prepare(bank, actions, directions, duration):
     profile = json.loads(manifest.read_bytes())["profiles"][0]
     rows = {(r["action"], r["direction"]): r for r in profile["rows"]}
     timeline = []
+    angles = facings(directions, duration)
+    sprites = {}
     shots = {}
     for name, length in actions:
         for i in range(abs(length)):
-            facing = directions[len(timeline) * len(directions) // duration]
+            direction = angles[len(timeline)]
+            facing = round(direction) % 16
             row = rows[name, facing]
             frames = row["frames"]
             ends = np.cumsum([f["delay"] + 1 for f in frames])
             time = i % ends[-1] if length < 0 else i * ends[-1] // length
             k = int(np.searchsorted(ends, time, side="right"))
             key = (name, k, facing)
-            shots.setdefault(key, len(shots))
-            timeline.append([shots[key], name])
+            sprites.setdefault(key, len(sprites))
+            pose = (name, k, direction)
+            shots.setdefault(pose, len(shots))
+            timeline.append([sprites[key], shots[pose], name])
     horse = bank.startswith("Knight")
     size = 720 if horse or bank.startswith("Guard ") else 608
-    model = Model(bank, size)
+    model = Model(bank, size, actions=tuple(n for n, _ in actions))
     # Construct one bounding rectangle per track covering every selected
     # pose. A shared origin prevents bobbing as weapons rise or hands move.
     source_boxes = {}
     model_boxes = {}
-    for name, k, facing in sorted(shots):
-        key = str(shots[name, k, facing])
+    for (name, k, facing), key in sprites.items():
         row = rows[name, facing]
         f = row["frames"][k]
         arr = np.array(
@@ -91,7 +106,13 @@ def prepare(bank, actions, directions, duration):
         source_boxes[key] = (
             np.array(crop) + [f["offset_x"], f["offset_y"]] * 2
         ).tolist()
-        model.pose(name, k)
+    # Adjacent views of a held keyframe share one set of skinned vertices.
+    previous = None
+    for name, k, facing in sorted(shots):
+        key = shots[name, k, facing]
+        if (name, k) != previous:
+            model.pose(name, k)
+            previous = (name, k)
         zoom = 0.8 if horse or bank.startswith("Guard ") else 1.0
         for _ in range(4):
             art = _render(model, (8 - facing) * 22.5, zoom)
@@ -151,10 +172,10 @@ def pair(canvas, bank, actions, directions, tick, x, width, duration):
     d, timeline, sprite, model = _load(
         bank, tuple(map(tuple, actions)), tuple(directions), duration, width
     )
-    k, name = timeline[tick]
-    for prefix, layout, mode in [
-        ("s", sprite, Image.Resampling.NEAREST),
-        ("m", model, Image.Resampling.LANCZOS),
+    native, rendered, name = timeline[tick]
+    for prefix, k, layout, mode in [
+        ("s", native, sprite, Image.Resampling.NEAREST),
+        ("m", rendered, model, Image.Resampling.LANCZOS),
     ]:
         dx, y, w, h = layout[str(k)]
         im = _pic(d / f"{prefix}{k}.png", w, h, mode)
