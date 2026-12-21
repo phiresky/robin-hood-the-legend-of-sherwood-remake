@@ -1,0 +1,239 @@
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <vector>
+
+// Packed vertex layout shared with fastbake.py.
+struct V {
+  float x, y, z, nx, ny, nz, u, v, r, g, b;
+};
+struct P {
+  float x, y, z;
+};
+struct Tex {
+  const unsigned char *p;
+  int w, h;
+};
+struct Sample {
+  float z, u, v;
+  int face;
+};
+static inline float mix(float a, float b, float c, float u, float v) {
+  return a + (b - a) * u + (c - a) * v;
+}
+template <bool SH>
+static inline void raster(P a, P b, P c, int idx, int S, Sample *buf,
+                          uint8_t *sh) {
+  int x0 = std::ceil(std::min({a.x, b.x, c.x})),
+      x1 = std::floor(std::max({a.x, b.x, c.x}));
+  if (x0 > x1)
+    return;
+  int y0 = std::ceil(std::min({a.y, b.y, c.y})),
+      y1 = std::floor(std::max({a.y, b.y, c.y}));
+  if (y0 > y1)
+    return;
+  float dx = b.x - a.x, dy = b.y - a.y, ex = c.x - a.x, ey = c.y - a.y;
+  float det = dx * ey - dy * ex;
+  if (std::abs(det) < 1e-8f)
+    return;
+  float inv = 1.f / det;
+  for (int y = y0; y <= y1; ++y)
+    for (int x = x0; x <= x1; ++x) {
+      int i = y * S + x;
+      if (SH && sh[i])
+        continue;
+      float u = ((x - a.x) * ey - (y - a.y) * ex) * inv;
+      float v = ((y - a.y) * dx - (x - a.x) * dy) * inv;
+      if (u >= 0 && v >= 0 && u + v <= 1) {
+        if (SH)
+          sh[i] = 1;
+        else {
+          float z = mix(a.z, b.z, c.z, u, v);
+          if (z > buf[i].z)
+            buf[i] = {z, u, v, idx};
+        }
+      }
+    }
+}
+extern "C" int bake(int nv, int nf, const V *src, const int *tri,
+                    const int *bones, const float *weights,
+                    const float *matrices, const unsigned char *img, int tw,
+                    int th, float zoom, int S, int threads, uint8_t *output,
+                    int *boxes) {
+  std::vector<V> w(nv);
+  // Skin once, then rasterize the same pose from all 16 directions.
+  for (int i = 0; i < nv; ++i) {
+    V a = src[i];
+    auto &r = w[i];
+    r = a;
+    float m[12] = {};
+    for (int j = 4 * i; j < 4 * i + 4; ++j)
+      if (weights[j]) {
+        const float *M = matrices + 16 * bones[j];
+        for (int k = 0; k < 12; ++k)
+          m[k] += M[k] * weights[j];
+      }
+    float xyz[3], normal[3];
+    for (int k = 0; k < 3; ++k) {
+      const float *b = m + 4 * k;
+      xyz[k] = (b[0] * a.x + b[1] * a.y + b[2] * a.z + b[3]) * zoom;
+      normal[k] = b[0] * a.nx + b[1] * a.ny + b[2] * a.nz;
+    }
+    r.x = xyz[0];
+    r.y = xyz[1];
+    r.z = xyz[2];
+    r.nx = normal[0];
+    r.ny = normal[1];
+    r.nz = normal[2];
+  }
+  Tex mip[20];
+  int levels = 0;
+  for (;;) {
+    mip[levels++] = {img, tw, th};
+    if (tw == 1 && th == 1)
+      break;
+    img += tw * th * 3;
+    tw = std::max(1, tw / 2);
+    th = std::max(1, th / 2);
+  }
+  int error = 0;
+#pragma omp parallel for num_threads(threads) reduction(| : error)             \
+    schedule(static)
+  for (int d = 0; d < 16; ++d) {
+    // 33 degree camera with near-vertical light for projected shadows.
+    constexpr float ct = .838670568f, st = .544639035f;
+    double angle = (8 - d) * M_PI / 8;
+    float C = std::cos(angle), D = std::sin(angle);
+    std::vector<P> pos(nv), shadow(nv);
+    float mid = S * .5f - .5f;
+    int L = S, T = S, R = 0, B = 0;
+    for (int i = 0; i < nv; ++i) {
+      const V &q = w[i];
+      float x = C * q.x + D * q.z + mid, z = C * q.z - D * q.x;
+      float y = mid - ct * q.y + st * z, s = mid + st * (z + .065f * q.y);
+      pos[i] = {x, y, st * q.y + ct * z};
+      shadow[i] = {x, s, 0};
+      L = std::min(L, int(x));
+      R = std::max(R, int(x));
+      T = std::min(T, int(std::min(y, s)));
+      B = std::max(B, int(std::max(y, s)));
+    }
+    if (L < 1 || R > S - 2 || T < 1 || B > S - 2) {
+      error |= 1;
+      continue;
+    }
+    static thread_local std::vector<Sample> buf;
+    static thread_local std::vector<uint8_t> sh;
+    buf.resize(S * S);
+    sh.resize(S * S);
+    L &= ~1;
+    T &= ~1;
+    R |= 1;
+    B |= 1;
+    for (int y = T; y <= B; ++y) {
+      std::fill_n(buf.data() + y * S + L, R - L + 1, Sample{-1e20f, 0, 0, -1});
+      std::memset(sh.data() + y * S + L, 0, R - L + 1);
+    }
+    for (int i = 0; i < nf * 3; i += 3) {
+      int a = tri[i], b = tri[i + 1], c = tri[i + 2];
+      raster<false>(pos[a], pos[b], pos[c], i, S, buf.data(), sh.data());
+      raster<true>(shadow[a], shadow[b], shadow[c], i, S, buf.data(),
+                   sh.data());
+    }
+    // Resolve 2x supersampling. Pure blue marks shadow and green marks
+    // transparency.
+    int l = S, t = S, r = 0, bottom = 0;
+    for (int y = T; y <= B; y += 2)
+      for (int x = L; x <= R; x += 2) {
+        float color[3] = {};
+        int h = 0, n = 0;
+        for (int j : {0, 1, S, S + 1}) {
+          int i = y * S + x + j;
+          h += sh[i];
+          auto p = buf[i];
+          if (p.face < 0)
+            continue;
+          int a0 = tri[p.face], a1 = tri[p.face + 1], a2 = tri[p.face + 2];
+          const V &a = w[a0], &b = w[a1], &c = w[a2];
+          float u = p.u, v = p.v;
+#define IP(k) mix(a.k, b.k, c.k, u, v)
+          float nx = IP(nx), ny = IP(ny), nz = IP(nz);
+          float inv = 1.f / std::sqrt(nx * nx + ny * ny + nz * nz + 1e-20f);
+          float X = (C * nx + D * nz) * inv, Y = ny * inv,
+                Z = (C * nz - D * nx) * inv;
+          float sun =
+              std::max(0.f, (-.72f * X + .92f * Y + .72f * Z) * .728703f);
+          float rim = (1 - std::abs(Z)) * (1 - std::abs(Z)) *
+                      std::max(0.f, X + .4f * Y - .6f * Z) * 45.505f;
+          float base[3];
+          if (a.u < 0) {
+            base[0] = 255 * IP(r);
+            base[1] = 255 * IP(g);
+            base[2] = 255 * IP(b);
+          } else {
+            auto A = pos[a0], F = pos[a1], G = pos[a2];
+            float dx = F.x - A.x, dy = F.y - A.y, ex = G.x - A.x,
+                  ey = G.y - A.y;
+            float du = (b.u - a.u) * mip[0].w, dv = (b.v - a.v) * mip[0].h,
+                  eu = (c.u - a.u) * mip[0].w, ev = (c.v - a.v) * mip[0].h;
+            float det = dx * ey - dy * ex;
+            auto sq = [](float x) { return x * x; };
+            float footprint =
+                std::max(sq(du * ey - eu * dy) + sq(dv * ey - ev * dy),
+                         sq(dx * eu - ex * du) + sq(dx * ev - ex * dv)) /
+                (det * det);
+            int level = footprint <= 1
+                            ? 0
+                            : std::min(levels - 1,
+                                       int(.5f + .5f * std::log2(footprint)));
+            Tex m = mip[level];
+            float U = IP(u) * m.w - .5f, W = IP(v) * m.h - .5f;
+            int x0 = std::floor(U), y0 = std::floor(W);
+            U -= x0;
+            W -= y0;
+
+            x0 = (x0 % m.w + m.w) % m.w;
+            y0 = (y0 % m.h + m.h) % m.h;
+            int x1 = (x0 + 1) % m.w, y1 = (y0 + 1) % m.h;
+            for (int k = 0; k < 3; ++k) {
+              const uint8_t *tex = m.p + k;
+              base[k] = (tex[3 * (x0 + y0 * m.w)] * (1 - U) +
+                         tex[3 * (x1 + y0 * m.w)] * U) *
+                            (1 - W) +
+                        (tex[3 * (x0 + y1 * m.w)] * (1 - U) +
+                         tex[3 * (x1 + y1 * m.w)] * U) *
+                            W;
+            }
+          }
+#undef IP
+          float light[3] = {.62f + .14f * Y + .74f * sun,
+                            .60f + .14f * Y + .67f * sun,
+                            .59f + .14f * Y + .55f * sun};
+          for (int k = 0; k < 3; ++k)
+            color[k] += std::min(255.f, base[k] * light[k] + rim);
+          ++n;
+        }
+        if (n >= 2 || h) {
+          l = std::min(l, x);
+          r = std::max(r, x);
+          t = std::min(t, y);
+          bottom = std::max(bottom, y);
+        }
+        auto dst = output + 3 * ((d * S / 2 + y / 2) * S / 2 + x / 2);
+        if (n >= 2) {
+          for (int k = 0; k < 3; ++k)
+            dst[k] = int(color[k] / n + .5f);
+        } else {
+          dst[0] = 0;
+          dst[1] = h >= 2 ? 0 : 251;
+          dst[2] = h >= 2 ? 255 : 0;
+        }
+      }
+    boxes[d * 4] = l / 2;
+    boxes[d * 4 + 1] = t / 2;
+    boxes[d * 4 + 2] = r / 2 + 1;
+    boxes[d * 4 + 3] = bottom / 2 + 1;
+  }
+  return error;
+}
