@@ -316,6 +316,8 @@ impl PersistedSoundManager {
 /// Live host ownership; deliberately absent from the persisted wire value.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct SoundRuntime {
+    /// Follow point, transition weight and yaw for the local player.
+    follow_listener: Option<(MapPoint, f32, f32)>,
     can_3d_sound: bool,
     can_eax_sound: bool,
     channel_info: Vec<ChannelInfo>,
@@ -635,8 +637,23 @@ impl SoundManager {
 
     // ── Listen point ─────────────────────────────────────────────────
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn set_follow_listener(&mut self, camera: Option<(MapPoint, f32, f32)>) {
+        if self.runtime.follow_listener != camera {
+            self.runtime.follow_listener = camera;
+            self.runtime.update_pending_sounds = true;
+        }
+    }
+
     /// Update the listener position and zoom level.
     pub fn set_listen_point(&mut self, position: MapPoint, zoom_level: f32) {
+        let position = match self.runtime.follow_listener {
+            Some((focus, weight, _)) => MapPoint::new(
+                position.x * (1. - weight) + focus.x * weight,
+                position.y * (1. - weight) + focus.y * weight,
+            ),
+            None => position,
+        };
         if self.persisted.geometry_engine.listen_point() != position {
             self.persisted.geometry_engine.set_listen_point(position);
             self.runtime.update_pending_sounds = true;

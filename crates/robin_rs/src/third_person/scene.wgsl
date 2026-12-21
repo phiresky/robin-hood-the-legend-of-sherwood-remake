@@ -3,6 +3,7 @@ struct Camera {
     inverse: mat4x4f,
     light: mat4x4f,
     eye: vec4f,
+    actor_light: mat4x4f,
 }
 @group(0) @binding(0) var<uniform> camera: Camera;
 @group(0) @binding(1) var<storage, read> poses: array<mat4x4f>;
@@ -15,6 +16,7 @@ struct Influence {
 @group(1) @binding(1) var linear_sampler: sampler;
 @group(2) @binding(0) var shadow: texture_depth_2d;
 @group(2) @binding(1) var compare: sampler_comparison;
+@group(2) @binding(2) var actor_shadow: texture_depth_2d;
 struct Mesh {
     @location(0) p: vec3f,
     @location(1) n: vec3f,
@@ -50,7 +52,10 @@ fn transform(v: Mesh, vp: mat4x4f) -> Output {
     return Output(vp*p,p.xyz,(model*vec4f(v.n,0.)).xyz,tint,u32(v.palette>0.));
 }
 @vertex fn vertex(v: Mesh) -> Output { return transform(v,camera.view); }
-@vertex fn caster(v: Mesh) -> Output { return transform(v,camera.light); }
+@vertex fn caster(v: Mesh) -> Output {
+    if v.palette > 0. { return transform(v,camera.actor_light); }
+    return transform(v,camera.light);
+}
 fn albedo(tint: vec3f) -> vec4f {
     return select(vec4f(tint,1.), textureSample(atlas,linear_sampler,tint.xy), tint.z<0.);
 }
@@ -65,14 +70,18 @@ const haze = vec3f(.75,.70,.54);
     let uv = light.xy * vec2f(.5,-.5)+.5;
     let lit = textureSampleCompareLevel(shadow,compare,uv,light.z-.00016);
     let visibility = mix(lit,1.,smoothstep(.82,.99,max(abs(light.x),abs(light.y))));
+    let actor = (camera.actor_light * vec4f(v.p,1.)).xyz;
+    let actor_lit = textureSampleCompareLevel(actor_shadow,compare,actor.xy*vec2f(.5,-.5)+.5,actor.z-.00016);
+    let actor_visibility = mix(actor_lit,1.,smoothstep(.82,.99,max(abs(actor.x),abs(actor.y))));
     let sun = normalize(vec3f(-.48,.87,.18));
     let n = normalize(v.n);
     let diffuse = max(dot(n,sun),0.);
     // The editor's exterior already includes painted directional shading.
     // Keep that contrast and let the shadow map darken receiving surfaces.
-    let painted = vec3f(1.0) * mix(1.,.52,(1.-visibility)*max(n.y,0.));
+    let painted = vec3f(1.0) * mix(1.,.52,(1.-visibility)*max(n.y,0.))
+        * mix(1.,.24,(1.-actor_visibility)*max(n.y,0.));
     let ambient = vec3f(.43,.42,.38) + .09*n.y;
-    let actor_light = ambient + vec3f(.97,.88,.72)*diffuse*visibility;
+    let actor_light = ambient + vec3f(.97,.88,.72)*diffuse*min(visibility,actor_visibility);
     let c = color.rgb * select(painted,actor_light,v.actor!=0u);
     let fog = smoothstep(1450.,3100.,distance(v.p,camera.eye.xyz)) * .38 * camera.eye.w;
     return vec4f(mix(c,haze,fog),1.);

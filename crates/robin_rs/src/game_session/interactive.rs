@@ -47,6 +47,8 @@ use std::collections::HashMap;
 
 /// Raw input state and the mission-specific action translator.
 pub(super) struct MissionInput {
+    // Outer None selects the flat viewport. An empty 3D ray must stay empty.
+    pub(super) camera_hit: Option<Option<robin_engine::coordinates::MapPoint>>,
     pub(super) threaded: ThreadedInput,
     pub(super) translator: InputTranslator,
     pub(super) replay_drag: Option<robin_engine::coordinates::ScreenPoint>,
@@ -55,6 +57,7 @@ pub(super) struct MissionInput {
 impl MissionInput {
     pub(super) fn new(threaded: ThreadedInput, translator: InputTranslator) -> Self {
         Self {
+            camera_hit: None,
             threaded,
             translator,
             replay_drag: None,

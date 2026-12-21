@@ -287,6 +287,10 @@ pub(super) async fn build_game_window_async(
         logical_h,
         logical_resolution_policy: None,
         last_emitted_cursor: None,
+        #[cfg(not(target_arch = "wasm32"))]
+        look_motion: None,
+        #[cfg(not(target_arch = "wasm32"))]
+        mouse_look: false,
         events_rx,
         cmd_tx,
         lifecycle_autosave_requested,

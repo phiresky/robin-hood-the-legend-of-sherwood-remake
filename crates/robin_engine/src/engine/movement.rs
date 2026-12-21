@@ -2489,6 +2489,12 @@ fn apply_live_anti_collision_step(
     })
 }
 
+// Match the approach tolerance used by gate routes. The rest of the crossing
+// belongs to PassDoor, including the movement after the sector change.
+const DIRECT_DOOR_TOLERANCE: f32 = 10.0;
+const DIRECT_MOVE_STEPS: u8 = 16;
+const DIRECT_MOVE_STEP_SIZE: f32 = 2.0;
+
 /// Sweep only the current layer along the requested direction. The animation
 /// system needs a short local segment, but this never picks screen geometry or
 /// searches for a route to its endpoint.
@@ -2500,10 +2506,10 @@ fn direct_movement_endpoint(
     direction: MapVec,
 ) -> MapPoint {
     let mut endpoint = source;
-    for step in 1..=16 {
+    for step in 1..=DIRECT_MOVE_STEPS {
         let candidate = MapPoint::new(
-            source.x + direction.x * step as f32 * 2.0,
-            source.y + direction.y * step as f32 * 2.0,
+            source.x + direction.x * step as f32 * DIRECT_MOVE_STEP_SIZE,
+            source.y + direction.y * step as f32 * DIRECT_MOVE_STEP_SIZE,
         );
         if !grid.is_straight_movement_authorized(source, candidate, layer, move_box) {
             break;
@@ -2514,6 +2520,101 @@ fn direct_movement_endpoint(
 }
 
 impl EngineInner {
+    /// Find a walkable entrance along the local input segment. The door's
+    /// authored axis distinguishes walking through it from walking past it
+    /// and prevents held input from immediately taking the reverse passage.
+    fn direct_movement_door(
+        &self,
+        entity: &crate::element::Entity,
+        direction: MapVec,
+    ) -> Option<(crate::gate::GatePathStep, MapPoint)> {
+        use crate::gate::{DoorIndex, GatePathStep};
+
+        let doors = &self.script_domains.interactables.doors;
+        if doors.is_empty() {
+            return None;
+        }
+        let element = entity.element_data();
+        let sector = super::ai::ai_view_position_sector(self, element)?;
+        let source = element.position_map();
+        let layer = element.layer();
+        let auth = entity.actor_auth_info();
+        let mut nearest = None;
+        let mut best_distance = f32::from(DIRECT_MOVE_STEPS) * DIRECT_MOVE_STEP_SIZE;
+        for (index, door) in doors.iter().enumerate() {
+            if !door.is_door() || !door.active {
+                continue;
+            }
+            let direct = sector.number() != door.sector_in;
+            let (entry, exit, entry_layer, entry_index) = if direct {
+                if sector.number() != door.sector_out {
+                    continue;
+                }
+                (
+                    door.point_out,
+                    door.point_in,
+                    door.layer_out,
+                    door.sector_out_index,
+                )
+            } else {
+                (
+                    door.point_in,
+                    door.point_out,
+                    door.layer_in,
+                    door.sector_in_index,
+                )
+            };
+            if layer != entry_layer || sector.arena_index().is_some_and(|i| Some(i) != entry_index)
+            {
+                continue;
+            }
+
+            let offset = entry - source;
+            let distance = offset.length();
+            let across = exit - entry;
+            // Allow an oblique approach, but require a forward component
+            // of at least half the input along the passage.
+            if distance >= best_distance
+                || (offset.x * direction.y - offset.y * direction.x).abs() > DIRECT_DOOR_TOLERANCE
+                || (distance > DIRECT_DOOR_TOLERANCE
+                    && (element.hidden_in_building
+                        || offset.x * direction.x + offset.y * direction.y <= 0.0))
+                || across.x * direction.x + across.y * direction.y <= 0.5 * across.length()
+            {
+                continue;
+            }
+
+            // Walking cannot pick a lock or start a multi-gate climb.
+            if (door.locked_pc && !door.has_special_authorisation_for(auth.pc_auth_bit, direct))
+                || !door.is_actor_authorized(direct, &auth, true, false)
+                || (door_type_uses_lift_climb_direction(door.door_type)
+                    && !self
+                        .get_sector_lift_type(door.sector_in)
+                        .is_some_and(|lift| {
+                            !lift.is_wall_or_ladder() && lift.is_actor_authorized(&auth)
+                        }))
+                || (!element.hidden_in_building
+                    && !self.world.fast_grid.is_straight_movement_authorized(
+                        source,
+                        entry,
+                        layer,
+                        entity.position_iface().get_move_box(),
+                    ))
+            {
+                continue;
+            }
+            best_distance = distance;
+            nearest = Some((
+                GatePathStep {
+                    door_index: DoorIndex::from(index as u32),
+                    direct,
+                },
+                entry,
+            ));
+        }
+        nearest
+    }
+
     pub(super) fn apply_direct_move(
         &mut self,
         tcx: TickCtx<'_>,
@@ -2533,15 +2634,76 @@ impl EngineInner {
         if !entity.is_pc() || self.is_very_very_busy(owner) {
             return;
         }
+        // More than one input pulse can arrive before the sequence phase
+        // selects the pass. Once selected, is_very_very_busy covers both legs.
+        let manager = &self.orders.sequence_manager;
+        if manager
+            .deferred_elements_to_go()
+            .iter()
+            .any(|&(id, index)| {
+                manager.get_element(id, index).is_some_and(|element| {
+                    element.owner == Some(owner)
+                        && element.command == crate::element::Command::PassDoor
+                })
+            })
+        {
+            return;
+        }
         let source = entity.element_data().position_map();
         let layer = entity.element_data().layer();
-        let endpoint = direct_movement_endpoint(
-            &self.world.fast_grid,
-            source,
-            layer,
-            entity.position_iface().get_move_box(),
-            MapVec::new(direction.x / magnitude, direction.y / magnitude),
-        );
+        let direction = MapVec::new(direction.x / magnitude, direction.y / magnitude);
+        let action = if running {
+            OrderType::RunningUpright
+        } else {
+            OrderType::WalkingUpright
+        };
+        let endpoint = if let Some((step, entry)) = self.direct_movement_door(entity, direction) {
+            if (entry - source).length() <= DIRECT_DOOR_TOLERANCE {
+                let door = &self.script_domains.interactables.doors[usize::from(step.door_index)];
+                let mut pass = crate::sequence::SequenceElement::new_movement(
+                    1,
+                    crate::element::Command::PassDoor,
+                    Some(owner),
+                    action,
+                );
+                let crate::sequence::SequenceElementData::Movement {
+                    destination,
+                    layer,
+                    gate_id,
+                    direction,
+                    ..
+                } = &mut pass.data
+                else {
+                    unreachable!()
+                };
+                (*destination, *layer) = if step.direct {
+                    (door.point_in, door.layer_in)
+                } else {
+                    (door.point_out, door.layer_out)
+                };
+                *gate_id = Some(step.door_index);
+                *direction = i16::from(step.direct);
+                // Release must never stop or retarget a committed crossing.
+                self.world
+                    .entities
+                    .expect_actor_data_mut(owner, format_args!("door approach"))
+                    .direct_control = None;
+                self.launch_element(tcx, pass);
+                return;
+            }
+            entry
+        } else if entity.element_data().hidden_in_building {
+            // Building interiors have no walkable floor. Stay at the exit.
+            return;
+        } else {
+            direct_movement_endpoint(
+                &self.world.fast_grid,
+                source,
+                layer,
+                entity.position_iface().get_move_box(),
+                direction,
+            )
+        };
         let previous = entity
             .actor_data()
             .expect("PC has actor data")
@@ -2621,11 +2783,7 @@ impl EngineInner {
             1,
             crate::element::Command::Move,
             Some(owner),
-            if running {
-                OrderType::RunningUpright
-            } else {
-                OrderType::WalkingUpright
-            },
+            action,
         );
         if let crate::sequence::SequenceElementData::Movement {
             destination,

@@ -233,6 +233,21 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
         window.poll_events()
     };
     apply_frame_resizes(&events, window, host, game, input, hud, presentation, frame);
+    #[cfg(not(target_arch = "wasm32"))]
+    let camera_input = !modal_input_active
+        && ui.pause_menu.is_none()
+        && !ui.console_overlay.is_visible()
+        && !window.local_players.enabled
+        && host.transport.net().is_none()
+        && runtime.replay().playback().is_none();
+    #[cfg(not(target_arch = "wasm32"))]
+    if camera_input && presentation.renderer.third_person.following() {
+        presentation.renderer.third_person.pointer_input(
+            &mut events,
+            window.take_look_motion(),
+            ((window.width / 2) as i32, (window.height / 2) as i32),
+        );
+    }
     input.threaded.feed_events(&events);
 
     let rewind_active = handle_hold_to_rewind(manager, assets, &input.threaded, runtime);
@@ -305,6 +320,20 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
                 dispatch_local_command(&host.transport, &mut frame.stage_commands(), &command);
             }
         }
+        window.set_mouse_look(camera_input && mode.mouse_look());
+        input.camera_hit = mode.active().then(|| {
+            mode.update_pointer(
+                input.threaded.position(),
+                &manager.engine,
+                assets,
+                host.transport.local_seat(),
+                &host.frontend.presentation.draw_order.ids,
+            )
+        });
+        host.audio.sound.set_follow_listener(mode.listener(
+            &manager.engine.presentation_view(),
+            host.transport.local_seat(),
+        ));
         mode.active()
     };
     #[cfg(target_arch = "wasm32")]

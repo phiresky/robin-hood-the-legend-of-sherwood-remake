@@ -363,6 +363,8 @@ impl Drop for SharedSurface {
 
 /// Messages flowing from the main-thread [`AppHandler`] into the game.
 enum HostMsg {
+    #[cfg(not(target_arch = "wasm32"))]
+    LookMotion(f64, f64),
     /// A regular input event the game should consume.
     Event(GameEvent),
     /// Touch taps are recognized on physical release, but widgets need to
@@ -437,6 +439,8 @@ pub(crate) fn presentation_period_us() -> Option<u64> {
 /// Commands flowing from the game out to the [`AppHandler`] / window.
 /// Picked up on the next `about_to_wait` / `new_events` callback.
 pub(crate) enum HostCmd {
+    #[cfg(not(target_arch = "wasm32"))]
+    MouseLook(bool),
     GrabMouse(bool),
     Exit,
 }
@@ -467,6 +471,10 @@ pub struct GameWindow {
     logical_h: u32,
     logical_resolution_policy: Option<GraphicConfig>,
     last_emitted_cursor: Option<(i32, i32)>,
+    #[cfg(not(target_arch = "wasm32"))]
+    look_motion: Option<(f64, f64)>,
+    #[cfg(not(target_arch = "wasm32"))]
+    mouse_look: bool,
     events_rx: async_channel::Receiver<HostMsg>,
     cmd_tx: async_channel::Sender<HostCmd>,
     lifecycle_autosave_requested: Arc<AtomicBool>,
@@ -596,6 +604,8 @@ impl GameWindow {
     /// The corresponding yield point is [`sleep_ms`] / [`yield_to_runtime`],
     /// which the game's main loop calls every frame.
     pub fn poll_events(&mut self) -> Vec<GameEvent> {
+        #[cfg(not(target_arch = "wasm32"))]
+        self.look_motion.take();
         let mut events = self.drain_host_messages();
         self.translate_pointer_events(&mut events);
         #[cfg(feature = "gamepad")]
@@ -611,6 +621,14 @@ impl GameWindow {
         let mut defer_following_events = !self.deferred_event_batches.is_empty();
         while let Ok(msg) = self.events_rx.try_recv() {
             match msg {
+                #[cfg(not(target_arch = "wasm32"))]
+                HostMsg::LookMotion(x, y) => {
+                    if self.mouse_look {
+                        let delta = self.look_motion.get_or_insert((0., 0.));
+                        delta.0 += x;
+                        delta.1 += y;
+                    }
+                }
                 HostMsg::Event(e) => {
                     if matches!(&e, GameEvent::Quit) {
                         self.close_requested = true;
@@ -765,6 +783,20 @@ impl GameWindow {
         }
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn set_mouse_look(&mut self, enabled: bool) {
+        if self.mouse_look != enabled {
+            self.mouse_look = enabled;
+            self.look_motion = None;
+            report_window_send(self.cmd_tx.try_send(HostCmd::MouseLook(enabled)));
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn take_look_motion(&mut self) -> Option<(f64, f64)> {
+        self.look_motion.take()
+    }
+
     pub fn grab_mouse(&mut self, grab: bool) {
         report_window_send(self.cmd_tx.try_send(HostCmd::GrabMouse(grab)));
     }
@@ -889,6 +921,8 @@ pub struct AppHandler {
     on_window_ready: WindowReadyFn,
     window: Option<Arc<Window>>,
     last_cursor: (i32, i32),
+    #[cfg(not(target_arch = "wasm32"))]
+    mouse_look: bool,
     touch: TouchClassifier,
     #[cfg(target_os = "android")]
     resize_refresh_frames: u8,
@@ -925,6 +959,8 @@ impl AppHandler {
             on_window_ready,
             window: None,
             last_cursor: (0, 0),
+            #[cfg(not(target_arch = "wasm32"))]
+            mouse_look: false,
             touch: TouchClassifier::default(),
             #[cfg(target_os = "android")]
             resize_refresh_frames: 0,
@@ -1025,6 +1061,18 @@ impl AppHandler {
     fn process_cmds(&mut self) {
         while let Ok(cmd) = self.cmd_rx.try_recv() {
             match cmd {
+                #[cfg(not(target_arch = "wasm32"))]
+                HostCmd::MouseLook(enabled) => {
+                    use winit::window::CursorGrabMode;
+                    self.mouse_look = enabled;
+                    if let Some(w) = &self.window {
+                        // X11 provides raw motion while confined. Wayland
+                        // needs a locked pointer to deliver relative motion.
+                        if !enabled || w.set_cursor_grab(CursorGrabMode::Locked).is_err() {
+                            let _ = w.set_cursor_grab(CursorGrabMode::Confined);
+                        }
+                    }
+                }
                 HostCmd::GrabMouse(grab) => {
                     if let Some(w) = &self.window {
                         let _ = w.set_cursor_grab(if grab {
@@ -1156,6 +1204,20 @@ pub(crate) fn browser_cursor_captured() -> bool {
 }
 
 impl ApplicationHandler for AppHandler {
+    #[cfg(not(target_arch = "wasm32"))]
+    fn device_event(
+        &mut self,
+        _: &ActiveEventLoop,
+        _: winit::event::DeviceId,
+        event: winit::event::DeviceEvent,
+    ) {
+        if self.mouse_look
+            && let winit::event::DeviceEvent::MouseMotion { delta: (x, y) } = event
+        {
+            report_window_send(self.events_tx.try_send(HostMsg::LookMotion(x, y)));
+        }
+    }
+
     #[cfg(target_arch = "wasm32")]
     fn device_event(
         &mut self,

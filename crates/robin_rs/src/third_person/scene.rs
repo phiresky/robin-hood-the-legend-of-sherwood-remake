@@ -14,6 +14,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 use std::collections::HashMap;
 
 pub(super) struct Actor {
+    pub id: robin_engine::element::EntityId,
     pub bank: String,
     pub action: u32,
     pub frame: usize,
@@ -23,6 +24,9 @@ pub(super) struct Actor {
 
 struct Rig {
     mesh: Mesh,
+    positions: Vec<Vec3>,
+    skinning: Vec<[u32; 8]>,
+    faces: Vec<[u32; 3]>,
     bones: usize,
     clips: HashMap<u32, Vec<f32>>,
 }
@@ -47,14 +51,28 @@ impl Rig {
             return Err("invalid cast bank".into());
         }
         let d = &gpu.device;
-        let mut read = |len, usage| -> Result<Buffer> {
-            let mut data = vec![0u8; len];
-            f.read_exact(&mut data)?;
-            Ok(buffer(d, usage, &data))
-        };
-        let vertices = read(n * 36, BufferUsages::VERTEX)?;
-        let indices = read(count as usize * 4, BufferUsages::INDEX)?;
-        let skin = read(n * 32, BufferUsages::STORAGE)?;
+        let mut raw = vec![0f32; n * 9];
+        f.read_exact(bytemuck::cast_slice_mut(&mut raw))?;
+        let vertices = buffer(d, BufferUsages::VERTEX, bytemuck::cast_slice(&raw));
+        let positions = raw.chunks_exact(9).map(Vec3::from_slice).collect();
+        let mut faces = vec![[0u32; 3]; count as usize / 3];
+        if count % 3 != 0 {
+            return Err("invalid triangle count".into());
+        }
+        f.read_exact(bytemuck::cast_slice_mut(&mut faces))?;
+        if faces.iter().flatten().any(|&i| i as usize >= n) {
+            return Err("invalid cast index".into());
+        }
+        let indices = buffer(d, BufferUsages::INDEX, bytemuck::cast_slice(&faces));
+        let mut skinning = vec![[0u32; 8]; n];
+        f.read_exact(bytemuck::cast_slice_mut(&mut skinning))?;
+        if skinning
+            .iter()
+            .any(|s| s[..4].iter().any(|&i| i as usize >= bones))
+        {
+            return Err("invalid joint".into());
+        }
+        let skin = buffer(d, BufferUsages::STORAGE, bytemuck::cast_slice(&skinning));
         let mut clips = HashMap::new();
         for _ in 0..actions {
             let action = number(&mut f)?;
@@ -87,9 +105,17 @@ impl Rig {
             min: Vec3::ZERO,
             max: Vec3::ZERO,
             triangles: vec![],
+            bounds: vec![],
             obscures_hero: false,
         };
-        Ok(Self { mesh, bones, clips })
+        Ok(Self {
+            mesh,
+            bones,
+            clips,
+            positions,
+            skinning,
+            faces,
+        })
     }
     fn append_pose(&self, actor: &Actor, matrices: &mut Vec<f32>) -> Result<()> {
         let clip = self
@@ -116,6 +142,7 @@ struct Mesh {
     min: Vec3,
     max: Vec3,
     triangles: Vec<[Vec3; 3]>,
+    bounds: Vec<(Vec3, Vec3)>,
     obscures_hero: bool,
 }
 fn number(f: &mut impl Read) -> Result<u32> {
@@ -182,6 +209,7 @@ fn meshes(d: &Device, path: &Path) -> Result<Vec<Mesh>> {
             texture,
             min,
             max,
+            bounds: triangle_bounds(&triangles),
             triangles,
             obscures_hero: false,
         });
@@ -248,6 +276,7 @@ pub(super) struct Scene {
     materials: Vec<BindGroup>,
     light: BindGroup,
     shadow: TextureView,
+    actor_shadow: TextureView,
     targets: Option<([u32; 2], TextureView, TextureView)>,
 }
 fn layout(device: &Device, types: &[BindingType]) -> BindGroupLayout {
@@ -313,6 +342,7 @@ fn terrain_mesh(d: &Device, view: &TextureView) -> Mesh {
         min: points[0],
         max: points[2],
         triangles: faces.map(|f| f.map(|i| points[i as usize])).to_vec(),
+        bounds: vec![(points[0], points[2])],
         obscures_hero: false,
     }
 }
@@ -359,7 +389,7 @@ impl Scene {
             has_dynamic_offset: false,
             min_binding_size: None,
         };
-        let camera = buffer(d, BufferUsages::UNIFORM | BufferUsages::COPY_DST, &[0; 208]);
+        let camera = buffer(d, BufferUsages::UNIFORM | BufferUsages::COPY_DST, &[0; 272]);
         let uniform = layout(
             d,
             &[
@@ -389,6 +419,7 @@ impl Scene {
             &[
                 tex(TextureSampleType::Depth),
                 BindingType::Sampler(SamplerBindingType::Comparison),
+                tex(TextureSampleType::Depth),
             ],
         );
         let sampler = |compare| {
@@ -418,12 +449,14 @@ impl Scene {
             ));
         }
         let shadow = target(d, [1024; 2], DEPTH);
+        let actor_shadow = target(d, [1536; 2], DEPTH);
         let light = group(
             d,
             &lighting,
             &[
                 BindingResource::TextureView(&shadow),
                 BindingResource::Sampler(&sampler(Some(CompareFunction::LessEqual))),
+                BindingResource::TextureView(&actor_shadow),
             ],
         );
         let module = d.create_shader_module(include_wgsl!("scene.wgsl"));
@@ -512,39 +545,61 @@ impl Scene {
             materials,
             light,
             shadow,
+            actor_shadow,
             targets: None,
         })
     }
 
+    // Only skin actors close to the pointer ray. Reuse the exact frame
+    // interpolation and skinning weights used to draw the presented pose.
+    pub(super) fn actor_hit(&self, actor: &Actor, origin: Vec3, ray: Vec3, limit: f32) -> f32 {
+        let offset = actor.transform.w_axis.truncate() - origin;
+        if (offset - ray * offset.dot(ray).clamp(0., limit)).length_squared() > 75. * 75. {
+            return limit;
+        }
+        let rig = &self.rigs[&actor.bank];
+        let mut palette = Vec::new();
+        rig.append_pose(actor, &mut palette)
+            .expect("presented pose must be loaded");
+        let joints: Vec<_> = palette
+            .chunks_exact(16)
+            .map(|p| actor.transform * Mat4::from_cols_slice(p))
+            .collect();
+        let vertices: Vec<_> = rig
+            .positions
+            .iter()
+            .zip(&rig.skinning)
+            .map(|(&p, s)| {
+                let mut v = Vec3::ZERO;
+                for k in 0..4 {
+                    let w = f32::from_bits(s[4 + k]);
+                    if w > 0. {
+                        v += joints[s[k] as usize].transform_point3(p) * w;
+                    }
+                }
+                v
+            })
+            .collect();
+        intersect(
+            origin,
+            ray,
+            limit,
+            rig.faces.iter().map(|f| f.map(|i| vertices[i as usize])),
+        )
+    }
+
     pub(super) fn raycast(&self, origin: Vec3, dir: Vec3, mut limit: f32, picking: bool) -> f32 {
+        let inv = dir.recip();
         for mesh in &self.world {
             if picking && mesh.obscures_hero {
                 continue;
             }
-            let end = origin + dir * limit;
-            if origin.min(end).cmpgt(mesh.max).any() || origin.max(end).cmplt(mesh.min).any() {
+            if !crosses_box(origin, inv, limit, mesh.min, mesh.max) {
                 continue;
             }
-            for &[a, b, c] in &mesh.triangles {
-                let edge = b - a;
-                let normal = dir.cross(c - a);
-                let det = edge.dot(normal);
-                if det.abs() < 1e-6 {
-                    continue;
-                }
-                let offset = origin - a;
-                let u = offset.dot(normal) / det;
-                if !(0. ..=1.).contains(&u) {
-                    continue;
-                }
-                let q = offset.cross(edge);
-                let v = dir.dot(q) / det;
-                if v < 0. || u + v > 1. {
-                    continue;
-                }
-                let t = (c - a).dot(q) / det;
-                if t > 0.1 && t < limit {
-                    limit = t;
+            for (&(min, max), faces) in mesh.bounds.iter().zip(mesh.triangles.chunks(BATCH)) {
+                if crosses_box(origin, inv, limit, min, max) {
+                    limit = intersect(origin, dir, limit, faces.iter().copied());
                 }
             }
         }
@@ -582,11 +637,19 @@ impl Scene {
         let light =
             glam::camera::rh::proj::directx::orthographic(-330., 330., -330., 330., 1., 2000.)
                 * glam::camera::rh::view::look_at_mat4(focus + sun * 1000., focus, Vec3::Y);
+        let actor_light =
+            glam::camera::rh::proj::directx::orthographic(-400., 400., -400., 400., 1., 2000.)
+                * glam::camera::rh::view::look_at_mat4(
+                    focus + Vec3::new(-250., 1000., 100.),
+                    focus,
+                    Vec3::Y,
+                );
         let data = [
             view.to_cols_array().as_slice(),
             view.inverse().to_cols_array().as_slice(),
             light.to_cols_array().as_slice(),
             &eye.extend(blend).to_array(),
+            actor_light.to_cols_array().as_slice(),
         ]
         .concat();
         gpu.queue
@@ -621,7 +684,7 @@ impl Scene {
         );
         let instances = buffer(d, BufferUsages::VERTEX, bytemuck::cast_slice(&matrices));
         let mut encoder = d.create_command_encoder(&Default::default());
-        for shadow in [true, false] {
+        for (shadow, actors_only) in [(true, false), (true, true), (false, false)] {
             let colors = [Some(RenderPassColorAttachment {
                 view: color,
                 depth_slice: None,
@@ -635,7 +698,13 @@ impl Scene {
                 label: Some("Mission 3D"),
                 color_attachments: if shadow { &[] } else { &colors },
                 depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
-                    view: if shadow { &self.shadow } else { depth },
+                    view: if actors_only {
+                        &self.actor_shadow
+                    } else if shadow {
+                        &self.shadow
+                    } else {
+                        depth
+                    },
                     depth_ops: Some(Operations {
                         load: LoadOp::Clear(1.),
                         store: StoreOp::Store,
@@ -663,7 +732,13 @@ impl Scene {
                 pass.set_index_buffer(mesh.indices.slice(..), IndexFormat::Uint32);
                 pass.draw_indexed(0..mesh.count, 0, i..i + 1);
             };
-            let projection = if shadow { light } else { view };
+            let projection = if actors_only {
+                actor_light
+            } else if shadow {
+                light
+            } else {
+                view
+            };
             let [x, y, z, w] = [0, 1, 2, 3].map(|i| projection.row(i));
             let planes = [w + x, w - x, w + y, w - y, z, w - z];
             let visible = |min: Vec3, max: Vec3| {
@@ -672,9 +747,14 @@ impl Scene {
                     n.dot(Vec3::select(n.cmpgt(Vec3::ZERO), max, min)) + plane.w >= 0.
                 })
             };
-            for mesh in &self.world {
-                if (shadow || !mesh.obscures_hero) && visible(mesh.min, mesh.max) {
-                    draw(mesh, 0);
+            if !actors_only {
+                for mesh in &self.world {
+                    if (shadow || !mesh.obscures_hero) && visible(mesh.min, mesh.max) {
+                        draw(mesh, 0);
+                    }
+                }
+                if shadow {
+                    continue;
                 }
             }
             for (i, actor) in actors.iter().enumerate() {
@@ -688,4 +768,90 @@ impl Scene {
         gpu.queue.submit([encoder.finish()]);
         Ok(color.clone())
     }
+}
+
+// Keep neighboring triangles together, so pointer and icon visibility
+// checks can skip most of a large terrain or building mesh.
+const BATCH: usize = 128;
+fn triangle_bounds(faces: &[[Vec3; 3]]) -> Vec<(Vec3, Vec3)> {
+    faces
+        .chunks(BATCH)
+        .map(|chunk| {
+            let start = chunk[0][0];
+            chunk
+                .iter()
+                .flatten()
+                .fold((start, start), |(lo, hi), &p| (lo.min(p), hi.max(p)))
+        })
+        .collect()
+}
+
+fn crosses_box(origin: Vec3, inv: Vec3, limit: f32, min: Vec3, max: Vec3) -> bool {
+    let mut near = 0f32;
+    let mut far = limit;
+    for i in 0..3 {
+        if inv[i].is_infinite() {
+            if origin[i] < min[i] || origin[i] > max[i] {
+                return false;
+            }
+        } else {
+            let a = (min[i] - origin[i]) * inv[i];
+            let b = (max[i] - origin[i]) * inv[i];
+            near = near.max(a.min(b));
+            far = far.min(a.max(b));
+            if near > far {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+#[test]
+fn picking_obeys_nearest_surface_and_depth_limit() {
+    let ray = Vec3::Z;
+    let face = |z| {
+        [
+            Vec3::new(-1., -1., z),
+            Vec3::new(1., -1., z),
+            Vec3::new(0., 1., z),
+        ]
+    };
+    let faces = [face(6.), face(2.), face(-3.)];
+    let (min, max) = triangle_bounds(&faces)[0];
+    assert!(crosses_box(Vec3::ZERO, ray.recip(), 8., min, max));
+    assert!(!crosses_box(Vec3::X * 2., ray.recip(), 8., min, max));
+    assert_eq!(intersect(Vec3::ZERO, ray, 8., faces.into_iter()), 2.);
+    assert_eq!(intersect(Vec3::ZERO, ray, 1., faces.into_iter()), 1.);
+}
+
+fn intersect(
+    origin: Vec3,
+    dir: Vec3,
+    mut limit: f32,
+    triangles: impl Iterator<Item = [Vec3; 3]>,
+) -> f32 {
+    for [a, b, c] in triangles {
+        let edge = b - a;
+        let normal = dir.cross(c - a);
+        let det = edge.dot(normal);
+        if det.abs() < 1e-6 {
+            continue;
+        }
+        let offset = origin - a;
+        let u = offset.dot(normal) / det;
+        if !(0. ..=1.).contains(&u) {
+            continue;
+        }
+        let q = offset.cross(edge);
+        let v = dir.dot(q) / det;
+        if v < 0. || u + v > 1. {
+            continue;
+        }
+        let t = (c - a).dot(q) / det;
+        if t > 0.1 && t < limit {
+            limit = t;
+        }
+    }
+    limit
 }

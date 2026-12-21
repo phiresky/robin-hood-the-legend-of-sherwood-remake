@@ -42,6 +42,9 @@ use robin_engine::sprite as engine_sprite;
 use robin_engine::tactical_control::{CombatStance, TacticalDuty, TacticalFormation};
 use std::collections::HashSet;
 
+#[cfg(not(target_arch = "wasm32"))]
+mod projected_sprites;
+
 /// The draw pass receives tooltip decisions, never mutable hover clocks.
 /// Building another snapshot (including for an initial save thumbnail) is
 /// read-only; only the explicit live update below advances those clocks.
@@ -1166,9 +1169,16 @@ pub(super) fn update_mouse_and_cursor(
         .minimap()
         .is_over_widget(mouse_screen)
         || host.frontend.pointer_capture().minimap_drag_active();
+    let cursor_map = || {
+        #[cfg(not(target_arch = "wasm32"))]
+        if renderer.third_person.active() {
+            return renderer.third_person.pick(mouse_screen, engine, assets);
+        }
+        host.frontend.viewport.screen_to_map(mouse_screen)
+    };
     let mut new_cursor = if portrait_hit.is_some() || over_minimap {
         engine_resource_ids::RHMOUSE_DEFAULT
-    } else if let Some(mouse_map) = host.frontend.viewport.screen_to_map(mouse_screen) {
+    } else if let Some(mouse_map) = cursor_map() {
         crate::host_mouse::update_mouse(
             engine,
             host,
@@ -1576,6 +1586,15 @@ fn render_world_pass(
                 [1.; 4],
                 crate::gfx_types::BlendMode::None,
             );
+            projected_sprites::draw(
+                engine,
+                host,
+                assets,
+                presentation,
+                renderer,
+                titbit_renderer,
+                *opacity,
+            );
             return;
         }
         frame
@@ -1777,6 +1796,15 @@ fn render_world_pass(
             [0., 0., 1., 1.],
             [1., 1., 1., opacity],
             crate::gfx_types::BlendMode::Blend,
+        );
+        projected_sprites::draw(
+            engine,
+            host,
+            assets,
+            presentation,
+            renderer,
+            titbit_renderer,
+            opacity,
         );
     }
 }

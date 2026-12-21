@@ -253,6 +253,38 @@ impl TitbitRenderer {
         Some((&f.view, f.width, f.height, f.offset_x, f.offset_y))
     }
 
+    /// Resolve a billboard relative to its 3D anchor, without consuming the
+    /// interleaved map pass's cursor or rounding the projected position.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn billboard_frame(
+        &self,
+        titbit: &robin_engine::titbit::TitbitInfo,
+    ) -> Option<(&wgpu::TextureView, Rect)> {
+        let frame = effective_titbit_frame(
+            titbit.kind,
+            titbit.sprite_row,
+            titbit.phase,
+            titbit.sprite_frame,
+        );
+        let (view, w, h, ox, oy) = self.get_frame_view(titbit.sprite_row, frame)?;
+        let row = titbit.sprite_row as usize;
+        let mut local = titbit.clone();
+        local.position = engine_coordinates::WorldPoint3D::new(0., 0., 0.);
+        let placement = titbit_placement(
+            &local,
+            (w, h),
+            (ox, oy),
+            (
+                Some(self.row_max_width[row]),
+                Some(self.row_max_height[row]),
+            ),
+        );
+        Some((
+            view,
+            Rect::new(placement.x, placement.y, w.into(), h.into()),
+        ))
+    }
+
     /// Reset the per-frame titbit render cursor.  Must be called once at
     /// the start of each frame, before any `render_up_to` calls, so the
     /// interleaved draw restarts from titbit 0.
@@ -424,7 +456,7 @@ impl TitbitRenderer {
     }
 }
 
-fn titbit_visible(
+pub(crate) fn titbit_visible(
     host: &HostDraw<'_>,
     engine: &PresentationView<'_>,
     assets: &engine_api::LevelAssets,

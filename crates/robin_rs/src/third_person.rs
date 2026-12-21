@@ -4,7 +4,7 @@ mod scene;
 use crate::{gfx_types::GameEvent, window::GpuContext};
 use glam::{Mat4, Vec3};
 use robin_engine::{
-    coordinates::MapVec,
+    coordinates::{MapPoint, MapVec, ScreenPoint},
     engine::{LevelAssets, PresentationView},
     player_command::{PlayerCommand, PlayerId},
 };
@@ -22,12 +22,17 @@ pub(crate) struct Mode {
     target: View,
     progress: f32,
     last_present: Option<std::time::Instant>,
-    drag: bool,
+    free_pointer: bool,
+    auto_follow: bool,
+    manual_hold: f32,
+    last_focus: Option<Vec3>,
     camera: Camera,
     scene: Option<Box<Scene>>,
     // Keep picking in sync with the last frame presented to the player.
-    projection: Option<(Mat4, [u32; 2])>,
-    people: Vec<Vec3>,
+    projection: Option<(Mat4, Mat4, [u32; 2])>,
+    people: Vec<scene::Actor>,
+    pointer: Option<(ScreenPoint, Option<MapPoint>)>,
+    bow_order: Option<(PlayerId, Vec<robin_engine::element::EntityId>)>,
 }
 
 #[derive(Default, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -128,6 +133,13 @@ impl Camera {
         }
     }
 
+    fn align_to(&mut self, direction: i16, dt: f32) {
+        let target = direction as f32 * std::f32::consts::FRAC_PI_8;
+        let delta = wrap_yaw(target - self.yaw);
+        let turn = delta * (1. - (-2.0 * dt).exp());
+        self.yaw = wrap_yaw(self.yaw + turn.clamp(-1.3 * dt, 1.3 * dt));
+    }
+
     fn forward(&self) -> Vec3 {
         Vec3::new(self.yaw.sin(), 0., -self.yaw.cos())
     }
@@ -140,7 +152,115 @@ impl Camera {
     }
 }
 
+fn wrap_yaw(angle: f32) -> f32 {
+    (angle + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI
+}
+
 impl Mode {
+    pub(crate) fn project(
+        &self,
+        point: robin_engine::coordinates::WorldPoint3D,
+    ) -> Option<(robin_engine::coordinates::ScreenPoint, f32)> {
+        let (view, _, [w, h]) = self.projection?;
+        let clip = view * Vec3::new(point.x, point.z / COS, point.y / SIN).extend(1.);
+        if clip.w <= 0. || clip.z < 0. || clip.z > clip.w {
+            return None;
+        }
+        let scale = view.row(0).truncate().length() * w as f32 * 0.5 / clip.w;
+        Some((
+            robin_engine::coordinates::ScreenPoint::new(
+                (1. + clip.x / clip.w) * w as f32 * 0.5,
+                (1. - clip.y / clip.w) * h as f32 * 0.5,
+            ),
+            scale,
+        ))
+    }
+
+    pub(crate) fn visible(&self, point: robin_engine::coordinates::WorldPoint3D) -> bool {
+        let Some((view, inverse, _)) = self.projection else {
+            return false;
+        };
+        let Some(scene) = self.scene.as_ref() else {
+            return false;
+        };
+        let target = Vec3::new(point.x, point.z / COS, point.y / SIN);
+        let origin = inverse.project_point3(view.project_point3(target).with_z(0.));
+        let delta = target - origin;
+        let limit = (delta.length() - 1.).max(0.);
+        scene.raycast(origin, delta.normalize_or_zero(), limit, true) >= limit
+    }
+
+    pub(crate) fn listener(
+        &self,
+        game: &PresentationView<'_>,
+        seat: PlayerId,
+    ) -> Option<(robin_engine::coordinates::MapPoint, f32, f32)> {
+        let weight = smooth(self.progress - 1.);
+        if weight == 0. {
+            return None;
+        }
+        let id = game
+            .hero_selection(seat)
+            .first()
+            .or_else(|| game.pc_ids().first())?;
+        let point = game.get_entity(*id)?.element_data().position_map();
+        Some((point, weight, wrap_yaw(self.camera.yaw) * weight))
+    }
+
+    pub(crate) fn mouse_look(&self) -> bool {
+        self.following() && !self.free_pointer
+    }
+
+    pub(crate) fn pointer_input(
+        &mut self,
+        events: &mut Vec<GameEvent>,
+        raw: Option<(f64, f64)>,
+        center: (i32, i32),
+    ) {
+        let mut relative = (0., 0.);
+        let mut changed = false;
+        events.retain_mut(|event| {
+            match event {
+                GameEvent::MouseDown(_, _, 2, _) | GameEvent::MouseUp(_, _, 2) => {
+                    self.free_pointer = matches!(event, GameEvent::MouseDown(..));
+                    changed = true;
+                    return false;
+                }
+                GameEvent::WindowFocusChanged(_) => {
+                    self.free_pointer = false;
+                    changed = true;
+                }
+                GameEvent::MouseMove { xrel, yrel, .. } if !self.free_pointer => {
+                    relative.0 += *xrel as f64;
+                    relative.1 += *yrel as f64;
+                    return false;
+                }
+                GameEvent::MouseDown(x, y, ..) | GameEvent::MouseUp(x, y, _)
+                    if !self.free_pointer =>
+                {
+                    (*x, *y) = center;
+                }
+                _ => {}
+            }
+            true
+        });
+        if self.free_pointer {
+            return;
+        }
+        let (dx, dy) = raw.unwrap_or(relative);
+        if !changed && (dx != 0. || dy != 0.) {
+            self.camera.yaw = wrap_yaw(self.camera.yaw + dx as f32 * 0.004);
+            self.camera.pitch = (self.camera.pitch + dy as f32 * 0.003).clamp(-0.15, 1.15);
+            self.manual_hold = 1.2;
+        }
+        events.push(GameEvent::MouseMove {
+            x: center.0,
+            y: center.1,
+            xrel: 0,
+            yrel: 0,
+        });
+    }
+
     pub(crate) fn for_map(name: &str) -> Self {
         Self {
             map: name.to_ascii_lowercase(),
@@ -152,33 +272,98 @@ impl Mode {
         self.active() && self.scene.is_none()
     }
 
-    pub(crate) fn pick(
-        &self,
-        point: robin_engine::coordinates::ScreenPoint,
-    ) -> Option<robin_engine::coordinates::MapPoint> {
-        let (inverse, [w, h]) = self.projection?;
+    fn ray(&self, point: ScreenPoint) -> Option<(Vec3, Vec3)> {
+        let (_, inverse, [w, h]) = self.projection?;
         let ndc = Vec3::new(
             point.x * 2. / w as f32 - 1.,
             1. - point.y * 2. / h as f32,
-            0.5,
+            0.,
         );
-        let eye = inverse.project_point3(ndc.with_z(0.));
-        let ray = (inverse.project_point3(ndc.with_z(0.99)) - eye).normalize();
-        let mut depth = self.scene.as_ref()?.raycast(eye, ray, 6500., true);
-        let mut hit = (depth < 6500.).then_some(eye + ray * depth);
-        // A chain of spheres approximates each visible character. Send the
-        // hit to the middle of its sprite for the mission's action resolver.
-        for &feet in &self.people {
-            for height in [10., 27., 44.] {
-                let center = feet + Vec3::Y * height;
-                let t = (center - eye).dot(ray);
-                if t > 0. && t < depth && (eye + ray * t).distance_squared(center) < 121. {
-                    depth = t;
-                    hit = Some(feet + Vec3::Y * 24.);
-                }
+        let eye = inverse.project_point3(ndc);
+        Some((
+            eye,
+            (inverse.project_point3(ndc.with_z(0.99)) - eye).normalize(),
+        ))
+    }
+
+    pub(crate) fn update_pointer(
+        &mut self,
+        point: ScreenPoint,
+        engine: &robin_engine::engine::Engine,
+        assets: &LevelAssets,
+        seat: PlayerId,
+        order: &[robin_engine::element::EntityId],
+    ) -> Option<MapPoint> {
+        self.pointer = None;
+        self.bow_order = (engine.selected_action_for_seat(seat)
+            == robin_engine::profiles::Action::Bow
+            || engine.planned_action_for_seat(seat) == robin_engine::profiles::Action::Bow)
+            .then(|| (seat, order.to_vec()));
+        let hit = self.pick(point, engine, assets);
+        self.pointer = Some((point, hit));
+        hit
+    }
+
+    pub(crate) fn pick(
+        &self,
+        point: ScreenPoint,
+        engine: &robin_engine::engine::Engine,
+        assets: &LevelAssets,
+    ) -> Option<MapPoint> {
+        if let Some((cached, hit)) = self.pointer
+            && cached == point
+        {
+            return hit;
+        }
+        let (eye, ray) = self.ray(point)?;
+        let scene = self.scene.as_ref()?;
+        let mut depth = scene.raycast(eye, ray, 6500., true);
+        let mut target = None;
+        for actor in &self.people {
+            let t = scene.actor_hit(actor, eye, ray, depth);
+            if t < depth {
+                target = Some(actor.id);
+                depth = t;
             }
         }
-        hit.map(|p| robin_engine::coordinates::MapPoint::new(p.x, p.z * SIN - p.y * COS))
+        // A 2D overlap can reverse the camera's depth order. Check that the
+        // command resolver will pick the same actor before offering a shot.
+        let bow_target = |p| {
+            self.bow_order.as_ref().and_then(|(seat, order)| {
+                engine.find_focusable_entity_for_seat(
+                    *seat,
+                    assets,
+                    order,
+                    p,
+                    robin_engine::element::Focus::Bow,
+                )
+            })
+        };
+        if let Some(id) = target {
+            // The simulation still tests the active sprite mask. Find a solid
+            // pixel on the chosen actor, including crouching and prone poses.
+            let entity = engine.get_entity(id)?;
+            let pos = entity.sprite_visual_map_position();
+            for dy in [20., 15., 25., 10., 30., 5., 35., 0.] {
+                for dx in [0., -4., 4., -8., 8.] {
+                    let p = MapPoint::new(pos.x + dx, pos.y - dy);
+                    if engine.is_point_on_sprite(assets, entity, p, entity.element_data().blipped)
+                        && bow_target(p).is_none_or(|resolved| resolved == id)
+                    {
+                        return Some(p);
+                    }
+                }
+            }
+            return None;
+        }
+        let p = eye + ray * depth;
+        let map = MapPoint::new(p.x, p.z * SIN - p.y * COS);
+        if depth >= 6500.
+            || bow_target(map).is_some_and(|id| engine.get_entity(id).is_some_and(|e| e.is_human()))
+        {
+            return None;
+        }
+        Some(map)
     }
     pub(crate) fn active(&self) -> bool {
         self.target != View::Flat || self.progress > 0.
@@ -212,7 +397,9 @@ impl Mode {
             } else {
                 desired
             };
-            self.drag = false;
+            self.free_pointer = false;
+            self.manual_hold = 0.6;
+            self.last_focus = None;
         }
         if self.target == View::Flat {
             return None;
@@ -222,12 +409,6 @@ impl Mode {
         if orbit {
             events.retain(|e| {
                 match *e {
-                    GameEvent::MouseDown(_, _, 2, _) => self.drag = true,
-                    GameEvent::MouseUp(_, _, 2) => self.drag = false,
-                    GameEvent::MouseMove { xrel, yrel, .. } if self.drag => {
-                        c.yaw += xrel as f32 * 0.007;
-                        c.pitch += yrel as f32 * 0.005;
-                    }
                     GameEvent::MouseWheel(delta) => {
                         c.distance = (c.distance - delta as f32 * 12.).clamp(68., 350.)
                     }
@@ -237,8 +418,15 @@ impl Mode {
             });
             c.pitch = c.pitch.clamp(-0.15, 1.15);
         }
+        // Steering from a camera-relative sideways/backward command must
+        // not turn that same command into an endless circle.
+        self.auto_follow = orbit
+            && !self.free_pointer
+            && ![KeyCode::KeyA, KeyCode::KeyD, KeyCode::KeyS]
+                .iter()
+                .any(|key| keys.contains(key));
         let movement = Camera {
-            yaw: c.yaw * smooth(self.progress - 1.),
+            yaw: wrap_yaw(c.yaw) * smooth(self.progress - 1.),
             ..Default::default()
         };
         let id = *game
@@ -310,12 +498,22 @@ impl Mode {
         }
         let opacity = smooth(self.progress);
         let t = smooth(self.progress - 1.);
+        let moving = self
+            .last_focus
+            .replace(focus)
+            .is_some_and(|last| last.distance_squared(focus) > 0.0001);
+        self.manual_hold = (self.manual_hold - dt).max(0.);
+        if moving && self.auto_follow && self.manual_hold == 0. && t >= 1. {
+            self.camera
+                .align_to(game.get_entity(id)?.element_data().direction(), dt);
+        }
         let scene = self.scene.as_mut()?;
         let c = &self.camera;
-        let focus = iso_focus(viewport, size, focus.y).lerp(focus, t);
+        // Offset the follow view so the hero leaves the aiming ray clear.
+        let shoulder = c.forward().cross(Vec3::Y) * 18.;
+        let focus = iso_focus(viewport, size, focus.y).lerp(focus + shoulder, t);
         let pitch = 35f32.to_radians() * (1. - t) + c.pitch * t;
-        let yaw =
-            (c.yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI;
+        let yaw = wrap_yaw(c.yaw);
         let back = Vec3::new(
             -(yaw * t).sin() * pitch.cos(),
             pitch.sin(),
@@ -334,8 +532,8 @@ impl Mode {
         let view = projection(size, height, distance, t)
             * glam::camera::rh::view::look_at_mat4(eye, focus, Vec3::Y);
         let mut actors = vec![];
-        self.projection = Some((view.inverse(), size));
-        self.people.clear();
+        self.projection = Some((view, view.inverse(), size));
+        self.pointer = None;
         for actor in game.pc_ids().iter().copied().chain(game.npc_ids()) {
             let Some(e) = game.get_entity(actor) else {
                 continue;
@@ -351,13 +549,13 @@ impl Mode {
             if p.distance(focus) > 1700. + 2. * height {
                 continue;
             }
-            self.people.push(p);
             let (bank, action, frame, fraction) = animation::sample(e, assets);
             let rotation = std::f32::consts::PI * (1. - e.element_data().direction() as f32 / 8.);
             let transform = Mat4::from_translation(p)
                 * Mat4::from_rotation_y(rotation)
                 * Mat4::from_scale(Vec3::splat(31.5));
             actors.push(scene::Actor {
+                id: actor,
                 bank,
                 action,
                 frame,
@@ -366,7 +564,13 @@ impl Mode {
             });
         }
         match scene.draw(gpu, size, view, eye, focus, t, &actors) {
-            Ok(texture) => Some((texture, opacity)),
+            Ok(texture) => {
+                if self.mouse_look() {
+                    actors.retain(|a| a.id != id);
+                }
+                self.people = actors;
+                Some((texture, opacity))
+            }
             Err(error) => {
                 eprintln!("Cannot draw campaign cast: {error}");
                 self.reset();
@@ -417,6 +621,73 @@ mod tests {
         );
         assert!(camera.forward().x < 0.);
         assert!(camera.forward().z.abs() > 0.4);
+    }
+
+    #[test]
+    fn raw_motion_and_free_pointer_do_not_double_turn() {
+        let mut mode = Mode {
+            target: View::Follow,
+            ..Default::default()
+        };
+        mode.camera.yaw = 0.;
+        let mut events = vec![GameEvent::MouseMove {
+            x: 20,
+            y: 12,
+            xrel: 20,
+            yrel: 12,
+        }];
+        mode.pointer_input(&mut events, Some((25., 0.)), (512, 384));
+        assert!((mode.camera.yaw - 0.1).abs() < 0.0001);
+        assert!(matches!(
+            events.as_slice(),
+            [GameEvent::MouseMove { x: 512, y: 384, .. }]
+        ));
+        mode.pointer_input(
+            &mut vec![GameEvent::MouseDown(10, 20, 2, 1)],
+            Some((50., 0.)),
+            (512, 384),
+        );
+        assert!(!mode.mouse_look());
+        assert!((mode.camera.yaw - 0.1).abs() < 0.0001);
+        mode.pointer_input(&mut vec![GameEvent::MouseUp(10, 20, 2)], None, (512, 384));
+        assert!(mode.mouse_look());
+    }
+
+    #[test]
+    fn follow_takes_short_turn_across_north() {
+        let mut c = Camera {
+            yaw: -0.1,
+            ..Default::default()
+        };
+        c.align_to(0, 0.1);
+        assert!(c.yaw > -0.1 && c.yaw < 0.);
+    }
+
+    #[test]
+    fn ray_passes_through_projected_target_during_transition() {
+        let size = [1024, 768];
+        let target = Vec3::new(230., 36., 175.);
+        for t in [0., 0.5, 1.] {
+            let view = projection(size, 90., 180., t)
+                * glam::camera::rh::view::look_at_mat4(
+                    Vec3::new(100., 100., 300.),
+                    Vec3::new(200., 40., 200.),
+                    Vec3::Y,
+                );
+            let mode = Mode {
+                projection: Some((view, view.inverse(), size)),
+                ..Default::default()
+            };
+            let (screen, _) = mode
+                .project(robin_engine::coordinates::WorldPoint3D {
+                    x: target.x,
+                    y: target.z * SIN,
+                    z: target.y * COS,
+                })
+                .unwrap();
+            let (origin, dir) = mode.ray(screen).unwrap();
+            assert!((target - origin).cross(dir).length() < 0.01);
+        }
     }
 
     #[test]

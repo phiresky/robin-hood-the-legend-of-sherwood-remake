@@ -7,9 +7,18 @@
   between 3D cameras with the other shortcut. The transition passes through
   a 35-degree orthographic projection aligned with the tactical map.
 
-  In third person, drag with the middle mouse button to orbit. Scroll to
-  zoom. In either 3D view, use **WASD** and **Shift** to walk and run
-  relative to the camera. Click the ground to issue an order.
+  In third person, move the mouse to turn and scroll to zoom. The camera
+  turns gently behind a moving hero after you stop looking around.
+  Hold the **middle mouse button** to move the pointer freely over the
+  scene or HUD. Release it to aim from the center again. With the bow
+  selected, point at the visible character and click to shoot. The game
+  still checks visibility, range and trajectory. Positional sound follows
+  the controlled hero and turns with the camera when 3D audio is enabled.
+
+  In either 3D view, use **WASD** and **Shift** to walk and run relative
+  to the camera. Keep moving toward an accessible doorway to cross it.
+  Click the ground to issue an order. Drops and guard alerts use the
+  mission's animated sprites.
 
   Prepare the local assets once from the repository root with Python,
   NumPy, Pillow, SciPy and Node.js installed. Skip the npm command if
@@ -19,7 +28,7 @@
   npm install --prefix output/third-person --no-save meshoptimizer@1.3.0
   python3 scripts/third_person/actors.py
   python3 scripts/third_person/lincoln.py
-  cargo build --release -p robin_rs --bin robin --features full
+  cargo build -p robin_rs --bin robin --features full
   ```
 
   The converters require the editor's campaign scenes and local

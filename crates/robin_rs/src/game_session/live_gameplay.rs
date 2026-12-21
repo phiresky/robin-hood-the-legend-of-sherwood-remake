@@ -277,7 +277,10 @@ fn dispatch_gameplay_action(
         }
         GameAction::Teleport => {
             let mouse_screen = input.threaded.position();
-            if let Some(mouse_map) = host.frontend.viewport.screen_to_map(mouse_screen) {
+            if let Some(mouse_map) = input
+                .camera_hit
+                .unwrap_or_else(|| host.frontend.viewport.screen_to_map(mouse_screen))
+            {
                 if !engine
                     .hero_selection(host.transport.local_seat())
                     .is_empty()
@@ -435,7 +438,7 @@ pub(super) async fn drive_live_gameplay_input(
         #[cfg(not(target_arch = "wasm32"))]
         let mode = &context.presentation.renderer.third_person;
         #[cfg(not(target_arch = "wasm32"))]
-        let pick = |point| mode.pick(point);
+        let pick = |point| mode.pick(point, context.engine, context.assets);
         handle_mouse_input(
             MouseCtx {
                 #[cfg(not(target_arch = "wasm32"))]

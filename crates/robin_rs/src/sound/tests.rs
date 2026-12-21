@@ -102,6 +102,7 @@ fn persisted_projection_preserves_historical_wire_and_reconstructs_scratch() {
         source: SoundSettingsSource::Position { material: 0 },
     };
     manager.runtime = SoundRuntime {
+        follow_listener: None,
         can_3d_sound: true,
         can_eax_sound: true,
         channel_info: vec![ChannelInfo::default()],
@@ -180,6 +181,7 @@ fn persisted_projection_preserves_historical_wire_and_reconstructs_scratch() {
     assert_eq!(wire, serde_json::to_string(&decoded).unwrap());
     let empty_runtime = serde_json::to_value(SoundRuntime::default()).unwrap();
     let historical_runtime = SoundRuntime {
+        follow_listener: None,
         can_3d_sound: old_decoded.can_3d_sound,
         can_eax_sound: old_decoded.can_eax_sound,
         channel_info: old_decoded.channel_info.clone(),
@@ -665,6 +667,39 @@ fn hourglass_empty_does_not_crash() {
         &mut pending_play,
     );
     // Should not panic or crash
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn third_person_listener_keeps_distant_hero_fx_and_rotates_stereo() {
+    let mut mgr = SoundManager::new();
+    mgr.initialize(&mut MockBackend::new(), false).unwrap();
+    mgr.activate(false, &SoundSourceManager::new());
+    mgr.persisted.geometry_engine.set_fx_volume(1.);
+    let hero = MapPoint::new(2200., 1800.);
+    let flat = MapPoint::new(100., 100.);
+    mgr.set_listen_point(flat, 1.);
+    mgr.queue_fx(1, hero, None);
+    assert_eq!(mgr.num_pending_sounds(), 0);
+    mgr.set_follow_listener(Some((hero, 1., 0.)));
+    mgr.set_listen_point(flat, 1.);
+    mgr.queue_fx(1, hero, None);
+    assert_eq!(mgr.num_pending_sounds(), 1);
+    assert_eq!(mgr.listen_point(), hero);
+    let mut settings = mgr.runtime.pending_sounds[0].settings.clone();
+    settings.position.x += 120.;
+    let mut params = PlayingParameters {
+        volume: 1.,
+        ..Default::default()
+    };
+    mgr.spatial_params(&settings, &mut params);
+    assert!(params.position_3d[0] > 0.9);
+    mgr.set_follow_listener(Some((hero, 1., std::f32::consts::PI)));
+    mgr.spatial_params(&settings, &mut params);
+    assert!(params.position_3d[0] < -0.9);
+    mgr.set_follow_listener(None);
+    mgr.set_listen_point(flat, 1.);
+    assert_eq!(mgr.listen_point(), flat);
 }
 
 #[test]
