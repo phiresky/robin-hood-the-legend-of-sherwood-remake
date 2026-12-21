@@ -955,6 +955,14 @@ impl Renderer {
         self.frame.resize(&self.gpu, &self.resources, width, height);
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn terrain_view(&self) -> Option<wgpu::TextureView> {
+        self.resources
+            .background_texture
+            .as_ref()
+            .map(|bg| bg._view.clone())
+    }
+
     pub fn upload_background_texture(&mut self, width: u32, height: u32, pixels: &[u16]) -> bool {
         self.resources
             .upload_background_texture(&self.gpu, width, height, pixels)

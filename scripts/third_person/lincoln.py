@@ -1,4 +1,9 @@
-"""Bake the Lincoln editor's default exterior. Run with Python, numpy and Pillow."""
+"""Bake campaign exteriors with NumPy, Pillow, SciPy and Node.js.
+
+Use the editor pipeline's meshoptimizer dependency or install it locally with
+npm install --prefix output/third-person --no-save meshoptimizer@1.3.0
+"""
+import argparse
 from collections import defaultdict
 from hashlib import sha256
 from io import BytesIO
@@ -6,18 +11,48 @@ import json
 import math
 from pathlib import Path
 import struct
+import subprocess
 
 import numpy as np
 from PIL import Image
+from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "level-editor/library"
-OUT = ROOT / "output/third-person"
+OUT = ROOT / "output/third-person/maps"
+CAMPAIGN = (
+    "croisement01", "croisement02", "croisement03", "derby", "leicester",
+    "lincoln", "nottingham", "sherwood", "york",
+)
 LIMIT, PAD = 4096, 3
+
+# The editor stores compressed geometry in the GLB and reserves buffer 1
+# for the decoded views. Decode one model at a time with the editor's codec.
+MESHOPT = """
+import {readFileSync} from "node:fs";
+import {MeshoptDecoder} from "meshoptimizer/decoder";
+await MeshoptDecoder.ready;
+const data = readFileSync(0);
+const end = 20 + data.readUInt32LE(12);
+const doc = JSON.parse(data.toString("utf8", 20, end));
+const bin = data.subarray(end + 8);
+const result = Buffer.alloc(doc.buffers[1].byteLength);
+for (const view of doc.bufferViews) {
+    if (view.buffer !== 1) continue;
+    const ext = view.extensions.KHR_meshopt_compression;
+    if (ext.buffer !== 0) throw Error("Expected embedded meshopt data");
+    const start = ext.byteOffset ?? 0;
+    const dest = view.byteOffset ?? 0;
+    MeshoptDecoder.decodeGltfBuffer(result.subarray(dest, dest + view.byteLength),
+        ext.count, ext.byteStride, bin.subarray(start, start + ext.byteLength),
+        ext.mode, ext.filter);
+}
+process.stdout.write(result);
+"""
 
 
 class Model:
-    """Lincoln model.glb uses packed accessors, including shared external buffers."""
+    """Read editor GLBs, including shared external buffers."""
 
     def __init__(self, source):
         path = LIB / source["model"]
@@ -28,26 +63,52 @@ class Model:
         size, = struct.unpack_from("<I", data, 12)
         self.doc = json.loads(data[20:20+size])
         self.buffers = [memoryview(data)[28+size:]]
-        self.buffers.extend((self.folder / b["uri"]).read_bytes()
-                            for b in self.doc.get("buffers", [])[1:])
+        for buffer in self.doc.get("buffers", [])[1:]:
+            if buffer.get("extensions", {}).get("KHR_meshopt_compression", {}).get("fallback"):
+                pipeline = ROOT / "level-editor/pipeline"
+                cwd = pipeline if (pipeline / "node_modules/meshoptimizer").exists() else OUT.parent
+                decoded = subprocess.check_output(
+                    ["node", "--input-type=module", "-e", MESHOPT], input=data, cwd=cwd)
+                if len(decoded) != buffer["byteLength"]:
+                    raise ValueError(f"Truncated meshopt buffer in {path}")
+                self.buffers.append(memoryview(decoded))
+            else:
+                self.buffers.append((self.folder / buffer["uri"]).read_bytes())
 
     def view(self, index):
         v = self.doc["bufferViews"][index]
-        assert "byteStride" not in v
         start = v.get("byteOffset", 0)
         return self.buffers[v["buffer"]][start:start+v["byteLength"]]
 
     def array(self, index):
         a = self.doc["accessors"][index]
         dtype = {5123: "<u2", 5125: "<u4", 5126: "<f4"}[a["componentType"]]
-        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}[a["type"]]
-        return np.frombuffer(self.view(a["bufferView"]), dtype, a["count"] * width,
-                             a.get("byteOffset", 0)).reshape(-1, width)
+        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        view = a["bufferView"]
+        item = np.dtype(dtype).itemsize
+        stride = self.doc["bufferViews"][view].get("byteStride", width * item)
+        values = np.ndarray((a["count"], width), dtype, self.view(view),
+                            a.get("byteOffset", 0), (stride, item))
+        if a.get("normalized"):
+            return values.astype("<f4") / np.iinfo(dtype).max
+        return values
 
     def texture(self, index, textures):
         m = self.doc["materials"][index]
-        ref = m["pbrMetallicRoughness"]["baseColorTexture"]
-        image = self.doc["images"][self.doc["textures"][ref["index"]]["source"]]
+        pbr = m["pbrMetallicRoughness"]
+        ref = pbr.get("baseColorTexture", m.get("emissiveTexture"))
+        if ref is None:
+            color = tuple(round(c * 255) for c in pbr["baseColorFactor"])
+            stream = BytesIO()
+            Image.new("RGBA", (1, 1), color).save(stream, "PNG")
+            data = stream.getvalue()
+            key = sha256(data).digest(), False
+            textures[key] = ((1, 1), data)
+            return key
+        texture = self.doc["textures"][ref["index"]]
+        for ext in ("EXT_texture_webp", "EXT_texture_avif"):
+            texture = texture.get("extensions", {}).get(ext, texture)
+        image = self.doc["images"][texture["source"]]
         data = ((self.folder / image["uri"]).read_bytes() if "uri" in image
                 else bytes(self.view(image["bufferView"])))
         mask = m.get("alphaMode") == "MASK"
@@ -56,46 +117,81 @@ class Model:
             textures[key] = (Image.open(BytesIO(data)).size, data)
         return key
 
-    def primitives(self, index):
+    def primitives(self, index, parent):
         node = self.doc["nodes"][index]
         extra = node.get("extras", {})
         # No reveal triggers are active at startup.
         if (extra.get("default_hidden") or extra.get("reveal_show_when_applied")
                 or extra.get("reveal_material_state") == "revealed"):
             return
-        assert not {"matrix", "scale", "translation", "rotation"}.intersection(node)
+        if "matrix" in node:
+            local = np.array(node["matrix"]).reshape(4, 4).T
+        else:
+            local = np.eye(4)
+            if "rotation" in node:
+                local[:3, :3] = Rotation.from_quat(node["rotation"]).as_matrix()
+            local[:3, :3] *= node.get("scale", 1)
+            local[:3, 3] = node.get("translation", 0)
+        transform = parent @ local
         if "mesh" in node:
-            yield from self.doc["meshes"][node["mesh"]]["primitives"]
+            instances = node.get("extensions", {}).get("EXT_mesh_gpu_instancing")
+            for primitive in self.doc["meshes"][node["mesh"]]["primitives"]:
+                yield primitive, transform, instances
         for child in node.get("children", []):
-            yield from self.primitives(child)
+            yield from self.primitives(child, transform)
 
 
-def geometry(model, primitive, offset):
+def geometry(model, primitive, transform, instances):
     assert primitive.get("mode", 4) == 4
     attr = primitive["attributes"]
-    indices = model.array(primitive["indices"]).reshape(-1, 3).astype("<u4")
-    # Meshes below the map wrapper, including bare terrain, are Z-up.
-    vertices = np.empty((model.doc["accessors"][attr["POSITION"]]["count"], 8), "<f4")
+    positions = model.array(attr["POSITION"])
+    normals = model.array(attr["NORMAL"]) if "NORMAL" in attr else None
+    uv = model.array(attr["TEXCOORD_0"]) if "TEXCOORD_0" in attr else None
+    indices = (model.array(primitive["indices"]).astype("<u4") if "indices" in primitive
+               else np.arange(len(positions), dtype="<u4")).reshape(-1, 3)
+    if instances:
+        # Expand the leaf clusters before applying the parent transform. The
+        # static format uses the material's cutout on both sides of each leaf.
+        attrs = instances["attributes"]
+        shifts = model.array(attrs["TRANSLATION"])
+        scales = model.array(attrs["SCALE"])
+        rotations = Rotation.from_quat(model.array(attrs["ROTATION"])).as_matrix()
+        bases = np.arange(len(shifts), dtype="<u4") * len(positions)
+        indices = (indices + bases[:, None, None]).reshape(-1, 3)
+        positions = (positions * scales[:, None, :]) @ rotations.transpose(0, 2, 1)
+        positions = (positions + shifts[:, None, :]).reshape(-1, 3)
+        normals = (normals / scales[:, None, :]) @ rotations.transpose(0, 2, 1)
+        normals = normals.reshape(-1, 3)
+        uv = np.tile(uv, (len(shifts), 1))
+    vertices = np.empty((len(positions), 8), "<f4")
     pos, normal = vertices[:, :3], vertices[:, 3:6]
-    pos[:] = model.array(attr["POSITION"])[:, [0, 2, 1]] * (1, 1, -1) + offset
+    linear = transform[:3, :3]
+    pos[:] = positions @ linear.T + transform[:3, 3]
     # Drop collapsed faces before camera ray tests see them.
     a, b, c = pos[indices.T]
     indices = indices[np.any(np.cross(b-a, c-a) != 0, axis=1)]
-    if "NORMAL" in attr:
-        normal[:] = model.array(attr["NORMAL"])[:, [0, 2, 1]] * (1, 1, -1)
+    if normals is not None:
+        normal[:] = normals @ np.linalg.inv(linear)
     else:
         normal.fill(0)
         a, b, c = pos[indices.T]
         faces = np.cross(b-a, c-a)
         for corner in indices.T:
             np.add.at(normal, corner, faces)
+    if uv is not None:
+        if uv.min() < -0.001 or uv.max() > 1.001:
+            print("UV overhang", model.folder.name, uv.min(), uv.max())
+        vertices[:, 6:] = uv.clip(0, 1)
+    else:
+        vertices[:, 6:] = 0.5
     lengths = np.linalg.norm(normal, axis=1)
+    if np.any(lengths == 0):
+        used, indices = np.unique(indices, return_inverse=True)
+        vertices = vertices[used]
+        normal = vertices[:, 3:6]
+        lengths = lengths[used]
     assert np.all(lengths > 0)
     normal /= lengths[:, None]
-    uv = model.array(attr["TEXCOORD_0"])
-    if uv.min() < -0.001 or uv.max() > 1.001:
-        print("UV overhang", model.folder.name, uv.min(), uv.max())
-    vertices[:, 6:] = uv.clip(0, 1)
     return vertices, indices
 
 
@@ -177,8 +273,8 @@ def courtyard_joinery(asset, textures, chunks):
                     timber(x+dx, 42, 2, 26, 3, math.pi/2)
 
 
-def collect():
-    scene = json.loads((LIB / "scenes/lincoln.rhlos-map.json").read_bytes())
+def collect(map_name):
+    scene = json.loads((LIB / "scenes" / f"{map_name}.rhlos-map.json").read_bytes())
     angle = math.radians(scene["camera"]["elevation_deg"])
     sources = {s["id"]: s for s in scene["assetSources"]}
     ground, = scene["sceneAssets"]
@@ -189,7 +285,10 @@ def collect():
         chunks = []
         for asset in placement["assets"] if placement else [ground["id"]]:
             source = sources[asset] if placement else ground
-            model = Model(source)
+            # Drawbridge appearances share one GLB. Use the base exterior.
+            ref = source if "model" in source else next(
+                a for a in source["appearances"] if a["state"] == "base")
+            model = Model(ref)
             doc = model.doc
             root, = doc["scenes"][doc["scene"]]["nodes"]
             if placement:
@@ -197,6 +296,8 @@ def collect():
                 parts = doc["nodes"][group]["children"]
                 descriptor = json.loads((LIB / source["descriptor"]).read_bytes())
                 defaults = {p["node"]: p for p in descriptor["parts"]}
+            elif doc["nodes"][root].get("name") == "map":
+                parts = doc["nodes"][root]["children"]
             else:
                 parts = [root]
             for part in parts:
@@ -213,8 +314,12 @@ def collect():
                     offset = (sum(t["dx"] for t in transforms),
                               sum(t["dz"] for t in transforms) / math.cos(angle),
                               sum(t["dy"] for t in transforms) / math.sin(angle))
-                for primitive in model.primitives(part):
-                    vertices, indices = geometry(model, primitive, offset)
+                # Both bare terrain and the children of the map wrapper are Z-up.
+                world = np.array([[1., 0, 0, 0], [0, 0, 1, 0],
+                                  [0, -1, 0, 0], [0, 0, 0, 1]])
+                world[:3, 3] = offset
+                for primitive, transform, instances in model.primitives(part, world):
+                    vertices, indices = geometry(model, primitive, transform, instances)
                     if len(indices):
                         key = model.texture(primitive["material"], textures)
                         chunks.append((key, vertices, indices))
@@ -252,7 +357,7 @@ def pack(textures, scale):
     return pages, layout
 
 
-def bake(textures):
+def bake(textures, output):
     scale = 1.0
     while True:
         pages, layout = pack(textures, scale)
@@ -276,17 +381,19 @@ def bake(textures):
                     ((PAD, PAD), (PAD, PAD), (0, 0)), mode="edge"))
                 x, y = x-PAD, y-PAD
             page.paste(image, (x, y))
-        page.save(OUT / f"tex{index}.png", compress_level=2)
+        page.save(output / f"tex{index}.png", compress_level=2)
         print("wrote texture", index)
     return pages, layout
 
 
-def main():
-    OUT.mkdir(exist_ok=True, parents=True)
-    placements, textures = collect()
-    pages, layout = bake(textures)
+def bake_map(map_name):
+    print(f"Baking {map_name}", flush=True)
+    output = OUT / map_name
+    output.mkdir(exist_ok=True, parents=True)
+    placements, textures = collect(map_name)
+    pages, layout = bake(textures, output)
     count = triangles = 0
-    with (OUT / "lincoln.bin").open("wb") as file:
+    with (output / "world.bin").open("wb") as file:
         file.write(bytes(4))
         for chunks in placements:
             batches = defaultdict(list)
@@ -308,7 +415,19 @@ def main():
                 triangles += ni // 3
         file.seek(0)
         file.write(struct.pack("<I", count))
-    print(count, "batches,", triangles, "triangles")
+    print(map_name, count, "batches,", triangles, "triangles", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("maps", nargs="*", metavar="MAP",
+                        help="maps to bake (default: all campaign maps)")
+    maps = parser.parse_args().maps or CAMPAIGN
+    for map_name in maps:
+        if map_name not in CAMPAIGN:
+            parser.error(f"unknown campaign map {map_name!r}, choose from {', '.join(CAMPAIGN)}")
+    for map_name in maps:
+        bake_map(map_name)
 
 
 if __name__ == "__main__":

@@ -582,6 +582,11 @@ impl InteractiveRendererAssembly {
         )>,
     ) {
         let initial_ambiance = engine.weather().ambiance;
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.renderer.third_person =
+                crate::third_person::Mode::for_map(engine.mission_map_name());
+        }
         if let Some(decoded) = background {
             crate::level_loading_host::apply_background_map(
                 engine,

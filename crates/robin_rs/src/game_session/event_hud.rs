@@ -295,7 +295,6 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
                     .center_on_point(actor.position_iface().map_position());
             }
             if let Some(command) = mode.input(
-                assets,
                 toggle,
                 &mut events,
                 keys,

@@ -1551,8 +1551,14 @@ fn render_world_pass(
             u32::from(renderer.screen_width()),
             u32::from(renderer.screen_height()),
         ];
+        let terrain = renderer
+            .third_person
+            .needs_terrain()
+            .then(|| renderer.terrain_view())
+            .flatten();
         let frame = renderer.third_person.render(
             &renderer.gpu,
+            terrain,
             engine,
             assets,
             local_seat,

@@ -1,4 +1,4 @@
-//! Optional native presentation of the live Lincoln mission.
+//! Optional native presentation of the current mission.
 mod animation;
 mod scene;
 use crate::{gfx_types::GameEvent, window::GpuContext};
@@ -18,6 +18,7 @@ const COS: f32 = 0.81915206;
 
 #[derive(Default)]
 pub(crate) struct Mode {
+    map: String,
     target: View,
     progress: f32,
     last_present: Option<std::time::Instant>,
@@ -90,6 +91,43 @@ impl Default for Camera {
 }
 
 impl Camera {
+    // Choose once on entry, leaving subsequent orbit control to the player.
+    // Edge spawns need a view into the level. Test both the eye and the
+    // legs so low cover cannot obscure the whole character on entry.
+    fn frame_spawn(
+        &mut self,
+        focus: Vec3,
+        center: Vec3,
+        mut trace: impl FnMut(Vec3, Vec3, f32) -> f32,
+    ) {
+        let inward = (center - focus).with_y(0.).normalize_or_zero();
+        let base = if inward == Vec3::ZERO {
+            self.yaw
+        } else {
+            inward.x.atan2(-inward.z)
+        };
+        let mut best = f32::NEG_INFINITY;
+        for step in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6] {
+            let yaw = base + step as f32 * std::f32::consts::FRAC_PI_6;
+            let forward = Vec3::new(yaw.sin(), 0., -yaw.cos());
+            let back = Vec3::Y * self.pitch.sin() - forward * self.pitch.cos();
+            let length = self.distance + 5.;
+            let clearance = trace(focus, back, length) / length;
+            let feet = focus - Vec3::Y * 31.;
+            let to_eye = focus + back * self.distance - feet;
+            let visible = trace(feet, to_eye.normalize(), to_eye.length()) / to_eye.length();
+            let ahead = trace(focus, forward, 220.) / 220.;
+            let score = 3. * clearance.min(visible) + forward.dot(inward) + ahead;
+            if score > best {
+                best = score;
+                self.yaw = yaw;
+            }
+            if score >= 4.95 {
+                break;
+            }
+        }
+    }
+
     fn forward(&self) -> Vec3 {
         Vec3::new(self.yaw.sin(), 0., -self.yaw.cos())
     }
@@ -103,6 +141,17 @@ impl Camera {
 }
 
 impl Mode {
+    pub(crate) fn for_map(name: &str) -> Self {
+        Self {
+            map: name.to_ascii_lowercase(),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn needs_terrain(&self) -> bool {
+        self.active() && self.scene.is_none()
+    }
+
     pub(crate) fn pick(
         &self,
         point: robin_engine::coordinates::ScreenPoint,
@@ -145,17 +194,12 @@ impl Mode {
     }
     pub(crate) fn input(
         &mut self,
-        assets: &LevelAssets,
         toggle: bool,
         events: &mut Vec<GameEvent>,
         keys: &BTreeSet<KeyCode>,
         game: &PresentationView<'_>,
         seat: PlayerId,
     ) -> Option<PlayerCommand> {
-        if !lincoln(assets) {
-            self.reset();
-            return None;
-        }
         if toggle {
             let desired =
                 if keys.contains(&KeyCode::ShiftLeft) || keys.contains(&KeyCode::ShiftRight) {
@@ -211,15 +255,13 @@ impl Mode {
     pub(crate) fn render(
         &mut self,
         gpu: &GpuContext,
+        terrain: Option<wgpu::TextureView>,
         game: &PresentationView<'_>,
         assets: &LevelAssets,
         seat: PlayerId,
         size: [u32; 2],
         viewport: &crate::host::ViewportState,
     ) -> Option<(wgpu::TextureView, f32)> {
-        if !lincoln(assets) {
-            self.reset();
-        }
         if !self.active() || size.contains(&0) {
             return None;
         }
@@ -233,10 +275,18 @@ impl Mode {
         };
         let focus = pos(id)? + Vec3::Y * 39.;
         if self.scene.is_none() {
-            match Scene::load(gpu) {
-                Ok(scene) => self.scene = Some(Box::new(scene)),
+            match Scene::load(gpu, &self.map, terrain) {
+                Ok(scene) => {
+                    let size = viewport.level_size;
+                    let center = Vec3::new(size.x * 0.5, 0., size.y * 0.5 / SIN);
+                    self.camera
+                        .frame_spawn(focus, center, |origin, dir, limit| {
+                            scene.raycast(origin, dir, limit, false)
+                        });
+                    self.scene = Some(Box::new(scene));
+                }
                 Err(err) => {
-                    eprintln!("Cannot load Lincoln 3D assets: {err}");
+                    eprintln!("Cannot load 3D assets for {}: {err}", self.map);
                     self.reset();
                     return None;
                 }
@@ -326,14 +376,6 @@ impl Mode {
     }
 }
 
-fn lincoln(assets: &LevelAssets) -> bool {
-    assets
-        .scripts
-        .mission_name
-        .as_deref()
-        .is_some_and(|s| s.eq_ignore_ascii_case("H01_Lin_VL"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -359,6 +401,24 @@ mod tests {
             assert!(((1. - projected.y) * 384. - expected.y).abs() < 0.01);
         }
     }
+    #[test]
+    fn initial_view_faces_inland_and_avoids_cover() {
+        let mut camera = Camera::default();
+        let focus = Vec3::new(990., 39., 500.);
+        let center = Vec3::new(500., 0., 500.);
+        camera.frame_spawn(focus, center, |_, _, limit| limit);
+        assert!(camera.forward().x < -0.99);
+        camera.frame_spawn(
+            focus,
+            center,
+            |_, dir, limit| {
+                if dir.x > 0.9 { 15. } else { limit }
+            },
+        );
+        assert!(camera.forward().x < 0.);
+        assert!(camera.forward().z.abs() > 0.4);
+    }
+
     #[test]
     fn movement_follows_camera() {
         let mut camera = Camera {

@@ -279,15 +279,81 @@ fn group(device: &Device, layout: &BindGroupLayout, resources: &[BindingResource
             .collect::<Vec<_>>(),
     })
 }
+fn map_file(root: &Path, map: &str) -> Option<PathBuf> {
+    // Mission headers can come from external mods. Only look up a single
+    // local map identifier, never a path supplied by a mission.
+    if map.is_empty()
+        || !map
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b' '))
+    {
+        return None;
+    }
+    let path = root.join("maps").join(map).join("world.bin");
+    if path.is_file() {
+        return Some(path);
+    }
+    let legacy = root.join("lincoln.bin");
+    (map == "lincoln" && legacy.is_file()).then_some(legacy)
+}
+
+// For unbaked maps, project the mission's painted background back onto
+// the ground plane. Ground picks use the same triangles as the renderer.
+fn terrain_mesh(d: &Device, view: &TextureView) -> Mesh {
+    let w = view.texture().width() as f32;
+    let h = view.texture().height() as f32 / super::SIN;
+    let points = [Vec3::ZERO, Vec3::Z * h, Vec3::new(w, 0., h), Vec3::X * w];
+    let vertices = points.map(|p| [p.x, 0., p.z, 0., 1., 0., p.x / w, p.z / h, -1.]);
+    let faces = [[0u32, 1, 2], [0, 2, 3]];
+    Mesh {
+        vertices: buffer(d, BufferUsages::VERTEX, bytemuck::cast_slice(&vertices)),
+        indices: buffer(d, BufferUsages::INDEX, bytemuck::cast_slice(&faces)),
+        count: 6,
+        texture: 0,
+        min: points[0],
+        max: points[2],
+        triangles: faces.map(|f| f.map(|i| points[i as usize])).to_vec(),
+        obscures_hero: false,
+    }
+}
+
+#[test]
+fn scene_selection_is_local_and_map_specific() {
+    let root = tempfile::tempdir().unwrap();
+    let legacy = root.path().join("lincoln.bin");
+    File::create(&legacy).unwrap();
+    assert_eq!(map_file(root.path(), "lincoln"), Some(legacy));
+    assert_eq!(map_file(root.path(), "derby"), None);
+    let dir = root.path().join("maps/derby");
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("world.bin");
+    File::create(&file).unwrap();
+    assert_eq!(map_file(root.path(), "derby"), Some(file));
+    assert_eq!(map_file(root.path(), "../maps/derby"), None);
+}
+
 impl Scene {
-    pub(super) fn load(gpu: &GpuContext) -> Result<Self> {
+    pub(super) fn load(gpu: &GpuContext, map: &str, terrain: Option<TextureView>) -> Result<Self> {
         let dir = std::env::var_os("ROBINHOOD_3D_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../output/third-person")
             });
         let d = &gpu.device;
-        let world = meshes(d, &dir.join("lincoln.bin"))?;
+        let file = map_file(&dir, map);
+        let world = if let Some(path) = &file {
+            tracing::info!(map, ?path, "Loading 3D map");
+            meshes(d, path)?
+        } else {
+            tracing::warn!(
+                map,
+                "No baked exterior, using the mission background as 3D ground"
+            );
+            vec![terrain_mesh(
+                d,
+                terrain.as_ref().ok_or("no mission background")?,
+            )]
+        };
         let storage = BindingType::Buffer {
             ty: BufferBindingType::Storage { read_only: true },
             has_dynamic_offset: false,
@@ -337,7 +403,10 @@ impl Scene {
         let mut materials = vec![];
         let rigid = buffer(d, BufferUsages::STORAGE, &[0; 32]);
         for i in 0..=world.iter().map(|m| m.texture).max().unwrap_or(0) {
-            let view = atlas(gpu, &dir.join(format!("tex{i}.png")))?;
+            let view = match &file {
+                Some(path) => atlas(gpu, &path.with_file_name(format!("tex{i}.png")))?,
+                None => terrain.clone().ok_or("missing ground texture")?,
+            };
             materials.push(group(
                 d,
                 &material,
@@ -563,7 +632,7 @@ impl Scene {
                 },
             })];
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
-                label: Some("Lincoln"),
+                label: Some("Mission 3D"),
                 color_attachments: if shadow { &[] } else { &colors },
                 depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
                     view: if shadow { &self.shadow } else { depth },

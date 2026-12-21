@@ -1,7 +1,7 @@
 # Post-port Features
 
-- **Lincoln 3D preview.** Dismiss the briefing in the native single-player
-  campaign opener (`--mission H01_Lin_VL`). **Shift+F8** selects isometric
+- **Campaign 3D preview.** During native single-player gameplay, dismiss
+  any briefing first. **Shift+F8** selects isometric
   3D at the map's current position and zoom. **F8** moves behind the hero.
   Repeat the current view's shortcut to return to 2D. Switch directly
   between 3D cameras with the other shortcut. The transition passes through
@@ -12,23 +12,30 @@
   relative to the camera. Click the ground to issue an order.
 
   Prepare the local assets once from the repository root with Python,
-  NumPy, Pillow and SciPy installed.
+  NumPy, Pillow, SciPy and Node.js installed. Skip the npm command if
+  the editor pipeline already has meshoptimizer installed.
 
   ```sh
+  npm install --prefix output/third-person --no-save meshoptimizer@1.3.0
   python3 scripts/third_person/actors.py
   python3 scripts/third_person/lincoln.py
-  cargo build -p robin_rs --bin robin
+  cargo build --release -p robin_rs --bin robin --features full
   ```
 
-  The converters require the editor's Lincoln scene and its local
+  The converters require the editor's campaign scenes and local
   `level-editor/library/3d-assets` library, plus `output/cast/roster.json`
   and the matching GLBs in `output/cast/models`. Preserve filename case
   and subdirectories when unpacking the models. Generated files stay in
   `output/third-person`. Set `ROBINHOOD_3D_DIR` to use another directory
-  containing those binaries and textures. The first switch loads the meshes
-  and texture atlases, which can take several seconds in debug builds.
+  containing those binaries and textures. To rebuild only selected maps,
+  run e.g. `python3 scripts/third_person/lincoln.py york derby`.
+  The first switch loads the meshes and texture atlases for the map named
+  in the mission header from `maps/<lowercase map>/world.bin` and adjacent
+  `tex*.png` files. Missions sharing a map use the same exterior. Without
+  a baked scene, the 3D actors stand on the mission's painted background
+  projected onto a flat plane. Buildings in that image have no 3D geometry.
 
-  This preview uses the editor's static exterior. Door changes, interior
+  This preview uses the editor's static exteriors. Door changes, interior
   reveals and effects still require the 2D view. Each visible actor uses
   its campaign profile's bank. The engine's displayed sprite action, pose
   and delay drive the skinned mesh and shadow. The cast's authored motions
