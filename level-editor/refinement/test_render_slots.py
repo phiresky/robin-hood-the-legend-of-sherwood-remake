@@ -1,5 +1,6 @@
 import fcntl
 import multiprocessing
+import os
 from pathlib import Path
 import tempfile
 import time
@@ -14,6 +15,81 @@ def worker(directory, index, events):
     time.sleep(.1)
     events.put(('end', index, time.monotonic()))
     render_slots.release()
+
+
+def browser_worker(directory, name, ready, finish):
+    with render_slots.browser_slot(Path(directory) / name, directory=directory) as index:
+        ready.send(index)
+        if not finish.wait(10):
+            raise TimeoutError('browser not released')
+
+
+class BrowserSlotsTest(unittest.TestCase):
+    def test_two_readers_and_exclusive_publication(self):
+        ctx = multiprocessing.get_context('spawn')
+        with tempfile.TemporaryDirectory() as directory:
+            workers = []
+
+            def start(name):
+                reader, sender = ctx.Pipe(duplex=False)
+                finish = ctx.Event()
+                child = ctx.Process(target=browser_worker, args=(directory, name, sender, finish))
+                child.start()
+                workers.append((child, finish))
+                return reader
+
+            def stop(index):
+                child, finish = workers[index]
+                finish.set()
+                child.join(5)
+                self.assertEqual(child.exitcode, 0)
+
+            try:
+                with (Path(directory) / 'browser.lock').open('a+') as publisher:
+                    first, second = start('first'), start('second')
+                    self.assertTrue(first.poll(5) and second.poll(5))
+                    slot = first.recv()
+                    self.assertEqual({slot, second.recv()}, {0, 1})
+                    third = start('third')
+                    self.assertFalse(third.poll(.4))
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(publisher, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    stop(0)
+                    self.assertTrue(third.poll(5))
+                    self.assertEqual(third.recv(), slot)
+                    stop(1)
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(publisher, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    stop(2)
+                    fcntl.flock(publisher, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fourth = start('fourth')
+                    self.assertFalse(fourth.poll(.4))
+                    fcntl.flock(publisher, fcntl.LOCK_UN)
+                    self.assertTrue(fourth.poll(5))
+                    stop(3)
+            finally:
+                for child, finish in workers:
+                    finish.set()
+                    child.join(5)
+                    if child.is_alive():
+                        child.terminate()
+                        child.join()
+
+    def test_failed_capture_releases_output_and_render_lease(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'same'
+            with self.assertRaisesRegex(ValueError, 'capture'):
+                with render_slots.browser_slot(output, output, directory=directory):
+                    with self.assertRaises(BlockingIOError):
+                        fd = os.open(output, os.O_RDONLY)
+                        try:
+                            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        finally:
+                            os.close(fd)
+                    raise ValueError('capture')
+            self.assertFalse(render_slots.release())
+            with render_slots.browser_slot(output, directory=directory):
+                pass
 
 
 class RenderSlotsTest(unittest.TestCase):

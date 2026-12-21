@@ -35,3 +35,18 @@ level-editor/refinement/browser/run_publication_audit.sh config.json [port, defa
 Large maps may need `reload_timeout_ms` / `cdp_timeout_ms` in the config. A live-file guard
 failure is recorded as `FAIL` in `result.json`; re-prepare the config right before the run.
 
+
+## Parallel map checks
+
+Use `render_slots.browser_slot(output_dir)` for read-only editor and delivery
+checks. It yields a slot index for choosing the dev server port, e.g.
+`5187 + slot`. Each Chromium process needs a private profile and a dynamic
+debugging port. Remove only that process's profile on exit.
+
+For map fixtures, call `browser_capture.run_batch(driver_path, ledger_path)`
+from the fixture's Python entry point. It accepts `OUTPUT=QUERY` arguments
+and an optional `--timeout` in seconds. Group all views that need the same
+library snapshot in one invocation. Two independent batches can run at once.
+Batches writing to the same directory wait for one another. Each batch counts
+toward the global render limit. Publishers continue taking the exclusive
+`browser.lock` before the library locks so writes wait for both readers.
