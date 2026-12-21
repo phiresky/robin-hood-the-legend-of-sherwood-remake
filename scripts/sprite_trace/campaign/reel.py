@@ -1,118 +1,96 @@
-"""Showcase playable characters on synchronized original and model tracks."""
+"""Animate each hero walking, stopping, performing a special action and resting."""
 
 import concurrent.futures
 import subprocess
 import sys
 from pathlib import Path
 
-from filmposes import draw_roster
-from render import Model
-from showfilm import counts, encode, gold, label, middle, muted, pair, row_header
+from sequence import pair, prepare
 
-# Each page links three native actions to one sequence of sprite facings.
-PAGES = [
+from showfilm import counts, encode, gold, label, middle, muted, row_header
+
+DURATION = 300
+GROUPS = [
     (
-        "On the move",
-        (8, 7, 6, 5),
+        "Fieldcraft",
+        (8, 7, 6, 5, 5, 5, 6, 7, 8),
         [
-            ("RobinHood", "WalkingCrouched", "Crouch walk"),
-            ("LadyMarian", "WalkingUpright", "Walk"),
-            ("Stuteley", "RunningUpright", "Run"),
-        ],
-    ),
-    (
-        "On patrol",
-        (4, 3, 2, 1, 0),
-        [
-            ("Friar Tuck", "WalkingUpright", "Walk"),
-            ("WillScarlet", "WalkingUpright", "Shield on back"),
-            ("LittleJohn", "RunningUpright", "Run"),
-        ],
-    ),
-    (
-        "Special abilities",
-        (8, 7, 6, 5),
-        [
-            ("LittleJohn", "Whistling", "Whistle"),
-            ("LadyMarian", "Healing", "Heal"),
             ("Stuteley", "UnlockingTrap", "Disarm trap"),
+            ("LadyMarian", "Healing", "Heal"),
+            ("LittleJohn", "Whistling", "Whistle"),
         ],
     ),
     (
-        "Signature moves",
-        (8, 7, 6, 5),
+        "Distractions and ambushes",
+        (0, 1, 2, 3, 4, 4, 5, 6, 7),
         [
+            ("WillScarlet", "Strangling", "Strangle"),
             ("RobinHood", "ThrowingPurse", "Throw purse"),
             ("Friar Tuck", "ThrowingWaspNest", "Throw wasp nest"),
-            ("WillScarlet", "Strangling", "Strangle"),
-        ],
-    ),
-    (
-        "Close combat",
-        (5, 6, 7, 8),
-        [
-            ("WillScarlet", "WalkingShield", "Shield advance"),
-            ("Friar Tuck", "StrikingRightSword", "Mace strike"),
-            ("RobinHood", "StrafingRightSword", "Sidestep"),
         ],
     ),
 ]
-SLOW_PAGES = [
-    (
-        "Attack and defense",
-        (8, 7, 6, 5),
+
+
+def sequence(special):
+    # Three full stride cycles arrive on the leading foot. Give the
+    # shorter special actions enough screen time for pose comparison.
+    actions = [
+        ("WalkingUpright", -66),
+        ("TransitionWalkingUprightWaitingUpright", 8),
+        ("WaitingUpright", -18),
+    ]
+    if special == "Strangling":
+        actions.extend([("RaisingToStrangle", 31), (special, 52)])
+    else:
+        actions.append((special, 83))
+    actions.extend(
         [
-            ("RobinHood", "ShootingWithBow", "Bow shot"),
-            ("WillScarlet", "StrikingRoundRightSword", "Round strike"),
-            ("LittleJohn", "ParryingSword", "Staff parry"),
-        ],
-    ),
-    (
-        "Defensive footwork",
-        (5, 6, 7, 8),
-        [
-            ("LittleJohn", "ParryingLowSword", "Low parry"),
-            ("WillScarlet", "ParryingShield", "Shield block"),
-            ("RobinHood", "WalkingBackwardsSword", "Backstep"),
-        ],
-    ),
-]
+            ("WaitingUpright", -13),
+            ("TransitionWaitingUprightWaitingUprightBored", 28),
+            ("WaitingUprightBored", -39),
+            ("WaitingUprightBoredRandom", 45),
+        ]
+    )
+    return tuple(actions)
 
 
 def cache(bank):
-    model = Model(bank, 768)
-    for _, directions, cols in PAGES + SLOW_PAGES:
+    for _, directions, cols in GROUPS:
         for actor, action, _ in cols:
             if actor == bank:
-                draw_roster(bank, action, directions, model)
+                prepare(actor, sequence(action), directions, DURATION)
+                return
+    raise ValueError(f"Unknown hero {bank}")
 
 
-def prepare(pages):
-    actors = sorted({n for _, _, cols in pages for n, _, _ in cols})
+def caption(name, special):
+    if name == "WalkingUpright":
+        return "Walk"
+    if name == "RaisingToStrangle":
+        return "Reach"
+    if name == "WaitingUpright":
+        return "Ready"
+    if name.startswith("Transition"):
+        return "Settle" if "Bored" in name else "Stop"
+    if "Bored" in name:
+        return "Idle"
+    return special
 
-    def job(n):
-        subprocess.run([sys.executable, __file__, n], check=True)
 
-    with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        list(pool.map(job, actors))
-
-
-def present(pages, lengths, speed=1):
-    for (title, directions, cols), duration in zip(pages, lengths, strict=True):
-        base = row_header(
-            title,
-            "03    /    MOVEMENT IN DETAIL"
-            + ("     ·     HALF SPEED" if speed == 2 else ""),
-        )
-        for j, (n, _, caption) in enumerate(cols):
+def present():
+    for title, directions, cols in GROUPS:
+        base = row_header(title, "03    /    MOVEMENT IN DETAIL")
+        for j, (n, _, special) in enumerate(cols):
             x = 350 + 610 * j
             middle(base, x, 906, label(n), 34)
-            middle(base, x, 966, caption, 26, gold, 1)
-            middle(base, x, 1018, str(counts[n]) + " CLIPS", 20, muted, 1)
-        for t in range(duration):
+            middle(base, x, 1018, f"{counts[n]} CLIPS", 20, muted, 1)
+        for t in range(DURATION):
             im = base.copy()
-            for j, (n, action, _) in enumerate(cols):
-                pair(im, n, t, 350 + 610 * j, 604, duration, action, directions, speed)
+            for j, (n, action, special) in enumerate(cols):
+                x = 350 + 610 * j
+                current = pair(im, n, sequence(action), directions, t, x, 604, DURATION)
+                middle(im, x, 966, caption(current, special), 26, gold, 1)
             yield im
 
 
@@ -120,6 +98,11 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         cache(sys.argv[1])
     else:
-        prepare(PAGES + SLOW_PAGES)
-        encode("heroes", present(PAGES, [100] * 5))
+
+        def job(n):
+            subprocess.run([sys.executable, __file__, n], check=True)
+
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            list(pool.map(job, [n for _, _, cols in GROUPS for n, _, _ in cols]))
+        encode("heroes", present())
         Path("film/heroes.mp4").replace("Cast.mp4")
