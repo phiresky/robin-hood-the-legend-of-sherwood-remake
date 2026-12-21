@@ -956,7 +956,7 @@ impl InteractiveLoadStage {
                 args,
             )),
             process,
-            loading: self.loading,
+            loading: Box::new(self.loading),
         })
     }
 }
@@ -969,7 +969,8 @@ struct LoadedInteractiveStage<Bootstrap = Box<MissionBootstrap>> {
     // every nested future and its returned result.
     bootstrap: Bootstrap,
     process: MissionProcessResources<DecodingInterfaceResources>,
-    loading: MissionLoadingScreen,
+    // Keep the loading renderer out of the outer assembly future too.
+    loading: Box<MissionLoadingScreen>,
 }
 
 impl LoadedInteractiveStage {
@@ -1026,8 +1027,10 @@ impl LoadedInteractiveStage<AudioPreparedBootstrap> {
         } = self;
         bootstrap
             .retain_during_frontend_assembly(async |bootstrap| {
-                Self::assemble_process_frontend(bootstrap, process, loading, window, profiles, args)
-                    .await
+                Self::assemble_process_frontend(
+                    bootstrap, process, *loading, window, profiles, args,
+                )
+                .await
             })
             .await
     }
