@@ -1834,13 +1834,9 @@ export default function Editor3D(props: EditorProps) {
                   New map
                 </button>
               </div>
-              <p>
-                {!props.library()
-                  ? "Loading maps…"
-                  : maps().length
-                    ? "I've marked the maps where I've done 3D model refinement. The ones marked WIP are pure projection maps."
-                    : "No maps yet. Create a new map to begin."}
-              </p>
+              <Show when={!props.library() || !maps().length}>
+                <p>{props.library() ? "No maps yet. Create a new map to begin." : "Loading maps…"}</p>
+              </Show>
               <div class="map-grid">
                 <For each={maps()}>
                   {(name) => (
