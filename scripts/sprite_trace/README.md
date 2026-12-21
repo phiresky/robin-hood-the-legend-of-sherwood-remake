@@ -1,0 +1,60 @@
+# Sprite Trace
+
+Trace landmarks on enlarged, synchronized views of an unpacked character bank.
+The builder uses Python 3 and the standard library. Run from the repository root.
+
+```sh
+python3 scripts/sprite_trace/build.py \
+  datadirs/fullgame_gog_hackable/Data/Characters/RobinHood.rhs.d \
+  Robin.html
+```
+
+Open the file locally. It embeds the source sprites, so keep it outside version
+control. Pick another single-profile bank with 16 equally long directional rows
+per action to study a different actor. Supply unpacked PNGs and a manifest.
+
+## Trace and check a pose
+
+1. Choose an action and frame. Pause, enlarge to 6× or 8× and choose a landmark.
+   Frame indices in the export start at zero. Playback previews the frame delays
+   at 25 ticks per second. Special engine playback modes, travel and event logic
+   are outside the preview.
+2. Click the same anatomical point in several separated views, initially D00
+   and D04. Use the character's own left and right. Skip obscured joints.
+   Right-click to remove a mark. Use Previous pose to check for swaps.
+3. Mint dots are observations. Gold crosses project the fitted 3D location
+   back into each image. The first RMS uses all observations. The second fits
+   only even directions and checks predictions against odd directions. Judge
+   both in original pixels. Use several independent checks across the clip.
+4. Drag the 3D view. Build clip hulls before playback for a rotating 3D
+   silhouette preview. The current clip's cache clears on action or pitch change.
+   Save hull OBJ writes a point cloud for the selected pose.
+5. Export JSON before closing or reloading. Import replaces marks for this bank.
+   The JSON includes 2D marks, solved points and direction-zero timing fields
+   for traced poses. Unsolved joints have fewer than two observations.
+
+## Agent workflow
+
+The `traces` object nests action, frame, landmark and direction. Each value is
+a measured pair in native pixels. Add the PNG-local coordinates to the
+manifest frame offsets and subtract the profile center. A pixel center lies
+at half-integer coordinates. Pass an export to the builder with `--sample` to
+embed marks, or run the geometry checks without a browser.
+
+```sh
+node scripts/sprite_trace/test.cjs
+node scripts/sprite_trace/solve.cjs marks.json > solved.json
+```
+
+The projection assumes orthographic views, evenly spaced by 22.5 degrees.
+Direction zero looks at the actor's back. X points right, Y up, Z forward.
+33 degrees is an initial pitch estimate for Robin. Check it against landmarks
+at different depths before applying it elsewhere. The solver uses iteratively
+reweighted least squares. The approximate visual hull keeps voxels inside at
+least 14 silhouettes. It can miss thin weapons and merge overlapping limbs.
+
+For animation authoring, constrain bone lengths across poses, fix planted
+feet and equipment contacts, and retarget to the final rig. Compare rendered
+poses against held-out sprites before packing the bank. The solver recovers
+positions independently. It cannot determine hidden joints, bone twist or
+the exact original rig from silhouettes alone.

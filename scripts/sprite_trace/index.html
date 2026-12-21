@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite Trace · 16 views</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8e9df;background:#101718;font:14px/1.45 system-ui}
+header,section,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#152122;padding:14px 20px;position:sticky;top:0;z-index:2;border-bottom:1px solid #354445}
+h1{font-size:19px;margin:0 12px 0 0;letter-spacing:-.7px}b,em{color:#8fdfc2;font-style:normal}
+button,select,input{font:inherit;color:inherit;background:#203031;border:1px solid #425454;border-radius:6px;padding:7px;accent-color:#88dabc}
+button,select{cursor:pointer}button:hover{border-color:#97ebca}button:disabled{opacity:.45}input[type=range]{padding:0}
+#action{max-width:310px}#play{background:#95e3c4;color:#142222;width:64px}main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:16px}
+aside{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 94px);overflow:auto;background:#182425;border:1px solid #304040;padding:16px;border-radius:10px}
+#grid{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--tile)),1fr))}
+article{background:#273233;border-radius:6px;position:relative;overflow:hidden}
+article canvas{display:block;width:100%;image-rendering:pixelated;cursor:crosshair}article span,article small{position:absolute;pointer-events:none;top:8px;left:10px;color:#bdc9c6;font:12px monospace}
+article small{left:auto;right:9px;color:#ffca76}#orbit{width:100%;background:#101819;border-radius:6px;cursor:grab;touch-action:none}
+h2{font-size:12px;color:#95aba7;text-transform:uppercase;letter-spacing:1.6px;margin:0 0 8px}
+p{color:#bbc9c6;margin:8px 0 15px}#frame{flex:1;min-width:110px}.row{margin-bottom:10px}
+#info,#metric,#status{font:12px/1.6 monospace;color:#b1c8c0}#metric{color:#ffcb84}#info{margin-left:auto}
+#status{min-height:20px}#joint{flex:1}hr{border:0;border-top:1px solid #394848;margin:14px 0}
+@media(max-width:850px){main{display:flex;flex-direction:column-reverse}aside,header{position:static;max-height:none}#orbit{max-width:280px}}
+</style>
+<header><h1>Sprite <b>Trace</b></h1><span id="bank"></span><select id="action" aria-label="Action"></select>
+<button id="prev" title="Previous frame">◀</button><button id="play">Play</button><button id="next" title="Next frame">▶</button>
+<span id="count"></span><input id="frame" aria-label="Frame" type="range" min="0" value="0">
+<select id="speed" aria-label="Speed"><option value="1">1×</option><option value=".5" selected>½×</option><option value=".25">¼×</option></select></header>
+<main><div><div class="row"><label>Pixel scale <select id="zoom"><option>3</option><option selected>4</option><option>6</option><option>8</option><option>12</option></select>×</label>
+<label><input id="bones" type="checkbox" checked> Skeleton</label><label><input id="ghost" type="checkbox"> Previous pose</label><span id="info"></span></div>
+<div id="grid"></div></div>
+<aside><h2>Trace a landmark</h2><div class="row"><select id="joint" aria-label="Landmark"></select><button id="undo">Undo</button></div>
+<div id="metric"></div><div id="held" style="color:#add0ca;font-size:12px"></div>
+<p>Click the same point in several views. Start a quarter turn apart. Skip occlusions. Right-click removes a mark.</p>
+<div class="row"><b>● Observed</b><span style="color:#ffca76">＋ Predicted</span></div>
+<h2>3D reconstruction</h2><canvas id="orbit" width="570" height="510"></canvas>
+<div class="row"><label><input type="checkbox" id="hull" checked> Hull</label><label>Pitch <input type="number" min="10" max="65" id="pitch" value="33" style="width:60px">°</label></div>
+<div id="status"></div><hr>
+<div class="row"><button id="save">Export JSON</button><button id="load">Import</button><input id="file" type="file" accept=".json" hidden></div>
+<div class="row"><button id="bake">Build clip hulls</button><button id="obj">Save hull OBJ</button></div>
+<p>Drag the 3D view to rotate. Arrow keys step through poses. Export to keep edits after closing.</p>
+</aside></main>
+<script>const source=/*bank*/;</script>
+<script>/*geometry*/</script>
+<script>/*app*/</script>
+</html>

@@ -64,6 +64,7 @@ These are explicit developer tools, not automatically launched production
 code. Keep standalone tools discoverable instead of treating no importers as
 proof of dead code. Most require external game data or Python imaging packages.
 
+- [Sprite Trace](sprite_trace/README.md) builds an offline 16-view pose tracing and 3D landmark tool from an unpacked sprite bank.
 - `build_robin_hood_engineer_sprites.py`: export atlases to an explicitly chosen external Factorio mod graphics directory.
 - `convert_native_fonts_to_woff2.py`: convert original fonts for the `web-font-specimen/` comparison page.
 - `generate_ferris_overlay.py`: generate the local Ferris overlay assets.
