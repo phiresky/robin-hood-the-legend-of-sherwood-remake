@@ -18,13 +18,16 @@ test('split release preserves archives and switches latest separately', () => {
     const plan = splitPlan(short);
     const routes = [...EXPECTED_PUBLIC_ROUTES.filter(r => r.pattern !== plan.switchSite.pattern),
         ...plan.prepare, plan.switchSite, plan.switchLatest];
-    const matches = path => routes.filter(r => (DEPLOYMENT.publicHost + path).startsWith(r.pattern.slice(0, -1)))
+    const matches = path => routes.filter(({ pattern }) => pattern.endsWith('*')
+        ? (DEPLOYMENT.publicHost + path).startsWith(pattern.slice(0, -1))
+        : DEPLOYMENT.publicHost + path === pattern)
         .sort((a, b) => b.pattern.length - a.pattern.length)[0].script;
     assert.equal(matches('/?run=abc'), plan.workers.public);
     assert.equal(matches('/assets/old.js'), DEPLOYMENT.publicWorker);
     assert.equal(matches('/legacy-replay/?run=abc'), DEPLOYMENT.publicWorker);
     assert.equal(matches('/assets/' + short + '/game.js'), plan.workers.public);
-    assert.equal(matches('/wasm/latest.json?v=1'), plan.workers.runtime);
+    assert.equal(plan.switchLatest.pattern, DEPLOYMENT.publicHost + '/wasm/latest.json');
+    assert.equal(matches('/wasm/latest.json'), plan.workers.runtime);
     assert.equal(matches('/wasm/' + short + '/manifest.json'), plan.workers.runtime);
     assert.equal(matches('/wasm/9137a1cbaf70/manifest.json'), DEPLOYMENT.runtimeWorker);
     assert.equal(matches('/datadirs/replays/v2/test.json'), DEPLOYMENT.datadirWorker);

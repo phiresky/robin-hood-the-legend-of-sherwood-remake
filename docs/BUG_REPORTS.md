@@ -34,15 +34,19 @@ The engine, full client and level-data library suites passed (4,404, 2,434 and 9
 
 ## Browser follow-up
 
-Checked all 127 browser uploads. The default published build `9137a1cbaf70`
+On 2026-12-21, deployed `bf903f5822e1` with the v24 demo encoded using
+libaom 3.15.0. Verified all 136 published files and cache headers. Chromium
+reached the Leicester briefing from the public homepage and completed audio
+warmup. Both leaderboard links opened Lincoln using their archived viewers.
+Keep the [split deployment](../wasm-www/deploy/split-release.md) in place
+until the archived and current assets can be published together.
+
+Checked all 127 browser uploads. The previous default build `9137a1cbaf70`
 accepts the v23 boot file but fails decoding the Leicester mission. The data
 predates two extra fields in the door and sound records. Chromium reached the
 mission with `?replay=bb5fb2a90929` using the same v23 data. Keep that generation
-for archived builds. Both v24 encodes passed file verification and reached
-the mission briefing in Chromium. The normal-speed run also finished audio
-warmup. The staging check accepted the new
-demo and rejected a damaged mission with an intact header. Rebuild with the
-pinned libaom 3.15.0 for release. Local checks used 3.15.3. The public default has not been changed.
+for archived builds. The staging check accepted the new demo and rejected
+a damaged mission with an intact header.
 
 | Reports | Finding |
 | ---: | --- |

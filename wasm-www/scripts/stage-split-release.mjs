@@ -28,7 +28,8 @@ export function splitPlan(short) {
             route(`/wasm/${short}/*`, workers.runtime),
         ],
         switchSite: route('/*', workers.public),
-        switchLatest: route('/wasm/latest.json*', workers.runtime),
+        // A trailing wildcard left the broader /wasm/* Worker serving the old manifest.
+        switchLatest: route('/wasm/latest.json', workers.runtime),
     };
 }
 
