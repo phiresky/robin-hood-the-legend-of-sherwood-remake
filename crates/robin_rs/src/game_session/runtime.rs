@@ -1602,9 +1602,14 @@ pub(super) fn apply_replay_timeline_events_with_hash_policy(
         }
         let actual = robin_engine::replay::state_hash(&manager.engine);
         if verify_marker_hash && actual != marker.state_hash {
+            let hint = if frame == 0 && player.header().sim_config.coop.players > 1 {
+                ". The host nickname affects the initial state. If the host set one, retry with --mp-nickname \"<original host nickname>\"."
+            } else {
+                ""
+            };
             return Err(MissionError::replay(format!(
                 "replay save-marker desync at frame {frame}: \
-                 expected {:016x}, got {actual:016x}",
+                 expected {:016x}, got {actual:016x}{hint}",
                 marker.state_hash
             )));
         }
@@ -3598,14 +3603,25 @@ mod tests {
 
     #[test]
     fn replay_save_marker_hash_mismatch_is_rejected_before_pinning() {
+        assert_marker_rejection(1, 0, false);
+        assert_marker_rejection(2, 0, true);
+        assert_marker_rejection(5, 1, false);
+    }
+
+    fn assert_marker_rejection(players: u8, frame: u32, expect_nickname_hint: bool) {
         let mut assets = LevelAssets::new();
-        let engine = Engine::new_for_test_with_level_size(
+        let mut sim_config = robin_engine::engine::SimConfig {
+            script_enabled: false,
+            ..Default::default()
+        };
+        sim_config.coop.players = players;
+        let engine = Engine::new_for_test_with_simulation(
             1024.0,
             768.0,
             robin_engine::campaign::Campaign::default(),
             &mut assets,
-            4096.0,
-            4096.0,
+            0,
+            sim_config,
         )
         .expect("fixture engine");
         let actual_hash = robin_engine::replay::state_hash(&engine);
@@ -3615,35 +3631,40 @@ mod tests {
                 mission_id: "timeline".into(),
                 mission_assets: test_mission_assets("timeline"),
                 rng_seed: 0,
-                sim_config: robin_engine::engine::SimConfig::default(),
+                sim_config,
                 spellforge_package: None,
                 version: robin_engine::replay::REPLAY_SCHEMA_VERSION,
-                total_frames: 1,
+                total_frames: frame + 1,
                 rankability: robin_engine::replay_rankability::ReplayRankability::rankable(),
                 campaign: bitcode::encode(&robin_engine::campaign::Campaign::default()),
             },
-            frames: BTreeMap::from([(
-                0,
-                robin_engine::replay::ReplayFrame {
-                    timeline_before: 0,
-                    timeline_after: 1,
-                    input: robin_engine::engine::SimulationFrameInput::default(),
-                    host_controls: Vec::new(),
-                },
-            )]),
+            frames: (0..=frame)
+                .map(|ordinal| {
+                    (
+                        ordinal,
+                        robin_engine::replay::ReplayFrame {
+                            timeline_before: ordinal,
+                            timeline_after: ordinal + 1,
+                            input: robin_engine::engine::SimulationFrameInput::default(),
+                            host_controls: Vec::new(),
+                        },
+                    )
+                })
+                .collect(),
             hashes: BTreeMap::new(),
             save_markers: BTreeMap::from([(
-                0,
+                frame,
                 robin_engine::replay::ReplaySaveMarker {
                     state_hash: actual_hash ^ 1,
-                    timeline_frame: 0,
+                    timeline_frame: frame,
                 },
             )]),
             load_backs: BTreeMap::new(),
         }
         .try_into()
         .expect("valid replay fixture");
-        let player = ReplayPlayer::new(data);
+        let mut player = ReplayPlayer::new(data);
+        player.seek_ordinal(ReplayFrameOrdinal::from_wire(frame));
         let mut pinned_saves = BTreeMap::new();
         let mut rewind_buffer = RewindBuffer::new();
         let mut host = Host::scratch(1024.0, 768.0);
@@ -3652,7 +3673,7 @@ mod tests {
 
         let error = apply_replay_timeline_events_at_boundary(
             &player,
-            TimelineFrame::ZERO,
+            TimelineFrame::from_wire(frame),
             &mut pinned_saves,
             &mut rewind_buffer,
             &mut host,
@@ -3664,11 +3685,16 @@ mod tests {
         .to_string();
 
         assert!(error.contains("save-marker desync"), "{error}");
+        assert_eq!(
+            error.contains("--mp-nickname"),
+            expect_nickname_hint,
+            "{error}"
+        );
         assert!(pinned_saves.is_empty());
 
         apply_replay_timeline_events_with_hash_policy(
             &player,
-            TimelineFrame::ZERO,
+            TimelineFrame::from_wire(frame),
             &mut pinned_saves,
             &mut rewind_buffer,
             &mut host,
@@ -3678,7 +3704,7 @@ mod tests {
             false,
         )
         .expect("upgrade worker captures the actual marker state");
-        assert!(pinned_saves.contains_key(&0));
+        assert!(pinned_saves.contains_key(&frame));
         assert_eq!(
             robin_engine::replay::state_hash(&manager.engine),
             actual_hash
