@@ -131,3 +131,9 @@ provide `index.json` for dialogue and `hud.json` for HUD artwork. Each maps
 bank names to ordered arrays of relative PNG filenames. Click a portrait
 to cycle its frames. The portraits are independent reference images and
 do not drive facial animation.
+
+## Build the campaign cast
+
+The [campaign pipeline](campaign/README.md) exports rigged models with named
+clips, bakes the directional sprites, packages the campaign overlay and
+renders the comparison film.
