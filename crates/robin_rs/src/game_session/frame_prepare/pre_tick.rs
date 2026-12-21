@@ -103,6 +103,10 @@ fn process_pre_tick_state_hash_with_reporter(
                 let local_hash = robin_engine::replay::state_hash(&manager.engine);
                 let live_hash_us = live_hash_start.elapsed().as_micros();
                 tracing::debug!(
+                    "multiplayer checkpoint role=host frame={current_frame} hash={local_hash:016x} {}",
+                    robin_engine::replay::state_hash_domains(&manager.engine)
+                );
+                tracing::debug!(
                     frame = current_frame,
                     total_us = mp_hash_start.elapsed().as_micros(),
                     live_hash_us,
@@ -115,7 +119,13 @@ fn process_pre_tick_state_hash_with_reporter(
     if hash_boundary && !runtime.network().has_local_hash(runtime.frame_number()) {
         let frame = runtime.frame_number();
         let hash = robin_engine::replay::state_hash(&manager.engine);
-        runtime.network_mut().remember_local_hash(frame, hash);
+        let domains = robin_engine::replay::state_hash_domains(&manager.engine);
+        tracing::debug!(
+            "multiplayer checkpoint role=client frame={frame} hash={hash:016x} {domains}"
+        );
+        runtime
+            .network_mut()
+            .remember_checkpoint(frame, hash, domains);
     }
     // Network ingress (including rollback) precedes this boundary. Compare
     // delayed host hashes against their exact retained pre-tick frame, never
@@ -142,11 +152,12 @@ fn process_pre_tick_state_hash_with_reporter(
                  local_seat={:?} local_frame={} host_schedule_frame={:?} pending_input_frames={} \
                  last_rollback_path={last_rollback_path} last_rollback_earliest={last_rollback_earliest} \
                  last_rollback_target={last_rollback_target} last_rollback_replayed={last_rollback_replayed} \
-                 last_rollback_total_us={last_rollback_total_us}",
+                 last_rollback_total_us={last_rollback_total_us} {}",
                 host.transport.local_seat(),
                 runtime.frame_number(),
                 runtime.multiplayer().timing().schedule_frame(),
                 runtime.network().pending_frame_count(),
+                runtime.network().mismatch_evidence(frame),
             );
             tracing::warn!(
                 frame,
@@ -666,7 +677,13 @@ mod tests {
         let hash = state_hash(&manager.engine);
 
         // Equal hashes and an expired historical sample must not reconnect.
-        timeline.network_mut().remember_local_hash(25, hash);
+        let domains = robin_engine::replay::state_hash_domains(&manager.engine);
+        assert_ne!(
+            domains,
+            robin_engine::replay::state_hash_domains(&authoritative)
+        );
+        timeline.network_mut().remember_local_hash(0, hash);
+        timeline.network_mut().admit_remote_hash(0, hash);
         timeline.network_mut().admit_remote_hash(25, hash);
         timeline.network_mut().admit_remote_hash(24, 1);
         process_pre_tick_state_hash_with_reporter(&mut timeline, &mut host, &manager, |_| {
@@ -676,6 +693,9 @@ mod tests {
         assert!(!host.transport.reconnecting());
         assert!(outgoing.try_recv().is_err());
 
+        // The packet describes the previous sample, not the live state.
+        timeline.adopt_frame(TimelineFrame::from_wire(26));
+        manager.engine = authoritative.clone();
         timeline.network_mut().queue_input(
             TimelineFrame::from_wire(30),
             PlayerInput::new(PlayerId(2), PlayerCommand::SetLockAlt(true)),
@@ -703,6 +723,8 @@ mod tests {
         );
         assert_eq!(reports.len(), 1);
         assert!(reports[0].contains("frame=25"));
+        assert!(reports[0].contains("last_matching_frame=0"));
+        assert!(reports[0].contains(&domains));
         assert!(matches!(
             outgoing.try_recv().unwrap(),
             NetOutbound::ReconnectForSnapshot {

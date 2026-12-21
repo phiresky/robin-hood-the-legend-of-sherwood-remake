@@ -195,6 +195,22 @@ No licensed data is fetched or assumed present on public CI.
 The regular font tests read the checked-in Arial fixture relative to
 `CARGO_MANIFEST_DIR`, so their behavior does not depend on the shell directory.
 
+### Multiplayer desync diagnostics
+
+Use the two mission-local logs from one incident, with the host first.
+
+```sh
+python3 scripts/validation/multiplayer_desync.py host/replay.debug.log client/replay.debug.log
+python3 scripts/validation/multiplayer_desync_test.py
+```
+
+The client desync description can replace its log. The helper selects the first
+reported mismatch and looks up the exact frame and host hash, which avoids
+comparing discarded predictions. It lists simulation domains that differed at
+that checkpoint. Periodic checks are 25 frames apart, so the first divergent
+tick can fall earlier. The previous confirmed match can be unknown after a
+snapshot or sample eviction. Keep both logs private.
+
 ### Multiplayer story lifecycle
 
 ```sh

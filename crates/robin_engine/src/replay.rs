@@ -880,6 +880,36 @@ impl ReplayData {
     }
 }
 
+/// Independent fingerprints for comparing two peers' pre-tick checkpoints.
+/// Never used for admission, playback or recovery. Exhaustive destructuring
+/// keeps the diagnostic coverage aligned with the top-level simulation fields.
+pub fn state_hash_domains(engine: &crate::engine::EngineInner) -> String {
+    use robin_util::state_hash::compute;
+    let crate::engine::EngineInner {
+        mission_domain,
+        control,
+        ai,
+        world,
+        script_domains,
+        orders,
+        scripts,
+        players,
+        feedback,
+    } = engine;
+    format!(
+        "mission={:016x} control={:016x} ai={:016x} world={:016x} script_domains={:016x} orders={:016x} scripts={:016x} players={:016x} feedback={:016x}",
+        compute(mission_domain),
+        compute(control),
+        compute(ai),
+        compute(world),
+        compute(script_domains),
+        compute(orders),
+        compute(scripts),
+        compute(players),
+        compute(feedback),
+    )
+}
+
 /// Compute a hash of the deterministic engine state. Host/render/input
 /// state stays outside the engine snapshot, while explicit snapshot schemas
 /// hash only their deterministic fields.

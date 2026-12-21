@@ -7,11 +7,18 @@ use std::collections::BTreeMap;
 
 const MAX_HASH_SAMPLES: usize = 256;
 
+#[derive(Serialize, serde::Deserialize)]
+struct LocalCheckpoint {
+    hash: u64,
+    domains: String,
+    matched: bool,
+}
+
 #[derive(Default, Serialize)]
 pub(in crate::game_session) struct NetworkReconciliation {
     pending_inputs: BTreeMap<TimelineFrame, Vec<PlayerInput>>,
     peer_hashes: BTreeMap<u32, u64>,
-    local_hashes: BTreeMap<u32, u64>,
+    local_hashes: BTreeMap<u32, LocalCheckpoint>,
 }
 
 impl NetworkReconciliation {
@@ -73,12 +80,38 @@ impl NetworkReconciliation {
         }
     }
 
+    #[cfg(test)]
     pub(in crate::game_session) fn remember_local_hash(&mut self, frame: u32, hash: u64) {
+        self.remember_checkpoint(frame, hash, String::new());
+    }
+
+    pub(in crate::game_session) fn remember_checkpoint(
+        &mut self,
+        frame: u32,
+        hash: u64,
+        domains: String,
+    ) {
         // Preserve the first pre-tick sample across repeated paused presentations.
-        self.local_hashes.entry(frame).or_insert(hash);
+        self.local_hashes.entry(frame).or_insert(LocalCheckpoint {
+            hash,
+            domains,
+            matched: false,
+        });
         while self.local_hashes.len() > MAX_HASH_SAMPLES {
             self.local_hashes.pop_first();
         }
+    }
+
+    /// Use the retained sample even if the peer's packet arrived many ticks late.
+    pub(in crate::game_session) fn mismatch_evidence(&self, frame: u32) -> String {
+        let last_match = self
+            .local_hashes
+            .range(..frame)
+            .rev()
+            .find(|(_, sample)| sample.matched)
+            .map_or_else(|| "unknown".to_owned(), |(f, _)| f.to_string());
+        let sample = &self.local_hashes[&frame];
+        format!("last_matching_frame={last_match} {}", sample.domains)
     }
 
     pub(in crate::game_session) fn has_local_hash(&self, frame: u32) -> bool {
@@ -110,7 +143,11 @@ impl NetworkReconciliation {
             .is_some_and(|(&frame, _)| frame <= current.number())
         {
             let (frame, remote) = self.peer_hashes.pop_first().expect("due hash exists");
-            comparisons.push((frame, remote, self.local_hashes.get(&frame).copied()));
+            let local = self.local_hashes.get_mut(&frame).map(|sample| {
+                sample.matched = sample.hash == remote;
+                sample.hash
+            });
+            comparisons.push((frame, remote, local));
         }
         comparisons
     }
