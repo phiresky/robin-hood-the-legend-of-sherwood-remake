@@ -21,6 +21,10 @@ pub struct LaunchError(pub(crate) LaunchErrorKind);
 
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum LaunchErrorKind {
+    #[error(
+        "{0} requires the full game. Select a full game data directory or choose a demo-compatible mission."
+    )]
+    RequiresFullGame(String),
     /// Mission construction or execution failed.
     #[error(transparent)]
     Mission(MissionError),
@@ -89,6 +93,11 @@ pub(crate) enum LaunchErrorKind {
 }
 
 impl LaunchError {
+    /// A known edition mismatch is a launch choice, not a crash.
+    pub fn requires_full_game(&self) -> bool {
+        matches!(self.0, LaunchErrorKind::RequiresFullGame(_))
+    }
+
     pub(crate) fn application(message: impl Into<Text>) -> Self {
         Self(LaunchErrorKind::Application(message.into()))
     }

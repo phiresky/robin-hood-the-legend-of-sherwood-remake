@@ -1,6 +1,6 @@
 # Native bug reports
 
-Reviewed 2026-12-20 through row 539 (received 2026-12-19 06:30:20 UTC).
+Reviewed 2026-12-21 through row 545 (received 2026-12-20 23:07:10 UTC).
 Use the full report ID for deduplication. Row numbers below refer to this snapshot.
 For the next pass, compare IDs across the database and backups, including reports
 from older builds. Check the build before attributing a regression to this branch.
@@ -12,9 +12,27 @@ backups. The 100 MiB per-report limit and hourly rate limits remain in force.
 The operator list shows only the latest 100.
 Recovered historical uploads stay in the private archive.
 
-## First-pass coverage
+## December 21 follow-up
 
-The 114 current reports, 326 additional reports from server backups and 16 from
+All six new reports were native fatal errors. The private archive now has 462
+verified uploads, including 333 native reports (64 bugs, 104 panics, 165 fatal
+errors). Browser and unreadable counts are unchanged.
+
+| Rows | Findings |
+| --- | --- |
+| 540–542 | Intro Duel lacked a script or fighter B04 on earlier builds. Covered by `bc3d25fbc`. |
+| 543 | The King's Return lacked its script. Added in `505c5aec0`. |
+| 544–545 | Reproduced the missing staff sprite on the Leicester demo. The picker now explains the full-game requirement. Direct launches with Leicester or Lincoln demo files exit 2 before loading sprites or queuing a crash report. Ship the updated descriptor with the client. |
+
+Headless tests advanced 100 frames for Intro Duel on Leicester and GOG, Hooded
+Traveller on Leicester and The King's Return on GOG. Graphical runs confirmed
+Intro Duel on Leicester and The King's Return on GOG through the opening scene.
+The April packaged demo predates the current data format and failed before launch.
+The client and level-data library suites passed (2,264 and 97 tests respectively).
+
+## First-pass coverage through row 539
+
+The 114 then-live reports, 326 additional reports from server backups and 16 from
 unused database pages yielded 456 distinct payloads verified against their SHA-256
 IDs. The WAL added none. Of these, 327 are native (64 bugs, 104 panics, 159 fatal
 errors), 127 browser reports are deferred and two gzip uploads are unreadable.
@@ -46,15 +64,15 @@ reported session was replayed. Keep raw payloads, logs, saves and replay data pr
 | Rows | Evidence, changes and remaining checks |
 | --- | --- |
 | 336, 340, 489 | Reproduced all three client hashes from snapshots. Achievement promotion alone yielded each host hash. For 489, used fork revision `114e438b5deb` with RHNS19 and replay schema 81. Local rollback restores promotion for the same attempt. |
-| 388, fragment 339 | **Open.** Reproduced the client at frame 2975 from two checkpoints. Neither command order nor speech explains the host hash. No matching host recording among 327 native reports. 339 lacks a snapshot. |
-| 338, 387, 389, 407 | Campaign reconnect retains the authenticated peer and refreshes mission settings. Fixed duplicate start messages. A native loopback test verified seat recovery, snapshot restoration, start and input echo across missions. Full graphical map reload remains unverified. Headless mission changes remain unsupported. |
+| 388, fragment 339 | **Open.** Reproduced the client at frame 2975 from two checkpoints. The last matching hash was at 2950. Command timing, seat order and speech did not explain the host hash. Need the host recording. For 339 the recovered log shows victory followed by rollback at 7150 and desync at 7175, consistent with 336. The replay stops at 6060, so this remains unconfirmed. |
+| 338, 387, 389, 407 | Campaign reconnect retains the authenticated peer and refreshes mission settings. Fixed duplicate start messages. A native loopback test verified seat recovery, snapshot restoration, start and input echo across missions. Two graphical peers passed same-map reconnect, late-input rollback and hash checks. Graphical map changes remain unverified. Headless mission changes remain unsupported. |
 | 373, 515, 534, 536 | Clear obsolete speech after loading, retain empty advancing frames and recognize echoed host terminal commands. Added regression cases. Missing recordings prevent exact confirmation. |
-| 525, 527–529, 533 | Logs show two or five characters assigned and only seat zero connected. Both party sizes passed regression tests. Restore guests only on an exact hash match. Need recordings to confirm the cause. |
+| 525, 527–529, 533 | Logs show two or five characters assigned and only seat zero connected. Both party sizes passed regression tests. Restore guests only on an exact hash match. Frame-zero multiplayer mismatches now suggest the original host nickname. Need recordings to confirm the cause. |
 | 393, 414, 421, 429–432, 463 | Reject locked choices and repeated transitions. 414 and 421 show a failed attempt followed by restore and victory. Distinguish retries and replay links by completion time. Unknown or identical times still conflict. Older clients may reject profiles with same-sequence retries. |
 | 259, fragment 355 | Report invalid York placement slot 168 at load. Skip melee proposals missing startup timing. Need the affected level and actor to verify the historical triggers. |
-| 264–265 | **Open.** Neither Nottingham reconstruction failed with GOG data. Added both observation heights and failure reasons to guard diagnostics. Need affected Steam data. |
+| 264–265 | **Open.** GOG and Linux matched through frames 289 and 302 and 175 further idle ticks. At gate 31 the base was occluded but the raised check passed in both reconstructions. Added both observation heights and failure reasons to guard diagnostics. Need affected Steam data. |
 | 427, installation errors | Explain relay DNS failures and where to extract the bundled core overlay. External outages and missing files require local remediation. |
-| 401–406, 418, 446, 449, 451, 454, 458 | Accept mission.json through archive validation. Identify detached chunks and include schema and byte count on campaign decode failure. Still need exact inputs and matching builds. |
+| 401–406, 418, 446, 449, 451, 454, 458 | Accept mission.json through archive validation. Identify detached chunks and include schema and byte count on campaign decode failure. Suspect fork-specific layouts in schemas 76 and 77. Still need exact inputs and matching builds. |
 
 The native executable built successfully. The engine library (4,403 passed,
 78 ignored), full client (2,352 passed, 28 ignored), multiplayer client library

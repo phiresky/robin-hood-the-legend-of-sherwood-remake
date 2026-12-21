@@ -132,6 +132,10 @@ fn run_native(args: robin_rs::main_entry::CliArgs) -> i32 {
                     campaign, profiles, shipping, &args,
                 )) {
                     Ok(code) => code,
+                    Err(e) if e.requires_full_game() => {
+                        tracing::error!("{e}");
+                        2
+                    }
                     Err(e) => {
                         tracing::error!("Headless game loop failed: {e}");
                         robin_rs::bug_report::capture_failure(
@@ -169,6 +173,10 @@ fn run_native(args: robin_rs::main_entry::CliArgs) -> i32 {
             .await
             {
                 Ok(code) => code,
+                Err(e) if e.requires_full_game() => {
+                    tracing::error!("{e}");
+                    2
+                }
                 Err(e) => {
                     tracing::error!("Game loop failed: {e}");
                     robin_rs::bug_report::capture_failure(

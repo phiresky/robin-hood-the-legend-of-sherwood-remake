@@ -2322,6 +2322,14 @@ pub fn native_mission_source_with_files(
     mission: &str,
     files: &crate::sbfile::SbFileSystem,
 ) -> Result<Option<NativeMissionSource>, String> {
+    Ok(hackable_descriptor_with_files(mission, files)?.and_then(|level| level.native_mission))
+}
+
+/// Read the mounted descriptor used by the picker and direct launch checks.
+pub fn hackable_descriptor_with_files(
+    mission: &str,
+    files: &crate::sbfile::SbFileSystem,
+) -> Result<Option<HackableLevelDescriptor>, String> {
     let path = hackable_level_descriptor_path(mission);
     if !files
         .try_exists(&path)
@@ -2334,7 +2342,7 @@ pub fn native_mission_source_with_files(
         .map_err(|e| format!("read {path}: {e}"))?;
     let descriptor: HackableLevelDescriptor =
         serde_json::from_slice(&bytes).map_err(|e| format!("invalid {path}: {e}"))?;
-    Ok(descriptor.native_mission)
+    Ok(Some(descriptor))
 }
 
 /// Editable geometry source for a hackable JSON level.
@@ -2345,6 +2353,9 @@ pub fn native_mission_source_with_files(
 #[derive(Debug, Clone, Serialize, Deserialize, bitcode::Encode, bitcode::Decode)]
 #[serde(try_from = "HackableLevelDescriptorInput")]
 pub struct HackableLevelDescriptor {
+    /// This level depends on assets omitted from the demo editions.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub requires_full_game: bool,
     /// Exact source-backed mission; absent for unscripted geometry sandboxes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub native_mission: Option<NativeMissionSource>,
@@ -2384,6 +2395,8 @@ pub struct HackableLevelDescriptor {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct HackableLevelDescriptorInput {
+    #[serde(default)]
+    requires_full_game: bool,
     #[serde(default)]
     native_mission: Option<NativeMissionSource>,
     /// Display name shown in menus; falls back to the mission filename.
@@ -2459,6 +2472,7 @@ impl TryFrom<HackableLevelDescriptorInput> for HackableLevelDescriptor {
             Vec::new()
         };
         Ok(Self {
+            requires_full_game: input.requires_full_game,
             native_mission: input.native_mission,
             title: input.title,
             map_filename: input.map_filename,

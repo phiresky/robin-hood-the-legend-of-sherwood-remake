@@ -1,5 +1,6 @@
 {
   "title": "The King's Return",
+  "requires_full_game": true,
   "map_filename": "editor-kings-forest",
   "native_mission": {
     "version": 1,

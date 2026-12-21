@@ -1025,6 +1025,24 @@ pub(crate) fn detect_demo_mode_with_context(
     }
 }
 
+/// Only called for a detected demo, including packaged demo data.
+pub(crate) fn check_demo_mission(
+    mission: &str,
+    files: &robin_engine::sbfile::SbFileSystem,
+) -> Result<(), super::LaunchError> {
+    if let Some(level) = robin_engine::level_data::hackable_descriptor_with_files(mission, files)
+        .map_err(super::LaunchError::content)?
+        && level.requires_full_game
+    {
+        return Err(super::LaunchError(
+            super::error::LaunchErrorKind::RequiresFullGame(
+                level.title.unwrap_or_else(|| mission.to_owned()),
+            ),
+        ));
+    }
+    Ok(())
+}
+
 /// Resolve the loading screen `.pak` file path.
 ///
 /// First probes `Data/Levels/<ambience:%02u>/<proto_level_filename>.pak`,
@@ -1099,6 +1117,14 @@ pub(super) fn force_mission_launch(
     let Some(mission_name) = config.cli.mission.as_deref() else {
         return Ok(None);
     };
+    if detect_demo_mode_with_context(application_context).is_some() {
+        check_demo_mission(
+            mission_name,
+            application_context
+                .preparation_files()
+                .map_err(LaunchError::application)?,
+        )?;
+    }
     let proto_name = config
         .cli
         .proto

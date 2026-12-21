@@ -1053,6 +1053,7 @@ async fn dispatch_click(
                 },
                 &mods_root,
                 application_context.preparation_files()?,
+                crate::main_entry::detect_demo_mode_with_context(application_context).is_some(),
             )
             .await
             .map(MainMenuChoice::CustomMission)

@@ -83,6 +83,22 @@ const ROW_HEIGHT: i32 = 20;
 const ID_PLAY: u32 = 0;
 const ID_CANCEL: u32 = 1;
 
+fn apply_demo_requirements(
+    entries: &mut [MissionEntry],
+    files: &robin_engine::sbfile::SbFileSystem,
+) {
+    for entry in entries {
+        if entry.hackable
+            && entry.status.is_ok()
+            && let Err(error) = crate::main_entry::check_demo_mission(&entry.rhm_basename, files)
+        {
+            entry.status = MissionStatus::Broken {
+                reason: error.to_string(),
+            };
+        }
+    }
+}
+
 /// Display the picker.  Returns `Some(CustomMissionChoice)` when the
 /// player picked a launchable mission, `None` on cancel or when there's
 /// no launchable content.
@@ -90,8 +106,9 @@ pub(crate) async fn show_custom_missions(
     io: &mut ModalScreenIo<'_, '_>,
     mods_root: &Path,
     files: &robin_engine::sbfile::SbFileSystem,
+    demo: bool,
 ) -> Option<CustomMissionChoice> {
-    let mut state = CustomMissionsState::new(io, mods_root, files)?;
+    let mut state = CustomMissionsState::new(io, mods_root, files, demo)?;
     // The loop stays here instead of `run_modal`: `Retry` re-ticks without
     // frame pacing.
     loop {
@@ -142,10 +159,14 @@ impl CustomMissionsState {
         io: &ModalScreenIo<'_, '_>,
         mods_root: &Path,
         files: &robin_engine::sbfile::SbFileSystem,
+        demo: bool,
     ) -> Option<Self> {
         let resources = io.resources;
         let mods = scan_mission_roots(mods_root, crate::main_entry::overlay_mods_dir().as_deref());
-        let entries = enumerate_missions(&mods, files);
+        let mut entries = enumerate_missions(&mods, files);
+        if demo {
+            apply_demo_requirements(&mut entries, files);
+        }
         if entries.is_empty() {
             tracing::info!(
                 "Custom missions: no mods discovered under {} — picker would be empty, returning to main menu",
@@ -600,6 +621,39 @@ fn mission_detail_lines(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn demo_picker_keeps_both_duels_but_blocks_the_forest_ambush() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../mods");
+        let pack = crate::mod_pack::scan_mods_dir(&root)
+            .into_iter()
+            .find(|entry| entry.details.slug == "intro_duel")
+            .unwrap();
+        let files = robin_engine::sbfile::SbFileSystem::new(std::sync::Arc::new(
+            robin_util::asset_fs::AssetVfs::new(),
+        ));
+        crate::mod_pack::mount_mod_overlay(&files, &pack.mod_dir).unwrap();
+        let mut entries = enumerate_missions(&[pack], &files);
+        assert!(entries.iter().all(|entry| entry.status.is_ok()));
+        apply_demo_requirements(&mut entries, &files);
+        let entry = |name: &str| entries.iter().find(|e| e.rhm_basename == name).unwrap();
+        assert!(entry("IntroDuel").status.is_ok());
+        assert!(entry("HoodedTraveller").status.is_ok());
+        assert!(
+            matches!(&entry("KingsReturn").status, MissionStatus::Broken { reason } if reason.contains("requires the full game"))
+        );
+        assert!(
+            crate::main_entry::check_demo_mission("KingsReturn", &files)
+                .unwrap_err()
+                .requires_full_game()
+        );
+        assert!(crate::main_entry::check_demo_mission("Dem_Lei_MP", &files).is_ok());
+        assert!(
+            entries[CustomMissionsState::initial_selection(&entries)]
+                .status
+                .is_ok()
+        );
+    }
 
     #[test]
     fn initial_picker_selection_prefers_launchable_but_keeps_broken_rows_visible() {
