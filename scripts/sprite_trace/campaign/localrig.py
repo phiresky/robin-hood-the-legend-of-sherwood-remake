@@ -6,10 +6,9 @@ from pathlib import Path
 
 import numpy as np
 import pygltflib as g
+from batches import actors
 from scipy import sparse
 from scipy.spatial import cKDTree
-
-from batches import actors
 from skin import Actor, File
 
 # Match silhouette, arm spread and garment length. Relative height compensates

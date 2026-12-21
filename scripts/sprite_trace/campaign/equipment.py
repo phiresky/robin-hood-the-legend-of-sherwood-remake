@@ -2,7 +2,6 @@ import itertools
 
 import pygltflib as g
 import trimesh
-
 from common import J, align, np, rotate, unit
 
 steel = [0.36, 0.40, 0.45]

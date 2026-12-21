@@ -5,11 +5,10 @@ from math import cos, pi, sin
 
 import numpy as np
 import trimesh as tr
-from PIL import Image
-from scipy.spatial.transform import Rotation
-
 from clips import Export, g
 from horse import horse
+from PIL import Image
+from scipy.spatial.transform import Rotation
 
 tau = pi * 2
 

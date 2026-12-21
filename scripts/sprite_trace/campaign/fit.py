@@ -7,7 +7,6 @@ from pathlib import Path
 
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d
-
 from skin import Actor, Rot, np
 
 

@@ -3,11 +3,10 @@ import json
 from pathlib import Path
 
 import pygltflib as g
-from scipy.spatial.transform import Rotation
-
 from common import J, a, align, bind, mix, np
 from library import actors, baseclips
 from roster import source
+from scipy.spatial.transform import Rotation
 from skin import Actor
 
 shared = baseclips()

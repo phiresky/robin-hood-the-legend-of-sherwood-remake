@@ -1,7 +1,6 @@
 """Exercise every shared action against the reference rig and verify the walk loop."""
 
 import numpy as np
-
 from common import B, walk
 from library import baseclips, catalog
 
