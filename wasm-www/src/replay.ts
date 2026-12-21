@@ -1,4 +1,4 @@
-import { withAbort } from './cancellation.ts';
+import { withAbort, withSiblingCancellation } from './cancellation.ts';
 import { runReplayValidation } from './replay-worker.ts';
 
 export const REPLAY_QUERY_KEY = 'replay';
@@ -49,19 +49,14 @@ export async function prepareReplayWithRuntime<T>(
     validate: (content: Uint8Array, signal: AbortSignal) => Promise<void>,
     signal: AbortSignal,
 ): Promise<{ readonly runtime: T; readonly replay: PreparedReplay | null }> {
-    const failed = new AbortController();
-    const loadingSignal = AbortSignal.any([signal, failed.signal]);
-    try {
+    return withSiblingCancellation(signal, async loadingSignal => {
         const [runtime, prepared] = await Promise.all([
             withAbort(loadingSignal, () => loadRuntime(loadingSignal)),
             prepareReplay(replay, buildBase, content => withAbort(loadingSignal, () => validate(content, loadingSignal))),
         ]);
         loadingSignal.throwIfAborted();
         return { runtime, replay: prepared };
-    } catch (error) {
-        failed.abort(error);
-        throw error;
-    }
+    });
 }
 
 export async function applyPreparedReplay(

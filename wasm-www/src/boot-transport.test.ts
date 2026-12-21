@@ -194,3 +194,15 @@ test('a gzip-only host remains usable and cancellation stops a stalled fallback'
     await assert.rejects(pending, { name: 'AbortError' });
     assert.ok(cancelled);
 });
+
+test('an unsupported Brotli DOMException falls back to the regular WASM response', async t => {
+    t.mock.method(globalThis, 'DecompressionStream', function() {
+        throw new DOMException('Unsupported algorithm', 'NotSupportedError');
+    });
+    const response = await fetchRuntimeWasm('asset.wasm', true, 'default', () => {}, new AbortController().signal,
+        async url => {
+            assert.equal(url, 'asset.wasm');
+            return new Response('decoded', { headers: { 'Content-Encoding': 'br' } });
+        });
+    assert.equal(await response.text(), 'decoded');
+});

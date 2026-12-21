@@ -31,12 +31,18 @@ export function resolvePreloadEntries(raw: unknown, manifestUrl: string, buildBa
     });
 }
 
+/** Retry only a transport failure, including a dropped response body.
+ * Each attempt needs a new GET. Installation stays outside the retry.
+ */
 async function readPreloadResource<T>(signal: AbortSignal, url: string, read: () => Promise<T>): Promise<T> {
-    try {
-        return await withAbort(signal, read);
-    } catch (cause) {
-        signal.throwIfAborted();
-        throw new Error(`preload ${url}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await withAbort(signal, read);
+        } catch (cause) {
+            signal.throwIfAborted();
+            if (attempt === 0 && cause instanceof TypeError) continue;
+            throw new Error(`preload ${url}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+        }
     }
 }
 
@@ -56,17 +62,14 @@ export async function preloadRuntimeAssets(
     // injected function detached, as the normal global fetch call would be.
     const fetchAsset = deps.fetch;
     const manifestUrl = `${buildBase}/preload-assets.json`;
-    const manifestResp = await readPreloadResource(signal, manifestUrl, () => fetchAsset(manifestUrl, {
-        cache: noCache ? 'no-cache' : 'force-cache',
-        signal,
-    }));
-    if (manifestResp.status === 404) {
-        return;
-    }
-    if (!manifestResp.ok) {
-        throw new Error(`fetch ${manifestUrl}: HTTP ${manifestResp.status}`);
-    }
-    const raw = await readPreloadResource(signal, manifestUrl, () => manifestResp.json()) as unknown;
+    const request = { cache: noCache ? 'no-cache' : 'force-cache', signal } as const;
+    const raw = await readPreloadResource(signal, manifestUrl, async () => {
+        const response = await fetchAsset(manifestUrl, request);
+        signal.throwIfAborted();
+        if (response.status === 404) return [];
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json() as unknown;
+    });
     const entries = resolvePreloadEntries(raw, manifestUrl, buildBase);
 
     // Fetch and install in the same bounded worker. Keeping every completed
@@ -77,14 +80,12 @@ export async function preloadRuntimeAssets(
         entries,
         PRELOAD_FETCH_CONCURRENCY,
         async ({ path, assetUrl }) => {
-            const assetResp = await readPreloadResource(signal, assetUrl, () => fetchAsset(assetUrl, {
-                cache: noCache ? 'no-cache' : 'force-cache',
-                signal,
-            }));
-            if (!assetResp.ok) {
-                throw new Error(`fetch ${assetUrl}: HTTP ${assetResp.status}`);
-            }
-            const bytes = new Uint8Array(await readPreloadResource(signal, assetUrl, () => assetResp.arrayBuffer()));
+            const bytes = await readPreloadResource(signal, assetUrl, async () => {
+                const response = await fetchAsset(assetUrl, request);
+                signal.throwIfAborted();
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return new Uint8Array(await response.arrayBuffer());
+            });
             signal.throwIfAborted();
             preloadAsset(path, bytes);
             preloaded += 1;

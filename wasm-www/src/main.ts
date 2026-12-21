@@ -6,7 +6,7 @@ import { fetchWithProgress, fetchJson, fetchRuntimeWasm } from './boot-transport
 import { withAbort } from './cancellation.js';
 import { installCanvasBackingStore } from './canvas-lifecycle.js';
 import { preloadRuntimeAssets } from './asset-preload.js';
-import { bootGame, loadRuntimeInParallel, onFirstRuntimeFrame, type BuildSelection, type BrowserJoinContext, type RobinWasmModule } from './boot-lifecycle.js';
+import { bootGame, runtimeFailure, loadRuntimeInParallel, onFirstRuntimeFrame, type BuildSelection, type BrowserJoinContext, type RobinWasmModule } from './boot-lifecycle.js';
 import { appendLogLine, appendLogLines } from './log.js';
 import {
     authenticateBrowserJoinTicket,
@@ -79,7 +79,7 @@ function bootProgress(phase: BootPhase, label: string, frac: number, detail = ''
 }
 
 function bootProgressDone(): void {
-    bpRoot?.remove();
+    if (!bpRoot?.classList.contains('bp-error')) bpRoot?.remove();
 }
 
 // Launch paths that present nothing for a long time (or a runtime that never
@@ -102,7 +102,9 @@ function removeBootProgressOnFirstFrame(): void {
 }
 
 function bootProgressError(message: string): void {
+    if (bpRoot && !bpRoot.isConnected) gameCanvas?.after(bpRoot);
     bpRoot?.classList.add('bp-error');
+    if (bpDetail) bpDetail.textContent = '';
     if (bpLabel !== null) {
         bpLabel.textContent = message;
     }
@@ -189,6 +191,11 @@ function installConsoleMirror(target: HTMLElement): void {
             original(...args);
             const line = formatConsoleArgs(args);
             diagnostics.log(line);
+            const fatal = runtimeFailure(line);
+            if (fatal !== undefined) {
+                diagnostics.failure(fatal);
+                bootProgressError(fatal);
+            }
             enqueue(line, method === 'error' ? 'err' : undefined);
         };
     }
@@ -317,7 +324,7 @@ function preloadLocalShippingFiles(
 // their Demo generation in manifest.json, so replays of older builds keep
 // loading the retained older datadir. `?wasm-base=` development builds have no
 // manifest and use the current generation.
-const CURRENT_DEMO_DATADIR_PATH = '/datadirs/demo-leicester/v18/v18-web-opus-q80.rhdata.zst';
+const CURRENT_DEMO_DATADIR_PATH = '/datadirs/demo-leicester/v24/v24-web-opus-q80.rhdata.zst';
 const PUBLISHED_DEMO_ORIGIN = 'https://robinhood.phiresky.xyz';
 
 type DemoDatadirIdentity = { readonly sha256: string; readonly byteLength: number };

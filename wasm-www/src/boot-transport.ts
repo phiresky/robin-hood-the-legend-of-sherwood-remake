@@ -100,7 +100,8 @@ export async function fetchPrecompressedWasm(
         // TypeScript's DOM union predates the optional Brotli extension.
         decoder = new DecompressionStream(format as CompressionFormat);
     } catch (error) {
-        if (format !== 'brotli' || !(error instanceof TypeError)) throw error;
+        // WebKit can throw a DOMException for an unsupported decoder.
+        if (format !== 'brotli') throw error;
         return undefined;
     }
     const resp = await withAbort(signal, () => fetcher(url, { cache, signal }));

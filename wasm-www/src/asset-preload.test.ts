@@ -132,3 +132,35 @@ for (const stage of ['manifest', 'asset', 'body'] as const) {
         });
     });
 }
+
+for (const stage of ['manifest', 'asset', 'body', '404'] as const) {
+    test(`preload handles transient ${stage} failure without duplicate installs or HTTP retries`, async () => {
+        const requests: string[] = [];
+        const installed: number[] = [];
+        const pending = preloadRuntimeAssets({
+            default: async () => {}, wasm_boot: () => {},
+            wasm_preload_asset: (_, bytes) => installed.push(...bytes),
+        }, 'https://runtime.example/build', true, {
+            fetch: async input => {
+                const name = String(input).split('/').pop()!;
+                const first = !requests.includes(name);
+                requests.push(name);
+                if (name === 'preload-assets.json') {
+                    if (first && stage === 'manifest') throw new TypeError('Load failed');
+                    return Response.json(['a.bin']);
+                }
+                if (stage === '404') return new Response(null, { status: 404 });
+                if (first && stage === 'asset') throw new TypeError('Failed to fetch');
+                if (first && stage === 'body') return new Response(new ReadableStream({
+                    start(controller) { controller.error(new TypeError('Load failed')); },
+                }));
+                return new Response(new Uint8Array([42]));
+            },
+            log: () => {}, progress: () => {},
+        });
+        if (stage === '404') await assert.rejects(pending, /a.bin: HTTP 404/u);
+        else await pending;
+        assert.deepEqual(installed, stage === '404' ? [] : [42]);
+        assert.equal(requests.length, stage === '404' ? 2 : 3);
+    });
+}

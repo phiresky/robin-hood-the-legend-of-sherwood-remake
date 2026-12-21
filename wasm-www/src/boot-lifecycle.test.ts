@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bootGame, loadRuntimeInParallel, assertMultiplayerWasmCompatibility, onFirstRuntimeFrame, FIRST_FRAME_PRESENTED_EVENT, type BootDependencies, type RobinWasmModule } from './boot-lifecycle.ts';
+import { bootGame, runtimeFailure, loadRuntimeInParallel, assertMultiplayerWasmCompatibility, onFirstRuntimeFrame, FIRST_FRAME_PRESENTED_EVENT, type BootDependencies, type RobinWasmModule } from './boot-lifecycle.ts';
 import type { VerifiedBrowserJoinTicket } from './join_ticket.ts';
 
 function fixture(calls: string[]): BootDependencies {
@@ -262,4 +262,32 @@ test('boot overlay falls back when the runtime never presents, ignoring late fra
     timer.fire();
     target.dispatchEvent(new Event(FIRST_FRAME_PRESENTED_EVENT));
     assert.deepEqual(outcomes, ['timeout']);
+});
+
+test('boot and parallel WASM loading work without AbortSignal.any', async () => {
+    const original = Object.getOwnPropertyDescriptor(AbortSignal, 'any')!;
+    Object.defineProperty(AbortSignal, 'any', { configurable: true, value: undefined });
+    try {
+        const calls: string[] = [];
+        const deps = fixture(calls);
+        await bootGame({
+            ...deps,
+            loadRuntime: (base, compressed, latest, signal) => loadRuntimeInParallel(
+                inner => deps.loadRuntime(base, compressed, latest, inner),
+                async () => new Response(), signal,
+            ),
+        }, new AbortController().signal);
+        assert.ok(calls.includes('boot'));
+    } finally {
+        Object.defineProperty(AbortSignal, 'any', original);
+    }
+});
+
+test('only fatal asynchronous runtime errors replace the loading screen', () => {
+    const fault = 'Game loop failed: load mission assets for Dem_Lei_MP: native bitcode mission decode';
+    assert.equal(runtimeFailure(`ERROR crates/robin_rs/src/bin/robin.rs:577 ${fault}`), fault);
+    assert.equal(runtimeFailure('ERROR robin.rs:338 wasm boot failed: missing bank'), 'wasm boot failed: missing bank');
+    assert.equal(runtimeFailure('WARN robin.rs:338 wasm boot failed: will retry'), undefined);
+    assert.equal(runtimeFailure('ERROR run.rs:310 Mission launch failed: retry from menu'), undefined);
+    assert.equal(runtimeFailure('Game loop failed: text in chat'), undefined);
 });

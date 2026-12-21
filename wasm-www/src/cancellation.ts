@@ -14,3 +14,24 @@ export async function withAbort<T>(signal: AbortSignal, operation: () => Promise
         signal.removeEventListener('abort', abort);
     }
 }
+
+/** Keep parallel loads cancellable on browsers without AbortSignal.any.
+ * A failed load stops its siblings without aborting the caller's signal.
+ */
+export async function withSiblingCancellation<T>(
+    parent: AbortSignal,
+    load: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+    parent.throwIfAborted();
+    const group = new AbortController();
+    const cancel = () => group.abort(parent.reason);
+    parent.addEventListener('abort', cancel, { once: true });
+    try {
+        return await load(group.signal);
+    } catch (error) {
+        group.abort(error);
+        throw error;
+    } finally {
+        parent.removeEventListener('abort', cancel);
+    }
+}

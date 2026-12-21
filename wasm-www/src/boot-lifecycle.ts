@@ -1,4 +1,4 @@
-import { withAbort } from './cancellation.ts';
+import { withAbort, withSiblingCancellation } from './cancellation.ts';
 import type { VerifiedBrowserJoinTicket } from './join_ticket.js';
 import type { MultiplayerBuildManifest, PreparedMultiplayerContent } from './multiplayer_content.js';
 import type { RobinRpc } from './replay.js';
@@ -77,10 +77,8 @@ export async function bootGame(deps: BootDependencies, signal: AbortSignal): Pro
     if (join === undefined) {
         // Default content is independent of WASM. Start core asset preloads as
         // soon as WASM is ready, and cancel siblings if either branch fails.
-        const failed = new AbortController();
-        const loadingSignal = AbortSignal.any([signal, failed.signal]);
-        try {
-            [wasm, content] = await Promise.all([
+        [wasm, content] = await withSiblingCancellation(signal, async loadingSignal => {
+            return Promise.all([
                 loadRuntime(loadingSignal).then(async loaded => {
                     loadingSignal.throwIfAborted();
                     deps.log('[wasm module ready, preloading assets]');
@@ -89,10 +87,7 @@ export async function bootGame(deps: BootDependencies, signal: AbortSignal): Pro
                 }),
                 withAbort(loadingSignal, () => deps.loadDefaultContent(base, build, loadingSignal)),
             ]);
-        } catch (error) {
-            failed.abort(error);
-            throw error;
-        }
+        });
     } else {
         // Local content access stays behind authenticated runtime validation.
         wasm = await loadRuntime(signal);
@@ -189,9 +184,7 @@ export async function loadRuntimeInParallel(
     fetchModule: (signal: AbortSignal) => Promise<Response>,
     signal: AbortSignal,
 ): Promise<RobinWasmModule> {
-    const failed = new AbortController();
-    const loadingSignal = AbortSignal.any([signal, failed.signal]);
-    try {
+    return withSiblingCancellation(signal, async loadingSignal => {
         const [wasm, response] = await Promise.all([
             withAbort(loadingSignal, () => importModule(loadingSignal)),
             withAbort(loadingSignal, () => fetchModule(loadingSignal)),
@@ -199,8 +192,12 @@ export async function loadRuntimeInParallel(
         loadingSignal.throwIfAborted();
         await withAbort(loadingSignal, () => wasm.default({ module_or_path: response }));
         return wasm;
-    } catch (error) {
-        failed.abort(error);
-        throw error;
-    }
+    });
+}
+
+/** After wasm_boot returns, published runtimes report fatal async errors
+ * through tracing. The first canvas frame can still be a loading screen.
+ */
+export function runtimeFailure(line: string): string | undefined {
+    return /^ERROR\s+(?:\S+\/)?robin\.rs:\d+\s+((?:Game loop failed|wasm boot failed): .+)/u.exec(line)?.[1];
 }
