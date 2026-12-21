@@ -282,7 +282,7 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
             let keys = &input.threaded.keyboard_state().keys;
             let toggle = input.translator.was_key_pressed(KeyCode::F8, keys);
             if toggle
-                && mode.active()
+                && mode.following()
                 && let Some(&id) = manager
                     .engine
                     .hero_selection(host.transport.local_seat())
@@ -539,7 +539,11 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
     input
         .translator
         .set_edge_scrolling(crate::window::browser_cursor_captured());
-    let mouse_actions = if !third_person && input.threaded.has_position() {
+    #[cfg(not(target_arch = "wasm32"))]
+    let orbit = presentation.renderer.third_person.following();
+    #[cfg(target_arch = "wasm32")]
+    let orbit = false;
+    let mouse_actions = if !orbit && input.threaded.has_position() {
         input.translator.translate_mouse(
             input.threaded.position().x,
             input.threaded.position().y,

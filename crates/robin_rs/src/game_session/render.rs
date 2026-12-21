@@ -1546,19 +1546,25 @@ fn render_world_pass(
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    {
+    let transition = {
         let size = [
             u32::from(renderer.screen_width()),
             u32::from(renderer.screen_height()),
         ];
-        if let Some(view) =
-            renderer
-                .third_person
-                .render(&renderer.gpu, engine, assets, local_seat, size)
+        let frame = renderer.third_person.render(
+            &renderer.gpu,
+            engine,
+            assets,
+            local_seat,
+            size,
+            host.viewport(),
+        );
+        if let Some((view, opacity)) = &frame
+            && *opacity >= 1.
         {
             renderer.flush_base_layer();
             renderer.enqueue_external_texture(
-                &view,
+                view,
                 crate::gfx_types::Rect::new(0, 0, size[0], size[1]),
                 [0., 0., 1., 1.],
                 [1.; 4],
@@ -1566,7 +1572,8 @@ fn render_world_pass(
             );
             return;
         }
-    }
+        frame
+    };
     renderer.sync_map_appearance(engine.patches());
     draw_background(host.viewport(), renderer);
     crate::blit_to_map::render_background_decals(host.frontend, host.viewport(), renderer);
@@ -1750,6 +1757,22 @@ fn render_world_pass(
         )
     });
     render_door_overlays(host, engine, assets, renderer, physical_shift_held);
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some((view, opacity)) = transition {
+        let dst = crate::gfx_types::Rect::new(
+            0,
+            0,
+            renderer.screen_width().into(),
+            renderer.screen_height().into(),
+        );
+        renderer.enqueue_external_texture(
+            &view,
+            dst,
+            [0., 0., 1., 1.],
+            [1., 1., 1., opacity],
+            crate::gfx_types::BlendMode::Blend,
+        );
+    }
 }
 
 /// Shared read-only HUD inputs of one [`render_overlay_pass`], copied out of

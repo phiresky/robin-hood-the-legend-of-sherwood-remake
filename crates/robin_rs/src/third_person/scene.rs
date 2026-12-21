@@ -11,6 +11,103 @@ use wgpu::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
+use std::collections::HashMap;
+
+pub(super) struct Actor {
+    pub bank: String,
+    pub action: u32,
+    pub frame: usize,
+    pub fraction: f32,
+    pub transform: Mat4,
+}
+
+struct Rig {
+    mesh: Mesh,
+    bones: usize,
+    clips: HashMap<u32, Vec<f32>>,
+}
+impl Rig {
+    fn load(
+        gpu: &GpuContext,
+        path: &Path,
+        material: &BindGroupLayout,
+        linear: &Sampler,
+        materials: &mut Vec<BindGroup>,
+    ) -> Result<Self> {
+        let mut f = BufReader::new(File::open(path.with_extension("bin"))?);
+        let n = number(&mut f)? as usize;
+        let count = number(&mut f)?;
+        let bones = number(&mut f)? as usize;
+        let actions = number(&mut f)?;
+        if !(1..=1_000_000).contains(&n)
+            || !(3..=6_000_000).contains(&count)
+            || !(1..=256).contains(&bones)
+            || !(1..=512).contains(&actions)
+        {
+            return Err("invalid cast bank".into());
+        }
+        let d = &gpu.device;
+        let mut read = |len, usage| -> Result<Buffer> {
+            let mut data = vec![0u8; len];
+            f.read_exact(&mut data)?;
+            Ok(buffer(d, usage, &data))
+        };
+        let vertices = read(n * 36, BufferUsages::VERTEX)?;
+        let indices = read(count as usize * 4, BufferUsages::INDEX)?;
+        let skin = read(n * 32, BufferUsages::STORAGE)?;
+        let mut clips = HashMap::new();
+        for _ in 0..actions {
+            let action = number(&mut f)?;
+            let frames = number(&mut f)? as usize;
+            if !(1..=2048).contains(&frames) {
+                return Err("invalid pose count".into());
+            }
+            let mut data = vec![0f32; frames * bones * 16];
+            f.read_exact(bytemuck::cast_slice_mut(&mut data))?;
+            if clips.insert(action, data).is_some() {
+                return Err("duplicate cast action".into());
+            }
+        }
+        let view = atlas(gpu, &path.with_extension("png"))?;
+        let texture = materials.len();
+        materials.push(group(
+            d,
+            material,
+            &[
+                BindingResource::TextureView(&view),
+                BindingResource::Sampler(linear),
+                skin.as_entire_binding(),
+            ],
+        ));
+        let mesh = Mesh {
+            vertices,
+            indices,
+            count,
+            texture,
+            min: Vec3::ZERO,
+            max: Vec3::ZERO,
+            triangles: vec![],
+            obscures_hero: false,
+        };
+        Ok(Self { mesh, bones, clips })
+    }
+    fn append_pose(&self, actor: &Actor, matrices: &mut Vec<f32>) -> Result<()> {
+        let clip = self
+            .clips
+            .get(&actor.action)
+            .ok_or_else(|| format!("{} has no action {}", actor.bank, actor.action))?;
+        let width = self.bones * 16;
+        let last = clip.len() / width - 1;
+        let start = actor.frame.min(last) * width;
+        let end = (actor.frame + 1).min(last) * width;
+        for i in 0..width {
+            let a = clip[start + i];
+            matrices.push(a + (clip[end + i] - a) * actor.fraction);
+        }
+        Ok(())
+    }
+}
+
 struct Mesh {
     vertices: Buffer,
     indices: Buffer,
@@ -33,7 +130,7 @@ fn buffer(d: &Device, usage: BufferUsages, contents: &[u8]) -> Buffer {
         contents,
     })
 }
-fn meshes(d: &Device, path: &Path, world: bool) -> Result<Vec<Mesh>> {
+fn meshes(d: &Device, path: &Path) -> Result<Vec<Mesh>> {
     let mut f = BufReader::new(File::open(path)?);
     let count = number(&mut f)?;
     if !(1..=4096).contains(&count) {
@@ -43,7 +140,7 @@ fn meshes(d: &Device, path: &Path, world: bool) -> Result<Vec<Mesh>> {
     for _ in 0..count {
         let n = number(&mut f)? as usize;
         let m = number(&mut f)?;
-        let texture = if world { number(&mut f)? as usize } else { 0 };
+        let texture = number(&mut f)? as usize;
         if !(1..=3_000_000).contains(&n)
             || !(3..=12_000_000).contains(&m)
             || m % 3 != 0
@@ -54,7 +151,7 @@ fn meshes(d: &Device, path: &Path, world: bool) -> Result<Vec<Mesh>> {
         let mut data = vec![0f32; n * 9];
         let mut min = Vec3::splat(f32::INFINITY);
         let mut max = -min;
-        if world {
+        {
             f.read_exact(bytemuck::cast_slice_mut(&mut data[..n * 8]))?;
             for i in (0..n).rev() {
                 data.copy_within(i * 8..i * 8 + 8, i * 9);
@@ -63,8 +160,6 @@ fn meshes(d: &Device, path: &Path, world: bool) -> Result<Vec<Mesh>> {
                 min = min.min(p);
                 max = max.max(p);
             }
-        } else {
-            f.read_exact(bytemuck::cast_slice_mut(&mut data))?;
         }
         let mut indices = vec![0u32; m as usize];
         f.read_exact(bytemuck::cast_slice_mut(&mut indices))?;
@@ -72,7 +167,7 @@ fn meshes(d: &Device, path: &Path, world: bool) -> Result<Vec<Mesh>> {
             return Err("invalid vertex index".into());
         }
         let mut triangles = Vec::new();
-        if world {
+        {
             let at = |i: u32| Vec3::from_slice(&data[i as usize * 9..]);
             triangles.extend(
                 indices
@@ -139,12 +234,15 @@ fn atlas(gpu: &GpuContext, path: &Path) -> Result<TextureView> {
 }
 pub(super) struct Scene {
     world: Vec<Mesh>,
-    actors: Vec<Vec<Mesh>>,
+    rigs: HashMap<String, Rig>,
+    dir: PathBuf,
+    material: BindGroupLayout,
+    linear: Sampler,
     pipeline: RenderPipeline,
     shadows: RenderPipeline,
     sky: RenderPipeline,
     camera: Buffer,
-    globals: BindGroup,
+    uniform: BindGroupLayout,
     materials: Vec<BindGroup>,
     light: BindGroup,
     shadow: TextureView,
@@ -187,22 +285,24 @@ impl Scene {
                 PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../output/third-person")
             });
         let d = &gpu.device;
-        let world = meshes(d, &dir.join("lincoln.bin"), true)?;
-        let names = ["robin", "guard", "richard"];
-        let mut actors = names
-            .map(|name| meshes(d, &dir.join(format!("{name}.bin")), false))
-            .into_iter()
-            .collect::<Result<Vec<_>>>()?;
+        let world = meshes(d, &dir.join("lincoln.bin"))?;
+        let storage = BindingType::Buffer {
+            ty: BufferBindingType::Storage { read_only: true },
+            has_dynamic_offset: false,
+            min_binding_size: None,
+        };
         let camera = buffer(d, BufferUsages::UNIFORM | BufferUsages::COPY_DST, &[0; 208]);
         let uniform = layout(
             d,
-            &[BindingType::Buffer {
-                ty: BufferBindingType::Uniform,
-                has_dynamic_offset: false,
-                min_binding_size: None,
-            }],
+            &[
+                BindingType::Buffer {
+                    ty: BufferBindingType::Uniform,
+                    has_dynamic_offset: false,
+                    min_binding_size: None,
+                },
+                storage,
+            ],
         );
-        let globals = group(d, &uniform, &[camera.as_entire_binding()]);
         let tex = |sample_type| BindingType::Texture {
             sample_type,
             view_dimension: TextureViewDimension::D2,
@@ -213,6 +313,7 @@ impl Scene {
             &[
                 tex(TextureSampleType::Float { filterable: true }),
                 BindingType::Sampler(SamplerBindingType::Filtering),
+                storage,
             ],
         );
         let lighting = layout(
@@ -232,6 +333,7 @@ impl Scene {
         };
         let linear = sampler(None);
         let mut materials = vec![];
+        let rigid = buffer(d, BufferUsages::STORAGE, &[0; 32]);
         for i in 0..=world.iter().map(|m| m.texture).max().unwrap_or(0) {
             let view = atlas(gpu, &dir.join(format!("tex{i}.png")))?;
             materials.push(group(
@@ -240,20 +342,7 @@ impl Scene {
                 &[
                     BindingResource::TextureView(&view),
                     BindingResource::Sampler(&linear),
-                ],
-            ));
-        }
-        for (name, frames) in names.into_iter().zip(&mut actors) {
-            let view = atlas(gpu, &dir.join(format!("{name}.png")))?;
-            for frame in frames {
-                frame.texture = materials.len();
-            }
-            materials.push(group(
-                d,
-                &material,
-                &[
-                    BindingResource::TextureView(&view),
-                    BindingResource::Sampler(&linear),
+                    rigid.as_entire_binding(),
                 ],
             ));
         }
@@ -277,11 +366,6 @@ impl Scene {
                 array_stride: 68,
                 step_mode: VertexStepMode::Instance,
                 attributes: &vertex_attr_array![3=>Float32x4,4=>Float32x4,5=>Float32x4,6=>Float32x4,7=>Float32],
-            }),
-            Some(VertexBufferLayout {
-                array_stride: 36,
-                step_mode: VertexStepMode::Vertex,
-                attributes: &vertex_attr_array![8=>Float32x3,9=>Float32x3],
             }),
         ];
         let color = [Some(COLOR.into())];
@@ -345,12 +429,15 @@ impl Scene {
         let sky = make("horizon", "air", &[Some(&uniform)], true, false);
         Ok(Self {
             world,
-            actors,
+            rigs: HashMap::new(),
+            dir: dir.join("cast"),
+            material,
+            linear,
             pipeline,
             shadows,
             sky,
             camera,
-            globals,
+            uniform,
             materials,
             light,
             shadow,
@@ -399,8 +486,9 @@ impl Scene {
         view: Mat4,
         eye: Vec3,
         focus: Vec3,
-        actors: &[(usize, f32, Mat4)],
-    ) -> TextureView {
+        blend: f32,
+        actors: &[Actor],
+    ) -> Result<TextureView> {
         let d = &gpu.device;
         if self.targets.as_ref().map(|t| t.0) != Some(size) {
             self.targets = Some((size, target(d, size, COLOR), target(d, size, DEPTH)));
@@ -411,7 +499,8 @@ impl Scene {
         let lower_body = focus - Vec3::Y * 25.;
         for mesh in &mut self.world {
             let size = mesh.max - mesh.min;
-            mesh.obscures_hero = size.max_element() < 185.
+            mesh.obscures_hero = blend > 0.85
+                && size.max_element() < 185.
                 && size.y > 24.
                 && (1..10).any(|i| {
                     let p = eye.lerp(lower_body, i as f32 / 10.);
@@ -426,17 +515,39 @@ impl Scene {
             view.to_cols_array().as_slice(),
             view.inverse().to_cols_array().as_slice(),
             light.to_cols_array().as_slice(),
-            &eye.extend(1.).to_array(),
+            &eye.extend(blend).to_array(),
         ]
         .concat();
         gpu.queue
             .write_buffer(&self.camera, 0, bytemuck::cast_slice(&data));
         let mut matrices = Mat4::IDENTITY.to_cols_array().to_vec();
         matrices.push(0.);
-        for &(model, phase, transform) in actors {
-            matrices.extend(transform.to_cols_array());
-            matrices.push((phase * self.actors[model].len() as f32).fract());
+        let mut palette = Mat4::IDENTITY.to_cols_array().to_vec();
+        for actor in actors {
+            if !self.rigs.contains_key(&actor.bank) {
+                if actor.bank.contains(['/', '\\']) || actor.bank.starts_with('.') {
+                    return Err("invalid bank path".into());
+                }
+                let rig = Rig::load(
+                    gpu,
+                    &self.dir.join(&actor.bank),
+                    &self.material,
+                    &self.linear,
+                    &mut self.materials,
+                )
+                .map_err(|e| format!("{}: {e}", actor.bank))?;
+                self.rigs.insert(actor.bank.clone(), rig);
+            }
+            matrices.extend(actor.transform.to_cols_array());
+            matrices.push((palette.len() / 16) as f32);
+            self.rigs[&actor.bank].append_pose(actor, &mut palette)?;
         }
+        let poses = buffer(d, BufferUsages::STORAGE, bytemuck::cast_slice(&palette));
+        let globals = group(
+            d,
+            &self.uniform,
+            &[self.camera.as_entire_binding(), poses.as_entire_binding()],
+        );
         let instances = buffer(d, BufferUsages::VERTEX, bytemuck::cast_slice(&matrices));
         let mut encoder = d.create_command_encoder(&Default::default());
         for shadow in [true, false] {
@@ -462,7 +573,7 @@ impl Scene {
                 }),
                 ..Default::default()
             });
-            pass.set_bind_group(0, &self.globals, &[]);
+            pass.set_bind_group(0, &globals, &[]);
             if !shadow {
                 pass.set_pipeline(&self.sky);
                 pass.draw(0..3, 0..1);
@@ -474,10 +585,10 @@ impl Scene {
                 &self.pipeline
             });
             pass.set_vertex_buffer(1, instances.slice(..));
-            let mut draw = |mesh: &Mesh, next: &Mesh, i: u32| {
+            let mut draw = |mesh: &Mesh, i: u32| {
                 pass.set_bind_group(1, &self.materials[mesh.texture], &[]);
                 pass.set_vertex_buffer(0, mesh.vertices.slice(..));
-                pass.set_vertex_buffer(2, next.vertices.slice(..));
+
                 pass.set_index_buffer(mesh.indices.slice(..), IndexFormat::Uint32);
                 pass.draw_indexed(0..mesh.count, 0, i..i + 1);
             };
@@ -492,24 +603,18 @@ impl Scene {
             };
             for mesh in &self.world {
                 if (shadow || !mesh.obscures_hero) && visible(mesh.min, mesh.max) {
-                    draw(mesh, mesh, 0);
+                    draw(mesh, 0);
                 }
             }
-            for (i, &(model, phase, transform)) in actors.iter().enumerate() {
-                let p = transform.w_axis.truncate();
+            for (i, actor) in actors.iter().enumerate() {
+                let p = actor.transform.w_axis.truncate();
                 if !visible(p - Vec3::splat(75.), p + Vec3::splat(75.)) {
                     continue;
                 }
-                let frames = &self.actors[model];
-                let index = (phase * frames.len() as f32) as usize % frames.len();
-                draw(
-                    &frames[index],
-                    &frames[(index + 1) % frames.len()],
-                    i as u32 + 1,
-                );
+                draw(&self.rigs[&actor.bank].mesh, i as u32 + 1);
             }
         }
         gpu.queue.submit([encoder.finish()]);
-        color.clone()
+        Ok(color.clone())
     }
 }

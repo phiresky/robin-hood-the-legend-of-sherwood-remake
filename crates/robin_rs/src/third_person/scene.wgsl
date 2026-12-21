@@ -5,6 +5,12 @@ struct Camera {
     eye: vec4f,
 }
 @group(0) @binding(0) var<uniform> camera: Camera;
+@group(0) @binding(1) var<storage, read> poses: array<mat4x4f>;
+struct Influence {
+    joints: vec4u,
+    weights: vec4f,
+}
+@group(1) @binding(2) var<storage, read> influences: array<Influence>;
 @group(1) @binding(0) var atlas: texture_2d<f32>;
 @group(1) @binding(1) var linear_sampler: sampler;
 @group(2) @binding(0) var shadow: texture_depth_2d;
@@ -17,9 +23,8 @@ struct Mesh {
     @location(4) b: vec4f,
     @location(5) c: vec4f,
     @location(6) d: vec4f,
-    @location(7) weight: f32,
-    @location(8) next_position: vec3f,
-    @location(9) next_normal: vec3f,
+    @location(7) palette: f32,
+    @builtin(vertex_index) index: u32,
 }
 struct Output {
     @builtin(position) clip: vec4f,
@@ -28,10 +33,15 @@ struct Output {
     @location(2) tint: vec3f,
 }
 fn transform(v: Mesh, vp: mat4x4f) -> Output {
-    let model = mat4x4f(v.a,v.b,v.c,v.d);
-    let p = model * vec4f(mix(v.p,v.next_position,v.weight),1.);
-    let normal = mix(v.n,v.next_normal,v.weight);
-    return Output(vp*p,p.xyz,(model*vec4f(normal,0.)).xyz,v.tint);
+    var model = mat4x4f(v.a,v.b,v.c,v.d);
+    if v.palette > 0. {
+        let skin = influences[v.index];
+        let j = skin.joints + vec4u(u32(v.palette));
+        let w = skin.weights;
+        model = model * (poses[j.x]*w.x + poses[j.y]*w.y + poses[j.z]*w.z + poses[j.w]*w.w);
+    }
+    let p = model * vec4f(v.p,1.);
+    return Output(vp*p,p.xyz,(model*vec4f(v.n,0.)).xyz,v.tint);
 }
 @vertex fn vertex(v: Mesh) -> Output { return transform(v,camera.view); }
 @vertex fn caster(v: Mesh) -> Output { return transform(v,camera.light); }
@@ -54,7 +64,7 @@ const haze = vec3f(.88,.855,.765);
     let diffuse = max(dot(n,sun),0.);
     let ambient = vec3f(.48,.52,.58) + .08*n.y;
     let c = color.rgb * (ambient + vec3f(.54,.49,.40)*diffuse*visibility);
-    let fog = smoothstep(1450.,3100.,distance(v.p,camera.eye.xyz)) * .38;
+    let fog = smoothstep(1450.,3100.,distance(v.p,camera.eye.xyz)) * .38 * camera.eye.w;
     return vec4f(mix(c,haze,fog),1.);
 }
 struct Sky {

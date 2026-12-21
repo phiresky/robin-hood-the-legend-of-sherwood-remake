@@ -1,14 +1,18 @@
 # Post-port Features
 
-- **Lincoln third-person preview.** In the native single-player campaign
-  opener (`--mission H01_Lin_VL`), dismiss the briefing and press **F8**
-  to switch views. Hold the middle mouse button and drag to orbit, scroll
-  to zoom, and use **WASD** and **Shift** to walk and run relative to the
-  camera. Click the ground to issue an order. Press **F8** again to return
-  to the tactical view. Both cameras observe the same mission.
+- **Lincoln 3D preview.** Dismiss the briefing in the native single-player
+  campaign opener (`--mission H01_Lin_VL`). **Shift+F8** selects isometric
+  3D at the map's current position and zoom. **F8** moves behind the hero.
+  Repeat the current view's shortcut to return to 2D. Switch directly
+  between 3D cameras with the other shortcut. The transition passes through
+  a 35-degree orthographic projection aligned with the tactical map.
+
+  In third person, drag with the middle mouse button to orbit. Scroll to
+  zoom. In either 3D view, use **WASD** and **Shift** to walk and run
+  relative to the camera. Click the ground to issue an order.
 
   Prepare the local assets once from the repository root with Python,
-  NumPy, Pillow, SciPy and pygltflib installed.
+  NumPy, Pillow and SciPy installed.
 
   ```sh
   python3 scripts/third_person/actors.py
@@ -17,18 +21,20 @@
   ```
 
   The converters require the editor's Lincoln scene and its local
-  `level-editor/library/3d-assets` library, plus the three GLBs listed
-  in `scripts/third_person/actors.py`. Generated files stay in
+  `level-editor/library/3d-assets` library, plus `output/cast/roster.json`
+  and the matching GLBs in `output/cast/models`. Preserve filename case
+  and subdirectories when unpacking the models. Generated files stay in
   `output/third-person`. Set `ROBINHOOD_3D_DIR` to use another directory
   containing those binaries and textures. The first switch loads the meshes
   and texture atlases, which can take several seconds in debug builds.
 
   This preview uses the editor's static exterior. Door changes, interior
-  reveals, effects, and specialized action animations still require the 2D
-  view. Soldiers share the Commander model and civilians use hooded Richard
-  as a stand-in. The camera follows the first selected hero, defaulting to
-  Robin. Movement uses each model's walk cycle at a speed derived from
-  distance traveled. The normal mission rules govern movement and visibility.
+  reveals and effects still require the 2D view. Each visible actor uses
+  its campaign profile's bank. The engine's displayed sprite action, pose
+  and delay drive the skinned mesh and shadow. The cast's authored motions
+  approximate some interactions and equipment changes. The camera follows
+  the first selected hero, defaulting to Robin. Switching views preserves
+  the current mission and orders.
 
 - **Intro Duel.** Launch `--mission IntroDuel` to control Robin Hood
   against the Commander on Open Battlefield. Both have 16-direction

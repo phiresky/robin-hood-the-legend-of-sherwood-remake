@@ -1,4 +1,5 @@
 //! Optional native presentation of the live Lincoln mission.
+mod animation;
 mod scene;
 use crate::{gfx_types::GameEvent, window::GpuContext};
 use glam::{Mat4, Vec3};
@@ -17,40 +18,58 @@ const COS: f32 = 0.81915206;
 
 #[derive(Default)]
 pub(crate) struct Mode {
-    active: bool,
+    target: View,
+    progress: f32,
+    last_present: Option<std::time::Instant>,
     drag: bool,
     camera: Camera,
     scene: Option<Box<Scene>>,
     // Keep picking in sync with the last frame presented to the player.
-    projection: Option<(Mat4, Vec3, [u32; 2])>,
+    projection: Option<(Mat4, [u32; 2])>,
     people: Vec<Vec3>,
-    strides: std::collections::HashMap<robin_engine::element::EntityId, Stride>,
 }
 
-// Animation is a presentation cache. Multiple renders of one simulation tick
-// (pause, screenshots) must sample the same pose without consuming a step.
-#[derive(Default, serde::Serialize, serde::Deserialize)]
-struct Stride {
-    last: Option<([f32; 3], u32)>,
-    phase: f32,
+#[derive(Default, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+enum View {
+    #[default]
+    Flat,
+    Isometric,
+    Follow,
 }
 
-impl Stride {
-    fn sample(&mut self, position: Vec3, tick: u32, moving: bool) -> f32 {
-        if let Some((previous, frame)) = self.last {
-            let distance = (position - Vec3::from_array(previous)).with_y(0.).length();
-            if tick < frame || tick - frame > 30 || distance > 90. {
-                self.phase = 0.;
-            } else if distance > 0.001 {
-                // One full left-right cycle covers roughly 1.45 metres.
-                self.phase = (self.phase + distance / (1.45 * 31.5)).fract();
-            } else if tick != frame && !moving {
-                self.phase = 0.;
-            }
+impl View {
+    fn target(self) -> f32 {
+        match self {
+            Self::Flat => 0.,
+            Self::Isometric => 1.,
+            Self::Follow => 2.,
         }
-        self.last = Some((position.to_array(), tick));
-        self.phase
     }
+}
+fn smooth(t: f32) -> f32 {
+    let t = t.clamp(0., 1.);
+    t * t * (3. - 2. * t)
+}
+
+// Keep the focus plane at clip w=1 in both projections, so interpolation
+// changes perspective continuously without a sudden change in scale.
+fn projection(size: [u32; 2], half_height: f32, distance: f32, blend: f32) -> Mat4 {
+    use glam::camera::rh::proj::directx::{orthographic, perspective};
+    let aspect = size[0] as f32 / size[1] as f32;
+    let x = half_height * aspect;
+    let ortho = orthographic(-x, x, -half_height, half_height, 2., 6500.);
+    let perspective = perspective(2. * (half_height / distance).atan(), aspect, 2., 6500.);
+    ortho * (1. - blend) + perspective * (blend / distance)
+}
+
+fn iso_focus(viewport: &crate::host::ViewportState, size: [u32; 2], height: f32) -> Vec3 {
+    let pos = viewport.view_position;
+    let zoom = viewport.zoom_factor;
+    Vec3::new(
+        pos.x + size[0] as f32 / (2. * zoom),
+        height,
+        (pos.y + size[1] as f32 / (2. * zoom) + height * COS) / SIN,
+    )
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -88,15 +107,16 @@ impl Mode {
         &self,
         point: robin_engine::coordinates::ScreenPoint,
     ) -> Option<robin_engine::coordinates::MapPoint> {
-        let (inverse, eye, [w, h]) = self.projection?;
+        let (inverse, [w, h]) = self.projection?;
         let ndc = Vec3::new(
             point.x * 2. / w as f32 - 1.,
             1. - point.y * 2. / h as f32,
             0.5,
         );
-        let ray = (inverse.project_point3(ndc) - eye).normalize();
-        let mut depth = self.scene.as_ref()?.raycast(eye, ray, 2450., true);
-        let mut hit = (depth < 2450.).then_some(eye + ray * depth);
+        let eye = inverse.project_point3(ndc.with_z(0.));
+        let ray = (inverse.project_point3(ndc.with_z(0.99)) - eye).normalize();
+        let mut depth = self.scene.as_ref()?.raycast(eye, ray, 6500., true);
+        let mut hit = (depth < 6500.).then_some(eye + ray * depth);
         // A chain of spheres approximates each visible character. Send the
         // hit to the middle of its sprite for the mission's action resolver.
         for &feet in &self.people {
@@ -112,7 +132,16 @@ impl Mode {
         hit.map(|p| robin_engine::coordinates::MapPoint::new(p.x, p.z * SIN - p.y * COS))
     }
     pub(crate) fn active(&self) -> bool {
-        self.active
+        self.target != View::Flat || self.progress > 0.
+    }
+    pub(crate) fn following(&self) -> bool {
+        self.target == View::Follow
+    }
+    fn reset(&mut self) {
+        self.target = View::Flat;
+        self.progress = 0.;
+        self.last_present = None;
+        self.projection = None;
     }
     pub(crate) fn input(
         &mut self,
@@ -124,41 +153,57 @@ impl Mode {
         seat: PlayerId,
     ) -> Option<PlayerCommand> {
         if !lincoln(assets) {
-            self.active = false;
+            self.reset();
             return None;
         }
         if toggle {
-            self.active = !self.active;
-            self.strides.clear();
+            let desired =
+                if keys.contains(&KeyCode::ShiftLeft) || keys.contains(&KeyCode::ShiftRight) {
+                    View::Isometric
+                } else {
+                    View::Follow
+                };
+            self.target = if self.target == desired {
+                View::Flat
+            } else {
+                desired
+            };
             self.drag = false;
         }
-        if !self.active {
+        if self.target == View::Flat {
             return None;
         }
+        let orbit = self.following();
         let c = &mut self.camera;
-        events.retain(|e| {
-            match *e {
-                GameEvent::MouseDown(_, _, 2, _) => self.drag = true,
-                GameEvent::MouseUp(_, _, 2) => self.drag = false,
-                GameEvent::MouseMove { xrel, yrel, .. } if self.drag => {
-                    c.yaw += xrel as f32 * 0.007;
-                    c.pitch += yrel as f32 * 0.005;
+        if orbit {
+            events.retain(|e| {
+                match *e {
+                    GameEvent::MouseDown(_, _, 2, _) => self.drag = true,
+                    GameEvent::MouseUp(_, _, 2) => self.drag = false,
+                    GameEvent::MouseMove { xrel, yrel, .. } if self.drag => {
+                        c.yaw += xrel as f32 * 0.007;
+                        c.pitch += yrel as f32 * 0.005;
+                    }
+                    GameEvent::MouseWheel(delta) => {
+                        c.distance = (c.distance - delta as f32 * 12.).clamp(68., 350.)
+                    }
+                    _ => return true,
                 }
-                GameEvent::MouseWheel(delta) => {
-                    c.distance = (c.distance - delta as f32 * 12.).clamp(68., 350.)
-                }
-                _ => return true,
-            }
-            false
-        });
-        c.pitch = c.pitch.clamp(-0.15, 1.15);
+                false
+            });
+            c.pitch = c.pitch.clamp(-0.15, 1.15);
+        }
+        let movement = Camera {
+            yaw: c.yaw * smooth(self.progress - 1.),
+            ..Default::default()
+        };
         let id = *game
             .hero_selection(seat)
             .first()
             .or_else(|| game.pc_ids().first())?;
         Some(PlayerCommand::DirectMove {
             actors: vec![id],
-            direction: c.movement(keys)?,
+            direction: movement.movement(keys)?,
             running: keys.contains(&KeyCode::ShiftLeft) || keys.contains(&KeyCode::ShiftRight),
         })
     }
@@ -170,11 +215,12 @@ impl Mode {
         assets: &LevelAssets,
         seat: PlayerId,
         size: [u32; 2],
-    ) -> Option<wgpu::TextureView> {
+        viewport: &crate::host::ViewportState,
+    ) -> Option<(wgpu::TextureView, f32)> {
         if !lincoln(assets) {
-            self.active = false;
+            self.reset();
         }
-        if !self.active || size.contains(&0) {
+        if !self.active() || size.contains(&0) {
             return None;
         }
         let id = *game
@@ -191,23 +237,54 @@ impl Mode {
                 Ok(scene) => self.scene = Some(Box::new(scene)),
                 Err(err) => {
                     eprintln!("Cannot load Lincoln 3D assets: {err}");
-                    self.active = false;
+                    self.reset();
                     return None;
                 }
             }
         }
+        let now = std::time::Instant::now();
+        let dt = self
+            .last_present
+            .replace(now)
+            .map_or(0., |last| now.duration_since(last).as_secs_f32().min(0.12));
+        let remaining = self.target.target() - self.progress;
+        let rate = if self.progress < 1. || (self.progress == 1. && remaining < 0.) {
+            4.5
+        } else {
+            1.35
+        };
+        self.progress += remaining.clamp(-dt * rate, dt * rate);
+        if self.progress <= 0. && self.target == View::Flat {
+            self.reset();
+            return None;
+        }
+        let opacity = smooth(self.progress);
+        let t = smooth(self.progress - 1.);
         let scene = self.scene.as_mut()?;
         let c = &self.camera;
-        let back = Vec3::Y * c.pitch.sin() - c.forward() * c.pitch.cos();
-        let eye = focus + back * (scene.raycast(focus, back, c.distance + 5., false) - 5.).max(32.);
-        let view = glam::camera::rh::proj::directx::perspective(
-            0.94,
-            size[0] as f32 / size[1] as f32,
-            2.,
-            3200.,
-        ) * glam::camera::rh::view::look_at_mat4(eye, focus, Vec3::Y);
+        let focus = iso_focus(viewport, size, focus.y).lerp(focus, t);
+        let pitch = 35f32.to_radians() * (1. - t) + c.pitch * t;
+        let yaw =
+            (c.yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI;
+        let back = Vec3::new(
+            -(yaw * t).sin() * pitch.cos(),
+            pitch.sin(),
+            (yaw * t).cos() * pitch.cos(),
+        );
+        let follow = if t > 0. {
+            let dir = Vec3::Y * c.pitch.sin() - c.forward() * c.pitch.cos();
+            (scene.raycast(focus, dir, c.distance + 5., false) - 5.).max(32.)
+        } else {
+            c.distance
+        };
+        let distance = 2100. * (follow / 2100.).powf(t);
+        let half = size[1] as f32 / (2. * viewport.zoom_factor);
+        let height = half * (follow * 0.47_f32.tan() / half).powf(t);
+        let eye = focus + back * distance;
+        let view = projection(size, height, distance, t)
+            * glam::camera::rh::view::look_at_mat4(eye, focus, Vec3::Y);
         let mut actors = vec![];
-        self.projection = Some((view.inverse(), eye, size));
+        self.projection = Some((view.inverse(), size));
         self.people.clear();
         for actor in game.pc_ids().iter().copied().chain(game.npc_ids()) {
             let Some(e) = game.get_entity(actor) else {
@@ -221,33 +298,31 @@ impl Mode {
                 continue;
             }
             let Some(p) = pos(actor) else { continue };
-            if p.distance(eye) > 1700. {
+            if p.distance(focus) > 1700. + 2. * height {
                 continue;
             }
             self.people.push(p);
-            let model = if e.is_pc() {
-                0
-            } else if e.is_soldier() {
-                1
-            } else {
-                2
-            };
-            let phase = self.strides.entry(actor).or_default().sample(
-                p,
-                game.frame_counter(),
-                e.is_in_motion(),
-            );
+            let (bank, action, frame, fraction) = animation::sample(e, assets);
             let rotation = std::f32::consts::PI * (1. - e.element_data().direction() as f32 / 8.);
-            let mut transform = Mat4::from_translation(p)
+            let transform = Mat4::from_translation(p)
                 * Mat4::from_rotation_y(rotation)
                 * Mat4::from_scale(Vec3::splat(31.5));
-            if e.is_dead() || e.is_unconscious() {
-                transform =
-                    Mat4::from_translation(Vec3::Y * 6.) * transform * Mat4::from_rotation_x(1.57);
-            }
-            actors.push((model, phase, transform));
+            actors.push(scene::Actor {
+                bank,
+                action,
+                frame,
+                fraction,
+                transform,
+            });
         }
-        Some(scene.draw(gpu, size, view, eye, focus, &actors))
+        match scene.draw(gpu, size, view, eye, focus, t, &actors) {
+            Ok(texture) => Some((texture, opacity)),
+            Err(error) => {
+                eprintln!("Cannot draw campaign cast: {error}");
+                self.reset();
+                None
+            }
+        }
     }
 }
 
@@ -263,16 +338,26 @@ fn lincoln(assets: &LevelAssets) -> bool {
 mod tests {
     use super::*;
     #[test]
-    fn direct_steps_change_pose_even_when_sprite_timer_is_zero() {
-        let mut stride = Stride::default();
-        assert_eq!(stride.sample(Vec3::ZERO, 1, false), 0.);
-        let a = stride.sample(Vec3::X * 4., 2, false);
-        assert!(a > 0.);
-        assert_eq!(stride.sample(Vec3::X * 4., 2, false), a);
-        let b = stride.sample(Vec3::X * 9., 3, true);
-        assert!(b > a);
-        assert_eq!(stride.sample(Vec3::X * 9., 4, false), 0.);
-        assert_eq!(stride.sample(Vec3::Z * 500., 5, true), 0.);
+    fn isometric_projection_matches_scrolled_sprite_map() {
+        use robin_engine::coordinates::MapPoint;
+        let mut viewport = crate::host::ViewportState::new(1024., 768.);
+        viewport.view_position = MapPoint::new(1432., 908.);
+        viewport.zoom_factor = 1.35;
+        let size = [1024, 768];
+        let focus = iso_focus(&viewport, size, 269.);
+        let eye = focus + Vec3::new(0., SIN, COS) * 2100.;
+        let view = projection(size, 384. / viewport.zoom_factor, 2100., 0.)
+            * glam::camera::rh::view::look_at_mat4(eye, focus, Vec3::Y);
+        for (x, y, z) in [
+            (1937., 1604., 220.),
+            (1800., 1200., 0.),
+            (1655., 1520., 312.),
+        ] {
+            let projected = view.project_point3(Vec3::new(x, z / COS, y / SIN));
+            let expected = viewport.map_to_screen_unclamped(MapPoint::new(x, y - z));
+            assert!(((1. + projected.x) * 512. - expected.x).abs() < 0.01);
+            assert!(((1. - projected.y) * 384. - expected.y).abs() < 0.01);
+        }
     }
     #[test]
     fn movement_follows_camera() {
