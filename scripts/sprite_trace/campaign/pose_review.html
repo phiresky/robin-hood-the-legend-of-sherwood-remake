@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Campaign · Pose review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 4vh auto;
+      width: min(94%, 1350px);
+      font: 16px/1.5 system-ui;
+      color: #eee9d9;
+      background: #152727;
+    }
+    h1 {
+      font:
+        42px Georgia,
+        serif;
+      margin: 0 0 18px;
+    }
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    select,
+    button {
+      padding: 0.65em 1em;
+      color: inherit;
+      background: #203737;
+      border: 1px solid #627e75;
+      border-radius: 6px;
+      font: inherit;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    input {
+      accent-color: #e3c484;
+      min-width: 100px;
+      flex: 1;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 28px 0 20px;
+      gap: 3px;
+      touch-action: none;
+      cursor: grab;
+    }
+    section {
+      text-align: center;
+      background: #243938;
+      padding-top: 12px;
+      color: #edce95;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      image-rendering: pixelated;
+    }
+    p {
+      color: #b3c5bc;
+      overflow-wrap: anywhere;
+    }
+    #frame {
+      min-width: 105px;
+    }
+    small {
+      color: #e1c384;
+      letter-spacing: 0.13em;
+    }
+  </style>
+  <small>CAMPAIGN &nbsp; / &nbsp; ANIMATION</small>
+  <h1>Pose review</h1>
+  <nav>
+    <select id="clip" aria-label="Animation"></select
+    ><button id="back" aria-label="Previous direction">←</button
+    ><span id="view"></span
+    ><button id="forward" aria-label="Next direction">→</button
+    ><select id="speed" aria-label="Speed">
+      <option value=".25">¼ speed</option>
+      <option value=".5" selected>½ speed</option>
+      <option value="1">Game speed</option>
+    </select>
+  </nav>
+  <main>
+    <section>Original<canvas></canvas></section>
+    <section>Previous<canvas></canvas></section>
+    <section>Revised<canvas></canvas></section>
+  </main>
+  <footer>
+    <button id="play">Pause</button
+    ><input id="pos" type="range" min="0" value="0" aria-label="Frame" /><span
+      id="frame"
+    ></span>
+  </footer>
+  <p id="info"></p>
+  <p>
+    Drag across the figures to turn. Each column uses the same game frame,
+    direction and scale. The revised sprites include the brighter midtones.
+  </p>
+  <script>
+    const data = "__REVIEW_DATA__";
+    const el = (id) => document.getElementById(id);
+    const clip = el("clip"),
+      pos = el("pos"),
+      play = el("play"),
+      stage = document.querySelector("main");
+    const canvases = Array.from(document.querySelectorAll("canvas"));
+    data.forEach(([label], i) => clip.add(new Option(label, i)));
+    let d = 7,
+      k = 0,
+      running = true,
+      start = 0,
+      frames = [],
+      stamp = 0;
+    function draw() {
+      pos.value = k;
+      el("frame").textContent = k + 1 + " / " + frames.length;
+      canvases.forEach((canvas, i) => {
+        const [x, y, img] = frames[k][1][i],
+          ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(
+          img,
+          Math.round(canvas.width / 2 + x),
+          Math.round(canvas.height * 0.72 + y),
+        );
+      });
+    }
+    async function load(reset) {
+      const token = ++stamp,
+        [label, action, views] = data[Number(clip.value)];
+      el("view").textContent = "View " + String(d).padStart(2, "0");
+      el("info").textContent = action;
+      const next = await Promise.all(
+        views[d].map(async ([delay, cells]) => [
+          delay,
+          await Promise.all(
+            cells.map(async ([x, y, src]) => {
+              const img = new Image();
+              img.src = "data:image/png;base64," + src;
+              await img.decode();
+              const c = document.createElement("canvas");
+              c.width = img.width;
+              c.height = img.height;
+              const ctx = c.getContext("2d");
+              ctx.drawImage(img, 0, 0);
+              const rgba = ctx.getImageData(0, 0, c.width, c.height),
+                p = rgba.data;
+              for (let j = 0; j < p.length; j += 4) {
+                if (p[j] === 0 && p[j + 1] === 251 && p[j + 2] === 0)
+                  p[j + 3] = 0;
+                if (p[j] === 0 && p[j + 1] === 0 && p[j + 2] === 255) {
+                  p[j + 2] = 0;
+                  p[j + 3] = 100;
+                }
+              }
+              ctx.putImageData(rgba, 0, 0);
+              return [x, y, c];
+            }),
+          ),
+        ]),
+      );
+      if (token !== stamp) return;
+      frames = next;
+      k = reset ? 0 : Math.min(k, frames.length - 1);
+      pos.max = frames.length - 1;
+      const cells = frames.flatMap((f) => f[1]);
+      const size =
+        Math.ceil(
+          Math.max(
+            100,
+            ...cells.flatMap(([x, y, c]) => [
+              -2 * x,
+              2 * (x + c.width),
+              -y / 0.72,
+              (y + c.height) / 0.28,
+            ]),
+          ),
+        ) + 4;
+      canvases.forEach((c) => (c.width = c.height = size));
+      start = performance.now();
+      draw();
+    }
+    function turn(n) {
+      d = (n + 16) % 16;
+      load(false);
+    }
+    function toggle(value) {
+      running = value;
+      play.textContent = value ? "Pause" : "Play";
+      start = performance.now();
+    }
+    clip.onchange = () => load(true);
+    el("back").onclick = () => turn(d - 1);
+    el("forward").onclick = () => turn(d + 1);
+    play.onclick = () => toggle(!running);
+    pos.oninput = () => {
+      toggle(false);
+      k = Number(pos.value);
+      draw();
+    };
+    let drag;
+    stage.onpointerdown = (e) => {
+      stage.setPointerCapture(e.pointerId);
+      drag = [e.clientX, d];
+    };
+    stage.onpointermove = (e) => {
+      if (!stage.hasPointerCapture(e.pointerId)) return;
+      let n = (drag[1] + Math.round((e.clientX - drag[0]) / 35) + 160) % 16;
+      if (n !== d) turn(n);
+    };
+    function tick(t) {
+      if (
+        running &&
+        frames.length &&
+        t - start >= (frames[k][0] * 40) / Number(el("speed").value)
+      ) {
+        start = t;
+        k = (k + 1) % frames.length;
+        draw();
+      }
+      requestAnimationFrame(tick);
+    }
+    load(true);
+    requestAnimationFrame(tick);
+  </script>
+</html>

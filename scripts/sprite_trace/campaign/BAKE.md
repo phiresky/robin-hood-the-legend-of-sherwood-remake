@@ -124,3 +124,25 @@ adjusts the sprite anchor vertically. This keeps the mesh grounded. For
 the sitting transitions the adjustment fades as the actor stands. The
 merge copies changed keyframes into independent buffers so other clips
 using the same original animation data keep their poses.
+
+## Check arm contact
+
+Use the first merge's models to pose the Sheriff and the two wealthy
+civilians. Keep `models/` and `fitted/` at the same baseline as before.
+Combine the independent edits in a fresh directory.
+
+```sh
+python "$tools/sheriff.py" --models merged/models
+python "$tools/wealthfit.py" --models merged/models
+python "$tools/merge_poses.py" contact net rare rise sheriff wealth --out final
+python "$tools/pose_review.py" --patches final/banks
+```
+
+Open `Pose-Review.html` to compare matching sprite frames with the same
+scale and anchor. The review embeds the selected original frames from
+`CastViewer`, the prior sprites from `fitted/`, and revised sprites with the
+18% midtone lift. Use the full audit and packaging commands above with
+`final/banks` as the patch directory. Inspect the hands from both sides,
+especially the Sheriff's belt and chin, the man's belt and pouch and the
+woman's clasped hands. A correct wrist position may not increase silhouette
+overlap when most of the arm is inside the body outline.

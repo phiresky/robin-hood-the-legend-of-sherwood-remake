@@ -4,16 +4,18 @@ Run in the campaign staging directory with refinement/new/models present.
 All measurements are in body heights relative to each rig's own hip joint.
 """
 
+import argparse
 import copy
 import json
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
+from scipy.spatial.transform import Rotation as Rot
+
 from carryfit import iou, native, rendered, save, subset
 from fastbake import Fast, height
-from PIL import Image
 from roster import source
-from scipy.spatial.transform import Rotation as Rot
 
 IDLE = "WaitingUpright"
 WALK = "WalkingUpright"
@@ -219,7 +221,7 @@ class Arms:
             m.a.accessors.append(acc)
 
 
-def fit(who):
+def fit(who, models):
     dest = Path("wealth")
     bank = source(who)
     profile = json.loads((bank / "manifest.json").read_bytes())["profiles"][0]
@@ -230,7 +232,7 @@ def fit(who):
         )
         for key in ACTIONS
     }
-    m, doc = subset(Path("refinement/new/models", who + ".glb"), ACTIONS)
+    m, doc = subset(models / (who + ".glb"), ACTIONS)
     m.data = bytearray(m.data)
     arms = Arms(m, who)
     clips = {a.name: a for a in m.a.animations}
@@ -247,7 +249,7 @@ def fit(who):
         who,
         height(who),
         2,
-        model=subset(Path("refinement/new/models", who + ".glb"), ACTIONS)[0],
+        model=subset(models / (who + ".glb"), ACTIONS)[0],
     )
     root = dest / "banks" / f"Cast {who}.rhs.d"
     (root / "frames").mkdir(exist_ok=True, parents=True)
@@ -286,5 +288,10 @@ def fit(who):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--models", type=Path, default=Path("refinement/new/models"))
+    args = parser.parse_args()
+    if args.models.resolve() == Path("wealth/models").resolve():
+        parser.error("Use a separate input directory")
     for who in ("ManCivilianRich", "WomanCivilianRich"):
-        fit(who)
+        fit(who, args.models)
