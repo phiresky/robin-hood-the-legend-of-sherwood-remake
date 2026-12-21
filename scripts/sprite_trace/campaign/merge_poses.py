@@ -33,7 +33,9 @@ def values(doc, data, index):
     if view.get("byteStride") or acc.get("sparse") or acc["componentType"] != 5126:
         raise ValueError("Expected dense float animation keys")
     start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
-    size = 4 * acc["count"] * {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[acc["type"]]
+    size = (
+        4 * acc["count"] * {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[acc["type"]]
+    )
     if start + size > len(data):
         raise ValueError("Truncated animation")
     return data[start : start + size]

@@ -69,3 +69,25 @@ The audit rejects missing, duplicate and purely numeric clip names. Two
 native labels, `Placeholder155` and `Placeholder161`, retain the action
 numbers for compatibility. In the Guard A bank, the first is a forward arm
 gesture and the second leads into the standing sleep pose.
+
+## Fit the Soldier A shield
+
+The six Soldier A banks share a shield design. The mesh input was the full
+heater shield with a red lion on ivory cloth. Preserve the outside alpha mask
+during generation. Automatic background removal can mistake the pale cloth
+for the background and produce a freestanding lion. Inspect both sides first.
+
+This pass used Rodin v2 with the 20K triangle option, PBR materials and GLB
+output. Supply one upright mesh facing +Z with embedded base color, normal
+and metallic-roughness textures. Use `--angle` for a yaw correction in degrees.
+Run after animation fitting and before baking or packaging.
+
+```sh
+python "$tools/rodin_shield.py" shield/full/rodin.glb --models models --out shield/models
+cp shield/models/Soldier\ A0?.glb models/
+```
+
+The fitter keeps the animated attachment, sizes the face to the original
+socket and adjusts the painted colors for each grade. The GLBs keep the
+body and shield textures separate. Both sprite renderers combine the base
+colors in memory. Rebuild the viewer and all six sprite banks after fitting.

@@ -46,7 +46,7 @@ def rpc(cmd, d):
         raise RuntimeError("Engine rejected " + cmd)
 
 
-rpc("command", {"CenterCameraOnPoint": {"point": {"x": 680, "y": 530}}})
+rpc("command", {"CenterCameraOnPoint": {"point": {"x": 580, "y": 610}}})
 rpc("step-forward", {"n": 1, "auto_dismiss": True})
 rpc(
     "command",

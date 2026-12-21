@@ -92,3 +92,29 @@ class Actor(File):
     def skin(self, M):
         B = (M[self.ids] @ self.inv).astype("f")[:, :3]
         return np.einsum("vijk,vi,vk->vj", B[self.j], self.w, self.coords)
+
+    def render_atlas(self):
+        """Pack independent base colors for the single-sampler sprite renderers."""
+        images = {}
+        for mesh in self.a.meshes:
+            for pr in mesh.primitives:
+                if pr.attributes.TEXCOORD_0 is None:
+                    continue
+                props = self.a.materials[pr.material].pbrMetallicRoughness
+                source = self.a.textures[props.baseColorTexture.index].source
+                images[pr.material] = source
+        sources = list(dict.fromkeys(images.values()))
+        if len(sources) == 1:
+            return self.pic, lambda pr: self.get(pr.attributes.TEXCOORD_0)
+        w, h = self.pic.size
+        atlas = Image.new("RGB", (w * len(sources), h))
+        for i, source in enumerate(sources):
+            with Image.open(BytesIO(self.view(self.a.images[source].bufferView))) as im:
+                atlas.paste(im.convert("RGB").resize((w, h)), (i * w, 0))
+
+        def coordinates(pr):
+            uv = self.get(pr.attributes.TEXCOORD_0).copy()
+            uv[:, 0] = (uv[:, 0] + sources.index(images[pr.material])) / len(sources)
+            return uv
+
+        return atlas, coordinates

@@ -62,6 +62,7 @@ class Fast:
         self.threads = threads
         self.zoom = 2 * px / np.ptp(m.skin(m.transforms())[:, 1])
         self.clips = {clip.name: clip for clip in m.a.animations}
+        atlas, coordinates = m.render_atlas()
         vs = []
         fs = []
         js = []
@@ -75,7 +76,7 @@ class Fast:
                 v = m.get(t.POSITION)
                 n = m.get(t.NORMAL)
                 if t.TEXCOORD_0 is not None:
-                    uv = m.get(t.TEXCOORD_0)
+                    uv = coordinates(pr)
                     rgb = np.zeros_like(v)
                 else:
                     uv = -np.ones((len(v), 2))
@@ -110,7 +111,7 @@ class Fast:
         self.used = np.unique(self.bones[self.weights != 0])
         if self.used.min() < 0 or self.used.max() >= len(m.ids) + len(m.nodes):
             raise ValueError("invalid skin indices")
-        im = m.pic.convert("RGB")
+        im = atlas.convert("RGB")
         self.dims = im.size
         mips = [im.tobytes()]
         while im.size != (1, 1):

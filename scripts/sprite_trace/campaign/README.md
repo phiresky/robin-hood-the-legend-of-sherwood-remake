@@ -64,9 +64,9 @@ python "$tools/ranks.py"
 The in-game sequence uses the CastPatrol forest ambush. Run a fresh game
 with the campaign ZIP enabled and `--mission CastPatrol --start-paused
 --http-server 17849`. The recorder centers the camera on the road and sends
-the four heroes after six allied soldiers. It saves 110 ticks and the film
-plays each frame twice. Use an empty `film/game/` directory. The original
-convoy stays active.
+the four heroes down the road toward six approaching allied soldiers.
+It saves 110 ticks and the film plays each frame twice. Use an empty
+`film/game/` directory. The original convoy stays active.
 
 The hero and military sections play the original sprites above the matching
 models. Their timelines combine actions and transitions. Each clip can be

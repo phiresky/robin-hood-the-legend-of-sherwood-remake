@@ -89,7 +89,7 @@ def metadata():
         "page_url": "",
         "uploaded": date.today().strftime("%b %d, %Y"),
         "map": "Croisement01",
-        "description": "Replaces 83 character sprite banks across the campaign. Follow the forest patrol in CastPatrol or try six heroes in CastDrill.",
+        "description": "Replaces 83 character sprite banks across the campaign. Meet the forest patrol in CastPatrol or try six heroes in CastDrill.",
         "tags": ["Hackable", "Sprites"],
         "hackable_missions": ["CastPatrol", "CastDrill"],
     }

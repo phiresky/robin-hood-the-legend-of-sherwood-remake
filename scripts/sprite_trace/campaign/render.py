@@ -56,7 +56,8 @@ class Model:
         self.m = m
         self.size = size
         self.fb = ctx.simple_framebuffer((size, size), components=4)
-        self.tex = ctx.texture(m.pic.size, 3, m.pic.tobytes())
+        atlas, coordinates = m.render_atlas()
+        self.tex = ctx.texture(atlas.size, 3, atlas.tobytes())
         self.tex.build_mipmaps()
         self.tex.use()
         self.clips = {b.name: b for b in m.a.animations}
@@ -69,7 +70,7 @@ class Model:
                 v = m.get(at.POSITION)
                 n = m.get(at.NORMAL)
                 if at.TEXCOORD_0 != None:
-                    uv = m.get(at.TEXCOORD_0)
+                    uv = coordinates(pr)
                     rgb = np.zeros_like(v)
                 else:
                     uv = -np.ones((len(v), 2))

@@ -365,14 +365,22 @@ def ui():
 
 
 def game():
-    # Follow the patrol down the forest road at half speed.
+    # Keep both ends of the formation in frame as the patrol meets the heroes.
     for i in range(110):
         p = Image.open(F / "game" / f"{i:03}.png").convert("RGB")
-        width, height = 832, 468
-        x, y = 332 - 3 * i, round(215 + 0.48 * i)
-        if x + width > p.width or y + height > p.height:
+        t = i / 109
+        width = 1104 - 512 * t
+        scale = width / 1920
+        x = 611 - 113 * t - width / 2
+        y = 458 - 9 * t - 540 * scale
+        if x < 0 or y < 0 or x + width > p.width or y + 1080 * scale > p.height:
             raise ValueError(f"Capture {i} is too small for the camera crop")
-        im = p.crop((x, y, x + width, y + height)).resize((1920, 1080), 0)
+        im = p.transform(
+            (1920, 1080),
+            Image.Transform.AFFINE,
+            (scale, 0, x, 0, scale, y),
+            Image.Resampling.NEAREST,
+        )
         d = ImageDraw.Draw(im)
         d.rectangle((0, 0, 1920, 95), fill=bg)
         text(im, 65, 46, "05    /    IN GAME", 25, gold, 1)

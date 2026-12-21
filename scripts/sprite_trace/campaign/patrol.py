@@ -3,7 +3,7 @@
 Run with Python 3 to generate a mission-only ZIP for the full game. To include
 replacement sprites, pass --banks DIR containing one <bank name>.zip per bank.
 Launch the overlay with --mission CastPatrol. The six allied soldiers patrol
-automatically. Send the four heroes walking to (430, 660) to follow them.
+automatically. Send the four heroes walking to (430, 660) to meet them.
 The ambush script and its original convoy remain active.
 """
 
@@ -53,26 +53,26 @@ def place_actors(mission):
     )
     for i, bank in enumerate(formation):
         row, lane = divmod(i, 2)
-        x = 648 + 41 * row + 16 * lane
-        y = 557 - 17 * row + 34 * lane
+        x = 306 - 40 * row + 18 * lane
+        y = 719 + 23 * row + 34 * lane
         mission["soldiers"].append(
             dict(
                 template,
                 position_x=x,
                 position_y=y,
-                direction=11,
+                direction=3,
                 profile_number=SOLDIERS[bank],
                 path_id=len(mission["hiking_paths"]),
                 allegiance=0,
                 revealed=True,
             )
         )
-        turn = (430, 635 + 35 * lane)
+        turn = (426, 640 + 35 * lane)
         mission["hiking_paths"].append(
             {
                 "waypoints": [
                     {"x": u, "y": v, "sector": 0, "level": 0, "command": "None"}
-                    for u, v in [turn, (186, 834 + 35 * lane), turn, (x, y)]
+                    for u, v in [turn, (640, 558 + 35 * lane), turn, (x, y)]
                 ]
             }
         )
