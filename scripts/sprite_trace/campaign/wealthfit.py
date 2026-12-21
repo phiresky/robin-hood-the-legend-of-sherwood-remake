@@ -10,12 +10,11 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
-from scipy.spatial.transform import Rotation as Rot
-
 from carryfit import iou, native, rendered, save, subset
 from fastbake import Fast, height
+from PIL import Image
 from roster import source
+from scipy.spatial.transform import Rotation as Rot
 
 IDLE = "WaitingUpright"
 WALK = "WalkingUpright"
@@ -73,7 +72,9 @@ class Arms:
         bind = m.transforms()
         H = self.H = np.ptp(m.skin(bind)[:, 1])
         self.rest = bind[:, :3, 3] / H
-        self.axes = Rot.from_matrix(bind[:, :3, :3]).as_matrix()
+        # Hidden equipment has zero scale. Only joint matrices carry arm rotations.
+        self.axes = np.zeros_like(bind[:, :3, :3])
+        self.axes[m.ids] = Rot.from_matrix(bind[m.ids, :3, :3]).as_matrix()
         self.palm = {}
         for side, h in SIDES:
             j = m.names[side + "Hand"]
