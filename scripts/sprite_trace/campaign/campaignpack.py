@@ -13,6 +13,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from patrol import mission_files
+
 REPO = Path(__file__).resolve().parents[3]
 DATA = Path(os.environ.get("CAST_DATA", REPO / "datadirs/fullgame_gog_hackable/Data"))
 TERRAIN = REPO / "mods/multi-team-demos/Data/Levels/Day"
@@ -86,10 +88,10 @@ def metadata():
         "author": "Character study",
         "page_url": "",
         "uploaded": date.today().strftime("%b %d, %Y"),
-        "map": "Open Battlefield",
-        "description": "Replaces 83 character sprite banks across the campaign. Open CastDrill to try the six heroes together.",
+        "map": "Croisement01",
+        "description": "Replaces 83 character sprite banks across the campaign. Follow the forest patrol in CastPatrol or try six heroes in CastDrill.",
         "tags": ["Hackable", "Sprites"],
-        "hackable_missions": ["CastDrill"],
+        "hackable_missions": ["CastPatrol", "CastDrill"],
     }
     spawns = [
         {
@@ -125,6 +127,9 @@ def metadata():
         ("Data/Configuration/profiles.patch.json", patch),
     ]:
         yield path, (json.dumps(obj, indent=2) + "\n").encode()
+    for path, payload in mission_files():
+        if path != "details.json":
+            yield path, payload
     for filename in ("OpenBattlefield.map", "OpenBattlefield.min.png"):
         yield "Data/Levels/Day/" + filename, (TERRAIN / filename).read_bytes()
 

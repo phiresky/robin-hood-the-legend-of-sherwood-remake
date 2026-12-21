@@ -56,14 +56,25 @@ python "$tools/filmturn.py" Knight03
 python "$tools/reel.py"
 python "$tools/filmcompare.py"
 python "$tools/filmviewer.py"
-python "$tools/showfilm.py" open double faces chapter ui ranks knight end
+python "$tools/showfilm.py" open faces chapter ui knight end
+python "$tools/smooth_story.py" double
+python "$tools/ranks.py"
 ```
 
-The game section drives a dedicated local debug session. Open CastDrill
-with the campaign ZIP enabled, using `--mission CastDrill --start-paused
---http-server 17849` on a fresh game process. Keep the default camera.
-The recorder selects the six heroes, issues two movement commands and
-advances 160 ticks. The film follows the party with two moving crops of the 1280 × 860 captured playfield at half speed.
+The in-game sequence uses the CastPatrol forest ambush. Run a fresh game
+with the campaign ZIP enabled and `--mission CastPatrol --start-paused
+--http-server 17849`. The recorder centers the camera on the road and sends
+the four heroes after six allied soldiers. It saves 110 ticks and the film
+plays each frame twice. Use an empty `film/game/` directory. The original
+convoy stays active.
+
+The hero and military sections play the original sprites above the matching
+models. Their timelines combine actions and transitions. Each clip can be
+retimed to fit the comparison, while looping motions retain the native delays.
+The comparison shows individual characters without other actors or detached
+props. The camera moves through intermediate angles on each frame and the
+sprite switches to the nearest native view. The roster uses longer sequences
+for the fighting units.
 
 ```sh
 python "$tools/filmgame.py" --port 17849

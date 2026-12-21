@@ -44,7 +44,7 @@ class ShowcaseTests(unittest.TestCase):
                 build(models, audit, output, work)
 
     def test_truncated_scene_stops_mux(self):
-        self.assertEqual(sum(frames for _, frames, _ in SCENES), 3600)
+        self.assertEqual(sum(frames for _, frames, _ in SCENES), 4860)
         metadata = {
             "codec_name": "h264",
             "width": 1920,

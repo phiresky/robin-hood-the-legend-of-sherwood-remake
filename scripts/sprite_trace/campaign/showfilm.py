@@ -167,8 +167,8 @@ def turn(n):
 def comparison(bank, width, action=None, directions=None):
     """Frame each track once across the whole motion and all four facings."""
     import numpy as np
-    from film_actions import facings, roster_action
 
+    from film_actions import facings, roster_action
     from roster import source
 
     root = source(bank)
@@ -365,16 +365,11 @@ def ui():
 
 
 def game():
-    # Follow the party into and out of the drill. Skip the turnaround at
-    # the edge of the capture, where the rear rank leaves the frame.
-    for i in [*range(48), *range(118, 150)]:
+    # Follow the patrol down the forest road at half speed.
+    for i in range(110):
         p = Image.open(F / "game" / f"{i:03}.png").convert("RGB")
-        if i < 48:
-            x, y = 380, 262 + 2 * i
-            width, height = 896, 504
-        else:
-            x, y = 468 - 6 * (i - 118), 455 - 6 * (i - 118)
-            width, height = 704, 396
+        width, height = 832, 468
+        x, y = 332 - 3 * i, round(215 + 0.48 * i)
         if x + width > p.width or y + height > p.height:
             raise ValueError(f"Capture {i} is too small for the camera crop")
         im = p.crop((x, y, x + width, y + height)).resize((1920, 1080), 0)
@@ -385,7 +380,7 @@ def game():
             im,
             1854,
             46,
-            "CastDrill     ·     Six playable heroes     /     Half speed",
+            "Forest ambush     ·     Allied patrol     /     Half speed",
             29,
             ivory,
             0,

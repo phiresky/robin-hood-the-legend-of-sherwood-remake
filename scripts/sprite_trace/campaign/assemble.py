@@ -11,12 +11,12 @@ SCENES = [
     ("double", 125, "Two versions of Robin"),
     ("faces", 500, "Portraits and models"),
     ("chapter", 75, "Movement in detail"),
-    ("../Cast", 500, "Walk, run and guard"),
+    ("../Cast", 600, "Signature abilities"),
     ("comparison", 225, "Sprite comparisons"),
     ("ui", 150, "The animation viewer"),
-    ("ranks", 1440, "Campaign roster"),
+    ("ranks", 2540, "Campaign roster"),
     ("knight", 150, "Horse and rider"),
-    ("game", 160, "CastDrill"),
+    ("game", 220, "Forest patrol"),
     ("end", 125, "Credits"),
 ]
 
@@ -92,15 +92,19 @@ def assemble(music, output):
             "-map",
             "0:v:0",
             "-map",
-            "1:a:0",
+            "[score]",
             "-map_metadata",
             "2",
             "-map_chapters",
             "2",
             "-c:v",
             "copy",
-            "-af",
-            f"afade=in:d=1,afade=out:st={seconds - 4}:d=4",
+            "-filter_complex",
+            (
+                "[1:a]asplit=2[first][repeat];"
+                "[first][repeat]acrossfade=d=4,"
+                f"afade=in:d=1,afade=out:st={seconds - 4}:d=4[score]"
+            ),
             "-c:a",
             "aac",
             "-b:a",
