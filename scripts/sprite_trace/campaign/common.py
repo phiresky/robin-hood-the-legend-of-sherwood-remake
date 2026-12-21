@@ -4,7 +4,23 @@
 import json
 from pathlib import Path
 
-from fit import B, J, Rot, a, align, bind, calc, feet, norm, np, pi, rotate, sides, unit
+from fit import (
+    B,
+    J,
+    Rot,
+    a,
+    align,
+    bind,
+    calc,
+    feet,
+    norm,
+    np,
+    pi,
+    rotate,
+    sides,
+    target,
+    unit,
+)
 
 __all__ = [
     "B",
@@ -27,6 +43,7 @@ __all__ = [
     "pi",
     "rotate",
     "sides",
+    "target",
     "unit",
     "walk",
 ]
