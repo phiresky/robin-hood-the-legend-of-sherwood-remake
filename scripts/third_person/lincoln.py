@@ -51,6 +51,11 @@ process.stdout.write(result);
 """
 
 
+def physical_foliage(material):
+    return (material.get("alphaMode") == "MASK"
+            and material.get("extras", {}).get("foliage_physical_opacity", False))
+
+
 class Model:
     """Read editor GLBs, including shared external buffers."""
 
@@ -102,7 +107,7 @@ class Model:
             stream = BytesIO()
             Image.new("RGBA", (1, 1), color).save(stream, "PNG")
             data = stream.getvalue()
-            key = sha256(data).digest(), False
+            key = sha256(data).digest(), False, False
             textures[key] = ((1, 1), data)
             return key
         texture = self.doc["textures"][ref["index"]]
@@ -112,7 +117,7 @@ class Model:
         data = ((self.folder / image["uri"]).read_bytes() if "uri" in image
                 else bytes(self.view(image["bufferView"])))
         mask = m.get("alphaMode") == "MASK"
-        key = sha256(data).digest(), mask
+        key = sha256(data).digest(), mask, physical_foliage(m)
         if key not in textures:
             textures[key] = (Image.open(BytesIO(data)).size, data)
         return key
@@ -178,7 +183,9 @@ def geometry(model, primitive, transform, instances):
         faces = np.cross(b-a, c-a)
         for corner in indices.T:
             np.add.at(normal, corner, faces)
-    if uv is not None:
+    if uv is not None and physical_foliage(model.doc["materials"][primitive["material"]]):
+        vertices[:, 6:] = uv
+    elif uv is not None:
         if uv.min() < -0.001 or uv.max() > 1.001:
             print("UV overhang", model.folder.name, uv.min(), uv.max())
         vertices[:, 6:] = uv.clip(0, 1)
@@ -223,7 +230,7 @@ def courtyard_joinery(asset, textures, chunks):
 
         def timber(x, y, depth, length, thickness, angle=0, shade=1.):
             # Longitudinal grain runs down each beam, including the braces.
-            key = (f"oak-{shade}", False)
+            key = (f"oak-{shade}", False, False)
             if key not in textures:
                 grain = rng.normal(0, 0.13, (64, 1)) + rng.normal(0, 0.06, (64, 256))
                 rgb = (1 + grain[:, :, None]) * [105, 74, 46] * shade
@@ -330,6 +337,31 @@ def collect(map_name):
     return placements, textures
 
 
+def pad_foliage(placements, textures):
+    """Preserve clamp-to-edge sampling without clipping individual leaf UVs."""
+    groups = defaultdict(list)
+    for chunks in placements:
+        for key, vertices, _ in chunks:
+            if key[2]:
+                groups[key].append(vertices[:, 6:])
+    for key, arrays in groups.items():
+        size, data = textures[key]
+        lo = np.minimum(0, np.min([uv.min(0) for uv in arrays], axis=0))
+        hi = np.maximum(1, np.max([uv.max(0) for uv in arrays], axis=0))
+        left, top = np.ceil(-lo * size).astype(int)
+        right, bottom = np.ceil((hi - 1) * size).astype(int)
+        if not (left or top or right or bottom):
+            continue
+        image = np.asarray(Image.open(BytesIO(data)).convert("RGBA"))
+        padded = Image.fromarray(np.pad(
+            image, ((top, bottom), (left, right), (0, 0)), mode="edge"))
+        for uv in arrays:
+            uv[:] = (uv * size + (left, top)) / padded.size
+        stream = BytesIO()
+        padded.save(stream, "PNG", compress_level=1)
+        textures[key] = (padded.size, stream.getvalue())
+
+
 def pack(textures, scale):
     # Height-sorted shelves. Keep the terrain on its own full-resolution page.
     pages, layout = [], {}
@@ -342,7 +374,8 @@ def pack(textures, scale):
             continue
         # Preserve native resolution on doors, props, facades and small roof
         # planes. Only large images share the remainder of the atlas budget.
-        factor = min(1.0 if max(w,h)<=1024 else scale, (LIMIT-2*PAD)/max(w, h))
+        native = max(w, h) <= 1024 or key[2]
+        factor = min(1.0 if native else scale, (LIMIT-2*PAD)/max(w, h))
         tiles.append((max(1, round(h*factor)), max(1, round(w*factor)), key))
     x = y = row = LIMIT
     for h, w, key in sorted(tiles, reverse=True):
@@ -391,6 +424,7 @@ def bake_map(map_name):
     output = OUT / map_name
     output.mkdir(exist_ok=True, parents=True)
     placements, textures = collect(map_name)
+    pad_foliage(placements, textures)
     pages, layout = bake(textures, output)
     count = triangles = 0
     with (output / "world.bin").open("wb") as file:
