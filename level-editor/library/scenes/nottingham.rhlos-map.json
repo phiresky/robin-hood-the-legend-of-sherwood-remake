@@ -1170,6 +1170,664 @@
       "descriptor_sha256": "493fe0e3b5589c9b21adc0f29b3d05171e5583155dd2ac92bd97b8ed2bf02c8b",
       "model": "3d-assets/nottingham-northwest-timber-house-remainder/model.glb",
       "model_sha256": "0e40718f8e8541dfab6aad0c9fbb28a648972243c3bd95f436e7036c131679aa"
+    },
+    {
+      "id": "nottingham-foliage-25",
+      "model": "3d-assets/nottingham/nottingham-foliage-25/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-25/asset.json",
+      "model_sha256": "ac5d1178c23e3882df7c53b74088c84425bc689e41519666a32f7516802ab912",
+      "descriptor_sha256": "03886f3f3b9b033984151650768a7b44bfbe9fe75f619da4ca054b4069e9d75b"
+    },
+    {
+      "id": "nottingham-foliage-160",
+      "model": "3d-assets/nottingham/nottingham-foliage-160/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-160/asset.json",
+      "model_sha256": "3d074ef1c5622108e52c6699cc347be2b8e111659d5682c51c2da5e2fb434227",
+      "descriptor_sha256": "09b5e9c4f160476dc9e77844e03c8172237b08fc9fed442f527a0ae3c2773607"
+    },
+    {
+      "id": "nottingham-foliage-161",
+      "model": "3d-assets/nottingham/nottingham-foliage-161/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-161/asset.json",
+      "model_sha256": "1385336c0ba9359a88c5cc680ba04ec5a2ed40c2bbe9ad6c4fa2df385f577dc2",
+      "descriptor_sha256": "dd6467563a3552b97cfa687299e6e88576377bb3555e177a06ff3d91883194d7"
+    },
+    {
+      "id": "nottingham-foliage-163",
+      "model": "3d-assets/nottingham/nottingham-foliage-163/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-163/asset.json",
+      "model_sha256": "0d428ed738fd59ba55070c5b5a48c278aa72e865e909725822313a7bd9515a32",
+      "descriptor_sha256": "25c4bde6bfac71ffebc25f88bbeeba28fb39258e4c7ae1e3c8e86c417351f010"
+    },
+    {
+      "id": "nottingham-foliage-164",
+      "model": "3d-assets/nottingham/nottingham-foliage-164/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-164/asset.json",
+      "model_sha256": "49624024843175f81ac0e9838bad5b0acd1a1527d98019bc8d7bc5e1548fbf5a",
+      "descriptor_sha256": "b973474fdc936abdd4487fba73b04a2b69a5d7b595c06838a7748cdad0f98420"
+    },
+    {
+      "id": "nottingham-foliage-165",
+      "model": "3d-assets/nottingham/nottingham-foliage-165/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-165/asset.json",
+      "model_sha256": "a0acdcefd7d3fbc5377efc4af1717f69c0ce8d8825368a99e50c44860e417c86",
+      "descriptor_sha256": "4fc488abc86487f712ed877404e4cc92eedbbd2c274a6c7f4fa7b7bd4b324873"
+    },
+    {
+      "id": "nottingham-foliage-166",
+      "model": "3d-assets/nottingham/nottingham-foliage-166/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-166/asset.json",
+      "model_sha256": "dcaeb3b3c476503e8f5e42c442133de43514a5364fdc8a2241498e78fe04953d",
+      "descriptor_sha256": "a0a5a064302414769bd8827579347646d4c6df64f962b2022f8394aa2b17083b"
+    },
+    {
+      "id": "nottingham-foliage-177",
+      "model": "3d-assets/nottingham/nottingham-foliage-177/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-177/asset.json",
+      "model_sha256": "ce36282327d5cba4a01c4d870f81b3aa1c017d715da8694cb83e626ef1234db3",
+      "descriptor_sha256": "b3441049e59e32348c4c5c01c27e50c2e322a341961631f409b01e3938f0de12"
+    },
+    {
+      "id": "nottingham-foliage-178",
+      "model": "3d-assets/nottingham/nottingham-foliage-178/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-178/asset.json",
+      "model_sha256": "8fb7221270760441b1d5f7d62a9df9fa70a517d56b1912b8fed2691b962ea8da",
+      "descriptor_sha256": "b5b85e8a8db8d50669000188fad810b4963ac7c0ec8e1d648869eff670dd202b"
+    },
+    {
+      "id": "nottingham-foliage-179",
+      "model": "3d-assets/nottingham/nottingham-foliage-179/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-179/asset.json",
+      "model_sha256": "7da6cbe466e658d165f14810d88e5680c05a58cea9aea67beb03ceb510f50019",
+      "descriptor_sha256": "650cfea27505f223d4576d7b123efb9bcdc1b8e56e44e7c9f5e8917e760e915a"
+    },
+    {
+      "id": "nottingham-foliage-192",
+      "model": "3d-assets/nottingham/nottingham-foliage-192/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-192/asset.json",
+      "model_sha256": "674f3c32d6da8fb0ba538b8f5e8a9990e51b3b3e74aeaa0197e7a201a2703719",
+      "descriptor_sha256": "4c503d3d97e2be86ec6ccc010bf33a1c616c60f90d4993fcd8c7caa76d88821e"
+    },
+    {
+      "id": "nottingham-foliage-193",
+      "model": "3d-assets/nottingham/nottingham-foliage-193/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-193/asset.json",
+      "model_sha256": "ecbc0eb756510c92d6c88b0fa9e7560fb029e75adf93b9f2fdfa89ac89d49e0c",
+      "descriptor_sha256": "7b302e502f78bbaa13af18661bed43208b9824826845eb32b3f1386fa6a14662"
+    },
+    {
+      "id": "nottingham-foliage-194",
+      "model": "3d-assets/nottingham/nottingham-foliage-194/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-194/asset.json",
+      "model_sha256": "91e921b646c48bdfc736736f81ef9b58c961a1824116c052c5639743eee98a96",
+      "descriptor_sha256": "9088e5e4c15024c21adc68e259993fd2646571999634e8530beaf23767951163"
+    },
+    {
+      "id": "nottingham-foliage-195",
+      "model": "3d-assets/nottingham/nottingham-foliage-195/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-195/asset.json",
+      "model_sha256": "bf4478821ba4b10f2995be0a92968f514f78623536ce0afc7a1622a917dfdd38",
+      "descriptor_sha256": "6ec6a09a62a4016782769c6a901ce69ac2dddb7b333f853842f31e5ae3aec0a9"
+    },
+    {
+      "id": "nottingham-foliage-196",
+      "model": "3d-assets/nottingham/nottingham-foliage-196/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-196/asset.json",
+      "model_sha256": "03b55107bfb2c50115f06f6706cd887a81030d45d164ca5de26d504ba628dd8b",
+      "descriptor_sha256": "f1f55b23687dd4a2bba4129e230a6fa470f11f30b00c2626fa0d38fe48d52ace"
+    },
+    {
+      "id": "nottingham-foliage-197",
+      "model": "3d-assets/nottingham/nottingham-foliage-197/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-197/asset.json",
+      "model_sha256": "f8e9c7837058668687291a4e7309192b1c0ec9d9d5221db8fc2093ef0db02049",
+      "descriptor_sha256": "d83622c51129d2340c2aa6950b20f72f0ffea8d60a9358d251d7342a4831ea10"
+    },
+    {
+      "id": "nottingham-foliage-198",
+      "model": "3d-assets/nottingham/nottingham-foliage-198/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-198/asset.json",
+      "model_sha256": "95ef39afe233712451b798f8165d4c600bcb2e8cb11509f5f836d8b4ce48976f",
+      "descriptor_sha256": "36e6ec088a2cd311c8a085e7963ee176a668b37d262e7e533f95288537140bc1"
+    },
+    {
+      "id": "nottingham-foliage-200",
+      "model": "3d-assets/nottingham/nottingham-foliage-200/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-200/asset.json",
+      "model_sha256": "aba43a37333d5723091a0327fac4d088c46294f040d4cd5017336e5af133aa1b",
+      "descriptor_sha256": "00f0f4eacdd9aa52edad5ec7b39101d2da9beb37fc3062948639a6a9e0ce87d8"
+    },
+    {
+      "id": "nottingham-foliage-204",
+      "model": "3d-assets/nottingham/nottingham-foliage-204/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-204/asset.json",
+      "model_sha256": "89d32438de494515ba54005077dd696934d15e4a4335a1f486d5e237ea9b271f",
+      "descriptor_sha256": "6041c02f0bc5ef2bb4a4d513fdf2f2ef2aff5c3ac977771834004c36e4589ff1"
+    },
+    {
+      "id": "nottingham-foliage-216",
+      "model": "3d-assets/nottingham/nottingham-foliage-216/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-216/asset.json",
+      "model_sha256": "b0e827e60c551e07765dd85b47dd62e3dce7bb84f50c7e495f899f14d00c2123",
+      "descriptor_sha256": "dc37221a8983c20be3be1ecacbcf32da86f2bdb3a57267529ce01adc732eadd3"
+    },
+    {
+      "id": "nottingham-foliage-218",
+      "model": "3d-assets/nottingham/nottingham-foliage-218/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-218/asset.json",
+      "model_sha256": "1123c0a66a5933cfd925f43e5e03c0bea9819dd39060669e968db7c6d1316538",
+      "descriptor_sha256": "db4982d479f6c145e6c34cb2acb96cdebf07cc66c345f2581ef70eba817d20b0"
+    },
+    {
+      "id": "nottingham-foliage-219",
+      "model": "3d-assets/nottingham/nottingham-foliage-219/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-219/asset.json",
+      "model_sha256": "00b900193e601038e931cb98f6ee79098111d7038e210a9803c9f71df085fa32",
+      "descriptor_sha256": "c88d84fb47c496a281f249ef820435ff22cdfafe9d2640f26ac051b52663d2a0"
+    },
+    {
+      "id": "nottingham-foliage-220",
+      "model": "3d-assets/nottingham/nottingham-foliage-220/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-220/asset.json",
+      "model_sha256": "5ddc44428e2fbbdaebf953e08835de9cc9c52695a4284bc788f80c0413764294",
+      "descriptor_sha256": "1acffa4483a6a54d72889435103809d7f0202de79bcfbc5873830a87a15c55a2"
+    },
+    {
+      "id": "nottingham-foliage-221",
+      "model": "3d-assets/nottingham/nottingham-foliage-221/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-221/asset.json",
+      "model_sha256": "dc7e7d80bbabe46d5d6d20b8a8d16f7de7e62f72d77095ed16fc00918fc751ea",
+      "descriptor_sha256": "7ff377264f17ac8f730197a876794e8aa5a9b67d9533740b0be8d2742da8cd6e"
+    },
+    {
+      "id": "nottingham-foliage-231",
+      "model": "3d-assets/nottingham/nottingham-foliage-231/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-231/asset.json",
+      "model_sha256": "36bd30533c8004a8cd5333b9babc4e913c0993201a59992a56ee4cb06e4b684a",
+      "descriptor_sha256": "d23883cac1383b16dd92cdc5f7ccff57f50346bb27f0db86f2972971a5be6c53"
+    },
+    {
+      "id": "nottingham-foliage-232",
+      "model": "3d-assets/nottingham/nottingham-foliage-232/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-232/asset.json",
+      "model_sha256": "cd46ef2809589e154f626d4bbee46bb00eebf986a3db778c42c1721b60a3b8e8",
+      "descriptor_sha256": "b75abee6fb735b18e23555bb6cf3d404b1f01e4931fa94da4ea27c56b0b730c5"
+    },
+    {
+      "id": "nottingham-foliage-233",
+      "model": "3d-assets/nottingham/nottingham-foliage-233/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-233/asset.json",
+      "model_sha256": "5086e12c71e7d58c64765e219cd67dfdf7741f9bab902f89ee5e6c64f85cd066",
+      "descriptor_sha256": "455ec724bc0d42266ff8d58c54ebb856fa8a144f8849d1be31e8a47a6f461394"
+    },
+    {
+      "id": "nottingham-foliage-234",
+      "model": "3d-assets/nottingham/nottingham-foliage-234/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-234/asset.json",
+      "model_sha256": "a2efb3a95f7bb8376d9bc78f839391f02614b8d36139ff505ee11da9144608ad",
+      "descriptor_sha256": "4ac8e4253a7741558c99c8f9de59b95d8456c0044b640e027a9f02097833d77a"
+    },
+    {
+      "id": "nottingham-foliage-239",
+      "model": "3d-assets/nottingham/nottingham-foliage-239/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-239/asset.json",
+      "model_sha256": "7b079a5e41092205fd8b584c3d7fc98039aee36ec12e4258e9f8d84f67491469",
+      "descriptor_sha256": "d863f2b71c43a7b64531d3ea6a271b6870d9cb448c310fa2f90068cbbbc6bfb1"
+    },
+    {
+      "id": "nottingham-foliage-244",
+      "model": "3d-assets/nottingham/nottingham-foliage-244/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-244/asset.json",
+      "model_sha256": "2154132963f3e241b0d4ac1472aa6875e0dde37bfec15ac3e273ba38a7417436",
+      "descriptor_sha256": "982106fa780fdb273c972e552d324ab0143bce45ff1e43bf5062de0b90b74304"
+    },
+    {
+      "id": "nottingham-foliage-245",
+      "model": "3d-assets/nottingham/nottingham-foliage-245/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-245/asset.json",
+      "model_sha256": "39a7da2476b52206a1332811f8c4b51ff5bb8eb2d6744a00b3aa7da1a0ecc699",
+      "descriptor_sha256": "1e32c8ddb8b81b15e04a4b965a2d7d3cbd40d1ee856f54bb3a23150ab50360d2"
+    },
+    {
+      "id": "nottingham-foliage-246",
+      "model": "3d-assets/nottingham/nottingham-foliage-246/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-246/asset.json",
+      "model_sha256": "67c474927618eecfa4c5dfa87d49ecac676c3f2b48fd0553986040b7843647f0",
+      "descriptor_sha256": "d04fca9dd112bb334ad026cdf7fd8439304c3136c9671192b86ee384328fd077"
+    },
+    {
+      "id": "nottingham-foliage-247",
+      "model": "3d-assets/nottingham/nottingham-foliage-247/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-247/asset.json",
+      "model_sha256": "b7a487f832fed78cdde601f249e846702eec490adbd9e4c15b75907c35a57988",
+      "descriptor_sha256": "12a7be685196f436b4ceb200412d892962827c6427dfdd244a9b2aea40eba00c"
+    },
+    {
+      "id": "nottingham-foliage-248",
+      "model": "3d-assets/nottingham/nottingham-foliage-248/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-248/asset.json",
+      "model_sha256": "06a1f32dee57d95487896d8c8debee3795edd86a1da5629e13da4da3c8ebea6c",
+      "descriptor_sha256": "1bce01490d4a171a203411658c11b164328d361002630bd29d756335e6dc18a1"
+    },
+    {
+      "id": "nottingham-foliage-254",
+      "model": "3d-assets/nottingham/nottingham-foliage-254/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-254/asset.json",
+      "model_sha256": "e994391dea22e32ee7dbc1a231d60c63e068921cc7dee8f1c25bec66889ff08e",
+      "descriptor_sha256": "d203cbab4c0213a7de72f6567376091758fbe4189b7ebb6fcf7bc8fd634ce245"
+    },
+    {
+      "id": "nottingham-foliage-255",
+      "model": "3d-assets/nottingham/nottingham-foliage-255/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-255/asset.json",
+      "model_sha256": "ffafc63a2a2928fa625ae9531d1ff39acc24eef52a20edf5dde4514813ad034a",
+      "descriptor_sha256": "b34135e3b302c674e7e5ff62c8a32bf8db28333d3e1479e9f8cb6839325a0b04"
+    },
+    {
+      "id": "nottingham-foliage-256",
+      "model": "3d-assets/nottingham/nottingham-foliage-256/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-256/asset.json",
+      "model_sha256": "4a18b34e00e111e72a250ae7a16c1d9468f3b6066bdd9ef1e20cdd6e22acebd2",
+      "descriptor_sha256": "ed668b7d5890b3d1e72b59119f4bc5a5462d83cad7e46c844dc1d961d2533131"
+    },
+    {
+      "id": "nottingham-foliage-257",
+      "model": "3d-assets/nottingham/nottingham-foliage-257/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-257/asset.json",
+      "model_sha256": "cba3c0fb9939e125fac75d8a2ff4861b1a530606e33326128fa3c416fe148628",
+      "descriptor_sha256": "44ed4e98f07bf50d2fc58e9b01d75bbe74b3ae67d9765e5f5d1c4adab254da29"
+    },
+    {
+      "id": "nottingham-foliage-259",
+      "model": "3d-assets/nottingham/nottingham-foliage-259/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-259/asset.json",
+      "model_sha256": "aa8d9855d216a68cf4b74d75faadd2747248febe36e09ecd2278e48985894626",
+      "descriptor_sha256": "0db6c1d9bedb9f3dce73dad102574db830bc433d9208ce31adf6b56ce9f98238"
+    },
+    {
+      "id": "nottingham-foliage-267",
+      "model": "3d-assets/nottingham/nottingham-foliage-267/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-267/asset.json",
+      "model_sha256": "77ed57f7e16401096c7b5a3b2992d335de347d68317b1976cf01407cb5849686",
+      "descriptor_sha256": "e82d752ef0a6e0b5fcb36f7da479e67f215c8104dcae5acea0ac6c7c91626801"
+    },
+    {
+      "id": "nottingham-foliage-268",
+      "model": "3d-assets/nottingham/nottingham-foliage-268/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-268/asset.json",
+      "model_sha256": "08bdf2f34e781ea545a5e5427e9ea5fb763933f8cabfaade21522629fd8cec00",
+      "descriptor_sha256": "c26154bdcb0c31b1359a662d789d88cf4abe6681e78761f86af47497fb65607d"
+    },
+    {
+      "id": "nottingham-foliage-272",
+      "model": "3d-assets/nottingham/nottingham-foliage-272/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-272/asset.json",
+      "model_sha256": "ad946a3b9f50562a59f7d311299965fa7770a541531bad7ce18c1d8fa4f32e25",
+      "descriptor_sha256": "7318bd0f9eedeadcf12ac310bd81c02e00eb8312a3e4dddbcee204f90958ea01"
+    },
+    {
+      "id": "nottingham-foliage-273",
+      "model": "3d-assets/nottingham/nottingham-foliage-273/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-273/asset.json",
+      "model_sha256": "3343c0198c61f459f45a3228737f2099b69f576d81c70d0083f24cfef5070004",
+      "descriptor_sha256": "efd0d8b20f91128304bb3c36d45e77cc6d7d8f444a0af111a0ec60f02b4f48c0"
+    },
+    {
+      "id": "nottingham-foliage-274",
+      "model": "3d-assets/nottingham/nottingham-foliage-274/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-274/asset.json",
+      "model_sha256": "6e00af33618fd09c56d3a944c550e1b0ca34d822803d2b5fedb12778a83d2109",
+      "descriptor_sha256": "e37648c76e77edcaeaccf3a1f5ae534dc45c52e0851d2d2abf762dc88456a12c"
+    },
+    {
+      "id": "nottingham-foliage-350",
+      "model": "3d-assets/nottingham/nottingham-foliage-350/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-350/asset.json",
+      "model_sha256": "37935dde89028e265171b572d11b8c3b2db4b4dbf15378b0a355a9e891370ad5",
+      "descriptor_sha256": "518addecdb23eae5b254e4beba32b4a6e6fab06dc2e7f7438c5446f4d3e608bd"
+    },
+    {
+      "id": "nottingham-foliage-351",
+      "model": "3d-assets/nottingham/nottingham-foliage-351/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-351/asset.json",
+      "model_sha256": "fc01a37431e2b8189c8f45904bc149057f6f45c0d6495873aeedeb8c5d0f827b",
+      "descriptor_sha256": "51044d1e8eae7f7157e0346a5b706c5d86d6deb8e8dab630bcce1171e194d04c"
+    },
+    {
+      "id": "nottingham-foliage-358",
+      "model": "3d-assets/nottingham/nottingham-foliage-358/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-358/asset.json",
+      "model_sha256": "bfcabdef593af5dccbb09505249c39c1f5f1f56c84bce526f4b7e58ef59f5bb9",
+      "descriptor_sha256": "092c18ae8cc2c8c0a5d919ecf9e1ee1b8f745ee6511f741dbc7ecd44dcef74ab"
+    },
+    {
+      "id": "nottingham-foliage-409",
+      "model": "3d-assets/nottingham/nottingham-foliage-409/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-409/asset.json",
+      "model_sha256": "e7f82423691b9de199215c5b32aeebcd064e8e5fe08b0dcb6aeb5bbecf0edca4",
+      "descriptor_sha256": "fe6d0120d314f1f075b71a4a4017cb234c8e497db7f6a46ebd954c31c17998db"
+    },
+    {
+      "id": "nottingham-foliage-411",
+      "model": "3d-assets/nottingham/nottingham-foliage-411/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-411/asset.json",
+      "model_sha256": "99758a1eb6ec457fd96bbe42f4c4cff21b09aeb0f3ae2bc50cfc5e117d759957",
+      "descriptor_sha256": "54143fe57260845723e8d0731c4b4b8e0f7b0d0ad36015f595b554879af8963f"
+    },
+    {
+      "id": "nottingham-foliage-416",
+      "model": "3d-assets/nottingham/nottingham-foliage-416/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-416/asset.json",
+      "model_sha256": "dbcd63b55e41373d141a8ff9f214b6ddd009cf0d69b6878ea62341337e87736d",
+      "descriptor_sha256": "3fc04f5bc1297cc05c8da90470d2b0dadecbb498d8d8f624d2a57bcbb9e29c8b"
+    },
+    {
+      "id": "nottingham-foliage-417",
+      "model": "3d-assets/nottingham/nottingham-foliage-417/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-417/asset.json",
+      "model_sha256": "68579a8958b517528b4ac9adbbc043714a4aa32074246a0f5e3943d47d8b9da6",
+      "descriptor_sha256": "40a05ef7b5fdd9ab19e406a165ab6a71f4a4433d96fe7cce11c4cc7a485b13f1"
+    },
+    {
+      "id": "nottingham-foliage-420",
+      "model": "3d-assets/nottingham/nottingham-foliage-420/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-420/asset.json",
+      "model_sha256": "c53446992feb74bc60ea88e80d9fa0bac7fd79760d088c99943da88a397711be",
+      "descriptor_sha256": "dfbe882331535765c95274a38367d594f1e7e05de2e85e0bdaee8ed0ddbd7cd2"
+    },
+    {
+      "id": "nottingham-foliage-421",
+      "model": "3d-assets/nottingham/nottingham-foliage-421/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-421/asset.json",
+      "model_sha256": "a0ead9bbfcea4a3edb139399735546b45e41fa2e1283c9462cd53c92756bb758",
+      "descriptor_sha256": "f9895eee03fd8ca406293a3d49a0b87e3deb245f1d45dc261b75cd4b1ca02182"
+    },
+    {
+      "id": "nottingham-foliage-423",
+      "model": "3d-assets/nottingham/nottingham-foliage-423/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-423/asset.json",
+      "model_sha256": "7d6d33ae877f7a98c7349dd2f5039be0839de23c041da2aca684cf2b89dc107c",
+      "descriptor_sha256": "fcda0ee79b0f9775f93ee1995c4589698df2b17220f43db0ee5ab2caadd2b767"
+    },
+    {
+      "id": "nottingham-foliage-472",
+      "model": "3d-assets/nottingham/nottingham-foliage-472/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-472/asset.json",
+      "model_sha256": "7075853381d81dab4a59510ae3155dd13f03f1192ec07cdaac0e539108b5ed37",
+      "descriptor_sha256": "4ced1bb153b60b9a24789604c84be987a8f2d634af65ef28843e0ae84f99f27a"
+    },
+    {
+      "id": "nottingham-foliage-475",
+      "model": "3d-assets/nottingham/nottingham-foliage-475/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-475/asset.json",
+      "model_sha256": "b893e8cd7d5589476f02b814f43c7abf2c00c8c9d261dad8511abb1bbd46c2b2",
+      "descriptor_sha256": "a5c994c8c58d48394f75d8f0dab2f11ebd0a9b9fdf69bcc326667989aaa72944"
+    },
+    {
+      "id": "nottingham-foliage-476",
+      "model": "3d-assets/nottingham/nottingham-foliage-476/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-476/asset.json",
+      "model_sha256": "97fbc321839b46a3e98f1edd130295d9a1af8e1ae61f6af1c0247a4e54e8be95",
+      "descriptor_sha256": "138ee087d024413afe3d449bfdde1c7bfc1ad6b10b9a37de3e332f9702bf9f99"
+    },
+    {
+      "id": "nottingham-foliage-477",
+      "model": "3d-assets/nottingham/nottingham-foliage-477/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-477/asset.json",
+      "model_sha256": "b4dcb73c2b71875444937d83a31312786bbcaaf27d57258e4ab65352b61eeae4",
+      "descriptor_sha256": "8a433d2075df5f359220946992b77eca8e419f2557c70359ebcff1e2e8780162"
+    },
+    {
+      "id": "nottingham-foliage-478",
+      "model": "3d-assets/nottingham/nottingham-foliage-478/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-478/asset.json",
+      "model_sha256": "195df4e7e92a4d45bf3fc183b01729b63c352e4d3956640936c9493ab2a8d6d2",
+      "descriptor_sha256": "9cfbc69bb0d1ce520eafb7d21b3b115f44018b010c1e1b7963b7e0b6f28930b0"
+    },
+    {
+      "id": "nottingham-foliage-479",
+      "model": "3d-assets/nottingham/nottingham-foliage-479/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-479/asset.json",
+      "model_sha256": "447489ad7382ff59941938cdc549a6c841c3ccfe913d2c0f93f3cf856bcedc93",
+      "descriptor_sha256": "8efed4d4c25c4c2920532f2c1fe2a72fd35496dff1d2c922949dc732cbc2b89d"
+    },
+    {
+      "id": "nottingham-foliage-480",
+      "model": "3d-assets/nottingham/nottingham-foliage-480/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-480/asset.json",
+      "model_sha256": "c8abbf9f91d0c708e8e70337266cc5f03d2f0b2b03cf4e379fe2ee61b06e9c34",
+      "descriptor_sha256": "6cb7b4d2e82c01971a92558b6ae538ac79ef2bf52ee20531e2763f0f77fd6524"
+    },
+    {
+      "id": "nottingham-foliage-481",
+      "model": "3d-assets/nottingham/nottingham-foliage-481/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-481/asset.json",
+      "model_sha256": "f4881c4e63b8de3b112beec77407b0bf71a5f896655ead6499f03f59818ca567",
+      "descriptor_sha256": "3c1da340d7b3f9ec45962886cf7e16a991a4f0645c49e2790a29fe7d2184dff3"
+    },
+    {
+      "id": "nottingham-foliage-482",
+      "model": "3d-assets/nottingham/nottingham-foliage-482/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-482/asset.json",
+      "model_sha256": "f6c843edad04343d82f56bff3eb64396d676ff7a9fa06903ab3c0b34f64a1288",
+      "descriptor_sha256": "48988caf2b83149ca8b4b61a01b619729bc405123a57da4655c006d1e29f580f"
+    },
+    {
+      "id": "nottingham-foliage-483",
+      "model": "3d-assets/nottingham/nottingham-foliage-483/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-483/asset.json",
+      "model_sha256": "a4e885051126d13128b824882deda7ebace6827bd120e83378f2cb2a7bf4884f",
+      "descriptor_sha256": "0515ff0f137f6b58f4c4b83d7a5d5262be359df9a2af9fec0c58289b6ae10c6d"
+    },
+    {
+      "id": "nottingham-foliage-485",
+      "model": "3d-assets/nottingham/nottingham-foliage-485/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-485/asset.json",
+      "model_sha256": "d0de466fd51f45ac56250a6bca164216f2c7c4d97fff0db62d756aebff8f65b2",
+      "descriptor_sha256": "00020df7f5f9a6efc059683eacc51b667c2b8bc93019e9e2858468be637e1790"
+    },
+    {
+      "id": "nottingham-foliage-487",
+      "model": "3d-assets/nottingham/nottingham-foliage-487/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-487/asset.json",
+      "model_sha256": "e8707163c490eead11890306cd3918114471f2c82a3e7ec8a0ed078dc44ea493",
+      "descriptor_sha256": "93916414659b79750781b2e962158721eac529c0b6cc6d0e4f21b19d0d4991b6"
+    },
+    {
+      "id": "nottingham-foliage-488",
+      "model": "3d-assets/nottingham/nottingham-foliage-488/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-488/asset.json",
+      "model_sha256": "81584abb05dc2a2155f832d7e94f987844d1019c79d1d331496cac14d40f820a",
+      "descriptor_sha256": "bd918b192255646902a49dbad74f9b1d31addf588151dcecff79d42b473b6833"
+    },
+    {
+      "id": "nottingham-foliage-489",
+      "model": "3d-assets/nottingham/nottingham-foliage-489/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-489/asset.json",
+      "model_sha256": "9e859556e63338de2f7eee337b238afccf939a2b8915a6a47db12c2977f40cb5",
+      "descriptor_sha256": "77be399568777c064506e484de93181a8dd78922ae7db8a3ee94c23de8d1034a"
+    },
+    {
+      "id": "nottingham-foliage-490",
+      "model": "3d-assets/nottingham/nottingham-foliage-490/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-490/asset.json",
+      "model_sha256": "1657101ea04c71c64c378737ff6adef880cc89d76d65059981141c715d74acf2",
+      "descriptor_sha256": "84b8f09328154d017f72494b5535546876141bdf48ce2602cbadaef990f04b15"
+    },
+    {
+      "id": "nottingham-foliage-491",
+      "model": "3d-assets/nottingham/nottingham-foliage-491/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-491/asset.json",
+      "model_sha256": "116dd5d74f26eee9f02b9d9469f537e937fd8302e6e634da0a5a94c8ee7890af",
+      "descriptor_sha256": "7173ae24a9c4892ad1d801f6dec7fbac664ce1d4beb2fb8464368b3c76b72ada"
+    },
+    {
+      "id": "nottingham-foliage-492",
+      "model": "3d-assets/nottingham/nottingham-foliage-492/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-492/asset.json",
+      "model_sha256": "099783ecd8d65c9e15fbbdd6806eb98846a139a3ba07f38840b8a46363f2d3c2",
+      "descriptor_sha256": "3296fc1a098b66aa873a8a0cbddc43325bc7794d810873da65b643e3270d4177"
+    },
+    {
+      "id": "nottingham-foliage-493",
+      "model": "3d-assets/nottingham/nottingham-foliage-493/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-493/asset.json",
+      "model_sha256": "3966f254f97934a48951de6230c978eb990dd7d7394889d5376d92b4e4ba48f0",
+      "descriptor_sha256": "34ef4574c2be3adc52bcf2491868149a8e40de3227eac090e58da13ff1ebcc57"
+    },
+    {
+      "id": "nottingham-foliage-494",
+      "model": "3d-assets/nottingham/nottingham-foliage-494/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-494/asset.json",
+      "model_sha256": "44cd5bbff09304ee734a4aacf3ffb8fb627256a22fd95923cb2bfdfacb57aef9",
+      "descriptor_sha256": "ac60b3b5f99dbd097e551e1a83b1902a2e9f7b933abead01cf273abceee7189c"
+    },
+    {
+      "id": "nottingham-foliage-495",
+      "model": "3d-assets/nottingham/nottingham-foliage-495/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-495/asset.json",
+      "model_sha256": "34643f0c4ff740ed3056037a94f10fbdc7892db050835745957d6bc8f1eed52d",
+      "descriptor_sha256": "391547734549b5d775d3c0350fd218fa6303638d9e3852b6fb010a2ad9006d2c"
+    },
+    {
+      "id": "nottingham-foliage-496",
+      "model": "3d-assets/nottingham/nottingham-foliage-496/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-496/asset.json",
+      "model_sha256": "91ddb41849e8be4c6bf6a4d2d4075d5abd4bdd6501edfe8a3cd1e0c540c2f42e",
+      "descriptor_sha256": "a5ac0e38b3ec0ff855676392bc281c97d629674a2d59d8a32d62cbe42ed28c45"
+    },
+    {
+      "id": "nottingham-foliage-497",
+      "model": "3d-assets/nottingham/nottingham-foliage-497/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-497/asset.json",
+      "model_sha256": "84be8c40a055c2b5669dde9f3d44bc402609b9fc8c9b5819a887fe2b512d2d4b",
+      "descriptor_sha256": "2973f3b3ec2b38523fb43f6efd83137ffd7f7eb7b6902bbf783ef60dd18dbf91"
+    },
+    {
+      "id": "nottingham-foliage-498",
+      "model": "3d-assets/nottingham/nottingham-foliage-498/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-498/asset.json",
+      "model_sha256": "43df953e2b3159be38fba7a61ec68634c41161c8bddf4a27b78dbd07165c94f5",
+      "descriptor_sha256": "c98a5039237b53e7f443d372a44e6accf8eb45841bc64a07274d7f7e07c34e58"
+    },
+    {
+      "id": "nottingham-foliage-500",
+      "model": "3d-assets/nottingham/nottingham-foliage-500/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-500/asset.json",
+      "model_sha256": "1733c7f0f6f97a94c8b9fd51d75e1ce629c67411eca0ec24ca86fae59fd0ebaa",
+      "descriptor_sha256": "d2041fc4ee240aaae8953e355e8dac6d4f81a0fb2f4b431a6f45392a8d1a9ad4"
+    },
+    {
+      "id": "nottingham-foliage-15",
+      "model": "3d-assets/nottingham/nottingham-foliage-15/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-15/asset.json",
+      "model_sha256": "8064a6035b646f9315c931e81424786b46fc9824f4f6a0332fece939f86597e9",
+      "descriptor_sha256": "2174bab0f2fe6c9af2fc9a01a7cd2b6c2bf4546ff8eb6429b6ff6243f1da833d"
+    },
+    {
+      "id": "nottingham-foliage-76",
+      "model": "3d-assets/nottingham/nottingham-foliage-76/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-76/asset.json",
+      "model_sha256": "dfc71ea44b136cf3a9a0a8a4066e5fa4c52c91ccb5c5a7c250ace6df8d2e8769",
+      "descriptor_sha256": "ca066d3052eedf62382a35d8423fd69b818f5c99fef531153a6cf4370fd1c011"
+    },
+    {
+      "id": "nottingham-foliage-150",
+      "model": "3d-assets/nottingham/nottingham-foliage-150/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-150/asset.json",
+      "model_sha256": "ca55deff05a3d5ee80de274475d8160d18e0b9ea0ab4fdb68f4e7e932fba9fa8",
+      "descriptor_sha256": "1f97a72109e4cd3f2a9a2ec7587d16b19b65d957d581d5b5c03db90ffd8f3f23"
+    },
+    {
+      "id": "nottingham-foliage-152",
+      "model": "3d-assets/nottingham/nottingham-foliage-152/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-152/asset.json",
+      "model_sha256": "b6321e745aac60e97636298aa1cdbae51aa25e975c5c0ce5763d58cd961ea559",
+      "descriptor_sha256": "18ddba27330b48c0cfec9439efc280b00f3b4a4c608114f315de5168237016ad"
+    },
+    {
+      "id": "nottingham-foliage-159",
+      "model": "3d-assets/nottingham/nottingham-foliage-159/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-159/asset.json",
+      "model_sha256": "0142bc30fe3642ed6ade92d7e2d5d2dd3a2e2b7dfa065cda06c47ef50ef15a48",
+      "descriptor_sha256": "dd450af44cb4843e500fb6f86a8f7ba9699087f732d23ab0c9d721c76ac628fa"
+    },
+    {
+      "id": "nottingham-foliage-162",
+      "model": "3d-assets/nottingham/nottingham-foliage-162/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-162/asset.json",
+      "model_sha256": "d1f0d8c1c6c9ec0dfd836dcb86e30279d8b0cc49619bbc698e3272b1c0a33bdb",
+      "descriptor_sha256": "b3776557244f2a60bda76275d959f1690b019733926329f79b59419e8e592f4f"
+    },
+    {
+      "id": "nottingham-foliage-176",
+      "model": "3d-assets/nottingham/nottingham-foliage-176/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-176/asset.json",
+      "model_sha256": "16559f4058b3dda52fbe3ee85abde0e350df66b33a23e0838ded395d45ca0382",
+      "descriptor_sha256": "aa034516346b536d14133386f3b6df7c198c5dc94f7f8998af6e7256d87631e9"
+    },
+    {
+      "id": "nottingham-foliage-199",
+      "model": "3d-assets/nottingham/nottingham-foliage-199/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-199/asset.json",
+      "model_sha256": "8cd9d48f9a28d85ff45d1ba7b7a8b5283aedfc9a45e05c724d1dcb1ceb8c6733",
+      "descriptor_sha256": "a8dd4ffb0d5f0d9b3326665cb4bb0c46a7883dd5944d7f72c78c3e1b1ffcf3c6"
+    },
+    {
+      "id": "nottingham-foliage-226",
+      "model": "3d-assets/nottingham/nottingham-foliage-226/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-226/asset.json",
+      "model_sha256": "537e18282c4ab17452a951e238d6ee4ecbfffa679e564b68d5347b1e698a081d",
+      "descriptor_sha256": "9b67ac6e893f24e5f5b744e1041762a3b57b9ad0dcc9468e4b183baec8eb4b81"
+    },
+    {
+      "id": "nottingham-foliage-241",
+      "model": "3d-assets/nottingham/nottingham-foliage-241/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-241/asset.json",
+      "model_sha256": "456f83e70476c01aa4e00b5933c65dcc29663c63b01716270db8bed631640189",
+      "descriptor_sha256": "aa6f69afc5439a2692a3b2d2b79c76018a49a6686023ccfd7b76e62d8e707aed"
+    },
+    {
+      "id": "nottingham-foliage-269",
+      "model": "3d-assets/nottingham/nottingham-foliage-269/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-269/asset.json",
+      "model_sha256": "aac0f665057cdfb172c8f4490d15aabdf08fe3970181d5c371105b34bab678ce",
+      "descriptor_sha256": "12d8f51671bd9475f5aa6c1c5fbe9b768def125eeab5d6f4c6bb1ec968c05f2d"
+    },
+    {
+      "id": "nottingham-foliage-412",
+      "model": "3d-assets/nottingham/nottingham-foliage-412/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-412/asset.json",
+      "model_sha256": "7c94e4444f78a69d22acf5b88013fe1f379532d79b8508ccab5a86e1010778f1",
+      "descriptor_sha256": "1801263d98e9dfb8063d4533dd2a30c5ce510b3162d823ed0787d8dac27682a9"
+    },
+    {
+      "id": "nottingham-foliage-414",
+      "model": "3d-assets/nottingham/nottingham-foliage-414/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-414/asset.json",
+      "model_sha256": "766fa0b5ae0acf7713e25ba228ab07262f6843ee16a9d45ea97e7d2904acd12e",
+      "descriptor_sha256": "fea1fd38324bf27391b75c04eede39b45837470612b4a6e32b05c9a30968b123"
+    },
+    {
+      "id": "nottingham-foliage-415",
+      "model": "3d-assets/nottingham/nottingham-foliage-415/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-415/asset.json",
+      "model_sha256": "7f564eedd3c32a03a34b044c940f4f69b5b16f4b6e7499086d8d6ade5ffa810c",
+      "descriptor_sha256": "241db0412c916f47ab4154e9e0f302fbd9d0e37e27d133e6c0484db24b1c4483"
+    },
+    {
+      "id": "nottingham-foliage-471",
+      "model": "3d-assets/nottingham/nottingham-foliage-471/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-471/asset.json",
+      "model_sha256": "6a3665718963e1ecc4017e1aaf12bbb88f096fdb0aa718fe4517f10c6842e8bc",
+      "descriptor_sha256": "cb83cf9bd0f43bd4132cd183a74d033eb67f36c6a1de443add25598cf80ec097"
+    },
+    {
+      "id": "nottingham-foliage-499",
+      "model": "3d-assets/nottingham/nottingham-foliage-499/model.glb",
+      "descriptor": "3d-assets/nottingham/nottingham-foliage-499/asset.json",
+      "model_sha256": "eaa876bc709c66e020a4ff87cd658bb4d96d88a158df84e1f4d384b16ae24a51",
+      "descriptor_sha256": "7ea0f4d192681d36d39fa4ab25aae69fdc53d1bde4e1e4034e17ed50c64d8c71"
     }
   ],
   "sceneMetadata": {
@@ -1185,7 +1843,7 @@
       "transform": {
         "dx": 1052.0352783203125,
         "dy": 1705.611873075913,
-        "dz": -0.000028290499051914395,
+        "dz": -2.8290499051914395e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1211,7 +1869,7 @@
       "transform": {
         "dx": 1348.1500244140625,
         "dy": 1284.7050721776238,
-        "dz": -0.00001793157981475585,
+        "dz": -1.793157981475585e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1237,7 +1895,7 @@
       "transform": {
         "dx": 487.93402099609375,
         "dy": 1546.4626163187531,
-        "dz": -0.00004776391307951864,
+        "dz": -4.776391307951864e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1328,7 +1986,7 @@
       "transform": {
         "dx": 1376.179931640625,
         "dy": 1154.7344161201786,
-        "dz": -0.00002016864958672605,
+        "dz": -2.016864958672605e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1372,7 +2030,7 @@
       "transform": {
         "dx": 1042.680908203125,
         "dy": 1555.1336188859634,
-        "dz": -0.000014829077423909,
+        "dz": -1.4829077423909e-05,
         "rot_deg": 0
       },
       "patches": {
@@ -1390,7 +2048,7 @@
       "transform": {
         "dx": 811.1276245117188,
         "dy": 1613.5661582059877,
-        "dz": -0.00001554393368343398,
+        "dz": -1.554393368343398e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1468,7 +2126,7 @@
       "transform": {
         "dx": 979.4969482421875,
         "dy": 1832.2493162636163,
-        "dz": -0.000005809133906609081,
+        "dz": -5.809133906609081e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -1494,7 +2152,7 @@
       "transform": {
         "dx": 177.56369018554688,
         "dy": 1257.2386587550734,
-        "dz": -0.000019180033299583085,
+        "dz": -1.9180033299583085e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1507,7 +2165,7 @@
       "transform": {
         "dx": 429,
         "dy": 2200.9980503476386,
-        "dz": -0.000028838424395008032,
+        "dz": -2.8838424395008032e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1520,7 +2178,7 @@
       "transform": {
         "dx": 236.8092041015625,
         "dy": 1353.140750939616,
-        "dz": -0.000018962560603255358,
+        "dz": -1.8962560603255358e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1577,7 +2235,7 @@
       "transform": {
         "dx": 2130.19873046875,
         "dy": 926.5745038315788,
-        "dz": -0.00002373374038616696,
+        "dz": -2.373374038616696e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1590,7 +2248,7 @@
       "transform": {
         "dx": 2255.5517578125,
         "dy": 917.7953955493141,
-        "dz": -0.0000029373833495438647,
+        "dz": -2.9373833495438647e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -1603,7 +2261,7 @@
       "transform": {
         "dx": 2148.89111328125,
         "dy": 1549.4484065472388,
-        "dz": -0.000013551753139339069,
+        "dz": -1.3551753139339069e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1616,7 +2274,7 @@
       "transform": {
         "dx": 2185.1103515625,
         "dy": 1409.430780621903,
-        "dz": -0.000021817050665676717,
+        "dz": -2.1817050665676717e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1629,7 +2287,7 @@
       "transform": {
         "dx": 2054.741455078125,
         "dy": 2645.9568324791358,
-        "dz": -0.000011971345058626364,
+        "dz": -1.1971345058626364e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1642,7 +2300,7 @@
       "transform": {
         "dx": 2140.996826171875,
         "dy": 2535.000319306713,
-        "dz": -0.000008315982349007319,
+        "dz": -8.315982349007319e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -1655,7 +2313,7 @@
       "transform": {
         "dx": 2125.5146484375,
         "dy": 2523.3755941389286,
-        "dz": -0.000014632274408321917,
+        "dz": -1.4632274408321917e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1681,7 +2339,7 @@
       "transform": {
         "dx": 2224.7060546875,
         "dy": 1636.7041420270707,
-        "dz": -0.000021368230124011975,
+        "dz": -2.1368230124011975e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1798,7 +2456,7 @@
       "transform": {
         "dx": 2146.9931640625,
         "dy": 510.82288919496614,
-        "dz": -0.000015890079314453092,
+        "dz": -1.5890079314453092e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1824,7 +2482,7 @@
       "transform": {
         "dx": 1931.1961669921875,
         "dy": 475.28103487117244,
-        "dz": -0.000016664828775178394,
+        "dz": -1.6664828775178394e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1837,7 +2495,7 @@
       "transform": {
         "dx": 1663.5,
         "dy": 136.49999793885834,
-        "dz": -0.000004797106285570715,
+        "dz": -4.797106285570715e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -1850,7 +2508,7 @@
       "transform": {
         "dx": 1077,
         "dy": 204.3527092806706,
-        "dz": -0.000017166935729952047,
+        "dz": -1.7166935729952047e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1863,7 +2521,7 @@
       "transform": {
         "dx": 1369.111328125,
         "dy": 476.19426210009414,
-        "dz": -0.000010143323977230274,
+        "dz": -1.0143323977230274e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1876,7 +2534,7 @@
       "transform": {
         "dx": 1668.256103515625,
         "dy": 657.2405274881655,
-        "dz": -0.0000183451403128042,
+        "dz": -1.83451403128042e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1889,7 +2547,7 @@
       "transform": {
         "dx": 1474.495849609375,
         "dy": 435.36755066988235,
-        "dz": 0.0000743230343237421,
+        "dz": 7.43230343237421e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1915,7 +2573,7 @@
       "transform": {
         "dx": 1593.5,
         "dy": 60.999997540076144,
-        "dz": -0.000009977984411651798,
+        "dz": -9.977984411651798e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -1941,7 +2599,7 @@
       "transform": {
         "dx": 1827.10693359375,
         "dy": 496.7091419647007,
-        "dz": -0.000016346206957786814,
+        "dz": -1.6346206957786814e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1954,7 +2612,7 @@
       "transform": {
         "dx": 1867.5,
         "dy": 153.29999539617333,
-        "dz": -0.000001918844302262952,
+        "dz": -1.918844302262952e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -1967,7 +2625,7 @@
       "transform": {
         "dx": 1110.1700439453125,
         "dy": 631.1013497745348,
-        "dz": -0.00004153581881016945,
+        "dz": -4.153581881016945e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -1980,7 +2638,7 @@
       "transform": {
         "dx": 1257.29833984375,
         "dy": 489.87208563740046,
-        "dz": -0.000016860392086730282,
+        "dz": -1.6860392086730282e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2019,7 +2677,7 @@
       "transform": {
         "dx": 1473.2847900390625,
         "dy": 2232.819639733801,
-        "dz": -0.000007434219013513208,
+        "dz": -7.434219013513208e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2032,7 +2690,7 @@
       "transform": {
         "dx": 1194.21875,
         "dy": 2246.820310066519,
-        "dz": -0.000014053523347583934,
+        "dz": -1.4053523347583934e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2045,7 +2703,7 @@
       "transform": {
         "dx": 1541.097900390625,
         "dy": 1999.7143110813893,
-        "dz": -0.000020365547964161997,
+        "dz": -2.0365547964161997e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2097,7 +2755,7 @@
       "transform": {
         "dx": 1451.1016845703125,
         "dy": 2273.9318790824013,
-        "dz": -0.00001571811210037877,
+        "dz": -1.571811210037877e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2149,7 +2807,7 @@
       "transform": {
         "dx": 1338.8460693359375,
         "dy": 2236.4242371576565,
-        "dz": -0.0000016411297379750065,
+        "dz": -1.6411297379750065e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2201,7 +2859,7 @@
       "transform": {
         "dx": 728.4302978515625,
         "dy": 1731.608076780385,
-        "dz": -0.00002229970082322493,
+        "dz": -2.229970082322493e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2271,7 +2929,7 @@
       "transform": {
         "dx": 1004.9457397460938,
         "dy": 1033.3106931175882,
-        "dz": -0.00003263157305600025,
+        "dz": -3.263157305600025e-05,
         "rot_deg": 0
       },
       "patches": {
@@ -2302,7 +2960,7 @@
       "transform": {
         "dx": 1344.08447265625,
         "dy": 764.1063176022616,
-        "dz": -0.000008823998758352586,
+        "dz": -8.823998758352586e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2315,7 +2973,7 @@
       "transform": {
         "dx": 1488.87841796875,
         "dy": 830.9779643287056,
-        "dz": -0.000004346163942768814,
+        "dz": -4.346163942768814e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2328,7 +2986,7 @@
       "transform": {
         "dx": 1151.5946044921875,
         "dy": 829.2309087574371,
-        "dz": -0.000012363437220449863,
+        "dz": -1.2363437220449863e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2341,7 +2999,7 @@
       "transform": {
         "dx": 1221.8150634765625,
         "dy": 981.7640817499341,
-        "dz": -0.000013909133588177128,
+        "dz": -1.3909133588177128e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2354,7 +3012,7 @@
       "transform": {
         "dx": 1002.8950805664062,
         "dy": 3051.0743175804705,
-        "dz": -0.000008387122288257695,
+        "dz": -8.387122288257695e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2380,7 +3038,7 @@
       "transform": {
         "dx": 877.409912109375,
         "dy": 3239.4233200671033,
-        "dz": -0.00006985865744907886,
+        "dz": -6.985865744907886e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2393,7 +3051,7 @@
       "transform": {
         "dx": 651.500732421875,
         "dy": 2768.8923550927725,
-        "dz": -0.000010857137216533335,
+        "dz": -1.0857137216533335e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2406,7 +3064,7 @@
       "transform": {
         "dx": 661,
         "dy": 2828.999972862902,
-        "dz": -0.00000808430073719929,
+        "dz": -8.08430073719929e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2419,7 +3077,7 @@
       "transform": {
         "dx": 2121.5,
         "dy": 2802.74316716916,
-        "dz": -0.0000021270937197711444,
+        "dz": -2.1270937197711444e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2432,7 +3090,7 @@
       "transform": {
         "dx": 1563.5,
         "dy": 2397.0358617675543,
-        "dz": -0.000007106984829146362,
+        "dz": -7.106984829146362e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2445,7 +3103,7 @@
       "transform": {
         "dx": 1964.89892578125,
         "dy": 2549.29884048907,
-        "dz": -0.000017215293127497952,
+        "dz": -1.7215293127497952e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2458,7 +3116,7 @@
       "transform": {
         "dx": 2150.94140625,
         "dy": 3412.931592396391,
-        "dz": -0.00009222258447751174,
+        "dz": -9.222258447751174e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2484,7 +3142,7 @@
       "transform": {
         "dx": 644.765869140625,
         "dy": 2576.7851386415914,
-        "dz": -0.00002565138372514582,
+        "dz": -2.565138372514582e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2497,7 +3155,7 @@
       "transform": {
         "dx": 1243.447998046875,
         "dy": 2979.008695365575,
-        "dz": -0.000026981013983816063,
+        "dz": -2.6981013983816063e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2510,7 +3168,7 @@
       "transform": {
         "dx": 2116.39990234375,
         "dy": 3102.431533896815,
-        "dz": -0.000022293216217502376,
+        "dz": -2.2293216217502376e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2523,7 +3181,7 @@
       "transform": {
         "dx": 442.9149169921875,
         "dy": 2903.076473404458,
-        "dz": -7.813949895678086e-7,
+        "dz": -7.813949895678086e-07,
         "rot_deg": 0
       },
       "assets": [
@@ -2549,7 +3207,7 @@
       "transform": {
         "dx": 1704.28955078125,
         "dy": 3371.5170211322434,
-        "dz": -0.000019781575842198868,
+        "dz": -1.9781575842198868e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2562,7 +3220,7 @@
       "transform": {
         "dx": 1573,
         "dy": 3452.4879216414033,
-        "dz": -0.000001868567747508717,
+        "dz": -1.868567747508717e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2575,7 +3233,7 @@
       "transform": {
         "dx": 1693.029541015625,
         "dy": 3519.03707165571,
-        "dz": -0.000004254044396768997,
+        "dz": -4.254044396768997e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2588,7 +3246,7 @@
       "transform": {
         "dx": 1187.435302734375,
         "dy": 3198.1336585151685,
-        "dz": -0.00005229524589231348,
+        "dz": -5.229524589231348e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2614,7 +3272,7 @@
       "transform": {
         "dx": 196.43821716308594,
         "dy": 2955.753923764239,
-        "dz": -0.000026858330965256265,
+        "dz": -2.6858330965256265e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2627,7 +3285,7 @@
       "transform": {
         "dx": 2308.93359375,
         "dy": 2468.689225918822,
-        "dz": -0.00003342127644665008,
+        "dz": -3.342127644665008e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2640,7 +3298,7 @@
       "transform": {
         "dx": 1862.10986328125,
         "dy": 2762.3079888727466,
-        "dz": -0.00000824641588026315,
+        "dz": -8.24641588026315e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2653,7 +3311,7 @@
       "transform": {
         "dx": 1636.3489990234375,
         "dy": 2696.436600077175,
-        "dz": -0.00002481305771180794,
+        "dz": -2.481305771180794e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2666,7 +3324,7 @@
       "transform": {
         "dx": 1806.123779296875,
         "dy": 2647.5966225352076,
-        "dz": -0.000036556344908882996,
+        "dz": -3.6556344908882996e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2679,7 +3337,7 @@
       "transform": {
         "dx": 1635.3472900390625,
         "dy": 2703.0400108273147,
-        "dz": -0.00000306416692760469,
+        "dz": -3.06416692760469e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2692,7 +3350,7 @@
       "transform": {
         "dx": 10.634317398071289,
         "dy": 2844.4095183240693,
-        "dz": -0.000008392319509020626,
+        "dz": -8.392319509020626e-06,
         "rot_deg": 0
       },
       "assets": [
@@ -2705,7 +3363,7 @@
       "transform": {
         "dx": 1013.1982421875,
         "dy": 2608.290392781241,
-        "dz": -0.000016369958018268782,
+        "dz": -1.6369958018268782e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2718,7 +3376,7 @@
       "transform": {
         "dx": 139.8973388671875,
         "dy": 3192.7334139615937,
-        "dz": -0.00001908643564492592,
+        "dz": -1.908643564492592e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2731,7 +3389,7 @@
       "transform": {
         "dx": 209.98333740234375,
         "dy": 2588.142960321172,
-        "dz": -0.000031023212033340136,
+        "dz": -3.1023212033340136e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -2744,7 +3402,7 @@
       "transform": {
         "dx": 1196.275634765625,
         "dy": 1570.2811620247644,
-        "dz": -0.000016697144521711197,
+        "dz": -1.6697144521711197e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -3718,7 +4376,7 @@
       "transform": {
         "dx": 680.6947021484375,
         "dy": 1110.163914156313,
-        "dz": -0.000025718280062121877,
+        "dz": -2.5718280062121877e-05,
         "rot_deg": 0
       },
       "patches": {
@@ -3735,7 +4393,7 @@
       "transform": {
         "dx": 1731.80859375,
         "dy": 527.4112350568179,
-        "dz": -0.000014356714425806675,
+        "dz": -1.4356714425806675e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -3748,7 +4406,7 @@
       "transform": {
         "dx": 1731.80859375,
         "dy": 527.4112350568179,
-        "dz": -0.000014356714425806675,
+        "dz": -1.4356714425806675e-05,
         "rot_deg": 0
       },
       "assets": [
@@ -3761,11 +4419,1233 @@
       "transform": {
         "dx": 1584.724365234375,
         "dy": 567.8765905314624,
-        "dz": -0.000008913019044264417,
+        "dz": -8.913019044264417e-06,
         "rot_deg": 0
       },
       "assets": [
         "nottingham-northwest-timber-house-remainder"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-25",
+      "name": "East boardhouse pear",
+      "transform": {
+        "dx": 2297,
+        "dy": 1410,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-25"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-160",
+      "name": "Pond alder",
+      "transform": {
+        "dx": 1277,
+        "dy": 2685,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-160"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-161",
+      "name": "Pond copper beech",
+      "transform": {
+        "dx": 1402,
+        "dy": 2669,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-161"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-163",
+      "name": "Pond bank thicket",
+      "transform": {
+        "dx": 1080,
+        "dy": 2825,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-163"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-164",
+      "name": "Bridge golden bush",
+      "transform": {
+        "dx": 1147,
+        "dy": 2935,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-164"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-165",
+      "name": "Pond reed line",
+      "transform": {
+        "dx": 1270,
+        "dy": 2862,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-165"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-166",
+      "name": "Pond sedges",
+      "transform": {
+        "dx": 1191,
+        "dy": 2753,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-166"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-177",
+      "name": "Courtyard hazel",
+      "transform": {
+        "dx": 555,
+        "dy": 2774,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-177"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-178",
+      "name": "Courtyard thicket",
+      "transform": {
+        "dx": 620,
+        "dy": 2909,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-178"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-179",
+      "name": "Courtyard reeds",
+      "transform": {
+        "dx": 571,
+        "dy": 2836,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-179"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-192",
+      "name": "Brook hazels",
+      "transform": {
+        "dx": 771,
+        "dy": 3070,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-192"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-193",
+      "name": "Field ivy",
+      "transform": {
+        "dx": 1291,
+        "dy": 3026,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-193"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-194",
+      "name": "Lower brook shrubs",
+      "transform": {
+        "dx": 577,
+        "dy": 3301,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-194"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-195",
+      "name": "Brook reed bed",
+      "transform": {
+        "dx": 635,
+        "dy": 3209,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-195"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-196",
+      "name": "Orchard apple",
+      "transform": {
+        "dx": 721,
+        "dy": 3461,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-196"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-197",
+      "name": "Bridge forked pear",
+      "transform": {
+        "dx": 1482,
+        "dy": 3098,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-197"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-198",
+      "name": "Stream rushes",
+      "transform": {
+        "dx": 661,
+        "dy": 3061,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-198"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-200",
+      "name": "Millstream sedges",
+      "transform": {
+        "dx": 1672,
+        "dy": 3106,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-200"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-204",
+      "name": "Southern gold canopy",
+      "transform": {
+        "dx": 1097,
+        "dy": 3520,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-204"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-216",
+      "name": "Waterwheel copse",
+      "transform": {
+        "dx": 489,
+        "dy": 2955,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-216"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-218",
+      "name": "Stream tussock",
+      "transform": {
+        "dx": 407,
+        "dy": 2999,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-218"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-219",
+      "name": "West lane hedge",
+      "transform": {
+        "dx": 206,
+        "dy": 3432,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-219"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-220",
+      "name": "Western field canopy",
+      "transform": {
+        "dx": 84,
+        "dy": 3520,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-220"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-221",
+      "name": "Old hollow tree",
+      "transform": {
+        "dx": 316,
+        "dy": 3326,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-221"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-231",
+      "name": "River rushes",
+      "transform": {
+        "dx": 592,
+        "dy": 3122,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-231"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-232",
+      "name": "Southwest bramble",
+      "transform": {
+        "dx": 366,
+        "dy": 3467,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-232"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-233",
+      "name": "West road copper oak",
+      "transform": {
+        "dx": 7,
+        "dy": 2804,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-233"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-234",
+      "name": "West road great oak",
+      "transform": {
+        "dx": 81,
+        "dy": 2739,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-234"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-239",
+      "name": "Rock foot scrub",
+      "transform": {
+        "dx": 214,
+        "dy": 2735,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-239"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-244",
+      "name": "South ford maple",
+      "transform": {
+        "dx": 1446,
+        "dy": 3520,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-244"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-245",
+      "name": "Southeast crown",
+      "transform": {
+        "dx": 1989,
+        "dy": 3520,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-245"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-246",
+      "name": "Dovecote lane oak",
+      "transform": {
+        "dx": 2285,
+        "dy": 3140,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-246"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-247",
+      "name": "East bank alder",
+      "transform": {
+        "dx": 2274,
+        "dy": 3002,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-247"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-248",
+      "name": "Mill bend maple",
+      "transform": {
+        "dx": 2302,
+        "dy": 2970,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-248"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-254",
+      "name": "East meadow hazel",
+      "transform": {
+        "dx": 1547,
+        "dy": 3338,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-254"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-255",
+      "name": "East meadow hedge",
+      "transform": {
+        "dx": 1871,
+        "dy": 3269,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-255"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-256",
+      "name": "Boundary brambles",
+      "transform": {
+        "dx": 2212,
+        "dy": 3442,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-256"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-257",
+      "name": "Dovecote hedge",
+      "transform": {
+        "dx": 1899,
+        "dy": 3120,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-257"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-259",
+      "name": "Mill reeds",
+      "transform": {
+        "dx": 2108,
+        "dy": 2772,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-259"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-267",
+      "name": "Millrace grasses",
+      "transform": {
+        "dx": 2264,
+        "dy": 2712,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-267"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-268",
+      "name": "Mill fence tussocks",
+      "transform": {
+        "dx": 2028,
+        "dy": 2753,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-268"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-272",
+      "name": "South gate hazel",
+      "transform": {
+        "dx": 1964,
+        "dy": 2360,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-272"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-273",
+      "name": "Boulder hedge",
+      "transform": {
+        "dx": 1531,
+        "dy": 2449,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-273"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-274",
+      "name": "Gateside shrub",
+      "transform": {
+        "dx": 1717,
+        "dy": 2416,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-274"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-350",
+      "name": "Church gold",
+      "transform": {
+        "dx": 2284,
+        "dy": 1130,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-350"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-351",
+      "name": "Churchyard canopy",
+      "transform": {
+        "dx": 2294,
+        "dy": 958,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-351"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-358",
+      "name": "East wall sapling",
+      "transform": {
+        "dx": 2302,
+        "dy": 725,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-358"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-409",
+      "name": "Gate road hedge",
+      "transform": {
+        "dx": 922,
+        "dy": 2387,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-409"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-411",
+      "name": "Bare gate tree",
+      "transform": {
+        "dx": 854,
+        "dy": 2313,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-411"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-416",
+      "name": "West road hazel",
+      "transform": {
+        "dx": 381,
+        "dy": 2384,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-416"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-417",
+      "name": "West tower grove",
+      "transform": {
+        "dx": 134,
+        "dy": 2265,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-417"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-420",
+      "name": "West cliff alder",
+      "transform": {
+        "dx": 66,
+        "dy": 2112,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-420"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-421",
+      "name": "West cliff maple",
+      "transform": {
+        "dx": 51,
+        "dy": 1992,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-421"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-423",
+      "name": "Ravine maple",
+      "transform": {
+        "dx": 39,
+        "dy": 2366,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-423"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-472",
+      "name": "North ridge maple",
+      "transform": {
+        "dx": 2169,
+        "dy": 120,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-472"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-475",
+      "name": "Northern woodland stems 475",
+      "transform": {
+        "dx": 1865,
+        "dy": 81,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-475"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-476",
+      "name": "Woodpile crown",
+      "transform": {
+        "dx": 1902,
+        "dy": 52,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-476"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-477",
+      "name": "Northern woodland stems 477",
+      "transform": {
+        "dx": 1815,
+        "dy": 102,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-477"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-478",
+      "name": "Northern woodland stems 478",
+      "transform": {
+        "dx": 1796,
+        "dy": 87,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-478"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-479",
+      "name": "Northern woodland stems 479",
+      "transform": {
+        "dx": 1747,
+        "dy": 87,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-479"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-480",
+      "name": "Northern woodland stems 480",
+      "transform": {
+        "dx": 1718,
+        "dy": 114,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-480"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-481",
+      "name": "Northern woodland stems 481",
+      "transform": {
+        "dx": 1691,
+        "dy": 94,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-481"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-482",
+      "name": "Northern woodland stems 482",
+      "transform": {
+        "dx": 1702,
+        "dy": 42,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-482"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-483",
+      "name": "Northern woodland stems 483",
+      "transform": {
+        "dx": 1666,
+        "dy": 50,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-483"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-485",
+      "name": "Woodpile shrub",
+      "transform": {
+        "dx": 1745,
+        "dy": 163,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-485"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-487",
+      "name": "Northern woodland stems 487",
+      "transform": {
+        "dx": 1497,
+        "dy": 34,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-487"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-488",
+      "name": "Northern woodland stems 488",
+      "transform": {
+        "dx": 1438,
+        "dy": 71,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-488"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-489",
+      "name": "Northern woodland stems 489",
+      "transform": {
+        "dx": 1292,
+        "dy": 80,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-489"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-490",
+      "name": "North path shrubs",
+      "transform": {
+        "dx": 1320,
+        "dy": 109,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-490"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-491",
+      "name": "Northern woodland stems 491",
+      "transform": {
+        "dx": 1123,
+        "dy": 41,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-491"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-492",
+      "name": "Northern woodland stems 492",
+      "transform": {
+        "dx": 1089,
+        "dy": 72,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-492"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-493",
+      "name": "North track hazel",
+      "transform": {
+        "dx": 1077,
+        "dy": 115,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-493"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-494",
+      "name": "Northern woodland stems 494",
+      "transform": {
+        "dx": 918,
+        "dy": 170,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-494"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-495",
+      "name": "North glade leaves",
+      "transform": {
+        "dx": 970,
+        "dy": 178,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-495"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-496",
+      "name": "Glade hawthorn",
+      "transform": {
+        "dx": 847,
+        "dy": 196,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-496"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-497",
+      "name": "Northern woodland stems 497",
+      "transform": {
+        "dx": 781,
+        "dy": 148,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-497"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-498",
+      "name": "Northern woodland stems 498",
+      "transform": {
+        "dx": 575,
+        "dy": 211,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-498"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-500",
+      "name": "Forest edge scrub",
+      "transform": {
+        "dx": 413,
+        "dy": 161,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-500"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-15",
+      "name": "Market eaves gold",
+      "transform": {
+        "dx": 2032,
+        "dy": 1445,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-15"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-76",
+      "name": "Prison courtyard gold",
+      "transform": {
+        "dx": 930,
+        "dy": 1931,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-76"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-150",
+      "name": "Mill shed hedge",
+      "transform": {
+        "dx": 1825,
+        "dy": 2726,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-150"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-152",
+      "name": "Mill race vine",
+      "transform": {
+        "dx": 1816,
+        "dy": 2827,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-152"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-159",
+      "name": "Pond path sapling",
+      "transform": {
+        "dx": 1100,
+        "dy": 2568,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-159"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-162",
+      "name": "Cottage roof hedge",
+      "transform": {
+        "dx": 1021,
+        "dy": 2495,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-162"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-176",
+      "name": "Farm wall vine",
+      "transform": {
+        "dx": 812,
+        "dy": 2565,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-176"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-199",
+      "name": "South wall rushes",
+      "transform": {
+        "dx": 1360,
+        "dy": 3366,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-199"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-226",
+      "name": "Wattle grass",
+      "transform": {
+        "dx": 373,
+        "dy": 3385,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-226"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-241",
+      "name": "Cliff creeper",
+      "transform": {
+        "dx": 290,
+        "dy": 2657,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-241"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-269",
+      "name": "North rock ivy",
+      "transform": {
+        "dx": 321,
+        "dy": 2512,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-269"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-412",
+      "name": "Prison garden",
+      "transform": {
+        "dx": 739,
+        "dy": 2141,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-412"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-414",
+      "name": "Prison stair ivy",
+      "transform": {
+        "dx": 680,
+        "dy": 2027,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-414"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-415",
+      "name": "Castle wall grove",
+      "transform": {
+        "dx": 306,
+        "dy": 1874,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-415"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-471",
+      "name": "North cliff ivy",
+      "transform": {
+        "dx": 2211,
+        "dy": 131,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-471"
+      ]
+    },
+    {
+      "id": "nottingham-foliage-499",
+      "name": "North forest crowns",
+      "transform": {
+        "dx": 677,
+        "dy": 140,
+        "dz": 0,
+        "rot_deg": 0
+      },
+      "assets": [
+        "nottingham-foliage-499"
       ]
     }
   ]
