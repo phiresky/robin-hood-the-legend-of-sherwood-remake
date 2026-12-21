@@ -369,10 +369,10 @@ def game():
     for i in range(110):
         p = Image.open(F / "game" / f"{i:03}.png").convert("RGB")
         t = i / 109
-        width = 1104 - 512 * t
+        width = 1104 - 464 * t
         scale = width / 1920
-        x = 611 - 113 * t - width / 2
-        y = 458 - 9 * t - 540 * scale
+        x = 611 - 147 * t - width / 2
+        y = 458 + 55 * t - 540 * scale
         if x < 0 or y < 0 or x + width > p.width or y + 1080 * scale > p.height:
             raise ValueError(f"Capture {i} is too small for the camera crop")
         im = p.transform(
