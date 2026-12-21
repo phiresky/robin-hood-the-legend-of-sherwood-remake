@@ -1,4 +1,4 @@
-# Sherwood Character Creation Guide
+# Character Creation Guide
 
 Use this workflow to turn a character seen in a game cinematic into a playable hero or NPC. Robin, the fighting Commander and King Richard illustrate the decisions along the way. Choose the character, appearance, abilities and animation set for your own mod.
 
