@@ -14,7 +14,7 @@
       "id": "croisement03-terrain",
       "role": "ground",
       "model": "3d-assets/croisement03/croisement03-terrain/model.glb",
-      "model_sha256": "04a674a67a32721dd1fab8f68d8044191887959108f597af9419eea270cc951b",
+      "model_sha256": "926c06e30c8b016e514cc608fe26e1bf87e0839cb393c722ba9c5d622963e912",
       "descriptor": "3d-assets/croisement03/croisement03-terrain/asset.json",
       "descriptor_sha256": "cbd74d5a2b7a4140bb04eb35cb1d44fcaaf00171b885eeb4455ae751687c43ca",
       "resources": []
@@ -287,21 +287,21 @@
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-071/model.glb",
-      "model_sha256": "0c49a26f46d58826076a17a30171ca3f89c96a1d3d54f7d8266a88b881ef2fb7",
+      "model_sha256": "8734b0acf6a1757583c218c061f441158eb61b09e23e51940113133ce58fecf1",
       "descriptor": "3d-assets/croisement03/croisement03-group-071/asset.json",
       "descriptor_sha256": "1a7e15851135043c630c63791a8465df45fd3cefb9b4576695b7232adf706361",
       "id": "croisement03-group-071"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-072/model.glb",
-      "model_sha256": "13c44c0203ab81637d96ac944f2cf3857f37e66bdbcc762a97faba6efd26718e",
+      "model_sha256": "02c9f760f72221159d465b1733709c57f3c3c856ba5a81847171f5d1cbd0328f",
       "descriptor": "3d-assets/croisement03/croisement03-group-072/asset.json",
       "descriptor_sha256": "43b31d95733f767924c6c9ae6f140c017a153400d439e156fa77be18dd271b76",
       "id": "croisement03-group-072"
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-073/model.glb",
-      "model_sha256": "c6fbc4397390f6e022d99a5729bed65595d8888faf33cd9076cb96950b06c428",
+      "model_sha256": "81595bd0020b39a3ea83033155451c07adeeff4df2276d12ff6b96fa62f7dbd2",
       "descriptor": "3d-assets/croisement03/croisement03-group-073/asset.json",
       "descriptor_sha256": "9e89d252101a5cfdecae4a2d9df90a48d93b1b9c59f006389e923f084fa2c453",
       "id": "croisement03-group-073"
@@ -358,7 +358,7 @@
     },
     {
       "model": "3d-assets/croisement03/croisement03-group-083/model.glb",
-      "model_sha256": "01687e9143255b0a6f148b42393feaf08fb90207d6ab016c592f70e57806699d",
+      "model_sha256": "48d60da4d3cd9331d9e123e242033de3f37ea9b632b53c1fae64bda9ca0abe74",
       "descriptor": "3d-assets/croisement03/croisement03-group-083/asset.json",
       "descriptor_sha256": "cfe113f0578830a476f3feff05ff11f3447659ef3c51a647ab51ccea4a72c083",
       "id": "croisement03-group-083"
@@ -526,7 +526,7 @@
       "descriptor": "3d-assets/croisement03/croisement03-timber-bridge/asset.json",
       "descriptor_sha256": "1859780df895a963e2e4945d816a1d1a3fe7cfe4c03eb7238e0f9321923de1cf",
       "model": "3d-assets/croisement03/croisement03-timber-bridge/model.glb",
-      "model_sha256": "069f6103ad6a0ebd10ac067d9b64a5204a93eac653ea11279bbcf76c10e6c64e",
+      "model_sha256": "ef85b6dc3175936b43907e7d582fd20877dbfdc3bf5be7b763adaa1a0bf0af54",
       "model_scene": "default"
     },
     {
