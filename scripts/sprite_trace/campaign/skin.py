@@ -10,7 +10,7 @@ from scipy.spatial.transform import Rotation as Rot
 
 class File:
     def __init__(self, path):
-        self.a = g.GLTF2().load(path)
+        self.a = path if isinstance(path, g.GLTF2) else g.GLTF2().load(path)
         self.data = self.a.binary_blob()
         self.nodes = self.a.nodes
         self.names = {n.name: i for i, n in enumerate(self.nodes)}

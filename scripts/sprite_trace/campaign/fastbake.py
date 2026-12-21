@@ -54,10 +54,10 @@ def renderer():
 
 
 class Fast:
-    def __init__(self, who, px, threads, style=STYLES["sharp"]):
+    def __init__(self, who, px, threads, style=STYLES["sharp"], model=None):
         self.style = style
         self.bake = renderer()
-        m = self.m = Actor("models/" + who + ".glb")
+        m = self.m = model or Actor("models/" + who + ".glb")
         self.px = px
         self.threads = threads
         self.zoom = 2 * px / np.ptp(m.skin(m.transforms())[:, 1])
