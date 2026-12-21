@@ -188,7 +188,9 @@ fn meshes(d: &Device, path: &Path) -> Result<Vec<Mesh>> {
     }
     Ok(result)
 }
-const COLOR: TextureFormat = TextureFormat::Rgba8Unorm;
+// Both the painted atlases and the compositor's frame textures use sRGB.
+// Sampling decodes to linear light and the render target encodes once.
+const COLOR: TextureFormat = TextureFormat::Rgba8UnormSrgb;
 const DEPTH: TextureFormat = TextureFormat::Depth32Float;
 fn desc(size: [u32; 2], format: TextureFormat) -> TextureDescriptor<'static> {
     TextureDescriptor {

@@ -31,6 +31,7 @@ struct Output {
     @location(0) p: vec3f,
     @location(1) n: vec3f,
     @location(2) tint: vec3f,
+    @location(3) @interpolate(flat) actor: u32,
 }
 fn transform(v: Mesh, vp: mat4x4f) -> Output {
     var model = mat4x4f(v.a,v.b,v.c,v.d);
@@ -41,7 +42,12 @@ fn transform(v: Mesh, vp: mat4x4f) -> Output {
         model = model * (poses[j.x]*w.x + poses[j.y]*w.y + poses[j.z]*w.z + poses[j.w]*w.w);
     }
     let p = model * vec4f(v.p,1.);
-    return Output(vp*p,p.xyz,(model*vec4f(v.n,0.)).xyz,v.tint);
+    // Untextured equipment stores sRGB vertex colors. Textured vertices
+    // carry UV coordinates and a negative sentinel in the blue channel.
+    let rgb = max(v.tint,vec3f(0.));
+    let linear = select(pow((rgb+.055)/1.055,vec3f(2.4)),rgb/12.92,rgb<=vec3f(.04045));
+    let tint = select(linear,v.tint,v.tint.z<0.);
+    return Output(vp*p,p.xyz,(model*vec4f(v.n,0.)).xyz,tint,u32(v.palette>0.));
 }
 @vertex fn vertex(v: Mesh) -> Output { return transform(v,camera.view); }
 @vertex fn caster(v: Mesh) -> Output { return transform(v,camera.light); }
@@ -51,7 +57,7 @@ fn albedo(tint: vec3f) -> vec4f {
 @fragment fn cutout(v: Output) {
     if albedo(v.tint).a < 0.45 { discard; }
 }
-const haze = vec3f(.88,.855,.765);
+const haze = vec3f(.75,.70,.54);
 @fragment fn surface(v: Output) -> @location(0) vec4f {
     let color = albedo(v.tint);
     if color.a < 0.45 { discard; }
@@ -62,8 +68,12 @@ const haze = vec3f(.88,.855,.765);
     let sun = normalize(vec3f(-.48,.87,.18));
     let n = normalize(v.n);
     let diffuse = max(dot(n,sun),0.);
-    let ambient = vec3f(.48,.52,.58) + .08*n.y;
-    let c = color.rgb * (ambient + vec3f(.54,.49,.40)*diffuse*visibility);
+    // The editor's exterior already includes painted directional shading.
+    // Keep that contrast and let the shadow map darken receiving surfaces.
+    let painted = vec3f(1.0) * mix(1.,.52,(1.-visibility)*max(n.y,0.));
+    let ambient = vec3f(.43,.42,.38) + .09*n.y;
+    let actor_light = ambient + vec3f(.97,.88,.72)*diffuse*visibility;
+    let c = color.rgb * select(painted,actor_light,v.actor!=0u);
     let fog = smoothstep(1450.,3100.,distance(v.p,camera.eye.xyz)) * .38 * camera.eye.w;
     return vec4f(mix(c,haze,fog),1.);
 }
@@ -78,5 +88,5 @@ struct Sky {
 }
 @fragment fn air(v: Sky) -> @location(0) vec4f {
     let ray = normalize(v.ray);
-    return vec4f(mix(haze,vec3f(.32,.57,.79),smoothstep(-.05,.6,ray.y)),1.);
+    return vec4f(mix(haze,vec3f(.084,.285,.587),smoothstep(-.05,.6,ray.y)),1.);
 }
