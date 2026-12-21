@@ -97,6 +97,26 @@ impl Default for Camera {
 }
 
 impl Camera {
+    // Keep both the shoulder pivot and the eye on the hero's side of
+    // nearby walls. Drop the offset in narrow passages.
+    fn placement(&self, focus: Vec3, mut trace: impl FnMut(Vec3, Vec3, f32) -> f32) -> (Vec3, f32) {
+        let right = self.forward().cross(Vec3::Y);
+        let back = Vec3::Y * self.pitch.sin() - self.forward() * self.pitch.cos();
+        let clearance = (trace(focus, right, 23.) - 5.).max(0.);
+        let shoulder = right * clearance;
+        let length = (trace(focus + shoulder, back, self.distance + 5.) - 5.).max(4.);
+        let to_eye = shoulder + back * length;
+        if length >= 65.
+            && trace(focus, to_eye.normalize(), to_eye.length()) >= to_eye.length() - 0.1
+        {
+            return (shoulder, length);
+        }
+        (
+            Vec3::ZERO,
+            (trace(focus, back, self.distance + 5.) - 5.).max(4.),
+        )
+    }
+
     // Choose once on entry, leaving subsequent orbit control to the player.
     // Edge spawns need a view into the level. Test both the eye and the
     // legs so low cover cannot obscure the whole character on entry.
@@ -536,9 +556,26 @@ impl Mode {
                 .align_to(game.get_entity(id)?.element_data().direction(), dt);
         }
         let scene = self.scene.as_mut()?;
+        let trace = |origin, dir, limit| scene.raycast(origin, dir, limit, false);
+        let (mut shoulder, mut follow) = if t > 0. {
+            self.camera.placement(focus, trace)
+        } else {
+            (Vec3::ZERO, self.camera.distance)
+        };
+        // The hero may have moved against a wall since the last orbit.
+        // Recover an open angle before leaving the tactical projection.
+        if self.target == View::Follow && follow < 48. && (t < 1. || self.manual_hold == 0.) {
+            let old = self.camera.yaw;
+            let center = focus + self.camera.forward() * 100.;
+            self.camera.frame_spawn(focus, center, trace);
+            let open = self.camera.placement(focus, trace);
+            if open.1 > follow + 10. {
+                (shoulder, follow) = open;
+            } else {
+                self.camera.yaw = old;
+            }
+        }
         let c = &self.camera;
-        // Offset the follow view so the hero leaves the aiming ray clear.
-        let shoulder = c.forward().cross(Vec3::Y) * 18.;
         let focus = iso_focus(viewport, size, focus.y).lerp(focus + shoulder, t);
         let pitch = 35f32.to_radians() * (1. - t) + c.pitch * t;
         let yaw = wrap_yaw(c.yaw);
@@ -547,12 +584,6 @@ impl Mode {
             pitch.sin(),
             (yaw * t).cos() * pitch.cos(),
         );
-        let follow = if t > 0. {
-            let dir = Vec3::Y * c.pitch.sin() - c.forward() * c.pitch.cos();
-            (scene.raycast(focus, dir, c.distance + 5., false) - 5.).max(32.)
-        } else {
-            c.distance
-        };
         let distance = 2100. * (follow / 2100.).powf(t);
         let half = size[1] as f32 / (2. * viewport.zoom_factor);
         let height = half * (follow * 0.47_f32.tan() / half).powf(t);
@@ -742,6 +773,32 @@ mod tests {
             let (origin, dir) = mode.ray(screen).unwrap();
             assert!((target - origin).cross(dir).length() < 0.01);
         }
+    }
+
+    #[test]
+    fn gate_wall_limits_both_shoulder_and_eye() {
+        let camera = Camera {
+            yaw: 0.,
+            pitch: 0.,
+            ..Default::default()
+        };
+        let (offset, length) = camera.placement(Vec3::ZERO, |_, dir, max| {
+            if dir.x > 0.99 {
+                8.
+            } else if dir.z > 0.99 {
+                17.
+            } else {
+                max
+            }
+        });
+        assert_eq!(offset, Vec3::ZERO);
+        assert_eq!(length, 12.);
+        let (offset, length) = camera.placement(
+            Vec3::ZERO,
+            |_, dir, max| if dir.x > 0.99 { 8. } else { max },
+        );
+        assert_eq!(offset.x, 3.);
+        assert_eq!(length, camera.distance);
     }
 
     #[test]
