@@ -242,6 +242,13 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
         && runtime.replay().playback().is_none();
     #[cfg(not(target_arch = "wasm32"))]
     if camera_input && presentation.renderer.third_person.following() {
+        presentation.renderer.third_person.combat_input(
+            crate::game_input::is_selected_unit_swordfighting(
+                &manager.engine.presentation_view(),
+                host.transport.local_seat(),
+            ),
+            host.frontend.input.left_mouse_down() || host.frontend.input.controls.right_mouse_down,
+        );
         presentation.renderer.third_person.pointer_input(
             &mut events,
             window.take_look_motion(),

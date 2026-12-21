@@ -63,7 +63,24 @@ fn albedo(tint: vec3f) -> vec4f {
     if albedo(v.tint).a < 0.45 { discard; }
 }
 @fragment fn ring(v: Output) -> @location(0) vec4f {
-    return albedo(v.tint);
+    if v.tint.z > -1.5 {
+        return textureSampleLevel(atlas,linear_sampler,v.tint.xy,0.);
+    }
+    // Four rotating arrowheads on a fine band. Evaluate the distance at
+    // fragment resolution so the footprint stays smooth at close range.
+    let p = (v.tint.xy - .5) * 2.;
+    let a = v.n.x * (1.57079633 / 9.);
+    let q = abs(vec2f(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a)));
+    let x = max(q.x,q.y);
+    let y = min(q.x,q.y);
+    let band = abs(length(p)-.756) - .032;
+    let arrow = max(.624-x, x+1.6*y-.96);
+    let d = min(band,arrow);
+    let aa = max(fwidth(d)*.62,.001);
+    let coverage = 1.-smoothstep(-aa,aa,d);
+    let rim = 1.-smoothstep(.028-aa,.028+aa,d);
+    let color = select(vec3f(.012,.98,.11),vec3f(1.,.026,.006),v.n.z>.5);
+    return vec4f(color*mix(.09,1.,coverage),rim*.93);
 }
 const haze = vec3f(.75,.70,.54);
 @fragment fn surface(v: Output) -> @location(0) vec4f {

@@ -1250,6 +1250,18 @@ impl MouseCtx<'_> {
                 self.project,
                 engine_coordinates::ScreenPoint::new(mx as f32, my as f32),
             )
+            .or_else(|| {
+                // A drawn stroke can end on the sky. Resolve that gesture
+                // against the fighter without issuing a ground click.
+                if self.project.is_none() || host.frontend.mouse_way().is_empty() || is_double {
+                    return None;
+                }
+                crate::game_input::first_selected_swordfighter(
+                    &engine.presentation_view(),
+                    host.transport.local_seat(),
+                )
+                .map(|e| e.element_data().position_map())
+            })
         {
             if let Some(cmd) = host.frontend.resolve_tactical_target(map_pt) {
                 dispatch_local_command(&host.transport, frame_cmds, &cmd);

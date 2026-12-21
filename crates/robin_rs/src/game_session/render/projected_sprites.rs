@@ -1,7 +1,7 @@
 //! Camera-facing pickup and overhead sprites for both native views.
 
 use crate::game_render::{FramePresentationInputs, current_render_frame, zoomed_sprite_rect};
-use crate::gfx_types::{BlendMode, Rect};
+use crate::gfx_types::Rect;
 use crate::host::HostDraw;
 use crate::renderer::Renderer;
 use crate::titbit_renderer::{TitbitRenderer, titbit_visible};
@@ -84,10 +84,8 @@ fn destination(anchor: ScreenPoint, scale: f32, offset: (f32, f32), size: (u16, 
 pub(super) fn draw(
     engine: &PresentationView<'_>,
     host: &HostDraw<'_>,
-    assets: &LevelAssets,
     presentation: &FramePresentationInputs,
     renderer: &mut Renderer,
-    titbits: &TitbitRenderer,
     opacity: f32,
 ) {
     if opacity <= 0. {
@@ -166,38 +164,23 @@ pub(super) fn draw(
             (opacity * 255.).round() as u8,
         );
     }
-
+}
+pub(super) fn overhead(
+    engine: &PresentationView<'_>,
+    host: &HostDraw<'_>,
+    assets: &LevelAssets,
+    presentation: &FramePresentationInputs,
+    titbits: &TitbitRenderer,
+) -> Vec<crate::third_person::Billboard> {
+    let mut icons = Vec::new();
     let mut draw_icon = |actor: &Entity, kind, row, phase, frame| {
         let Some(point) = actor.compute_stars_point() else {
             return;
         };
-        let Some((mut anchor, scale)) = renderer.third_person.project(point) else {
-            return;
-        };
-        let Some((view, local)) = titbits.billboard_frame(kind, row, phase, frame) else {
-            return;
-        };
-        // Bound icon magnification near the camera while keeping the icon
-        // clear of the head as the projected eye-to-crown distance grows.
-        let zoom = scale.clamp(0.75, 2.);
-        anchor.y -= (scale - zoom).max(0.) * 10.;
-        let dst = destination(
-            anchor,
-            zoom,
-            (local.x as f32, local.y as f32),
-            (local.w as u16, local.h as u16),
-        );
-        if screen.intersection(dst).is_some() && renderer.third_person.visible(point) {
-            renderer.enqueue_external_texture(
-                view,
-                dst,
-                [0., 0., 1., 1.],
-                [1., 1., 1., opacity],
-                BlendMode::Blend,
-            );
+        if let Some((view, local)) = titbits.billboard_frame(kind, row, phase, frame) {
+            icons.push((point, view.clone(), local));
         }
     };
-
     let manager = engine.titbit_manager();
     let blink_off = manager.blink_counter() < TIME_BLINK_OFF_RAW;
     for icon in manager.titbits() {
@@ -267,4 +250,5 @@ pub(super) fn draw(
         let frame = ((tick / 2) % u32::from(count)) as u16;
         draw_icon(actor, TitbitKind::Emoticon, row as u16, phase, frame);
     }
+    icons
 }

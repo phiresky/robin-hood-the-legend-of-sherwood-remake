@@ -1,5 +1,9 @@
 # Post-port Features
 
+- **Local mod switch.** Place a file named `.disabled` inside a mod
+  directory to skip automatic mounting and hide it in the mission picker.
+  Remove the file and restart the game to restore the mod.
+
 - **Campaign 3D preview.** During native single-player gameplay, dismiss
   any briefing first. **Shift+F8** selects isometric
   3D at the map's current position and zoom. **F8** moves behind the hero.
@@ -10,7 +14,9 @@
   In third person, move the mouse to turn and scroll to zoom. The camera
   turns gently behind a moving hero after you stop looking around.
   Hold the **middle mouse button** to move the pointer freely over the
-  scene or HUD. Release it to aim from the center again. With the bow
+  scene or HUD. Release it to aim from the center again. Sword fights
+  free the pointer automatically so you can draw combat gestures. Mouse
+  look resumes after combat when you release the buttons. With the bow
   selected, point at the visible character and click to shoot. The game
   still checks visibility, range and trajectory. Positional sound follows
   the controlled hero and turns with the camera when 3D audio is enabled.
@@ -18,7 +24,8 @@
   In either 3D view, use **WASD** and **Shift** to walk and run relative
   to the camera. Keep moving toward an accessible doorway to cross it.
   Click the ground to issue an order. Drops and guard alerts use the
-  mission's animated sprites.
+  mission's animated sprites. Overhead TitBits face the camera at the
+  actor's location and use the same depth buffer as scenery and actors.
 
   Prepare the local assets once from the repository root with Python,
   NumPy, Pillow, SciPy and Node.js installed. Skip the npm command if

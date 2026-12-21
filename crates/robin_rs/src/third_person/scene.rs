@@ -753,6 +753,7 @@ impl Scene {
         blend: f32,
         actors: &[Actor],
         rings: &[(Vec3, bool)],
+        icons: &[super::Billboard],
         marks: &crate::markers::SelectionMarkRenderer,
         mark_frame: u16,
     ) -> Result<TextureView> {
@@ -840,13 +841,13 @@ impl Scene {
                     verts.push([
                         p.x + (u - 0.5) * view.texture().width() as f32,
                         p.y + 1.,
-                        p.z + (v - 0.5) * view.texture().height() as f32 / super::SIN,
-                        0.,
+                        p.z + (v - 0.5) * view.texture().width() as f32,
+                        mark_frame as f32,
                         1.,
-                        0.,
+                        if combat { 1. } else { 0. },
                         u,
                         v,
-                        -1.,
+                        -2.,
                     ]);
                 }
             }
@@ -866,6 +867,43 @@ impl Scene {
                     verts.len() as u32,
                 ));
             }
+        }
+        // Camera-facing, world-sized TitBits share the opaque depth buffer.
+        // Sort translucent faces back to front and let each fragment test
+        // against the scene, including the animated characters.
+        let right = view.row(0).truncate().normalize();
+        let up = view.row(1).truncate().normalize();
+        let mut sprites = Vec::new();
+        for (point, texture, rect) in icons {
+            let anchor = Vec3::new(point.x, point.z / super::COS, point.y / super::SIN);
+            let clip = view * anchor.extend(1.);
+            if clip.w <= 0. || clip.z < 0. || clip.z > clip.w {
+                continue;
+            }
+            let verts =
+                [(0., 0.), (1., 0.), (0., 1.), (0., 1.), (1., 0.), (1., 1.)].map(|(u, v)| {
+                    let p = anchor + right * (rect.x as f32 + u * rect.w as f32)
+                        - up * (rect.y as f32 + v * rect.h as f32);
+                    [p.x, p.y, p.z, 0., 1., 0., u, v, -1.]
+                });
+            sprites.push((clip.z / clip.w, texture, verts));
+        }
+        sprites.sort_by(|a, b| b.0.total_cmp(&a.0));
+        for (_, texture, verts) in sprites {
+            let material = group(
+                d,
+                &self.material,
+                &[
+                    BindingResource::TextureView(texture),
+                    BindingResource::Sampler(&self.linear),
+                    self.rigid.as_entire_binding(),
+                ],
+            );
+            decals.push((
+                material,
+                buffer(d, BufferUsages::VERTEX, bytemuck::cast_slice(&verts)),
+                6,
+            ));
         }
         let mut encoder = d.create_command_encoder(&Default::default());
         for (shadow, actors_only) in [(true, false), (true, true), (false, false)] {

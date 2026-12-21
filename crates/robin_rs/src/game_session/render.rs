@@ -1566,6 +1566,11 @@ fn render_world_pass(
             .needs_terrain()
             .then(|| renderer.terrain_view())
             .flatten();
+        let icons = if renderer.third_person.active() {
+            projected_sprites::overhead(engine, host, assets, presentation, titbit_renderer)
+        } else {
+            Vec::new()
+        };
         let frame = renderer.third_person.render(
             &renderer.gpu,
             terrain,
@@ -1574,6 +1579,7 @@ fn render_world_pass(
             local_seat,
             size,
             host.viewport(),
+            &icons,
             selection_mark_renderer,
             host.frontend.presentation.selection_mark.animation_frame(),
         );
@@ -1588,15 +1594,7 @@ fn render_world_pass(
                 [1.; 4],
                 crate::gfx_types::BlendMode::None,
             );
-            projected_sprites::draw(
-                engine,
-                host,
-                assets,
-                presentation,
-                renderer,
-                titbit_renderer,
-                *opacity,
-            );
+            projected_sprites::draw(engine, host, presentation, renderer, *opacity);
             render_combat_status_bars(host, engine, renderer, true);
             return;
         }
@@ -1800,15 +1798,7 @@ fn render_world_pass(
             [1., 1., 1., opacity],
             crate::gfx_types::BlendMode::Blend,
         );
-        projected_sprites::draw(
-            engine,
-            host,
-            assets,
-            presentation,
-            renderer,
-            titbit_renderer,
-            opacity,
-        );
+        projected_sprites::draw(engine, host, presentation, renderer, opacity);
     }
 }
 

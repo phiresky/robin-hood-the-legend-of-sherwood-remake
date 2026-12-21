@@ -15,6 +15,11 @@ use winit::keyboard::KeyCode;
 // Undo the editor's 35-degree isometric projection before orbiting the camera.
 const SIN: f32 = 0.57357645;
 const COS: f32 = 0.81915206;
+pub(crate) type Billboard = (
+    robin_engine::coordinates::WorldPoint3D,
+    wgpu::TextureView,
+    crate::gfx_types::Rect,
+);
 
 #[derive(Default)]
 pub(crate) struct Mode {
@@ -23,6 +28,7 @@ pub(crate) struct Mode {
     progress: f32,
     last_present: Option<std::time::Instant>,
     free_pointer: bool,
+    combat_pointer: bool,
     auto_follow: bool,
     manual_hold: f32,
     last_focus: Option<Vec3>,
@@ -229,7 +235,16 @@ impl Mode {
     }
 
     pub(crate) fn mouse_look(&self) -> bool {
-        self.following() && !self.free_pointer
+        self.following() && !self.free_pointer && !self.combat_pointer
+    }
+
+    pub(crate) fn combat_input(&mut self, fighting: bool, dragging: bool) {
+        let active = fighting || (self.combat_pointer && dragging);
+        if self.combat_pointer != active {
+            self.free_pointer = false;
+            self.manual_hold = 1.2;
+        }
+        self.combat_pointer = active;
     }
 
     pub(crate) fn pointer_input(
@@ -238,6 +253,9 @@ impl Mode {
         raw: Option<(f64, f64)>,
         center: (i32, i32),
     ) {
+        if self.combat_pointer {
+            return;
+        }
         let mut relative = (0., 0.);
         let mut changed = false;
         events.retain_mut(|event| {
@@ -419,6 +437,7 @@ impl Mode {
                 desired
             };
             self.free_pointer = false;
+            self.combat_pointer = false;
             self.manual_hold = 0.6;
             self.last_focus = None;
         }
@@ -442,6 +461,7 @@ impl Mode {
         // Steering from a camera-relative sideways/backward command must
         // not turn that same command into an endless circle.
         self.auto_follow = orbit
+            && !self.combat_pointer
             && !self.free_pointer
             && ![KeyCode::KeyA, KeyCode::KeyD, KeyCode::KeyS]
                 .iter()
@@ -470,6 +490,7 @@ impl Mode {
         seat: PlayerId,
         size: [u32; 2],
         viewport: &crate::host::ViewportState,
+        icons: &[Billboard],
         marks: &crate::markers::SelectionMarkRenderer,
         mark_frame: u16,
     ) -> Option<(wgpu::TextureView, f32)> {
@@ -564,7 +585,10 @@ impl Mode {
         };
         // The hero may have moved against a wall since the last orbit.
         // Recover an open angle before leaving the tactical projection.
-        if self.target == View::Follow && follow < 48. && (t < 1. || self.manual_hold == 0.) {
+        if self.target == View::Follow
+            && follow < 48.
+            && (t < 1. || (!self.combat_pointer && self.manual_hold == 0.))
+        {
             let old = self.camera.yaw;
             let center = focus + self.camera.forward() * 100.;
             self.camera.frame_spawn(focus, center, trace);
@@ -650,7 +674,7 @@ impl Mode {
             }
         }
         match scene.draw(
-            gpu, size, view, eye, focus, t, &actors, &rings, marks, mark_frame,
+            gpu, size, view, eye, focus, t, &actors, &rings, icons, marks, mark_frame,
         ) {
             Ok(texture) => {
                 if self.mouse_look() {
@@ -773,6 +797,35 @@ mod tests {
             let (origin, dir) = mode.ray(screen).unwrap();
             assert!((target - origin).cross(dir).length() < 0.01);
         }
+    }
+
+    #[test]
+    fn sword_gesture_preserves_pointer_path_until_release() {
+        let mut mode = Mode::default();
+        mode.combat_input(true, false);
+        let mut path = vec![
+            GameEvent::MouseDown(100, 300, 1, 1),
+            GameEvent::MouseMove {
+                x: 400,
+                y: 220,
+                xrel: 300,
+                yrel: -80,
+            },
+        ];
+        let yaw = mode.camera.yaw;
+        mode.pointer_input(&mut path, Some((300., -80.)), (512, 384));
+        assert_eq!(mode.camera.yaw, yaw);
+        assert!(matches!(
+            path.as_slice(),
+            [
+                GameEvent::MouseDown(100, 300, 1, 1),
+                GameEvent::MouseMove { x: 400, y: 220, .. }
+            ]
+        ));
+        mode.combat_input(false, true);
+        assert!(mode.combat_pointer);
+        mode.combat_input(false, false);
+        assert!(!mode.combat_pointer);
     }
 
     #[test]
