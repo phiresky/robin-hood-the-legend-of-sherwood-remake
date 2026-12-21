@@ -129,13 +129,44 @@ def metadata():
         yield "Data/Levels/Day/" + filename, (TERRAIN / filename).read_bytes()
 
 
+def concealment(name, manifest):
+    """Keep the original leaf pile while the actor is completely concealed."""
+    data = json.loads(manifest)
+    rows = data["profiles"][0]["rows"]
+    if not any(row["action"] == "WaitingHidden" for row in rows):
+        return manifest, {}
+    folder = DATA / "Characters" / f"{name}.rhs.d"
+    source = json.loads((folder / "manifest.json").read_bytes())
+    sprites = {}
+    for row, base in zip(rows, source["profiles"][0]["rows"], strict=True):
+        if row["action"] != "WaitingHidden":
+            continue
+        require(base["action"] == row["action"], "concealment row mismatch")
+        for index, (frame, old) in enumerate(
+            zip(row["frames"], base["frames"], strict=True)
+        ):
+            filename = f"hidden-{row['direction']}-{index}.png"
+            with Image.open(folder / base["path"] / old["file"]) as image:
+                buf = BytesIO()
+                image.convert("RGB").save(buf, format="PNG")
+            sprites[filename] = buf.getvalue()
+            frame.update(
+                file=filename, offset_x=old["offset_x"], offset_y=old["offset_y"]
+            )
+    return json.dumps(data, separators=(",", ":")).encode(), sprites
+
+
 def members(folder):
     yield from metadata()
     total = 0
     for name in sorted(BANKS):
         art, manifest, files, count = inspect_bank(name, folder)
         prefix = f"Data/Characters/{published(name)}.rhs.d/"
+        manifest, foliage = concealment(name, manifest)
+        require(not foliage.keys().intersection(files), "foliage filename collision")
         yield prefix + "manifest.json", manifest
+        for filename, raw in foliage.items():
+            yield prefix + "frames/" + filename, raw
         for filename in files:
             path = art / "frames" / filename
             raw = path.read_bytes()

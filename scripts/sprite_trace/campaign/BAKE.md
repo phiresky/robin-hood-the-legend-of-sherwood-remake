@@ -66,3 +66,10 @@ Compare matching actions, directions and frame indices at native resolution
 and at 5× nearest-neighbor enlargement. Resolve frame filenames through each
 manifest because deduplication can change their numbering. Look for readable
 edges on narrow props and watch adjacent frames for flickering highlights.
+
+### Hidden actors
+
+The overlay uses the original leaf pile for `WaitingHidden` in all 16
+directions. The pile covers the entire actor. The packer retains its original
+offsets and keyed colors. The GLB and the silhouette audit show the underlying
+pose without the foliage. Entry and exit transitions still use the rig.
