@@ -91,3 +91,36 @@ The source archive must be trusted. The curve lifts middle gray by about
 the exact green transparency and blue shadow keys. To use the same curve
 when building a subset, pass each RGB sprite's bytes to
 `lift.lift_png(raw, 0.18)`. This Pillow helper needs no compiler.
+
+## Refine individual actions
+
+Start with the same carry-fitted GLBs in `models/` for each fitting step and
+the matching complete sprite banks in `fitted/`. Keep a copy of that baseline
+and its audit. The fitters write independent edits, so changing the input
+models between steps could overwrite unrelated work. Use fresh output
+directories for each build.
+
+```sh
+python "$tools/restfit.py" --out contact
+python "$tools/netfit.py" all --out net
+python "$tools/rarefit.py" --out rare
+python "$tools/risefit.py"
+python "$tools/merge_poses.py" contact net rare rise --out merged
+python "$tools/fidelity.py" --banks fitted --output merged/audit \
+  --reuse merged/banks baseline-audit --require-all
+python "$tools/campaignpack.py" --banks fitted --patch merged/banks --build poses.zip
+python "$tools/lift.py" poses.zip Campaign.zip --lift 0.18
+```
+
+The merge writes a complete set in `merged/models/` and a partial sprite
+overlay in `merged/banks/`. Unchanged PNGs come from `fitted/`. Keep all
+these folders on one filesystem because files can be hard linked. The
+auditor can reuse a previous result only when the base manifests still
+match. Compare the two CSV files by bank and action. Check the lowest
+scoring poses and the boundaries between seated and upright motions.
+
+For seated or tied actors, the fit moves the whole rig horizontally and
+adjusts the sprite anchor vertically. This keeps the mesh grounded. For
+the sitting transitions the adjustment fades as the actor stands. The
+merge copies changed keyframes into independent buffers so other clips
+using the same original animation data keep their poses.

@@ -156,11 +156,14 @@ def concealment(name, manifest):
     return json.dumps(data, separators=(",", ":")).encode(), sprites
 
 
-def members(folder):
+def members(folder, patch=None):
     yield from metadata()
     total = 0
     for name in sorted(BANKS):
-        art, manifest, files, count = inspect_bank(name, folder)
+        bank = f"Cast {'Sherif' if name == 'sherif' else name}.rhs.d"
+        changed = patch is not None and (patch / bank / "manifest.json").is_file()
+        art, manifest, files, count = inspect_bank(name, patch if changed else folder)
+        additions = set(os.listdir(art / "frames")) if changed else set()
         prefix = f"Data/Characters/{published(name)}.rhs.d/"
         manifest, foliage = concealment(name, manifest)
         require(not foliage.keys().intersection(files), "foliage filename collision")
@@ -168,7 +171,8 @@ def members(folder):
         for filename, raw in foliage.items():
             yield prefix + "frames/" + filename, raw
         for filename in files:
-            path = art / "frames" / filename
+            root = folder / bank if changed and filename not in additions else art
+            path = root / "frames" / filename
             raw = path.read_bytes()
             with Image.open(BytesIO(raw)) as im:
                 require(
@@ -182,13 +186,13 @@ def members(folder):
     print(f"Verified {len(BANKS)} banks, {total} frame entries")
 
 
-def build(folder, destination):
+def build(folder, destination, patch=None):
     if destination.exists():
         raise FileExistsError(destination)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         package = Path(tmp) / destination.name
         with zipfile.ZipFile(package, "x", allowZip64=True) as archive:
-            for path, raw in members(folder):
+            for path, raw in members(folder, patch):
                 codec = (
                     zipfile.ZIP_DEFLATED
                     if path.endswith(".json")
@@ -207,11 +211,16 @@ def main():
     parser.add_argument(
         "--build", type=Path, metavar="ZIP", help="write a new ZIP after validation"
     )
+    parser.add_argument(
+        "--patch",
+        type=Path,
+        help="Merged manifests and additional frames from merge_poses.py",
+    )
     args = parser.parse_args()
     if args.build:
-        build(args.banks, args.build)
+        build(args.banks, args.build, args.patch)
     else:
-        for _ in members(args.banks):
+        for _ in members(args.banks, args.patch):
             pass
 
 
