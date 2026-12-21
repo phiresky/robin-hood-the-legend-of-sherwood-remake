@@ -1072,14 +1072,16 @@ pub(super) fn prepare_mission(
             .mission_filename
             .clone()
     });
-    let native_source = match mission_name
+    let descriptor = match mission_name
         .as_deref()
-        .map(|name| robin_engine::level_data::native_mission_source_with_files(name, &files))
+        .map(|name| robin_engine::level_data::hackable_descriptor_with_files(name, &files))
         .transpose()
     {
         Ok(source) => source.flatten(),
         Err(error) => return Err(MissionLoadError::new(campaign, MissionError::asset(error))),
     };
+    let custom_level = descriptor.is_some();
+    let native_source = descriptor.and_then(|level| level.native_mission);
     let script_mission_name = native_source
         .as_ref()
         .map(|source| source.mission.as_str())
@@ -1163,7 +1165,8 @@ pub(super) fn prepare_mission(
     // remaining occlusion/minimap reads retain this preparation snapshot.
     // Resource environments clone/validate mission RHS and scripts. Start the
     // independent terrain job first so this work overlaps pixel decoding.
-    let resources = match if native_source.is_some() {
+    // Unscripted custom levels also own their resources outside the shipping index.
+    let resources = match if custom_level {
         Ok(std::sync::Arc::new(
             engine_sprite_script::MissionResourceEnvironment::from_files(&files),
         ))

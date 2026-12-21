@@ -687,7 +687,15 @@ where
     };
     if !datadir.missions.is_empty()
         && !datadir.has_mission(mission)
-        && !robin_engine::level_data::hackable_level_exists(mission)
+        && robin_engine::level_data::hackable_descriptor_with_files(
+            mission,
+            args.config
+                .global_options
+                .preparation_files()
+                .map_err(MissionError::application)?,
+        )
+        .map_err(MissionError::asset)?
+        .is_none()
     {
         return Err(MissionError::asset(format!(
             "shipping manifest has no payload for required mission {mission}"

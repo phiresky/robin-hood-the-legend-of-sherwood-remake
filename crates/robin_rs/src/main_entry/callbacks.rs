@@ -1159,7 +1159,15 @@ pub(super) fn force_mission_launch(
         return Ok(Some((idx, profile.location)));
     }
     campaign.reset(profiles_mut, application_context.sim_config().difficulty);
-    if robin_engine::level_data::hackable_level_exists(mission_name) {
+    if robin_engine::level_data::hackable_descriptor_with_files(
+        mission_name,
+        application_context
+            .preparation_files()
+            .map_err(LaunchError::application)?,
+    )
+    .map_err(LaunchError::content)?
+    .is_some()
+    {
         // Hackable JSON levels are not part of the legacy campaign and
         // therefore have no preceding mission from which to inherit a gang.
         campaign.create_gang_from_pcs(
