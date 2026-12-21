@@ -1574,6 +1574,8 @@ fn render_world_pass(
             local_seat,
             size,
             host.viewport(),
+            selection_mark_renderer,
+            host.frontend.presentation.selection_mark.animation_frame(),
         );
         if let Some((view, opacity)) = &frame
             && *opacity >= 1.
@@ -1595,6 +1597,7 @@ fn render_world_pass(
                 titbit_renderer,
                 *opacity,
             );
+            render_combat_status_bars(host, engine, renderer, true);
             return;
         }
         frame
@@ -1705,7 +1708,7 @@ fn render_world_pass(
     // Red life + blue stamina bars below swordfighting PCs, their
     // opponents, and any NPC flagged by bow/stone hover or
     // double-status-bar marking.
-    render_combat_status_bars(host, engine, renderer);
+    render_combat_status_bars(host, engine, renderer, false);
 
     // ── GPU phase: trajectory preview ──
     // Draws dots along projectile arcs every 7 world units.

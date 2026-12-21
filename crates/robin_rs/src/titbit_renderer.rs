@@ -258,30 +258,23 @@ impl TitbitRenderer {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn billboard_frame(
         &self,
-        titbit: &robin_engine::titbit::TitbitInfo,
+        kind: TitbitKind,
+        row: u16,
+        phase: u16,
+        sprite_frame: u16,
     ) -> Option<(&wgpu::TextureView, Rect)> {
-        let frame = effective_titbit_frame(
-            titbit.kind,
-            titbit.sprite_row,
-            titbit.phase,
-            titbit.sprite_frame,
-        );
-        let (view, w, h, ox, oy) = self.get_frame_view(titbit.sprite_row, frame)?;
-        let row = titbit.sprite_row as usize;
-        let mut local = titbit.clone();
-        local.position = engine_coordinates::WorldPoint3D::new(0., 0., 0.);
-        let placement = titbit_placement(
-            &local,
-            (w, h),
-            (ox, oy),
-            (
-                Some(self.row_max_width[row]),
-                Some(self.row_max_height[row]),
-            ),
+        let frame = effective_titbit_frame(kind, row, phase, sprite_frame);
+        let (view, w, h, ox, oy) = self.get_frame_view(row, frame)?;
+        let (x, y) = overhead_origin(
+            kind,
+            row,
+            engine_coordinates::MapPoint::new(0., 0.),
+            self.row_max_width[row as usize],
+            self.row_max_height[row as usize],
         );
         Some((
             view,
-            Rect::new(placement.x, placement.y, w.into(), h.into()),
+            Rect::new(x + i32::from(ox), y + i32::from(oy), w.into(), h.into()),
         ))
     }
 
@@ -642,6 +635,32 @@ struct TitbitPlacement {
     tint: [f32; 4],
 }
 
+fn overhead_origin(
+    kind: TitbitKind,
+    row: u16,
+    point: engine_coordinates::MapPoint,
+    width: u16,
+    height: u16,
+) -> (i32, i32) {
+    let (lift, centered) = if kind != TitbitKind::Emoticon {
+        (10, true)
+    } else if row == SpriteRow::EmoticonThunderstorm as u16
+        || row == SpriteRow::EmoticonCloud as u16
+    {
+        (25, false)
+    } else if row == SpriteRow::EmoticonDrunken as u16 || row == SpriteRow::EmoticonSun as u16 {
+        (15, true)
+    } else {
+        (12, true)
+    };
+    let y = if centered {
+        floor_centered(point.y - lift as f32, height)
+    } else {
+        floor_anchor(point.y, lift)
+    };
+    (floor_centered(point.x, width), y)
+}
+
 fn titbit_placement(
     titbit: &robin_engine::titbit::TitbitInfo,
     (w, h): (u16, u16),
@@ -706,36 +725,20 @@ fn titbit_placement(
     let (dst_x, dst_y) = match titbit.kind {
         // These kinds explicitly set their sprite position in the original game;
         // Blit-box generation then adds the cropped-frame offset.
-        TitbitKind::Emoticon => {
-            let row = titbit.sprite_row;
-            let (vertical_offset, center_vertical) = if row
-                == SpriteRow::EmoticonThunderstorm as u16
-                || row == SpriteRow::EmoticonCloud as u16
-            {
-                (25, false)
-            } else if row == SpriteRow::EmoticonDrunken as u16
-                || row == SpriteRow::EmoticonSun as u16
-            {
-                (15, true)
-            } else {
-                // GrowingQMark, QMark, XMark, Zzz, Ko
-                (12, true)
-            };
-            let center_w = row_mw.unwrap_or(w);
-            let center_h = row_mh.unwrap_or(h);
-            let x = floor_centered(map_pt.x, center_w) + ox as i32;
-            let y = if center_vertical {
-                floor_centered(map_pt.y - vertical_offset as f32, center_h) + oy as i32
-            } else {
-                floor_anchor(map_pt.y, vertical_offset) + oy as i32
-            };
-            (x, y)
+        TitbitKind::Emoticon
+        | TitbitKind::WeakStunned
+        | TitbitKind::AppleSmell
+        | TitbitKind::Speak => {
+            let (x, y) = overhead_origin(
+                titbit.kind,
+                titbit.sprite_row,
+                map_pt,
+                row_mw.unwrap_or(w),
+                row_mh.unwrap_or(h),
+            );
+            (x + ox as i32, y + oy as i32)
         }
         TitbitKind::UnconsciousStar if titbit.element_supplier.is_some() => (
-            floor_centered(map_pt.x, row_mw.unwrap_or(w)) + ox as i32,
-            floor_centered(map_pt.y - 10.0, row_mh.unwrap_or(h)) + oy as i32,
-        ),
-        TitbitKind::WeakStunned | TitbitKind::AppleSmell | TitbitKind::Speak => (
             floor_centered(map_pt.x, row_mw.unwrap_or(w)) + ox as i32,
             floor_centered(map_pt.y - 10.0, row_mh.unwrap_or(h)) + oy as i32,
         ),

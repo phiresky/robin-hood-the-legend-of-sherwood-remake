@@ -2,7 +2,7 @@ use super::GpuContext;
 use glam::{Mat4, Vec3};
 use std::{
     fs::File,
-    io::{BufReader, Read},
+    io::{BufReader, Read, Seek},
     path::{Path, PathBuf},
 };
 use wgpu::{
@@ -157,6 +157,26 @@ fn buffer(d: &Device, usage: BufferUsages, contents: &[u8]) -> Buffer {
         contents,
     })
 }
+// Scan just the headers to start texture streaming before mesh conversion.
+fn texture_count(path: &Path) -> Result<usize> {
+    let mut f = File::open(path)?;
+    let count = number(&mut f)?;
+    if !(1..=4096).contains(&count) {
+        return Err("invalid mesh count".into());
+    }
+    let mut pages = 0;
+    for _ in 0..count {
+        let vertices = number(&mut f)?;
+        let indices = number(&mut f)?;
+        let page = number(&mut f)?;
+        if page > 63 {
+            return Err("invalid texture index".into());
+        }
+        pages = pages.max(page as usize + 1);
+        f.seek_relative(i64::from(vertices) * 32 + i64::from(indices) * 4)?;
+    }
+    Ok(pages)
+}
 fn meshes(d: &Device, path: &Path) -> Result<Vec<Mesh>> {
     let mut f = BufReader::new(File::open(path)?);
     let count = number(&mut f)?;
@@ -240,7 +260,50 @@ fn target(d: &Device, size: [u32; 2], format: TextureFormat) -> TextureView {
     d.create_texture(&desc(size, format))
         .create_view(&Default::default())
 }
-fn atlas(gpu: &GpuContext, path: &Path) -> Result<TextureView> {
+fn cached_rgba(path: &Path) -> Result<Option<(u32, u32, Vec<u8>)>> {
+    let cache = path.with_extension("rgba.zst");
+    if !cache.is_file() || cache.metadata()?.modified()? < path.metadata()?.modified()? {
+        return Ok(None);
+    }
+    let mut f = File::open(cache)?;
+    let mut header = [0; 4];
+    f.read_exact(&mut header)?;
+    let (w, h) = (number(&mut f)?, number(&mut f)?);
+    if &header != b"RHA1" || !(1..=4096).contains(&w) || !(1..=4096).contains(&h) {
+        return Err("invalid cached texture header".into());
+    }
+    let len = (w * h * 4) as usize;
+    let mut compressed = Vec::new();
+    f.take(70 * 1024 * 1024).read_to_end(&mut compressed)?;
+    let data = zstd::bulk::decompress(&compressed, len)?;
+    if data.len() != len {
+        return Err("invalid cached texture size".into());
+    }
+    Ok(Some((w, h, data)))
+}
+
+#[test]
+fn cached_texture_validates_dimensions_and_decoded_size() {
+    let dir = tempfile::tempdir().unwrap();
+    let png = dir.path().join("tex0.png");
+    std::fs::write(&png, []).unwrap();
+    assert!(cached_rgba(&png).unwrap().is_none());
+    let cache = png.with_extension("rgba.zst");
+    let mut data = b"RHA1".to_vec();
+    data.extend(1u32.to_le_bytes());
+    data.extend(1u32.to_le_bytes());
+    data.extend(zstd::bulk::compress(&[1, 2, 3, 4], 1).unwrap());
+    std::fs::write(&cache, &data).unwrap();
+    assert_eq!(cached_rgba(&png).unwrap(), Some((1, 1, vec![1, 2, 3, 4])));
+    data[4] = 2;
+    std::fs::write(&cache, &data).unwrap();
+    assert!(cached_rgba(&png).is_err());
+    data[6] = 1;
+    std::fs::write(&cache, &data).unwrap();
+    assert!(cached_rgba(&png).is_err());
+}
+
+fn png_rgba(path: &Path) -> Result<(u32, u32, Vec<u8>)> {
     let mut reader = png::Decoder::new(BufReader::new(File::open(path)?)).read_info()?;
     let size = reader
         .output_buffer_size()
@@ -255,7 +318,27 @@ fn atlas(gpu: &GpuContext, path: &Path) -> Result<TextureView> {
     {
         return Err("expected RGBA8 atlas".into());
     }
-    let mut texture = desc([info.width, info.height], COLOR);
+    Ok((info.width, info.height, data))
+}
+
+fn atlas(gpu: &GpuContext, path: &Path) -> Result<TextureView> {
+    let start = std::time::Instant::now();
+    let cached = cached_rgba(path).unwrap_or_else(|err| {
+        tracing::warn!(?path,%err,"Reading PNG after invalid 3D texture cache");
+        None
+    });
+    let fast = cached.is_some();
+    let (w, h, data) = match cached {
+        Some(image) => image,
+        None => png_rgba(path)?,
+    };
+    tracing::debug!(
+        ?path,
+        fast,
+        elapsed_ms = start.elapsed().as_millis(),
+        "Decoded 3D texture"
+    );
+    let mut texture = desc([w, h], COLOR);
     texture.usage = TextureUsages::TEXTURE_BINDING;
     Ok(gpu
         .device
@@ -269,6 +352,8 @@ pub(super) struct Scene {
     material: BindGroupLayout,
     linear: Sampler,
     pipeline: RenderPipeline,
+    ring_pipeline: RenderPipeline,
+    rigid: Buffer,
     shadows: RenderPipeline,
     sky: RenderPipeline,
     camera: Buffer,
@@ -371,18 +456,47 @@ impl Scene {
             });
         let d = &gpu.device;
         let file = map_file(&dir, map);
-        let world = if let Some(path) = &file {
+        let start = std::time::Instant::now();
+        let (world, views) = if let Some(path) = &file {
             tracing::info!(map, ?path, "Loading 3D map");
-            meshes(d, path)?
+            let count = texture_count(path)?;
+            // Limit parallel decodes to two large pages plus geometry.
+            std::thread::scope(|scope| -> Result<_> {
+                let workers = [0, 1].map(|first| {
+                    scope.spawn(move || {
+                        (first..count)
+                            .step_by(2)
+                            .map(|i| {
+                                atlas(gpu, &path.with_file_name(format!("tex{i}.png")))
+                                    .map(|texture| (i, texture))
+                                    .map_err(|e| e.to_string())
+                            })
+                            .collect::<std::result::Result<Vec<_>, String>>()
+                    })
+                });
+                let world = meshes(d, path)?;
+                tracing::info!(
+                    map,
+                    elapsed_ms = start.elapsed().as_millis(),
+                    "3D geometry ready"
+                );
+                let mut views = Vec::with_capacity(count);
+                for worker in workers {
+                    views.extend(worker.join().map_err(|_| "3D atlas worker failed")??);
+                }
+                views.sort_unstable_by_key(|(i, _)| *i);
+                Ok((
+                    world,
+                    views.into_iter().map(|(_, view)| view).collect::<Vec<_>>(),
+                ))
+            })?
         } else {
             tracing::warn!(
                 map,
                 "No baked exterior, using the mission background as 3D ground"
             );
-            vec![terrain_mesh(
-                d,
-                terrain.as_ref().ok_or("no mission background")?,
-            )]
+            let view = terrain.ok_or("no mission background")?;
+            (vec![terrain_mesh(d, &view)], vec![view])
         };
         let storage = BindingType::Buffer {
             ty: BufferBindingType::Storage { read_only: true },
@@ -433,11 +547,10 @@ impl Scene {
         let linear = sampler(None);
         let mut materials = vec![];
         let rigid = buffer(d, BufferUsages::STORAGE, &[0; 32]);
-        for i in 0..=world.iter().map(|m| m.texture).max().unwrap_or(0) {
-            let view = match &file {
-                Some(path) => atlas(gpu, &path.with_file_name(format!("tex{i}.png")))?,
-                None => terrain.clone().ok_or("missing ground texture")?,
-            };
+        if world.iter().any(|m| m.texture >= views.len()) {
+            return Err("map changed during load".into());
+        }
+        for view in views {
             materials.push(group(
                 d,
                 &material,
@@ -448,6 +561,11 @@ impl Scene {
                 ],
             ));
         }
+        tracing::info!(
+            map,
+            elapsed_ms = start.elapsed().as_millis(),
+            "3D textures queued"
+        );
         let shadow = target(d, [1024; 2], DEPTH);
         let actor_shadow = target(d, [1536; 2], DEPTH);
         let light = group(
@@ -473,6 +591,11 @@ impl Scene {
             }),
         ];
         let color = [Some(COLOR.into())];
+        let translucent = [Some(ColorTargetState {
+            format: COLOR,
+            blend: Some(BlendState::ALPHA_BLENDING),
+            write_mask: ColorWrites::ALL,
+        })];
         let make =
             |vs: &str, fs: &str, groups: &[Option<&BindGroupLayout>], sky: bool, shadow: bool| {
                 let layout = d.create_pipeline_layout(&PipelineLayoutDescriptor {
@@ -492,13 +615,19 @@ impl Scene {
                     fragment: Some(FragmentState {
                         module: &module,
                         entry_point: Some(fs),
-                        targets: if shadow { &[] } else { &color },
+                        targets: if shadow {
+                            &[]
+                        } else if fs == "ring" {
+                            &translucent
+                        } else {
+                            &color
+                        },
                         compilation_options: Default::default(),
                     }),
                     primitive: Default::default(),
                     depth_stencil: Some(DepthStencilState {
                         format: DEPTH,
-                        depth_write_enabled: Some(!sky),
+                        depth_write_enabled: Some(!sky && fs != "ring"),
                         depth_compare: Some(CompareFunction::LessEqual),
                         stencil: Default::default(),
                         bias: if shadow {
@@ -531,6 +660,13 @@ impl Scene {
             true,
         );
         let sky = make("horizon", "air", &[Some(&uniform)], true, false);
+        let ring_pipeline = make(
+            "vertex",
+            "ring",
+            &[Some(&uniform), Some(&material)],
+            false,
+            false,
+        );
         Ok(Self {
             world,
             rigs: HashMap::new(),
@@ -538,6 +674,8 @@ impl Scene {
             material,
             linear,
             pipeline,
+            ring_pipeline,
+            rigid,
             shadows,
             sky,
             camera,
@@ -614,6 +752,9 @@ impl Scene {
         focus: Vec3,
         blend: f32,
         actors: &[Actor],
+        rings: &[(Vec3, bool)],
+        marks: &crate::markers::SelectionMarkRenderer,
+        mark_frame: u16,
     ) -> Result<TextureView> {
         let d = &gpu.device;
         if self.targets.as_ref().map(|t| t.0) != Some(size) {
@@ -683,6 +824,49 @@ impl Scene {
             &[self.camera.as_entire_binding(), poses.as_entire_binding()],
         );
         let instances = buffer(d, BufferUsages::VERTEX, bytemuck::cast_slice(&matrices));
+        // Unproject the animated isometric footprint into a horizontal
+        // plane. Depth testing keeps boots and walls in front of the ring.
+        let mut decals = Vec::new();
+        for combat in [false, true] {
+            let Some(view) = marks.texture(mark_frame, combat) else {
+                continue;
+            };
+            let mut verts = Vec::new();
+            for &(p, red) in rings {
+                if red != combat {
+                    continue;
+                }
+                for (u, v) in [(0., 0.), (1., 0.), (0., 1.), (0., 1.), (1., 0.), (1., 1.)] {
+                    verts.push([
+                        p.x + (u - 0.5) * view.texture().width() as f32,
+                        p.y + 1.,
+                        p.z + (v - 0.5) * view.texture().height() as f32 / super::SIN,
+                        0.,
+                        1.,
+                        0.,
+                        u,
+                        v,
+                        -1.,
+                    ]);
+                }
+            }
+            if !verts.is_empty() {
+                let material = group(
+                    d,
+                    &self.material,
+                    &[
+                        BindingResource::TextureView(view),
+                        BindingResource::Sampler(&self.linear),
+                        self.rigid.as_entire_binding(),
+                    ],
+                );
+                decals.push((
+                    material,
+                    buffer(d, BufferUsages::VERTEX, bytemuck::cast_slice(&verts)),
+                    verts.len() as u32,
+                ));
+            }
+        }
         let mut encoder = d.create_command_encoder(&Default::default());
         for (shadow, actors_only) in [(true, false), (true, true), (false, false)] {
             let colors = [Some(RenderPassColorAttachment {
@@ -763,6 +947,14 @@ impl Scene {
                     continue;
                 }
                 draw(&self.rigs[&actor.bank].mesh, i as u32 + 1);
+            }
+            if !shadow {
+                pass.set_pipeline(&self.ring_pipeline);
+                for (material, vertices, count) in &decals {
+                    pass.set_bind_group(1, material, &[]);
+                    pass.set_vertex_buffer(0, vertices.slice(..));
+                    pass.draw(0..*count, 0..1);
+                }
             }
         }
         gpu.queue.submit([encoder.finish()]);

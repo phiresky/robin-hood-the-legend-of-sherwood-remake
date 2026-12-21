@@ -62,6 +62,9 @@ fn albedo(tint: vec3f) -> vec4f {
 @fragment fn cutout(v: Output) {
     if albedo(v.tint).a < 0.45 { discard; }
 }
+@fragment fn ring(v: Output) -> @location(0) vec4f {
+    return albedo(v.tint);
+}
 const haze = vec3f(.75,.70,.54);
 @fragment fn surface(v: Output) -> @location(0) vec4f {
     let color = albedo(v.tint);

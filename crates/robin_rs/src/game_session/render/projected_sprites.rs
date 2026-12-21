@@ -5,10 +5,60 @@ use crate::gfx_types::{BlendMode, Rect};
 use crate::host::HostDraw;
 use crate::renderer::Renderer;
 use crate::titbit_renderer::{TitbitRenderer, titbit_visible};
+use robin_engine::ai::{AiState, EmoticonType};
 use robin_engine::coordinates::ScreenPoint;
-use robin_engine::element::Entity;
+use robin_engine::element::{DetectableType, Entity, Posture};
 use robin_engine::engine::{LevelAssets, PresentationView};
-use robin_engine::titbit::{TIME_BLINK_OFF_RAW, TitbitKind};
+use robin_engine::titbit::{ElementHandle, SpriteRow, TIME_BLINK_OFF_RAW, TitbitKind};
+
+/// Native views show full actors even while their map sprite is a blip.
+/// In that case the manager omits the emoticon, but the live AI still owns
+/// its type, suspicion level and expiry. Never infer an icon from alert colour.
+fn live_emoticon(actor: &Entity, tick: u32) -> Option<(SpriteRow, u16)> {
+    let npc = actor.npc_data()?;
+    if actor.is_dead() || actor.is_unconscious() || actor.posture() == Posture::Tied {
+        return None;
+    }
+    let ai = npc.ai_brain.base()?;
+    let stored = if ai.emoticon_has_expiration_date && tick >= ai.emoticon_expiration_date {
+        EmoticonType::None
+    } else {
+        ai.current_emoticon_type
+    };
+    if stored == EmoticonType::None
+        && i32::from(ai.blood_alcohol)
+            > robin_engine::parameters_ai::AI_DRUNKEN_TITBIT_ALCOHOL_LIMIT
+    {
+        return Some((SpriteRow::EmoticonDrunken, 0));
+    }
+    let suspect = npc.maximal_detection_suspect.max(ai.sorrow_level).min(1000);
+    let worst = npc.worst_detected_type as u8;
+    let detection_first = stored == EmoticonType::None
+        || match npc.ai_state() {
+            AiState::Sleeping | AiState::Default => true,
+            AiState::Wondering => worst >= DetectableType::Object as u8,
+            AiState::Seeking | AiState::Menacing | AiState::Fleeing => {
+                worst >= DetectableType::Body as u8
+            }
+            AiState::Attacking => false,
+        };
+    if suspect > 0 && detection_first {
+        let size = ((f32::from(suspect) * 0.016) as u16).min(15);
+        return Some((SpriteRow::EmoticonGrowingQMark, size));
+    }
+    let row = match stored {
+        EmoticonType::None => return None,
+        EmoticonType::GrowingQuestionMark => SpriteRow::EmoticonGrowingQMark,
+        EmoticonType::QuestionMark => SpriteRow::EmoticonQMark,
+        EmoticonType::XMark => SpriteRow::EmoticonXMark,
+        EmoticonType::Zzz => SpriteRow::EmoticonZzz,
+        EmoticonType::Thunderstorm => SpriteRow::EmoticonThunderstorm,
+        EmoticonType::Cloud => SpriteRow::EmoticonCloud,
+        EmoticonType::Drunken => SpriteRow::EmoticonDrunken,
+        EmoticonType::Sun => SpriteRow::EmoticonSun,
+    };
+    Some((row, 0))
+}
 
 fn ground_item(entity: &Entity) -> bool {
     match entity {
@@ -117,6 +167,37 @@ pub(super) fn draw(
         );
     }
 
+    let mut draw_icon = |actor: &Entity, kind, row, phase, frame| {
+        let Some(point) = actor.compute_stars_point() else {
+            return;
+        };
+        let Some((mut anchor, scale)) = renderer.third_person.project(point) else {
+            return;
+        };
+        let Some((view, local)) = titbits.billboard_frame(kind, row, phase, frame) else {
+            return;
+        };
+        // Bound icon magnification near the camera while keeping the icon
+        // clear of the head as the projected eye-to-crown distance grows.
+        let zoom = scale.clamp(0.75, 2.);
+        anchor.y -= (scale - zoom).max(0.) * 10.;
+        let dst = destination(
+            anchor,
+            zoom,
+            (local.x as f32, local.y as f32),
+            (local.w as u16, local.h as u16),
+        );
+        if screen.intersection(dst).is_some() && renderer.third_person.visible(point) {
+            renderer.enqueue_external_texture(
+                view,
+                dst,
+                [0., 0., 1., 1.],
+                [1., 1., 1., opacity],
+                BlendMode::Blend,
+            );
+        }
+    };
+
     let manager = engine.titbit_manager();
     let blink_off = manager.blink_counter() < TIME_BLINK_OFF_RAW;
     for icon in manager.titbits() {
@@ -137,38 +218,53 @@ pub(super) fn draw(
         else {
             continue;
         };
-        if !actor.is_npc()
-            || !actor.is_active()
-            || actor.element_data().hidden_in_building
-            || actor.element_data().blipped
-            || !titbit_visible(host, engine, assets, icon, blink_off)
+        if actor.is_npc()
+            && actor.is_active()
+            && !actor.element_data().hidden_in_building
+            && !actor.element_data().blipped
+            && titbit_visible(host, engine, assets, icon, blink_off)
+        {
+            draw_icon(
+                actor,
+                icon.kind,
+                icon.sprite_row,
+                icon.phase,
+                icon.sprite_frame,
+            );
+        }
+    }
+
+    let tick = engine.frame_counter();
+    for &id in &presentation.draw_order_ids {
+        let Some(actor) = engine.get_entity(id) else {
+            continue;
+        };
+        if !actor.is_npc() || !actor.is_active() || actor.element_data().hidden_in_building {
+            continue;
+        }
+        let Some((row, phase)) = live_emoticon(actor, tick) else {
+            continue;
+        };
+        if (!actor.element_data().blipped
+            && manager.titbit_exists(TitbitKind::Emoticon, ElementHandle(id.index())))
+            || !engine.fog_entity_visible(id)
+            || actor.element_data().sector().is_some_and(|sector| {
+                engine
+                    .fast_grid()
+                    .sector_type_for_handle(sector)
+                    .is_building()
+            })
         {
             continue;
         }
-        let Some((mut anchor, scale)) = renderer.third_person.project(icon.position) else {
-            continue;
+        // A missing map animation has no private cursor. Use simulation
+        // ticks so pausing and replaying preserve the two-tick cadence.
+        let count = if matches!(row, SpriteRow::EmoticonGrowingQMark) {
+            8
+        } else {
+            manager.num_frames_for_row(row as u16)
         };
-        let Some((view, local)) = titbits.billboard_frame(icon) else {
-            continue;
-        };
-        // Bound icon magnification near the camera while keeping the icon
-        // clear of the head as the projected eye-to-crown distance grows.
-        let zoom = scale.clamp(0.75, 2.);
-        anchor.y -= (scale - zoom).max(0.) * 10.;
-        let dst = destination(
-            anchor,
-            zoom,
-            (local.x as f32, local.y as f32),
-            (local.w as u16, local.h as u16),
-        );
-        if screen.intersection(dst).is_some() && renderer.third_person.visible(icon.position) {
-            renderer.enqueue_external_texture(
-                view,
-                dst,
-                [0., 0., 1., 1.],
-                [1., 1., 1., opacity],
-                BlendMode::Blend,
-            );
-        }
+        let frame = ((tick / 2) % u32::from(count)) as u16;
+        draw_icon(actor, TitbitKind::Emoticon, row as u16, phase, frame);
     }
 }

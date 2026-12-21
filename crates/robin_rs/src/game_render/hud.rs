@@ -68,6 +68,7 @@ pub(crate) fn render_combat_status_bars(
     host: &HostDraw<'_>,
     engine: &PresentationView<'_>,
     renderer: &mut Renderer,
+    projected: bool,
 ) {
     use robin_engine::element::{Entity, EntityId, Human};
     use std::collections::HashSet;
@@ -130,17 +131,42 @@ pub(crate) fn render_combat_status_bars(
         };
 
         let pos = &entity.element_data().position_map();
+        let mut bar = |offset: f32, frac: f32, color| {
+            #[cfg(not(target_arch = "wasm32"))]
+            if projected {
+                let mut feet = entity.element_data().position();
+                let Some((anchor, scale)) = renderer.third_person.project(feet) else {
+                    return;
+                };
+                feet.z += 6.;
+                if entity.element_data().hidden_in_building || !renderer.third_person.visible(feet)
+                {
+                    return;
+                }
+                let zoom = scale.clamp(1., 2.5);
+                draw_bar_pixels(
+                    renderer,
+                    (anchor.x - 10. * zoom).round() as i32,
+                    (anchor.y + offset * zoom).round() as i32,
+                    zoom,
+                    frac,
+                    color,
+                );
+                return;
+            }
+            draw_status_bar(host, renderer, pos.x, pos.y, offset, frac, color);
+        };
 
         if max_life > 0 {
             // Clamp the ratio of current to maximum life points at one.
             let frac = (life as f32 / max_life as f32).clamp(0.0, 1.0);
-            draw_status_bar(host, renderer, pos.x, pos.y, 8.0, frac, (255, 0, 0));
+            bar(8., frac, (255, 0, 0));
         }
         if !is_civilian {
             // max(0, 0.01 * (100 - tiredness))
             let t = tiredness.min(100) as f32;
             let frac = ((100.0 - t) * 0.01).max(0.0);
-            draw_status_bar(host, renderer, pos.x, pos.y, 12.0, frac, (3, 205, 255));
+            bar(12., frac, (3, 205, 255));
         }
     }
 }
@@ -173,6 +199,17 @@ fn draw_status_bar(
     let sx = ((origin_x_world - view.x) * zoom).round() as i32;
     let sy = ((origin_y_world - view.y) * zoom).round() as i32;
 
+    draw_bar_pixels(renderer, sx, sy, zoom, frac, (r, g, b));
+}
+
+fn draw_bar_pixels(
+    renderer: &mut Renderer,
+    sx: i32,
+    sy: i32,
+    zoom: f32,
+    frac: f32,
+    (r, g, b): (u8, u8, u8),
+) {
     // The bar is 20 × 3 in world units; scale by zoom.  Round so every
     // pixel row/col is covered and there is never a 1-pixel seam.
     let w_full = (20.0 * zoom).round().max(1.0) as i32;

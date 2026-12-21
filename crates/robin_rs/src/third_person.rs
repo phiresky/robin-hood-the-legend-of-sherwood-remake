@@ -28,6 +28,7 @@ pub(crate) struct Mode {
     last_focus: Option<Vec3>,
     camera: Camera,
     scene: Option<Box<Scene>>,
+    loading: Option<std::thread::JoinHandle<Result<Box<Scene>, String>>>,
     // Keep picking in sync with the last frame presented to the player.
     projection: Option<(Mat4, Mat4, [u32; 2])>,
     people: Vec<scene::Actor>,
@@ -269,7 +270,7 @@ impl Mode {
     }
 
     pub(crate) fn needs_terrain(&self) -> bool {
-        self.active() && self.scene.is_none()
+        self.target != View::Flat && self.scene.is_none() && self.loading.is_none()
     }
 
     fn ray(&self, point: ScreenPoint) -> Option<(Vec3, Vec3)> {
@@ -366,10 +367,10 @@ impl Mode {
         Some(map)
     }
     pub(crate) fn active(&self) -> bool {
-        self.target != View::Flat || self.progress > 0.
+        self.scene.is_some() && (self.target != View::Flat || self.progress > 0.)
     }
     pub(crate) fn following(&self) -> bool {
-        self.target == View::Follow
+        self.scene.is_some() && self.target == View::Follow
     }
     fn reset(&mut self) {
         self.target = View::Flat;
@@ -401,7 +402,7 @@ impl Mode {
             self.manual_hold = 0.6;
             self.last_focus = None;
         }
-        if self.target == View::Flat {
+        if self.target == View::Flat || self.scene.is_none() {
             return None;
         }
         let orbit = self.following();
@@ -449,8 +450,10 @@ impl Mode {
         seat: PlayerId,
         size: [u32; 2],
         viewport: &crate::host::ViewportState,
+        marks: &crate::markers::SelectionMarkRenderer,
+        mark_frame: u16,
     ) -> Option<(wgpu::TextureView, f32)> {
-        if !self.active() || size.contains(&0) {
+        if (self.target == View::Flat && self.progress <= 0.) || size.contains(&0) {
             return None;
         }
         let id = *game
@@ -463,7 +466,32 @@ impl Mode {
         };
         let focus = pos(id)? + Vec3::Y * 39.;
         if self.scene.is_none() {
-            match Scene::load(gpu, &self.map, terrain) {
+            // Until the worker finishes, keep rendering and accepting input
+            // in the tactical view. A second toggle cancels the transition.
+            if self.loading.is_none() {
+                let gpu = gpu.clone();
+                let map = self.map.clone();
+                self.loading = Some(std::thread::spawn(move || {
+                    let start = std::time::Instant::now();
+                    let scene = Scene::load(&gpu, &map, terrain).map_err(|e| e.to_string())?;
+                    tracing::info!(
+                        map,
+                        elapsed_ms = start.elapsed().as_millis(),
+                        "3D exterior ready"
+                    );
+                    Ok(Box::new(scene))
+                }));
+                return None;
+            }
+            if !self.loading.as_ref()?.is_finished() {
+                return None;
+            }
+            match self
+                .loading
+                .take()?
+                .join()
+                .unwrap_or_else(|_| Err("3D worker panicked".into()))
+            {
                 Ok(scene) => {
                     let size = viewport.level_size;
                     let center = Vec3::new(size.x * 0.5, 0., size.y * 0.5 / SIN);
@@ -471,7 +499,7 @@ impl Mode {
                         .frame_spawn(focus, center, |origin, dir, limit| {
                             scene.raycast(origin, dir, limit, false)
                         });
-                    self.scene = Some(Box::new(scene));
+                    self.scene = Some(scene);
                 }
                 Err(err) => {
                     eprintln!("Cannot load 3D assets for {}: {err}", self.map);
@@ -563,7 +591,36 @@ impl Mode {
                 transform,
             });
         }
-        match scene.draw(gpu, size, view, eye, focus, t, &actors) {
+        let mut rings = Vec::new();
+        let mut marked = std::collections::HashSet::new();
+        for &hero in game
+            .hero_selection(seat)
+            .iter()
+            .chain(game.tactical_selection(seat))
+        {
+            if !game.pc_draws_selection_mark(hero) {
+                continue;
+            }
+            if let Some(p) = pos(hero)
+                && marked.insert(hero)
+            {
+                rings.push((p, false));
+            }
+            if let Some(human) = game.get_entity(hero).and_then(|e| e.human_data()) {
+                for &enemy in &human.opponents {
+                    if game.fog_entity_visible(enemy)
+                        && actors.iter().any(|a| a.id == enemy)
+                        && let Some(p) = pos(enemy)
+                        && marked.insert(enemy)
+                    {
+                        rings.push((p, true));
+                    }
+                }
+            }
+        }
+        match scene.draw(
+            gpu, size, view, eye, focus, t, &actors, &rings, marks, mark_frame,
+        ) {
             Ok(texture) => {
                 if self.mouse_look() {
                     actors.retain(|a| a.id != id);
@@ -625,10 +682,7 @@ mod tests {
 
     #[test]
     fn raw_motion_and_free_pointer_do_not_double_turn() {
-        let mut mode = Mode {
-            target: View::Follow,
-            ..Default::default()
-        };
+        let mut mode = Mode::default();
         mode.camera.yaw = 0.;
         let mut events = vec![GameEvent::MouseMove {
             x: 20,
@@ -647,10 +701,10 @@ mod tests {
             Some((50., 0.)),
             (512, 384),
         );
-        assert!(!mode.mouse_look());
+        assert!(mode.free_pointer);
         assert!((mode.camera.yaw - 0.1).abs() < 0.0001);
         mode.pointer_input(&mut vec![GameEvent::MouseUp(10, 20, 2)], None, (512, 384));
-        assert!(mode.mouse_look());
+        assert!(!mode.free_pointer);
     }
 
     #[test]
