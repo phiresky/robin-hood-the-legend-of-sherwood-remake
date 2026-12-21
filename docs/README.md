@@ -6,6 +6,7 @@
 - [Testing and feature matrix](TESTING.md)
 - [Coordinates](COORDINATES.md), [rendering](RENDERING.md), and [gameplay profiling](GAMEPLAY_PROFILING.md)
 - [Game data distributions](DATADIRS.md)
+- [Sherwood Character Creation Guide](SHERWOOD_CHARACTER_CREATION.md)
 - [Multiplayer](MULTIPLAYER.md), [campaign history](CAMPAIGN_HISTORY.md), and [Spellforge](SPELLFORGE.md)
 - [New features and remaining product work](NEW_FEATURES.md)
 - [Argument bundling candidates](SIGNATURE_BUNDLING_CANDIDATES.md)
