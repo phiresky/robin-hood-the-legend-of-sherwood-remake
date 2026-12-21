@@ -121,13 +121,31 @@ class Equipment:
                     )
                 )
 
+            # Three gold shapes are visible in the sprite. Approximate the
+            # fine detail with raised petals above the red face.
+            def badge(x, y):
+                petals = []
+                for angle in (-50, 0, 50):
+                    leaf = trimesh.creation.icosphere(subdivisions=1)
+                    leaf.vertices = (
+                        leaf.vertices * [0.023, 0.045, 0.004] + [0, 0.025, 0]
+                    ) @ rotate("z", angle).T + [x, y, 0.029]
+                    petals.append(leaf)
+                petals.append(
+                    trimesh.creation.box(
+                        extents=[0.076, 0.013, 0.006]
+                    ).apply_translation([x, y - 0.01, 0.03])
+                )
+                return trimesh.util.concatenate(petals), [0.96, 0.46, 0.045]
+
             mesh(
                 "Shield",
                 [
                     (shield(1, 0), gold),
                     (shield(0.937, 0.0135), red),
-                    box(0.032, 0.39, 0.01, gold, 0.008),
-                    box(0.24, 0.03, 0.01, gold, 0.08),
+                    badge(-0.066, 0.055),
+                    badge(0.066, 0.055),
+                    badge(0, -0.121),
                 ],
             )
         if self.who == "LadyMarian":
@@ -235,8 +253,10 @@ class Equipment:
                 else:
                     put(
                         "Shield",
-                        back + H * (Q @ [0, -0.102, -0.115]),
-                        Q @ rotate("y", 180),
+                        # Viewed from behind the point hangs down to the right.
+                        # Pitch the rim toward the shoulders, clear of the belt.
+                        back + H * (Q @ [-0.013, -0.115, -0.122]),
+                        Q @ rotate("y", 180) @ rotate("x", -10) @ rotate("z", 30),
                     )
             if active and who in ["LadyMarian", "Stuteley", "Friar Tuck"] and not dead:
                 put(
