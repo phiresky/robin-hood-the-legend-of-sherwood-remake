@@ -72,6 +72,42 @@ class PublishLibraryTest(unittest.TestCase):
     def stage(self):
         return stage_library(self.library, self.root/'deploy')
 
+    def receiver(self):
+        source, runtime = 'mission-states/cover.glb', 'mission-states/cover.delivery.glb'
+        (self.library/'mission-states').mkdir()
+        (self.library/source).write_bytes(b'original')
+        data = glb({'asset': {'version': '2.0'}, 'materials': [{'extras': {
+            'generated_camera_manifest': '/home/example/work.json', 'projection_preserve': True}}]})
+        (self.library/runtime).write_bytes(data)
+        pin = hashlib.sha256(b'original').hexdigest()
+        row = dict(model=source, model_sha256=pin, lossy_model=runtime,
+                   lossy_sha256=hashlib.sha256(data).hexdigest(), preserves_material_indices=True)
+        (self.library/'model-deliveries.json').write_text(json.dumps({
+            'version': 1, 'models': [row, {'model': 'unrelated.glb'}]}))
+        (self.library/'scenes/test.rhlos-map.json').write_text(json.dumps({
+            'version': 2, 'sceneMetadata': {'initialReceivers': [
+                {'binding': {'model': source, 'model_sha256': pin}}]}}))
+        return source, runtime
+
+    def test_initial_receiver_only_ships_pinned_runtime_and_rehashes_public_metadata(self):
+        source, runtime = self.receiver()
+        self.stage()
+        site = self.root/'deploy/site/editor/library'
+        self.assertFalse((site/source).exists())
+        row, = json.loads((site/'model-deliveries.json').read_text())['models']
+        payload = (site/runtime).read_bytes()
+        self.assertTrue(row['preserves_material_indices'])
+        self.assertEqual(row['lossy_sha256'], hashlib.sha256(payload).hexdigest())
+        self.assertNotIn(b'/home/', payload)
+        self.assertIn(b'projection_preserve', payload)
+        self.assertIn(b'/home/', (self.library/runtime).read_bytes())
+
+    def test_stale_initial_receiver_rejected(self):
+        source, _ = self.receiver()
+        (self.library/source).write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'Stale initial receiver source'):
+            self.stage()
+
     def test_allowlist_and_source_identity(self):
         report = self.stage()
         self.assertEqual(set(report['payloads']), {'3d-assets/house/lossy.glb',

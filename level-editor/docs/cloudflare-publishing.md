@@ -42,7 +42,12 @@ Library publication regenerates the catalog from directory descriptors and
 fails for missing game data, missing or stale lossy models, external runtime GLB resources, stale
 map pins, or files exceeding Cloudflare's static asset limits. It uploads only:
 
-- Optimized models and palette previews.
+- Optimized models and palette previews. The publisher removes local filesystem
+  paths in node and material metadata from the public GLBs.
+- Initial receiver deliveries needed when opening a map, with a filtered
+  `model-deliveries.json` that pins the public bytes. The publisher checks the
+  source and delivery hashes before packaging. Other mission-state models
+  stay out of the release.
 - Metadata-only gameplay frames packaged as runtime GLBs, without a texture bake.
 - A generated asset catalog containing the editor fields, descriptor hashes, and verified original-model hashes.
 - Published maps and their generated listing.

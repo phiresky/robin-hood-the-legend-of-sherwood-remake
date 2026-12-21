@@ -1,3 +1,4 @@
+import { openHttpGameData } from "../src/http-game-data.ts";
 import { openHttpLibrary } from "../src/http-library.ts";
 import { prepareMapCandidate } from "../src/map-candidate.ts";
 import { disposeObjectResources } from "../src/resources.ts";
@@ -5,11 +6,13 @@ import { disposeObjectResources } from "../src/resources.ts";
 const result = document.querySelector("#result")!;
 try {
   const query = new URLSearchParams(location.search);
-  const library = await openHttpLibrary(query.get("library") ?? "/library/");
+  const base = query.get("library") ?? "/library/";
+  const library = await openHttpLibrary(base);
+  const index = await openHttpGameData(base + "game-data/");
   const maps = (query.get("maps") ?? "derby").split(",");
   const loaded: string[] = [];
   for (const map of maps) {
-    const candidate = await prepareMapCandidate(map, library.handle, null, (count, total) => {
+    const candidate = await prepareMapCandidate(map, library.handle, index, (count, total) => {
       result.textContent = `RUNNING ${map} ${count}/${total}`;
     });
     try {

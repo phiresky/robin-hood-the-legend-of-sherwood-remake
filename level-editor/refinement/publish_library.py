@@ -90,6 +90,27 @@ def self_contained_glb(data, name):
     return model
 
 
+def public_glb(data, name):
+    """Exclude private authoring paths from node and material provenance."""
+    model = self_contained_glb(data, name)
+    dirty = False
+    for collection in ('nodes', 'materials'):
+        for item in model.get(collection, []):
+            extras = item.get('extras')
+            if not isinstance(extras, dict):
+                continue
+            for key, value in list(extras.items()):
+                if isinstance(value, str) and any(prefix in value for prefix in ('/home/', '/tmp/', '/Users/', 'file://')):
+                    del extras[key]
+                    dirty = True
+    if not dirty:
+        return data
+    tail = data[20 + struct.unpack_from('<I', data, 12)[0]:]
+    raw = json.dumps(model, separators=(',', ':'), ensure_ascii=False).encode()
+    raw += b' ' * (-len(raw) % 4)
+    return struct.pack('<5I', 0x46546c67, 2, 20 + len(raw) + len(tail), len(raw), 0x4e4f534a) + raw + tail
+
+
 def gameplay_frame_glb(data, entry):
     """Package metadata-only frames without requiring a geometry/texture derivative."""
     parts = entry.get('editor', {}).get('parts', [])
@@ -144,7 +165,7 @@ def stage_library(library, output, *, worker_name='robinhood-editor-library'):
         if expected is not None and digest(data) != expected:
             raise ValueError(f'Asset changed while staging: {relative}')
         if glb:
-            self_contained_glb(data, relative)
+            data = public_glb(data, relative)
             put_model(relative, data, index, put)
         else:
             put(relative, data)
@@ -224,6 +245,7 @@ def stage_library(library, output, *, worker_name='robinhood-editor-library'):
             # Palette thumbnails can use the optimized model; never fall back to the original.
             entry['preview_model'] = entry['lossy_model']
 
+    receivers = {}
     maps = sorted(path.name for path in (library/'scenes').iterdir()
                   if path.is_file() and path.name.endswith('.rhlos-map.json') and not path.name.startswith('.'))
     for name in maps:
@@ -235,11 +257,40 @@ def stage_library(library, output, *, worker_name='robinhood-editor-library'):
                 copy(thumbnail)
         if document.get('version') not in (1, 2) or 'glb' in document:
             raise ValueError(f'Map must use catalog assets: {name}')
+        for receiver in (document.get('sceneMetadata') or {}).get('initialReceivers', []):
+            binding = receiver['binding']
+            model, pin = binding['model'], binding['model_sha256']
+            if receivers.setdefault(model, pin) != pin:
+                raise ValueError(f'Conflicting initial receiver pins: {model}')
         for reference in document.get('sceneAssets', []) + list(asset_source_references(document)):
             if models.get(reference['model']) != reference['model_sha256']:
                 raise ValueError(f'Map source has no matching optimized catalog asset: {name}: {reference["model"]}')
             if reference.get('descriptor') and descriptors.get(reference['descriptor']) != reference['descriptor_sha256']:
                 raise ValueError(f'Map descriptor pin is stale: {name}: {reference["descriptor"]}')
+    if receivers:
+        # These map startup models have no palette entries. Only publish the
+        # exact deliveries referenced by the maps, never the entire registry.
+        registry = json.loads(safe_file(library, 'model-deliveries.json').read_bytes())
+        if registry.get('version') != 1:
+            raise ValueError('Invalid model delivery registry')
+        deliveries = []
+        for model, pin in sorted(receivers.items()):
+            matches = [row for row in registry['models'] if row['model'] == model]
+            if len(matches) != 1 or matches[0]['model_sha256'] != pin:
+                raise ValueError(f'Missing or stale initial receiver delivery: {model}')
+            row = matches[0]
+            delivery = row['lossy_model']
+            if not all(path.startswith('mission-states/') and path.endswith('.glb')
+                       for path in (model, delivery)) or delivery in receivers:
+                raise ValueError(f'Invalid initial receiver delivery: {delivery}')
+            if digest(safe_file(library, model).read_bytes()) != pin:
+                raise ValueError(f'Stale initial receiver source: {model}')
+            payload = copy(delivery, row['lossy_sha256'], glb=True)
+            record = dict(model=model, model_sha256=pin, lossy_model=delivery, lossy_sha256=digest(payload))
+            if row.get('preserves_material_indices') is True:
+                record['preserves_material_indices'] = True
+            deliveries.append(record)
+        put('model-deliveries.json', encoded(dict(version=1, models=deliveries)))
     for relative in game_index['files']:
         path = safe_file(library/'game-data', relative)
         put('game-data/'+relative, path.read_bytes())
