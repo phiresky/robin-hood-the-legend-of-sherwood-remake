@@ -19,14 +19,16 @@ def animations(path):
         raise ValueError(f"{path}: no skinned model")
     clips = {}
     for clip in doc["animations"]:
-        name = clip["name"]
+        name = clip.get("name")
+        if not isinstance(name, str) or not name.strip() or name.strip().isdecimal():
+            raise ValueError(f"{path}: missing or numeric name at clip index {len(clips)}")
         if name in clips or not clip["channels"]:
             raise ValueError(f"{path}: duplicate or empty clip {name}")
         clips[name] = clip
     return clips
 
 
-def audit(data, models):
+def audit(data, models, clip_index=None):
     config = json.loads((data / "Configuration/profile.cpf.json").read_text())
     banks = defaultdict(list)
     for family in ("characters", "soldiers", "civilians"):
@@ -39,6 +41,9 @@ def audit(data, models):
         for row in profile["rows"]:
             rows[row["action"]].append(row)
         clips = animations(models / (bank + ".glb"))
+        if clip_index is not None:
+            for index, (name, clip) in enumerate(clips.items()):
+                clip_index.append((bank, index, index + 1, name, clip.get("extras", {}).get("actionId")))
         for action, views in rows.items():
             views.sort(key=lambda r: r["direction"])
             first = views[0]
@@ -76,8 +81,17 @@ def main():
     parser.add_argument("data", type=Path)
     parser.add_argument("models", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--clip-index", type=Path, help="Map zero-based GLB indices to names and action IDs")
     args = parser.parse_args()
-    rows = list(audit(args.data, args.models))
+    if args.clip_index and args.clip_index.resolve() == args.output.resolve():
+        parser.error("Choose different paths for the audit and clip index")
+    index = [] if args.clip_index else None
+    rows = list(audit(args.data, args.models, index))
+    if args.clip_index:
+        with args.clip_index.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow(["bank", "index", "viewerRow", "name", "actionId"])
+            writer.writerows(index)
     with args.output.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys())
         writer.writeheader()

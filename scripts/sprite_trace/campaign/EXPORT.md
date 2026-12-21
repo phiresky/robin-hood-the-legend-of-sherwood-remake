@@ -54,3 +54,17 @@ The first facing supplies delays, distances, sound IDs and action events.
 Character-specific movements adapt shared poses to different rigs. Timing
 coverage cannot establish visual accuracy, so compare poses against enlarged
 sprites in the [viewer](../README.md) before [baking](BAKE.md).
+
+## Look up numbered clips
+
+For viewers that show an animation index, generate a lookup table in GLB
+array order. The index starts at zero. The viewerRow column starts at one for viewers that number the first clip 1. Both are independent of the action ID.
+
+```sh
+python "$tools/../coverage.py" "$CAST_DATA" models campaign.csv --clip-index clip-names.csv
+```
+
+The audit rejects missing, duplicate and purely numeric clip names. Two
+native labels, `Placeholder155` and `Placeholder161`, retain the action
+numbers for compatibility. In the Guard A bank, the first is a forward arm
+gesture and the second leads into the standing sleep pose.
