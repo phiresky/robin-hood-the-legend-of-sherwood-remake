@@ -58,7 +58,9 @@ def draw_roster(n):
         return
     horse = n.startswith("Knight")
     dead = n == "Longchamp Dead"
-    size = 768 if horse else 624
+    # Leave space for the lance or polearm above the character.
+    long_weapon = horse or n.startswith("Guard ")
+    size = 768 if long_weapon else 624
     m = Model(n, size)
     frames = m.clips[act].extras["frames"]
     boxes = {}
@@ -68,7 +70,7 @@ def draw_roster(n):
             args = (
                 (8 - direction) * 22.5,
                 33,
-                (0.81 if horse else 1.08) / m.H,
+                (0.81 if long_weapon else 1.08) / m.H,
                 0.16 if dead else 0.50,
             )
             im = m.show(*args)
