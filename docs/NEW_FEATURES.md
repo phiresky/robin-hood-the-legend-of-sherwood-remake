@@ -2220,6 +2220,7 @@ A list of which additional features we have added, which ones we might still wan
   - Add an option for Merry Men to knock people out instead of killing them.
 - A freely walkable world-space Sherwood Hall of Deeds (the modal exhibit
   grid is implemented).
+- add pickpocket feature: you can take people's money without killing /disabling them?
 
 ### Code Quality
 
