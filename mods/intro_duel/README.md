@@ -9,8 +9,9 @@ ROBINHOOD_DATA_DIR="$PWD/datadirs/fullgame_gog" target/debug/robin --mission Kin
 
 Dismiss the briefing and wait for the opening camera pan to finish.
 Then select Richard and give him a move order.
-He starts hooded and pushes the hood back when he leaves the starting
-idle pose. Normal movement, combat and waiting use the revealed face.
+Richard starts hidden in the mission’s Spy posture (WaitingCape, 134).
+The first move plays TransitionWaitingCapeWaitingUpright (135).
+He stays uncovered during ordinary movement, combat and idle animations.
 Robin accompanies him in a standard launch.
 
 | Mission | Playable character | Setting |
@@ -38,7 +39,7 @@ override. The Commander uses the intro_commander soldier profile.
 
 Robin can use his bow. Richard can punch and throw a purse. Both versions
 of Richard inherit Robin's interface portrait and sounds. The banks contain
-1,200 frames for Richard, 1,056 each for the permanently hooded traveller
+1,152 frames for Richard, 1,056 each for the permanently hooded traveller
 and Intro Robin, and 704 for the Commander. All cover 16 directions with
 directional lighting and projected shadows.
 

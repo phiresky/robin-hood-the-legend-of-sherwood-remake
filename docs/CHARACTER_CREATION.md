@@ -129,7 +129,10 @@ Crop to the non-empty bounding box, including the shadow. Reject any frame touch
 
 ### Optional example · Give a character a hooded entrance
 
-The player starts in the bored idle. Use the hooded bank for every `WaitingUprightBored*` row. Render five reveal poses per direction for `TransitionWaitingUprightBoredWaitingUpright`. For the reverse transition, sample the same poses backwards across the existing row length. Movement, ordinary waiting and combat use the uncovered bank. Returning to bored idle can raise the hood again.
+1. Set the player spawn’s initial `action` to **134** (`WaitingCape`). In [KingsReturn](../mods/intro_duel/Data/Levels/KingsReturn/KingsReturn.rhm.json) this is `beam_mes[0].action`. Refresh the mission data SHA-256 in the [level descriptor](../mods/intro_duel/Data/Levels/KingsReturn.level.json) after editing the mission.
+2. Give `WaitingCape` one hooded pose per direction. The [mission loader](../crates/robin_engine/src/engine/level_loading.rs) starts the player in the hidden `Spy` posture with action state `Waiting`. This affects enemy detection as well as appearance.
+3. Put five reveal frames per direction in **135** (`TransitionWaitingCapeWaitingUpright`). The [posture transition](../crates/robin_engine/src/engine/transitions.rs) plays them when the player leaves the disguise, for example on a move order. The engine then switches to `Upright`.
+4. Keep the ordinary `WaitingUprightBored` idle, its random variants and both idle transitions uncovered. These rows can play again later. Using them for the entrance would let ordinary idling put the hood back up.
 
 ![In-game frames showing the hood up, hands raised, running and standing uncovered](sherwood-characters/forest-reveal.png)
 
@@ -167,7 +170,7 @@ The [example mod](../mods/intro_duel) shows how different roles and costume chan
 | --- | --- | ---: | --- |
 | Intro Robin | Player | 1,056 | Bow, crouch and sword in IntroDuel |
 | Intro Commander | Soldier | 704 | Guard, parry and attack in IntroDuel |
-| King Richard | Player | 1,200 | Hood reveal in KingsReturn |
+| King Richard | Player | 1,152 | Hood reveal in KingsReturn |
 | Hooded Richard | Player | 1,056 | Fixed costume in HoodedTraveller |
 
-**Local production files.** If present, `output/intro-duel/` and `output/richard/` contain the working GLBs and scripts. Inspect `faljob.py`, `rotate.py`, `rigz.py`, `motion.py`, `relight.py` and `packhero.py` in the corresponding directory. Richard also uses `reveal.py` and `addhood.py`. These are local working files outside Git. Check their paths and cached jobs before running them. A fresh checkout includes the references and finished sprite banks.
+**Local production files.** If present, `output/intro-duel/` and `output/richard/` contain the working GLBs and scripts. Inspect `faljob.py`, `rotate.py`, `rigz.py`, `motion.py`, `relight.py` and `packhero.py` in the corresponding directory. Richard also uses `reveal.py` and `packcape.py`. These are local working files outside Git. Check their paths and cached jobs before running them. A fresh checkout includes the references and finished sprite banks.

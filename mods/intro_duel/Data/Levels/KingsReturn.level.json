@@ -8,7 +8,7 @@
     "map": "Croisement01",
     "mission_data": {
       "path": "Data/Levels/KingsReturn/KingsReturn.rhm.json",
-      "sha256": "9d0c5028cc5a73f0103ec4fa703c111b3452955a16320a516faf16c22b9af2c2"
+      "sha256": "b3086c91375cca3958ad3267cb500a1d28f2e4dc8d42642e5f8dacfcfe2b02ee"
     },
     "level_data": {
       "path": "Data/Levels/KingsReturn/Croisement01.rhp.json",
