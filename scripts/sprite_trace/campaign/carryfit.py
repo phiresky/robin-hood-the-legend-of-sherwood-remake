@@ -20,8 +20,10 @@ from PIL import Image
 from roster import source
 from skin import Actor
 
+PREFIXES = ("BeingLifted", "BeingDropped", "BeingCarried")
 
-def subset(path):
+
+def subset(path, prefixes=PREFIXES):
     """Parse only the affected clips while retaining the full JSON for export."""
     raw = path.read_bytes()
     magic, version, length, size, kind = struct.unpack_from("<4sIII4s", raw)
@@ -30,7 +32,7 @@ def subset(path):
     if raw[size + 24 : size + 28] != b"BIN\0":
         raise ValueError(f"{path}: expected an embedded binary buffer")
     doc = json.loads(raw[20 : 20 + size])
-    clips = [a for a in doc["animations"] if a["name"].startswith(PREFIXES)]
+    clips = [a for a in doc["animations"] if a["name"].startswith(prefixes)]
     reduced = {**doc, "animations": clips, "accessors": [], "bufferViews": []}
     model = g.GLTF2.from_json(json.dumps(reduced), infer_missing=True)
     model.accessors = [g.Accessor(**a) for a in doc["accessors"]]
@@ -81,7 +83,6 @@ P = np.stack(
     [np.c_[C, C * 0, S], np.c_[-SP * S, np.full(16, -CP), SP * C]], axis=1
 ).reshape(-1, 3)
 INV = np.linalg.pinv(P)
-PREFIXES = ("BeingLifted", "BeingDropped", "BeingCarried")
 
 
 def outline(rgb, x, y):
