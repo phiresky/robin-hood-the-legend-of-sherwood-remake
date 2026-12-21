@@ -124,13 +124,13 @@
     {
       "id": "croisement01-tree-08",
       "model": "3d-assets/croisement01/croisement01-tree-08/model.glb",
-      "model_sha256": "b66d9fd6568c50b5e2628556a28af3da49080e672f562fa83d98534ac1092bd1",
+      "model_sha256": "aa2aaef096fb7734737712724d461a3b496ef9ba69cda89febcb32ac75a5325d",
       "descriptor": "3d-assets/croisement01/croisement01-tree-08/asset.json",
       "descriptor_sha256": "d75af1f63be2f43bfe3c6aced2d1da560587535efdc1f134d5a42e7015087e51"
     },
     {
       "model": "3d-assets/croisement01/croisement01-group-037/model.glb",
-      "model_sha256": "3f943f061331518d987bd2a6b3451942c80cabfdcf5c475b16743d5b05057f11",
+      "model_sha256": "c8d2dc56bc2c28caf25644b600db68b3d0972d09ef3ffb09155073d034c7230a",
       "descriptor": "3d-assets/croisement01/croisement01-group-037/asset.json",
       "descriptor_sha256": "849d1191376ac8f36d32805064eec37118108c92f221b25fafc47bdce836a9d3",
       "id": "croisement01-group-037"
@@ -144,28 +144,28 @@
     },
     {
       "model": "3d-assets/croisement01/croisement01-group-045/model.glb",
-      "model_sha256": "9a692f7bf63fb98158b1c3071f7ee3c873e7ddf8da140a6d8e2c0b82db4a4f00",
+      "model_sha256": "e746a3fef0f072ff60f8df312ece1f4050b3958c1e61fb87d98025878a3399ed",
       "descriptor": "3d-assets/croisement01/croisement01-group-045/asset.json",
       "descriptor_sha256": "56688d889815f09ee4eb98b91a0043120c49ea6d9733227f69f337bc49721eaa",
       "id": "croisement01-group-045"
     },
     {
       "model": "3d-assets/croisement01/croisement01-group-048/model.glb",
-      "model_sha256": "6a35b1ee01c863e5a8a9dbd5d783a3d86b776adc992ae38c0898e25b783aa3c1",
+      "model_sha256": "bc4046d970726c31b134561d18703379fa0b3603b31fe6d7c39c5a7557d18bee",
       "descriptor": "3d-assets/croisement01/croisement01-group-048/asset.json",
       "descriptor_sha256": "27faf89623faa98eeb6142ae900b2d90a37d3b96aa36307c16e98cc6abd81180",
       "id": "croisement01-group-048"
     },
     {
       "model": "3d-assets/croisement01/croisement01-group-049/model.glb",
-      "model_sha256": "06af2da6d33704fbbffadd902f8280eb7240f42815be158b07fe5210ff77064b",
+      "model_sha256": "c020b0f732c5b973e40758b039dfee932ce9636aa640d308a5c8d1b4712cd844",
       "descriptor": "3d-assets/croisement01/croisement01-group-049/asset.json",
       "descriptor_sha256": "0c5dd86e1fb59ff7991047e17221b8f17553b91182d2ec2db7c1180af52b9175",
       "id": "croisement01-group-049"
     },
     {
       "model": "3d-assets/croisement01/croisement01-group-068/model.glb",
-      "model_sha256": "5a491b99b7d87aae76a778b70a47779350bc144560d5460bb0479e67e6305cc3",
+      "model_sha256": "68f979882b9e93214cc331f431fd009c9baed461383ee658191699218ec45838",
       "descriptor": "3d-assets/croisement01/croisement01-group-068/asset.json",
       "descriptor_sha256": "2f42dad9f822fb153f709c073a66a7c0db7dc29e1088bfdfd92584d4d8193151",
       "id": "croisement01-group-068"
@@ -264,7 +264,7 @@
     {
       "id": "croisement01-tree-18",
       "model": "3d-assets/croisement01/croisement01-tree-18/model.glb",
-      "model_sha256": "5dab9ddf17207e90b382f9d068cddea205211e825acc085c5f4f0331bc8c8e38",
+      "model_sha256": "657bb1fa388782c32a6aa03a77bdaa43fc63fc16756c4e82d2edb4999dd2c482",
       "descriptor": "3d-assets/croisement01/croisement01-tree-18/asset.json",
       "descriptor_sha256": "080ec45a2dceca808a9d0bf8dadb3465755f2fa3cd964b40e9ae7af2764f6f19"
     },
@@ -278,7 +278,7 @@
     {
       "id": "croisement01-tree-20",
       "model": "3d-assets/croisement01/croisement01-tree-20/model.glb",
-      "model_sha256": "28e07630466cb9b49b7092ce6caa50dc03100d6f2babc3c3113059e9c935a0a3",
+      "model_sha256": "11cd4b17c117b37ee96d3778bbede8aa5305a932fb49ac72d756abf03a5f5c14",
       "descriptor": "3d-assets/croisement01/croisement01-tree-20/asset.json",
       "descriptor_sha256": "3f8a805b94390cb94c9ac3c3fa700fafa014fd30c399afebabb19299d0e7b23a"
     },
@@ -299,14 +299,14 @@
     {
       "id": "croisement01-tree-21",
       "model": "3d-assets/croisement01/croisement01-tree-21/model.glb",
-      "model_sha256": "a0635dda728a1bd8b47d970ff57b55c3748dc67b48493334903bfa2ee1fe60ec",
+      "model_sha256": "81be4acd41202148f5875ae14384ce86fe09075cf2b1997c1de16bed924a6983",
       "descriptor": "3d-assets/croisement01/croisement01-tree-21/asset.json",
       "descriptor_sha256": "04a42b4f07ab6b88ea955cc5b45ffaddce1bc44c7a88ab42232e8262760a4594"
     },
     {
       "id": "croisement01-tree-22",
       "model": "3d-assets/croisement01/croisement01-tree-22/model.glb",
-      "model_sha256": "56d43a4ef0d61ad2716021060ebd97884ff8861a82ee7b27d513392bb28b8b21",
+      "model_sha256": "1cc8e87ab59ba0407a34132f57d15f9a7b1f7e359ef4323f479417261a89ede9",
       "descriptor": "3d-assets/croisement01/croisement01-tree-22/asset.json",
       "descriptor_sha256": "e5575859a9479b50e8492bcb5ae89ef6297575fdf5d926c261b8496fde4a0274"
     },
@@ -355,35 +355,35 @@
     {
       "id": "croisement01-tree-71",
       "model": "3d-assets/croisement01/croisement01-tree-71/model.glb",
-      "model_sha256": "115c2729c5780468fb443ac73c1d99b165fc5c7856cd4236b3b31112a2c8da9a",
+      "model_sha256": "267c6c902a7d1216a219c9ce3f89bf8e97dac7e05ac809d59f53ee72fba6cdcb",
       "descriptor": "3d-assets/croisement01/croisement01-tree-71/asset.json",
       "descriptor_sha256": "e50332c24d9a5dcbede28e47b1b908aec477e9c04f4ad276524a3ad5f72b6780"
     },
     {
       "id": "croisement01-tree-19",
       "model": "3d-assets/croisement01/croisement01-tree-19/model.glb",
-      "model_sha256": "929421d281d3562a76103c477df2d93b67b492536a5d23827d98ba10327be876",
+      "model_sha256": "dff9d3e3bfce4644ec1a941985923a415187f7dee460f360e60f8b6611a30211",
       "descriptor": "3d-assets/croisement01/croisement01-tree-19/asset.json",
       "descriptor_sha256": "696ad62b7be7b56de33148200ac001bbc9cfc0741ce0b8d0703086009d4c7062"
     },
     {
       "id": "croisement01-tree-00",
       "model": "3d-assets/croisement01/croisement01-tree-00/model.glb",
-      "model_sha256": "edfa1be215cd550a8ad82a3bb68be820bbd3a72b6f35067b70902c85ff4b88bf",
+      "model_sha256": "7c488ae08ee9eb85e9958f125af5ab09ab0752fb89ed3618eb237b048245f053",
       "descriptor": "3d-assets/croisement01/croisement01-tree-00/asset.json",
       "descriptor_sha256": "5fdcc0ccfbeea514c6d535d8a22dc810de0cf57226b9cd4d83def0db5618907f"
     },
     {
       "id": "croisement01-tree-03",
       "model": "3d-assets/croisement01/croisement01-tree-03/model.glb",
-      "model_sha256": "114ca869558aa532d4a88e5f68905132f9119cbe1bb115889272562f3b2fa07a",
+      "model_sha256": "f48cfee1dd9a14713b1a16818a0255e423ce7da915d2dc618baa93e31c7f756e",
       "descriptor": "3d-assets/croisement01/croisement01-tree-03/asset.json",
       "descriptor_sha256": "6c73bcff4158f4a05bc0e2199276e18abd2887d09588b0376d4aa92e192e5363"
     },
     {
       "id": "croisement01-tree-01",
       "model": "3d-assets/croisement01/croisement01-tree-01/model.glb",
-      "model_sha256": "55bf3eef983169e8c7319c11421005027a90b22116a51d80b6be57742a3f3a45",
+      "model_sha256": "575b9dac6ae28988473350dc82bd46c9f384e2f23c569ef2c2fd48455c04692d",
       "descriptor": "3d-assets/croisement01/croisement01-tree-01/asset.json",
       "descriptor_sha256": "c20b3f7fbd357368ea343a1e14fb0dea23fc648ce45e4918e2e2bfe9cd9e395a"
     },
@@ -397,49 +397,49 @@
     {
       "id": "croisement01-tree-02",
       "model": "3d-assets/croisement01/croisement01-tree-02/model.glb",
-      "model_sha256": "b27f34b27c4bb6522e0f2141713fb3cdbe8c8a0b54c69fe301fd43a611d2d471",
+      "model_sha256": "107f200f388d7324300a2714c80a625a5ceef7168af4a0a3c781282c4c35ad64",
       "descriptor": "3d-assets/croisement01/croisement01-tree-02/asset.json",
       "descriptor_sha256": "a5194c66e3a1c1a8a3d305652d2395d3d55fab01dc7b9a6830a07c059206293b"
     },
     {
       "id": "croisement01-tree-09",
       "model": "3d-assets/croisement01/croisement01-tree-09/model.glb",
-      "model_sha256": "f3b9a768f3e2661f7f70d7702cb654580f523d0ab2ca057f767235cf7fc4c3d2",
+      "model_sha256": "fbd168198630b1f83737ecd39b9f25f414eed5e290548f7b2d47834267a9e76f",
       "descriptor": "3d-assets/croisement01/croisement01-tree-09/asset.json",
       "descriptor_sha256": "56cf093bac7e6d687b8df8e97696466a64e5300e7d11a918e86e570d557badb5"
     },
     {
       "id": "croisement01-tree-10",
       "model": "3d-assets/croisement01/croisement01-tree-10/model.glb",
-      "model_sha256": "e61f745e918fdcc87fb4921f0f9209213247d7b7dac337ecfb66062deaf8d23e",
+      "model_sha256": "f9fc71988e04cfeacbff6e0329cfe16012b02539aa858ea89f4e6d248d8a85b1",
       "descriptor": "3d-assets/croisement01/croisement01-tree-10/asset.json",
       "descriptor_sha256": "3cbfdaffe93a6707956e838836dcccf12e3372bbbf2fadcf176ffada4b12c79a"
     },
     {
       "id": "croisement01-tree-12",
       "model": "3d-assets/croisement01/croisement01-tree-12/model.glb",
-      "model_sha256": "c270775584b7ac84d1ac91ce870f64b2832c33a47b3bc208e9cff3b1871e4b57",
+      "model_sha256": "fd701e3045d454d94a31fcd41b2a472ef7c7473c4028b9f08eded6c3002353f4",
       "descriptor": "3d-assets/croisement01/croisement01-tree-12/asset.json",
       "descriptor_sha256": "9ed4e31b8295d0b8d12adbed2493a177cb3cf7b7198bca3b213b2e16cb536f2a"
     },
     {
       "id": "croisement01-tree-13",
       "model": "3d-assets/croisement01/croisement01-tree-13/model.glb",
-      "model_sha256": "30878738d4371b813078b80bef1370b7f1f8908954002cae622c3c142f49ace7",
+      "model_sha256": "dbe93c0d146f1ebbd9000ea7a501dd1b5959a3c39f9f5cb195fdb7b8fe4ec7d1",
       "descriptor": "3d-assets/croisement01/croisement01-tree-13/asset.json",
       "descriptor_sha256": "f9ecd4cb3e8420dcaf334e9b65098d4e4c483cb92d11bb2ef9ffe23239705c38"
     },
     {
       "id": "croisement01-tree-15",
       "model": "3d-assets/croisement01/croisement01-tree-15/model.glb",
-      "model_sha256": "281e24868276ffcf564f5a9dc919dd114b1d2caccfec1b67b7b25ef148d45b47",
+      "model_sha256": "3cb726c2800c6ca7ed6d98ace68749366990bf5159c39713e18b55b40027471a",
       "descriptor": "3d-assets/croisement01/croisement01-tree-15/asset.json",
       "descriptor_sha256": "0e168f01807be6002439dd57c0a449fc4d1ccb9b72a2fc9dba565c405e06f096"
     },
     {
       "id": "croisement01-tree-23",
       "model": "3d-assets/croisement01/croisement01-tree-23/model.glb",
-      "model_sha256": "d2394471237f3c26a3805df150d38df6de554fb41e77f5d5900b5de7fbb04885",
+      "model_sha256": "82687a6382ba2c59fe4bb2b5edadc8499588792a03333e635a08449fd30bd6ad",
       "descriptor": "3d-assets/croisement01/croisement01-tree-23/asset.json",
       "descriptor_sha256": "bf62eaa274e44d2431ac5a2aa6da9486dbe099f8ad560d977570d936f791b8db"
     },
@@ -1972,21 +1972,21 @@
     {
       "id": "croisement01-tree-05",
       "model": "3d-assets/croisement01/croisement01-tree-05/model.glb",
-      "model_sha256": "b9967b52509cb03b207a20c5ebeebfb404c89b4e23c5b40b832bb614aaaba156",
+      "model_sha256": "1acd97a978416b30a57b718c108fda6bd5cbf64d9e010da0f7ad5edbbfcabddd",
       "descriptor": "3d-assets/croisement01/croisement01-tree-05/asset.json",
       "descriptor_sha256": "fc6bbfb66c6228b11fe27a3265ad7f708f0c1ffb1274f7c13ce2fa5674c38184"
     },
     {
       "id": "croisement01-tree-06",
       "model": "3d-assets/croisement01/croisement01-tree-06/model.glb",
-      "model_sha256": "e6f6a9f446ac2277defaf8bb8dbff079232b9e14eda5d2fe8221d6773bf0976d",
+      "model_sha256": "f2c5259331ddc97b88cae648b9c4fae4f2a44471e504bd17a5c668da728fc8ee",
       "descriptor": "3d-assets/croisement01/croisement01-tree-06/asset.json",
       "descriptor_sha256": "c4e385ab78190f616a8ad3d8455cb3d2c7ec81399cf09b0a562d2d78bf7881bf"
     },
     {
       "id": "croisement01-tree-07",
       "model": "3d-assets/croisement01/croisement01-tree-07/model.glb",
-      "model_sha256": "7debe6e35b19c074d26782bb23bba7ae942a7db8badcca2d0e24a6e097ace6cf",
+      "model_sha256": "72fc1a9f9eaf94278d99ff4f6e919aefe57ba197572f4e340e4481ae8081a2d3",
       "descriptor": "3d-assets/croisement01/croisement01-tree-07/asset.json",
       "descriptor_sha256": "fed507c33e6a1e6648b6367d88e3784e350ca080ddd845ee0d08d072e9c1870c"
     },
@@ -2000,28 +2000,28 @@
     {
       "id": "croisement01-tree-11",
       "model": "3d-assets/croisement01/croisement01-tree-11/model.glb",
-      "model_sha256": "e630d740c48e5d951523f323a063d4ee17f8815c46f2bd77bb8ab1a2461b463f",
+      "model_sha256": "d4dfe8bb259bad65ecdeb47aed99d9ab70098458016b846ffcb29a73b99486b2",
       "descriptor": "3d-assets/croisement01/croisement01-tree-11/asset.json",
       "descriptor_sha256": "c2b4beab0244f4f4eac81d6ebfad1eb56ac4c01d6e56fcd7b777dc5ada39c039"
     },
     {
       "id": "croisement01-tree-24",
       "model": "3d-assets/croisement01/croisement01-tree-24/model.glb",
-      "model_sha256": "0f08e6c29b07077f456d2aa878f5861e4d95ef827eacb2c55b4df561170b4bc8",
+      "model_sha256": "82ce9c1ee1f023b3eb87793484cfe2622f12dd125ee95bad43609f6a086dbf19",
       "descriptor": "3d-assets/croisement01/croisement01-tree-24/asset.json",
       "descriptor_sha256": "f5554e70df7aa5e7cb52df90da0f8e29f87c5d7823280d772f58ffbb331ed8fd"
     },
     {
       "id": "croisement01-tree-25",
       "model": "3d-assets/croisement01/croisement01-tree-25/model.glb",
-      "model_sha256": "a3611c3bfd31f4759161b5a66eda55b3e7f9dec61b96219cb9e97d0f225c83e8",
+      "model_sha256": "0e6ccd8f9d9923e45acded42ef5e29266e09bb7a92aca8f3d7ed9ec2022f7e12",
       "descriptor": "3d-assets/croisement01/croisement01-tree-25/asset.json",
       "descriptor_sha256": "de7b1d7315b57f73af0029c6d87518b81c81a054e117cb68d9e0b744545a16e7"
     },
     {
       "id": "croisement01-tree-26",
       "model": "3d-assets/croisement01/croisement01-tree-26/model.glb",
-      "model_sha256": "23c8a16366051888041899a6114c30457653026dcfd1c84fa49f8d83d376e336",
+      "model_sha256": "cade1e8eb9fd172c23f98767e77273be00aafe582e8f829925684714e0a3c1dd",
       "descriptor": "3d-assets/croisement01/croisement01-tree-26/asset.json",
       "descriptor_sha256": "c8bdf09040ae3231930e5f8526f3a03a91096f7004402956484f498f8aa8f4da"
     }
