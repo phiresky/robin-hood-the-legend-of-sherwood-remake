@@ -737,6 +737,152 @@ mod direct_movement_tests {
         (engine, assets, owner)
     }
 
+    fn doorway() -> (EngineInner, LevelAssets, EntityId) {
+        use crate::engine::test_support::square_sector;
+        use crate::fast_find_grid::SectorIndex;
+        use crate::position_interface::SectorHandle;
+
+        let (mut engine, assets, owner) = fixture();
+        let grid = engine.world.fast_grid_mut();
+        let outside = square_sector(7, 0, MapPoint::ZERO, MapPoint::new(140., 256.));
+        let inside = square_sector(8, 1, MapPoint::new(140., 0.), MapPoint::new(256., 256.));
+        let sector_out = outside.sector_number;
+        let sector_in = inside.sector_number;
+        let sector_out_index = SectorIndex::new(grid.add_sector(outside, 0));
+        let sector_in_index = SectorIndex::new(grid.add_sector(inside, 1));
+        for layer in [0, 1] {
+            grid.add_line(
+                GridLine::new(MapPoint::new(140., 0.), MapPoint::new(140., 256.), true),
+                layer,
+            );
+        }
+        engine
+            .ent_mut(owner)
+            .position_iface_mut()
+            .set_sector_topology(
+                Some(SectorHandle::from_number(sector_out)),
+                sector_out_index,
+            );
+        engine
+            .script_domains
+            .interactables
+            .doors
+            .push(crate::gate::Door {
+                sector_out,
+                sector_in,
+                sector_out_index,
+                sector_in_index,
+                layer_in: 1,
+                point_out: MapPoint::new(120., 100.),
+                point_mid: MapPoint::new(140., 100.),
+                point_in: MapPoint::new(160., 100.),
+                ..Default::default()
+            });
+        (engine, assets, owner)
+    }
+
+    fn doorway_tick(engine: &mut EngineInner, tcx: TickCtx<'_>) {
+        engine.control.frame_counter += 1;
+        engine.expire_direct_movement(tcx);
+        engine.t_tick_actor_owner_envelopes(tcx.assets);
+        engine.t_hourglass_phase_sequences(tcx.assets);
+        assert!(engine.orders.pending_path_requests.waiting.is_empty());
+        assert!(engine.orders.pending_path_requests.in_flight.is_none());
+    }
+
+    #[test]
+    fn direct_movement_held_through_door_resumes_on_each_exit_layer() {
+        let (mut engine, assets, owner) = doorway();
+        let sim = crate::sim_rng::test_context();
+        let tcx = TickCtx::new(&sim, &assets);
+        for (dx, layer, sector) in [(1., 1, 8), (-1., 0, 7)] {
+            let mut pass = None;
+            let mut saw_exit_leg = false;
+            for _ in 0..80 {
+                let running = dx < 0.;
+                engine.apply_direct_move(tcx, owner, MapVec::new(dx, 0.), running);
+                doorway_tick(&mut engine, tcx);
+                if let Some((_, direction)) = engine.actor_selected_pass_door(owner) {
+                    assert_eq!(direction, i16::from(dx > 0.));
+                    let selected = engine.actor(owner).selected_sequence_element.unwrap();
+                    assert_eq!(*pass.get_or_insert(selected), selected);
+                    assert!(engine.actor(owner).direct_control.is_none());
+                    saw_exit_leg |= engine.elem(owner).layer() == layer;
+                }
+                if (engine.elem(owner).position_map().x - 140.) * dx > 32. {
+                    break;
+                }
+            }
+            assert!(saw_exit_leg);
+            assert!((engine.elem(owner).position_map().x - 140.) * dx > 32.);
+            assert_eq!(engine.elem(owner).layer(), layer);
+            assert_eq!(engine.elem(owner).sector().unwrap().get(), sector);
+            assert!(engine.ent(owner).position_iface().is_anti_collision_on());
+            assert!(engine.actor(owner).direct_control.is_some());
+        }
+    }
+
+    #[test]
+    fn direct_movement_release_during_door_finishes_only_the_crossing() {
+        let (mut engine, assets, owner) = doorway();
+        let sim = crate::sim_rng::test_context();
+        let tcx = TickCtx::new(&sim, &assets);
+        engine
+            .elem_mut(owner)
+            .set_position_map(MapPoint::new(120., 100.));
+        // Two pulses before dispatch must only queue one pass.
+        for running in [false, true] {
+            engine.apply_direct_move(tcx, owner, MapVec::new(1., 0.), running);
+        }
+        assert_eq!(
+            engine
+                .orders
+                .sequence_manager
+                .deferred_elements_to_go()
+                .len(),
+            1
+        );
+        doorway_tick(&mut engine, tcx);
+        assert!(engine.actor_selected_pass_door(owner).is_some());
+        for _ in 0..40 {
+            doorway_tick(&mut engine, tcx);
+        }
+        assert_eq!(engine.elem(owner).layer(), 1);
+        assert!((engine.elem(owner).position_map().x - 160.).abs() <= 4.);
+        assert!(engine.actor_selected_pass_door(owner).is_none());
+        assert!(engine.actor(owner).direct_control.is_none());
+        assert!(engine.ent(owner).position_iface().is_anti_collision_on());
+    }
+
+    #[test]
+    fn direct_movement_door_requires_alignment_access_and_clear_approach() {
+        let (mut engine, _assets, owner) = doorway();
+        let forward = MapVec::new(1., 0.);
+        let can_enter = |engine: &EngineInner, direction| {
+            engine
+                .direct_movement_door(engine.ent(owner), direction)
+                .is_some()
+        };
+        assert!(can_enter(&engine, forward));
+        for direction in [-forward, MapVec::new(0., 1.)] {
+            assert!(!can_enter(&engine, direction));
+        }
+        engine.script_domains.interactables.doors[0].locked_pc = true;
+        assert!(!can_enter(&engine, forward));
+        engine.script_domains.interactables.doors[0].locked_pc = false;
+        engine.script_domains.interactables.doors[0].passage_blocked = true;
+        assert!(!can_enter(&engine, forward));
+        engine.script_domains.interactables.doors[0].passage_blocked = false;
+        engine.elem_mut(owner).set_layer(1);
+        assert!(!can_enter(&engine, forward));
+        engine.elem_mut(owner).set_layer(0);
+        engine.world.fast_grid_mut().add_line(
+            GridLine::new(MapPoint::new(110., 0.), MapPoint::new(110., 256.), true),
+            0,
+        );
+        assert!(!can_enter(&engine, forward));
+    }
+
     #[test]
     fn direct_movement_drives_animation_and_stops_on_release() {
         let (mut engine, assets, owner) = fixture();

@@ -91,6 +91,37 @@ pub(super) struct CacheEntryInfo {
 }
 
 impl SoundManager {
+    pub(super) fn spatial_params(&self, settings: &SoundSettings, params: &mut PlayingParameters) {
+        SoundGeometry::get_3d_playing_params(params);
+        let Some((_, blend, yaw)) = self.runtime.follow_listener else {
+            return;
+        };
+        if params.volume_2d == 0 {
+            return;
+        }
+        let Some(offset) = self
+            .persisted
+            .geometry_engine
+            .relative_sound_position(settings)
+        else {
+            return;
+        };
+        // The native listener faces -Z. Rotate into camera space after
+        // removing map foreshortening. Keep the hero's own sounds centered.
+        let (sin, cos) = yaw.sin_cos();
+        let right = offset.x * cos + offset.y * sin;
+        let back = offset.y * cos - offset.x * sin;
+        let length = right.hypot(back).max(64.);
+        let direction = [
+            right / length,
+            (1. - right.hypot(back) / length).max(0.),
+            back / length,
+        ];
+        for (axis, target) in params.position_3d.iter_mut().zip(direction) {
+            *axis += (target - *axis) * blend;
+        }
+    }
+
     // ── Hourglass (main update) ──────────────────────────────────────
 
     /// Main per-frame sound update. Call once per game tick.
@@ -392,7 +423,7 @@ impl SoundManager {
                         PendingChannel::Queued | PendingChannel::Finished => {}
                         PendingChannel::Assigned(ch) => {
                             if self.persisted.use_3d_sound {
-                                SoundGeometry::get_3d_playing_params(&mut params);
+                                self.spatial_params(settings, &mut params);
                                 backend.set_channel_position_3d(ch, params.position_3d);
                             } else {
                                 SoundGeometry::get_2d_playing_params(&mut params);
@@ -488,7 +519,7 @@ impl SoundManager {
 
         let mut hw_params = params;
         if self.persisted.use_3d_sound {
-            SoundGeometry::get_3d_playing_params(&mut hw_params);
+            self.spatial_params(settings, &mut hw_params);
         } else {
             SoundGeometry::get_2d_playing_params(&mut hw_params);
         }
@@ -590,7 +621,7 @@ impl SoundManager {
 
         let mut hw_params = params.clone();
         if self.persisted.use_3d_sound {
-            SoundGeometry::get_3d_playing_params(&mut hw_params);
+            self.spatial_params(settings, &mut hw_params);
         } else {
             SoundGeometry::get_2d_playing_params(&mut hw_params);
         }

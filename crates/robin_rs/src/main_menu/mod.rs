@@ -885,11 +885,11 @@ async fn dispatch_click(
         ClickAction::Return(c) => Some(c),
         ClickAction::CampaignManager => {
             let mut view_profiles = session.profiles.clone();
-            let view_campaign = if let Some(index) = session.save_manager.find_resume_target() {
-                let save = session
-                    .save_manager
-                    .preflight_exact_slot(index)
-                    .map_err(|error| format!("Cannot open Campaign Manager: {error:#}"))?;
+            let view_campaign = if let Some((_, payload)) =
+                session.save_manager.resume_for(application_context)
+            {
+                let save =
+                    payload.map_err(|error| format!("Cannot open Campaign Manager: {error:#}"))?;
                 // Reconstruct only the static descriptor used for presentation.
                 // No mission assets are mounted and no saved simulation is applied.
                 view_profiles = campaign_browser_profiles(

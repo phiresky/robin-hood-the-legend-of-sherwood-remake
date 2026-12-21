@@ -283,6 +283,10 @@ pub(super) fn add_overlay_data_dirs(
         }
         roots.sort();
         for path in roots {
+            if crate::mod_pack::locally_disabled(&path) {
+                tracing::debug!(?path, "Skipping locally disabled mod");
+                continue;
+            }
             match crate::mod_pack::mount_mod_overlay(files, &path) {
                 Ok(()) => {
                     crate::diagnostic_context::mounted_mod_overlay(&path);

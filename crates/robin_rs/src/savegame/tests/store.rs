@@ -1234,3 +1234,131 @@ fn new_manual_save_cannot_clobber_a_payload_created_after_selection() {
     );
     assert!(manager.catalog[slot].timestamp.is_empty());
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn automatic_resume_skips_missing_builtin_but_keeps_exact_load_and_errors() {
+    use robin_engine::mission_assets::*;
+    let root = tempfile::tempdir().unwrap();
+    let files = robin_engine::sbfile::SbFileSystem::new(std::sync::Arc::new(
+        robin_util::asset_fs::AssetVfs::new(),
+    ));
+    files
+        .set_primary_path(root.path().to_str().unwrap())
+        .unwrap();
+    let levels = root.path().join("CustomLevels");
+    std::fs::create_dir(&levels).unwrap();
+    for file in ["Lincoln.rhp", "H01_Lin_VL.rhm", "CastDrill.rhm"] {
+        std::fs::write(levels.join(file), b"present").unwrap();
+    }
+    let manager = indexed_store(root.path(), &["Restart", "Continue"]);
+    let (engine, _) = fresh_engine();
+    let host = Host::scratch(640.0, 480.0);
+    let mut save = GameSaveFile::capture(&engine, &host, 1, "Checkpoint".into());
+    save.header.timestamp_unix = 123;
+    save.header.provenance = SaveProvenance::new("Mission 1".into(), 0, "Player".into()).unwrap();
+    save.header.mission_assets =
+        MissionAssetDescriptor::built_in("H01_Lin_VL", "Lincoln", "Lincoln").unwrap();
+    save.write_to(&manager.save_path(0)).unwrap();
+    save.header.mission_assets =
+        MissionAssetDescriptor::built_in("CastDrill", "CastDrill", "Lincoln").unwrap();
+    let newest = manager.save_path(1);
+    save.write_to(&newest).unwrap();
+    let before = std::fs::read(&newest).unwrap();
+    let select =
+        || manager.resume_with(|d| load::resume_level_available(d, None, &files, "CustomLevels"));
+    let (index, payload) = select().unwrap();
+    assert_eq!(index, 0);
+    assert_eq!(
+        payload.unwrap().header.mission_assets.mission_basename,
+        "H01_Lin_VL"
+    );
+    assert_eq!(
+        manager
+            .preflight_load(Some(1))
+            .unwrap()
+            .unwrap()
+            .1
+            .header
+            .mission_assets
+            .mission_basename,
+        "CastDrill"
+    );
+    assert_eq!(std::fs::read(&newest).unwrap(), before);
+    std::fs::remove_file(levels.join("H01_Lin_VL.rhm")).unwrap();
+    assert!(select().is_none());
+
+    save.header.mission_assets = MissionAssetDescriptor::archive(
+        "CastDrill",
+        "CastDrill",
+        "Lincoln",
+        ArchiveMissionAssets {
+            mission_archive: ArchiveIdentity {
+                sha256: [1; 32],
+                bytes: 42,
+            },
+            selected_rhm_entry: "CastDrill.rhm".into(),
+            shared_archive: None,
+            installed: Some(InstalledArchiveLocator {
+                root: InstalledModsRoot::ConfiguredMods,
+                mission_relative_path: "CastDrill.zip".into(),
+                shared_relative_path: None,
+            }),
+            distributed_cache: None,
+        },
+    )
+    .unwrap();
+    save.write_to(&newest).unwrap();
+    assert_eq!(select().unwrap().0, 1);
+    std::fs::write(&newest, b"broken").unwrap();
+    let (index, error) = select().unwrap();
+    assert_eq!(index, 1);
+    assert!(error.is_err());
+    assert!(manager.preflight_load(Some(1)).is_err());
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn automatic_resume_uses_shipping_and_mounted_level_descriptors() {
+    let root = tempfile::tempdir().unwrap();
+    let files = robin_engine::sbfile::SbFileSystem::new(std::sync::Arc::new(
+        robin_util::asset_fs::AssetVfs::new(),
+    ));
+    let levels = root.path().join("Data/Levels");
+    std::fs::create_dir_all(&levels).unwrap();
+    let descriptor =
+        robin_engine::mission_assets::MissionAssetDescriptor::built_in("Custom", "Other", "Map")
+            .unwrap();
+    let json = br#"{"map_filename":"Map","spawn_player":false,"walkable_polygon":[[0,0],[100,0],[100,100]]}"#;
+    let mut shipping = robin_assets::shipping_datadir::ShippingDatadir::default();
+    shipping.levels.insert(
+        "Custom".into(),
+        robin_engine::level_data::LoadedLevel::hackable_from_json(json).unwrap(),
+    );
+    assert!(load::resume_level_available(&descriptor, Some(&shipping), &files, "Levels").unwrap());
+
+    let path = levels.join("Custom.level.json");
+    std::fs::write(&path, json).unwrap();
+    files
+        .add_overlay_path(root.path().to_str().unwrap())
+        .unwrap();
+    let available = || load::resume_level_available(&descriptor, None, &files, "Levels");
+    assert!(available().unwrap());
+    let pin = |name: &str| serde_json::json!({"path":format!("Data/Levels/{name}"),"sha256":"0".repeat(64)});
+    let native = serde_json::json!({
+        "map_filename":"Map", "walkable_polygon":[],
+        "native_mission":{
+            "version":1,"mission":"Custom","map":"Map",
+            "mission_data":pin("Custom.rhm.json"), "level_data":pin("Map.rhp.json"),
+            "script":pin("Custom.scb"), "runtime_resources":[], "appearance_bindings":[]
+        }
+    });
+    std::fs::write(&path, native.to_string()).unwrap();
+    assert!(!available().unwrap());
+    for name in ["Custom.rhm.json", "Map.rhp.json", "Custom.scb"] {
+        std::fs::write(levels.join(name), b"present").unwrap();
+    }
+    assert!(available().unwrap());
+    std::fs::write(path, b"broken").unwrap();
+    assert!(available().is_err());
+}

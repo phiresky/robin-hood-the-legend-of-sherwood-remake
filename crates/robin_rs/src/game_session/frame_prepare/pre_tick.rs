@@ -323,11 +323,11 @@ fn dispatch_pre_tick_pointer_commands(
     {
         return;
     }
-    let Some(mouse_map) = host
-        .frontend
-        .viewport
-        .screen_to_map(input.threaded.position())
-    else {
+    let Some(mouse_map) = input.camera_hit.unwrap_or_else(|| {
+        host.frontend
+            .viewport
+            .screen_to_map(input.threaded.position())
+    }) else {
         return;
     };
 

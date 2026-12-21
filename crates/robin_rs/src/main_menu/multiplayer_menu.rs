@@ -2599,9 +2599,9 @@ fn add_campaign_choices(
     // A generated or formerly installed mission need not be in the menu's
     // currently loaded campaign. Use the same payload authority as Load Save.
     let resume = sources.saves.and_then(|saves| {
-        let index = saves.find_resume_target()?;
+        let (index, payload) = saves.resume_for(context)?;
         let slot = saves.slot_name(index).expect("resume slot identity");
-        match saves.preflight_exact_slot(index) {
+        match payload {
             Ok(save) => Some((slot, save)),
             Err(error) => {
                 tracing::warn!(%error, slot = slot.as_str(), "Cannot read campaign checkpoint; use Load Save for recovery");

@@ -88,6 +88,7 @@ __pycache__/
 !/mods/multi-team-demos/
 !/mods/timed-ambience-demo/
 !/mods/intro_duel/
+/mods/*/.disabled
 
 # local scratch files
 /a

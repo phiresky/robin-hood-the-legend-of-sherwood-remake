@@ -42,6 +42,9 @@ use robin_engine::sprite as engine_sprite;
 use robin_engine::tactical_control::{CombatStance, TacticalDuty, TacticalFormation};
 use std::collections::HashSet;
 
+#[cfg(not(target_arch = "wasm32"))]
+mod projected_sprites;
+
 /// The draw pass receives tooltip decisions, never mutable hover clocks.
 /// Building another snapshot (including for an initial save thumbnail) is
 /// read-only; only the explicit live update below advances those clocks.
@@ -1166,9 +1169,16 @@ pub(super) fn update_mouse_and_cursor(
         .minimap()
         .is_over_widget(mouse_screen)
         || host.frontend.pointer_capture().minimap_drag_active();
+    let cursor_map = || {
+        #[cfg(not(target_arch = "wasm32"))]
+        if renderer.third_person.active() {
+            return renderer.third_person.pick(mouse_screen, engine, assets);
+        }
+        host.frontend.viewport.screen_to_map(mouse_screen)
+    };
     let mut new_cursor = if portrait_hit.is_some() || over_minimap {
         engine_resource_ids::RHMOUSE_DEFAULT
-    } else if let Some(mouse_map) = host.frontend.viewport.screen_to_map(mouse_screen) {
+    } else if let Some(mouse_map) = cursor_map() {
         crate::host_mouse::update_mouse(
             engine,
             host,
@@ -1545,6 +1555,51 @@ fn render_world_pass(
         renderer.clear_frozen_scene();
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    let transition = {
+        let size = [
+            u32::from(renderer.screen_width()),
+            u32::from(renderer.screen_height()),
+        ];
+        let terrain = renderer
+            .third_person
+            .needs_terrain()
+            .then(|| renderer.terrain_view())
+            .flatten();
+        let icons = if renderer.third_person.active() {
+            projected_sprites::overhead(engine, host, assets, presentation, titbit_renderer)
+        } else {
+            Vec::new()
+        };
+        let frame = renderer.third_person.render(
+            &renderer.gpu,
+            terrain,
+            engine,
+            assets,
+            local_seat,
+            size,
+            host.viewport(),
+            &icons,
+            selection_mark_renderer,
+            host.frontend.presentation.selection_mark.animation_frame(),
+        );
+        if let Some((view, opacity)) = &frame
+            && *opacity >= 1.
+        {
+            renderer.flush_base_layer();
+            renderer.enqueue_external_texture(
+                view,
+                crate::gfx_types::Rect::new(0, 0, size[0], size[1]),
+                [0., 0., 1., 1.],
+                [1.; 4],
+                crate::gfx_types::BlendMode::None,
+            );
+            projected_sprites::draw(engine, host, presentation, renderer, *opacity);
+            render_combat_status_bars(host, engine, renderer, true);
+            return;
+        }
+        frame
+    };
     renderer.sync_map_appearance(engine.patches());
     draw_background(host.viewport(), renderer);
     crate::blit_to_map::render_background_decals(host.frontend, host.viewport(), renderer);
@@ -1651,7 +1706,7 @@ fn render_world_pass(
     // Red life + blue stamina bars below swordfighting PCs, their
     // opponents, and any NPC flagged by bow/stone hover or
     // double-status-bar marking.
-    render_combat_status_bars(host, engine, renderer);
+    render_combat_status_bars(host, engine, renderer, false);
 
     // ── GPU phase: trajectory preview ──
     // Draws dots along projectile arcs every 7 world units.
@@ -1728,6 +1783,23 @@ fn render_world_pass(
         )
     });
     render_door_overlays(host, engine, assets, renderer, physical_shift_held);
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some((view, opacity)) = transition {
+        let dst = crate::gfx_types::Rect::new(
+            0,
+            0,
+            renderer.screen_width().into(),
+            renderer.screen_height().into(),
+        );
+        renderer.enqueue_external_texture(
+            &view,
+            dst,
+            [0., 0., 1., 1.],
+            [1., 1., 1., opacity],
+            crate::gfx_types::BlendMode::Blend,
+        );
+        projected_sprites::draw(engine, host, presentation, renderer, opacity);
+    }
 }
 
 /// Shared read-only HUD inputs of one [`render_overlay_pass`], copied out of

@@ -60,13 +60,13 @@ pub(crate) use minimap::render_minimap;
 /// even if the application profile changes during submission.
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(crate) struct FramePresentationInputs {
-    graphic_config: robin_engine::graphic_config::GraphicConfig,
-    ambiance: engine_api::Ambiance,
-    shadow_color: u16,
+    pub(crate) graphic_config: robin_engine::graphic_config::GraphicConfig,
+    pub(crate) ambiance: engine_api::Ambiance,
+    pub(crate) shadow_color: u16,
     view: MapPoint,
     zoom: f32,
     screen_size: engine_coordinates::ScreenSize,
-    draw_order_ids: Vec<engine_element::EntityId>,
+    pub(crate) draw_order_ids: Vec<engine_element::EntityId>,
 }
 
 impl FramePresentationInputs {
@@ -301,7 +301,7 @@ mod fog_render_tests {
 }
 
 /// Resolve the active profile and validate its frame without choosing a pass's fallback.
-fn current_render_frame(
+pub(crate) fn current_render_frame(
     sprite: &robin_engine::sprite::Sprite,
 ) -> Option<(&robin_engine::sprite_script::SpriteScript, u16, u32)> {
     let script = sprite

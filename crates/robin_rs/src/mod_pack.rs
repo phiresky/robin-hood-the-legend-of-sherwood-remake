@@ -134,6 +134,10 @@ impl DiscoveredMod {
     }
 }
 
+pub(crate) fn locally_disabled(path: &Path) -> bool {
+    path.is_dir() && path.join(".disabled").is_file()
+}
+
 /// Scan `mods_root` for directories and ZIPs containing `details.json`, returning all
 /// successfully-parsed mods.  Parse failures are logged at `warn` and
 /// skipped — a bad single `details.json` shouldn't make the entire
@@ -141,6 +145,9 @@ impl DiscoveredMod {
 pub fn scan_mods_dir(mods_root: &Path) -> Vec<DiscoveredMod> {
     let mut out = Vec::new();
     for path in discovery_paths(mods_root) {
+        if locally_disabled(&path) {
+            continue;
+        }
         if !path.is_dir()
             && !path
                 .extension()
@@ -965,6 +972,9 @@ mod tests {
         }
         let mods = scan_mods_dir(root.path());
         assert_eq!(mods.len(), 3);
+        fs::write(directory.join(".disabled"), b"").unwrap();
+        assert_eq!(scan_mods_dir(root.path()).len(), 2);
+        fs::remove_file(directory.join(".disabled")).unwrap();
         for discovered in mods {
             let files =
                 SbFileSystem::new(std::sync::Arc::new(robin_util::asset_fs::AssetVfs::new()));

@@ -4,6 +4,84 @@
   audits named character clips across campaign profiles and builds an offline
   3D viewer with synchronized, enlarged sprite references.
 
+- **Local mod switch.** Place a file named `.disabled` inside a mod
+  directory to skip automatic mounting and hide it in the mission picker.
+  Remove the file and restart the game to restore the mod.
+
+- **Campaign 3D preview.** Native games start in 2D. Without the baked
+  RobinHood mesh and texture in `cast/`, both shortcuts leave the game in 2D.
+  Dismiss the briefing in a single-player mission. **Shift+F8** selects
+  isometric 3D at the map's current position and zoom. **F8** moves behind
+  the hero.
+  Repeat the current view's shortcut to return to 2D. Switch directly
+  between 3D cameras with the other shortcut. The transition passes through
+  a 35-degree orthographic projection aligned with the tactical map.
+
+  In third person, move the mouse to turn and scroll to zoom. The camera
+  turns gently behind a moving hero after you stop looking around.
+  Hold the **middle mouse button** to move the pointer freely over the
+  scene or HUD. Release it to aim from the center again. Sword fights
+  free the pointer automatically so you can draw combat gestures. Mouse
+  look resumes after combat when you release the buttons. With the bow
+  selected, point at the visible character and click to shoot. The game
+  still checks visibility, range and trajectory. Positional sound follows
+  the controlled hero and turns with the camera when 3D audio is enabled.
+
+  In either 3D view, use **WASD** and **Shift** to walk and run relative
+  to the camera. Keep moving toward an accessible doorway to cross it.
+  Click the ground to issue an order. Drops and guard alerts use the
+  mission's animated sprites. Overhead TitBits face the camera at the
+  actor's location and use the same depth buffer as scenery and actors.
+
+  Prepare the local assets once from the repository root with Python,
+  NumPy, Pillow, SciPy and Node.js installed. Skip the npm command if
+  the editor pipeline already has meshoptimizer installed.
+
+  ```sh
+  npm install --prefix output/third-person --no-save meshoptimizer@1.3.0
+  python3 scripts/third_person/actors.py
+  python3 scripts/third_person/lincoln.py
+  python3 scripts/third_person/cache_atlases.py
+  cargo build -p robin_rs --bin robin --features full
+  ```
+
+  The converters require the editor's campaign scenes and local
+  `level-editor/library/3d-assets` library, plus `output/cast/work/roster.json`
+  (or `output/cast/roster.json`) and the matching GLBs in `output/cast/models`.
+  Preserve filename case and subdirectories when unpacking the models. Generated files stay in
+  `output/third-person`. Set `ROBINHOOD_3D_DIR` to use another directory
+  containing those binaries and textures. To rebuild only selected maps,
+  run e.g. `python3 scripts/third_person/lincoln.py york derby`.
+
+  When baking each map, the converter joins narrow vertical texture strips
+  into continuous bands around towers and walls. This prevents dark seams
+  when the atlas is resized. It leaves the editor assets intact and skips
+  cutout materials and ambiguous geometry. Rebuild existing maps once to
+  pick up this change. Run `python3 -m unittest scripts.third_person.test_wall_uv`
+  to test the conversion without the asset library.
+
+  The optional cache step needs Python 3.14 or the `zstandard` package.
+  It writes lossless `.rgba.zst` files next to the PNGs. Run it again
+  after rebaking textures. Missing or older caches fall back to PNG.
+  Pass a map name such as `lincoln` to cache just that map and the cast.
+  The first switch loads meshes and textures in a background thread.
+  Keep playing in 2D while it loads or repeat the shortcut to stay in 2D.
+  The renderer reads the exterior for the map named
+  in the mission header from `maps/<lowercase map>/world.bin` and adjacent
+  `tex*.png` files. Missions sharing a map use the same exterior. Without
+  a baked scene, the 3D actors stand on the mission's painted background
+  projected onto a flat plane. Buildings in that image have no 3D geometry.
+
+  This preview uses the editor's static exteriors. Door changes, interior
+  reveals and effects still require the 2D view. Each visible actor uses
+  its campaign profile's bank. The engine's displayed sprite action, pose
+  and delay drive the skinned mesh and shadow. The cast's authored motions
+  approximate some interactions and equipment changes. The camera follows
+  the first selected hero, defaulting to Robin. Switching views preserves
+  the current mission and orders. In 3D the selection ring stays green,
+  active opponents get red rings, and the same combat and ranged-target
+  rules as in 2D control the red life and blue stamina bars.
+
 - **Intro Duel.** Launch `--mission IntroDuel` to control Robin Hood
   against the Commander on Open Battlefield. Both have 16-direction
   sprites with projected shadows. The mod copies Robin's playable profile

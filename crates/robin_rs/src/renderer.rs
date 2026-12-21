@@ -395,6 +395,8 @@ pub struct Renderer {
     /// throwaway screenshot and thumbnail passes must not advance it.
     zoom_presentation: ZoomPresentationState,
     fog_mask: Option<FogMaskTexture>,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) third_person: crate::third_person::Mode,
 }
 
 struct FontAtlas {
@@ -707,6 +709,8 @@ impl Renderer {
             screen_layout: bgl_screen,
             zoom_presentation: ZoomPresentationState::default(),
             fog_mask: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            third_person: Default::default(),
         }
     }
 
@@ -949,6 +953,14 @@ impl Renderer {
     /// also call it indirectly through that synchronization path.
     pub fn resize(&mut self, width: u16, height: u16) {
         self.frame.resize(&self.gpu, &self.resources, width, height);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn terrain_view(&self) -> Option<wgpu::TextureView> {
+        self.resources
+            .background_texture
+            .as_ref()
+            .map(|bg| bg._view.clone())
     }
 
     pub fn upload_background_texture(&mut self, width: u32, height: u32, pixels: &[u16]) -> bool {

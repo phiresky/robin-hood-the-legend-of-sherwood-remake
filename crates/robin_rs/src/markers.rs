@@ -38,6 +38,18 @@ impl Default for SelectionMarkRenderer {
 }
 
 impl SelectionMarkRenderer {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn texture(&self, frame: u16, combat: bool) -> Option<&wgpu::TextureView> {
+        let row = if combat {
+            self.sword.as_ref()
+        } else {
+            self.idle.as_ref()
+        }?;
+        row.frames
+            .get(usize::from(frame).min(row.frames.len().saturating_sub(1)))
+            .map(|f| &f.view)
+    }
+
     pub fn new() -> Self {
         Self {
             idle: None,

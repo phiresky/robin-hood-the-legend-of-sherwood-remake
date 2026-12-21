@@ -584,6 +584,23 @@ impl SoundGeometry {
 
     // ── Public methods ──
 
+    /// Direction from the listener to a point effect or the nearest part
+    /// of an ambient emitter, with map foreshortening removed.
+    pub fn relative_sound_position(&self, settings: &SoundSettings) -> Option<SoundVec> {
+        match &settings.source {
+            SoundSettingsSource::SoundSource { info, .. } => {
+                if info.is_global || info.shape.is_empty() {
+                    return None;
+                }
+                Some(self.geometry_for_listen_pos(info).closest_point)
+            }
+            SoundSettingsSource::Position { .. } => Some(SoundVec::new(
+                settings.position.x - self.listen_point.x,
+                (settings.position.y - self.listen_point.y) * INVERSE_ASPECT_RATIO,
+            )),
+        }
+    }
+
     /// Compute logical playing parameters for given sound settings.
     /// Returns `Some(params)` if audible, `None` if below threshold.
     pub fn get_logical_playing_params(

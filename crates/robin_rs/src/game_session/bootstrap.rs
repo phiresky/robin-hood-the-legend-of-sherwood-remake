@@ -1178,7 +1178,10 @@ impl BuiltInteractiveMission {
             profiles,
             args,
         };
-        self.mission.run(&mut services).await
+        let result = self.mission.run(&mut services).await;
+        #[cfg(not(target_arch = "wasm32"))]
+        services.window.set_mouse_look(false);
+        result
     }
 
     pub(super) fn take_reconnecting_peer(&mut self) -> crate::host::HostTransport {

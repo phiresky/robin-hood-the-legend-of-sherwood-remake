@@ -233,6 +233,28 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
         window.poll_events()
     };
     apply_frame_resizes(&events, window, host, game, input, hud, presentation, frame);
+    #[cfg(not(target_arch = "wasm32"))]
+    let camera_input = !modal_input_active
+        && ui.pause_menu.is_none()
+        && !ui.console_overlay.is_visible()
+        && !window.local_players.enabled
+        && host.transport.net().is_none()
+        && runtime.replay().playback().is_none();
+    #[cfg(not(target_arch = "wasm32"))]
+    if camera_input && presentation.renderer.third_person.following() {
+        presentation.renderer.third_person.combat_input(
+            crate::game_input::is_selected_unit_swordfighting(
+                &manager.engine.presentation_view(),
+                host.transport.local_seat(),
+            ),
+            host.frontend.input.left_mouse_down() || host.frontend.input.controls.right_mouse_down,
+        );
+        presentation.renderer.third_person.pointer_input(
+            &mut events,
+            window.take_look_motion(),
+            ((window.width / 2) as i32, (window.height / 2) as i32),
+        );
+    }
     input.threaded.feed_events(&events);
 
     let rewind_active = handle_hold_to_rewind(manager, assets, &input.threaded, runtime);
@@ -272,7 +294,59 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
             gamepad_gameplay_allowed,
         );
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    let third_person = {
+        let mode = &mut presentation.renderer.third_person;
+        if gamepad_gameplay_allowed
+            && !window.local_players.enabled
+            && host.transport.net().is_none()
+        {
+            let keys = &input.threaded.keyboard_state().keys;
+            let toggle = input.translator.was_key_pressed(KeyCode::F8, keys);
+            if toggle
+                && mode.following()
+                && let Some(&id) = manager
+                    .engine
+                    .hero_selection(host.transport.local_seat())
+                    .first()
+                    .or_else(|| manager.engine.pc_ids().first())
+                && let Some(actor) = manager.engine.get_entity(id)
+            {
+                host.frontend
+                    .viewport
+                    .center_on_point(actor.position_iface().map_position());
+            }
+            if let Some(command) = mode.input(
+                toggle,
+                &mut events,
+                keys,
+                &manager.engine.presentation_view(),
+                host.transport.local_seat(),
+            ) && !manager.engine.user_locked()
+            {
+                dispatch_local_command(&host.transport, &mut frame.stage_commands(), &command);
+            }
+        }
+        window.set_mouse_look(camera_input && mode.mouse_look());
+        input.camera_hit = mode.active().then(|| {
+            mode.update_pointer(
+                input.threaded.position(),
+                &manager.engine,
+                assets,
+                host.transport.local_seat(),
+                &host.frontend.presentation.draw_order.ids,
+            )
+        });
+        host.audio.sound.set_follow_listener(mode.listener(
+            &manager.engine.presentation_view(),
+            host.transport.local_seat(),
+        ));
+        mode.active()
+    };
+    #[cfg(target_arch = "wasm32")]
+    let third_person = false;
     if gamepad_gameplay_allowed
+        && !third_person
         && (!window.local_players.enabled || window.local_players.keyboard)
         && !manager.engine.user_locked()
         && host
@@ -471,11 +545,12 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
     }
 
     let mut shortcut_keys = input.threaded.keyboard_state().keys.clone();
-    if host
-        .frontend
-        .preferences()
-        .gameplay_config()
-        .keyboard_direct_control
+    if third_person
+        || host
+            .frontend
+            .preferences()
+            .gameplay_config()
+            .keyboard_direct_control
     {
         for key in [KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS, KeyCode::KeyD] {
             shortcut_keys.remove(&key);
@@ -499,7 +574,11 @@ pub(super) fn collect_event_and_hud_input(context: EventHudContext<'_>) -> Event
     input
         .translator
         .set_edge_scrolling(crate::window::browser_cursor_captured());
-    let mouse_actions = if input.threaded.has_position() {
+    #[cfg(not(target_arch = "wasm32"))]
+    let orbit = presentation.renderer.third_person.following();
+    #[cfg(target_arch = "wasm32")]
+    let orbit = false;
+    let mouse_actions = if !orbit && input.threaded.has_position() {
         input.translator.translate_mouse(
             input.threaded.position().x,
             input.threaded.position().y,
