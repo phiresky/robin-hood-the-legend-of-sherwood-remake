@@ -106,11 +106,38 @@ Visual quality and facing-specific motion still require review in the viewer.
 
 ## Package an offline 3D viewer
 
-Install the two build dependencies in a local output folder and point the
-builder at a directory of GLBs with matching sprite bank names.
+The sprite renderer builds with Rust and the `wasm32-unknown-unknown` target.
+Install that target and the JavaScript build tools, then create the single-file
+viewer without any campaign assets.
 
 ```sh
+rustup target add wasm32-unknown-unknown
 npm install --prefix output/cast/tools esbuild@0.28.2 three@0.186.0
+python3 scripts/sprite_trace/cast_viewer.py output/cast/tools \
+  --standalone output/cast/Sprite-Studio.html
+```
+
+Open the HTML file offline in a WebGL 2 browser. Drop a GLB with embedded
+buffers and textures onto the page. Three.js draws the 3D model. Rust
+compiled to WebAssembly renders the selected pose at the nearest of 16
+directions, including the ground shadow, edge detail and campaign brightness.
+Drag horizontally on either view or select a direction. The pixel input sets
+standing height. **Save PNG** exports the current cropped sprite at native
+resolution with transparency. The preview enlarges that image with nearest
+neighbor scaling.
+
+The renderer targets rigid meshes and skeletal animation. It uses base
+colors, UVs and vertex colors with campaign lighting. Morph targets and
+special material effects can differ from the 3D panel. Campaign files use
+their embedded pose timing and filenames to pick the default height. Other
+clips are sampled at 25 frames per second.
+
+For original sprites alongside the live output, build the campaign viewer.
+Pass `--refresh` to update its interface while reusing already packed assets.
+The campaign viewer also has access to the original leaf pile for
+`WaitingHidden`. The standalone file only has the geometry in the GLB.
+
+```sh
 python3 scripts/sprite_trace/cast_viewer.py \
   datadirs/fullgame_gog_hackable/Data output/cast/models \
   output/cast/tools output/cast/viewer

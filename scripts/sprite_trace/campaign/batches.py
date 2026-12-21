@@ -51,3 +51,27 @@ heights = [
     1.77,
 ]
 actors = dict(zip([name for batch in batches for name in batch], heights, strict=True))
+
+
+sprite_heights = {name: round(32 * size) for name, size in actors.items()}
+sprite_heights.update(
+    {
+        "Knight01": 80,
+        "Knight02": 80,
+        "Knight03": 80,
+        "LadyMarian": 54,
+        "Friar Tuck": 47,
+        "RobinHood": 63,
+        "LittleJohn": 72,
+        "Stuteley": 49,
+        "WillScarlet": 56,
+        "sherif": sprite_heights["Sherif"],
+    }
+)
+
+
+def height(name):
+    if name in sprite_heights:
+        return sprite_heights[name]
+    template = name[:-2] + "03" if name[-2:].isdigit() else name
+    return sprite_heights[template]

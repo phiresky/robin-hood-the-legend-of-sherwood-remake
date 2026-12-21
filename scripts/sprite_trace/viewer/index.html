@@ -1,161 +1,348 @@
-<!doctype html><meta charset="utf-8" /><meta
-  name="viewport"
-  content="width=device-width,initial-scale=1"
-/><title>Campaign • Character study</title>
-<style>
-  * {
-    box-sizing: border-box;
-  }
-  body {
-    margin: 0;
-    color: #e6e5d7;
-    background: #111b1f;
-    font: 15px system-ui;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-  }
-  header,
-  footer {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 16px 3%;
-    flex-wrap: wrap;
-  }
-  strong {
-    font: 24px Georgia;
-    color: #e6c286;
-    margin-right: auto;
-  }
-  button,
-  select,
-  a {
-    border: 1px solid #405155;
-    padding: 9px 13px;
-    border-radius: 6px;
-    color: inherit;
-    background: #203036;
-    max-width: 100%;
-    text-decoration: none;
-    font: inherit;
-    cursor: pointer;
-  }
-  a {
-    color: #e6c286;
-  }
-  main {
-    position: relative;
-    min-height: 180px;
-    flex: 1;
-    background: radial-gradient(ellipse at 50% 57%, #45575a, #192529);
-    overflow: hidden;
-  }
-  canvas {
-    display: block;
-    touch-action: none;
-    cursor: grab;
-  }
-  #src {
-    position: absolute;
-    bottom: 2%;
-    left: 2%;
-    height: 65%;
-    image-rendering: pixelated;
-    pointer-events: none;
-  }
-  #notes,
-  #info {
-    position: absolute;
-    left: 3%;
-    top: 4%;
-    font: 13px monospace;
-    letter-spacing: 1px;
-    color: #c5d1ce;
-    pointer-events: none;
-  }
-  #info {
-    left: auto;
-    right: 3%;
-  }
-  input {
-    flex: 1;
-    accent-color: #e6c286;
-  }
-  button:hover,
-  select:hover {
-    background: #37464b;
-  }
-  #num {
-    font: 14px monospace;
-  }
-  @media (max-width: 850px) {
-    strong,
-    #notes {
-      display: none;
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sprite studio · Character study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      margin: 0;
+      color: #e6e5d7;
+      background: #111b1f;
+      font: 15px system-ui;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
     header,
     footer {
-      gap: 4px;
-      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 2.5%;
+      flex-wrap: wrap;
+    }
+    strong {
+      font: 23px Georgia;
+      color: #e6c286;
+      margin-right: auto;
     }
     button,
     select,
-    a {
-      font-size: 13px;
-      padding: 6px;
+    a,
+    input[type="number"] {
+      border: 1px solid #405155;
+      padding: 8px 11px;
+      border-radius: 6px;
+      color: inherit;
+      background: #203036;
+      max-width: 100%;
+      text-decoration: none;
+      font: inherit;
+      cursor: pointer;
     }
-    #src {
-      height: auto;
-      width: 35%;
+    select {
+      max-width: min(38vw, 400px);
     }
-  }
-  #faces {
-    position: absolute;
-    right: 3%;
-    top: 12%;
-    display: grid;
-    gap: 8px;
-  }
-  #faces button {
-    padding: 0;
-    overflow: hidden;
-  }
-  #faces img {
-    display: block;
-    width: min(16vw, 16vh, 130px);
-    image-rendering: pixelated;
-  }
-</style>
-<header>
-  <strong>Campaign · Character study</strong
-  ><select id="who" aria-label="Character">
-    <!--actors--></select
-  ><select id="clip" aria-label="Animation"></select
-  ><a id="save">Save GLB ↓</a>
-</header>
-<main>
-  <canvas id="view"></canvas><canvas id="src" width="104" height="128"></canvas>
-  <div id="notes">DRAG TO TURN · SCROLL TO ZOOM</div>
-  <div id="info"></div>
-  <div id="faces"></div>
-</main>
-<footer>
-  <button id="back">‹</button><button id="play">Pause</button
-  ><button id="next">›</button
-  ><input
-    id="pos"
-    type="range"
-    min="0"
-    step="1"
-    value="0"
-    aria-label="Frame"
-  /><span id="num"></span
-  ><select id="rate" aria-label="Speed">
-    <option value=".25">¼×</option>
-    <option value=".5">½×</option>
-    <option value="1" selected>1×</option>
-    <option value="2">2×</option></select
-  ><button id="match">Game angle</button><button id="ref">Sprite ✓</button>
-</footer>
-<script src="app.js"></script>
+    button:hover,
+    select:hover,
+    a:hover {
+      background: #37464b;
+    }
+    button:disabled,
+    select:disabled {
+      opacity: 0.55;
+    }
+    a,
+    #open {
+      color: #e6c286;
+    }
+    main {
+      position: relative;
+      min-height: 220px;
+      flex: 1;
+      background: radial-gradient(ellipse at 50% 57%, #45575a, #192529);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #stage,
+    .pane {
+      position: absolute;
+      inset: 0;
+    }
+    #stage {
+      z-index: 0;
+    }
+    .pane {
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      width: 30%;
+      top: 9%;
+      bottom: 4%;
+      overflow: hidden;
+      container-type: size;
+    }
+    #result {
+      left: auto;
+    }
+    .pane canvas {
+      position: absolute;
+      width: min(192cqw, 180cqh);
+      top: 66%;
+      transform: translateY(-50%);
+      image-rendering: pixelated;
+    }
+    .pane span,
+    #modelLabel,
+    #notes,
+    #info {
+      font: 12px monospace;
+      letter-spacing: 1px;
+      color: #c5d1ce;
+      position: absolute;
+      pointer-events: none;
+    }
+    .pane span {
+      bottom: 2%;
+      color: #e6c286;
+    }
+    #modelLabel {
+      bottom: 5.7%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    #notes {
+      top: 3%;
+      left: 2.5%;
+    }
+    #info {
+      top: 3%;
+      right: 2.5%;
+    }
+    #faces {
+      position: absolute;
+      left: 2.5%;
+      top: 9%;
+      display: flex;
+      gap: 6px;
+    }
+    #faces button {
+      padding: 0;
+      overflow: hidden;
+    }
+    #faces img {
+      display: block;
+      width: min(8vw, 10vh, 90px);
+      image-rendering: pixelated;
+    }
+    #pos {
+      flex: 1;
+      accent-color: #e6c286;
+      min-width: 80px;
+    }
+    #num {
+      font: 14px monospace;
+    }
+    #drop {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      background: #192529ee;
+      z-index: 3;
+    }
+    .empty header,
+    .empty footer {
+      display: none;
+    }
+    .empty #drop {
+      background: radial-gradient(ellipse at 50% 50%, #35474a, #152125);
+    }
+    .pane canvas {
+      pointer-events: auto;
+    }
+    #drop h1 {
+      font: 36px Georgia;
+      color: #e6c286;
+      margin: 0 0 12px;
+    }
+    #drop p {
+      margin: 0 12px 24px;
+      color: #becbc9;
+    }
+    #drop button {
+      justify-self: center;
+      padding: 11px 26px;
+      color: #e6c286;
+    }
+    #status {
+      position: absolute;
+      bottom: 12%;
+      text-align: center;
+      width: 100%;
+      z-index: 4;
+      color: #ffca91;
+      pointer-events: none;
+    }
+    #filename {
+      max-width: 24vw;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    #px {
+      width: 76px;
+    }
+    body.local #stage {
+      right: 47%;
+    }
+    body.local #result {
+      width: 47%;
+      border-left: 1px solid #ffffff20;
+    }
+    body.local #result canvas {
+      width: min(180cqw, 180cqh);
+    }
+    body.local #modelLabel {
+      left: 26.5%;
+    }
+    body.solo #stage {
+      inset: 0;
+    }
+    body.solo .pane,
+    body.solo #modelLabel {
+      display: none;
+    }
+    @media (max-width: 900px) {
+      strong,
+      #notes {
+        display: none;
+      }
+      header,
+      footer {
+        gap: 5px;
+        padding: 7px;
+      }
+      button,
+      select,
+      a,
+      input[type="number"] {
+        font-size: 13px;
+        padding: 6px;
+      }
+      #px {
+        width: 62px;
+      }
+      #info {
+        font-size: 10px;
+      }
+    }
+    @media (max-aspect-ratio: 1/1) {
+      body:not(.solo) #stage {
+        inset: 0 0 47%;
+      }
+      body:not(.solo) .pane {
+        top: 53%;
+        width: 50%;
+        bottom: 0;
+      }
+      body.local:not(.solo) #result {
+        width: 100%;
+        border: 0;
+      }
+      body:not(.solo) #modelLabel {
+        bottom: 47%;
+        left: 50%;
+      }
+      #faces {
+        top: 3%;
+        flex-direction: column;
+      }
+      #faces img {
+        width: 12vw;
+      }
+      #clip {
+        max-width: 62vw;
+      }
+    }
+  </style>
+  <header>
+    <strong>Character study</strong>
+    <button id="open" hidden>Open GLB</button
+    ><input id="file" type="file" accept=".glb" hidden />
+    <span id="filename" hidden></span>
+    <select id="who" aria-label="Character">
+      <!--actors-->
+    </select>
+    <select id="clip" aria-label="Animation"></select>
+    <a id="save">Save GLB ↓</a>
+    <button id="png" disabled>Save PNG ↓</button>
+  </header>
+  <main>
+    <div id="stage"><canvas id="view"></canvas></div>
+    <div class="pane" id="original">
+      <canvas id="src" width="256" height="256"></canvas
+      ><span>ORIGINAL SPRITE</span>
+    </div>
+    <div class="pane" id="result">
+      <canvas id="output" width="256" height="256"></canvas
+      ><span id="label">LIVE SPRITE</span>
+    </div>
+    <div id="modelLabel">3D MODEL</div>
+    <div id="notes">DRAG TO TURN · SCROLL ON MODEL TO ZOOM</div>
+    <div id="info"></div>
+    <div id="faces"></div>
+    <div id="drop" hidden>
+      <h1>Drop a GLB here</h1>
+      <p>Inspect a 3D model and render its game sprite locally.</p>
+      <button id="pick">Choose GLB</button>
+    </div>
+    <div id="status" role="status"></div>
+  </main>
+  <footer>
+    <button id="back" aria-label="Previous frame">‹</button
+    ><button id="play">Pause</button
+    ><button id="next" aria-label="Next frame">›</button>
+    <input
+      id="pos"
+      type="range"
+      min="0"
+      step="1"
+      value="0"
+      aria-label="Frame"
+    /><span id="num"></span>
+    <select id="rate" aria-label="Speed">
+      <option value=".25">¼×</option>
+      <option value=".5">½×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+    <select id="facing" aria-label="Facing"></select>
+    <label title="Standing height in sprite pixels"
+      ><input
+        id="px"
+        type="number"
+        min="12"
+        max="112"
+        value="60"
+        aria-label="Sprite height"
+      />
+      px</label
+    >
+    <button id="match">Game angle</button
+    ><button id="ref" aria-pressed="true">Sprites ✓</button>
+  </footer>
+  <script src="app.js"></script>
+</html>

@@ -12,7 +12,7 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
-from batches import actors
+from batches import height
 from PIL import Image
 from roster import source
 from scipy.spatial.transform import Rotation as Rot
@@ -237,24 +237,6 @@ def run(who, px, threads, out, style=STYLES["sharp"]):
     tmp = out / "manifest.tmp"
     tmp.write_text(json.dumps(data))
     tmp.replace(out / "manifest.json")
-
-
-def height(name):
-    defaults = {
-        "Knight01": 80,
-        "Knight02": 80,
-        "Knight03": 80,
-        "LadyMarian": 54,
-        "Friar Tuck": 47,
-        "RobinHood": 63,
-        "LittleJohn": 72,
-        "Stuteley": 49,
-        "WillScarlet": 56,
-    }
-    if name in defaults:
-        return defaults[name]
-    template = name[:-2] + "03" if name[-2:].isdigit() else name
-    return round(32 * actors[template])
 
 
 def main():
