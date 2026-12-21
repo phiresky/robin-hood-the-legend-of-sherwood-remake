@@ -1463,6 +1463,9 @@ impl EngineInner {
         else {
             unreachable!("apply_quit_mission_updates_command called for {cmd:?}")
         };
+        // The host completion can arrive before a peer observes the local
+        // exit. Stop the hourglass before it touches finalized achievements.
+        self.mission_domain.state.terminal_outcome = Some(*exit_code);
         self.apply_quit_mission_updates(
             tcx,
             *exit_code,

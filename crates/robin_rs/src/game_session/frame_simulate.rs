@@ -359,6 +359,13 @@ enum UiTaskModalAdmission {
     Cancel,
 }
 
+// A winning tick can also request a leave-mission prompt. Once debriefing
+// takes ownership the prompt cannot be dismissed, but its pause would block
+// the delayed campaign completion echo. Reserve that tick for multiplayer.
+fn terminal_owns_presentation(active: bool, exit: Option<GameCode>, multiplayer: bool) -> bool {
+    active || (multiplayer && exit.is_some())
+}
+
 /// Terminal presentation owns its leaderboard child task just as it owns the
 /// debriefing pages. Scripted batches are retained but deferred by that owner;
 /// they cannot also suspend the child that the terminal flow is waiting on.
@@ -1332,7 +1339,11 @@ impl InteractiveFrameSimulation {
             lost_sherwood_progress,
             LostSherwoodGateProgress::Pending | LostSherwoodGateProgress::Exit
         );
-        let terminal_modal_active = ui.terminal_flow_active();
+        let terminal_modal_active = terminal_owns_presentation(
+            ui.terminal_flow_active(),
+            tick_exit_code,
+            host.transport.net().is_some(),
+        );
         if terminal_modal_active || lost_sherwood_modal_active {
             // The terminal sequence owns presentation until its typed outcome
             // settles. Network/HTTP/replay still drain through the surrounding
@@ -2105,6 +2116,32 @@ mod tests {
             manual_step_ui_block_reason(false, false, true),
             Some("campaign UI")
         );
+    }
+
+    #[test]
+    fn winning_tick_defers_leave_prompt_before_multiplayer_echo() {
+        use super::{GameCode, HostSignal, engine_api, terminal_owns_presentation};
+        let (mut engine, assets) = robin_engine::test_support::fresh_engine_sized(640.0, 480.0);
+        let win = engine_api::SimulationFrameInput::default().with_external_actions(vec![
+            engine_api::ExternalAction::ConsoleCommand {
+                command: robin_engine::console::ConsoleCommand::WinMission,
+                selected_view_element: None,
+            },
+        ]);
+        let result = engine.advance_frame(&assets, win).unwrap();
+        assert_eq!(result.events.code, GameCode::LevelSucceeded);
+        assert!(result.events.has_signal(HostSignal::MissionStatePopup));
+        assert!(terminal_owns_presentation(
+            false,
+            Some(result.events.code),
+            true
+        ));
+        assert!(!terminal_owns_presentation(false, None, true));
+        assert!(!terminal_owns_presentation(
+            false,
+            Some(result.events.code),
+            false
+        ));
     }
 
     #[test]

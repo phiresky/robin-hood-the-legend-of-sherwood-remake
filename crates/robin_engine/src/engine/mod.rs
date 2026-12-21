@@ -2772,6 +2772,28 @@ mod campaign_lifecycle_tests {
     }
 
     #[test]
+    fn host_completion_before_local_exit_freezes_the_peer_hourglass() {
+        use super::{Engine, SimulationFrameInput};
+        use crate::player_command::PlayerInput;
+
+        let (campaign, mut assets) = active_historical_mission();
+        let mut peer = Engine::new_for_test(800., 600., campaign, &mut assets).unwrap();
+        let command = PlayerInput::host(PlayerCommand::ApplyQuitMissionUpdates {
+            exit_code: GameCode::LevelSucceeded,
+            difficulty: peer.sim_config().difficulty,
+            completed_at_unix_seconds: None,
+            campaign_run_nonce: Some(1),
+        });
+        let completion = SimulationFrameInput::from_player_inputs(vec![command]);
+        for frame in [completion, SimulationFrameInput::default()] {
+            let result = peer.advance_frame_without_hash(&assets, frame).unwrap();
+            assert_eq!(result.events.code, GameCode::LevelSucceeded);
+            assert_eq!(result.frame_before, result.frame_after);
+            assert_eq!(peer.campaign().mission_attempt_sequence, 1);
+        }
+    }
+
+    #[test]
     fn serialized_quit_command_applies_deterministically() {
         let sim_context = crate::sim_rng::test_context();
         let sim = &sim_context;
