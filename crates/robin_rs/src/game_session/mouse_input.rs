@@ -179,6 +179,8 @@ pub(super) fn handle_mouse_input(
 
 /// Mission borrows and per-frame facts shared by every mouse-event handler.
 pub(super) struct MouseCtx<'a> {
+    pub(super) project:
+        Option<&'a dyn Fn(engine_coordinates::ScreenPoint) -> Option<engine_coordinates::MapPoint>>,
     pub(super) engine: &'a Engine,
     pub(super) host: &'a mut Host,
     pub(super) assets: &'a engine_api::LevelAssets,
@@ -188,6 +190,19 @@ pub(super) struct MouseCtx<'a> {
     pub(super) screen_height: u16,
     /// Modifier keys sampled once for the whole event batch.
     pub(super) modifiers: InputModifiers,
+}
+
+fn project_point(
+    viewport: &crate::host::ViewportState,
+    project: Option<
+        &dyn Fn(engine_coordinates::ScreenPoint) -> Option<engine_coordinates::MapPoint>,
+    >,
+    point: engine_coordinates::ScreenPoint,
+) -> Option<engine_coordinates::MapPoint> {
+    match project {
+        Some(pick) => pick(point),
+        None => viewport.screen_to_map(point),
+    }
 }
 
 /// Tear down a touch-originated left drag without running any release action.
@@ -288,7 +303,7 @@ impl MouseCtx<'_> {
                 // Don't start multi-selection when clicking minimap
             } else if !host.frontend.input.ignore_next_drag()
                 && host.frontend.input.controls.has_focus
-                && let Some(map_pt) = host.frontend.viewport.screen_to_map(click_pt)
+                && let Some(map_pt) = project_point(&host.frontend.viewport, self.project, click_pt)
             {
                 // Left-drag dispatch:
                 //   - `ignore_next_drag` → entire body skipped.
@@ -384,10 +399,11 @@ impl MouseCtx<'_> {
                 && !engine.view_locked()
                 && host.frontend.input.controls.has_focus;
             if guard_ok
-                && let Some(map_pt) = host
-                    .frontend
-                    .viewport
-                    .screen_to_map(engine_coordinates::ScreenPoint::new(_mx as f32, _my as f32))
+                && let Some(map_pt) = project_point(
+                    &host.frontend.viewport,
+                    self.project,
+                    engine_coordinates::ScreenPoint::new(_mx as f32, _my as f32),
+                )
             {
                 host.frontend.input.start_multi_unselection(map_pt);
             }
@@ -468,13 +484,13 @@ impl MouseCtx<'_> {
                     .drag_start()
                 && host.frontend.input.multi_selection_active()
                 && !host.frontend.input.ignore_next_drag()
-                && let Some(map_pt) = host.frontend.viewport.screen_to_map(mouse_pt)
+                && let Some(map_pt) = project_point(&host.frontend.viewport, self.project, mouse_pt)
             {
                 host.frontend.input.update_multi_selection(map_pt);
             }
             if host.frontend.input.controls.right_mouse_down
                 && host.frontend.input.multi_unselection_active()
-                && let Some(map_pt) = host.frontend.viewport.screen_to_map(mouse_pt)
+                && let Some(map_pt) = project_point(&host.frontend.viewport, self.project, mouse_pt)
             {
                 host.frontend.input.update_multi_selection(map_pt);
             }
@@ -500,7 +516,7 @@ impl MouseCtx<'_> {
                     .minimap()
                     .drag_start()
                 && !host.frontend.input.ignore_next_drag()
-                && let Some(map_pt) = host.frontend.viewport.screen_to_map(mouse_pt)
+                && let Some(map_pt) = project_point(&host.frontend.viewport, self.project, mouse_pt)
             {
                 let selected_action = engine.selected_action_for_seat(local_seat);
                 if matches!(
@@ -1229,10 +1245,11 @@ impl MouseCtx<'_> {
         host.frontend.input.finish_click_dispatch();
 
         if !swallow_click
-            && let Some(map_pt) = host
-                .frontend
-                .viewport
-                .screen_to_map(engine_coordinates::ScreenPoint::new(mx as f32, my as f32))
+            && let Some(map_pt) = project_point(
+                &host.frontend.viewport,
+                self.project,
+                engine_coordinates::ScreenPoint::new(mx as f32, my as f32),
+            )
         {
             if let Some(cmd) = host.frontend.resolve_tactical_target(map_pt) {
                 dispatch_local_command(&host.transport, frame_cmds, &cmd);
@@ -2807,6 +2824,7 @@ mod shift_planning_tests {
             for (clicks, move_pointer) in [(1, false), (1, true), (2, true)] {
                 let mut commands = FrameCommands::new();
                 let mut ctx = MouseCtx {
+                    project: None,
                     engine: &engine,
                     host: &mut host,
                     assets: &assets,

@@ -1545,6 +1545,28 @@ fn render_world_pass(
         renderer.clear_frozen_scene();
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let size = [
+            u32::from(renderer.screen_width()),
+            u32::from(renderer.screen_height()),
+        ];
+        if let Some(view) =
+            renderer
+                .third_person
+                .render(&renderer.gpu, engine, assets, local_seat, size)
+        {
+            renderer.flush_base_layer();
+            renderer.enqueue_external_texture(
+                &view,
+                crate::gfx_types::Rect::new(0, 0, size[0], size[1]),
+                [0., 0., 1., 1.],
+                [1.; 4],
+                crate::gfx_types::BlendMode::None,
+            );
+            return;
+        }
+    }
     renderer.sync_map_appearance(engine.patches());
     draw_background(host.viewport(), renderer);
     crate::blit_to_map::render_background_decals(host.frontend, host.viewport(), renderer);

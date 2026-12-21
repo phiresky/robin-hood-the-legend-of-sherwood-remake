@@ -1,5 +1,35 @@
 # Post-port Features
 
+- **Lincoln third-person preview.** In the native single-player campaign
+  opener (`--mission H01_Lin_VL`), dismiss the briefing and press **F8**
+  to switch views. Hold the middle mouse button and drag to orbit, scroll
+  to zoom, and use **WASD** and **Shift** to walk and run relative to the
+  camera. Click the ground to issue an order. Press **F8** again to return
+  to the tactical view. Both cameras observe the same mission.
+
+  Prepare the local assets once from the repository root with Python,
+  NumPy, Pillow, SciPy and pygltflib installed.
+
+  ```sh
+  python3 scripts/third_person/actors.py
+  python3 scripts/third_person/lincoln.py
+  cargo build -p robin_rs --bin robin
+  ```
+
+  The converters require the editor's Lincoln scene and its local
+  `level-editor/library/3d-assets` library, plus the three GLBs listed
+  in `scripts/third_person/actors.py`. Generated files stay in
+  `output/third-person`. Set `ROBINHOOD_3D_DIR` to use another directory
+  containing those binaries and textures. The first switch loads the meshes
+  and texture atlases, which can take several seconds in debug builds.
+
+  This preview uses the editor's static exterior. Door changes, interior
+  reveals, effects, and specialized action animations still require the 2D
+  view. Soldiers share the Commander model and civilians use hooded Richard
+  as a stand-in. The camera follows the first selected hero, defaulting to
+  Robin. Movement uses each model's walk cycle at a speed derived from
+  distance traveled. The normal mission rules govern movement and visibility.
+
 - **Intro Duel.** Launch `--mission IntroDuel` to control Robin Hood
   against the Commander on Open Battlefield. Both have 16-direction
   sprites with projected shadows. The mod copies Robin's playable profile

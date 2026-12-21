@@ -6248,6 +6248,7 @@ dependencies = [
  "geo",
  "getrandom 0.4.3",
  "gilrs",
+ "glam 0.33.12",
  "gloo-render",
  "gloo-timers 0.4.0",
  "hex",

@@ -395,6 +395,8 @@ pub struct Renderer {
     /// throwaway screenshot and thumbnail passes must not advance it.
     zoom_presentation: ZoomPresentationState,
     fog_mask: Option<FogMaskTexture>,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) third_person: crate::third_person::Mode,
 }
 
 struct FontAtlas {
@@ -707,6 +709,8 @@ impl Renderer {
             screen_layout: bgl_screen,
             zoom_presentation: ZoomPresentationState::default(),
             fog_mask: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            third_person: Default::default(),
         }
     }
 

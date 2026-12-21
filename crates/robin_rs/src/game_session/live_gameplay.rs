@@ -434,8 +434,16 @@ pub(super) async fn drive_live_gameplay_input(
     }
 
     if keyboard_player && !context.ui.console_overlay.is_visible() {
+        #[cfg(not(target_arch = "wasm32"))]
+        let mode = &context.presentation.renderer.third_person;
+        #[cfg(not(target_arch = "wasm32"))]
+        let pick = |point| mode.pick(point);
         handle_mouse_input(
             MouseCtx {
+                #[cfg(not(target_arch = "wasm32"))]
+                project: if mode.active() { Some(&pick) } else { None },
+                #[cfg(target_arch = "wasm32")]
+                project: None,
                 engine: context.engine,
                 host: &mut *context.host,
                 assets: context.assets,

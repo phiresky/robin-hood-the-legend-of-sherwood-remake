@@ -23,6 +23,8 @@ use std::sync::{Mutex, OnceLock};
 ))]
 pub mod auto_update;
 pub mod gameplay_settings;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod third_person;
 pub(crate) use leaderboard::signing as leaderboard_signing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod bug_report;
