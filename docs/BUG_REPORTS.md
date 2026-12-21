@@ -1,4 +1,4 @@
-# Native bug reports
+# Bug reports
 
 Reviewed 2026-12-21 through row 545 (received 2026-12-20 23:07:10 UTC).
 Use the full report ID for deduplication. Row numbers below refer to this snapshot.
@@ -27,15 +27,41 @@ errors). Browser and unreadable counts are unchanged.
 Headless tests advanced 100 frames for Intro Duel on Leicester and GOG, Hooded
 Traveller on Leicester and The King's Return on GOG. Graphical runs confirmed
 Intro Duel on Leicester and The King's Return on GOG through the opening scene.
-The April packaged demo predates the current data format and failed before launch.
-The client and level-data library suites passed (2,264 and 97 tests respectively).
+Regenerated the outdated April demo locally. Fixed mounted custom-level lookup
+and resource selection in `791968b18`. Leicester and both duels advanced 100
+frames on the packaged demo. The King's Return correctly returned exit 2.
+The engine, full client and level-data library suites passed (4,404, 2,434 and 97 tests respectively).
+
+## Browser follow-up
+
+Checked all 127 browser uploads. The default published build `9137a1cbaf70`
+accepts the v23 boot file but fails decoding the Leicester mission. The data
+predates two extra fields in the door and sound records. Chromium reached the
+mission with `?replay=bb5fb2a90929` using the same v23 data. Keep that generation
+for archived builds. Both v24 encodes passed file verification and reached
+the mission briefing in Chromium. The normal-speed run also finished audio
+warmup. The staging check accepted the new
+demo and rejected a damaged mission with an intact header. Rebuild with the
+pinned libaom 3.15.0 for release. Local checks used 3.15.3. The public default has not been changed.
+
+| Reports | Finding |
+| ---: | --- |
+| 87 | Resize notifications. Layout updates already run outside observer delivery. |
+| 20 | Ten panic/trap pairs. Speech, layerless presentation and patch selection covered by `21743e6c4`, `448327829` and `82134d211`. |
+| 8 | 497–504. Parallel boot and replay preparation no longer need AbortSignal.any. |
+| 6 | 243, 261–262, 505, 538–539. Retry a dropped preload once. Two generic load errors lack stacks. |
+| 2 | 13, 46. Aborted operations. Keep reporting unexpected cancellations. |
+| 1 | 468. An unsupported Brotli decoder now falls back to HTTP compression. |
+| 1 | 45. GPU submission allocation failed. Memory pressure source unknown. |
+| 1 | 524. Requested build manifest missing. Preserve explicit version selection. |
+| 1 | 535. The log behind “Script error” matches the reproduced Leicester mission decode failure exactly. The shell now displays and reports the fatal error. |
 
 ## First-pass coverage through row 539
 
 The 114 then-live reports, 326 additional reports from server backups and 16 from
 unused database pages yielded 456 distinct payloads verified against their SHA-256
 IDs. The WAL added none. Of these, 327 are native (64 bugs, 104 panics, 159 fatal
-errors), 127 browser reports are deferred and two gzip uploads are unreadable.
+errors), 127 browser reports were initially deferred and two gzip uploads are unreadable.
 Of 83 gaps in rows 1–539, earlier audits describe 47 native reports and one more
 unreadable upload. Five more IDs survive only as unverified fragments. Rows 334 and 337 have no
 readable description, 339 suggests a desync at frame 7175, 355 suggests an
@@ -64,15 +90,15 @@ reported session was replayed. Keep raw payloads, logs, saves and replay data pr
 | Rows | Evidence, changes and remaining checks |
 | --- | --- |
 | 336, 340, 489 | Reproduced all three client hashes from snapshots. Achievement promotion alone yielded each host hash. For 489, used fork revision `114e438b5deb` with RHNS19 and replay schema 81. Local rollback restores promotion for the same attempt. |
-| 388, fragment 339 | **Open.** Reproduced the client at frame 2975 from two checkpoints. The last matching hash was at 2950. Command timing, seat order and speech did not explain the host hash. Need the host recording. For 339 the recovered log shows victory followed by rollback at 7150 and desync at 7175, consistent with 336. The replay stops at 6060, so this remains unconfirmed. |
-| 338, 387, 389, 407 | Campaign reconnect retains the authenticated peer and refreshes mission settings. Fixed duplicate start messages. A native loopback test verified seat recovery, snapshot restoration, start and input echo across missions. Two graphical peers passed same-map reconnect, late-input rollback and hash checks. Graphical map changes remain unverified. Headless mission changes remain unsupported. |
+| 388, fragment 339 | **Open.** Reproduced the client at frame 2975 from two checkpoints. The last matching hash was at 2950. Command timing, seat order and speech did not explain the host hash. Need the host recording. New paired logs record nine subsystem hashes every 25 frames for comparison with `scripts/validation/multiplayer_desync.py`. For 339 the recovered log shows victory followed by rollback at 7150 and desync at 7175, consistent with 336. The replay stops at 6060, so this remains unconfirmed. |
+| 338, 387, 389, 407 | Campaign reconnect retains the authenticated peer and refreshes mission settings. Fixed duplicate start messages. A native loopback test verified seat recovery, snapshot restoration, start and input echo across missions. Fixed peer achievement finalization and a debriefing pause in `84abcd9df`. Two graphical clients advanced Lincoln to Nottingham with synchronized WIN and local forwarding. After rollback and reconnect, seat and input survived. Nine hashes matched, one comparison was missed, zero desyncs. A host-only cheat caused a recoverable mismatch. Headless mission changes remain unsupported. |
 | 373, 515, 534, 536 | Clear obsolete speech after loading, retain empty advancing frames and recognize echoed host terminal commands. Added regression cases. Missing recordings prevent exact confirmation. |
 | 525, 527–529, 533 | Logs show two or five characters assigned and only seat zero connected. Both party sizes passed regression tests. Restore guests only on an exact hash match. Frame-zero multiplayer mismatches now suggest the original host nickname. Need recordings to confirm the cause. |
 | 393, 414, 421, 429–432, 463 | Reject locked choices and repeated transitions. 414 and 421 show a failed attempt followed by restore and victory. Distinguish retries and replay links by completion time. Unknown or identical times still conflict. Older clients may reject profiles with same-sequence retries. |
 | 259, fragment 355 | Report invalid York placement slot 168 at load. Skip melee proposals missing startup timing. Need the affected level and actor to verify the historical triggers. |
 | 264–265 | **Open.** GOG and Linux matched through frames 289 and 302 and 175 further idle ticks. At gate 31 the base was occluded but the raised check passed in both reconstructions. Added both observation heights and failure reasons to guard diagnostics. Need affected Steam data. |
 | 427, installation errors | Explain relay DNS failures and where to extract the bundled core overlay. External outages and missing files require local remediation. |
-| 401–406, 418, 446, 449, 451, 454, 458 | Accept mission.json through archive validation. Identify detached chunks and include schema and byte count on campaign decode failure. Suspect fork-specific layouts in schemas 76 and 77. Still need exact inputs and matching builds. |
+| 401–406, 418, 446, 449, 451, 454, 458 | Accept mission.json through archive validation. Identify detached chunks and include schema and byte count on campaign decode failure. Suspect fork-specific layouts in schemas 76 and 77. New reports retain admitted playback timelines within budget and fingerprint rejected payloads with valid headers. Still need historical inputs and matching builds. |
 
 The native executable built successfully. The engine library (4,403 passed,
 78 ignored), full client (2,352 passed, 28 ignored), multiplayer client library
