@@ -652,7 +652,7 @@
     {
       "id": "croisement03-border-crown-50",
       "model": "3d-assets/croisement03/croisement03-border-crown-50/model.glb",
-      "model_sha256": "ab5964c216122db8ad477388c69691ccd87fd74aa0480458e7b8718d70aff96e",
+      "model_sha256": "d8dac02369b3c30dbe00b4ae85a22b3a8bee0da762addf0e5d746070f46c0bd5",
       "descriptor": "3d-assets/croisement03/croisement03-border-crown-50/asset.json",
       "descriptor_sha256": "f8f982154ea20c4ab2fb2b3055cb3ddb33e2edccdf60adeb9879685f69522982",
       "model_scene": "default",
@@ -661,7 +661,7 @@
     {
       "id": "croisement03-border-crown-53",
       "model": "3d-assets/croisement03/croisement03-border-crown-53/model.glb",
-      "model_sha256": "4dd8789a23c14efe6af24cffe3484c39485bea32e4037db6c5ffc8e4e0678c34",
+      "model_sha256": "36e23c1290446a142b2fe41b7ed2cf38c7756b2b4c93d7fc880b2bbf53cb3764",
       "descriptor": "3d-assets/croisement03/croisement03-border-crown-53/asset.json",
       "descriptor_sha256": "ce7196a961dc02e07a212fffdfb362c5187e5a3d9a139b77d173154e9773e019",
       "model_scene": "default",
@@ -670,7 +670,7 @@
     {
       "id": "croisement03-border-crown-63",
       "model": "3d-assets/croisement03/croisement03-border-crown-63/model.glb",
-      "model_sha256": "9dc6e902635d3ce006a7ab774e0629816a2c1d4dd1b6c33c5b72cce906d8c922",
+      "model_sha256": "31e7c5c4445d26a482a91298257b40050a44b923d9d3a882b51a96a81a785347",
       "descriptor": "3d-assets/croisement03/croisement03-border-crown-63/asset.json",
       "descriptor_sha256": "c8c967fa919b4c62690959de5132a87fede73fc19f458ed0b524ba781b12a12e",
       "model_scene": "default",
