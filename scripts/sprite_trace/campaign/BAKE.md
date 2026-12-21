@@ -73,3 +73,21 @@ The overlay uses the original leaf pile for `WaitingHidden` in all 16
 directions. The pile covers the entire actor. The packer retains its original
 offsets and keyed colors. The GLB and the silhouette audit show the underlying
 pose without the foliage. Entry and exit transitions still use the rig.
+
+## Lift midtones on a finished overlay
+
+To brighten dark costumes without baking again, run this from the same
+directory with libpng development headers and g++ available.
+
+```sh
+python "$tools/lift.py" Campaign.zip Campaign-lit.zip --jobs 6 --lift 0.18
+```
+
+This creates a separate ZIP and refuses to replace an existing destination.
+The batch pass transforms only RGB frame PNGs under campaign sprite banks.
+Manifest contents, level assets and all other payloads are copied unchanged.
+The source archive must be trusted. The curve lifts middle gray by about
+18 percent, rolls off toward the black and white endpoints, and reserves
+the exact green transparency and blue shadow keys. To use the same curve
+when building a subset, pass each RGB sprite's bytes to
+`lift.lift_png(raw, 0.18)`. This Pillow helper needs no compiler.
