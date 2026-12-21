@@ -1,6 +1,8 @@
 # Character Creation Guide
 
-This guide is for coding agents creating playable heroes or NPCs from game cinematics. Robin, the fighting Commander and King Richard illustrate the decisions along the way. Choose the character, appearance, abilities and animation set for your own mod.
+This guide is for coding agents creating playable heroes or NPCs from game cinematics (or other sources). I only spent around ~30min on this total, so treat it accordingly.
+
+Robin, the fighting Commander and King Richard illustrate the decisions along the way. Choose the character, appearance, abilities and animation set for your own mod.
 
 **Film frames → generated frontal image → textured 3D mesh → animated rig → in-game sprites**
 
