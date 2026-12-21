@@ -3,10 +3,11 @@ import json
 from pathlib import Path
 
 import pygltflib as g
+from scipy.spatial.transform import Rotation
+
 from common import J, a, align, bind, mix, np
 from library import actors, baseclips
 from roster import source
-from scipy.spatial.transform import Rotation
 from skin import Actor
 
 shared = baseclips()
@@ -142,6 +143,13 @@ class Export:
                 visit(j)
 
         visit(hip)
+        if self.who == "LittleJohn":
+            from john import PARRY_LIFT, fit_staff, staff_block
+
+            for index, mat in enumerate(M):
+                block = staff_block(name, min(index, len(M) - 2))
+                if block is not None:
+                    fit_staff(self, mat, block)
         if not any(
             w in name
             for w in [
@@ -159,6 +167,8 @@ class Export:
                 W = (mat[m.ids] @ m.inv)[:, 1, :].astype("f")
                 y = np.einsum("vij,vi,vj->v", W[m.j[idx]], m.w[idx], m.coords[idx])
                 offset = self.low - y.min()
+                if self.who == "LittleJohn" and name == "ParryingLowSword":
+                    offset += H * PARRY_LIFT[min(k, len(M) - 2)]
                 if "Running" in name and offset < 0:
                     offset = 0
                 M[k, m.ids, 1, 3] += offset

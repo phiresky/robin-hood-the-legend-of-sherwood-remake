@@ -2,6 +2,7 @@ import itertools
 
 import pygltflib as g
 import trimesh
+
 from common import J, align, np, rotate, unit
 
 steel = [0.36, 0.40, 0.45]
@@ -218,7 +219,12 @@ class Equipment:
                 for s in ["Dying", "Dead", "Fallen", "Unconscious", "BeingCarried"]
             )
             if "Staff" in tracks and not dead:
-                if active:
+                from john import staff_block
+
+                if who == "LittleJohn" and staff_block(name, k) is not None:
+                    right, left = grip("Right"), grip("Left")
+                    put("Staff", (right + left) / 2, left - right)
+                elif active:
                     tip = gear[2] if len(gear) > 2 else 0.4
                     put(
                         "Staff",

@@ -1,7 +1,22 @@
 """Little John's raised shoulders, asymmetric stride and lifting actions."""
 
 import crouch
-from common import J, a, bind, feet, fk, idle, mix, norm, np, rotate, sides, unit
+from common import (
+    J,
+    a,
+    aim,
+    align,
+    bind,
+    feet,
+    fk,
+    idle,
+    mix,
+    norm,
+    np,
+    rotate,
+    sides,
+    unit,
+)
 from fit import target
 from stride import _RUN, _arm, _plant, _torso
 
@@ -227,7 +242,93 @@ def lever(k):
     return R, r
 
 
+# The broadside views establish shaft slope and hand spacing. The end views
+# distinguish the forward reach from changes in grip height. All lengths are
+# fractions of standing height and each axis points from right hand to left.
+_READY = (0.055, 0.061, 0.275, 0.82, -0.47, 0.47, 21, 21, 0.481)
+_BLOCK = (-0.019, 0.11, 0.215, 1, -0.286, -0.058, 0, -6, 0.449)
+_TURN = (0.005, 0.129, 0.274, 1, -0.46, 0.06, 13, 9, 0.478)
+_SIDE_BLOCKS = {
+    "ParryingRightSmalltalk": (-0.048, 0.09, 0.235, 0.52, -0.96, 0.02, 32, 28, 0.457),
+    "ParryingLeftSmalltalk": (0.019, 0.102, 0.244, 0.78, 0.70, -0.09, 26, -32, 0.457),
+    "ParryingLowRightSmalltalk": (-0.024, 0.018, 0.236, 0.13, -1, -0.19, 30, 30, 0.452),
+    "ParryingLowLeftSmalltalk": (0.068, 0.038, 0.211, 0.19, 1, -0.54, 26, -28, 0.452),
+}
+# Ground clearance at push-off, the repeated airborne pose, and landing.
+PARRY_LIFT = (0, 0, 0.064, 0.245, 0.245, 0.066, 0)
+
+
+def staff_block(name, k):
+    if name == "WaitingSword":
+        return _READY
+    if name == "ParryingSword":
+        return _BLOCK
+    if name == "TransitionWaitingSwordParryingSword":
+        return (_READY, _TURN, _BLOCK)[k]
+    if name == "TransitionParryingSwordWaitingSword":
+        return (_TURN, _READY)[k]
+    if name in _SIDE_BLOCKS:
+        t = (0, 0.34, 0.73, 1, 1, 0.46)[k]
+        return np.array(_READY) * (1 - t) + np.array(_SIDE_BLOCKS[name]) * t
+    if name == "ParryingLowSword":
+        return (
+            _BLOCK,
+            (-0.045, 0.21, 0.264, 1, -0.32, 0.02, 10, 0, 0.423),
+            (-0.06, 0.242, 0.28, 1, -0.40, -0.16, 18, 0, 0.446),
+            (-0.035, 0.251, 0.31, 1, -0.29, -0.10, 34, 2, 0.49),
+            (-0.035, 0.251, 0.31, 1, -0.29, -0.10, 34, 2, 0.49),
+            (0.026, 0.19, 0.30, 1, -0.32, 0.28, 24, 7, 0.407),
+            _READY,
+        )[k]
+    return None
+
+
+def block_body(spec, tuck):
+    lean, yaw, height = spec[6:]
+    R, r = stance(height, lean, yaw, 0, 0.079, -0.108, nod=8)
+    if tuck:
+        for side, h, _ in sides:
+            foot, toe = J[side + "Foot"], J[side + "ToeBase"]
+            aim(R, side + "UpLeg", side + "Leg", [h * 0.35, 0.30, 1])
+            aim(R, side + "Leg", side + "Foot", [0.02 * h, -1, -0.63])
+            R[foot] = R[toe] = rotate("x", 38)
+    return R, r
+
+
+def fit_staff(export, mat, spec):
+    """Solve both hands on the actual rig, including palm length in the reach."""
+    H = export.height
+    center = mat[export.hip, :3, 3] + H * np.array(spec[:3])
+    direction = unit(np.array(spec[3:6]))
+    for side, h, _ in sides:
+        i, j, w = [export.m.names[side + p] for p in ("Arm", "ForeArm", "Hand")]
+        shoulder, elbow, wrist = mat[[i, j, w], :3, 3].copy()
+        delta = center + h * 0.143 * H * direction - shoulder
+        axis = unit(delta)
+        u = elbow - shoulder
+        v = wrist - elbow
+        upper = norm(u)
+        lower = norm(v) + 0.028 * H
+        reach = np.clip(
+            norm(delta), abs(upper - lower) + 0.001 * H, upper + lower - 0.001 * H
+        )
+        outward = np.array([0.59 * h, -1, -0.28])
+        pole = unit(outward - axis * (outward @ axis))
+        along = (upper**2 - lower**2 + reach**2) / (2 * reach)
+        arm = axis * along + pole * np.sqrt(max(0, upper**2 - along**2))
+        forearm = axis * reach - arm
+        mat[i, :3, :3] = align(u, arm) @ mat[i, :3, :3]
+        twist = align(v, forearm)
+        mat[j, :3, :3] = twist @ mat[j, :3, :3]
+        mat[w, :3, :3] = twist @ mat[w, :3, :3]
+        mat[j, :3, 3] = shoulder + arm
+        mat[w, :3, 3] = shoulder + arm + unit(forearm) * norm(v)
+
+
 def _frame(name, k, n):
+    block = staff_block(name, k)
+    if block is not None:
+        return block_body(block, name == "ParryingLowSword" and k in (3, 4))
     t = k / n
     w = np.sin(2 * np.pi * t)
     if name == "WaitingUpright":
