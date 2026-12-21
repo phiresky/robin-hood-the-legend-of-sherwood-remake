@@ -1,5 +1,9 @@
 # Post-port Features
 
+- **Campaign animation review.** [Sprite Trace](../scripts/sprite_trace/README.md)
+  audits named character clips across campaign profiles and builds an offline
+  3D viewer with synchronized, enlarged sprite references.
+
 - **Intro Duel.** Launch `--mission IntroDuel` to control Robin Hood
   against the Commander on Open Battlefield. Both have 16-direction
   sprites with projected shadows. The mod copies Robin's playable profile

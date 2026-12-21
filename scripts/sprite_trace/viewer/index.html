@@ -1,0 +1,161 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>Campaign • Character study</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: #e6e5d7;
+    background: #111b1f;
+    font: 15px system-ui;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  header,
+  footer {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 16px 3%;
+    flex-wrap: wrap;
+  }
+  strong {
+    font: 24px Georgia;
+    color: #e6c286;
+    margin-right: auto;
+  }
+  button,
+  select,
+  a {
+    border: 1px solid #405155;
+    padding: 9px 13px;
+    border-radius: 6px;
+    color: inherit;
+    background: #203036;
+    max-width: 100%;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  a {
+    color: #e6c286;
+  }
+  main {
+    position: relative;
+    min-height: 180px;
+    flex: 1;
+    background: radial-gradient(ellipse at 50% 57%, #45575a, #192529);
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #src {
+    position: absolute;
+    bottom: 2%;
+    left: 2%;
+    height: 65%;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  #notes,
+  #info {
+    position: absolute;
+    left: 3%;
+    top: 4%;
+    font: 13px monospace;
+    letter-spacing: 1px;
+    color: #c5d1ce;
+    pointer-events: none;
+  }
+  #info {
+    left: auto;
+    right: 3%;
+  }
+  input {
+    flex: 1;
+    accent-color: #e6c286;
+  }
+  button:hover,
+  select:hover {
+    background: #37464b;
+  }
+  #num {
+    font: 14px monospace;
+  }
+  @media (max-width: 850px) {
+    strong,
+    #notes {
+      display: none;
+    }
+    header,
+    footer {
+      gap: 4px;
+      padding: 6px;
+    }
+    button,
+    select,
+    a {
+      font-size: 13px;
+      padding: 6px;
+    }
+    #src {
+      height: auto;
+      width: 35%;
+    }
+  }
+  #faces {
+    position: absolute;
+    right: 3%;
+    top: 12%;
+    display: grid;
+    gap: 8px;
+  }
+  #faces button {
+    padding: 0;
+    overflow: hidden;
+  }
+  #faces img {
+    display: block;
+    width: min(16vw, 16vh, 130px);
+    image-rendering: pixelated;
+  }
+</style>
+<header>
+  <strong>Campaign · Character study</strong
+  ><select id="who" aria-label="Character">
+    <!--actors--></select
+  ><select id="clip" aria-label="Animation"></select
+  ><a id="save">Save GLB ↓</a>
+</header>
+<main>
+  <canvas id="view"></canvas><canvas id="src" width="104" height="128"></canvas>
+  <div id="notes">DRAG TO TURN · SCROLL TO ZOOM</div>
+  <div id="info"></div>
+  <div id="faces"></div>
+</main>
+<footer>
+  <button id="back">‹</button><button id="play">Pause</button
+  ><button id="next">›</button
+  ><input
+    id="pos"
+    type="range"
+    min="0"
+    step="1"
+    value="0"
+    aria-label="Frame"
+  /><span id="num"></span
+  ><select id="rate" aria-label="Speed">
+    <option value=".25">¼×</option>
+    <option value=".5">½×</option>
+    <option value="1" selected>1×</option>
+    <option value="2">2×</option></select
+  ><button id="match">Game angle</button><button id="ref">Sprite ✓</button>
+</footer>
+<script src="app.js"></script>

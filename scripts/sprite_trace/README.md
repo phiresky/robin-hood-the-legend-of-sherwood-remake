@@ -87,3 +87,47 @@ Use the unpacked replacement before encoding. The builder checks action names,
 directions, frame counts, delays, travel distances, sound cues and action events.
 Both viewers group names beginning with `Transition` separately. In the comparison,
 drag either sprite horizontally or use the facing slider to rotate both characters.
+
+## Audit campaign coverage
+
+Run this from the repository root with the extracted Data directory and a
+folder containing one rigged GLB per bank, named after the bank filename.
+
+```sh
+python3 scripts/sprite_trace/coverage.py \
+  datadirs/fullgame_gog_hackable/Data output/cast/models output/cast/campaign.csv
+```
+
+The CSV lists each action once per bank and identifies all profiles using it.
+The audit counts all stored directions, including extra sets beyond the usual
+16. It checks clip names and, where supplied, compares animation extras with
+the first facing's frame delays, travel distances, sound IDs and action event.
+Visual quality and facing-specific motion still require review in the viewer.
+
+## Package an offline 3D viewer
+
+Install the two build dependencies in a local output folder and point the
+builder at a directory of GLBs with matching sprite bank names.
+
+```sh
+npm install --prefix output/cast/tools esbuild@0.28.2 three@0.186.0
+python3 scripts/sprite_trace/cast_viewer.py \
+  datadirs/fullgame_gog_hackable/Data output/cast/models \
+  output/cast/tools output/cast/viewer
+```
+
+Open `output/cast/viewer/index.html` in Chromium with WebGL 2 enabled.
+Distribute the whole viewer folder together. It embeds the models and
+extracted sprites, so keep it outside version control.
+
+Each clip needs its native action name and glTF animation extras containing
+`actionId` and a `frames` array with one entry per source pose. Use one
+key per pose plus an end key on the first track. The sprite preview uses
+the primary 16 directions. Drag to turn, scroll to zoom, and use **Game
+angle** to snap to a facing. The frame buttons pause playback for inspection.
+
+To include dialogue and HUD artwork, add `--portraits PATH`. In that directory
+provide `index.json` for dialogue and `hud.json` for HUD artwork. Each maps
+bank names to ordered arrays of relative PNG filenames. Click a portrait
+to cycle its frames. The portraits are independent reference images and
+do not drive facial animation.
