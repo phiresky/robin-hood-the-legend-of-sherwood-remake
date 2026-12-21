@@ -41,3 +41,29 @@ The inferred hoof centers use fixed lateral slices. Rearing and
 occluded limbs need estimates, and the caparison also moves with the
 horse's neck. The fit supplies motion targets, leaving joint bends,
 rider articulation, tack and weapon motion to the rig.
+
+## Export the fitted pair
+
+Run the fitter above first. From the cast working directory, put the textured,
+unrigged horse in `mount/horse/mesh.glb` and the aligned, rigged rider in
+`mount/rider/rig.glb`. The fitted export uses the Tripo H3.5 horse and
+rider generated separately from the Knight03 study, with a Meshy humanoid
+rig for the rider. Keep the horse in its generated coordinates, Y up, nose
+towards −Z. The rider faces +Z after alignment.
+
+```sh
+python "$tools/export_cast.py" Knight01 Knight02 Knight03 --output models
+```
+
+The exporter switches to the fitted rig when it finds the horse mesh. Missing
+rider or fit data then stops the export. Check the three grades in profile
+and from behind. Each file should contain 87 actions. The run has two strides
+per 32 frames. Inspect the hooves at contact, the seat through both suspension
+phases, and the weapon hand during strikes and falls.
+
+The horse scale, anatomical landmarks and skin weight regions in
+`warhorse.py` are specific to this mesh. Adjust them if replacing it.
+`mounted.py` joins both textures into one atlas, adds reins and a flail,
+and stores both skeletons in one skin. Occluded hoof positions are estimates.
+Cloth, reins, the flail and the tail follow joint motion and can intersect
+other geometry during extreme poses.

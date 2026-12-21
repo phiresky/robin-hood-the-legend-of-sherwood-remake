@@ -96,9 +96,15 @@ def rig_path(who):
 
 def build(who, output):
     if who.startswith("Knight"):
-        from knight import Knight
+        grade = int(who[-2:])
+        if Path("mount/horse/mesh.glb").is_file():
+            from mounted import Mounted
 
-        rider = Knight(int(who[-2:]))
+            rider = Mounted(grade)
+        else:
+            from knight import Knight
+
+            rider = Knight(grade)
         for row in getrows(who):
             rider.action(row)
         rider.export(output)

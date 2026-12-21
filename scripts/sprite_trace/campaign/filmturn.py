@@ -4,6 +4,7 @@ import argparse
 
 import numpy as np
 from PIL import Image
+
 from render import Model
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -19,7 +20,7 @@ for i in range(150):
     args = (
         15 + 360 * (3 * a * a - 2 * a * a * a),
         9,
-        ((3.75 - 2.37 * min(1, a * 2.35) ** 0.7) if n == "RobinHood" else 0.94) / m.H,
+        ((3.75 - 2.37 * min(1, a * 2.35) ** 0.7) if n == "RobinHood" else 1.10) / m.H,
         0.51 + 0.29 * (1 - min(1, a * 2.35) ** 0.7) if n == "RobinHood" else 0.5,
     )
     im = m.show(*args)

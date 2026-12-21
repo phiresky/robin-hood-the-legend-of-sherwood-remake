@@ -35,8 +35,9 @@ reference rig and landmark solution before exporting.
   `localrig.py` and run `python "$tools/localrig.py" RobinTown` for example.
   Inspect the weights around long garments, shoulders and hands.
 - Infantry variants use the grade 03 mesh and the target bank's palette.
-  Both Sheriff banks use the `Sherif` mesh. Knight geometry and rider motion
-  are procedural and require no additional mesh.
+  Both Sheriff banks use the `Sherif` mesh. For mounted knights, see
+  [Mounted fitting](GAIT.md). Without the horse mesh the exporter uses
+  the procedural preview rig.
 
 ## Build and check
 
