@@ -172,25 +172,22 @@ impl EngineInner {
             let move_box = self
                 .get_entity(owner)
                 .map(|e| *e.position_iface().get_move_box());
-            let validated = if let (Some(_sector_idx), Some(sector_number), Some(move_box)) =
-                (probe.sector_idx, probe.sector, move_box)
-            {
-                let mut box_at = move_box.translated(dest);
-                if self.world.fast_grid.find_authorized_position_toward(
-                    &mut box_at,
-                    dest,
-                    probe.layer,
-                ) {
-                    let dest_pt = box_at.center();
-                    let sector_handle =
-                        crate::position_interface::SectorHandle::new(u16::from(sector_number));
-                    Some((dest_pt, probe.layer, sector_handle, sector_number))
+            let validated =
+                if let (Some(sector_handle), Some(move_box)) = (probe.sector_handle(), move_box) {
+                    let mut box_at = move_box.translated(dest);
+                    if self.world.fast_grid.find_authorized_position_toward(
+                        &mut box_at,
+                        dest,
+                        probe.layer,
+                    ) {
+                        let dest_pt = box_at.center();
+                        Some((dest_pt, probe.layer, sector_handle))
+                    } else {
+                        None
+                    }
                 } else {
                     None
-                }
-            } else {
-                None
-            };
+                };
 
             let final_dest_layer = if let Some(v) = validated.as_ref() {
                 Some(v.1)
@@ -198,9 +195,7 @@ impl EngineInner {
                 dest_layer
             };
 
-            if let Some((final_dest, final_layer, final_sector_handle, final_sector_number)) =
-                validated
-            {
+            if let Some((final_dest, final_layer, final_sector_handle)) = validated {
                 // Apply new position + layer/sector and
                 // re-resolve projection/material through the
                 // same finalization path used by jump and
@@ -210,13 +205,12 @@ impl EngineInner {
                     owner,
                     super::special_motion::SpecialMovePosition::Map(final_dest),
                     Some(final_layer),
-                    Some(u16::from(final_sector_number)),
+                    Some(final_sector_handle),
                     Some(final_dest),
                     "script teleport",
                 );
 
                 if let Some(entity) = self.world.entities.get_mut(owner) {
-                    entity.element_data_mut().set_sector(final_sector_handle);
                     entity.sprite_mut().compute_display_depth();
                 }
 
@@ -225,8 +219,12 @@ impl EngineInner {
                 // (OnLadder, Waiting); LIFT_WALL →
                 // (OnWall, Waiting); LIFT_STAIRS leaves
                 // it alone.
-                if final_sector_handle.is_some() {
-                    let lift = self.get_sector_lift_type(final_sector_number);
+                {
+                    let lift = super::super::movement::grid_sector_for_position_handle(
+                        &self.world.fast_grid.level,
+                        final_sector_handle,
+                    )
+                    .and_then(|sector| sector.lift_type);
                     let posture = match lift {
                         Some(crate::sector::LiftType::Ladder) => {
                             Some(crate::element::Posture::OnLadder)
@@ -267,15 +265,10 @@ impl EngineInner {
                             partner,
                             super::special_motion::SpecialMovePosition::Map(final_dest),
                             Some(final_layer),
-                            Some(u16::from(final_sector_number)),
+                            Some(final_sector_handle),
                             Some(final_dest),
                             "script teleport carry partner",
                         );
-                        if let Some(partner_entity) = self.get_entity_mut(partner) {
-                            partner_entity
-                                .element_data_mut()
-                                .set_sector(final_sector_handle);
-                        }
                     }
                 }
             }

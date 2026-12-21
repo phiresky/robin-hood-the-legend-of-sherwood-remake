@@ -26,12 +26,18 @@ impl SpecialMovePosition {
     }
 }
 
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
+enum LandingSector {
+    Number(u16),
+    Exact(crate::position_interface::SectorHandle),
+}
+
 /// Independent destination-topology and projection-plane choices. Keeping
 /// these named avoids swapping optional sector/probe flags at call boundaries.
 #[derive(Debug, Default, Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct SpecialMoveFinalize {
     layer: Option<u16>,
-    sector: Option<u16>,
+    sector: Option<LandingSector>,
     projection_topology: Option<(u16, u16)>,
     obstacle_probe: Option<MapPoint>,
     clear_projection_when_missing: bool,
@@ -50,7 +56,7 @@ impl EngineInner {
         entity_id: EntityId,
         position: SpecialMovePosition,
         layer: Option<u16>,
-        sector: Option<u16>,
+        sector: Option<crate::position_interface::SectorHandle>,
         obstacle_probe: Option<MapPoint>,
         context: &'static str,
     ) {
@@ -60,7 +66,7 @@ impl EngineInner {
             position,
             SpecialMoveFinalize {
                 layer,
-                sector,
+                sector: sector.map(LandingSector::Exact),
                 obstacle_probe,
                 ..Default::default()
             },
@@ -88,7 +94,7 @@ impl EngineInner {
             position,
             SpecialMoveFinalize {
                 layer,
-                sector,
+                sector: sector.map(LandingSector::Number),
                 obstacle_probe: Some(obstacle_probe),
                 clear_projection_when_missing: true,
                 ..Default::default()
@@ -154,7 +160,7 @@ impl EngineInner {
         };
         let exact_sector = |number: u16| {
             current_sector
-                .filter(|handle| handle.get() == number)
+                .filter(|handle| handle.get() == number && handle.arena_index().is_some())
                 .or_else(|| {
                     let number = crate::sector::SectorNumber::new(number as i16);
                     self.world
@@ -174,7 +180,11 @@ impl EngineInner {
                 })
                 .unwrap_or_else(|| panic!("{context}: sector {number} has no exact arena identity"))
         };
-        let target_sector = sector.map(exact_sector).or(current_sector);
+        let target_sector = match sector {
+            Some(LandingSector::Exact(handle)) => Some(handle),
+            Some(LandingSector::Number(number)) => Some(exact_sector(number)),
+            None => current_sector,
+        };
         let (projection_layer, projection_sector) = match projection_topology {
             Some((layer, sector)) => (layer, Some(exact_sector(sector))),
             None => (target_layer, target_sector),
