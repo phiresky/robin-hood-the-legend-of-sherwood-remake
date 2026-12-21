@@ -43,3 +43,26 @@ directly from their GLBs, so pixels can differ from earlier builds.
 Place the closed ZIP in `mods/` and start `CastDrill` to check the six
 heroes. The overlay replaces sprites throughout the campaign. Move the
 archive back out to disable it.
+
+## Compare sprite rendering
+
+The default `--style sharp` reduces ambient fill, uses a stronger overhead
+light with small highlights, samples one finer mip where available, and
+restores local contrast after the 2× supersampling resolve. The detail
+pass darkens silhouette pixels without extending their coverage. It excludes
+both keyed colors so shadow and transparency stay separate from the model.
+
+To isolate the changes, bake the same GLB at the same height into separate
+folders. The four settings below select the previous software renderer,
+lighting alone, finer texture and edge filtering alone, and both together.
+
+```sh
+for style in baseline light detail sharp; do
+  python "$tools/fastbake.py" RobinHood --style "$style" --output "study/$style"
+done
+```
+
+Compare matching actions, directions and frame indices at native resolution
+and at 5× nearest-neighbor enlargement. Resolve frame filenames through each
+manifest because deduplication can change their numbering. Look for readable
+edges on narrow props and watch adjacent frames for flickering highlights.

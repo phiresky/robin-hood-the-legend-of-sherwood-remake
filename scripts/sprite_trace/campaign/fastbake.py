@@ -18,6 +18,10 @@ from roster import source
 from scipy.spatial.transform import Rotation as Rot
 from skin import Actor
 
+# Native renderer flags. The two independent switches support matched
+# comparisons of the light model and final texture/edge filtering.
+STYLES = {"baseline": 0, "light": 1, "detail": 2, "sharp": 3}
+
 
 @cache
 def renderer():
@@ -44,13 +48,14 @@ def renderer():
         bake = ct.CDLL(str(lib)).bake
         I = ct.c_int
         P = ct.c_void_p
-        bake.argtypes = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P]
+        bake.argtypes = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P, I]
         bake.restype = I
         return bake
 
 
 class Fast:
-    def __init__(self, who, px, threads):
+    def __init__(self, who, px, threads, style=STYLES["sharp"]):
+        self.style = style
         self.bake = renderer()
         m = self.m = Actor("models/" + who + ".glb")
         self.px = px
@@ -163,6 +168,7 @@ class Fast:
             self.threads,
             self.out.ctypes.data,
             self.boxes.ctypes.data,
+            self.style,
         ):
             if self.side >= 1024:
                 raise ValueError("geometry out of bounds")
@@ -179,9 +185,9 @@ class Fast:
             )
 
 
-def run(who, px, threads, out):
+def run(who, px, threads, out, style=STYLES["sharp"]):
     start = time.monotonic()
-    actor = Fast(who, px, threads)
+    actor = Fast(who, px, threads, style)
 
     (out / "frames").mkdir(exist_ok=True, parents=True)
     data = json.loads((source(who) / "manifest.json").read_bytes())
@@ -258,6 +264,12 @@ def main():
     )
     parser.add_argument("--threads", type=int, default=4, choices=range(1, 17))
     parser.add_argument("--output", type=Path, default=Path("fastcompact"))
+    parser.add_argument(
+        "--style",
+        choices=STYLES,
+        default="sharp",
+        help="lighting and detail preset (default sharp)",
+    )
     args = parser.parse_args()
     if args.height is not None and not 0 < args.height <= 512:
         parser.error("height must be in (0, 512]")
@@ -277,7 +289,13 @@ def main():
             raise FileExistsError(out)
         with tempfile.TemporaryDirectory(dir=args.output) as tmp:
             stage = Path(tmp) / out.name
-            run(name, args.height or height(name), args.threads, stage)
+            run(
+                name,
+                args.height or height(name),
+                args.threads,
+                stage,
+                STYLES[args.style],
+            )
             stage.rename(out)
 
 

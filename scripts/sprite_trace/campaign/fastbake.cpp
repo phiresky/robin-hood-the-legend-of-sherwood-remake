@@ -56,11 +56,20 @@ static inline void raster(P a, P b, P c, int idx, int S, Sample *buf,
       }
     }
 }
+// These flags correspond to STYLES in fastbake.py.
+constexpr int HardLight = 1;
+constexpr int FineDetail = 2;
+
+static bool isKey(const uint8_t *q) {
+  return q[0] == 0 &&
+         ((q[1] == 251 && q[2] == 0) || (q[1] == 0 && q[2] == 255));
+}
+
 extern "C" int bake(int nv, int nf, const V *src, const int *tri,
                     const int *bones, const float *weights,
                     const float *matrices, const unsigned char *img, int tw,
                     int th, float zoom, int S, int threads, uint8_t *output,
-                    int *boxes) {
+                    int *boxes, int style) {
   std::vector<V> w(nv);
   // Skin once, then rasterize the same pose from all 16 directions.
   for (int i = 0; i < nv; ++i) {
@@ -187,6 +196,10 @@ extern "C" int bake(int nv, int nf, const V *src, const int *tri,
                             ? 0
                             : std::min(levels - 1,
                                        int(.5f + .5f * std::log2(footprint)));
+            // Reduce grazing-angle blur while keeping mip filtering on receding
+            // surfaces.
+            if ((style & FineDetail) && level > 0)
+              --level;
             Tex m = mip[level];
             float U = IP(u) * m.w - .5f, W = IP(v) * m.h - .5f;
             int x0 = std::floor(U), y0 = std::floor(W);
@@ -210,6 +223,20 @@ extern "C" int bake(int nv, int nf, const V *src, const int *tri,
           float light[3] = {.62f + .14f * Y + .74f * sun,
                             .60f + .14f * Y + .67f * sun,
                             .59f + .14f * Y + .55f * sun};
+          if (style & HardLight) {
+            // Sharper overhead key and tight highlights for folds and small
+            // facets.
+            float key = std::max(0.f, -.46f * X + .79f * Y + .40f * Z);
+            float spec = std::max(0.f, -.26f * X + .72f * Y + .64f * Z);
+            spec *= spec;
+            spec *= spec;
+            spec *= spec;
+            spec *= spec;
+            light[0] = .31f + .10f * Y + 1.12f * key;
+            light[1] = .29f + .10f * Y + 1.05f * key;
+            light[2] = .28f + .10f * Y + .90f * key;
+            rim = rim * .42f + 44.f * spec;
+          }
           for (int k = 0; k < 3; ++k)
             color[k] += std::min(255.f, base[k] * light[k] + rim);
           ++n;
@@ -230,6 +257,51 @@ extern "C" int bake(int nv, int nf, const V *src, const int *tri,
           dst[2] = h >= 2 ? 255 : 0;
         }
       }
+    // A native-pixel detail pass. Never mix shadow or transparency keys
+    // into the model. Isolated thin weapons keep an opaque silhouette.
+    if (style & FineDetail) {
+      auto plane = output + 3 * d * S * S / 4;
+      int stride = S / 2;
+      for (int y = t / 2; y <= bottom / 2; ++y)
+        for (int x = l / 2; x <= r / 2; ++x) {
+          auto at = [&](int a, int b) -> const uint8_t * {
+            if (a < L / 2 || b < T / 2 || a > R / 2 || b > B / 2)
+              return nullptr;
+            auto q = plane + 3 * (a + b * stride);
+            if (isKey(q))
+              return nullptr;
+            return q;
+          };
+          auto center = at(x, y);
+          if (!center)
+            continue;
+          int n = 0, sum[3] = {};
+          for (auto q :
+               {at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)})
+            if (q) {
+              ++n;
+              for (int k = 0; k < 3; ++k)
+                sum[k] += q[k];
+            }
+          // Reuse the now redundant shadow plane as a separate resolve target.
+          for (int k = 0; k < 3; ++k) {
+            float high = (n * center[k] - sum[k]) * .21f;
+            float edge = n == 4 ? 1.f : n == 3 ? .78f : .64f;
+            // Reserve zero red for the two engine color keys.
+            sh[3 * (x + y * stride) + k] = std::clamp(
+                int(edge * (center[k] + std::clamp(high, -40.f, 40.f)) + .5f),
+                k == 0 ? 1 : 0, 255);
+          }
+        }
+      for (int y = t / 2; y <= bottom / 2; ++y)
+        for (int x = l / 2; x <= r / 2; ++x) {
+          int i = 3 * (x + y * stride);
+          auto q = plane + i;
+          if (isKey(q))
+            continue;
+          std::memcpy(q, sh.data() + i, 3);
+        }
+    }
     boxes[d * 4] = l / 2;
     boxes[d * 4 + 1] = t / 2;
     boxes[d * 4 + 2] = r / 2 + 1;
