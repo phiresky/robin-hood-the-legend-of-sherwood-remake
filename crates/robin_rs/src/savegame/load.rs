@@ -1,6 +1,47 @@
 //! Load-side queries: resume/load target selection, payload preflight,
 //! identity validation, thumbnails, and payload existence.
 use super::*;
+use robin_engine::mission_assets::MissionAssetDescriptor;
+
+/// Follow level preparation's source precedence without mounting archives or
+/// downloading shipping payloads. Only confirmed absence permits fallback.
+pub(super) fn resume_level_available(
+    descriptor: &MissionAssetDescriptor,
+    shipping: Option<&robin_assets::shipping_datadir::ShippingDatadir>,
+    files: &robin_engine::sbfile::SbFileSystem,
+    directory: &str,
+) -> Result<bool> {
+    let mission = &descriptor.mission_basename;
+    if shipping.is_some_and(|data| data.has_mission(mission)) {
+        return Ok(true);
+    }
+    let exists = |path: &str| {
+        files
+            .try_exists(path)
+            .map_err(|status| anyhow::anyhow!("probe {path}: {status}"))
+    };
+    if let Some(level) = robin_engine::level_data::hackable_descriptor_with_files(mission, files)
+        .map_err(anyhow::Error::msg)?
+    {
+        if let Some(native) = level.native_mission {
+            for pin in [&native.mission_data, &native.level_data, &native.script]
+                .into_iter()
+                .chain(&native.runtime_resources)
+            {
+                if !exists(&pin.path)? {
+                    return Ok(false);
+                }
+            }
+        }
+        return Ok(true);
+    }
+    if shipping.is_some_and(|data| !data.missions.is_empty()) {
+        return Ok(false);
+    }
+    let proto = &descriptor.proto_level_filename;
+    Ok(exists(&format!("{directory}/{proto}.rhp"))?
+        && exists(&format!("{directory}/{mission}.rhm"))?)
+}
 
 impl SaveGameManager {
     pub(crate) fn clear_session_restart(&mut self) {
@@ -49,13 +90,20 @@ impl SaveGameManager {
             .filter(|&i| self.slot_file_exists(i))
     }
 
-    /// Play and Continue Campaign resume the latest compatible published
+    /// Rank published checkpoints by version and recency only.
+    /// Automatic launch also checks level availability via `resume_for`.
+    /// Candidates include the latest compatible published
     /// Continue, Restart, or autosave checkpoint. Restart preserves entry into
     /// the next mission even when multiplayer disables autosaves.
     /// Incompatible checkpoints remain available for explicit
     /// selection, where payload preflight reports the version error.
     pub fn find_resume_target(&self) -> Option<usize> {
-        self.saves()
+        self.resume_candidates().next()
+    }
+
+    fn resume_candidates(&self) -> impl Iterator<Item = usize> + '_ {
+        let mut candidates: Vec<_> = self
+            .saves()
             .enumerate()
             .filter(|(_, save)| save.is_continue() || save.is_restart() || save.is_autosave())
             .filter(|(_, save)| {
@@ -71,17 +119,64 @@ impl SaveGameManager {
                     false
                 }
             })
-            .max_by_key(|(_, save)| {
-                (
-                    save.timestamp
-                        .parse::<u64>()
-                        .expect("published resume checkpoint has an invalid timestamp"),
-                    save.is_continue(),
-                    save.is_autosave(),
-                    save.filename.as_str(),
-                )
-            })
-            .map(|(index, _)| index)
+            .collect();
+        candidates.sort_by_key(|&(_, save)| {
+            (
+                save.timestamp
+                    .parse::<u64>()
+                    .expect("published resume checkpoint has an invalid timestamp"),
+                save.is_continue(),
+                save.is_autosave(),
+                save.filename.as_str(),
+            )
+        });
+        candidates.into_iter().rev().map(|(index, _)| index)
+    }
+
+    pub(crate) fn resume_for(
+        &self,
+        context: &crate::host::ApplicationContext,
+    ) -> Option<(usize, Result<PreparedGameSave>)> {
+        self.resume_with(|descriptor| {
+            resume_level_available(
+                descriptor,
+                context.shipping().map_err(anyhow::Error::msg)?,
+                context.preparation_files().map_err(anyhow::Error::msg)?,
+                &context.options().level_directory,
+            )
+        })
+    }
+
+    // Keep decode errors attached to the winning slot so each caller retains
+    // its existing error UI. Only a verified, unavailable BuiltIn can be skipped.
+    pub(super) fn resume_with(
+        &self,
+        available: impl Fn(&MissionAssetDescriptor) -> Result<bool>,
+    ) -> Option<(usize, Result<PreparedGameSave>)> {
+        for index in self.resume_candidates() {
+            let payload = self.preflight_exact_slot(index);
+            if let Ok(save) = &payload
+                && save.header.mission_assets.archive_assets().is_none()
+            {
+                let descriptor = &save.header.mission_assets;
+                let mission = &descriptor.mission_basename;
+                match self
+                    .validate_slot_identity(index, save)
+                    .and_then(|_| available(descriptor))
+                {
+                    Ok(false) => {
+                        tracing::warn!(index, %mission, "Skipping unavailable level for automatic resume");
+                        continue;
+                    }
+                    Err(error) => {
+                        tracing::warn!(index, %mission, %error, "Cannot verify checkpoint availability; retaining selection")
+                    }
+                    Ok(true) => {}
+                }
+            }
+            return Some((index, payload));
+        }
+        None
     }
 
     /// Decode and validate the selected save before constructing a

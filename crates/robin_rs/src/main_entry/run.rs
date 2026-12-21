@@ -1103,7 +1103,9 @@ async fn run_main_menu(
                     }
                     continue;
                 };
-                if let Some(index) = callbacks.save_manager.find_resume_target() {
+                if let Some((index, _)) =
+                    callbacks.save_manager.resume_for(&menu.application_context)
+                {
                     let slot = callbacks
                         .save_manager
                         .slot_name(index)
