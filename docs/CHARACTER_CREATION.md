@@ -114,7 +114,9 @@ These are researched options. The three production characters used the recipe ab
 
 Use [Sprite Trace](../scripts/sprite_trace/README.md) to study a specific action. Enlarge the pixels before marking joints. Trace the same anatomical landmark in several directions, skip occlusions, and check its projection in other views. Keep measured points separate from the fitted rig. Colors help distinguish overlaps, but cloth can still hide a joint.
 
-For Intro Robin’s upright walk, we traced 18 body landmarks plus both heels across all 22 poses. We fitted those observations to the rig with fixed bone lengths, smoothed the loop and constrained the feet during stance. Render one sprite for each frame and direction of this action. Leave frame delays, motion distances and event indices intact. This adds 352 images to the example bank. Its earlier stride images still serve other actions.
+For Intro Robin’s upright walk, we traced 18 body landmarks plus both heels across all 22 poses. We fitted those observations to the rig with fixed bone lengths, smoothed the loop and constrained the feet during stance. Render one sprite for each frame and direction of this action. Leave frame delays, motion distances and event indices intact. That produces 352 walk images. For the other actions, use enlarged side and front views to pose the limbs. Check a third direction for depth errors. Use the visible equipment as a guide. Robin holds a quarterstaff even in actions with `Sword` in the name. Constrain both grips to the shaft and check how the hands move during a swing.
+
+The expanded Intro Robin bank uses 842 frame positions across 142 actions. Each position has 16 facings. Sharing identical PNGs reduces 13,472 entries to 8,145 stored images. This includes repeated poses, reversed transitions and the existing leaf pile for `WaitingHidden`. The timing, movement, sounds and action events stay aligned with the template. The compact settings below describe the initial pass for characters with fewer authored motions.
 
 ## 6. Render the sprite banks
 
@@ -123,7 +125,7 @@ The production pass used a Python orthographic renderer with ModernGL. Another r
 | Setting | Example settings |
 | --- | --- |
 | View | Fixed 32° pitch. For direction `d = 0…15`, use yaw `180° − 22.5° × d`. Keep the light fixed as the body turns. |
-| Canvas | Render at 640 × 640 and downsample to 160 × 160. The nominal foot anchor is (80, 112). |
+| Canvas | The initial pass used 640 × 640 downsampled to 160 × 160 with foot anchor (80, 112). The expanded Intro Robin pass used 512 × 512 downsampled to 192 × 192 with anchor (96, 140), or 224 × 224 with anchor (112, 172) for shoulder assists. |
 | Light and shadow | Use a warm key from normalized `(-0.65, 1, 0.48)` with cooler ambient fill. For Intro Robin, project each posed vertex almost straight down to ground X/Z at `(x, z + 0.065y)` after turning the character. Compare the footprint against the source sprites at the same foot anchor. The cast shadow has a separate direction from the key light. Encode visible ground shadow as opaque blue `#0000ff` for `legacy_color_keys`. Keep the background transparent. |
 | Core poses per direction | Idle 4, walk 8, run 8, attack 8, guard 4, hit 4, fall 8. Sample loops without repeating the endpoint. |
 | Player additions | Bow 6, crouch 8, ready 4, stride 8, sprint 8. Preserve the player action rows even when an ability is disabled. |
@@ -172,11 +174,11 @@ Check all 16 facings at native scale. Watch for foot sliding, shadow direction, 
 
 The [example mod](../mods/intro_duel) shows how different roles and costume changes affect bank size. These counts describe the shipped examples. A new character can use a different action set.
 
-| Bank | Role | Unique frames | What to inspect |
+| Bank | Role | Bank frames | What to inspect |
 | --- | --- | ---: | --- |
-| Intro Robin | Player | 1,408 | Bow, crouch and sword in IntroDuel |
+| Intro Robin | Player | 8,145 | Bow, crouch and quarterstaff in IntroDuel |
 | Intro Commander | Soldier | 704 | Guard, parry and attack in IntroDuel |
 | King Richard | Player | 1,152 | Hood reveal in KingsReturn |
 | Hooded Richard | Player | 1,056 | Fixed costume in HoodedTraveller |
 
-**Local production files.** If present, `output/intro-duel/` and `output/richard/` contain the working GLBs and scripts. Inspect `faljob.py`, `rotate.py`, `rigz.py`, `motion.py`, `relight.py` and `packhero.py` in the corresponding directory. Richard also uses `reveal.py` and `packcape.py`. These are local working files outside Git. Check their paths and cached jobs before running them. A fresh checkout includes the references and finished sprite banks.
+**Local production files.** If present, `output/intro-duel/` and `output/richard/` contain the working GLBs and scripts. Inspect `faljob.py`, `rotate.py`, `rigz.py`, `motion.py`, `relight.py` and `packhero.py` in the corresponding directory. The expanded Robin pass uses `output/animation-study/full/`, including `bankgpu.py` and `bankpack.py`. Richard also uses `reveal.py` and `packcape.py`. These are local working files outside Git. Check their paths and cached jobs before running them. A fresh checkout includes the references and finished sprite banks.
