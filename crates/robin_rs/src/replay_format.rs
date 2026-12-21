@@ -192,10 +192,10 @@ pub fn load_replay_spec(spec: &str) -> Result<robin_engine::replay::ReplayData, 
                     preflight_compact_transport(&bytes, &LOCAL_CUSTOM_REPLAY_ADMISSION_LIMITS)
                 {
                     tracing::warn!(
-                        "Rejected compact replay build={} bytes={} sha256={:x}",
+                        "Rejected compact replay build={} bytes={} sha256={}",
                         prefix.version_hash,
                         bytes.len(),
-                        sha2::Sha256::digest(&bytes)
+                        hex::encode(sha2::Sha256::digest(&bytes))
                     );
                 }
             })

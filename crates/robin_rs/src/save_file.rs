@@ -1027,10 +1027,10 @@ impl GameSaveFile {
         // Fingerprint rejected payloads without attaching unparsed bytes.
         let save: Self = serde_json::from_str(&json).with_context(|| {
             format!(
-                "parsing save payload {} (schema {version}, {} bytes, sha256 {:x})",
+                "parsing save payload {} (schema {version}, {} bytes, sha256 {})",
                 path.display(),
                 json.len(),
-                Sha256::digest(json.as_bytes())
+                hex::encode(Sha256::digest(json.as_bytes()))
             )
         })?;
         save.engine
@@ -1418,9 +1418,9 @@ mod tests {
         fs::write(&path, &bytes).unwrap();
         let reason = GameSaveFile::read_from(&path).err().unwrap().to_string();
         assert!(reason.contains(&format!(
-            "schema {SAVE_FORMAT_VERSION}, {} bytes, sha256 {:x}",
+            "schema {SAVE_FORMAT_VERSION}, {} bytes, sha256 {}",
             bytes.len(),
-            Sha256::digest(&bytes)
+            hex::encode(Sha256::digest(&bytes))
         )));
         assert!(!reason.contains("private text"));
     }
