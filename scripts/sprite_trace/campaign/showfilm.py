@@ -164,7 +164,7 @@ def turn(n):
 
 
 @lru_cache(8)
-def comparison(bank, width):
+def comparison(bank, width, action=None, directions=None):
     """Frame each track once across the whole motion and all four facings."""
     import numpy as np
     from film_actions import facings, roster_action
@@ -173,23 +173,28 @@ def comparison(bank, width):
 
     root = source(bank)
     cache = F / "roster" / bank
+    if action:
+        cache = cache / action
+    act = action or roster_action(bank)
+    if directions is None:
+        directions = facings(bank)
     profile = json.loads((root / "manifest.json").read_text())["profiles"][0]
     index = json.loads((cache / "index.json").read_text())
     if index["source"][:3] != [
         Path("models", bank + ".glb").stat().st_mtime_ns,
-        roster_action(bank),
-        list(facings(bank)),
+        act,
+        list(directions),
     ]:
         raise ValueError(f"Refresh filmposes.py for {bank}")
     model_boxes = index["boxes"]
     original_boxes = {}
     originals = {}
     timeline = {}
-    for direction in facings(bank):
+    for direction in directions:
         row = next(
             r
             for r in profile["rows"]
-            if r["direction"] == direction and r["action"] == roster_action(bank)
+            if r["direction"] == direction and r["action"] == act
         )
         sequence = []
         for k, f in enumerate(row["frames"]):
@@ -230,24 +235,25 @@ def comparison(bank, width):
 
 
 @lru_cache(300)
-def model_frame(bank, key, w, h):
-    return Image.open(F / "roster" / bank / (key + ".png")).resize(
+def model_frame(bank, key, w, h, action):
+    return Image.open(F / "roster" / bank / (action or "") / (key + ".png")).resize(
         (w, h), Image.Resampling.LANCZOS
     )
 
 
-def pair(p, n, t, x, width, duration):
+def pair(p, n, t, x, width, duration, action=None, directions=None, speed=1):
     from film_actions import facings
 
-    timeline, originals, models = comparison(n, width)
-    directions = facings(n)
+    timeline, originals, models = comparison(n, width, action, directions)
+    if directions is None:
+        directions = facings(n)
     direction = directions[len(directions) * t // duration]
     sequence = timeline[direction]
-    key = sequence[t % len(sequence)]
+    key = sequence[(t // speed) % len(sequence)]
     src, l, u = originals[key]
     p.paste(src, (x + l, u), src)
     l, u, w, h = models[key]
-    art = model_frame(n, key, w, h)
+    art = model_frame(n, key, w, h, action)
     p.paste(art, (x + l, u), art)
 
 
@@ -397,7 +403,7 @@ def chapter():
         im,
         960,
         625,
-        "Walk, run and guard    /    Original sprites beside the new models",
+        "Six heroes    /    Original sprites above the reconstructed models",
         32,
         muted,
         2,

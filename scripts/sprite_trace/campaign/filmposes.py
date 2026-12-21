@@ -42,16 +42,20 @@ def draw(n):
     (d / "ticks.json").write_text(json.dumps(ticks))
 
 
-def draw_roster(n):
+def draw_roster(n, action=None, directions=None, model=None):
     """Render the same pose at discrete game facings before moving the skeleton."""
     d = root / "roster" / n
+    if action:
+        d = d / action
+    if directions is None:
+        directions = facings(n)
     d.mkdir(parents=True, exist_ok=True)
     metadata = d / "index.json"
-    act = roster_action(n)
+    act = action or roster_action(n)
     signature = [
         Path("models", n + ".glb").stat().st_mtime_ns,
         act,
-        list(facings(n)),
+        list(directions),
         Path(__file__).stat().st_mtime_ns,
     ]
     if metadata.exists() and json.loads(metadata.read_text())["source"] == signature:
@@ -60,17 +64,17 @@ def draw_roster(n):
     dead = n == "Longchamp Dead"
     # Leave space for the lance or polearm above the character.
     long_weapon = horse or n.startswith("Guard ")
-    size = 768 if long_weapon else 624
-    m = Model(n, size)
+    size = 768 if long_weapon or action else 624
+    m = model or Model(n, size)
     frames = m.clips[act].extras["frames"]
     boxes = {}
     for k in range(len(frames)):
         m.pose(act, k)
-        for direction in facings(n):
+        for direction in directions:
             args = (
                 (8 - direction) * 22.5,
                 33,
-                (0.81 if long_weapon else 1.08) / m.H,
+                (0.81 if long_weapon or action else 1.08) / m.H,
                 0.16 if dead else 0.50,
             )
             im = m.show(*args)
