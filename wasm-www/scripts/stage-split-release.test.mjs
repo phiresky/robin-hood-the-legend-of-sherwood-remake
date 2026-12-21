@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { splitPlan } from './stage-split-release.mjs';
+import { DEPLOYMENT, EXPECTED_PUBLIC_ROUTES } from './verify-cloudflare-deployment.mjs';
+
+test('split release preserves archives and switches latest separately', () => {
+    const short = '0123456789ab';
+    const plan = splitPlan(short);
+    const routes = [...EXPECTED_PUBLIC_ROUTES.filter(r => r.pattern !== plan.switchSite.pattern),
+        ...plan.prepare, plan.switchSite, plan.switchLatest];
+    const matches = path => routes.filter(r => (DEPLOYMENT.publicHost + path).startsWith(r.pattern.slice(0, -1)))
+        .sort((a, b) => b.pattern.length - a.pattern.length)[0].script;
+    assert.equal(matches('/?run=abc'), plan.workers.public);
+    assert.equal(matches('/assets/old.js'), DEPLOYMENT.publicWorker);
+    assert.equal(matches('/legacy-replay/?run=abc'), DEPLOYMENT.publicWorker);
+    assert.equal(matches('/assets/' + short + '/game.js'), plan.workers.public);
+    assert.equal(matches('/wasm/latest.json?v=1'), plan.workers.runtime);
+    assert.equal(matches('/wasm/' + short + '/manifest.json'), plan.workers.runtime);
+    assert.equal(matches('/wasm/9137a1cbaf70/manifest.json'), DEPLOYMENT.runtimeWorker);
+    assert.equal(matches('/datadirs/replays/v2/test.json'), DEPLOYMENT.datadirWorker);
+    assert.equal(matches('/datadirs/demo-leicester/v23/file'), DEPLOYMENT.datadirWorker);
+    assert.equal(matches('/datadirs/demo-leicester/v24/file'), plan.workers.datadir);
+    assert.equal(matches('/api/v1/runs'), null);
+    assert.throws(() => splitPlan('*'));
+});
