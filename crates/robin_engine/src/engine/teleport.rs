@@ -156,6 +156,7 @@ pub(super) struct SherwoodPlacementRoll {
 
 #[test]
 fn repeated_teleport_keeps_exact_destination_sector() {
+    use crate::coordinates::MoveBox;
     use crate::element::Posture;
     use crate::engine::test_support::{actors::TestActor, pair_fixture::PairFixture};
     use crate::position_interface::SectorHandle;
@@ -164,6 +165,7 @@ fn repeated_teleport_keeps_exact_destination_sector() {
         TestActor::pc(Posture::Upright).build(),
         TestActor::soldier(Posture::Upright).build(),
     )
+    .move_box(MoveBox::from_coords(-6.0, -4.0, 6.0, 4.0))
     .build();
     scene
         .engine
