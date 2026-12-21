@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Action comparison</title><style>
+body{background:#121c20;color:#e8e4d7;font:16px system-ui;margin:2vh auto;width:min(1200px,96vw)}h2{font-size:19px;color:#99d9c2;font-weight:600}main,header,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}main{display:grid;grid-template-columns:1fr 1fr;text-align:center}canvas{width:100%;image-rendering:pixelated;background:#263236;border-radius:10px}button,select{font:inherit;border:0;border-radius:5px;padding:8px 14px;background:#a0dec7;color:#15282c}input{flex:1;accent-color:#a0dec7}footer{margin-top:15px}p{color:#c3d1ce}canvas{cursor:grab;touch-action:pan-y;user-select:none}canvas:active{cursor:grabbing}#facing{width:140px;vertical-align:middle}h1{font-size:24px}#action{max-width:min(330px,90vw)}</style>
+<header><h1>Sprite comparison</h1><select id="category" aria-label="Animation group"><option value="">All animations</option></select><select id="action" aria-label="Action"></select><label>Facing <input id="facing" aria-label="Facing" type="range" min="0" max="15" value="4"> <select id="dir"></select></label></header>
+<main><div><h2>Original sprites</h2><canvas width="136" height="125"></canvas></div><div><h2>Replacement sprites</h2><canvas width="136" height="125"></canvas></div></main>
+<footer><button id="play">Pause</button><button id="back">◀</button><input id="frame" type="range" min="0" max="21" value="0"><button id="forward">▶</button><span id="label"></span><select id="speed"><option value="1">Normal</option><option value=".5">Half speed</option><option value=".25">Quarter speed</option></select></footer>
+<p>Drag either character left or right to turn. Left and right arrows step through poses. Up and down change direction.</p>
+<script>const rows=/*rows*/;
+const $=id=>document.getElementById(id);
+let d=4,n=0,playing=true,last=0,views=[],i=Math.max(0,rows.findIndex(([name])=>name==='RunningUpright')),seq=0;
+for(let j=0;j<16;j++)$('dir').add(new Option('D'+String(j).padStart(2,'0'),j));
+/*groups*/
+groupAnimations(rows.map(([name],index)=>[name,index]))
+async function load(){
+ let id=++seq;views=[];$('action').value=i;$('dir').value=d;$('facing').value=d;
+ let v=rows[i][1][d].map(([delay,...pair])=>pair.map(([x,y,url])=>{let im=new Image();im.src='data:image/png;base64,'+url;return [x,y,im]}));
+ await Promise.all(v.flat().map(q=>q[2].decode()));if(id!==seq)return;
+ views=v;$('frame').max=views.length-1;last=0;show()
+}
+function show(){
+ if(!views.length)return;
+ document.querySelectorAll('canvas').forEach((el,k)=>{
+ const c=el.getContext('2d',{willReadFrequently:true}),[x,y,im]=views[n][k];c.clearRect(0,0,136,125);c.drawImage(im,68+x,92+y)
+ const pix=c.getImageData(0,0,136,125),b=pix.data;
+ for(let j=0;j<b.length;j+=4){
+ if(b[j]===0&&b[j+1]===251&&b[j+2]===0)b[j+3]=0;
+ if(b[j]===0&&b[j+1]===0&&b[j+2]===255){b[j+2]=0;b[j+3]=112}
+ }
+ c.putImageData(pix,0,0)
+ })
+ $('frame').value=n;$('label').textContent=(n+1)+' / '+views.length;$('play').textContent=playing?'Pause':'Play'
+}
+function step(i){if(!views.length)return;n=(i+views.length)%views.length;playing=false;show()}
+$('frame').oninput=e=>step(+e.target.value);$('back').onclick=()=>step(n-1);$('forward').onclick=()=>step(n+1)
+$('dir').onchange=e=>{d=+e.target.value;load()};$('action').onchange=e=>{i=+e.target.value;n=0;load()}
+$('play').onclick=()=>{playing=!playing;last=0;show()}
+onkeydown=e=>{if(e.target.matches('select,#facing')||!e.key.startsWith('Arrow'))return;e.preventDefault();if(e.key=='ArrowLeft')step(n-1);if(e.key=='ArrowRight')step(n+1);if(e.key=='ArrowUp'||e.key=='ArrowDown'){d=(d+(e.key=='ArrowUp'?1:15))%16;load()}}
+function tick(t){if(!last)last=t;if(playing&&views.length&&t-last>=40*(1+rows[i][1][d][n][0])/+$('speed').value){n=(n+1)%views.length;last=t;show()}requestAnimationFrame(tick)}
+function turn(direction){
+ const next=(direction%16+16)%16;
+ if(next===d)return;
+ $('dir').value=next;
+ $('dir').dispatchEvent(new Event('change'));
+}
+$('facing').oninput=e=>turn(+e.target.value);
+for(const el of document.querySelectorAll('canvas')){
+ let start,heading;
+ el.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  start=e.clientX;heading=d;el.setPointerCapture(e.pointerId);
+ };
+ el.onpointermove=e=>{
+  if(!el.hasPointerCapture(e.pointerId))return;
+  turn(heading+Math.round((e.clientX-start)*16/el.clientWidth));
+ };
+}
+load();requestAnimationFrame(tick)</script>

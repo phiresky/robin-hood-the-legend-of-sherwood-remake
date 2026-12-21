@@ -8,7 +8,7 @@ links.push(['Grip','Tip']);
 links.push(['Bow upper','Grip'],['Grip','Bow lower'],['Draw hand','Grip'],['Left Ankle','Heel L'],['Right Ankle','Heel R']);
 const names=[...new Set(links.flat()),'Feather','Prop','Shield edge'];
 for(const name of names) $('joint').add(new Option(name,name));
-for(const a of Object.keys(source.actions)) $('action').add(new Option(a,a));
+groupAnimations(Object.keys(source.actions).map(name=>[name,name]));
 $('bank').textContent=source.bank.replace('.rhs.d','');
 if(source.actions.WalkingUpright) $('action').value='WalkingUpright';
 let traces=source.sample?.traces||{}, undo=[], frame=0, version=0, playing=false, timer;
@@ -260,6 +260,10 @@ $('undo').onclick=()=>{
   const entry=undo.pop();
   if(!entry)return;
   if(entry.old)entry.obs[entry.d]=entry.old;else delete entry.obs[entry.d];
+  if (!Array.from($('action').options).some(o=>o.value===entry.action)) {
+    $('category').value='';
+    $('category').onchange();
+  }
   $('action').value=entry.action;$('joint').value=entry.joint;jump(entry.frame);
 };
 $('rgb').onchange=orbit;

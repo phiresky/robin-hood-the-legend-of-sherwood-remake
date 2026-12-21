@@ -72,3 +72,18 @@ silhouette geometry at the same camera angle.
 Turn it off to inspect relief, or disable Skeleton to see the surface alone.
 Color PLY saves the current surface as XYZ points with estimated RGB colors.
 The color estimate includes lighting baked into the sprites.
+
+## Compare two banks
+
+Build a standalone viewer with synchronized playback and a shared ground anchor.
+
+```sh
+python3 scripts/sprite_trace/build.py \
+  datadirs/fullgame_gog_hackable/Data/Characters/RobinHood.rhs.d \
+  comparison.html --compare "output/animation-study/full/compact/Intro Robin.rhs.d"
+```
+
+Use the unpacked replacement before encoding. The builder checks action names,
+directions, frame counts, delays, travel distances, sound cues and action events.
+Both viewers group names beginning with `Transition` separately. In the comparison,
+drag either sprite horizontally or use the facing slider to rotate both characters.
