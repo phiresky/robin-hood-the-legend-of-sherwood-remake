@@ -14,7 +14,7 @@
       "id": "croisement01-terrain",
       "role": "ground",
       "model": "3d-assets/croisement01/croisement01-terrain/model.glb",
-      "model_sha256": "9f16bc2672a51f343e72ca7c7658e0732848e95a27aee02f45f5f342db31a68d",
+      "model_sha256": "c206783db60229bcd96db64111aa23b05874bdba6c6eb18098b8e223ba0b3264",
       "descriptor": "3d-assets/croisement01/croisement01-terrain/asset.json",
       "descriptor_sha256": "10c705ae57604968dc2332ca4a5d397bf236cb694c2e88d021cfb513ce50ad36"
     }
