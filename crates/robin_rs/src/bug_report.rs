@@ -1,6 +1,7 @@
 //! Durable native crash and bug report queue for the leaderboard VPS.
 //! TODO: native report form, queue retention settings and minidump recovery.
 use anyhow::{Context, Result};
+use robin_engine::replay::ReplayData;
 use robin_run_protocol::diagnostics::{
     DiagnosticAttachmentV1, DiagnosticKindV1, DiagnosticReceiptV1, DiagnosticReportV1,
     MAX_DIAGNOSTIC_ATTACHMENT_BYTES, MAX_DIAGNOSTIC_LOG_BYTES, compress_report,
@@ -8,6 +9,7 @@ use robin_run_protocol::diagnostics::{
 use std::collections::VecDeque;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::{
     Mutex,
     atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -26,24 +28,25 @@ struct FailedSave {
 }
 const FAILED_SAVE_LIMIT: usize = 32 * 1024 * 1024;
 
-pub(crate) fn remember_failed_save(error: &str, save: &crate::save_file::GameSaveFile) {
-    #[derive(serde::Serialize, serde::Deserialize)]
-    struct BoundedBytes(Vec<u8>);
-    impl Write for BoundedBytes {
-        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-            if bytes.len() > FAILED_SAVE_LIMIT.saturating_sub(self.0.len()) {
-                return Err(std::io::Error::other(
-                    "failed save exceeds diagnostic attachment budget",
-                ));
-            }
-            self.0.extend_from_slice(bytes);
-            Ok(bytes.len())
+#[derive(serde::Serialize, serde::Deserialize)]
+struct BoundedBytes(Vec<u8>, usize);
+impl Write for BoundedBytes {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        if bytes.len() > self.1.saturating_sub(self.0.len()) {
+            return Err(std::io::Error::other(
+                "input exceeds diagnostic attachment budget",
+            ));
         }
-        fn flush(&mut self) -> std::io::Result<()> {
-            Ok(())
-        }
+        self.0.extend_from_slice(bytes);
+        Ok(bytes.len())
     }
-    let mut bytes = BoundedBytes(Vec::new());
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+pub(crate) fn remember_failed_save(error: &str, save: &crate::save_file::GameSaveFile) {
+    let mut bytes = BoundedBytes(Vec::new(), FAILED_SAVE_LIMIT);
     let content = serde_json::to_writer(&mut bytes, save)
         .map_err(|error| error.to_string())
         .and_then(|()| String::from_utf8(bytes.0).map_err(|error| error.to_string()));
@@ -90,7 +93,13 @@ fn attach_failed_save(report: &mut DiagnosticReportV1, pending: Option<FailedSav
 const LOG_LIMIT: usize = MAX_DIAGNOSTIC_LOG_BYTES;
 static LOG: Mutex<VecDeque<u8>> = Mutex::new(VecDeque::new());
 static DROPPED_LOG_BYTES: AtomicUsize = AtomicUsize::new(0);
-static REPLAY: Mutex<Option<PathBuf>> = Mutex::new(None);
+#[derive(Clone)]
+enum DiagnosticReplay {
+    Recording(PathBuf),
+    Playback(Arc<ReplayData>),
+}
+
+static REPLAY: Mutex<Option<DiagnosticReplay>> = Mutex::new(None);
 static GAME_PANIC_SAVED: AtomicBool = AtomicBool::new(false);
 static UPLOADING: AtomicBool = AtomicBool::new(false);
 static DESYNC_REPORTED: AtomicBool = AtomicBool::new(false);
@@ -133,10 +142,19 @@ pub(crate) fn record_log(bytes: &[u8]) {
 }
 pub(crate) fn set_replay(path: &Path) {
     match REPLAY.lock() {
-        Ok(mut replay) => *replay = Some(path.to_owned()),
+        Ok(mut replay) => *replay = Some(DiagnosticReplay::Recording(path.to_owned())),
         Err(error) => tracing::warn!("Cannot track diagnostic replay: {error}"),
     }
 }
+/// Only retain admitted data. Never follow a playback path during report
+/// capture, since it might have changed or point at unrelated sibling files.
+pub(crate) fn set_playback(data: &ReplayData) {
+    match REPLAY.lock() {
+        Ok(mut replay) => *replay = Some(DiagnosticReplay::Playback(Arc::new(data.clone()))),
+        Err(error) => tracing::warn!("Cannot track diagnostic playback: {error}"),
+    }
+}
+
 pub(crate) fn clear_replay() {
     match REPLAY.lock() {
         Ok(mut replay) => *replay = None,
@@ -202,9 +220,56 @@ pub fn capture(
         ));
     }
     attach_failed_save(&mut report, FAILED_SAVE.with_borrow_mut(Option::take));
-    collect_replay(&mut report, replay.as_deref());
+    match replay {
+        Some(DiagnosticReplay::Playback(data)) => {
+            if let Err(error) = attach_playback(&mut report, &data, MAX_DIAGNOSTIC_ATTACHMENT_BYTES)
+            {
+                report
+                    .warnings
+                    .push(bound_text(format!("Playback unavailable: {error:#}"), 1024));
+            }
+        }
+        Some(DiagnosticReplay::Recording(path)) => collect_replay(&mut report, Some(&path)),
+        None => collect_replay(&mut report, None),
+    }
     persist(&directory()?, &report)
 }
+/// Stream the admitted timeline back into recording format. The header already
+/// includes all accumulated taints. Borrow snapshots to avoid copying large saves.
+fn attach_playback(
+    report: &mut DiagnosticReportV1,
+    data: &ReplayData,
+    budget: usize,
+) -> Result<()> {
+    use serde::ser::{SerializeMap, Serializer};
+    let remaining = budget.saturating_sub(report.attachments.iter().map(|a| a.content.len()).sum());
+    let mut output = BoundedBytes(Vec::new(), remaining);
+    serde_json::to_writer(&mut output, data.header())?;
+    output.write_all(b"\n")?;
+    for f in 0..data.frame_count() {
+        let mut serializer = serde_json::Serializer::new(&mut output);
+        let mut record = serializer.serialize_map(None)?;
+        record.serialize_entry("f", &f)?;
+        record.serialize_entry("i", data.frame(f).context("missing playback frame")?)?;
+        if let Some(hash) = data.hash_for_frame(f) {
+            record.serialize_entry("h", &hash)?;
+        }
+        if let Some(marker) = data.save_marker_for_frame(f) {
+            record.serialize_entry("sv", &marker)?;
+        }
+        if let Some(load) = data.load_back_for_frame(f) {
+            record.serialize_entry("lb", load)?;
+        }
+        record.end()?;
+        output.write_all(b"\n")?;
+    }
+    report.attachments.push(DiagnosticAttachmentV1 {
+        filename: "playback.rhrec.jsonl".into(),
+        content: String::from_utf8(output.0)?,
+    });
+    Ok(())
+}
+
 fn collect_replay(report: &mut DiagnosticReportV1, replay: Option<&Path>) {
     collect_replay_with_budget(report, replay, MAX_DIAGNOSTIC_ATTACHMENT_BYTES);
 }
@@ -549,6 +614,51 @@ mod tests {
             warnings: vec![],
         }
     }
+    #[test]
+    fn playback_retains_campaign_and_save_records_without_reopening_input() {
+        use robin_engine::replay::{ReplayFile, ReplayRecorder, ReplaySaveMarker};
+        let input = tempfile::NamedTempFile::new().unwrap();
+        let mut recorder = ReplayRecorder::with_writer(
+            Box::new(input.reopen().unwrap()),
+            "MissionA".into(),
+            robin_engine::mission_assets::MissionAssetDescriptor::built_in(
+                "MissionA", "ProtoA", "ProtoA",
+            )
+            .unwrap(),
+            7,
+            Default::default(),
+            &Default::default(),
+        )
+        .unwrap();
+        recorder.write_save_marker(
+            0,
+            ReplaySaveMarker {
+                state_hash: 101,
+                timeline_frame: 0,
+            },
+        );
+        assert!(recorder.write_frame(0, 0, 1, Default::default(), vec![], Some(101)));
+        recorder.write_load_snapshot(1, vec![7, 8, 9], 1, false);
+        assert!(recorder.write_frame(1, 1, 2, Default::default(), vec![], Some(102)));
+        recorder.flush().unwrap();
+        drop(recorder);
+        let data =
+            ReplayData::from_reader(std::io::BufReader::new(input.reopen().unwrap())).unwrap();
+        drop(input);
+        let mut captured = report();
+        attach_playback(&mut captured, &data, MAX_DIAGNOSTIC_ATTACHMENT_BYTES).unwrap();
+        captured.validate().unwrap();
+        let content = &captured.attachments[0].content;
+        let restored = ReplayData::from_reader(content.as_bytes()).unwrap();
+        assert_eq!(
+            bitcode::encode(&ReplayFile::from(&data)),
+            bitcode::encode(&ReplayFile::from(&restored))
+        );
+        let mut small = report();
+        assert!(attach_playback(&mut small, &data, content.len() - 1).is_err());
+        assert!(small.attachments.is_empty());
+    }
+
     #[test]
     fn rejected_save_retention_roundtrips_payload_and_bounds_size() {
         let (engine, _) = robin_engine::test_support::fresh_engine();

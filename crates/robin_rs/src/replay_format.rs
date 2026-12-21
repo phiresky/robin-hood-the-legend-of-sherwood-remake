@@ -185,7 +185,24 @@ pub fn load_replay_spec(spec: &str) -> Result<robin_engine::replay::ReplayData, 
             }
             .into());
         }
-        decode_compact_for_public_playback(&bytes).map(|(_, replay)| replay)
+        decode_compact_for_public_playback(&bytes)
+            .inspect_err(|_| {
+                use sha2::Digest;
+                if let Ok(prefix) =
+                    preflight_compact_transport(&bytes, &LOCAL_CUSTOM_REPLAY_ADMISSION_LIMITS)
+                {
+                    tracing::warn!(
+                        "Rejected compact replay build={} bytes={} sha256={:x}",
+                        prefix.version_hash,
+                        bytes.len(),
+                        sha2::Sha256::digest(&bytes)
+                    );
+                }
+            })
+            .map(|(build, replay)| {
+                tracing::info!("Compact replay build={build} bytes={}", bytes.len());
+                replay
+            })
     }
 }
 

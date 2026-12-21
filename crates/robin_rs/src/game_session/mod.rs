@@ -439,10 +439,13 @@ async fn preflight_initial_load(
     };
     let save = load.save();
     if mission_id != save.header.mission_id {
-        return Err(format!(
+        let error = format!(
             "save preflight failed: selected mission id {mission_id} differs from decoded header {}",
             save.header.mission_id
-        ));
+        );
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::bug_report::remember_failed_save(&error, save);
+        return Err(error);
     }
     let (target_idx, _location, resolved) =
         match prepare_cold_save_mission(application_context, profiles, save).await {

@@ -75,6 +75,8 @@ impl Context {
 #[derive(Debug, Serialize, Deserialize)]
 struct Snapshot {
     schema_version: u32,
+    replay_schema: u32,
+    save_schema: u32,
     process_id: u32,
     uptime_ms: u128,
     capture_thread: Option<String>,
@@ -144,7 +146,11 @@ pub(crate) fn gpu(info: &wgpu::AdapterInfo) {
     });
 }
 pub(crate) fn begin_mission(name: &str, args: &crate::main_entry::MissionRequest) {
-    crate::bug_report::clear_replay();
+    if let Some(data) = &args.replay_data {
+        crate::bug_report::set_playback(data);
+    } else {
+        crate::bug_report::clear_replay();
+    }
     update(|context| {
         context.begin_mission(name);
         context.launch = Some(Launch {
@@ -175,6 +181,8 @@ fn snapshot(context: &Mutex<Context>) -> Snapshot {
     };
     Snapshot {
         schema_version: 1,
+        replay_schema: robin_engine::replay::REPLAY_SCHEMA_VERSION,
+        save_schema: crate::save_file::SAVE_FORMAT_VERSION,
         process_id: std::process::id(),
         uptime_ms: STARTED.elapsed().as_millis(),
         capture_thread: std::thread::current().name().map(bounded),

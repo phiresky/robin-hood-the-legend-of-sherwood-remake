@@ -145,6 +145,10 @@ pub(crate) async fn prepare_replay_launch(
 ) -> Result<PreparedReplayLaunch, MissionError> {
     crate::replay_format::validate_replay_data(&data)
         .map_err(|error| MissionError::replay(format!("invalid replay: {error}")))?;
+    // Capture the admitted input even if campaign decoding fails before
+    // mission construction and no recorder can start.
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::bug_report::set_playback(&data);
     if args.config.capture.legacy_save.is_some() {
         return Err(MissionError::launch(
             "custom/current replay playback cannot be combined with Original parity save capture",

@@ -1023,8 +1023,16 @@ impl GameSaveFile {
         // Value is appropriate for header preflight, but its object maps are
         // key-sorted. Decode the payload from the original stream so ordered
         // sequence maps retain their persisted execution order.
-        let save: Self = serde_json::from_str(&json)
-            .with_context(|| format!("parsing save payload {}", path.display()))?;
+        // A valid header alone is insufficient to share the rest of a file.
+        // Fingerprint rejected payloads without attaching unparsed bytes.
+        let save: Self = serde_json::from_str(&json).with_context(|| {
+            format!(
+                "parsing save payload {} (schema {version}, {} bytes, sha256 {:x})",
+                path.display(),
+                json.len(),
+                Sha256::digest(json.as_bytes())
+            )
+        })?;
         save.engine
             .campaign()
             .validate_history_schema()
@@ -1395,6 +1403,26 @@ mod tests {
             header.validate().unwrap_err().to_string(),
             "invalid save mission ID: zero is not a valid mission"
         );
+    }
+
+    #[test]
+    fn undecodable_save_payload_reports_identity_without_copying_contents() {
+        let (engine, _) = fresh_engine();
+        let host = Host::scratch(800.0, 600.0);
+        let save = GameSaveFile::capture(&engine, &host, 7, "Save".into());
+        let mut document = serde_json::to_value(save).unwrap();
+        document["engine"] = serde_json::json!({"unrelated": "private text"});
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("rejected.json");
+        let bytes = serde_json::to_vec_pretty(&document).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let reason = GameSaveFile::read_from(&path).err().unwrap().to_string();
+        assert!(reason.contains(&format!(
+            "schema {SAVE_FORMAT_VERSION}, {} bytes, sha256 {:x}",
+            bytes.len(),
+            Sha256::digest(&bytes)
+        )));
+        assert!(!reason.contains("private text"));
     }
 
     #[test]
