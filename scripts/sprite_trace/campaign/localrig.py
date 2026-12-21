@@ -153,8 +153,11 @@ def transfer(m, points, target, tri, name):
 
 def build(name):
     folder = Path("jobs") / name
-    if (folder / "rig.glb").exists() or not (folder / "aligned.glb").exists():
+    if (folder / "rig.glb").exists():
+        print(f"Skipping {name}, rig.glb already exists")
         return
+    if not (folder / "aligned.glb").is_file():
+        raise FileNotFoundError(folder / "aligned.glb")
     f = File(str(folder / "aligned.glb"))
     doc = f.a
     assert len(doc.meshes) == len(doc.meshes[0].primitives) == 1
@@ -225,5 +228,9 @@ def build(name):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or actors:
+    if len(sys.argv) == 1:
+        raise SystemExit("Supply one or more bank names to fit")
+    for name in sys.argv[1:]:
+        if name not in DONOR:
+            raise SystemExit(f"No donor configured for {name}")
         build(name)
