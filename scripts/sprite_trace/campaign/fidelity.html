@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign pose audit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1440px,94%);background:#152425;color:#e5ebe3;font:16px/1.5 system-ui}
+h1{font:40px Georgia,serif;color:#f0d7ac;margin:24px 0 8px}p{margin:8px 0}
+a,small,summary{color:#e8c07e}summary{cursor:pointer}details{margin-bottom:20px}
+nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;padding:14px 0;background:#152425}
+input,select,button{background:#263b3d;color:#eef6eb;border:1px solid #718a87;border-radius:4px;padding:8px;font:inherit;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.35}#legend{width:100%;margin:0;color:#a6bfbc;font-size:14px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px;padding-bottom:24px}
+article{border:1px solid #415858;padding:14px;border-radius:6px;min-width:0;background:#1a3030}
+h2{font-size:17px;margin:0 0 10px;overflow-wrap:anywhere}
+img{image-rendering:pixelated;width:100%;max-height:300px;object-fit:contain;display:block}
+article p{font-size:14px;margin:8px 0;color:#c4d2cc}
+figure{margin:0;padding:8px;background:#253036}
+figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px;color:#bcd3ca}
+</style>
+<h1>Campaign pose audit</h1>
+<p id="summary"></p>
+<p>Each card shows the frame with the least silhouette overlap for that clip. Select a picture to open its pixel-scale comparison. <a href="fidelity.csv">Download measurements</a></p>
+<details><summary>How to read the measurements</summary>
+<p>Overlap is foreground intersection divided by union at the game anchor, averaged over all frames and directions with weights equal to the duration in game ticks. The centered score repeats the comparison after aligning each pair's silhouette centroids to the nearest pixel. Drift measures the mean distance between those centroids in game pixels.</p>
+<p>The comparison excludes shadows and transparent pixels. It includes clothing and equipment. A low score can flag an incorrect pose, missing props, scale differences or an offset error. Matching outlines do not verify texture, motion quality, limb placement inside the body or contacts. Frame and direction numbers start at zero.</p>
+</details>
+<nav>
+<input id="filter" type="search" placeholder="Search bank or clip" aria-label="Search">
+<select id="bank" aria-label="Bank"><option value="">All banks</option></select>
+<select id="sort" aria-label="Sort"><option value="iou">Lowest overlap</option><option value="minimum">Worst frame</option><option value="centered">Lowest centered score</option><option value="drift_px">Largest drift</option><option value="best">Highest overlap</option></select>
+<button id="prev">Previous</button><span id="position"></span><button id="next">Next</button>
+<p id="legend">Overlay &nbsp; <b style="color:#42c4d9">■ Original only</b> &nbsp; <b style="color:#ff9245">■ Render only</b> &nbsp; <b style="color:#f2f1de">■ Both</b></p>
+</nav>
+<main></main>
+<script>
+const data=/*REPORT_DATA*/;
+const el=id=>document.getElementById(id);
+const pct=x=>(x*100).toFixed(1)+'%';
+const banks=[...new Set(data.map(r=>r.bank))].sort();
+for(const name of banks)el('bank').add(new Option(name,name));
+const total=k=>data.reduce((s,r)=>s+r[k],0);
+el('summary').textContent=banks.length+' / 83 banks  ·  '+data.length.toLocaleString()+' clips  ·  '+total('entries').toLocaleString()+' directional frames  ·  '+pct(data.reduce((s,r)=>s+r.iou*r.ticks,0)/total('ticks'))+' mean overlap';
+let page=0;
+function render(reset=true){
+ if(reset)page=0;
+ const name=el('bank').value, key=el('sort').value, q=el('filter').value.toLowerCase();
+ const found=data.filter(r=>(!name||r.bank===name)&&(r.bank+' '+r.action).toLowerCase().includes(q));
+ const value=r=>key==='best'?-r.iou:key==='drift_px'?-(r.drift_px??-1):r[key];
+ found.sort((a,b)=>value(a)-value(b));
+ const start=page*24;
+ el('prev').disabled=!page;el('next').disabled=start+24>=found.length;
+ el('position').textContent=found.length?(start+1)+'–'+Math.min(start+24,found.length)+' of '+found.length:'No matches';
+ const grid=document.querySelector('main');
+ grid.replaceChildren();
+ for(const r of found.slice(start,start+24)){
+ const card=document.createElement('article');
+ card.innerHTML='<small></small><h2></h2><figure><a><img></a><figcaption><span>Original</span><span>Render</span><span>Overlay</span></figcaption></figure><p></p><p></p>';
+ card.querySelector('small').textContent=r.bank+'  /  '+r.entries+' frames';
+ card.querySelector('h2').textContent=r.action;
+ const link=card.querySelector('a');
+ link.href=r.image.split('/').map(encodeURIComponent).join('/');link.target='_blank';
+ const img=link.querySelector('img');img.src=link.href;img.alt=r.bank+' '+r.action;
+ card.querySelector('p').textContent='Overlap '+pct(r.iou)+'  ·  Centered '+pct(r.centered)+'  ·  Drift '+(r.drift_px==null?'—':r.drift_px.toFixed(1)+' px');
+ card.lastChild.textContent='Direction '+r.direction+'  /  Frame '+r.frame+'  ·  '+pct(r.minimum)+' overlap';
+ grid.append(card);
+ }
+}
+for(const id of ['bank','filter','sort'])el(id).oninput=()=>render();
+el('prev').onclick=()=>{page--;render(false);window.scrollTo(0,0)};
+el('next').onclick=()=>{page++;render(false);window.scrollTo(0,0)};
+render();
+</script>
