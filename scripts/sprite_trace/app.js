@@ -5,7 +5,8 @@ for (const s of ['Left','Right']) {
     links.push([['Chest','Pelvis'].includes(a)?a:s+' '+a,s+' '+b]);
 }
 links.push(['Grip','Tip']);
-const names=[...new Set(links.flat()),'Feather','Heel L','Heel R','Prop'];
+links.push(['Bow upper','Grip'],['Grip','Bow lower'],['Draw hand','Grip'],['Left Ankle','Heel L'],['Right Ankle','Heel R']);
+const names=[...new Set(links.flat()),'Feather','Prop','Shield edge'];
 for(const name of names) $('joint').add(new Option(name,name));
 for(const a of Object.keys(source.actions)) $('action').add(new Option(a,a));
 $('bank').textContent=source.bank.replace('.rhs.d','');
@@ -74,7 +75,7 @@ function stopBaking(){
   $('bake').textContent='Build clip hulls';
 }
 function hullInput(ims){
-  return [ims.map(({x,y,w,h,rgba})=>({x,y,w,h,rgba})),pitch()];
+  return [ims.map(({x,y,w,h,rgba})=>({x,y,w,h,rgba})),pitch(),$('refine').checked];
 }
 $('bake').onclick=async()=>{
   if(bakeWorker){stopBaking();return}
@@ -105,7 +106,7 @@ async function show(n){
   clearTimeout(timer);
   const count=lengthOfClip();
   frame=(n+count)%count;
-  images=[];points=[];$('obj').disabled=true;
+  images=[];points=[];$('ply').disabled=$('obj').disabled=true;
   const [next,old]=await Promise.all([loadFrame(frame),$('ghost').checked&&frame>0?loadFrame(frame-1):[]]);
   if(serial!==version)return;
   images=next;previous=old;
@@ -190,10 +191,10 @@ const workerURL=URL.createObjectURL(new Blob([camera.toString(), '\n',carve.toSt
   '\nonmessage=e=>postMessage(carve(...e.data))'],{type:'text/javascript'}));
 function rebuild(){
   worker?.terminate();worker=null;
-  points=[];$('obj').disabled=true;
+  points=[];$('ply').disabled=$('obj').disabled=true;
   orbit();
   if($('hull').checked&&hulls.has(frame)){
-    points=hulls.get(frame);orbit();$('obj').disabled=!points.length;
+    points=hulls.get(frame);orbit();$('ply').disabled=$('obj').disabled=!points.length;
     $('status').textContent=points.length+' surface samples · drag to rotate';
     return;
   }
@@ -207,7 +208,7 @@ function rebuild(){
     if(active!==worker)return;
     points=e.data;hulls.set(frame,points);
     $('status').textContent=points.length+' surface samples · drag to rotate';
-    $('obj').disabled=!points.length;
+    $('ply').disabled=$('obj').disabled=!points.length;
     orbit();
   };
   worker.onerror=()=>{$('status').textContent='Hull worker failed'};
@@ -218,7 +219,7 @@ function orbit(){
   const c=$('orbit'),ctx=c.getContext('2d'),v=camera(yaw,elevation);
   const a=yaw*Math.PI/8,t=elevation*Math.PI/180;
   const depth=[Math.sin(a)*Math.cos(t),Math.sin(t),-Math.cos(a)*Math.cos(t)];
-  const scale=Math.min(500/box.w,420/box.h);
+  const scale=Math.min(532/box.w,474/box.h);
   function screen(p){
     const [u,w]=project(p,v);
     return [285+u*scale,255+(w-box.y-box.h/2)*scale];
@@ -229,15 +230,16 @@ function orbit(){
     segment(ctx,screen([-30,0,n]),screen([30,0,n]),'#2a3839');
   }
   points.sort((a,b)=>dot(a,depth)-dot(b,depth));
+  const rgb=$('rgb').checked;
   for(const p of points){
     const light=Math.max(0,Math.min(1,.4+.25*p[4]-.13*p[3]+.15*dot(p.slice(3),depth)));
-    ctx.fillStyle='hsl(165 24% '+(20+light*60)+'%)';
+    ctx.fillStyle=rgb?'rgb('+p[6]+','+p[7]+','+p[8]+')':'hsl(165 24% '+(20+light*60)+'%)';
     const [x,y]=screen(p);ctx.fillRect(x-scale*.65,y-scale*.65,scale*1.3,scale*1.3);
   }
   const coords={};
   for(const [name,s] of Object.entries(solutions))coords[name]=screen(s.point);
   skeleton(ctx,coords);
-  for(const [name,p] of Object.entries(coords))circle(ctx,...p,6,name===joint()?'#ffc46c':'#a0ffdf');
+  if($('bones').checked)for(const [name,p] of Object.entries(coords))circle(ctx,...p,6,name===joint()?'#ffc46c':'#a0ffdf');
 }
 $('orbit').onpointerdown=e=>$('orbit').setPointerCapture(e.pointerId);
 $('orbit').onpointermove=e=>{
@@ -260,7 +262,8 @@ $('undo').onclick=()=>{
   if(entry.old)entry.obs[entry.d]=entry.old;else delete entry.obs[entry.d];
   $('action').value=entry.action;$('joint').value=entry.joint;jump(entry.frame);
 };
-$('pitch').onchange=()=>{stopBaking();hulls.clear();$('pitch').value=pitch();paint();rebuild()};
+$('rgb').onchange=orbit;
+$('refine').onchange=$('pitch').onchange=()=>{stopBaking();hulls.clear();$('pitch').value=pitch();paint();rebuild()};
 $('zoom').onchange=$('bones').onchange=$('joint').onchange=paint;
 $('ghost').onchange=()=>show(frame);
 $('hull').onchange=rebuild;
@@ -275,6 +278,13 @@ function download(name,text){
   setTimeout(()=>URL.revokeObjectURL(link.href),3000);
 }
 $('obj').onclick=()=>download(action()+'-'+frame+'.obj',points.map(p=>'v '+p.slice(0,3).join(' ')).join('\n')+'\np '+points.map((_,i)=>i+1).join(' '));
+$('ply').onclick=()=>{
+  const header=['ply','format ascii 1.0','element vertex '+points.length,
+    'property float x','property float y','property float z','property uchar red',
+    'property uchar green','property uchar blue','end_header'];
+  download(action()+'-'+frame+'.ply',
+    header.concat(points.map(p=>[...p.slice(0,3),...p.slice(6)].join(' '))).join('\n')+'\n');
+};
 function exportData(){
   const poses={};
   for(const [a,frames] of Object.entries(traces)){

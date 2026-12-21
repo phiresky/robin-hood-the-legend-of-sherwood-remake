@@ -33,9 +33,11 @@ p{color:#bbc9c6;margin:8px 0 15px}#frame{flex:1;min-width:110px}.row{margin-bott
 <div class="row"><b>● Observed</b><span style="color:#ffca76">＋ Predicted</span></div>
 <h2>3D reconstruction</h2><canvas id="orbit" width="570" height="510"></canvas>
 <div class="row"><label><input type="checkbox" id="hull" checked> Hull</label><label>Pitch <input type="number" min="10" max="65" id="pitch" value="33" style="width:60px">°</label></div>
+<div class="row"><label><input id="refine" type="checkbox" checked> Refine shape with color</label>
+<label><input id="rgb" type="checkbox" checked> Show sprite colors</label></div>
 <div id="status"></div><hr>
 <div class="row"><button id="save">Export JSON</button><button id="load">Import</button><input id="file" type="file" accept=".json" hidden></div>
-<div class="row"><button id="bake">Build clip hulls</button><button id="obj">Save hull OBJ</button></div>
+<div class="row"><button id="bake">Build clip hulls</button><button id="obj">Save hull OBJ</button><button id="ply">Color PLY</button></div>
 <p>Drag the 3D view to rotate. Arrow keys step through poses. Export to keep edits after closing.</p>
 </aside></main>
 <script>const source=/*bank*/;</script>

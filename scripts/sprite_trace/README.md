@@ -58,3 +58,17 @@ feet and equipment contacts, and retarget to the final rig. Compare rendered
 poses against held-out sprites before packing the bank. The solver recovers
 positions independently. It cannot determine hidden joints, bone twist or
 the exact original rig from silhouettes alone.
+
+## Color and visibility
+
+**Refine shape with color** removes surface samples that disagree across visible
+views. A separate depth buffer for each direction excludes occluded samples.
+The test emphasizes chromaticity over brightness and requires at least four
+observations before removing a voxel. It runs at most twice. Thin accessories
+and dark areas remain uncertain. Toggle refinement off to compare the original
+silhouette geometry at the same camera angle.
+
+**Show sprite colors** changes the preview independently of shape refinement.
+Turn it off to inspect relief, or disable Skeleton to see the surface alone.
+Color PLY saves the current surface as XYZ points with estimated RGB colors.
+The color estimate includes lighting baked into the sprites.
