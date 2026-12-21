@@ -283,13 +283,11 @@ fn dispatch_gameplay_action(
                     .is_empty()
                 {
                     let accessible = engine.fast_grid().get_sector_screen_accessible(mouse_map);
-                    if let Some(sector_idx) = accessible.sector_idx {
+                    if let Some(sector) = accessible.sector_handle() {
                         let command = PlayerCommand::TeleportSelectedToPoint {
                             dest: mouse_map,
                             layer: accessible.layer,
-                            sector: u16::try_from(u32::from(sector_idx))
-                                .ok()
-                                .and_then(engine_position_interface::SectorHandle::new),
+                            sector: Some(sector),
                         };
                         dispatch_local_command(&host.transport, commands, &command);
                     }

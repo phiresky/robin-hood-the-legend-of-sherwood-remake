@@ -154,6 +154,40 @@ pub(super) struct SherwoodPlacementRoll {
     direction: i16,
 }
 
+#[test]
+fn repeated_teleport_keeps_exact_destination_sector() {
+    use crate::element::Posture;
+    use crate::engine::test_support::{actors::TestActor, pair_fixture::PairFixture};
+    use crate::position_interface::SectorHandle;
+
+    let mut scene = PairFixture::new(
+        TestActor::pc(Posture::Upright).build(),
+        TestActor::soldier(Posture::Upright).build(),
+    )
+    .build();
+    scene
+        .engine
+        .world
+        .fast_grid_mut()
+        .or_sector_type_overlay(scene.sector_index.get(), crate::sector::SectorType::MOUSE);
+    scene.engine.players.seats[0].selection.push(scene.first);
+    let sim = crate::sim_rng::test_context();
+    for dest in [MapPoint::new(1506.0, 1680.0), MapPoint::new(1510.0, 1680.0)] {
+        scene.engine.manage_input_process_teleport(
+            TickCtx::new(&sim, &scene.assets),
+            dest,
+            0,
+            SectorHandle::new(scene.sector.get()),
+        );
+        let actor = scene.engine.get_entity(scene.first).unwrap().element_data();
+        assert_eq!(actor.position_map(), dest);
+        assert_eq!(
+            actor.sector().unwrap().arena_index(),
+            Some(scene.sector_index)
+        );
+    }
+}
+
 /// Draw the returning-PC placement before the beam-me shuffle, matching
 /// The original game's mission-character creation order.
 pub(super) fn roll_sherwood_placement(

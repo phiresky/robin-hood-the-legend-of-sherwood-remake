@@ -106,7 +106,6 @@ use robin_engine::engine as engine_api;
 use robin_engine::engine::{Engine, ScrollDirection};
 use robin_engine::messenger as engine_messenger;
 use robin_engine::player_command as engine_player_command;
-use robin_engine::position_interface as engine_position_interface;
 use robin_engine::profiles as engine_profiles;
 use robin_engine::sight_obstacle as engine_sight_obstacle;
 use runtime::{
