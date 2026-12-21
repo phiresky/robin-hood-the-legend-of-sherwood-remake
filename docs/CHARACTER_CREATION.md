@@ -110,6 +110,12 @@ These are researched options. The three production characters used the recipe ab
 | Hands fuse into clothing or a bent pose keeps defeating the rig. | Clean up the PNG first. Then test [Meshy 7.5 Image to 3D](https://docs.meshy.ai/en/api/image-to-3d) with `ai_model: "meshy-7.5"`, `model_type: "standard"`, `pose_mode: "a-pose"` and textures enabled. | Compare elbow bends, wrist separation and cloak deformation using the same walk and slash. |
 | The mesh looks right and only the provider or motion needs to change. | Keep the GLB. Use [Meshy’s direct rigging API](https://docs.meshy.ai/en/api/rigging) and feed its rig task ID to the [animation API](https://docs.meshy.ai/en/api/animation). A compatible local rig can also be retargeted. | Verify joint names, bind pose, scale and clip timing. Changing hosts alone does not require new geometry. |
 
+### Trace a movement from a shipped sprite bank
+
+Use [Sprite Trace](../scripts/sprite_trace/README.md) to study a specific action. Enlarge the pixels before marking joints. Trace the same anatomical landmark in several directions, skip occlusions, and check its projection in other views. Keep measured points separate from the fitted rig. Colors help distinguish overlaps, but cloth can still hide a joint.
+
+For Intro Robin’s upright walk, we traced 18 body landmarks plus both heels across all 22 poses. We fitted those observations to the rig with fixed bone lengths, smoothed the loop and constrained the feet during stance. Render one sprite for each frame and direction of this action. Leave frame delays, motion distances and event indices intact. This adds 352 images to the example bank. Its earlier stride images still serve other actions.
+
 ## 6. Render the sprite banks
 
 The production pass used a Python orthographic renderer with ModernGL. Another renderer can reproduce the setup. Match the game’s projection and foot anchor before spending time on surface detail.
@@ -168,7 +174,7 @@ The [example mod](../mods/intro_duel) shows how different roles and costume chan
 
 | Bank | Role | Unique frames | What to inspect |
 | --- | --- | ---: | --- |
-| Intro Robin | Player | 1,056 | Bow, crouch and sword in IntroDuel |
+| Intro Robin | Player | 1,408 | Bow, crouch and sword in IntroDuel |
 | Intro Commander | Soldier | 704 | Guard, parry and attack in IntroDuel |
 | King Richard | Player | 1,152 | Hood reveal in KingsReturn |
 | Hooded Richard | Player | 1,056 | Fixed costume in HoodedTraveller |

@@ -39,12 +39,15 @@ override. The Commander uses the intro_commander soldier profile.
 
 Robin can use his bow. Richard can punch and throw a purse. Both versions
 of Richard inherit Robin's interface portrait and sounds. The banks contain
-1,152 frames for Richard, 1,056 each for the permanently hooded traveller
-and Intro Robin, and 704 for the Commander. All cover 16 directions with
+1,152 frames for Richard, 1,056 for the permanently hooded traveller,
+1,408 for Intro Robin and 704 for the Commander. All cover 16 directions with
 directional lighting and projected shadows.
 
 Tripo H3.5 on fal generated the base meshes from full-body references.
-Meshy supplied the skeletons and walk, run, slash and parry animations.
+Meshy supplied the skeletons and initial walk, run, slash and parry clips.
+Intro Robin’s upright walk uses a new 22-pose loop traced across the
+directional sprites and fitted to the 3D rig. The other actions retain their
+existing timing and artwork.
 The hood is a separate mesh skinned to Richard's rig. His reveal uses
 the standard five-frame transition. Some actions such as climbing reuse
 nearby poses. The cloaks can follow the legs during a stride. The game
