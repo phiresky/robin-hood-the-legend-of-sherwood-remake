@@ -63,7 +63,7 @@ The game section drives a dedicated local debug session. Open CastDrill
 with the campaign ZIP enabled, using `--mission CastDrill --start-paused
 --http-server 17849` on a fresh game process. Keep the default camera.
 The recorder selects the six heroes, issues two movement commands and
-advances 160 ticks. The output uses a fixed crop of the 1280 × 900 capture.
+advances 160 ticks. The film follows the party with two moving crops of the 1280 × 860 captured playfield at half speed.
 
 ```sh
 python "$tools/filmgame.py" --port 17849

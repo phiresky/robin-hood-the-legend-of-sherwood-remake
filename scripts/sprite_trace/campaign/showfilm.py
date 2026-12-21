@@ -269,15 +269,33 @@ def ui():
 
 
 def game():
-    for i in range(160):
+    # Follow the party into and out of the drill. Skip the turnaround at
+    # the edge of the capture, where the rear rank leaves the frame.
+    for i in [*range(48), *range(118, 150)]:
         p = Image.open(F / "game" / f"{i:03}.png").convert("RGB")
-        im = p.crop((376, 258, 1272, 762)).resize((1920, 1080), 0)
+        if i < 48:
+            x, y = 380, 262 + 2 * i
+            width, height = 896, 504
+        else:
+            x, y = 468 - 6 * (i - 118), 455 - 6 * (i - 118)
+            width, height = 704, 396
+        if x + width > p.width or y + height > p.height:
+            raise ValueError(f"Capture {i} is too small for the camera crop")
+        im = p.crop((x, y, x + width, y + height)).resize((1920, 1080), 0)
         d = ImageDraw.Draw(im)
         d.rectangle((0, 0, 1920, 95), fill=bg)
         text(im, 65, 46, "05    /    IN GAME", 25, gold, 1)
         text(
-            im, 1854, 46, "CastDrill     ·     Six playable heroes", 29, ivory, 0, "rm"
+            im,
+            1854,
+            46,
+            "CastDrill     ·     Six playable heroes     /     Half speed",
+            29,
+            ivory,
+            0,
+            "rm",
         )
+        yield im
         yield im
 
 
