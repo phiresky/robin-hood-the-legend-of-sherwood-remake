@@ -1,6 +1,6 @@
 # Bug reports
 
-Reviewed 2026-12-21 through row 545 (received 2026-12-20 23:07:10 UTC).
+Reviewed 2026-12-23 through row 561 (received 2026-12-22 00:27:31 UTC).
 Use the full report ID for deduplication. Row numbers below refer to this snapshot.
 For the next pass, compare IDs across the database and backups, including reports
 from older builds. Check the build before attributing a regression to this branch.
@@ -11,6 +11,22 @@ automatic expiry or aggregate quota. Monitor free space for the database and
 backups. The 100 MiB per-report limit and hourly rate limits remain in force.
 The operator list shows only the latest 100.
 Recovered historical uploads stay in the private archive.
+
+## December 23 follow-up
+
+The private archive contains 478 verified uploads, including 341 native, 135
+browser and two unreadable reports. The following 16 uploads are new since
+the December 21 review.
+
+| Rows | Findings and verification |
+| --- | --- |
+| 546 | A build predating the King's Return descriptor rejected its full-game flag. The current descriptor loads. Malformed descriptors now return a launch error instead of panicking (`29ae80e14`). |
+| 547–553 | Full-game links requested a missing binding for the v24 demo engine. The launcher now pairs hosted v18 data with `2a5b8370efb1`. Checked Lincoln and Nottingham, including the team needed to avoid immediate defeat. The direct demo link also starts Leicester with all four heroes. |
+| 554 | An editable export lacked the base sprite bank. The client now explains which installation to select and exits with code 2 without a crash upload (`29ae80e14`, `248ee2191`). |
+| 555–558 | Unavailable CastDrill checkpoints predate the resume fix in `62ab243af`. The automatic resume regression tests passed. |
+| 559 | Teleport lost the exact sector identity. Fixed in `102eeec92`. The regression test, 235-frame recording and a variant repeating the sector 24 teleport passed. |
+| 560 | The ambiguous mission name `Emb` now lists ten matches and exits with code 2 without a crash upload (`248ee2191`). |
+| 561 | An allocation failed while cloning the engine for rollback. Solo browser play skips the 50-frame dense cache and thins old checkpoints (`47c494fca`). Rewind, save/load, seeking and multiplayer tests passed. Monitor recurrence because the device memory limit is unknown. |
 
 ## December 21 follow-up
 
