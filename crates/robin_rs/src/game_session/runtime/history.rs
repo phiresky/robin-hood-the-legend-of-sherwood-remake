@@ -88,7 +88,7 @@ impl ReconstructionHistory {
     }
 
     pub(super) fn adopt_snapshot(&mut self, frame: u32, engine: &Engine) {
-        self.buffer = RewindBuffer::new();
+        self.buffer.reset();
         self.reset_checker();
         if !self.capture_enabled {
             return;

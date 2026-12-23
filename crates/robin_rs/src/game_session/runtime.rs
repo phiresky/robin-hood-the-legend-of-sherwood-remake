@@ -1668,7 +1668,7 @@ pub(super) fn apply_replay_timeline_events_with_hash_policy(
                 game.apply_post_load_sync(load_back.is_continue);
                 game.post_load_resolution_resync();
             }
-            *rewind_buffer = RewindBuffer::new();
+            rewind_buffer.reset();
             if let Some(expected) = player.hash_for_frame(frame) {
                 let actual = robin_engine::replay::state_hash(&manager.engine);
                 if actual != expected {
@@ -1714,7 +1714,7 @@ pub(super) fn apply_replay_timeline_events_with_hash_policy(
                 "Replay desync after save restore at frame {frame}: expected {expected:016x}, got {restored_hash:016x}"
             )));
         }
-        *rewind_buffer = RewindBuffer::new();
+        rewind_buffer.reset();
         tracing::info!(
             frame,
             to_frame = load_back.to_frame,

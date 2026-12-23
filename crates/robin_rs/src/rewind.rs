@@ -1,9 +1,9 @@
 //! Hold-to-rewind debug feature.
 //!
 //! Periodically captures rollback sim state (`Engine`) every
-//! [`SNAPSHOT_INTERVAL`] frames (10 seconds), retaining every checkpoint
-//! for the mission. While the rewind key is held, the main loop asks the
-//! buffer for the state at `sim_frame - 1`; the buffer locates the
+//! [`SNAPSHOT_INTERVAL`] frames (10 seconds). Solo browser sessions thin
+//! older checkpoints to limit memory use. While the rewind key is held, the
+//! main loop asks for the state at `sim_frame - 1`; the buffer locates the
 //! nearest snapshot at or before the target frame, restores it, and
 //! replays complete authoritative frames to reconstruct the exact pre-tick state at
 //! the target frame.
@@ -21,8 +21,9 @@
 //! Inspired by the "time rewind" feature in *Braid*.
 //!
 //! Older sparse checkpoints use bitcode + zstd, retaining one live engine.
-//! All 50 dense recent checkpoints remain uncompressed. Active rewind sessions
-//! separately cache up to 25 live states for consecutive backward steps.
+//! Outside solo browser sessions, 50 dense recent checkpoints also stay live.
+//! Active rewind sessions separately cache up to 25 live states for consecutive
+//! backward steps.
 //! Inputs share one command journal.
 
 use std::collections::BTreeMap;
@@ -55,6 +56,7 @@ pub struct RewindBuffer {
     /// journal instead of maintaining a parallel timeline store.
     recent_checkpoints: SnapshotHistory,
     pending_recent: Option<Snapshot>,
+    capture_recent: bool,
     /// Active rewind session cache — populated while BACKSPACE is
     /// held so consecutive rewind-steps reuse earlier replay work
     /// instead of re-cloning a snapshot and ticking forward from
@@ -77,12 +79,30 @@ pub(crate) struct ReconstructedFrame {
 
 impl RewindBuffer {
     pub fn new() -> Self {
+        Self::for_session(false, false)
+    }
+
+    pub(crate) fn for_session(browser: bool, multiplayer: bool) -> Self {
+        // Solo browser sessions have neither network corrections nor a rollback
+        // checker. Keeping 50 uncompressed engine clones can exhaust wasm memory.
+        // Thin out older compressed checkpoints but preserve the first anchor
+        // and the journal so even the beginning of the mission is reachable.
+        let solo_browser = browser && !multiplayer;
+        let retention = if solo_browser {
+            RetentionPolicy::Exponential {
+                interval: SNAPSHOT_INTERVAL,
+                growth: 2.0,
+            }
+        } else {
+            RetentionPolicy::All
+        };
         Self {
+            capture_recent: !solo_browser,
             history: TimelineHistory::new(
                 CheckpointPolicy::EveryNthFrame {
                     interval: SNAPSHOT_INTERVAL,
                 },
-                RetentionPolicy::All,
+                retention,
             ),
             recent_checkpoints: SnapshotHistory::new(
                 CheckpointPolicy::EveryFrame,
@@ -93,6 +113,13 @@ impl RewindBuffer {
             pending_recent: None,
             session: None,
         }
+    }
+
+    /// Save adoption and replay jumps must preserve the mission's memory policy.
+    pub(crate) fn reset(&mut self) {
+        self.history.clear();
+        self.clear_recent_checkpoints();
+        self.end_session();
     }
 
     /// Start a rewind session: subsequent [`Self::rewind_to`] calls
@@ -124,7 +151,7 @@ impl RewindBuffer {
             return;
         }
         self.history.begin_frame(frame, engine);
-        self.pending_recent = Some(Snapshot::new(frame, engine));
+        self.pending_recent = self.capture_recent.then(|| Snapshot::new(frame, engine));
     }
 
     /// Journal a seek tick without copying the network rollback cache.
@@ -142,7 +169,9 @@ impl RewindBuffer {
     /// periodic frames, but their very next command must still be journaled.
     pub fn seed_initial_anchor(&mut self, frame: u32, engine: &Engine) {
         self.history.seed_initial_anchor(frame, engine);
-        self.recent_checkpoints.replace_with_anchor(frame, engine);
+        if self.capture_recent {
+            self.recent_checkpoints.replace_with_anchor(frame, engine);
+        }
         self.pending_recent = None;
         self.session = None;
     }
@@ -453,6 +482,61 @@ impl Default for RewindBuffer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn solo_browser_reconstructs_thinned_history_without_a_rollback_ring() {
+        let (mut engine, assets) = robin_engine::test_support::fresh_engine_sized(640.0, 480.0);
+        let mut buffer = RewindBuffer::for_session(true, false);
+        let mut hashes = Vec::new();
+        for frame in 0..=4 * SNAPSHOT_INTERVAL {
+            if [0, 251, 501, 999].contains(&frame) {
+                hashes.push((frame, robin_engine::replay::state_hash(&engine)));
+            }
+            buffer.begin_frame(frame, &engine);
+            assert!(buffer.pending_recent.is_none());
+            let input = robin_engine::engine::SimulationFrameInput::default();
+            engine.advance_frame(&assets, input.clone()).unwrap();
+            buffer.end_frame_input(input);
+        }
+        assert!(buffer.recent_checkpoints.oldest_frame().is_none());
+        assert!(
+            buffer
+                .history
+                .restore(&assets, 250, RestorePolicy::Exact)
+                .is_err()
+        );
+        buffer.begin_session();
+        for (frame, hash) in hashes.into_iter().rev() {
+            let restored = buffer.rewind_to(&assets, frame).unwrap();
+            assert_eq!(robin_engine::replay::state_hash(&restored), hash);
+        }
+        buffer.reset();
+        buffer.seed_initial_anchor(37, &engine);
+        buffer.begin_frame(37, &engine);
+        assert!(buffer.pending_recent.is_none());
+        assert!(buffer.recent_checkpoints.oldest_frame().is_none());
+        assert_eq!(
+            robin_engine::replay::state_hash(&buffer.rewind_to(&assets, 37).unwrap()),
+            robin_engine::replay::state_hash(&engine)
+        );
+    }
+
+    #[test]
+    fn browser_multiplayer_and_native_sessions_still_keep_dense_history() {
+        let (engine, assets) = robin_engine::test_support::fresh_engine_sized(640.0, 480.0);
+        for (browser, multiplayer) in [(true, true), (false, true), (false, false)] {
+            let mut buffer = RewindBuffer::for_session(browser, multiplayer);
+            for frame in 0..=1 {
+                buffer.begin_frame(frame, &engine);
+                buffer.end_frame_input(Default::default());
+            }
+            assert!(
+                buffer
+                    .restore_recent(&assets, 1, RestorePolicy::Exact)
+                    .is_some()
+            );
+        }
+    }
 
     #[test]
     fn checkpoints_keep_ten_second_cadence_and_the_mission_start() {

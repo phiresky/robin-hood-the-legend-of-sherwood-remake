@@ -472,11 +472,7 @@ pub(super) fn init_replay_and_rollback(
         None
     };
 
-    // Hold-to-rewind buffer keeps exponentially-spaced pre-tick sim
-    // clones so BACKSPACE can replay the game backwards at normal
-    // speed.  Disabled during replay playback because the replay path
-    // owns the command stream.
-    let rewind_buffer = RewindBuffer::new();
+    let rewind_buffer = RewindBuffer::for_session(cfg!(target_arch = "wasm32"), is_multiplayer);
 
     Ok(ReplayAndRollback {
         recording_control: args.config.global_options.replay_recording(),
