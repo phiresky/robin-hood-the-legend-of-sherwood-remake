@@ -10,7 +10,7 @@ export function missionRuntime(
     hasSharedReplay: boolean,
 ): string {
     if (!hasSharedReplay && requestedEdition === 'full' && fullManifestSha256 === FULL_V18) {
-        return 'f5c6e859973f';
+        return '2a5b8370efb1';
     }
     return latest;
 }

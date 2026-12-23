@@ -6,7 +6,7 @@ test('ordinary Full links pair hosted v18 data with its engine across Demo relea
     const digest = '6f25e9be9f07710a78835dace27cde5b0d1b06237b7544271365536cebefe68c';
     const latest = 'bf903f5822e1';
     const build = missionRuntime(latest, digest, 'full', false);
-    assert.equal(build, 'f5c6e859973f');
+    assert.equal(build, '2a5b8370efb1');
     assert.equal(fullGameContentBuild(build, 'full', null, false), build);
     assert.equal(missionRuntime(latest, digest, 'demo', false), latest);
     assert.equal(missionRuntime(latest, digest, null, false), latest);

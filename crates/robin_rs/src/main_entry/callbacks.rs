@@ -1117,7 +1117,8 @@ pub(super) fn force_mission_launch(
     let Some(mission_name) = config.cli.mission.as_deref() else {
         return Ok(None);
     };
-    if detect_demo_mode_with_context(application_context).is_some() {
+    let demo = detect_demo_mode_with_context(application_context);
+    if demo.is_some() {
         check_demo_mission(
             mission_name,
             application_context
@@ -1176,7 +1177,18 @@ pub(super) fn force_mission_launch(
             application_context.sim_config().difficulty,
         );
     }
-    if config.capture.map_output.is_some() {
+    // A standalone browser mission has no preceding campaign team. Some
+    // missions immediately fail when started with only the opening hero.
+    let demo_team = demo
+        .filter(|(name, _, _, _)| name.eq_ignore_ascii_case(mission_name))
+        .map(|(_, _, pcs, _)| pcs);
+    let standalone = cfg!(target_arch = "wasm32")
+        && (demo_team.is_some()
+            || profiles_mut
+                .missions
+                .iter()
+                .any(|profile| profile.mission_filename.eq_ignore_ascii_case(mission_name)));
+    if config.capture.map_output.is_some() || standalone {
         // Use the walkthrough's practical campaign teams where it gives one.
         // For optional missions, derive the recruited heroes from prerequisite
         // history and fill the remaining slots with useful Merry Men. This
@@ -1184,9 +1196,8 @@ pub(super) fn force_mission_launch(
         // representative maps beyond the Robin-only opening mission.
         // TODO(export-team): accept a campaign save/team preset when callers
         // need an exact player-selected lineup.
-        let export_pcs = detect_demo_mode_with_context(application_context)
-            .filter(|(demo_mission, _, _, _)| demo_mission.eq_ignore_ascii_case(mission_name))
-            .map(|(_, _, pcs, _)| Ok(pcs.to_owned()))
+        let export_pcs = demo_team
+            .map(|pcs| Ok(pcs.to_owned()))
             .unwrap_or_else(|| recommended_export_team(profiles_mut, mission_name))?;
         campaign.create_gang_from_pcs(
             &export_pcs,

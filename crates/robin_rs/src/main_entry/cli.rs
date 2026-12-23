@@ -955,6 +955,10 @@ mod tests {
             "R"
         );
         assert_eq!(
+            recommended_export_team(&profiles, "H02_Not_EC").unwrap(),
+            "RSBC"
+        );
+        assert_eq!(
             recommended_export_team(&profiles, "S02_Lei_MP").unwrap(),
             "RSBC"
         );
