@@ -40,6 +40,11 @@ pub enum InitError {
     DataDirectoryCancelled,
 
     #[error(
+        "Incomplete game data at {path}. A playable installation needs Data/robinhood.bks or Data/datadir.bin. Editable exports and mods need a base installation. Point ROBINHOOD_DATA_DIR at the game installation or remove the override to choose another folder."
+    )]
+    DataDirectoryIncomplete { path: String },
+
+    #[error(
         "Unable to open game data at {path}: {status}.\nCheck that the folder exists and contains Data/robinhood.bks or Data/datadir.bin.\nIf this path is outdated, correct the configured path or ROBINHOOD_DATA_DIR, or remove the override to choose another installation."
     )]
     DataDirectoryInstall {
@@ -131,6 +136,7 @@ impl InitError {
     pub const fn category(&self) -> InitErrorCategory {
         match self {
             Self::DataDirectoryInstall { .. }
+            | Self::DataDirectoryIncomplete { .. }
             | Self::DataDirectoryMissing { .. }
             | Self::DataDirectoryCancelled => InitErrorCategory::DataDirectory,
             #[cfg(target_os = "android")]

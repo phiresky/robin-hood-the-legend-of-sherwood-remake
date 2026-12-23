@@ -424,7 +424,7 @@ async fn run_rust_game_active(
         else {
             return Ok(0);
         };
-        let sim_config = crate::game_session::initial_sim_config(&config);
+        let sim_config = crate::game_session::initial_sim_config(&config)?;
         // Transfer the sole prepared overlay lease into the direct loop. A
         // later RPC replay may replace it before resolving a different archive.
         let outcome = Box::pin(run_mission(
@@ -476,7 +476,7 @@ async fn run_rust_game_active(
                 mission_idx: 1,
                 location,
                 rng_seed: 0,
-                sim_config: crate::game_session::initial_sim_config(&config),
+                sim_config: crate::game_session::initial_sim_config(&config)?,
             },
             request,
         ))
@@ -509,7 +509,7 @@ async fn run_rust_game_active(
                 mission_idx: 0,
                 location: MissionLocation::Sherwood,
                 rng_seed: 0,
-                sim_config: crate::game_session::initial_sim_config(&config),
+                sim_config: crate::game_session::initial_sim_config(&config)?,
             },
             request,
         ))
@@ -1145,7 +1145,7 @@ async fn run_main_menu(
                         }
                         continue;
                     };
-                    let sim_config = crate::game_session::initial_sim_config(&menu.config);
+                    let sim_config = crate::game_session::initial_sim_config(&menu.config)?;
                     campaign = menu
                         .launch_mission(&mut callbacks, campaign, idx, location, sim_config)
                         .await?;
@@ -1207,7 +1207,7 @@ async fn run_main_menu(
                     }
                     continue;
                 };
-                let mut sim_config = crate::game_session::initial_sim_config(&menu.config);
+                let mut sim_config = crate::game_session::initial_sim_config(&menu.config)?;
                 let native = robin_engine::level_data::native_mission_source_with_files(
                     &mission,
                     &robin_engine::sbfile::SbFile::snapshot_legacy_file_system(),
@@ -1313,7 +1313,7 @@ async fn run_rust_game_headless_active(
     } else {
         let request = prepare_direct_custom_mission_args(request, &profiles, &application_context)?;
         // After admission: a mounted archive can supply a hackable level.
-        let initial_sim_config = crate::game_session::initial_sim_config(&config);
+        let initial_sim_config = crate::game_session::initial_sim_config(&config)?;
         let launch = if let Some((idx, location)) = force_mission_launch(
             &mut campaign,
             &mut profiles,

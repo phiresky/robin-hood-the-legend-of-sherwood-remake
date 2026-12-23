@@ -18,6 +18,7 @@ pub fn setup_data_dir(
     files: &SbFileSystem,
 ) -> Result<(), InitError> {
     let data_dir = configured_data_dir(data_dir_override, std::env::var("ROBINHOOD_DATA_DIR").ok());
+    let explicit = data_dir.is_some();
     let selected = if let Some(data_dir) = data_dir {
         tracing::info!("using primary datadir {}", data_dir);
         install_primary_data_dir(files, data_dir.clone())?;
@@ -51,6 +52,14 @@ pub fn setup_data_dir(
         return Err(InitError::DataDirectoryMissing {
             cwd,
             gog_store_url: crate::datadir_locator::GOG_STORE_URL,
+        });
+    }
+
+    // Check the base before mounting overlays. An editable export can contain
+    // Data/Levels and characters but lacks the shared sprite bank.
+    if explicit && !crate::datadir_locator::is_valid_install_dir(&selected) {
+        return Err(InitError::DataDirectoryIncomplete {
+            path: selected.display().to_string(),
         });
     }
 
@@ -106,4 +115,18 @@ fn invalid_explicit_datadir_reports_the_selected_path_and_recovery() {
     assert!(
         matches!(&error, InitError::DataDirectoryMissing { cwd, .. } if cwd == &empty.display().to_string())
     );
+}
+
+#[cfg(test)]
+#[test]
+fn explicit_editable_export_needs_a_playable_base() {
+    let root = tempfile::tempdir().unwrap();
+    let files = SbFileSystem::new(std::sync::Arc::new(robin_util::asset_fs::AssetVfs::new()));
+    std::fs::create_dir_all(root.path().join("Data/Levels")).unwrap();
+    let error = setup_data_dir(Some(root.path()), Some(root.path()), &files).unwrap_err();
+    assert!(matches!(error, InitError::DataDirectoryIncomplete { .. }));
+    let message = error.to_string();
+    assert!(message.contains(&root.path().display().to_string()));
+    assert!(message.contains("Data/robinhood.bks"));
+    assert!(message.contains("Data/datadir.bin"));
 }

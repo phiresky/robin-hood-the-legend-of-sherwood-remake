@@ -868,29 +868,28 @@ impl MissionLoadError {
 
 pub(crate) fn initial_sim_config(
     config: &crate::main_entry::LaunchConfig,
-) -> engine_api::SimConfig {
+) -> Result<engine_api::SimConfig, MissionError> {
     let mut sim_config = config.global_options.sim_config();
     sim_config.golden_eye |= config.cli.goldeneye;
     if config.capture.map_output.is_some() {
         sim_config.fog_of_war = config.capture.fog_of_war;
     }
-    if config.cli.mission.as_deref().is_some_and(|mission| {
+    if let Some(mission) = config.cli.mission.as_deref() {
         let files = config
             .global_options
             .preparation_files()
-            .expect("mission launch requires application resource preparation");
-        let path = robin_engine::level_data::hackable_level_descriptor_path(mission);
-        files
-            .try_exists(&path)
-            .unwrap_or_else(|error| panic!("cannot inspect level descriptor {path:?}: {error:?}"))
-            && robin_engine::level_data::native_mission_source_with_files(mission, files)
-                .unwrap_or_else(|error| panic!("native mission configuration: {error}"))
-                .is_none()
-    }) {
-        // Geometry sandboxes omit scripts; explicit source-backed exports retain the chosen script policy.
-        sim_config.script_enabled = false;
+            .map_err(MissionError::application)?;
+        // Geometry sandboxes omit scripts. Source-backed missions retain the
+        // chosen script policy. Invalid descriptors must fail before launch.
+        if let Some(level) =
+            robin_engine::level_data::hackable_descriptor_with_files(mission, files)
+                .map_err(MissionError::asset)?
+            && level.native_mission.is_none()
+        {
+            sim_config.script_enabled = false;
+        }
     }
-    sim_config
+    Ok(sim_config)
 }
 
 /// Loading feedback borrows presentation devices; it never owns mission state.
@@ -2496,15 +2495,26 @@ mod tests {
             )
             .unwrap();
         config.cli.mission = Some("LocalSandbox".into());
-        assert!(!initial_sim_config(&config).script_enabled);
+        assert!(!initial_sim_config(&config).unwrap().script_enabled);
+        std::fs::write(
+            levels.join("KingsReturn.level.json"),
+            include_bytes!("../../../../mods/intro_duel/Data/Levels/KingsReturn.level.json"),
+        )
+        .unwrap();
+        config.cli.mission = Some("KingsReturn".into());
+        assert!(initial_sim_config(&config).unwrap().script_enabled);
+        std::fs::write(levels.join("Bad.level.json"), br#"{"unknown_field":true}"#).unwrap();
+        config.cli.mission = Some("Bad".into());
+        let error = initial_sim_config(&config).unwrap_err().to_string();
+        assert!(error.contains("Bad.level.json"), "{error}");
         config.cli.mission = Some("ScriptedMission".into());
-        assert!(initial_sim_config(&config).script_enabled);
+        assert!(initial_sim_config(&config).unwrap().script_enabled);
     }
 
     #[test]
     fn missions_and_map_exports_default_unfogged_and_allow_explicit_opt_in() {
         let ordinary = crate::main_entry::LaunchConfig::default();
-        assert!(!initial_sim_config(&ordinary).fog_of_war);
+        assert!(!initial_sim_config(&ordinary).unwrap().fog_of_war);
 
         let unfogged_export = crate::main_entry::MissionStartCapture {
             map_output: Some("map.png".into()),
@@ -2516,10 +2526,10 @@ mod tests {
         };
         let unfogged_export =
             crate::main_entry::LaunchConfig::default().with_mission_start_capture(unfogged_export);
-        assert!(!initial_sim_config(&unfogged_export).fog_of_war);
+        assert!(!initial_sim_config(&unfogged_export).unwrap().fog_of_war);
 
         let fogged_export =
             crate::main_entry::LaunchConfig::default().with_mission_start_capture(fogged_export);
-        assert!(initial_sim_config(&fogged_export).fog_of_war);
+        assert!(initial_sim_config(&fogged_export).unwrap().fog_of_war);
     }
 }

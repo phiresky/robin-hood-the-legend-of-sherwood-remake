@@ -539,10 +539,9 @@ async fn run_session_body(
         };
     }
     let mut authoritative_rng_seed = 0;
-    let mut authoritative_sim_config = match setup::launch_sim_config(
-        setup::initial_sim_config(&session_args.config),
-        &session_args,
-    ) {
+    let mut authoritative_sim_config = match setup::initial_sim_config(&session_args.config)
+        .and_then(|config| setup::launch_sim_config(config, &session_args))
+    {
         Ok(config) => config,
         Err(error) => {
             return SessionOutcome {
