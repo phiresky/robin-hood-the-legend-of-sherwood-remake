@@ -59,8 +59,84 @@ fn explicit_datadir_precedes_environment_without_hiding_an_empty_override() {
     );
 }
 
-/// Admit a direct `--custom-mission` archive before profile selection. Returns
-/// the launch unchanged when it names no custom mission.
+/// A forced mission may supply a loose or overlay level without a campaign
+/// profile. Reject a missing basename before synthesizing a profile and trying
+/// to load an unrelated, guessed proto-level.
+fn check_direct_mission(
+    name: &str,
+    profiles: &engine_profiles::ProfileManager,
+    files: &SbFileSystem,
+    directory: &str,
+) -> Result<(), crate::main_entry::LaunchError> {
+    use crate::main_entry::LaunchError;
+    if profiles
+        .missions
+        .iter()
+        .any(|m| m.mission_filename.eq_ignore_ascii_case(name))
+    {
+        return Ok(());
+    }
+    for path in [
+        robin_engine::level_data::hackable_level_descriptor_path(name),
+        format!("{directory}/{name}.rhm"),
+    ] {
+        if files
+            .try_exists(&path)
+            .map_err(|status| LaunchError::content(format!("probe {path}: {status}")))?
+        {
+            return Ok(());
+        }
+    }
+    let prefix = name.to_ascii_lowercase();
+    let matches: Vec<_> = profiles
+        .missions
+        .iter()
+        .map(|m| m.mission_filename.as_str())
+        .filter(|candidate| candidate.to_ascii_lowercase().starts_with(&prefix))
+        .collect();
+    let hint = if matches.is_empty() {
+        "Check the selected data directory and installed mods.".to_owned()
+    } else {
+        format!(
+            "Use an exact mission name. Matching missions: {}",
+            matches.join(", ")
+        )
+    };
+    Err(LaunchError::arguments(format!(
+        "Unknown --mission `{name}`. {hint}"
+    )))
+}
+
+#[test]
+fn direct_mission_rejects_ambiguous_prefix_but_accepts_unlisted_levels() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = SbFileSystem::new(std::sync::Arc::new(robin_util::asset_fs::AssetVfs::new()));
+    files
+        .set_primary_path(dir.path().to_str().unwrap())
+        .unwrap();
+    let mut profiles = engine_profiles::ProfileManager::default();
+    for name in ["Emb01_FoA_EC", "Emb02_FoC_MK", "H01_Lin_VL"] {
+        profiles.missions.push(engine_profiles::MissionProfile {
+            mission_filename: name.to_owned(),
+            ..Default::default()
+        });
+    }
+    let check = |name| check_direct_mission(name, &profiles, &files, "CustomLevels");
+    let error = check("emb").unwrap_err();
+    assert!(error.is_launch_choice_error());
+    assert!(error.to_string().contains("Emb01_FoA_EC, Emb02_FoC_MK"));
+    assert!(!error.to_string().contains("H01_Lin_VL"));
+    check("emb01_foa_ec").unwrap();
+    assert!(check("CastDrill").is_err());
+    std::fs::create_dir(dir.path().join("CustomLevels")).unwrap();
+    std::fs::write(dir.path().join("CustomLevels/Loose.rhm"), b"level").unwrap();
+    std::fs::create_dir_all(dir.path().join("Data/Levels")).unwrap();
+    std::fs::write(dir.path().join("Data/Levels/CastDrill.level.json"), b"{}").unwrap();
+    check("Loose").unwrap();
+    check("CastDrill").unwrap();
+}
+
+/// Admit a direct mission or custom archive before profile selection.
 pub fn prepare_direct_custom_mission_args(
     request: MissionRequest,
     profiles: &engine_profiles::ProfileManager,
@@ -68,6 +144,21 @@ pub fn prepare_direct_custom_mission_args(
 ) -> Result<MissionRequest, crate::main_entry::LaunchError> {
     use crate::main_entry::LaunchError;
     let Some(archive) = request.content.custom_mission.as_deref() else {
+        if let Some(name) = request.config.cli.mission.as_deref()
+            && !application_context
+                .shipping()
+                .map_err(LaunchError::application)?
+                .is_some_and(|data| data.has_mission(name))
+        {
+            check_direct_mission(
+                name,
+                profiles,
+                application_context
+                    .preparation_files()
+                    .map_err(LaunchError::application)?,
+                &application_context.options().level_directory,
+            )?;
+        }
         return Ok(request);
     };
     let cli = &request.config.cli;

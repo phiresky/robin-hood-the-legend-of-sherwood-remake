@@ -98,6 +98,11 @@ impl LaunchError {
         matches!(self.0, LaunchErrorKind::RequiresFullGame(_))
     }
 
+    /// Invalid launch arguments and edition mismatches are usage errors.
+    pub fn is_launch_choice_error(&self) -> bool {
+        self.requires_full_game() || matches!(self.0, LaunchErrorKind::Arguments(_))
+    }
+
     pub(crate) fn application(message: impl Into<Text>) -> Self {
         Self(LaunchErrorKind::Application(message.into()))
     }

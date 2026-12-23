@@ -107,6 +107,10 @@ fn run_native(args: robin_rs::main_entry::CliArgs) -> i32 {
             tracing::info!("Game data selection cancelled; exiting.");
             return 0;
         }
+        Err(e @ robin_rs::main_entry::InitError::DataDirectoryIncomplete { .. }) => {
+            tracing::error!("{e}");
+            return 2;
+        }
         Err(e) => {
             tracing::error!("{}", e);
             robin_rs::bug_report::capture_failure(
@@ -132,7 +136,7 @@ fn run_native(args: robin_rs::main_entry::CliArgs) -> i32 {
                     campaign, profiles, shipping, &args,
                 )) {
                     Ok(code) => code,
-                    Err(e) if e.requires_full_game() => {
+                    Err(e) if e.is_launch_choice_error() => {
                         tracing::error!("{e}");
                         2
                     }
@@ -173,7 +177,7 @@ fn run_native(args: robin_rs::main_entry::CliArgs) -> i32 {
             .await
             {
                 Ok(code) => code,
-                Err(e) if e.requires_full_game() => {
+                Err(e) if e.is_launch_choice_error() => {
                     tracing::error!("{e}");
                     2
                 }
