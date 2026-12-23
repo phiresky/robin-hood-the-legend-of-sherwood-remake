@@ -5,7 +5,7 @@ import type { RobinRpc } from './replay.js';
 
 export type BuildSelection = {
     readonly short: string;
-    readonly source: 'latest' | 'replay' | 'multiplayer';
+    readonly source: 'latest' | 'full' | 'replay' | 'multiplayer';
     readonly buildBase?: string;
 };
 
@@ -37,7 +37,7 @@ export type BootDependencies = {
     readonly loadManifest: (base: string, ticket: VerifiedBrowserJoinTicket, signal: AbortSignal) => Promise<MultiplayerBuildManifest>;
     readonly loadRuntime: (base: string, compressed: boolean, latest: boolean, signal: AbortSignal) => Promise<RobinWasmModule>;
     readonly prepareContent: (ticket: VerifiedBrowserJoinTicket, manifest: MultiplayerBuildManifest, signal: AbortSignal) => Promise<PreparedMultiplayerContent>;
-    /** Loads the Demo datadir generation pinned by the selected build. */
+    /** Loads the selected build's Demo or Full content. */
     readonly loadDefaultContent: (base: string, build: BuildSelection, signal: AbortSignal) => Promise<BootContent>;
     readonly preloadLocalAssets: (wasm: RobinWasmModule, assets: PreparedMultiplayerContent['assets']) => void;
     readonly preloadShippingFiles: (wasm: RobinWasmModule, files: PreparedMultiplayerContent['shippingFiles']) => void;

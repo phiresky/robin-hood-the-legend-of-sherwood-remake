@@ -1,4 +1,4 @@
-import { fullGameContentBuild } from './mission-launch.ts';
+import { fullGameContentBuild, missionRuntime } from './mission-launch.ts';
 import { installCursorMode } from './cursor-mode.js';
 import { installDiagnostics } from './diagnostics.js';
 import { requestFullContentFolder } from './content-picker.js';
@@ -117,6 +117,7 @@ const progressDetail = (loaded: number, total: number): string =>
 type BuildManifest = {
     readonly commit?: unknown;
     readonly short?: unknown;
+    readonly multiplayerContent?: { readonly full?: { readonly manifestSha256?: unknown } | null };
 };
 
 const pageParams = new URLSearchParams(window.location.search);
@@ -281,7 +282,9 @@ async function resolveBuild(
     if (!HASH_RE.test(short)) {
         throw new Error(`latest.json did not contain a valid git hash: ${short}`);
     }
-    return { short, source: 'latest' };
+    const selected = missionRuntime(short, latest.multiplayerContent?.full?.manifestSha256,
+        pageParams.get('edition'), Boolean(pageParams.get('replay')));
+    return { short: selected, source: selected === short ? 'latest' : 'full' };
 }
 
 async function prepareBrowserJoin(code: string | undefined, signal: AbortSignal): Promise<BrowserJoinContext | undefined> {
