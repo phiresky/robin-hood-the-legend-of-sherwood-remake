@@ -72,7 +72,8 @@ contact=../contact
 motion=../motion
 aligned=../aligned
 detail=../detail
-final=../recovery
+recovery=../recovery
+final=../fluid
 python "$tools/refine_cast.py" "${banks[@]}" --prior "$run" \
   --models "$run/models" --root "$second"
 python "$tools/inventory.py" --root "$second"
@@ -109,7 +110,10 @@ python "$tools/contact_cast.py" "${banks[@]}" --prior "$ladder" --root "$contact
 python "$tools/motion_cast.py" "${banks[@]}" --prior "$contact" --root "$motion"
 python "$tools/motion_seams.py" "${banks[@]}" --prior "$motion" --root "$aligned"
 python "$tools/motion_detail.py" "${banks[@]}" --prior "$aligned" --root "$detail"
-python "$tools/motion_recovery.py" "${banks[@]}" --prior "$detail" --root "$final"
+python "$tools/motion_recovery.py" "${banks[@]}" --prior "$detail" --root "$recovery"
+PYTHONPATH="$tools/../../.." python -m scripts.sprite_trace.campaign.temporal_audit \
+  "$recovery/models" "$recovery/temporal.csv" "${banks[@]}"
+python "$tools/motion_fluid.py" "${banks[@]}" --prior "$recovery" --root "$final"
 ```
 
 A mesh changes every pose. The geometry review re-renders all clips on
@@ -157,6 +161,25 @@ rise. During net pickup the net is a separate object. Inspect the reach
 and the equipment in the other hand. For overhead catches, check the
 forearm turn at the contact key as well as the blade direction.
 
+The last pass reads the preceding temporal audit. Joint steps over
+150 degrees trigger a check for axial twist. The solver counterrotates
+the child bone to keep the palm and grip still, and leaves the first and
+last keys fixed during twist balancing. Some fast direction changes remain
+because the arm itself travels through the arc.
+
+A large displacement at a transition can represent a jump or a ladder
+coordinate change. The entry solver compares the silhouettes at their
+actual anchors across all 16 facings before borrowing a neighboring pose.
+Check the second key too. For a repeated drawing, blending can prevent
+shifting a pop to the next frame. The soldier shield, staff, loop and
+ankle adjustments also use character-specific traces.
+
+The wedding gown uses the uncorrected 4096-pixel atlas as input. The
+material pass masks the head and hands, brightens low-chroma fabric and
+stores a lossless PNG. It rebakes all actions and checks that every mask
+score and offset measurement agrees with the preceding motion fit.
+The larger GLB includes that texture. Apply the correction only once.
+
 ## Inspect enlarged frames
 
 Generate the comparison files alongside the final inventory. These commands
@@ -166,7 +189,7 @@ use the first accepted pass as the baseline for both tools. Keep the
 ```bash
 python "$tools/compare_passes.py" "${banks[@]}" --prior "$run" --root "$final"
 python "$tools/inventory.py" --root "$final" --baseline "$run/after"
-python "$tools/compare_passes.py" "${banks[@]}" --changes --prior "$detail" \
+python "$tools/compare_passes.py" "${banks[@]}" --changes --prior "$recovery" \
   --root "$final" --base "$run/base"
 ```
 

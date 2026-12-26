@@ -138,3 +138,37 @@ class RecoveryTest(unittest.TestCase):
             atol=1e-6,
         )
         np.testing.assert_allclose(parent[[0, -1]], initial.as_quat()[[0, -1]])
+
+
+class FluidTest(unittest.TestCase):
+    def test_arm_twist_keeps_hand_position_and_orientation(self):
+        from types import SimpleNamespace
+
+        from scipy.spatial.transform import Rotation
+
+        from motion_fluid import balance, peak
+
+        keys = ["LeftArm", "LeftForeArm", "LeftHand"]
+        skeleton = SimpleNamespace(
+            names=dict(zip(keys, range(3), strict=True)),
+            nodes=[SimpleNamespace(translation=[0, 1, 0]) for _ in keys],
+        )
+        tracks = {(name, "rotation"): Rotation.identity(4).as_quat() for name in keys}
+        tracks["LeftArm", "rotation"][1] = Rotation.from_rotvec([0, 3.1, 0]).as_quat()
+
+        def wrist():
+            a, b, c = [Rotation.from_quat(tracks[key, "rotation"]) for key in keys]
+            return a.apply([0, 1, 0]) + (a * b).apply([0, 1, 0]), (
+                a * b * c
+            ).as_matrix()
+
+        position, rotation = wrist()
+        balance(skeleton, tracks, 3)
+        self.assertLess(peak(tracks, keys, 3), 145)
+        after, orientation = wrist()
+        np.testing.assert_allclose(after, position, atol=1e-6)
+        np.testing.assert_allclose(orientation, rotation, atol=1e-6)
+        for q in tracks.values():
+            np.testing.assert_allclose(
+                q[[0, 2]], Rotation.identity(2).as_quat(), atol=1e-6
+            )

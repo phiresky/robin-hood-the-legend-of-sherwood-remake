@@ -228,12 +228,12 @@ def _sword(bank, clip, actor, tracks, original):
     _ease_roll(actor, tracks)
 
 
-def _ease_roll(actor, tracks):
+def _ease_roll(actor, tracks, sides=("Right", "Left")):
     """Redistribute roll along the arm while locking elbow, wrist and palm."""
     angles = np.deg2rad(np.arange(-72, 73, 18))
     u, v = np.meshgrid(angles, angles)
     neutral = u.size // 2
-    for side in ("Right", "Left"):
+    for side in sides:
         keys = [side + b for b in ("Arm", "ForeArm", "Hand")]
         q = [tracks[key, "rotation"][:-1] for key in keys]
 

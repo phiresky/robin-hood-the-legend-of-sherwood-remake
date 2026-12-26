@@ -90,6 +90,10 @@ def review(bank, models, root, force=None, prefix="fit"):
             # Favor readable silhouettes and long implements. Decide on a
             # whole clip so frames never oscillate between two unrelated fits.
             keep = j >= i - 0.012 and (j - i) + 0.008 * (e - f) + 0.003 * (m - n) >= 0
+            # Motion changes can alter the outline of a sleeve while leaving
+            # the hand fixed. Bound the loss in overlap and both edge scores.
+            if prefix == "fluid":
+                keep |= j >= i - 0.005 and f <= e + 0.12 and n <= m + 0.3
             # A subpixel shaft can improve contact even if its raster lands
             # one pixel beside the original. Limit the tolerance to extraction.
             if prefix == "motion" and action.startswith("ExtractingArrow"):
