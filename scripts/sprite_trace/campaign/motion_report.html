@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign motion review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b1c;color:#e3ebe5;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1220px,94%);margin:3em auto}header,.bar,footer{display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+h1{font:normal clamp(30px,5vw,53px) Georgia,serif;margin:0 auto 0 0}a{color:#8edfcf;text-underline-offset:4px}p,label{color:#afc4bb}
+label{display:grid;gap:5px;font-size:14px}select,input,button{background:#203333;border:1px solid #45655d;border-radius:6px;color:inherit;padding:.65em;font:16px system-ui}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:.75em;text-align:left;border-bottom:1px solid #2b4140}th{color:#b4cabb;font-weight:500}td:nth-child(4){color:#f7d596}tr:hover{background:#182828}
+footer{margin-top:1.4em}#total{margin-right:auto}#help{max-width:85ch;min-height:3em}
+</style>
+<main>
+<header><h1>Campaign motion review</h1><a href="inventory.html">Inventory</a><a href="compare.html">Compare</a><a href="weapons.csv">Weapons CSV</a><a href="temporal.csv">Timing CSV</a></header>
+<p>Choose a measurement to rank clips. Open a frame to compare the original sprite with both renders. Large differences are clues for visual review.</p>
+<div class="bar">
+<label>Measurement<select id="metric"></select></label>
+<label>Character<select id="bank"><option value="">All characters</option></select></label>
+<label>Find action<input type="search" id="search" placeholder="e.g. WalkingSword"></label>
+</div>
+<p id="help"></p>
+<div class="scroll"><table><thead><tr><th>Character</th><th>Action</th><th>Part</th><th>Value</th><th>Compare</th><th>Neighbor</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer><span id="total" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const metrics={
+ worst_gap_px:['Weapon tip gap',' px','Largest distance from an exposed weapon endpoint to the nearest sprite pixel. Body overlap can hide errors.'],
+ worst_angle_deg:['Weapon direction','°','Largest angle to a nearby thin contour. A limb can be mistaken for a blade. Check neighboring facings.'],
+ grip_gap_px:['Grip gap',' px','Largest palm distance to an estimated handle. Likely stowed equipment and loose arrows are excluded.'],
+ drift_px:['Foot movement',' px','Largest movement between low toe or hoof positions after accounting for travel. Look for an intended step or swing before adjusting.'],
+ max_deg:['Joint turn','°','Largest local joint rotation between consecutive keys. The link opens the first key of that movement.'],
+ loop_relative_px:['Loop boundary',' px','Largest marker displacement relative to the hips across a loop boundary.'],
+ entry_relative_px:['Transition entry',' px','Largest marker displacement relative to the hips from a known previous pose.'],
+ exit_relative_px:['Transition exit',' px','Largest marker displacement relative to the hips into a known next pose.'],
+ overlap:['Silhouette overlap','%','Lowest average foreground overlap first. The comparison opens the weakest frame and facing for each clip.']
+};
+const byId=id=>document.getElementById(id);
+const metric=byId('metric'),bank=byId('bank'),search=byId('search'),rows=byId('rows');
+for(const [k,v] of Object.entries(metrics)) metric.add(new Option(v[0],k));
+for(const b of [...new Set(data.map(r=>r[0]))].sort()) bank.add(new Option(b,b));
+let page=0;
+function link(cell,text,b,a,frame,direction){
+ const l=document.createElement('a');l.href='compare.html?'+new URLSearchParams({bank:b,clip:a,frame,direction});
+ l.textContent=text;cell.append(l);
+}
+function display(){
+ const k=metric.value, query=search.value.toLowerCase(), size=50;
+ const filtered=data.filter(([b,a,m])=>m[k]&&(!bank.value||b===bank.value)&&a.toLowerCase().includes(query));
+ filtered.sort((a,b)=>(a[2][k][0]-b[2][k][0])*(k==='overlap'?1:-1));
+ byId('help').textContent=metrics[k][2];rows.replaceChildren();
+ for(const [b,a,m,previous,following,last] of filtered.slice(page*size,(page+1)*size)){
+  const [v,part,f,d]=m[k], row=rows.insertRow();
+  for(const s of [b,a,part,v.toFixed(2)+metrics[k][1]])row.insertCell().textContent=s;
+  link(row.insertCell(),'Frame '+f+' · view '+d,b,a,f,d);
+  const neighbor=k.startsWith('entry')?previous:k.startsWith('exit')?following:null;
+  const cell=row.insertCell();if(neighbor)link(cell,neighbor,b,neighbor,k.startsWith('entry')?last:0,d);
+ }
+ byId('total').textContent=filtered.length+' clips · page '+(page+1)+' of '+Math.max(1,Math.ceil(filtered.length/size));
+ byId('prev').disabled=!page;byId('next').disabled=(page+1)*size>=filtered.length;
+}
+for(const input of [metric,bank,search])input.oninput=()=>{page=0;display()};
+byId('prev').onclick=()=>{page--;display()};byId('next').onclick=()=>{page++;display()};display();
+</script></html>

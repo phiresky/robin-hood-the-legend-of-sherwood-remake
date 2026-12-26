@@ -31,7 +31,7 @@ def reactions(bank, actions):
     return only, hook, ()
 
 
-def run_pass(bank, prior, root, prefix, select):
+def run_pass(bank, prior, root, prefix, select, *, prepare=None):
     if prior.resolve() == root.resolve():
         raise ValueError("Use a fresh output directory")
     models = prior / "models"
@@ -56,6 +56,11 @@ def run_pass(bank, prior, root, prefix, select):
     }
     only, hook, references = select(bank, actions)
     candidate = root / "candidate" / filename
+    if only and prepare is not None:
+        prepared = root / "prepared"
+        prepared.mkdir(exist_ok=True)
+        prepare(bank, models / filename, prepared / filename)
+        models = prepared
     if only:
         refit(
             models / filename,
@@ -76,7 +81,16 @@ def run_pass(bank, prior, root, prefix, select):
     }:
         if (
             name.startswith(
-                ("fit-", "refined-", "mesh-", "polished-", "paired-", "revisit-")
+                (
+                    "fit-",
+                    "refined-",
+                    "mesh-",
+                    "polished-",
+                    "paired-",
+                    "revisit-",
+                    "contact-",
+                    "motion-",
+                )
             )
             and not (images / name).exists()
         ):

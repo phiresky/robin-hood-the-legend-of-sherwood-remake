@@ -68,7 +68,9 @@ geometry=../geometry
 polish=../polish
 paired=../fidelity
 ladder=../revisit
-final=../contact
+contact=../contact
+motion=../motion
+final=../aligned
 python "$tools/refine_cast.py" "${banks[@]}" --prior "$run" \
   --models "$run/models" --root "$second"
 python "$tools/inventory.py" --root "$second"
@@ -101,7 +103,9 @@ python "$tools/polish_cast.py" "${banks[@]}" --prior "$second" \
 python "$tools/finish_cast.py" "${banks[@]}" --prior "$polish" --root "$paired"
 python "$tools/revisit_cast.py" "${banks[@]}" --prior "$paired" \
   --baseline "$run" --root "$ladder"
-python "$tools/contact_cast.py" "${banks[@]}" --prior "$ladder" --root "$final"
+python "$tools/contact_cast.py" "${banks[@]}" --prior "$ladder" --root "$contact"
+python "$tools/motion_cast.py" "${banks[@]}" --prior "$contact" --root "$motion"
+python "$tools/motion_seams.py" "${banks[@]}" --prior "$motion" --root "$final"
 ```
 
 A mesh changes every pose. The geometry review re-renders all clips on
@@ -122,6 +126,19 @@ lookout pivot, Robin's airborne staff pose and the waking crouch. Inspect
 the feet and weapon tips from opposite facings. When the character wakes,
 the fit preserves both hand positions so any held equipment stays in place.
 
+The motion pass reconstructs Scatlock’s axe, Robin’s rolls and shoulder
+actions, guard polearms, bows, crossbows and the two-handed guard stance.
+It adds a rigid arrow hidden outside extraction clips. The tip follows the
+wound, then the hand and finally a release trajectory. Fletching positions
+are estimates where clothing obscures the shaft. Mounted knights and the
+single-pose MerryManStaff bow extraction skip this fit.
+
+The foot solver uses the distance at the destination key when estimating
+movement during ground contact. It can trade a small amount of silhouette
+overlap for steadier steps. The seam pass uses the accepted idle keys in
+transitions only where the source frame and origin offsets match across
+every facing. Run it after the motion pass so it can read the fitted idle.
+
 ## Inspect enlarged frames
 
 Generate the comparison files alongside the final inventory. These commands
@@ -140,6 +157,28 @@ overlay shows missing pixels in orange and excess pixels in blue. The
 original carry sprites sometimes omit pixels behind the carrier. Preserve
 the full mesh in these cases. Also check the GLB in motion in the offline
 3D viewer, especially rapid swings, grip changes and the cape drop.
+
+### Check motion and equipment
+
+From `output/cast`, generate both audits and an offline page with links
+to the enlarged comparisons. Use the same bank list for each report.
+
+```bash
+PYTHONPATH="$tools/../../.." python -m scripts.sprite_trace.campaign.temporal_audit \
+  "$final/models" "$final/temporal.csv" "${banks[@]}"
+python "$tools/weapon_audit.py" --models "$final/models" \
+  --viewer CastViewer/assets --data "$CAST_DATA" --jobs 3 \
+  --output "$final/weapons.csv" "${banks[@]}"
+python "$tools/motion_report.py" "$final"
+```
+
+Open `motion.html`. The table shows each clip’s worst measurement for
+the selected metric. Check the preceding and following keys before editing.
+The joint and foot checks measure motion between keys. A low swinging foot
+can register as a slide. A weapon tip can overlap an unrelated limb, and
+the nearest thin contour can belong to another object. Missing measurements
+indicate insufficient evidence. The weapon CSV keeps individual pose records
+and marks possible stows, flying arrows and frames without a visible prop.
 
 For the final package use the original base and the last accepted patch.
 Pass `$final/models` to the GLB coverage and native conversion tools.

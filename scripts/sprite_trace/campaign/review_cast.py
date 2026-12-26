@@ -90,6 +90,24 @@ def review(bank, models, root, force=None, prefix="fit"):
             # Favor readable silhouettes and long implements. Decide on a
             # whole clip so frames never oscillate between two unrelated fits.
             keep = j >= i - 0.012 and (j - i) + 0.008 * (e - f) + 0.003 * (m - n) >= 0
+            # A subpixel shaft can improve contact even if its raster lands
+            # one pixel beside the original. Limit the tolerance to extraction.
+            if prefix == "motion" and action.startswith("ExtractingArrow"):
+                keep |= j >= i - 0.003 and f <= e + 0.2 and n <= m + 0.5
+            # A planted stride can lose a fraction of a silhouette pixel
+            # while the foot stops sliding. Bound both edge regressions.
+            if (
+                prefix == "motion"
+                and action in {"WalkingUpright", "RunningUpright", "WalkingCrouched"}
+                and bank != "Scatlock"
+            ):
+                keep |= j >= i - 0.003 and f <= e + 0.12 and n <= m + 0.35
+            if prefix == "motion" and bank.startswith("Archer"):
+                from motion_turn import ACTIONS
+
+                # Prefer the continuous elbow path over a near half-turn.
+                if action in ACTIONS:
+                    keep |= j >= i - 0.004 and n <= m + 0.1
             # Tuck reaches through his robe in these two fits. A projected
             # weapon alone cannot detect that collision.
             if (
