@@ -76,25 +76,19 @@ def run_pass(bank, prior, root, prefix, select, *, prepare=None):
     images = rendered / "frames"
     images.mkdir(exist_ok=True)
     manifest = json.loads((rendered / "manifest.json").read_bytes())
+    inherit_frames(base / "frames", images, manifest)
+
+
+def inherit_frames(previous, images, manifest):
+    """Reuse every prior patch image still referenced, regardless of pass name."""
     for name in {
         f["file"] for row in manifest["profiles"][0]["rows"] for f in row["frames"]
     }:
-        if (
-            name.startswith(
-                (
-                    "fit-",
-                    "refined-",
-                    "mesh-",
-                    "polished-",
-                    "paired-",
-                    "revisit-",
-                    "contact-",
-                    "motion-",
-                )
-            )
-            and not (images / name).exists()
-        ):
-            os.link(base / "frames" / name, images / name)
+        if Path(name).name != name or name in ("", ".", ".."):
+            raise ValueError(f"Expected a frame filename, got {name!r}")
+        source = previous / name
+        if not (images / name).exists() and source.is_file():
+            os.link(source, images / name)
 
 
 if __name__ == "__main__":

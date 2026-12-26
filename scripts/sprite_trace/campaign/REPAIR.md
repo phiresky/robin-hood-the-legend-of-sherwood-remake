@@ -70,7 +70,8 @@ paired=../fidelity
 ladder=../revisit
 contact=../contact
 motion=../motion
-final=../aligned
+aligned=../aligned
+final=../detail
 python "$tools/refine_cast.py" "${banks[@]}" --prior "$run" \
   --models "$run/models" --root "$second"
 python "$tools/inventory.py" --root "$second"
@@ -105,7 +106,8 @@ python "$tools/revisit_cast.py" "${banks[@]}" --prior "$paired" \
   --baseline "$run" --root "$ladder"
 python "$tools/contact_cast.py" "${banks[@]}" --prior "$ladder" --root "$contact"
 python "$tools/motion_cast.py" "${banks[@]}" --prior "$contact" --root "$motion"
-python "$tools/motion_seams.py" "${banks[@]}" --prior "$motion" --root "$final"
+python "$tools/motion_seams.py" "${banks[@]}" --prior "$motion" --root "$aligned"
+python "$tools/motion_detail.py" "${banks[@]}" --prior "$aligned" --root "$final"
 ```
 
 A mesh changes every pose. The geometry review re-renders all clips on
@@ -139,6 +141,12 @@ overlap for steadier steps. The seam pass uses the accepted idle keys in
 transitions only where the source frame and origin offsets match across
 every facing. Run it after the motion pass so it can read the fitted idle.
 
+The detail pass refits high and level bow aim, arrow extraction, Guisbourne’s
+sword and recovery poses, soldier alert gestures and execution strikes.
+It reuses Robin's extraction arrow for nocking and shooting. Check that the
+arrow disappears after release and that neither bowstring end separates
+from the bow when the draw hand moves.
+
 ## Inspect enlarged frames
 
 Generate the comparison files alongside the final inventory. These commands
@@ -148,7 +156,14 @@ use the first accepted pass as the baseline for both tools. Keep the
 ```bash
 python "$tools/compare_passes.py" "${banks[@]}" --prior "$run" --root "$final"
 python "$tools/inventory.py" --root "$final" --baseline "$run/after"
+python "$tools/compare_passes.py" "${banks[@]}" --changes --prior "$aligned" \
+  --root "$final" --base "$run/base"
 ```
+
+Open `changes/compare.html` to see only the accepted edits from the last
+pass. Its middle panel uses the immediately preceding fit. The full
+`compare.html` keeps the first accepted fit in that panel. The base path
+supplies unchanged images that neither patch contains.
 
 In the inventory enable **Open enlarged sprite comparisons** and click a
 frame grid cell. Drag horizontally to turn, step with the arrow keys, or

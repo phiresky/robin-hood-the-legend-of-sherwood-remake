@@ -43,3 +43,49 @@ class MotionTest(unittest.TestCase):
             "WaitingHidden",
         }
         self.assertEqual(select("Archer00", actions)[0], actions - {"WaitingHidden"})
+
+
+class InheritanceTest(unittest.TestCase):
+    def test_patch_preserves_new_names_and_never_replaces_fresh_renders(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from finish_cast import inherit_frames
+
+        with TemporaryDirectory() as root:
+            prior, current = Path(root) / "prior", Path(root) / "current"
+            prior.mkdir()
+            current.mkdir()
+            names = ["seam-1.png", "new-pass-7.png", "base.png"]
+            for name in names[:2]:
+                (prior / name).write_bytes(b"old")
+            (current / names[1]).write_bytes(b"new")
+            row = {"frames": [{"file": name} for name in names]}
+            manifest = {"profiles": [{"rows": [row, row]}]}
+            inherit_frames(prior, current, manifest)
+            self.assertTrue((current / names[0]).samefile(prior / names[0]))
+            self.assertEqual((current / names[1]).read_bytes(), b"new")
+            self.assertFalse((current / names[2]).exists())
+            row["frames"].append({"file": "../escape.png"})
+            with self.assertRaises(ValueError):
+                inherit_frames(prior, current, manifest)
+
+
+class DetailTest(unittest.TestCase):
+    def test_combine_archer_motions_and_reference_only_keys(self):
+        from motion_detail import select as detail
+
+        names = {"Hitting", "FallingInHole", "ExtractingArrowSword"}
+        refs = {"TransitionCharging", "ExtractingArrowBow"}
+        selected, _, references = detail("Archer00", names | refs)
+        self.assertEqual(selected, names)
+        self.assertEqual(set(references), refs)
+
+    def test_town_and_woodland_keep_separate_props(self):
+        from motion_detail import select as detail
+
+        bow = {"AimingWithBowUp", "ShootingWithBow", "ExtractingArrowBow"}
+        names = bow | {"ExtractingArrowSword"}
+        self.assertEqual(detail("RobinTown", names)[0], bow)
+        self.assertEqual(detail("RobinHood", names)[0], names)
+        self.assertFalse(detail("LittleJohn", names)[0])

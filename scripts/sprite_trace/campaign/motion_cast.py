@@ -31,6 +31,10 @@ def select(bank, actions):
         import motion_turn
 
         modules.append(motion_turn)
+    return combine(bank, actions, modules)
+
+
+def combine(bank, actions, modules):
     hooks = {}
     references = set()
     for module in modules:

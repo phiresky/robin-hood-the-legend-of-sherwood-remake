@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import csv
 import json
 from pathlib import Path
 
@@ -9,12 +10,19 @@ from fidelity import embedded_frames
 from roster import source
 
 
-def build(bank, prior, root):
+def build(bank, prior, root, *, changes=False, fallback=None):
     folder = f"Cast {bank}.rhs.d"
-    base = prior / "base" / folder
+    base = (fallback or prior / "base") / folder
     old = prior / "patch" / folder
     new = root / "patch" / folder
-    dest = root / "comparisons" / bank.encode().hex()
+    dest = (root / "changes" if changes else root) / "comparisons" / bank.encode().hex()
+    if changes:
+        with (root / "decisions" / (bank + ".csv")).open() as stream:
+            accepted = {
+                r["action"] for r in csv.DictReader(stream) if int(r["accepted"])
+            }
+        if not accepted:
+            return
     dest.mkdir(parents=True, exist_ok=True)
     profiles = [
         json.loads((d / "manifest.json").read_bytes())["profiles"][0]
@@ -26,7 +34,8 @@ def build(bank, prior, root):
         for field in ("action", "action_id", "direction"):
             if len({r[field] for r in rows}) != 1:
                 raise ValueError(f"{bank}/{key}: mismatched {field} in comparison")
-        groups.setdefault(key, []).append(rows)
+        if not changes or rows[0]["action"] in accepted:
+            groups.setdefault(key, []).append(rows)
     for key, entries in groups.items():
         native = embedded_frames(Path("CastViewer/assets"), bank, key)
         png = {}
@@ -49,9 +58,7 @@ def build(bank, prior, root):
                         name = f"ref-{d}-{k}"
                         png[name] = data
                     else:
-                        name = f["file"]
-                        if directory == source(bank):
-                            name = "source-" + name
+                        name = f"{len(points)}-{f['file']}"
                         if name not in png:
                             path = directory / r["path"] / f["file"]
                             if not path.exists():
@@ -67,14 +74,32 @@ def build(bank, prior, root):
     print(bank, len(groups), flush=True)
 
 
-def index(root):
+def index(root, *, changes=False):
     catalog = json.loads(Path("work/roster.json").read_bytes())
     roster = {
-        b: [b.encode().hex(), {a: r["id"] for a, r in c["actions"].items()}]
+        b: [
+            b.encode().hex(),
+            {
+                a: r["id"]
+                for a, r in c["actions"].items()
+                if not changes
+                or (root / "comparisons" / b.encode().hex() / f"{r['id']}.js").is_file()
+            },
+        ]
         for b, c in catalog.items()
         if (root / "comparisons" / b.encode().hex()).is_dir()
     }
     html = Path(__file__).with_suffix(".html").read_text()
+    if changes:
+        if not roster:
+            raise ValueError("No accepted changes to compare")
+        html = (
+            html.replace('href="inventory.html"', 'href="../inventory.html"')
+            .replace('href="../cast/', 'href="../../cast/')
+            .replace("Campaign frame comparison", "Updated clips")
+            .replace("'Soldier B00'", "'RobinHood'")
+            .replace("'ExecutingSword'", "'AimingWithBowUp'")
+        )
     (root / "compare.html").write_text(
         html.replace("/*ROSTER*/", json.dumps(roster).replace("<", "\\u003c"))
     )
@@ -85,7 +110,15 @@ if __name__ == "__main__":
     parser.add_argument("banks", nargs="*")
     parser.add_argument("--prior", type=Path, required=True)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument(
+        "--base", type=Path, help="Fallback directory for unchanged sprites"
+    )
+    parser.add_argument(
+        "--changes",
+        action="store_true",
+        help="Compare only accepted edits in the changes subdirectory",
+    )
     args = parser.parse_args()
     for bank in args.banks:
-        build(bank, args.prior, args.root)
-    index(args.root)
+        build(bank, args.prior, args.root, changes=args.changes, fallback=args.base)
+    index(args.root / "changes" if args.changes else args.root, changes=args.changes)

@@ -10,7 +10,7 @@ figure{margin:0;min-width:0}canvas{width:100%;image-rendering:pixelated;backgrou
 figcaption{padding:10px 0}label{display:flex;align-items:center;gap:10px}input{accent-color:#97dec9}
 input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8;margin:18px 0}output{font-variant-numeric:tabular-nums}#err{color:salmon}
 </style>
-<header><h1>Campaign frame comparison</h1><a href="inventory.html">Frame inventory ↗</a></header>
+<header><h1>Campaign frame comparison</h1><div class=row><a id=model href="../cast/CastViewer/index.html">Open pose in 3D ↗</a><a href="inventory.html">Frame inventory ↗</a></div></header>
 <div class=row><select id=bank aria-label="Character"></select><select id=clip aria-label="Animation"></select><label><input id=diff type=checkbox> Show silhouette errors</label></div>
 <p id=err role=alert></p>
 <main>
@@ -61,6 +61,8 @@ async function render(){
  frame.max=rows[d].length-1;
  const k=frame.value,[ticks,points]=rows[d][k];
  get('num').textContent=k+' / '+frame.max;get('dir').textContent=d;
+ const model=get('model');
+ model.search=new URLSearchParams({bank:bank.value,clip:clip.value,frame:k,direction:Number(d)%16});
  const start=performance.now();
  const decoded=await Promise.all(points.map(async ([x,y,file])=>{
   const img=new Image();img.src='data:image/png;base64,'+images[file];await img.decode();return img;
