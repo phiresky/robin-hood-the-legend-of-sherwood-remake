@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign · Frame comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1460px;background:#111719;color:#e5e9e9;font:16px system-ui;padding:3vw}
+h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.03em}header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}a,output{color:#97dec9}select,button{background:#263033;border:1px solid #485558;border-radius:6px;color:inherit;padding:10px;font:inherit;max-width:100%}button{cursor:pointer}button:hover,select:hover{border-color:#97dec9}
+main{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;gap:10px;touch-action:none;cursor:ew-resize}
+figure{margin:0;min-width:0}canvas{width:100%;image-rendering:pixelated;background:#414948;border-radius:5px}
+figcaption{padding:10px 0}label{display:flex;align-items:center;gap:10px}input{accent-color:#97dec9}
+input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8;margin:18px 0}output{font-variant-numeric:tabular-nums}#err{color:salmon}
+</style>
+<header><h1>Campaign frame comparison</h1><a href="inventory.html">Frame inventory ↗</a></header>
+<div class=row><select id=bank aria-label="Character"></select><select id=clip aria-label="Animation"></select><label><input id=diff type=checkbox> Show silhouette errors</label></div>
+<p id=err role=alert></p>
+<main>
+<figure><figcaption>Original sprite</figcaption><canvas></canvas></figure>
+<figure><figcaption>Previous fit</figcaption><canvas></canvas></figure>
+<figure><figcaption>Current fit</figcaption><canvas></canvas></figure>
+</main>
+<footer><button id=play>Play</button>
+<label>Frame <input type=range id=frame min=0 value=0><output id=num></output></label>
+<label>Facing <input type=range id=facing min=0 value=4><output id=dir></output></label>
+<label>Zoom <input type=range min=1 max=4 step=.25 value=1 id=zoom></label></footer>
+<small>Drag the characters to rotate. Use ← → to step and ↑ ↓ to turn. Space plays or pauses. Error colors show <b style="color:#ff9979">missing</b> and <b style="color:#78daff">extra</b> pixels. All three views use the game's frame anchors.</small>
+<script>
+const roster=/*ROSTER*/, get=id=>document.getElementById(id);
+const [bank,clip,frame,facing,zoom,play,diff]=['bank','clip','frame','facing','zoom','play','diff'].map(get);
+const canvases=[...document.querySelectorAll('canvas')];
+const q=new URLSearchParams(location.search);
+let rows,images,script,timer,playing=false,stamp=0;
+function selectAction(name){
+ clip.replaceChildren();
+ for(const a of Object.keys(roster[bank.value][1]))clip.add(new Option(a,a));
+ if(Object.hasOwn(roster[bank.value][1],name))clip.value=name;
+ load();
+}
+function load(){
+ pause();rows=null;frame.value=0;stamp++;get('err').textContent='';
+ if(script)script.remove();
+ script=document.createElement('script');
+ script.src='comparisons/'+roster[bank.value][0]+'/'+roster[bank.value][1][clip.value]+'.js';
+ script.onerror=()=>get('err').textContent='Could not load comparison data for this action.';
+ document.head.append(script);
+}
+function receiveFrames([name,id,views,data]){
+ if(name!==bank.value||id!==roster[name][1][clip.value])return;
+ rows=views;images=data;
+ facing.max=Object.keys(rows).length-1;
+ if(q.has('frame')){
+  facing.value=Number(q.get('direction')||4);
+  frame.max=rows[facing.value].length-1;
+  frame.value=Number(q.get('frame'));q.delete('frame');
+ }
+ render();
+}
+async function render(){
+ if(!rows)return;
+ clearTimeout(timer);
+ const seq=++stamp,d=facing.value;
+ frame.max=rows[d].length-1;
+ const k=frame.value,[ticks,points]=rows[d][k];
+ get('num').textContent=k+' / '+frame.max;get('dir').textContent=d;
+ const start=performance.now();
+ const decoded=await Promise.all(points.map(async ([x,y,file])=>{
+  const img=new Image();img.src='data:image/png;base64,'+images[file];await img.decode();return img;
+ }));
+ if(seq!==stamp)return;
+ // Use one camera for all three sprites, even when a climbing frame
+ // has a different anchor from the surrounding frames.
+ const bounds=[0,1].map(axis=>{
+  const lo=Math.min(...points.map(p=>p[axis]));
+  const hi=Math.max(...points.map((p,i)=>p[axis]+(axis?decoded[i].height:decoded[i].width)));
+  return [lo,hi];
+ });
+ const size=Math.round(Math.max(116,...bounds.map(([a,b])=>b-a+6))/zoom.value);
+ const [cx,cy]=bounds.map(([a,b],i)=>{
+  const center=i?-27:0;
+  if(zoom.value>1||a<center-size/2||b>center+size/2)return Math.round((a+b)/2);
+  return center;
+ });
+ let source;
+ canvases.forEach((canvas,i)=>{
+  canvas.width=canvas.height=size;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(decoded[i],Math.round(size/2-cx+points[i][0]),Math.round(size/2-cy+points[i][1]));
+  const pixels=ctx.getImageData(0,0,size,size),p=pixels.data;
+  for(let n=0;n<p.length;n+=4){
+   if(!p[n]&&((p[n+1]===251&&!p[n+2])||(!p[n+1]&&p[n+2]===255)))p[n+3]=0;
+   if(i&&diff.checked){
+    if(!!source[n+3]!==!!p[n+3])p.set(p[n+3]?[120,218,255,255]:[255,153,121,255],n);
+    else if(p[n+3])p.set([178,190,187,255],n);
+   }
+  }
+  if(!i)source=p;
+  ctx.putImageData(pixels,0,0);
+ });
+ if(playing)timer=setTimeout(()=>move(frame,1),Math.max(1,ticks*40-(performance.now()-start)));
+}
+function move(el,n){const count=+el.max+1;el.value=(+el.value+n+count)%count;render()}
+function pause(){playing=false;clearTimeout(timer);play.textContent='Play'}
+play.onclick=()=>{if(playing)return pause();playing=true;play.textContent='Pause';render()};
+for(const el of [frame,facing,zoom,diff])el.oninput=render;
+bank.onchange=()=>selectAction(clip.value);clip.onchange=load;
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1}[e.key];
+ if(step){e.preventDefault();pause();move(['ArrowLeft','ArrowRight'].includes(e.key)?frame:facing,step)}
+ if(e.code==='Space'){e.preventDefault();play.click()}
+};
+const stage=document.querySelector('main');
+stage.onpointerdown=e=>{
+ const x=e.clientX,d=+facing.value;
+ stage.setPointerCapture(e.pointerId);
+ stage.onpointermove=ev=>{const n=+facing.max+1;facing.value=((d+Math.round((ev.clientX-x)/24))%n+n)%n;render()};
+};
+stage.onlostpointercapture=()=>stage.onpointermove=null;
+for(const b of Object.keys(roster))bank.add(new Option(b,b));
+const first=q.get('bank')||'Soldier B00';
+if(Object.hasOwn(roster,first))bank.value=first;
+selectAction(q.get('clip')||'ExecutingSword');
+</script></html>

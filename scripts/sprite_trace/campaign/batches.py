@@ -61,6 +61,7 @@ sprite_heights.update(
         "Knight03": 80,
         "LadyMarian": 54,
         "Friar Tuck": 47,
+        "Child": 43,
         "RobinHood": 63,
         "LittleJohn": 72,
         "Stuteley": 49,

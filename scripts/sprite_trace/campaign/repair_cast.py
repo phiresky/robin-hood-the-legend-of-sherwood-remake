@@ -7,6 +7,7 @@ import struct
 from pathlib import Path
 
 import numpy as np
+
 from carryfit import subset
 
 
@@ -125,35 +126,43 @@ def save(path, doc, binary):
     tmp.replace(path)
 
 
-def refit(src, out, only=None):
+def initial_fit(bank, clip, actor, tracks, original):
+    action = clip.name
+    if (
+        family(bank) != "civilians"
+        and not bank.startswith("Knight")
+        and action != "WaitingHidden"
+        and ("Hips", "translation") in tracks
+        and not any(k[1] == "scale" and values.any() for k, values in tracks.items())
+    ):
+        from repair_civilians import JOINTS, fit_body
+
+        if all((name, "rotation") in tracks for name in JOINTS):
+            fit_body(bank, action, actor, tracks)
+    importlib.import_module("repair_" + family(bank)).repair(
+        bank, action, actor, tracks
+    )
+
+
+def refit(src, out, only=None, hook=initial_fit, *, isolated=False):
     if src.resolve() == out.resolve():
         raise ValueError("Use a separate output directory")
     bank = src.stem
-    repair = importlib.import_module("repair_" + family(bank)).repair
-    actor, doc = subset(src, ("",))
+    # Some solvers borrow other clips. Only narrow the decoded list for
+    # a pass whose solver uses local tracks alone.
+    prefixes = tuple(only) if isolated and only is not None else ("",)
+    actor, doc = subset(src, prefixes)
+    raw_clips = (a for a in doc["animations"] if a["name"].startswith(prefixes))
     binary = bytearray(actor.data)
     changes = {}
-    for clip, raw in zip(actor.a.animations, doc["animations"], strict=True):
+    for clip, raw in zip(actor.a.animations, raw_clips, strict=True):
         action = clip.name
         if only is not None and action not in only:
             continue
         n = len(clip.extras["frames"])
         orig = tracks_for(actor, clip)
         tracks = {k: v.copy() for k, v in orig.items()}
-        if (
-            family(bank) != "civilians"
-            and not bank.startswith("Knight")
-            and action != "WaitingHidden"
-            and ("Hips", "translation") in tracks
-            and not any(
-                k[1] == "scale" and values.any() for k, values in tracks.items()
-            )
-        ):
-            from repair_civilians import JOINTS, fit_body
-
-            if all((name, "rotation") in tracks for name in JOINTS):
-                fit_body(bank, action, actor, tracks)
-        repair(bank, action, actor, tracks)
+        hook(bank, clip, actor, tracks, orig)
         frames = set()
         for key, values in tracks.items():
             name, kind = key

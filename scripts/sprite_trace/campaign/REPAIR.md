@@ -50,6 +50,91 @@ cmp models/Sherif.glb models/sherif.glb
 cp -a "$run/base/Cast Sherif.rhs.d" "$run/base/Cast sherif.rhs.d"
 ```
 
+## Refine grips and body proportions
+
+Run each stage once, in order, against the accepted inputs of the preceding
+stage. Keep all output directories on one filesystem. The patch layers
+use hard links to unchanged PNGs. Treat completed layers as read-only and
+use fresh directories when changing a solver.
+
+The second pass refits weapons and arms using each family's measurements.
+For other clips below 50% mean overlap, a contour fit limits foot movement
+and holds palms close to equipment. The review re-renders edited clips from
+the candidate GLB and accepts or rejects each whole clip.
+
+```bash
+second=../second
+geometry=../geometry
+polish=../polish
+final=../fidelity
+python "$tools/refine_cast.py" "${banks[@]}" --prior "$run" \
+  --models "$run/models" --root "$second"
+python "$tools/inventory.py" --root "$second"
+```
+
+For body shape, the solver fits widths perpendicular to local bone axes on
+some standing and walking poses. It tests the other poses and running frames
+before exporting. It leaves grips and skin weights in place. The mounted rigs
+and the static dead character skip this step. RobinTown and the Mendicant
+have separate geometry passes for the cloak, straw mat and purse. Check the
+hood opening and purse contact at high magnification. Neither cloth nor the
+purse has a physics simulation.
+
+```bash
+mkdir -p "$geometry/shapes"
+for bank in "${banks[@]}"; do
+  src="$second/models/$bank.glb"
+  dst="$geometry/shapes/$bank.glb"
+  case "$bank" in
+    Knight*|"Longchamp Dead") continue ;;
+    RobinTown) python "$tools/hood_fit.py" "$src" "$dst" ;;
+    Mendicant) python "$tools/mendicant_props.py" "$src" "$dst" ;;
+    *) python "$tools/shape_fit.py" "$src" --out "$geometry/shapes" ;;
+  esac
+done
+python "$tools/review_shape.py" "${banks[@]}" --prior "$second" \
+  --root "$geometry" --shapes "$geometry/shapes"
+python "$tools/polish_cast.py" "${banks[@]}" --prior "$second" \
+  --geometry "$geometry" --root "$polish"
+python "$tools/finish_cast.py" "${banks[@]}" --prior "$polish" --root "$final"
+```
+
+A mesh changes every pose. The geometry review re-renders all clips on
+changed meshes and keeps one mesh per bank only when mean overlap and the
+combined edge score improve. The next pass revisits Robin's staff combat,
+carried poles, training hits, seated soldiers and ranged attacks, then fits
+remaining weak unarmed silhouettes. The last pass handles paired combat
+reactions and selected sword lunges. Averages can conceal local regressions.
+
+## Inspect enlarged frames
+
+Generate the comparison files alongside the final inventory. These commands
+use the first accepted pass as the baseline for both tools. Keep the
+`comparisons` directory next to `compare.html` when moving the page.
+
+```bash
+python "$tools/compare_passes.py" "${banks[@]}" --prior "$run" --root "$final"
+python "$tools/inventory.py" --root "$final" --baseline "$run/after"
+```
+
+In the inventory enable **Open enlarged sprite comparisons** and click a
+frame grid cell. Drag horizontally to turn, step with the arrow keys, or
+play with Space. All three images use the same camera and anchor. The error
+overlay shows missing pixels in orange and excess pixels in blue. The
+original carry sprites sometimes omit pixels behind the carrier. Preserve
+the full mesh in these cases. Also check the GLB in motion in the offline
+3D viewer, especially rapid swings, grip changes and the cape drop.
+
+For the final package use the original base and the last accepted patch.
+Pass `$final/models` to the GLB coverage and native conversion tools.
+
+```bash
+python "$tools/campaignpack.py" --banks "$run/base" --patch "$final/patch" \
+  --build "$final/Campaign.zip"
+```
+
+## Package only the initial pass
+
 Use a fresh destination for the package. The patch folder contains merged
 manifests and just the additional sprite files. Keep the matching base.
 

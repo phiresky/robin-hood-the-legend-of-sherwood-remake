@@ -6,16 +6,17 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-import frame_audit
 import numpy as np
+from PIL import Image
+
+import frame_audit
 from carryfit import subset
 from fastbake import Fast, height
-from PIL import Image
 from repair_cast import save
 
 
-def bake_edits(bank, base, candidate, rendered, changed):
-    model, doc = subset(candidate, ("",))
+def bake_edits(bank, base, candidate, rendered, changed, prefix="fit"):
+    model, doc = subset(candidate, tuple(changed))
     raster = Fast(bank, height(bank), 1, model=model)
     raw = json.loads((base / "manifest.json").read_bytes())
     profile = raw["profiles"][0]
@@ -33,7 +34,7 @@ def bake_edits(bank, base, candidate, rendered, changed):
             if key not in poses:
                 views = []
                 for d, (rgb, w, h, x, y) in enumerate(raster.render(matrix)):
-                    file = f"fit-{len(poses)}-{d}.png"
+                    file = f"{prefix}-{len(poses)}-{d}.png"
                     Image.frombytes("RGB", (w, h), rgb).save(
                         images / file, compress_level=1
                     )
@@ -65,7 +66,7 @@ def metrics(rows):
     return np.average(a[:, 1:], weights=a[:, 0], axis=0)
 
 
-def review(bank, models, root, force=None):
+def review(bank, models, root, force=None, prefix="fit"):
     filename = bank + ".glb"
     folder = f"Cast {bank}.rhs.d"
     base = root / "base" / folder
@@ -76,7 +77,7 @@ def review(bank, models, root, force=None):
     decisions = []
     accepted = set()
     if changed:
-        model, doc, raw = bake_edits(bank, base, candidate, rendered, changed)
+        model, doc, raw = bake_edits(bank, base, candidate, rendered, changed, prefix)
         proposed = root / "proposed" / (bank + ".csv")
         frame_audit.measure(bank, rendered, Path("CastViewer"), proposed, changed)
         trial = group(proposed)
@@ -91,9 +92,14 @@ def review(bank, models, root, force=None):
             keep = j >= i - 0.012 and (j - i) + 0.008 * (e - f) + 0.003 * (m - n) >= 0
             # Tuck reaches through his robe in these two fits. A projected
             # weapon alone cannot detect that collision.
-            if bank == "Friar Tuck" and action in (
-                "StrikingRightSmalltalk",
-                "StrikingLowRightSmalltalk",
+            if (
+                prefix == "fit"
+                and bank == "Friar Tuck"
+                and action
+                in (
+                    "StrikingRightSmalltalk",
+                    "StrikingLowRightSmalltalk",
+                )
             ):
                 keep = False
             if force and action in force:
@@ -103,7 +109,7 @@ def review(bank, models, root, force=None):
             )
             if keep:
                 accepted.add(action)
-        _, original = subset(models / filename, ("",))
+        _, original = subset(models / filename, ())
         for idx, clip in enumerate(doc["animations"]):
             if clip["name"] not in accepted:
                 doc["animations"][idx] = original["animations"][idx]

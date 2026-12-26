@@ -55,10 +55,10 @@ def scores(path, frames):
     }
 
 
-def inventory(roster, root, matrix):
+def inventory(roster, root, matrix, baseline=None):
     for bank, info in roster.items():
         frames = {}
-        before = scores(root / "before" / (bank + ".csv"), frames)
+        before = scores((baseline or root / "before") / (bank + ".csv"), frames)
         final_frames = {}
         after = scores(root / "after" / (bank + ".csv"), final_frames)
         proposals = root / "candidate" / (bank + ".json")
@@ -115,8 +115,9 @@ Ticks run at 25 per second. Click a heading to sort.</p>
 <select id=kind><option value="">Actions and transitions</option><option>Action</option><option>Transition</option></select>
 <select id=state><option>All stages</option><option>Awaiting comparison</option><option>Compared</option>
 <option>Proposed edits</option><option>Retained edits</option><option>Below 50% final overlap</option></select>
+<label id=compareLabel hidden><input type=checkbox id=compare> Open enlarged sprite comparisons</label>
 <p id=counts></p><small>Before and after show mean silhouette overlap across all views.
-Proposed counts edited poses. Retained shows whether the full clip passed review.
+Proposed and retained refer to the last animation pass. Earlier changes to the mesh and motion may also affect overlap.
 Click a pose count for the frame grid, or a clip for the lowest-overlap frame in the local viewer. Frames and directions start at zero. A dash means no result yet. Scores cannot verify finger contact or prop orientation.</small>
 <p><button id=prev>Previous</button><span id=page></span><button id=next>Next</button></p>
 <dialog id=detail><button onclick="this.parentNode.close()">Close</button><b id=caption></b>
@@ -127,7 +128,10 @@ Click a cell to inspect the pose in the local viewer.</p>
 <script>
 const data=DATASET, el=id=>document.getElementById(id);
 const traces=MATRIX, lookup=new Map(data.map((r,i)=>[r,i]));
+el('compareLabel').hidden=!HAS_SHEETS;
+el('compare').onchange=()=>show(offset);
 function poseURL(r,d,k){
+ if(el('compare').checked)return 'compare.html?'+new URLSearchParams({bank:r[0],clip:r[1],direction:d,frame:k});
  return '../cast/CastViewer/index.html?'+new URLSearchParams({bank:r[0],clip:r[1],direction:d%16,frame:k});
 }
 function detail(r){
@@ -180,17 +184,17 @@ el('prev').onclick=()=>show(offset-100);el('next').onclick=()=>show(offset+100);
 </script>"""
 
 
-def build(roster, root):
+def build(roster, root, baseline=None):
     matrix = []
-    rows = list(inventory(roster, root, matrix))
+    rows = list(inventory(roster, root, matrix, baseline))
     with (root / "inventory.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(FIELDS)
         writer.writerows(rows)
     (root / "inventory.html").write_text(
-        HTML.replace("MATRIX", json.dumps(matrix)).replace(
-            "DATASET", json.dumps(rows).replace("<", "\\u003c")
-        )
+        HTML.replace("HAS_SHEETS", json.dumps((root / "compare.html").is_file()))
+        .replace("MATRIX", json.dumps(matrix))
+        .replace("DATASET", json.dumps(rows).replace("<", "\\u003c"))
     )
     for name in sorted({r[8] for r in rows}):
         group = [r for r in rows if r[8] == name]
@@ -208,5 +212,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--roster", type=Path, default=Path("work/roster.json"))
+    parser.add_argument(
+        "--baseline",
+        type=Path,
+        help="Directory of per-bank frame CSVs for the comparison",
+    )
     args = parser.parse_args()
-    build(json.loads(args.roster.read_bytes()), args.root)
+    build(json.loads(args.roster.read_bytes()), args.root, args.baseline)
