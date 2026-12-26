@@ -75,7 +75,9 @@ def run_pass(bank, prior, root, prefix, select):
         f["file"] for row in manifest["profiles"][0]["rows"] for f in row["frames"]
     }:
         if (
-            name.startswith(("fit-", "refined-", "mesh-", "polished-", "paired-"))
+            name.startswith(
+                ("fit-", "refined-", "mesh-", "polished-", "paired-", "revisit-")
+            )
             and not (images / name).exists()
         ):
             os.link(base / "frames" / name, images / name)

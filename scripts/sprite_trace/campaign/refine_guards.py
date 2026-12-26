@@ -74,7 +74,7 @@ def jacobian(points, pivots, mask):
     return J
 
 
-def refine(actor, tracks, i, px, target, sword, draw):
+def refine(actor, tracks, i, px, target, sword, draw, *, preserve_hands=False):
     tree, voxels = target
     if not hasattr(actor, "guard_refine"):
         actor.guard_refine = setup(actor)
@@ -100,15 +100,16 @@ def refine(actor, tracks, i, px, target, sword, draw):
         return p
 
     initial = anchors(M)
-    prop = "Sword" if sword else "Pole"
-    grip = tracks[prop, "translation"][i] * px
-    direction = Rotation.from_quat(tracks[prop, "rotation"][i]).as_matrix()[:, 1]
     goal = initial.copy()
-    if sword:
-        if not draw:
-            goal[0] = grip
-    else:
-        goal[:2] = grip + ((initial[:2] - grip) @ direction)[:, None] * direction
+    if not preserve_hands:
+        prop = "Sword" if sword else "Pole"
+        grip = tracks[prop, "translation"][i] * px
+        direction = Rotation.from_quat(tracks[prop, "rotation"][i]).as_matrix()[:, 1]
+        if sword:
+            if not draw:
+                goal[0] = grip
+        else:
+            goal[:2] = grip + ((initial[:2] - grip) @ direction)[:, None] * direction
     stiffness = np.repeat([3, 91, 55, 80, 62, 62, 54, 54, 25, 25, 18, 18], 3)
     total = np.zeros(WIDTH)
     coords = actor.coords[samples]
@@ -171,7 +172,7 @@ def refine(actor, tracks, i, px, target, sword, draw):
         tracks[actor.nodes[joint].name, "rotation"][i] = Rotation.from_matrix(
             rotation
         ).as_quat()
-    if sword:
+    if sword and not preserve_hands:
         # Attach scabbard and hilt in hip space until the blade clears it.
         old = original[ids[0]]
         new = M[ids[0]]

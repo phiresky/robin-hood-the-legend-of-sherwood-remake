@@ -67,7 +67,8 @@ second=../second
 geometry=../geometry
 polish=../polish
 paired=../fidelity
-final=../revisit
+ladder=../revisit
+final=../contact
 python "$tools/refine_cast.py" "${banks[@]}" --prior "$run" \
   --models "$run/models" --root "$second"
 python "$tools/inventory.py" --root "$second"
@@ -99,7 +100,8 @@ python "$tools/polish_cast.py" "${banks[@]}" --prior "$second" \
   --geometry "$geometry" --root "$polish"
 python "$tools/finish_cast.py" "${banks[@]}" --prior "$polish" --root "$paired"
 python "$tools/revisit_cast.py" "${banks[@]}" --prior "$paired" \
-  --baseline "$run" --root "$final"
+  --baseline "$run" --root "$ladder"
+python "$tools/contact_cast.py" "${banks[@]}" --prior "$ladder" --root "$final"
 ```
 
 A mesh changes every pose. The geometry review re-renders all clips on
@@ -107,12 +109,18 @@ changed meshes and keeps one mesh per bank only when mean overlap and the
 combined edge score improve. The next pass revisits Robin's staff combat,
 carried poles, training hits, seated soldiers and ranged attacks, then fits
 remaining weak unarmed silhouettes. The paired pass handles combat
-reactions and selected sword lunges. The last review refits the longer
+reactions and selected sword lunges. The ladder review refits the longer
 ladder transitions, carried polearms and several character-specific actions.
 It reads the original accepted rest keys from the first review to recover
 the guard's pose before and after the stagger. While inspecting the descent,
 check the upright entry, the crouch over the ladder lip and which hand
 holds each prop. Averages can conceal local regressions.
+
+The contact pass restores the polearm through Little John's pickup, carry
+and drop, and frees one hand for arrow extraction. It also refits the
+lookout pivot, Robin's airborne staff pose and the waking crouch. Inspect
+the feet and weapon tips from opposite facings. When the character wakes,
+the fit preserves both hand positions so any held equipment stays in place.
 
 ## Inspect enlarged frames
 
