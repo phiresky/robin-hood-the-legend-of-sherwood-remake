@@ -11,6 +11,29 @@ from review_cast import review
 
 
 def finish(bank, prior, root):
+    run_pass(bank, prior, root, "paired", reactions)
+
+
+def reactions(bank, actions):
+    only = actions.intersection({"BeingStrangled", "Placeholder155"})
+    if bank in ("Guisbourne", "sherif", "Sherif", "Longchamp"):
+        only.update(
+            name for name in actions if name.startswith(("Striking", "Executing"))
+        )
+
+    def hook(bank, clip, actor, tracks, original):
+        if clip.name in ("BeingStrangled", "Placeholder155"):
+            from strangle_fit import repair
+        else:
+            from lunge_fit import repair
+        repair(bank, clip.name, actor, tracks)
+
+    return only, hook, ()
+
+
+def run_pass(bank, prior, root, prefix, select):
+    if prior.resolve() == root.resolve():
+        raise ValueError("Use a fresh output directory")
     models = prior / "models"
     folder = f"Cast {bank}.rhs.d"
     base = prior / "patch" / folder
@@ -31,25 +54,20 @@ def finish(bank, prior, root):
             "rows"
         ]
     }
-    only = actions.intersection({"BeingStrangled", "Placeholder155"})
-    if bank in ("Guisbourne", "sherif", "Sherif", "Longchamp"):
-        only.update(
-            name for name in actions if name.startswith(("Striking", "Executing"))
-        )
-
-    def hook(bank, clip, actor, tracks, original):
-        if clip.name in ("BeingStrangled", "Placeholder155"):
-            from strangle_fit import repair
-        else:
-            from lunge_fit import repair
-        repair(bank, clip.name, actor, tracks)
-
+    only, hook, references = select(bank, actions)
     candidate = root / "candidate" / filename
     if only:
-        refit(models / filename, candidate, only, hook, isolated=True)
+        refit(
+            models / filename,
+            candidate,
+            only,
+            hook,
+            isolated=True,
+            references=references,
+        )
     else:
         candidate.with_suffix(".json").write_text("{}")
-    review(bank, models, root, prefix="paired")
+    review(bank, models, root, prefix=prefix)
     images = rendered / "frames"
     images.mkdir(exist_ok=True)
     manifest = json.loads((rendered / "manifest.json").read_bytes())
@@ -57,7 +75,7 @@ def finish(bank, prior, root):
         f["file"] for row in manifest["profiles"][0]["rows"] for f in row["frames"]
     }:
         if (
-            name.startswith(("fit-", "refined-", "mesh-", "polished-"))
+            name.startswith(("fit-", "refined-", "mesh-", "polished-", "paired-"))
             and not (images / name).exists()
         ):
             os.link(base / "frames" / name, images / name)

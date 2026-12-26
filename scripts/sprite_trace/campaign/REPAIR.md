@@ -66,7 +66,8 @@ the candidate GLB and accepts or rejects each whole clip.
 second=../second
 geometry=../geometry
 polish=../polish
-final=../fidelity
+paired=../fidelity
+final=../revisit
 python "$tools/refine_cast.py" "${banks[@]}" --prior "$run" \
   --models "$run/models" --root "$second"
 python "$tools/inventory.py" --root "$second"
@@ -96,15 +97,22 @@ python "$tools/review_shape.py" "${banks[@]}" --prior "$second" \
   --root "$geometry" --shapes "$geometry/shapes"
 python "$tools/polish_cast.py" "${banks[@]}" --prior "$second" \
   --geometry "$geometry" --root "$polish"
-python "$tools/finish_cast.py" "${banks[@]}" --prior "$polish" --root "$final"
+python "$tools/finish_cast.py" "${banks[@]}" --prior "$polish" --root "$paired"
+python "$tools/revisit_cast.py" "${banks[@]}" --prior "$paired" \
+  --baseline "$run" --root "$final"
 ```
 
 A mesh changes every pose. The geometry review re-renders all clips on
 changed meshes and keeps one mesh per bank only when mean overlap and the
 combined edge score improve. The next pass revisits Robin's staff combat,
 carried poles, training hits, seated soldiers and ranged attacks, then fits
-remaining weak unarmed silhouettes. The last pass handles paired combat
-reactions and selected sword lunges. Averages can conceal local regressions.
+remaining weak unarmed silhouettes. The paired pass handles combat
+reactions and selected sword lunges. The last review refits the longer
+ladder transitions, carried polearms and several character-specific actions.
+It reads the original accepted rest keys from the first review to recover
+the guard's pose before and after the stagger. While inspecting the descent,
+check the upright entry, the crouch over the ladder lip and which hand
+holds each prop. Averages can conceal local regressions.
 
 ## Inspect enlarged frames
 

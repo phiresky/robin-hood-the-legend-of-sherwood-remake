@@ -144,13 +144,15 @@ def initial_fit(bank, clip, actor, tracks, original):
     )
 
 
-def refit(src, out, only=None, hook=initial_fit, *, isolated=False):
+def refit(src, out, only=None, hook=initial_fit, *, isolated=False, references=()):
     if src.resolve() == out.resolve():
         raise ValueError("Use a separate output directory")
     bank = src.stem
-    # Some solvers borrow other clips. Only narrow the decoded list for
-    # a pass whose solver uses local tracks alone.
-    prefixes = tuple(only) if isolated and only is not None else ("",)
+    # Reference clips are available to the solver, but only selected actions
+    # receive new tracks. Keep the serialized and decoded clip order aligned.
+    prefixes = (
+        tuple(only) + tuple(references) if isolated and only is not None else ("",)
+    )
     actor, doc = subset(src, prefixes)
     raw_clips = (a for a in doc["animations"] if a["name"].startswith(prefixes))
     binary = bytearray(actor.data)

@@ -4,9 +4,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from compare_passes import build
+from repair_cast import refit
 from review_shape import assess
 
 
@@ -35,6 +37,36 @@ class RefinementTests(unittest.TestCase):
             {"profiles": [{"center_x": 21, "center_y": 6, "rows": self.rows}]}
         )
         (self.bank / "manifest.json").write_text(self.manifest)
+
+    def test_reference_clips_are_read_only(self):
+        names = ["WaitingUpright", "WaitingUprightBored", "Climb"]
+        clips = [
+            SimpleNamespace(name=name, channels=[], extras={"frames": [{}]})
+            for name in names
+        ]
+        actor = SimpleNamespace(data=b"", a=SimpleNamespace(animations=clips))
+        doc = {"animations": [{"name": name} for name in ["Other", *names]]}
+        seen = []
+
+        def record(bank, clip, model, tracks, original):
+            seen.append((clip.name, model.a.animations[0].name))
+
+        with (
+            patch("repair_cast.subset", return_value=(actor, doc)) as subset,
+            patch("repair_cast.save"),
+        ):
+            src = self.root / "Archer00.glb"
+            refit(
+                src,
+                self.root / "out.glb",
+                {"Climb"},
+                record,
+                isolated=True,
+                references=("WaitingUpright",),
+            )
+        subset.assert_called_once_with(src, ("Climb", "WaitingUpright"))
+        self.assertEqual(seen, [("Climb", "WaitingUpright")])
+        self.assertEqual((self.root / "out.json").read_text(), "{}")
 
     def test_comparison_resolves_base_and_preserves_anchors(self):
         raw = self.root / "raw"
