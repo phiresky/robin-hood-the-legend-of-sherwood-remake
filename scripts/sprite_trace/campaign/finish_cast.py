@@ -31,7 +31,7 @@ def reactions(bank, actions):
     return only, hook, ()
 
 
-def run_pass(bank, prior, root, prefix, select, *, prepare=None):
+def run_pass(bank, prior, root, prefix, select, *, prepare=None, screen=None):
     if prior.resolve() == root.resolve():
         raise ValueError("Use a fresh output directory")
     models = prior / "models"
@@ -72,7 +72,8 @@ def run_pass(bank, prior, root, prefix, select, *, prepare=None):
         )
     else:
         candidate.with_suffix(".json").write_text("{}")
-    review(bank, models, root, prefix=prefix)
+    overrides = screen(candidate) if only and screen else None
+    review(bank, models, root, force=overrides, prefix=prefix)
     images = rendered / "frames"
     images.mkdir(exist_ok=True)
     manifest = json.loads((rendered / "manifest.json").read_bytes())

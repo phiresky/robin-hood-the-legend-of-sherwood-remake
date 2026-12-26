@@ -41,9 +41,9 @@ def mat(key, q):
 
 
 class Model:
-    def __init__(self, name, size=720, *, actions=None):
+    def __init__(self, name, size=720, *, actions=None, models="models"):
         self.name = name
-        path = "models/" + name + ".glb"
+        path = str(models) + "/" + name + ".glb"
         if actions is None:
             m = Actor(path)
         else:

@@ -50,3 +50,58 @@ seated endpoint. It lowers the stock as the support hand moves to the
 knee and interpolates leg rotations into the seated pose. Check the
 second rising pose in side view for stock angle and toe motion. Publish
 both transitions together so the return path stays consistent.
+
+## Campaign precision pass
+
+Use the accepted crossbow sitting pass as the input snapshot. It needs
+`models/`, `patch/`, `after/` and `temporal.csv` with every character bank.
+The current directory must contain `CastViewer/assets/` and `work/roster.json`.
+Keep the source snapshot immutable because unchanged PNG files may be hard links.
+
+From the repository root with the campaign Python environment active, run the
+following commands for a single bank. The solver accepts multiple bank names.
+Use a fresh destination for each complete run. The same directory can receive
+different banks on separate invocations.
+
+```sh
+export PYTHONPATH="$PWD:$PWD/scripts/sprite_trace/campaign"
+tools="$PWD/scripts/sprite_trace/campaign"
+cd output/cast
+python "$tools/precision_cast.py" --prior ../seatfit --root ../trial Crossbowman00
+python "$tools/compare_passes.py" --prior ../seatfit --root ../trial \
+    --base ../audit/base --changes Crossbowman00
+```
+
+Open `../trial/changes/compare.html`. Check the grip and both ends of each
+weapon, then step across the first and last frame in the neighboring clips.
+The measured drift assumes contact with level ground. A hoof lifting on stairs,
+a toe turning during a thrust or a character deliberately turning at a wall
+can trigger the counters. Inspect those frames before adding constraints.
+
+The pass uses the following order.
+
+1. Fit props and grips from the appropriate character family. Apply the
+   ranged twist correction once on the selected high-rotation recoveries.
+2. Fit supporting feet against the directional masks. Anchor repeated
+   transition poses. Set the trainer's buckler after anchoring the torso.
+3. Redistribute sharp twists while keeping hand position and orientation.
+   Screen the candidate for newly excessive foot drift, turns and loop gaps.
+   The sprite comparison then chooses between entire clips.
+4. Reshape Will Scarlet and correct the two civilian clothing textures after
+   motion selection. Rebake all three banks. On these banks the decisions
+   file reflects every rebaked action, including ones with unchanged motion.
+5. Rerun the temporal and weapon audits on the accepted models. A transition
+   can change when its neighbor changes, even when its own tracks stay fixed.
+
+To render the comparison film from a complete snapshot, run the following
+command from the cast directory. The shot list uses 25 fps. Each clip retains
+its internal timing ratios over the specified duration. The camera moves
+continuously while the two sprite views select the nearest facing.
+
+```sh
+python "$tools/precision_film.py" ../finishcast "$tools/precision_shots.json" \
+    videos/Campaign-Motion.mp4
+```
+
+The film needs EGL, ModernGL, FFmpeg and Noto fonts. Set `CAST_FONTS` to
+the directory containing the font files if they are installed elsewhere.
