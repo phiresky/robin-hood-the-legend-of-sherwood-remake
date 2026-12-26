@@ -3,7 +3,6 @@
 import unittest
 
 import numpy as np
-
 from motion_arrow import select as arrows
 from motion_cast import select
 from motion_feet import support
@@ -120,9 +119,8 @@ class RecoveryTest(unittest.TestCase):
         self.assertFalse(recovery("Friar Tuck", actions)[0])
 
     def test_balancing_axial_twist_preserves_hand_and_endpoints(self):
-        from scipy.spatial.transform import Rotation
-
         from motion_twist import relax
+        from scipy.spatial.transform import Rotation
 
         parent = Rotation.from_euler("y", [[0], [175], [0]], degrees=True).as_quat()
         child = Rotation.identity(3).as_quat()
@@ -144,9 +142,8 @@ class FluidTest(unittest.TestCase):
     def test_arm_twist_keeps_hand_position_and_orientation(self):
         from types import SimpleNamespace
 
-        from scipy.spatial.transform import Rotation
-
         from motion_fluid import balance, peak
+        from scipy.spatial.transform import Rotation
 
         keys = ["LeftArm", "LeftForeArm", "LeftHand"]
         skeleton = SimpleNamespace(
@@ -172,3 +169,20 @@ class FluidTest(unittest.TestCase):
             np.testing.assert_allclose(
                 q[[0, 2]], Rotation.identity(2).as_quat(), atol=1e-6
             )
+
+
+class SittingTest(unittest.TestCase):
+    def test_require_the_same_drawings_at_every_facing(self):
+        from motion_seat import check_sequence
+
+        down = [list(range(5)) for _ in range(16)]
+        up = [row[::-1] for row in down]
+        seated = [[4] for _ in down]
+        check_sequence("test", down, up, seated)
+        up[15][2] = 9
+        with self.assertRaises(ValueError):
+            check_sequence("test", down, up, seated)
+        up[15][2] = 2
+        seated[8] = [3]
+        with self.assertRaises(ValueError):
+            check_sequence("test", down, up, seated)

@@ -34,3 +34,19 @@ python ../../scripts/sprite_trace/campaign/check_motion.py
 
 This checks clip lengths, pose shapes, rotation determinants and the walk
 loop. Inspect feet, hands, props and garment contact separately in the viewer.
+
+## Crossbowmen sitting and standing
+
+From the cast output directory, use a fresh destination after the fluid motion pass.
+
+```sh
+python ../../scripts/sprite_trace/campaign/motion_seat.py \
+    --prior ../fluid --root ../seatfit \
+    Crossbowman00 Crossbowman01 Crossbowman02 Crossbowman03 Crossbowman04 Crossbowman05
+```
+
+The solver checks all 16 views for five reversed drawings and a shared
+seated endpoint. It lowers the stock as the support hand moves to the
+knee and interpolates leg rotations into the seated pose. Check the
+second rising pose in side view for stock angle and toe motion. Publish
+both transitions together so the return path stays consistent.
