@@ -16,7 +16,8 @@ RobinHood and RobinTown each have their own file.
    the roster before running the motion checks.
 3. [Build the offline viewer](../README.md#package-an-offline-3d-viewer).
    Use `CastViewer` as the destination for the capture steps below.
-4. [Bake directional sprites and package CastDrill](BAKE.md).
+4. [Review and refit individual frames](REPAIR.md) before publishing.
+5. [Bake directional sprites and package CastDrill](BAKE.md).
 
 The coverage audit checks names, timing and action metadata. Use the viewer
 to inspect hand contact, foot placement and clothing against enlarged sprites.

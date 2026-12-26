@@ -171,7 +171,7 @@ def members(folder, patch=None):
         additions = set(os.listdir(art / "frames")) if changed else set()
         prefix = f"Data/Characters/{published(name)}.rhs.d/"
         manifest, foliage = concealment(name, manifest)
-        require(not foliage.keys().intersection(files), "foliage filename collision")
+        require(foliage.keys().isdisjoint(files), "foliage filename collision")
         yield prefix + "manifest.json", manifest
         for filename, raw in foliage.items():
             yield prefix + "frames/" + filename, raw

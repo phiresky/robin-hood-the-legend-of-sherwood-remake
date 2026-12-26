@@ -10,6 +10,9 @@ const $ = (id) => document.getElementById(id),
   info = $("info"),
   save = $("save");
 const local = !who.options.length;
+let review = local ? null : new URLSearchParams(location.search);
+if (!Array.from(who.options).some((o) => o.value === review?.get("bank")))
+  review = null;
 const output = $("output"),
   px = $("px"),
   ctx = output.getContext("2d", { willReadFrequently: true });
@@ -312,7 +315,7 @@ function display(name, model, faces, bytes) {
   floor.position.y = center.y;
   resize();
   mixer = new T.AnimationMixer(g.scene);
-  let desired = clip.selectedOptions[0]?.textContent || "WalkingUpright";
+  let desired = review?.get("clip") || clip.selectedOptions[0]?.textContent || "WalkingUpright";
   clip.replaceChildren();
   for (let tr of [false, true]) {
     let group = document.createElement("optgroup");
@@ -333,6 +336,16 @@ function display(name, model, faces, bytes) {
         )
       : i;
   change();
+  if (review && i >= 0) {
+    const d = Number(review.get("direction"));
+    const k = Number(review.get("frame"));
+    if (Number.isInteger(d) && d >= 0 && d < 16) {
+      $("facing").value = d;
+      $("facing").onchange();
+    }
+    if (Number.isInteger(k) && k >= 0 && k < times.length - 1) seek(k);
+  }
+  review = null;
   clip.disabled = !g.animations.length;
 }
 function reset() {
@@ -452,5 +465,6 @@ function draw(now) {
 }
 for (let d = 0; d < 16; d++)
   $("facing").append(new Option("D" + String(d).padStart(2, "0"), d));
+if (review) who.value = review.get("bank");
 if (!local) who.onchange();
 requestAnimationFrame(draw);
