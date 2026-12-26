@@ -89,3 +89,52 @@ class DetailTest(unittest.TestCase):
         self.assertEqual(detail("RobinTown", names)[0], bow)
         self.assertEqual(detail("RobinHood", names)[0], names)
         self.assertFalse(detail("LittleJohn", names)[0])
+
+
+class RecoveryTest(unittest.TestCase):
+    def test_carry_uses_reversed_lift_and_one_hold(self):
+        from motion_carry import CARRY, DROP, LIFT, PHASES
+
+        self.assertEqual(PHASES[DROP], PHASES[LIFT][::-1])
+        self.assertEqual(PHASES[CARRY], (PHASES[LIFT][-1],))
+
+    def test_archer_combines_seat_carry_net_and_melee(self):
+        from motion_recovery import select as recovery
+
+        actions = {
+            "Sitting",
+            "TransitionWaitingUprightSitting",
+            "TransitionSittingWaitingUpright",
+            "BeingLiftedPeasantC",
+            "BeingCarriedPeasantC",
+            "BeingDroppedPeasantC",
+            "TakingNet",
+            "StrikingLeftSword",
+            "StandingUp",
+            "Rolling",
+        }
+        selected, _, refs = recovery("Archer00", actions | {"WaitingHidden"})
+        self.assertEqual(selected, actions)
+        self.assertIn("WaitingSword", refs)
+        self.assertIn("WaitingUpright", refs)
+        self.assertFalse(recovery("Friar Tuck", actions)[0])
+
+    def test_balancing_axial_twist_preserves_hand_and_endpoints(self):
+        from scipy.spatial.transform import Rotation
+
+        from motion_twist import relax
+
+        parent = Rotation.from_euler("y", [[0], [175], [0]], degrees=True).as_quat()
+        child = Rotation.identity(3).as_quat()
+        initial = Rotation.from_quat(parent)
+        axis = [0, 1, 0]
+        relax(parent, child, axis)
+        revised = Rotation.from_quat(parent)
+        self.assertLess(revised[1].magnitude(), initial[1].magnitude())
+        np.testing.assert_allclose(revised.apply(axis), initial.apply(axis), atol=1e-6)
+        np.testing.assert_allclose(
+            (revised * Rotation.from_quat(child)).as_matrix(),
+            initial.as_matrix(),
+            atol=1e-6,
+        )
+        np.testing.assert_allclose(parent[[0, -1]], initial.as_quat()[[0, -1]])

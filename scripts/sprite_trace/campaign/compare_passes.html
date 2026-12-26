@@ -9,6 +9,10 @@ main{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;gap:10px;tou
 figure{margin:0;min-width:0}canvas{width:100%;image-rendering:pixelated;background:#414948;border-radius:5px}
 figcaption{padding:10px 0}label{display:flex;align-items:center;gap:10px}input{accent-color:#97dec9}
 input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8;margin:18px 0}output{font-variant-numeric:tabular-nums}#err{color:salmon}
+#sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:10px;margin-top:16px}
+#sheet button{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px}
+#sheet button[aria-current=true]{border-color:#97dec9;background:#26433f}
+#sheet span{grid-column:1/-1;color:#97dec9}
 </style>
 <header><h1>Campaign frame comparison</h1><div class=row><a id=model href="../cast/CastViewer/index.html">Open pose in 3D ↗</a><a href="inventory.html">Frame inventory ↗</a></div></header>
 <div class=row><select id=bank aria-label="Character"></select><select id=clip aria-label="Animation"></select><label><input id=diff type=checkbox> Show silhouette errors</label></div>
@@ -23,6 +27,8 @@ input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8
 <label>Facing <input type=range id=facing min=0 value=4><output id=dir></output></label>
 <label>Zoom <input type=range min=1 max=4 step=.25 value=1 id=zoom></label></footer>
 <small>Drag the characters to rotate. Use ← → to step and ↑ ↓ to turn. Space plays or pauses. Error colors show <b style="color:#ff9979">missing</b> and <b style="color:#78daff">extra</b> pixels. All three views use the game's frame anchors.</small>
+<label>Review <select id=mode><option value="">Single pose</option><option value="views">All facings at this frame</option><option value="poses">All frames at this facing</option></select></label>
+<section id=sheet aria-label="Original and current sprites"></section>
 <script>
 const roster=/*ROSTER*/, get=id=>document.getElementById(id);
 const [bank,clip,frame,facing,zoom,play,diff]=['bank','clip','frame','facing','zoom','play','diff'].map(get);
@@ -36,7 +42,7 @@ function selectAction(name){
  load();
 }
 function load(){
- pause();rows=null;frame.value=0;stamp++;get('err').textContent='';
+ pause();get('sheet').replaceChildren();rows=null;frame.value=0;stamp++;get('err').textContent='';
  if(script)script.remove();
  script=document.createElement('script');
  script.src='comparisons/'+roster[bank.value][0]+'/'+roster[bank.value][1][clip.value]+'.js';
@@ -64,10 +70,18 @@ async function render(){
  const model=get('model');
  model.search=new URLSearchParams({bank:bank.value,clip:clip.value,frame:k,direction:Number(d)%16});
  const start=performance.now();
- const decoded=await Promise.all(points.map(async ([x,y,file])=>{
+ const decoded=await decode(points);
+ if(seq!==stamp)return;
+ paint(points,decoded,canvases,zoom.value);
+ if(playing)timer=setTimeout(()=>move(frame,1),Math.max(1,ticks*40-(performance.now()-start)));
+ else await sheet(seq,d,k);
+}
+function decode(points){
+ return Promise.all(points.map(async ([x,y,file])=>{
   const img=new Image();img.src='data:image/png;base64,'+images[file];await img.decode();return img;
  }));
- if(seq!==stamp)return;
+}
+function paint(points,decoded,targets,magnification){
  // Use one camera for all three sprites, even when a climbing frame
  // has a different anchor from the surrounding frames.
  const bounds=[0,1].map(axis=>{
@@ -75,14 +89,14 @@ async function render(){
   const hi=Math.max(...points.map((p,i)=>p[axis]+(axis?decoded[i].height:decoded[i].width)));
   return [lo,hi];
  });
- const size=Math.round(Math.max(116,...bounds.map(([a,b])=>b-a+6))/zoom.value);
+ const size=Math.round(Math.max(116,...bounds.map(([a,b])=>b-a+6))/magnification);
  const [cx,cy]=bounds.map(([a,b],i)=>{
   const center=i?-27:0;
-  if(zoom.value>1||a<center-size/2||b>center+size/2)return Math.round((a+b)/2);
+  if(magnification>1||a<center-size/2||b>center+size/2)return Math.round((a+b)/2);
   return center;
  });
  let source;
- canvases.forEach((canvas,i)=>{
+ targets.forEach((canvas,i)=>{
   canvas.width=canvas.height=size;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(decoded[i],Math.round(size/2-cx+points[i][0]),Math.round(size/2-cy+points[i][1]));
@@ -97,11 +111,36 @@ async function render(){
   if(!i)source=p;
   ctx.putImageData(pixels,0,0);
  });
- if(playing)timer=setTimeout(()=>move(frame,1),Math.max(1,ticks*40-(performance.now()-start)));
 }
+async function sheet(seq,d,k){
+ const mode=get('mode').value, grid=get('sheet');
+ grid.replaceChildren();
+ if(!mode)return;
+ const views=mode==='views', entries=views?Object.keys(rows):Object.keys(rows[d]);
+ for(const index of entries){
+  const dir=views?index:d, pose=views?k:index;
+  const entry=rows[dir][pose];
+  if(!entry)continue;
+  const points=[entry[1][0],entry[1][2]], decoded=await decode(points);
+  if(seq!==stamp)return;
+  const tile=document.createElement('button'), title=document.createElement('span');
+  title.textContent='Frame '+pose+' · facing '+dir;
+  tile.setAttribute('aria-current',String(dir===d&&pose===k));
+  tile.append(title,'Original','Current');
+  const pair=points.map(()=>document.createElement('canvas'));
+  paint(points,decoded,pair,1);
+  tile.append(...pair);
+  tile.onclick=()=>{
+   facing.value=dir;frame.max=rows[dir].length-1;frame.value=pose;
+   render();document.querySelector('main').scrollIntoView();
+  };
+  grid.append(tile);
+ }
+}
+get('mode').onchange=()=>{pause();render()};
 function move(el,n){const count=+el.max+1;el.value=(+el.value+n+count)%count;render()}
 function pause(){playing=false;clearTimeout(timer);play.textContent='Play'}
-play.onclick=()=>{if(playing)return pause();playing=true;play.textContent='Pause';render()};
+play.onclick=()=>{if(playing){pause();render();return}get('sheet').replaceChildren();playing=true;play.textContent='Pause';render()};
 for(const el of [frame,facing,zoom,diff])el.oninput=render;
 bank.onchange=()=>selectAction(clip.value);clip.onchange=load;
 document.onkeydown=e=>{

@@ -71,7 +71,8 @@ ladder=../revisit
 contact=../contact
 motion=../motion
 aligned=../aligned
-final=../detail
+detail=../detail
+final=../recovery
 python "$tools/refine_cast.py" "${banks[@]}" --prior "$run" \
   --models "$run/models" --root "$second"
 python "$tools/inventory.py" --root "$second"
@@ -107,7 +108,8 @@ python "$tools/revisit_cast.py" "${banks[@]}" --prior "$paired" \
 python "$tools/contact_cast.py" "${banks[@]}" --prior "$ladder" --root "$contact"
 python "$tools/motion_cast.py" "${banks[@]}" --prior "$contact" --root "$motion"
 python "$tools/motion_seams.py" "${banks[@]}" --prior "$motion" --root "$aligned"
-python "$tools/motion_detail.py" "${banks[@]}" --prior "$aligned" --root "$final"
+python "$tools/motion_detail.py" "${banks[@]}" --prior "$aligned" --root "$detail"
+python "$tools/motion_recovery.py" "${banks[@]}" --prior "$detail" --root "$final"
 ```
 
 A mesh changes every pose. The geometry review re-renders all clips on
@@ -147,6 +149,14 @@ It reuses Robin's extraction arrow for nocking and shooting. Check that the
 arrow disappears after release and that neither bowstring end separates
 from the bow when the draw hand moves.
 
+The recovery pass fits the lift, carried hold and drop together. The
+passenger stays in the carrier’s coordinate system. Inspect the last lift
+and first drop against the hold before checking each pose in isolation.
+The sitting sequence similarly shares poses between descent, hold and
+rise. During net pickup the net is a separate object. Inspect the reach
+and the equipment in the other hand. For overhead catches, check the
+forearm turn at the contact key as well as the blade direction.
+
 ## Inspect enlarged frames
 
 Generate the comparison files alongside the final inventory. These commands
@@ -156,7 +166,7 @@ use the first accepted pass as the baseline for both tools. Keep the
 ```bash
 python "$tools/compare_passes.py" "${banks[@]}" --prior "$run" --root "$final"
 python "$tools/inventory.py" --root "$final" --baseline "$run/after"
-python "$tools/compare_passes.py" "${banks[@]}" --changes --prior "$aligned" \
+python "$tools/compare_passes.py" "${banks[@]}" --changes --prior "$detail" \
   --root "$final" --base "$run/base"
 ```
 
@@ -167,7 +177,10 @@ supplies unchanged images that neither patch contains.
 
 In the inventory enable **Open enlarged sprite comparisons** and click a
 frame grid cell. Drag horizontally to turn, step with the arrow keys, or
-play with Space. All three images use the same camera and anchor. The error
+play with Space. In **Review**, choose **All facings at this frame** to
+inspect a grip from every direction or **All frames at this facing** to
+trace an arc. Click a pair to bring it into the larger comparison. The
+grid pauses during playback and returns when playback stops. All three images use the same camera and anchor. The error
 overlay shows missing pixels in orange and excess pixels in blue. The
 original carry sprites sometimes omit pixels behind the carrier. Preserve
 the full mesh in these cases. Also check the GLB in motion in the offline
