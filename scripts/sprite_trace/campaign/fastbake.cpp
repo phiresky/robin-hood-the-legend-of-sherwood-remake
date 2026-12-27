@@ -71,7 +71,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
                   const unsigned char *img, int tw, int th, float zoom, int S,
                   int threads, uint8_t *output, int *boxes, int style,
                   const float *gain, float dx = 0, float dz = .065f,
-                  int dilation = Calibrated ? 3 : 0) {
+                  int dilation = Calibrated ? 3 : 0,
+                  const float *fit = nullptr) {
   std::vector<V> w(nv);
   // Skin once, then rasterize the same pose from all 16 directions.
   for (int i = 0; i < nv; ++i) {
@@ -125,6 +126,13 @@ static int render(int nv, int nf, const V *src, const int *tri,
       float y = mid - ct * q.y + st * z;
       // Ground-relative displacement leaves contacts fixed in all facings.
       float sx = x + dx * q.y, s = mid + st * (z + dz * q.y);
+      if (fit) {
+        // Adjust the penumbra of raised geometry only. Foot contacts at
+        // y=0 stay fixed even when the light or projection changes.
+        float lift = std::clamp(q.y / 32.f, 0.f, 1.f);
+        sx += lift * fit[0] * (x - mid);
+        s += lift * (fit[1] * st * z + 2.f * fit[2]);
+      }
       pos[i] = {x, y, st * q.y + ct * z};
       shadow[i] = {sx, s, 0};
       L = std::min(L, int(std::min(x, sx)));
@@ -257,18 +265,26 @@ static int render(int nv, int nf, const V *src, const int *tri,
             }
             rim = rim * .42f + 44.f * spec;
           }
+          if (fit && fit[3] != 0) {
+            // Vary key/fill ratio without tinting the neutral highlights.
+            constexpr float fill[] = {.84f, .8f, .73f};
+            for (int k = 0; k < 3; ++k)
+              light[k] += fit[3] * (fill[k] - light[k]);
+            rim *= 1.f - fit[3];
+          }
           for (int k = 0; k < 3; ++k)
             color[k] += std::min(255.f, base[k] * light[k] + rim);
           ++n;
         }
-        if (n >= 2 || h) {
+        int coverage = fit ? int(fit[5]) : 2;
+        if (n >= coverage || h) {
           l = std::min(l, x);
           r = std::max(r, x);
           t = std::min(t, y);
           bottom = std::max(bottom, y);
         }
         auto dst = output + 3 * ((d * S / 2 + y / 2) * S / 2 + x / 2);
-        if (n >= 2) {
+        if (n >= coverage) {
           for (int k = 0; k < 3; ++k)
             dst[k] = int(color[k] / n + .5f);
         } else {
@@ -310,6 +326,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
             constexpr float thin = Calibrated ? .76f : .64f;
             float high = (n * center[k] - sum[k]) * strength;
             float edge = n == 4 ? 1.f : n == 3 ? border : thin;
+            if (fit)
+              edge += fit[4] * (1.f - edge);
             // Reserve zero red for the two engine color keys.
             sh[3 * (x + y * stride) + k] = std::clamp(
                 int(edge * (center[k] + std::clamp(high, -40.f, 40.f)) + .5f),
@@ -393,5 +411,18 @@ extern "C" int bake_shadow(int nv, int nf, const V *src, const int *tri,
                            const float *gain, float dx, float dz, int dilation) {
   return (gain ? render<true> : render<false>)(
       nv, nf, src, tri, bones, weights, matrices, img, tw, th, zoom, S, threads,
-      output, boxes, style, gain, dx, dz, dilation);
+      output, boxes, style, gain, dx, dz, dilation, nullptr);
+}
+
+// Optional per-bank penumbra, key/fill, edge response and coverage.
+extern "C" int bake_fitted(int nv, int nf, const V *src, const int *tri,
+                           const int *bones, const float *weights,
+                           const float *matrices, const unsigned char *img,
+                           int tw, int th, float zoom, int S, int threads,
+                           uint8_t *output, int *boxes, int style,
+                           const float *gain, float dx, float dz, int dilation,
+                           const float *fit) {
+  return (gain ? render<true> : render<false>)(
+      nv, nf, src, tri, bones, weights, matrices, img, tw, th, zoom, S, threads,
+      output, boxes, style, gain, dx, dz, dilation, fit);
 }

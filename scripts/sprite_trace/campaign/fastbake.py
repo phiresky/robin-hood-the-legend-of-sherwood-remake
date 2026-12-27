@@ -49,18 +49,20 @@ def _library():
 
 
 @cache
-def renderer(calibrated=False, projected=False):
+def renderer(calibrated=False, projected=False, fitted=False):
     lib = _library()
     bake = lib.bake_calibrated if calibrated else lib.bake
     I = ct.c_int
     P = ct.c_void_p
     profile = ct.POINTER(ct.c_float) if calibrated else I
     args = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P]
-    if projected:
-        bake = lib.bake_shadow
+    if projected or fitted:
+        bake = lib.bake_fitted if fitted else lib.bake_shadow
         args.extend([I, ct.POINTER(ct.c_float), ct.c_float, ct.c_float, I])
     else:
         args.append(profile)
+    if fitted:
+        args.append(ct.POINTER(ct.c_float))
     bake.argtypes = args
     bake.restype = I
     return bake
@@ -188,17 +190,36 @@ class Fast:
             yield np.concatenate([M[m.ids] @ m.inv, M]).astype("f")
 
     def render(self, M, *, shadow=None):
-        """Optionally fit (horizontal slope, depth slope, dilation flags X=1 Y=2)."""
+        """Render one pose with the same light in all views.
+
+        The legacy shadow tuple holds horizontal slope, depth slope and
+        dilation flags (X=1, Y=2). An inverse fit appends horizontal and
+        vertical spread, vertical bias, fill, edge response and coverage.
+        """
         if not np.isfinite(M).all():
             raise ValueError("nonfinite joint transform")
         bake = self.bake
         options = (self.gain if self.gain is not None else self.style,)
         if shadow is not None:
-            dx, dz, dilation = shadow
+            dx, dz, dilation, *fit = shadow
             if not (-1 <= dx <= 1 and -1 <= dz <= 1 and dilation in range(4)):
                 raise ValueError(f"Invalid shadow projection {shadow!r}")
-            bake = renderer(projected=True)
+            bake = renderer(projected=True, fitted=bool(fit))
             options = (self.style, self.gain, dx, dz, dilation)
+            if fit:
+                if len(fit) != 6:
+                    raise ValueError(f"Invalid render fit {fit!r}")
+                width, depth, offset, fill, edge, coverage = fit
+                if not (
+                    abs(width) <= 0.25
+                    and abs(depth) <= 0.25
+                    and abs(offset) <= 2
+                    and -0.25 <= fill <= 0.5
+                    and -1 <= edge <= 1
+                    and coverage in (1, 2, 3)
+                ):
+                    raise ValueError(f"Invalid render fit {fit!r}")
+                options += ((ct.c_float * 6)(*fit),)
         while bake(
             len(self.v),
             len(self.faces),
