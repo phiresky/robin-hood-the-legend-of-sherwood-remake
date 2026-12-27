@@ -35,6 +35,8 @@ def summarize(root):
     count = 0
     perfect = inherited = better = worse = 0
     for path in sorted((root / "pixels").glob("*.csv")):
+        decisions = root / "results" / (path.stem + ".bake.json")
+        log = json.loads(decisions.read_bytes()) if decisions.exists() else {}
         clips = defaultdict(list)
         with path.open() as stream:
             reader = csv.reader(stream)
@@ -61,14 +63,24 @@ def summarize(root):
                 return (missing + extra + error / 765) / max(1, both + missing + extra)
 
             d, k, worst = max(entries, key=lambda r: loss(r[2][9:]))
+            regression = [None, None, 0.0]
             if action != "WaitingHidden":
-                for _, _, row in entries:
+                for view, key, row in entries:
                     old, new = loss(row[:9]), loss(row[9:])
                     better += new < old
                     worse += new > old
+                    if new - old > regression[2]:
+                        regression = [view, key, new - old]
             perfect += action != "WaitingHidden" and sum(
                 r[10] + r[11] + r[15] == 0 and r[9] == r[12] for _, _, r in entries
             )
+            motion = None
+            if "clips" in log:
+                motion = (
+                    log["clips"][action]["reason"]
+                    if log["accepted"]
+                    else "bank retained"
+                )
             records.append(
                 [
                     path.stem,
@@ -79,6 +91,9 @@ def summarize(root):
                     round(loss(worst[9:]) * 100, 3),
                     metrics(values[:9]),
                     metrics(values[9:]),
+                    motion,
+                    *regression[:2],
+                    round(regression[2] * 100, 6),
                 ]
             )
         total = [a + b for a, b in zip(total, bank, strict=True)]
@@ -97,6 +112,8 @@ def summarize(root):
         "clips": len(records),
         "frames": count,
         "perfect": perfect,
+        "motion_kept": sum(r[8] == "" for r in records),
+        "motion_checked": sum(r[8] is not None for r in records),
         "inherited": inherited,
         "improved": better,
         "regressed": worse,
@@ -105,6 +122,7 @@ def summarize(root):
         "after": metrics(total[9:]),
         "counts": dict(zip(fields[4:], total, strict=True)),
     }
+    stats["contacts"] = (root / "pair.log").is_file()
     (root / "summary.json").write_text(json.dumps(stats, indent=2))
     (root / "characters.json").write_text(json.dumps(banks, indent=2))
     with (root / "pixel-clips.csv").open("w", newline="") as stream:
@@ -112,9 +130,17 @@ def summarize(root):
         writer.writerow(
             ["bank", "action", "frames", "worst_direction", "worst_frame", "worst_loss"]
             + [s + k for s in ("prior_", "current_") for k in stats["before"]]
+            + [
+                "motion",
+                "reason",
+                "regression_direction",
+                "regression_frame",
+                "loss_increase_pp",
+            ]
         )
         for r in records:
-            writer.writerow([*r[:6], *r[6].values(), *r[7].values()])
+            status = "" if r[8] is None else "previous" if r[8] else "refitted"
+            writer.writerow([*r[:6], *r[6].values(), *r[7].values(), status, *r[8:]])
     template = Path(__file__).with_suffix(".html").read_text()
     data = json.dumps([stats, banks, records], separators=(",", ":")).replace(
         "<", "\\u003c"

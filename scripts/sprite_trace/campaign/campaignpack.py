@@ -11,9 +11,8 @@ from datetime import date
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
-
 from patrol import mission_files
+from PIL import Image
 
 REPO = Path(__file__).resolve().parents[3]
 DATA = Path(os.environ.get("CAST_DATA", REPO / "datadirs/fullgame_gog_hackable/Data"))
@@ -37,8 +36,15 @@ def published(name):
     return "Cast Sherif" if name == "Sherif" else name
 
 
+def bank_dir(folder, name):
+    art = folder / f"Cast {name}.rhs.d"
+    if name == "sherif" and not art.exists():
+        return folder / "Cast Sherif.rhs.d"
+    return art
+
+
 def inspect_bank(name, folder):
-    art = folder / f"Cast {'Sherif' if name == 'sherif' else name}.rhs.d"
+    art = bank_dir(folder, name)
     if name == "RobinHood" and folder == Path("fastcompact") and not art.exists():
         art = Path("repaired") / art.name
     manifest = (art / "manifest.json").read_bytes()
@@ -165,8 +171,7 @@ def members(folder, patch=None):
     yield from metadata()
     total = 0
     for name in sorted(BANKS):
-        bank = f"Cast {'Sherif' if name == 'sherif' else name}.rhs.d"
-        changed = patch is not None and (patch / bank / "manifest.json").is_file()
+        changed = patch is not None and (bank_dir(patch, name) / "manifest.json").is_file()
         art, manifest, files, count = inspect_bank(name, patch if changed else folder)
         additions = set(os.listdir(art / "frames")) if changed else set()
         prefix = f"Data/Characters/{published(name)}.rhs.d/"
@@ -176,7 +181,7 @@ def members(folder, patch=None):
         for filename, raw in foliage.items():
             yield prefix + "frames/" + filename, raw
         for filename in files:
-            root = folder / bank if changed and filename not in additions else art
+            root = bank_dir(folder, name) if changed and filename not in additions else art
             path = root / "frames" / filename
             raw = path.read_bytes()
             with Image.open(BytesIO(raw)) as im:

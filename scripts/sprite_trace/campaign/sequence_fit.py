@@ -3,7 +3,7 @@
 import ctypes as ct
 import subprocess
 import tempfile
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -67,16 +67,22 @@ def silhouette_loss(points, weights, images):
 
 
 def masks(bank, clip):
-    key = clip.extras["actionId"]
-    frames = embedded_frames(VIEWER, bank, key)
-    n = len(clip.extras["frames"])
+    """Share a single read-only reference stack between consecutive solvers."""
+    return _masks(
+        VIEWER, bank, clip.name, clip.extras["actionId"], len(clip.extras["frames"])
+    )
+
+
+@lru_cache(maxsize=1)
+def _masks(viewer, bank, name, key, n):
+    frames = embedded_frames(viewer, bank, key)
     if len(frames) != 16 or any(len(row) != n for row in frames):
-        raise ValueError(f"{bank}/{clip.name}: inconsistent source views")
+        raise ValueError(f"{bank}/{name}: inconsistent source views")
     radius = 88
     images = np.zeros((n, 16, 2 * radius, 2 * radius), "f")
     for d, row in enumerate(frames):
         for k, (x, y, _) in enumerate(row):
-            a = load((VIEWER, bank, key, d, k, x, y))[1]
+            a = load((viewer, bank, key, d, k, x, y))[1]
             yy, xx = np.nonzero(a)
             yi, xi = yy + int(y) + radius, xx + int(x) + radius
             pad = max(
@@ -92,6 +98,7 @@ def masks(bank, clip):
                 xi += pad
                 radius += pad
             images[k, d, yi, xi] = 1
+    images.setflags(write=False)
     return images
 
 

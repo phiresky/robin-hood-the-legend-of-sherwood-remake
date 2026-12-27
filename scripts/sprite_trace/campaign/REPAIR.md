@@ -364,3 +364,70 @@ separately. Exact matches are reported before and after RGB565 truncation.
 The frame tables include the unchanged leaf cover. Aggregate reconstruction
 scores omit it. No matching credit comes from empty background. Neither a
 small color error nor a strong silhouette guarantees correct hand contact.
+
+## Optimize motion against native pixels
+
+Use the previous section's complete, frozen surface reconstruction as the
+baseline. Its ledgers, material parameters, per-bank ZIPs, original gallery
+dependencies and motion data should all describe the same release. The
+following pilot exercises four humanoids and a mounted rig. Run it from
+`output/cast` with the environment above.
+
+```sh
+prior=../recast
+out=../pixelcast
+set -- RobinHood LadyMarian LittleJohn "Soldier A00" Knight03
+for step in surface fit bake
+do
+  python "$tools/pixel_cast.py" --prior "$prior" --root "$out" "$step" "$@" || exit 1
+done
+python "$tools/reconstruct_pixels.py" "$prior" "$out" "$@"
+python "$tools/reconstruct_report.py" "$prior" "$out"
+```
+
+For a full release use the full bank list from the previous section and
+repeat the steps. Each stage can run on disjoint banks in parallel. Run
+the report once after all the per-bank tables are written. The new viewer
+reads earlier image layers on demand. Retain all referenced comparison
+directories. Each layer has a separate image namespace so identical
+filenames in different releases cannot overwrite one another.
+
+- **Surface** fits a smooth deformation in bind space. It checks the
+  Jacobian and triangle orientations, then measures held-out poses. The
+  UV solver pools visible samples from multiple headings and times. The
+  resolve fits one bounded RGB curve per bank, with a separate check on
+  contrast and RGB565 agreement. Some banks keep their existing curve.
+- **Fit** differentiates projected occupancy of sampled skinned points
+  across 16 views. The humanoid solver limits hand and toe movement and
+  penalizes abrupt changes in the correction. The mounted solver
+  differentiates the combined rider and horse skin. Rigid weapons get a
+  separate direction and grip search. The shadow fit selects a projection
+  and expansion rule shared by every pose. The contact guard compares
+  motion, weapon and seam measurements against the same surface with its
+  previous animation tracks.
+- **Bake** renders the original and trial motions with identical candidate
+  materials. A motion must improve average foreground loss, preserve mean
+  overlap and pass limits on individual views and poses. A rejected
+  motion restores the entire clip. Rechecking the mixed result catches
+  new seam failures between neighboring clips. The final bank must also
+  improve total foreground loss without lowering aggregate overlap or
+  increasing mean RGB error against the previous release. Pixel scores
+  for specific frames can still regress within an accepted bank.
+
+The staged baker writes each bank directly to `incremental/` and keeps
+a compact manifest in `patch/`. The permanent PNGs are inside the ZIPs.
+Package a complete run with the following commands.
+
+```sh
+python "$tools/pixel_release.py" "$out" "$out/Campaign.zip"
+python "$tools/reconstruct_pair_review.py" "$prior/models" "$out/models" > "$out/pair.log"
+python "$tools/reconstruct_report.py" "$prior" "$out"
+python "$tools/reconstruct_film.py" "$prior" "$out"
+```
+
+The report exposes the motion decision and rejection reason for each clip.
+Hover over a sprite to compare raw channel values at the same game
+coordinate. The heatmap uses uncompressed PNG values. A high loss can
+also indicate that the source sprite represents only a visible fragment,
+as in Prince John's seated pose at facing zero. Inspect the other facings
+before changing the skeleton to match a single view.

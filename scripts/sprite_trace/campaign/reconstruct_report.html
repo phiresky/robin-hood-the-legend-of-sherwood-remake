@@ -4,13 +4,13 @@
 <style>
 *{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:3vw;background:#111719;color:#eef6f4;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}a{color:#97dec9;text-underline-offset:4px}a:hover{color:white}header,nav,section{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}p,small,th{color:#aec0bd}section{margin:24px 0 16px}article{background:#1d292b;padding:18px;border-radius:10px;flex:1;min-width:170px}strong{display:block;font-size:26px}select,input,button{background:#263033;border:1px solid #485558;border-radius:6px;color:inherit;font:inherit;padding:8px}button{cursor:pointer}button:disabled{opacity:.4}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{border-bottom:1px solid #354243;padding:10px 8px;text-align:right}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}th{font-size:14px}tbody tr:hover{background:#1d292b}div{overflow:auto}#page{margin-left:auto}.up{color:#95dfbc}.down{color:#ffaf93}summary{cursor:pointer;color:#a6ded4}details{margin:18px 0}
 </style>
-<header><h1>Campaign pixel audit</h1><nav><a href="compare.html?heat=1">Frame viewer</a><a href="../cast/CastViewer/index.html">3D viewer</a><a href="pixel-clips.csv">Clip CSV</a></nav></header>
+<header><h1>Campaign pixel audit</h1><nav><a href="compare.html?heat=1">Frame viewer</a><a href="../cast/CastViewer/index.html">3D viewer</a><a href="pixel-clips.csv">Clip CSV</a><a href="pair.log" id="contacts" hidden>Paired contacts</a></nav></header>
 <p id="info"></p><section id="metrics"></section>
 <details><summary>How to read the measurements</summary>
 <p>Each frame uses the original game anchor. Foreground overlap and exact color match use the union of the two silhouettes. RGB565 truncates both colors to 5 red, 6 green and 5 blue bits. Mean absolute error measures color on shared foreground, from 0 to 255 per channel. Shadow error divides differing shadow pixels by either sprite’s shadow area. Every count excludes shared empty space.</p>
-<p>The worst frame score counts missing and extra pixels as full errors, adds the mean absolute color difference divided by 255 for each shared pixel, then divides by the foreground union. Shadows are reported separately. A negative change in color error means improvement. Click a clip to inspect its worst frame or a character to download the raw frame counts. Fully concealed characters keep the original leaf pile.</p></details>
-<nav><select id="bank" aria-label="Character"><option value="">All characters</option></select><input id="query" placeholder="Find an animation" aria-label="Animation"><select id="order" aria-label="Sort"><option value="loss">Worst frame first</option><option value="mae">Largest color error</option><option value="regress">Color regressions</option><option value="gain">Color improvements</option><option value="iou">Lowest overlap</option><option value="shadow">Largest shadow error</option></select><span id="page"></span><button id="prev">Previous</button><button id="next">Next</button></nav>
-<div><table><thead><tr><th>Character</th><th>Animation</th><th>Views</th><th>Worst frame</th><th>Overlap</th><th>Exact RGB565</th><th>Color error</th><th>Change</th><th>Shadow error</th></tr></thead><tbody id="grid"></tbody></table></div>
+<p>The paired contact review measures the distance between hands, support points and weapons in native pixels. These gaps can grow when the silhouettes improve. The worst frame score counts missing and extra pixels as full errors, adds the mean absolute color difference divided by 255 for each shared pixel, then divides by the foreground union. Shadows are reported separately. A negative change in color error means improvement. Click the largest loss increase to inspect the frame that regressed the most, in percentage points. Click a clip to inspect its worst frame or a character to download the raw frame counts. Fully concealed characters keep the original leaf pile.</p></details>
+<nav><select hidden id="motion" aria-label="Motion decision"><option value="">All motions</option><option value="yes">Refitted</option><option value="no">Previous motion</option></select><select id="bank" aria-label="Character"><option value="">All characters</option></select><input id="query" placeholder="Find an animation" aria-label="Animation"><select id="order" aria-label="Sort"><option value="loss">Worst frame first</option><option value="jump">Largest frame regression</option><option value="mae">Largest color error</option><option value="regress">Color regressions</option><option value="gain">Color improvements</option><option value="iou">Lowest overlap</option><option value="shadow">Largest shadow error</option></select><span id="page"></span><button id="prev">Previous</button><button id="next">Next</button></nav>
+<div><table><thead><tr><th>Character</th><th>Animation</th><th>Views</th><th>Worst frame</th><th>Overlap</th><th>Exact RGB565</th><th>Color error</th><th>Change</th><th>Shadow error</th><th>Largest loss increase</th><th id="motionTitle" hidden>Motion</th></tr></thead><tbody id="grid"></tbody></table></div>
 <script>
 const [summary,banks,records]=/*DATA*/;
 const $=id=>document.getElementById(id), num=(x,d=2)=>x==null?'—':x.toFixed(d);
@@ -21,25 +21,45 @@ for(const [key,title,suffix,places] of [['iou','Overlap','%',2],['mae','Color er
  $('metrics').append(el);
 }
 for(const [name] of banks)$('bank').add(new Option(name,name));
+if(summary.motion_checked){
+ $('motionTitle').hidden=$('motion').hidden=false;
+ $('info').textContent+=' · '+summary.motion_kept.toLocaleString()+' motion refits kept';
+}
+$('contacts').hidden=!summary.contacts;
+$('info').textContent+=' · Foreground loss improved on '+summary.improved.toLocaleString()+' frames and increased on '+summary.regressed.toLocaleString()+'.';
 let page=0;
 function refresh(){
  const name=$('bank').value, q=$('query').value.toLowerCase(), mode=$('order').value;
- const filtered=records.filter(r=>(!name||r[0]===name)&&r[1].toLowerCase().includes(q));
- const rank=r=>({loss:r[5],mae:r[7].mae,regress:r[7].mae-r[6].mae,gain:r[6].mae-r[7].mae,iou:-r[7].iou,shadow:r[7].shadow_error})[mode]??-Infinity;
+ const motion=$('motion').value;
+ const filtered=records.filter(r=>(!motion||((r[8]==='')===(motion==='yes')))&&(!name||r[0]===name)&&r[1].toLowerCase().includes(q));
+ const rank=r=>({loss:r[5],jump:r[11],mae:r[7].mae,regress:r[7].mae-r[6].mae,gain:r[6].mae-r[7].mae,iou:-r[7].iou,shadow:r[7].shadow_error})[mode]??-Infinity;
  filtered.sort((a,b)=>rank(b)-rank(a));
  const start=page*60,end=Math.min(filtered.length,start+60);
  $('prev').disabled=!page;$('next').disabled=end===filtered.length;
  $('page').textContent=filtered.length?(start+1)+'–'+end+' of '+filtered.length:'No clips';
  $('grid').replaceChildren();
- for(const [bank,clip,n,direction,frame,loss,old,current] of filtered.slice(start,end)){
+ for(const [bank,clip,n,direction,frame,loss,old,current,reason,view,key,jump] of filtered.slice(start,end)){
   const row=$('grid').insertRow(), delta=current.mae-old.mae;
   for(const [url,label] of [['pixels/'+encodeURIComponent(bank)+'.csv',bank],['compare.html?'+new URLSearchParams({bank,clip,direction,frame,heat:1}),clip]]){
    const a=document.createElement('a');a.textContent=label;a.href=url;row.insertCell().append(a);
   }
   for(const value of [n,num(loss)+'%',num(current.iou)+'%',num(current.exact565,3)+'%',num(current.mae),num(delta),num(current.shadow_error)+'%'])row.insertCell().textContent=value;
+  const increase=row.insertCell();
+  if(jump>0){
+   const link=document.createElement('a');
+   link.href='compare.html?'+new URLSearchParams({bank,clip,direction:view,frame:key,heat:1});
+   link.textContent=jump<0.01?'<0.01 pp':'+'+num(jump)+' pp';
+   increase.append(link);
+  }else increase.textContent='—';
+  if(summary.motion_checked){
+   const decision=row.insertCell();
+   decision.textContent=reason==null?'—':reason?'Previous':'Refitted';
+   decision.title=reason||'The motion passed the contact, timing and appearance checks.';
+   if(!reason)decision.className='up';
+  }
   row.cells[7].className=delta<0?'up':delta>0?'down':'';
  }
 }
-for(const id of ['query','bank','order'])$(id).oninput=()=>{page=0;refresh()};
+for(const id of ['query','bank','order','motion'])$(id).oninput=()=>{page=0;refresh()};
 $('next').onclick=()=>{page++;refresh()};$('prev').onclick=()=>{page--;refresh()};refresh();
 </script></html>

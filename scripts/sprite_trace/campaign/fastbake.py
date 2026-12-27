@@ -49,13 +49,19 @@ def _library():
 
 
 @cache
-def renderer(calibrated=False):
+def renderer(calibrated=False, projected=False):
     lib = _library()
     bake = lib.bake_calibrated if calibrated else lib.bake
     I = ct.c_int
     P = ct.c_void_p
     profile = ct.POINTER(ct.c_float) if calibrated else I
-    bake.argtypes = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P, profile]
+    args = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P]
+    if projected:
+        bake = lib.bake_shadow
+        args.extend([I, ct.POINTER(ct.c_float), ct.c_float, ct.c_float, I])
+    else:
+        args.append(profile)
+    bake.argtypes = args
     bake.restype = I
     return bake
 
@@ -181,10 +187,19 @@ class Fast:
                         M[j, :3, 3] = 0
             yield np.concatenate([M[m.ids] @ m.inv, M]).astype("f")
 
-    def render(self, M):
+    def render(self, M, *, shadow=None):
+        """Optionally fit (horizontal slope, depth slope, dilation flags X=1 Y=2)."""
         if not np.isfinite(M).all():
             raise ValueError("nonfinite joint transform")
-        while self.bake(
+        bake = self.bake
+        options = (self.gain if self.gain is not None else self.style,)
+        if shadow is not None:
+            dx, dz, dilation = shadow
+            if not (-1 <= dx <= 1 and -1 <= dz <= 1 and dilation in range(4)):
+                raise ValueError(f"Invalid shadow projection {shadow!r}")
+            bake = renderer(projected=True)
+            options = (self.style, self.gain, dx, dz, dilation)
+        while bake(
             len(self.v),
             len(self.faces),
             self.v.ctypes.data,
@@ -199,7 +214,7 @@ class Fast:
             self.threads,
             self.out.ctypes.data,
             self.boxes.ctypes.data,
-            self.gain if self.gain is not None else self.style,
+            *options,
         ):
             if self.side >= 1024:
                 raise ValueError("geometry out of bounds")

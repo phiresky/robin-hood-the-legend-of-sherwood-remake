@@ -1,0 +1,262 @@
+"""Reject clips that acquire a broken grip, abrupt motion or a bad seam.
+
+Run from a campaign workspace with this directory and the repository on
+PYTHONPATH. Works directly on two GLBs, independently of the bake or ledger.
+All distances below are measured in native sprite pixels.
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+# weapon_audit is also a standalone campaign script.
+if __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import weapon_audit
+
+from scripts.sprite_trace.campaign import temporal_audit
+from scripts.third_person.actors import Model, animation
+
+
+def _links(model, world, names, px):
+    """Positions relative to assembly axes, independent of world motion."""
+    links = {}
+    for i in model.props:
+        child = model.nodes[i]["name"]
+        if child in ("Chain", "FlailHead") or child.startswith("FlailLink"):
+            parent = "Flail"
+        elif "string" in child.lower() or child in ("Arrow", "Crossbow bolt"):
+            parent = "Bow" if "Bow" in names else "Crossbow"
+        else:
+            continue
+        if parent not in names:
+            continue
+        base = world[:, names[parent]]
+        axis = base[:, :3, :3]
+        visible = axis.any(axis=(1, 2)) & world[:, i, :3, :3].any(axis=(1, 2))
+        unit = axis / np.maximum(np.linalg.norm(axis, axis=1, keepdims=True), 1e-8)
+        delta = (world[:, i, :3, 3] - base[:, :3, 3]) * px
+        links[child] = (visible, np.einsum("ni,nij->nj", delta, unit))
+    return links
+
+
+def _snapshot(path, bank):
+    rows = {r["action"]: r for r in temporal_audit.audit(path)}
+    model = Model(path)
+    actions = {
+        c["name"]: {"id": c["extras"]["actionId"], "poses": len(c["extras"]["frames"])}
+        for c in model.doc["animations"]
+    }
+    ranges, _, world = animation(model, actions)
+    spans = {a: ranges[v["id"]] for a, v in actions.items()}
+    names = {n["name"]: i for i, n in enumerate(model.nodes)}
+    px = weapon_audit.scale(model, bank)
+    xyz = world[:, :, :3, 3] * px
+    wrists = xyz[:, [names[s + "Hand"] for s in ("Right", "Left")]]
+    axis = wrists - xyz[:, [names[s + "ForeArm"] for s in ("Right", "Left")]]
+    palms = wrists + 1.8 * axis / np.maximum(
+        np.linalg.norm(axis, axis=2, keepdims=True), 1e-6
+    )
+    torso = xyz[
+        :, [names[s] for s in ("Hips", "Spine02", "LeftShoulder", "RightShoulder")]
+    ]
+    props = {}
+    for i in model.props:
+        name = model.nodes[i]["name"]
+        if name not in weapon_audit.WEAPONS and "arrow" not in name.lower():
+            continue
+        matrix = world[:, i, :3, :3]
+        visible = matrix.any(axis=(1, 2))
+        points = (
+            weapon_audit.geometry(model, i) @ matrix.transpose(0, 2, 1) * px
+            + xyz[:, i, None]
+        )
+        # Distances to both hands, not just the closest one. A loose
+        # supporting hand otherwise goes unnoticed on a long haft.
+        lo, hi = points[:, 3:4], points[:, 4:5]
+        shaft = hi - lo
+        along = np.sum((palms - lo) * shaft, axis=2, keepdims=True) / np.maximum(
+            np.sum(shaft**2, axis=2, keepdims=True), 1e-8
+        )
+        gaps = np.linalg.norm(lo + np.clip(along, 0, 1) * shaft - palms, axis=2)
+        stowed = np.min(np.linalg.norm(torso - points[:, 2:3], axis=2), axis=1) < 10
+        props[name] = (visible, gaps, stowed, points[:, :2])
+    if "Handle" in names:
+        # The mounted weapon and reins are skinned bones.
+        for name, hand in (("Handle", 0), ("Rein1_5", 1)):
+            base = xyz[:, names[name]]
+            end = xyz[:, names["Chain" if hand == 0 else "Rein-1_5"]]
+            gaps = np.linalg.norm(base - wrists[:, hand], axis=1, keepdims=True)
+            visible = np.ones(len(base), bool)
+            props[name] = (visible, gaps, ~visible, np.stack((base, end), axis=1))
+    inputs = {c["name"]: c["extras"] for c in model.doc["animations"]}
+    # Keep rotations too. A wrist can flip without moving the wrist joint.
+    markers = world[:, model.skin["joints"], :3].copy()
+    markers[:, :, :, 3] *= px
+    return (
+        rows,
+        spans,
+        inputs,
+        markers,
+        props,
+        _links(model, world, names, px),
+        xyz[:, names["Hips"]],
+    )
+
+
+def _temporal(old, new):
+    for key, limit, tolerance in (
+        ("drift_px", 10, 0.1),
+        ("mean_drift_px", 2, 0.5),
+        ("max_deg", 150, 0.1),
+        ("max_deg_per_tick", 90, 5),
+        ("loop_relative_px", 10, 0.1),
+        ("loop_px", 12, 1),
+        ("loop_deg", 100, 5),
+    ):
+        a, b = old.get(key) or 0, new.get(key) or 0
+        if b > max(limit, a + tolerance):
+            return f"{key} {a:.2f} -> {b:.2f}"
+
+
+def _contact(bank, name, old, new, start, end, ticks):
+    visible, gap, stow, tips = old
+    if new is None:
+        return f"missing {name}" if visible.any() else None
+    shown, after, stored, ends = new
+    lost = visible & ~shown
+    if lost.any():
+        return f"{name} vanished at {lost.argmax()}"
+    live = visible & shown
+    if not live.any():
+        return None
+    both = (
+        name in ("Staff", "Pole", "Axe", "Crossbow")
+        or name == "Sword"
+        and bank.startswith("Soldier B")
+    )
+    if not both:
+        gap = gap.min(axis=1, keepdims=True)
+        after = after.min(axis=1, keepdims=True)
+    # A packed bow and a released arrow need not stay near the wrist.
+    # Preserve the old hold when it existed, including the second hand.
+    held = gap <= 4
+    failed = live[:, None] & held & (after > 4) & (after - gap > 0.5)
+    worsening = (
+        live[:, None]
+        & ~(stow | stored)[:, None]
+        & (gap > 4)
+        & (gap < 7)
+        & (after - gap > 2)
+    )
+    if "arrow" not in name.lower():
+        failed |= worsening
+    if failed.any():
+        i, j = np.unravel_index(np.where(failed, after - gap, -1).argmax(), gap.shape)
+        return f"{name} grip at {i} {gap[i, j]:.2f} -> {after[i, j]:.2f}px"
+    # Include the cyclic edge, but never project velocity across hiding
+    # or releasing an implement. The material endpoints detect flips
+    # around a perfectly stationary grip.
+    if len(start) and "arrow" not in name.lower():
+
+        def speed(x):
+            return np.linalg.norm(x[end] - x[start], axis=2).max(axis=1) / ticks
+
+        a, b = speed(tips), speed(ends)
+        jump = live[start] & live[end] & (b > 17) & (b - a > 5)
+        if jump.any():
+            i = jump.argmax()
+            return f"{name} tip at {i} {a[i]:.2f} -> {b[i]:.2f}px/tick"
+
+
+def rejected(bank, src, dest):
+    """Return a rejection reason for each unsafe candidate action."""
+    old, spans, metadata, xyz, props, links, hips = _snapshot(Path(src), bank)
+    new, ranges, details, points, equipment, attachments, pelvis = _snapshot(
+        Path(dest), bank
+    )
+    if old.keys() != new.keys():
+        raise ValueError(f"{bank}: changed action set")
+    result = {}
+    for name, row in old.items():
+        span = spans[name]
+        other = ranges[name]
+        meta = metadata[name]
+        if any(
+            meta[key] != details[name][key] for key in ("actionId", "loop", "frames")
+        ):
+            result[name] = "changed timing or action metadata"
+            continue
+        reason = _temporal(row, new[name])
+        if reason:
+            result[name] = reason
+        else:
+            count = len(meta["frames"])
+            start = np.arange(count if meta["loop"] else count - 1)
+            end = (start + 1) % count
+            ticks = 1 + np.asarray(meta["frames"])[start, 0]
+            # A root jump in midair can leave all joint angles intact and
+            # both feet outside the audit's ground-contact window.
+            a = np.linalg.norm(hips[span][end] - hips[span][start], axis=1) / ticks
+            b = (
+                np.linalg.norm(pelvis[other][end] - pelvis[other][start], axis=1)
+                / ticks
+            )
+            pop = (b > 8) & (b - a > 3)
+            if pop.any():
+                i = pop.argmax()
+                result[name] = f"hips at {i} {a[i]:.2f} -> {b[i]:.2f}px/tick"
+            for child, (visible, offsets) in links.items():
+                held = visible[span]
+                if not held.any():
+                    continue
+                if child not in attachments:
+                    result[name] = f"missing {child}"
+                    break
+                shown, relative = attachments[child]
+                gap = np.linalg.norm(offsets[span] - relative[other], axis=1)
+                lost = held & (~shown[other] | (gap > 1.5))
+                if lost.any():
+                    result[name] = f"{child} disconnected at {lost.argmax()}"
+                    break
+            for weapon, data in props.items():
+                reference = tuple(v[span] for v in data)
+                if not reference[0].any():
+                    continue
+                trial = (
+                    tuple(v[other] for v in equipment[weapon])
+                    if weapon in equipment
+                    else None
+                )
+                reason = _contact(bank, weapon, reference, trial, start, end, ticks)
+                if reason:
+                    result[name] = reason
+                    break
+        for label, neighbor in (
+            ("entry", row.get("previous")),
+            ("exit", row.get("following")),
+        ):
+            if not neighbor:
+                continue
+            for suffix, limit, tolerance in (
+                ("relative_px", 10, 0.1),
+                ("px", 14, 1),
+                ("deg", 120, 5),
+            ):
+                key = label + "_" + suffix
+                a, b = row[key], new[name][key]
+                if b <= max(limit, a + tolerance):
+                    continue
+                # A changed idle can invalidate an untouched transition.
+                # Attribute only to endpoints that actually moved.
+                left, right = (neighbor, name) if label == "entry" else (name, neighbor)
+                for owner, edge in ((left, -1), (right, 0)):
+                    before = xyz[spans[owner]][edge]
+                    after = points[ranges[owner]][edge]
+                    moved = before.shape != after.shape or not np.allclose(
+                        before, after, atol=1e-4
+                    )
+                    if moved:
+                        result.setdefault(owner, f"{name} {key} {a:.2f} -> {b:.2f}")
+    return result

@@ -70,7 +70,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
                   const int *bones, const float *weights, const float *matrices,
                   const unsigned char *img, int tw, int th, float zoom, int S,
                   int threads, uint8_t *output, int *boxes, int style,
-                  const float *gain) {
+                  const float *gain, float dx = 0, float dz = .065f,
+                  int dilation = Calibrated ? 3 : 0) {
   std::vector<V> w(nv);
   // Skin once, then rasterize the same pose from all 16 directions.
   for (int i = 0; i < nv; ++i) {
@@ -121,15 +122,17 @@ static int render(int nv, int nf, const V *src, const int *tri,
     for (int i = 0; i < nv; ++i) {
       const V &q = w[i];
       float x = C * q.x + D * q.z + mid, z = C * q.z - D * q.x;
-      float y = mid - ct * q.y + st * z, s = mid + st * (z + .065f * q.y);
+      float y = mid - ct * q.y + st * z;
+      // Ground-relative displacement leaves contacts fixed in all facings.
+      float sx = x + dx * q.y, s = mid + st * (z + dz * q.y);
       pos[i] = {x, y, st * q.y + ct * z};
-      shadow[i] = {x, s, 0};
-      L = std::min(L, int(x));
-      R = std::max(R, int(x));
+      shadow[i] = {sx, s, 0};
+      L = std::min(L, int(std::min(x, sx)));
+      R = std::max(R, int(std::max(x, sx)));
       T = std::min(T, int(std::min(y, s)));
       B = std::max(B, int(std::max(y, s)));
     }
-    if constexpr (Calibrated) {
+    if (dilation) {
       // Leave room for one native pixel of penumbra on every side.
       L -= 2;
       R += 2;
@@ -322,7 +325,7 @@ static int render(int nv, int nf, const V *src, const int *tri,
           std::memcpy(q, sh.data() + i, 3);
         }
     }
-    if constexpr (Calibrated) {
+    if (dilation) {
       // Expand the resolved ground shadow once, without touching the model.
       // Reuse the supersampling buffer to keep this independent of scan order.
       auto plane = output + 3 * d * S * S / 4;
@@ -339,6 +342,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
           if (!sh[i])
             continue;
           for (int j : {i - 1, i + 1, i - stride, i + stride}) {
+            if (!(dilation & (std::abs(i - j) == 1 ? 1 : 2)))
+              continue;
             auto q = plane + 3 * j;
             if (!isKey(q))
               continue;
@@ -377,4 +382,16 @@ extern "C" int bake_calibrated(int nv, int nf, const V *src, const int *tri,
   return render<true>(nv, nf, src, tri, bones, weights, matrices, img, tw, th,
                       zoom, S, threads, output, boxes, HardLight | FineDetail,
                       gain);
+}
+
+// Optional fitted ground projection. A null gain keeps the selected base style.
+extern "C" int bake_shadow(int nv, int nf, const V *src, const int *tri,
+                           const int *bones, const float *weights,
+                           const float *matrices, const unsigned char *img,
+                           int tw, int th, float zoom, int S, int threads,
+                           uint8_t *output, int *boxes, int style,
+                           const float *gain, float dx, float dz, int dilation) {
+  return (gain ? render<true> : render<false>)(
+      nv, nf, src, tri, bones, weights, matrices, img, tw, th, zoom, S, threads,
+      output, boxes, style, gain, dx, dz, dilation);
 }

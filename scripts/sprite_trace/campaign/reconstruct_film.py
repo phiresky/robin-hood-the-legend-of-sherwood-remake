@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from reconstruct_pixels import decode
+from reconstruct_pixels import comparison_paths, decode, load_layers, resolve
 from reconstruct_report import metrics
 
 SHOTS = [
@@ -72,21 +72,14 @@ def panels(first, second):
 def shot(prior, root, number, spec):
     bank, title, action, caption, *views = spec
     key = json.loads((root / "roster.json").read_bytes())[bank]["actions"][action]["id"]
-    path = Path("comparisons") / bank.encode().hex() / f"{key}.js"
-    _, _, original, images = json.loads(
-        (prior / path).read_text().removeprefix("receiveFrames(")[:-1]
-    )
-    _, _, updated, rendered = json.loads(
-        (root / path).read_text().removeprefix("receivePixels(")[:-1]
-    )
+    layers = load_layers([*comparison_paths(prior), root / "comparisons"], bank, key)
     frames = []
     bounds = []
     for d in map(str, views):
-        for k, ((ticks, pts), ((_, current), values)) in enumerate(
-            zip(original[d], updated[d], strict=True)
-        ):
+        for k in range(len(layers[0][0][d])):
+            ticks, source, current, values = resolve(layers, d, k)
             pair = []
-            for (x, y, name), data in [(pts[0], images), (current, rendered)]:
+            for (x, y, name), data in (source, current):
                 pic = decode(base64.b64decode(data[name]))
                 x, y = int(x), int(y)
                 bounds.append((x, y, x + pic.shape[1], y + pic.shape[0]))

@@ -9,6 +9,7 @@ import base64
 import csv
 import json
 import os
+import re
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -96,6 +97,56 @@ def reader(archive):
     return profile["rows"], get
 
 
+def comparison_paths(prior):
+    """Resolve the base gallery and its successive PNG deltas, oldest first."""
+    page = prior / "compare.html"
+    paths = []
+    if page.is_file():
+        # Older pixel galleries stored one URL in their page. New pages store
+        # the complete ordered list so subsequent runs need only the last page.
+        html = page.read_text()
+        match = re.search(r'^const priorPath=(?=["\[])', html, re.MULTILINE)
+        if match:
+            links, _ = json.JSONDecoder().raw_decode(html, match.end())
+            if isinstance(links, str):
+                links = [links]
+            paths.extend(prior / link for link in links)
+    return [*paths, prior / "comparisons"]
+
+
+def load_layers(paths, bank, key):
+    layers = []
+    for path in paths:
+        file = path / bank.encode().hex() / f"{key}.js"
+        callback = "receivePixels(" if layers else "receiveFrames("
+        text = file.read_text().strip()
+        if not text.startswith(callback) or not text.endswith(")"):
+            raise ValueError(
+                f"Expected {callback} in {file}. Check the prior gallery index."
+            )
+        name, number, views, images = json.loads(text[len(callback) : -1])
+        if (name, number) != (bank, key):
+            raise ValueError(f"Source mismatch {bank}/{key}")
+        layers.append((views, images))
+    return layers
+
+
+def resolve(layers, direction, frame):
+    """Return original and latest sprite, each with its own image namespace."""
+    d = str(direction)
+    views, images = layers[0]
+    ticks, points = views[d][frame]
+    source, current = (points[0], images), (points[2], images)
+    stats = None
+    for changes, data in layers[1:]:
+        entry = changes[d][frame]
+        if len(entry) > 2 and entry[2]:
+            source = entry[2], data
+        current = entry[0][1], data
+        stats = entry[1]
+    return ticks, source, current, stats
+
+
 def audit(bank, prior, root, stream):
     writer = csv.writer(stream)
     writer.writerow(
@@ -105,6 +156,7 @@ def audit(bank, prior, root, stream):
     folder = bank.encode().hex()
     gallery = root / "comparisons" / folder
     gallery.mkdir(parents=True, exist_ok=True)
+    paths = comparison_paths(prior)
     total = 0
     with (
         ZipFile(prior / "incremental" / (bank + ".zip")) as previous,
@@ -116,7 +168,7 @@ def audit(bank, prior, root, stream):
         for a, b in zip(old, new, strict=True):
             groups.setdefault(a["action_id"], []).append((a, b))
         extra = {}
-        if any(a["direction"] >= 16 for a in old):
+        if len(paths) == 1 and any(a["direction"] >= 16 for a in old):
             from roster import source as source_folder
 
             base = source_folder(bank)
@@ -127,27 +179,24 @@ def audit(bank, prior, root, stream):
                 if r["direction"] >= 16
             }
         for key, pairs in groups.items():
-            path = prior / "comparisons" / folder / f"{key}.js"
-            name, number, original, images = json.loads(
-                path.read_text().removeprefix("receiveFrames(").removesuffix(")")
-            )
-            if (name, number) != (bank, key):
-                raise ValueError(f"Source mismatch {bank}/{key}")
-            data, poses = {}, {}
+            layers = load_layers(paths, bank, key)
+            data, poses, filenames = {}, {}, {}
             for a, b in pairs:
                 action, d = a["action"], a["direction"]
                 if any(a[k] != b[k] for k in ("action", "direction", "action_id")):
                     raise ValueError(f"Mismatched action {bank}/{action}")
                 seq = poses[d] = []
-                for i, (f, g, entry) in enumerate(
-                    zip(a["frames"], b["frames"], original[str(d)], strict=True)
-                ):
-                    ticks, points = entry
+                if any(len(views[str(d)]) != len(a["frames"]) for views, _ in layers):
+                    raise ValueError(f"Frame count mismatch {bank}/{action}/{d}")
+                for i, (f, g) in enumerate(zip(a["frames"], b["frames"], strict=True)):
+                    ticks, (point, images), (old_point, old_images), _ = resolve(
+                        layers, d, i
+                    )
                     if f["delay"] + 1 != ticks or g["delay"] + 1 != ticks:
                         raise ValueError(f"Timing mismatch {bank}/{action}")
-                    x, y, file = points[0]
+                    x, y, file = point
                     override = None
-                    if d >= 16:
+                    if d >= 16 and extra:
                         # Some earlier galleries indexed off-dial frames by basename.
                         # Each facing owns its own folder and may reuse that basename.
                         ref = extra[key, d]
@@ -170,17 +219,22 @@ def audit(bank, prior, root, stream):
                     ):
                         u, v, raw, pic = get(row, frame)
                         metrics.extend(map(int, compare(source, pic, u - x, v - y)))
-                        filename = f"{index}-{frame['file']}"
-                        if (
-                            index == 0
-                            and (u, v) == tuple(points[2][:2])
-                            and images[points[2][2]] == base64.b64encode(raw).decode()
-                        ):
-                            refs.append(None)
-                        else:
-                            if filename not in data:
-                                data[filename] = base64.b64encode(raw).decode()
-                            refs.append([u, v, filename])
+                        if index == 0:
+                            if (u, v) == tuple(old_point[:2]) and old_images[
+                                old_point[2]
+                            ] == base64.b64encode(raw).decode():
+                                refs.append(None)
+                                continue
+                            if len(paths) > 1:
+                                raise ValueError(
+                                    f"Archived sprite differs from gallery {bank}/{action}/{d}/{i}"
+                                )
+                        # Basenames may repeat across different facing folders.
+                        if raw not in filenames:
+                            filename = str(len(filenames))
+                            filenames[raw] = filename
+                            data[filename] = base64.b64encode(raw).decode()
+                        refs.append([u, v, filenames[raw]])
                     seq.append(
                         [refs, metrics, override] if override else [refs, metrics]
                     )
@@ -204,8 +258,11 @@ def index(prior, root):
             bank.encode().hex(),
             {a: row["id"] for a, row in meta["actions"].items()},
         ]
-    link = Path(os.path.relpath(prior / "comparisons", root)).as_posix() + "/"
-    html = template.replace("/*PIXELS*/null", json.dumps(link)).replace(
+    links = [
+        Path(os.path.relpath(path, root)).as_posix() + "/"
+        for path in comparison_paths(prior)
+    ]
+    html = template.replace("/*PIXELS*/null", json.dumps(links)).replace(
         "/*ROSTER*/", json.dumps(roster).replace("<", "\\u003c")
     )
     (root / "compare.html").write_text(html)
