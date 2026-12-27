@@ -132,3 +132,37 @@ Numbered banks keep their textures and gameplay profiles. They share the
 first bank's mesh, skin and clips in each family. Review those defaults
 before deploying the compact directory, since independently fitted banks
 can have different joint weights and poses.
+
+## Run the Crossbowman spatial pilot
+
+From `output/cast`, use the environment above with ModernGL, EGL and OpenGL
+4.3 compute support. The commands below assume the phase2 snapshot and its
+inverse lighting baseline. Use a separate output directory for each experiment.
+
+```bash
+python "$tools/spatial_pilot.py" ../phase2/models ../spatial
+python "$tools/spatial_pilot.py" ../phase2/models ../spatial --full
+for fit in control spatial full; do
+    python "$tools/spatial_review.py" "../spatial/$fit"
+done
+```
+
+Check the reported GL renderer to distinguish hardware from software runs.
+Each invocation first compares the unweighted shader with CPU splats and
+tests the spatial gradient by finite differences. Both pilot fits use the
+same initial rig and the same twelve headings. The spatial fit adds a
+distance-weighted contour loss and a pooled 4×4 coverage loss. Both retain
+the existing timing, foot and grip constraints. Ladder endpoints are fixed.
+
+Compare the `every_fourth` sections in the control and spatial summaries
+for the four withheld headings. The starting assets had previously been
+fitted to all headings, so this measures generalization of the incremental
+correction only. The full pass uses all headings. Review `guard.json`,
+per-action scores and enlarged images before promoting a model. Each image
+shows the source, installed and trial poses from top to bottom.
+
+The separate color experiment fits on selected walking, waiting and running
+frames. Its `color.json` rows list overlap pixels, prior and trial mean absolute
+errors, and prior and trial contrast errors for the other actions on every
+fourth heading. The proposed color correction remains outside the GLB and
+the main pose scores.

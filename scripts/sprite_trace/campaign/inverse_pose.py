@@ -6,6 +6,10 @@ do not cause additional displacement.
 """
 
 import numpy as np
+from scipy.optimize import minimize
+from scipy.spatial.transform import Rotation
+from scripts.sprite_trace.campaign.temporal_audit import travel
+
 from batches import height
 from pixel_pose import (
     BONES,
@@ -18,11 +22,7 @@ from pixel_pose import (
     _world,
 )
 from repair_cast import tracks_for
-from scipy.optimize import minimize
-from scipy.spatial.transform import Rotation
 from sequence_fit import masks, silhouette_loss
-
-from scripts.sprite_trace.campaign.temporal_audit import travel
 
 JOINTS = (
     BONES
@@ -87,7 +87,7 @@ def _differences(clip):
     return first.T @ first + 0.6 * second.T @ second
 
 
-def _solve(base, jac, contact, holds, dual, stance, images, clip):
+def _solve(base, jac, contact, holds, dual, stance, images, clip, loss=silhouette_loss):
     n, p = jac.shape[:2]
     grounded, support, reference = stance
     precision = np.full((n, 6), 8.0)
@@ -127,7 +127,7 @@ def _solve(base, jac, contact, holds, dual, stance, images, clip):
         v = raw.reshape(n, p)
         step = v[:, None, :] @ inverse
         shifted = base + (step.astype("f") @ mat).reshape(base.shape)
-        energy, g = silhouette_loss(shifted, weights, images)
+        energy, g = loss(shifted, weights, images)
         grad = (mat @ g.reshape(n, -1, 1))[:, :, 0].astype(float)
         drift = (step @ markers).reshape(n, -1)
         change = (smooth @ step[:, 0]) * prior
@@ -155,7 +155,7 @@ def _solve(base, jac, contact, holds, dual, stance, images, clip):
     return (result.x.reshape(n, 1, p) @ inverse).reshape(n, -1, 3)
 
 
-def hook(bank, clip, actor, tr, original):
+def hook(bank, clip, actor, tr, original, *, loss=silhouette_loss):
     """Update existing local tracks with one common trust radius per clip."""
     n = len(clip.extras["frames"])
     if (
@@ -186,7 +186,9 @@ def hook(bank, clip, actor, tr, original):
         jac = np.concatenate([jac, *more], axis=2)
         base = np.concatenate([base, *clouds.values()], axis=1)
     stance = _support(clip, pos[:, 4:6], _floor(actor, px))
-    step = _solve(base, jac, contact, holds, dual, stance, masks(bank, clip), clip)
+    step = _solve(
+        base, jac, contact, holds, dual, stance, masks(bank, clip), clip, loss
+    )
     norm = np.linalg.norm(step, axis=2)
     drift = (step.reshape(n, 1, -1) @ contact.reshape(n, contact.shape[1], -1)).reshape(
         n, -1, 3
