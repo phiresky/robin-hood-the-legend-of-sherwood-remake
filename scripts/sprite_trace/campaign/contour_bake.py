@@ -78,7 +78,7 @@ def encode(rgb):
     return stream.getvalue()
 
 
-def bake(bank, prior, root, model):
+def bake(bank, prior, root, model, *, paired=False):
     params = read(prior, bank, "light")
     apply = transform(params, read(prior, bank, "surface")["lighting"]["lut"])
     shadow = json.loads((root / "profiles" / (bank + ".json")).read_bytes())["shadow"]
@@ -132,7 +132,16 @@ def bake(bank, prior, root, model):
             omit = detached(name, refs.values())
             scores = []
             for k, matrix in enumerate(raster.matrices(name, count)):
-                key = (matrix.tobytes(), omit)
+                hidden = None
+                if paired:
+                    from paired_depth import cut, occlusion
+
+                    hidden = occlusion(raster, matrix, name, k, root, prior)
+                key = (
+                    matrix.tobytes(),
+                    omit,
+                    (name, k) if hidden is not None else None,
+                )
                 if key not in memo:
                     poses = []
                     for d, frame in enumerate(raster.render(matrix, shadow=shadow)):
@@ -142,6 +151,8 @@ def bake(bank, prior, root, model):
                         if omit:
                             rgb = rgb.copy()
                             rgb[_shadow(rgb)] = (0, 251, 0)
+                        if hidden is not None:
+                            rgb, mask = cut(rgb, mask, x, y, hidden[d])
                         filename = f"fit-{len(memo)}-{d}.png"
                         poses.append((filename, x, y, packed(rgb, mask), encode(rgb)))
                     memo[key] = poses
@@ -193,6 +204,17 @@ if __name__ == "__main__":
     p.add_argument("prior", type=Path)
     p.add_argument("root", type=Path)
     p.add_argument("banks", nargs="+")
+    p.add_argument(
+        "--paired",
+        action="store_true",
+        help="Depth-test lifts and drops against the staged carrier GLBs",
+    )
     args = p.parse_args()
     for b in args.banks:
-        bake(b, args.prior, args.root, args.root / "models" / (b + ".glb"))
+        bake(
+            b,
+            args.prior,
+            args.root,
+            args.root / "models" / (b + ".glb"),
+            paired=args.paired,
+        )

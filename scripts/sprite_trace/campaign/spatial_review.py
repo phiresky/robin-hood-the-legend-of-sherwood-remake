@@ -30,6 +30,8 @@ def review(
     only=None,
     facings=(8,),
     capture=None,
+    profile=None,
+    paired=False,
 ):
 
     dest = out / (bank + ".glb")
@@ -38,7 +40,9 @@ def review(
     color_trial = not whole_bank and only is None and bank == BANK
     params = read(prior, bank, "light")
     apply = transform(params, read(prior, bank, "surface")["lighting"]["lut"])
-    shadow = json.loads((root / "profiles" / (bank + ".json")).read_bytes())["shadow"]
+    shadow = json.loads(
+        (root / "profiles" / ((profile or bank) + ".json")).read_bytes()
+    )["shadow"]
     coeff = json.loads((root / "edge" / (bank + ".json")).read_bytes())["coeff"]
     new, _ = subset(dest, ("",) if whole_bank else tuple(actions))
     if whole_bank:
@@ -69,6 +73,11 @@ def review(
             }
             omit = detached(a, refs.values())
             for k, m in enumerate(f.matrices(a, n)):
+                hidden = None
+                if paired:
+                    from paired_depth import cut, occlusion
+
+                    hidden = occlusion(f, m, a, k, root, prior)
                 for d, frame in enumerate(f.render(m, shadow=shadow)):
                     rgb, mask, x, y = _rendered(apply(frame) if apply else frame)
                     if coeff is not None:
@@ -76,6 +85,8 @@ def review(
                     if omit:
                         rgb = rgb.copy()
                         rgb[_shadow(rgb)] = (0, 251, 0)
+                    if hidden is not None:
+                        rgb, mask = cut(rgb, mask, x, y, hidden[d])
                     ref = refs[d, k]
                     u, v, _, pic = get(sel[d], sel[d]["frames"][k])
                     refp = packed(*ref[:2])

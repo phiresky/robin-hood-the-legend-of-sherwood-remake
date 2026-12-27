@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,7 @@ from lift_john import LIFT
 from pixel_cast import read, transform
 from reconstruct_color import _projector
 from reconstruct_score import _reference, _rendered
-from sequence_pair import RAISE
+from sequence_pair import LOWER, RAISE
 
 SIDE = 192
 
@@ -69,14 +70,63 @@ def frames(path, action, root, prior):
         yield rows
 
 
+@lru_cache(maxsize=4)
+def carrier_depths(root, prior, bank, action):
+    # Keep only depth samples covered by the final foreground silhouette.
+    stacks = []
+    for row in frames(root / "models" / (bank + ".glb"), action, root, prior):
+        stacks.append(
+            np.stack([np.where(pic[:, :, 3] > 0, z, -np.inf) for _, pic, z in row])
+        )
+    return stacks
+
+
+def occlusion(fast, matrix, name, k, root, prior):
+    # While the carrier walks, several different frames can accompany a
+    # single passenger key. Only the synchronized lift and drop are safe.
+    if not name.startswith(("BeingLifted", "BeingDropped")):
+        return None
+    if name.endswith("LittleJohn"):
+        bank, margin = "LittleJohn", 6
+    elif name.endswith("PeasantC"):
+        bank, margin = "MerryManC", 12
+    else:
+        return None
+    action = RAISE if name.startswith("BeingLifted") else LOWER
+    stack = carrier_depths(root, prior, bank, action)
+    if len(stack) != len(fast.clips[name].extras["frames"]):
+        raise ValueError(f"{name}: carrier frame count mismatch")
+    passenger = depth(fast, matrix)
+    return covered(stack[k], passenger, margin)
+
+
+def covered(carrier, passenger, margin):
+    return (passenger > -1e8) & (np.roll(carrier, -4, axis=0) - passenger >= margin)
+
+
+def cut(rgb, mask, x, y, hidden):
+    rgb = rgb.copy()
+    mask = mask.copy()
+    row, col = np.nonzero(mask)
+    i, j = row + int(y) + SIDE // 2, col + int(x) + SIDE // 2
+    valid = (i >= 0) & (i < SIDE) & (j >= 0) & (j < SIDE)
+    valid[valid] = hidden[i[valid], j[valid]]
+    pixels = (row[valid], col[valid])
+    rgb[pixels] = (0, 251, 0)
+    mask[pixels] = False
+    return rgb, mask
+
+
 def combine(a, b, hide=False):
     return np.where(((b[:, :, 3] > 0) & ~np.asarray(hide))[:, :, None], b, a)
 
 
-def run(src, out, root, prior):
+def run(src, out, root, prior, margins=(0, 0)):
     out.mkdir(exist_ok=True, parents=True)
     stats = {}
-    for actor, action in (("LittleJohn", LIFT), ("MerryManC", OTHER)):
+    for (actor, action), margin in zip(
+        (("LittleJohn", LIFT), ("MerryManC", OTHER)), margins, strict=True
+    ):
         data = []
         boards = []
         gains = np.zeros(26)
@@ -89,7 +139,7 @@ def run(src, out, root, prior):
                 ref = combine(a, b)
                 flat = combine(ac, bc)
                 hide = (ac[:, :, 3] > 0) & (az > bz) & (bz > -1e8)
-                joint = combine(ac, bc, hide)
+                joint = combine(ac, bc, hide & (az - bz >= margin))
                 common = (ref[:, :, 3] > 0) & (flat[:, :, 3] > 0)
                 region = common & hide & (bc[:, :, 3] > 0)
 
@@ -105,9 +155,10 @@ def run(src, out, root, prior):
 
                 gains += np.bincount(
                     delta,
-                    weights=differences(flat) - differences(joint),
+                    weights=differences(flat) - differences(ac),
                     minlength=len(gains),
                 )
+                region &= az - bz >= margin
                 data.append(
                     (
                         common.sum(),
@@ -132,6 +183,7 @@ def run(src, out, root, prior):
             raise ValueError(f"{actor}: no paired overlap samples")
         stats[actor] = {
             "views": len(data),
+            "margin": margin,
             "margin_gain": np.cumsum(gains[::-1])[::-1].tolist(),
             "changed": int(r),
             "flat": f / (n * 3),
@@ -153,5 +205,8 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--root", type=Path, default=Path("../phase2"))
     p.add_argument("--prior", type=Path, default=Path("../inverse"))
+    p.add_argument(
+        "--margins", nargs=2, type=int, default=(0, 0), metavar=("JOHN", "MERRY")
+    )
     a = p.parse_args()
-    run(a.src, a.out, a.root, a.prior)
+    run(a.src, a.out, a.root, a.prior, a.margins)

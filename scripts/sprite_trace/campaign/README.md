@@ -326,3 +326,16 @@ The report compares RGB error on common foreground and on changed pixels.
 Positive margin gains indicate lower summed RGB error when the carrier
 must be at least that many native depth units in front. These comparisons
 are offline and leave runtime rendering unchanged.
+
+Use `paired_depth.py --margins 6 12` to preview the occlusion setting for
+Little John and MerryManC. On a staged copy, `contour_bake.py --paired`
+uses those thresholds during synchronized lifts and drops. Make both
+carrier GLBs available in the staging models folder. The test removes a
+passenger pixel only when the carrier covers it and is sufficiently far
+in front. The moving carry uses one passenger pose with several different
+carrier frames, so it remains intact.
+
+For a new shared bank try `uniform_review.py --shared-camera --paired
+--retexture`. The geometry, animation and projection come from the master.
+Each uniform has its own diffuse fit and color transform. This run also
+scores the master. Inspect every guard and score before using the packed GLB.

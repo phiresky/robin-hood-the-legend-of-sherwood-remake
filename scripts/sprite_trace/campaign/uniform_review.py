@@ -3,8 +3,12 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 
+from inverse_texture import prepare
 from merge_poses import write_glb
+from pixel_cast import read
 from spatial_review import review
 from variant_glb import Model, check, pack
 
@@ -38,10 +42,34 @@ def uniform(src, donor, dest):
 
 
 def run(args):
-    src, donor, out, root, prior = args
-    folder = out / donor.stem
-    uniform(src, donor, folder / donor.name)
-    review(root, prior, folder, whole_bank=True, bank=donor.stem, facings=())
+    src, donor, opt = args
+    folder = opt.out / donor.stem
+    folder.mkdir(parents=True, exist_ok=True)
+    dest = folder / donor.name
+    if dest.resolve() in (src.resolve(), donor.resolve()):
+        raise ValueError("Use a fresh output directory")
+    with TemporaryDirectory(dir=folder) as temp:
+        trial = Path(temp) / donor.name
+        if donor.name == src.name:
+            copyfile(src, trial)
+        else:
+            uniform(src, donor, trial)
+        if opt.retexture:
+            lighting = read(opt.prior, donor.stem, "light")
+            lighting["lut"] = read(opt.prior, donor.stem, "surface")["lighting"]["lut"]
+            prepare(donor.stem, trial, dest, lighting=lighting)
+        else:
+            trial.replace(dest)
+    review(
+        opt.root,
+        opt.prior,
+        folder,
+        whole_bank=True,
+        bank=donor.stem,
+        facings=(),
+        profile=src.stem if opt.shared_camera else None,
+        paired=opt.paired,
+    )
     return donor.stem
 
 
@@ -52,11 +80,27 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, default=Path("../phase2"))
     p.add_argument("--prior", type=Path, default=Path("../inverse"))
     p.add_argument("--jobs", type=int, default=2)
+    p.add_argument(
+        "--retexture",
+        action="store_true",
+        help="Refit each color's body texture against its own sprites",
+    )
+    p.add_argument(
+        "--shared-camera",
+        action="store_true",
+        help="Use the master camera and shadow profile",
+    )
+    p.add_argument("--paired", action="store_true", help="Depth-test lifts and drops")
     a = p.parse_args()
     family = a.src.stem.rstrip("0123456789")
     others = sorted((a.root / "models").glob(family + "[0-9][0-9].glb"))
     donors = [path for path in others if path.name != a.src.name]
-    pack([a.src, *donors], a.out / (family + ".glb"))
+    include_master = a.retexture or a.paired
+    targets = ([a.src] if include_master else []) + donors
     with ProcessPoolExecutor(a.jobs) as pool:
-        for name in pool.map(run, [(a.src, d, a.out, a.root, a.prior) for d in donors]):
+        for name in pool.map(run, [(a.src, d, a) for d in targets]):
             print("Scored", name, flush=True)
+    models = [a.out / d.stem / d.name for d in targets]
+    if not include_master:
+        models.insert(0, a.src)
+    pack(models, a.out / (family + ".glb"))

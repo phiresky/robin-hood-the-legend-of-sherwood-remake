@@ -73,3 +73,21 @@ class PoseTests(unittest.TestCase):
         np.testing.assert_array_equal(joint[0, 0], a[0, 0])
         np.testing.assert_array_equal(joint[0, 1], b[0, 1])
         np.testing.assert_array_equal(joint[0, 2], a[0, 2])
+
+    def test_depth_cut_uses_quarter_turn_and_native_offsets(self):
+        from paired_depth import SIDE, covered, cut
+
+        painter = np.full((16, SIDE, SIDE), -1e20, "f")
+        passenger = painter.copy()
+        mid = SIDE // 2
+        painter[3, mid - 1, mid - 1 : mid + 2] = [12, 11, 30]
+        passenger[15, mid - 1, mid - 1 : mid + 1] = 6
+        hidden = covered(painter, passenger, 6)
+        self.assertEqual(hidden.sum(), 1)
+        rgb = np.full((3, 4, 3), 200, "u1")
+        mask = np.ones((3, 4), bool)
+        result, show = cut(rgb, mask, -2, -2, hidden[15])
+        self.assertTrue(mask.all())
+        self.assertEqual(show.sum(), 11)
+        self.assertFalse(show[1, 1])
+        np.testing.assert_array_equal(result[1, 1], [0, 251, 0])
