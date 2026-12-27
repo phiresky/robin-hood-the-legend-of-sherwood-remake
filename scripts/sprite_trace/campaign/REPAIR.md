@@ -431,3 +431,119 @@ coordinate. The heatmap uses uncompressed PNG values. A high loss can
 also indicate that the source sprite represents only a visible fragment,
 as in Prince John's seated pose at facing zero. Inspect the other facings
 before changing the skeleton to match a single view.
+
+## Refine an existing pixel audit with inverse rendering
+
+Start from the full pixel release, including its per-bank ZIPs, manifests,
+model files, audit CSVs and comparison gallery. Use the same light calibration
+directory that produced that release. Run from `output/cast` with the
+environment described above. Keep the working directory separate from the
+published files so rejected fits always have a complete fallback.
+
+```sh
+prior=../pixelcast
+out=../inverse
+set -- RobinHood LadyMarian LittleJohn "Soldier A00" Knight03
+for step in surface fit bake
+do
+  python "$tools/pixel_cast.py" --lighting ../recast --prior "$prior" \
+    --root "$out" "$step" "$@" || exit 1
+done
+python "$tools/reconstruct_pixels.py" "$prior" "$out" "$@"
+python "$tools/reconstruct_report.py" "$prior" "$out"
+```
+
+For the complete cast, expand the bank list as in the previous section.
+Run the paired contact review, report, film and archive commands there
+after all banks have finished. Each stage skips banks with a saved result.
+Use a fresh output directory to change settings or rerun a completed fit.
+
+The geometry solver adjusts a shared bind-space field with a penalty on local
+strain. The texture solver pools visible samples into a mesh correction and
+a finer UV correction. Separate poses test the resulting shape, color and
+contrast. All headings share one albedo and one renderer profile per bank.
+The lighting search varies shadow projection and expansion, key and fill
+balance, edge brightness and coverage. The legacy three-value renderer
+profile remains available. Lighting and pixel coverage affect the sprite
+bake. A generic GLB viewer supplies its own lights and rasterizer.
+
+The humanoid motion fit couples toe movement across keys using the distance
+travelled by the character. It optimizes rigid weapon assemblies about hand
+contacts after adjusting the body. Knights use the mounted skin solver.
+Clips in `reconstruct_pair.PREFIXES` retain their synchronized tracks.
+This preserves existing paired poses, including their residual errors.
+The whole-bank acceptance test checks foreground loss, color, overlap and
+shadow disagreement. Confirm these again on the final packaged PNGs.
+The dashboard lists individual regressions and retained clips so a better
+average cannot conceal an outlier.
+
+### Check shared soldier rigs
+
+Use `variant_audit.py` from the campaign workspace to compare each numbered
+bank against its family's first bank. It checks timings and aligns PNGs
+using their game anchors, including when a crop changes. The optional
+viewer directory speeds up reading the 16 primary angles. Foreground and
+shadow differences count pixels in the symmetric difference. The color
+counts use only shared foreground. A strong change is a summed absolute
+RGB difference of at least 96.
+
+```sh
+python "$tools/variant_audit.py" "$out/uniforms.csv" --viewer CastViewer/assets
+python "$tools/variant_glb.py" "$out/models" "$out/shared"
+python "$tools/variant_glb.py" "$out/models" "$out/shared" --verify
+```
+
+These GLBs use `KHR_materials_variants`. Each family keeps its first bank's
+animated geometry. Each material option carries the source bank name.
+A viewer without extension support shows the first uniform. Keep the
+gameplay profiles separate, including profiles that use the same art.
+For a new fit, select the family master first. Check index and UV
+compatibility before reusing a mesh. Validate each palette separately,
+since the shield, equipment and armor colors can change with the tunic.
+
+### Review a carried spear
+
+The optional paired repair uses the Guard B00 spear observations for
+all six Guard B uniforms. It fits the shoulders and hands to the same
+shaft, keeps the carried pose through the lift and drop boundaries, and
+omits the second ground shadow under the passenger. This is a separate
+candidate pass on the three Peasant C passenger clips.
+
+```sh
+python "$tools/inverse_lift.py" "$out" ../lift "Guard B00"
+```
+
+The candidate directory contains the updated GLB, manifest, changed
+PNGs and full per-bank ZIP. Compare all headings against the unmodified
+bank before promoting it. Recompute the frame, weapon, temporal and
+pixel audits when the model or the packaged sprites change.
+
+### Test a warm edge
+
+```sh
+python "$tools/edge_study.py" "$out" Crossbowman00 Crossbowman03 > "$out/edges.json"
+```
+
+The edge study samples the original foreground boundary and the next
+two pixels inward. A low difference between the two inner pixels limits
+the effect of material changes. It chooses the tint and strength on
+waiting and walking samples, then measures mean channel error on shared
+edge pixels in other actions. The preview in the frame viewer blends
+only the one-pixel foreground rim, before magnification. Its scores cover
+the entire sprite, so the improvement will usually be smaller than in the
+edge study. The preview leaves the released PNGs and GLBs unchanged.
+
+For a wider comparison, run the following command on banks with at least
+one waiting or walking clip and one other sampled clip.
+
+```sh
+python "$tools/edge_options.py" "$out" Crossbowman00 Crossbowman03 RobinHood LadyMarian LittleJohn "Soldier A00" Knight03
+```
+
+The CSV reports training and held-out results separately for 74 treatments
+and strengths. Compare the unfiltered control with neutral and warm mattes,
+coverage weighting, directional brightness, contrast, blur, sharpening and
+RGB565 quantization. Compare brightness and contrast gaps as well as mean
+absolute error. Blurring an edge can lower error while losing detail.
+The enlarged sheet presents representative alternatives. These tests can
+compare appearances but cannot identify the historical rendering pipeline.

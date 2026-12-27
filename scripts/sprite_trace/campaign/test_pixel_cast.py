@@ -11,6 +11,61 @@ from test_fastbake import triangle
 
 
 class PixelCastTests(unittest.TestCase):
+    def test_legacy_light_profiles(self):
+        matrix = np.eye(4, dtype="f")
+        for style in STYLES.values():
+            raster = Fast("RobinHood", 24, 1, style=style, model=triangle())
+            for slope in [(0, 0.065, 3), (0, 0, 0), (0.1, 0.2, 1)]:
+                self.assertEqual(
+                    list(raster.render(matrix, shadow=slope)),
+                    list(raster.render(matrix, shadow=(*slope, 0, 0, 0, 0, 0, 2))),
+                )
+            for invalid in [
+                (0, 0, 0, 0),
+                (0, 0, 0, 0, 0, 0, 0, 0, 4),
+                (0, 0, 0, 0, 0, 0, 0, 2, 1),
+                (0, 0, 0, 0.3, 0, 0, 0, 0, 1),
+            ]:
+                with self.assertRaises(ValueError):
+                    list(raster.render(matrix, shadow=invalid))
+
+    def test_anchored_shadows(self):
+        rgb = np.array([[[0, 0, 255], [31, 51, 17]]], "u1")
+        ref = rgb, np.array([[False, True]]), -1, 3
+        frame = rgb.tobytes(), 2, 1, -1, 3
+        self.assertEqual(measure(ref, frame, shadow=True)[5:], (0, 1))
+        self.assertEqual(measure(ref, (*frame[:3], 0, 3), shadow=True)[5:], (2, 2))
+
+    def test_packaged_shadow_regression(self):
+        from reconstruct_report import check_package
+
+        old = [10, 4, 1, 0, 0, 90, 6, 12, 27]
+        new = [11, 3, 1, 0, 0, 88, 5, 12, 27]
+        check_package("fixture", old, new, True)
+        check_package("fixture", old, old, False)
+        with self.assertRaises(ValueError):
+            check_package("fixture", old, new, False)
+        new[6] = 7
+        with self.assertRaises(ValueError):
+            check_package("fixture", old, new, True)
+
+    def test_contour_treatments(self):
+        from edge_options import features, filter_rgb, options
+
+        rgb = np.array([[[0, 0, 255], [83, 100, 170], [0, 251, 0]]], dtype="f")
+        data = features(rgb, np.array([[False, True, False]]))
+        np.testing.assert_array_equal(data[0, 1, 3:6], rgb[0, 1])
+        samples = data[0, 1:2]
+        self.assertEqual(len(list(options())), 74)
+        for name, strength in options():
+            output = filter_rgb(samples, name, strength)
+            if name != "RGB565":
+                np.testing.assert_array_equal(filter_rgb(samples, name, 0), rgb[0, 1:2])
+            self.assertTrue(np.all(np.isfinite(output)))
+            self.assertTrue(np.all(output[:, 0] > 0))
+            self.assertTrue(np.all(output <= 255))
+        np.testing.assert_array_equal(filter_rgb(samples, "brown", 0), rgb[0, 1:2])
+
     def test_exact_native_expansion(self):
         codes = np.indices((32, 64, 32)).reshape(3, -1).T
         expanded = (codes << [3, 2, 3]) | (codes >> [2, 4, 2])

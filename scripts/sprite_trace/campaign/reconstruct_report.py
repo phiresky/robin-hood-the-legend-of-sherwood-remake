@@ -28,6 +28,34 @@ def metrics(values):
     }
 
 
+def check_package(bank, before, after, accepted):
+    """Check release decisions on decoded, anchored PNGs including color keys."""
+    if not accepted:
+        if before != after:
+            raise ValueError(f"{bank}: rejected bank changed during packaging")
+        return
+
+    def scores(row):
+        common, missing, extra, _, _, rgb, shadow, area, _ = row
+        union = max(1, common + missing + extra)
+        return (
+            (missing + extra + rgb / 765) / union,
+            common / union,
+            rgb / max(1, common),
+            shadow / max(1, area),
+        )
+
+    loss, overlap, color, shadow = scores(before)
+    new_loss, new_overlap, new_color, new_shadow = scores(after)
+    if (
+        new_loss >= loss
+        or new_overlap < overlap
+        or new_color > color
+        or new_shadow > shadow
+    ):
+        raise ValueError(f"{bank}: packaged sprites fail the inverse release checks")
+
+
 def summarize(root):
     records = []
     banks = []
@@ -96,6 +124,8 @@ def summarize(root):
                     round(regression[2] * 100, 6),
                 ]
             )
+        if "shadow" in log.get("candidate", {}):
+            check_package(path.stem, bank[:9], bank[9:], log["accepted"])
         total = [a + b for a, b in zip(total, bank, strict=True)]
         banks.append(
             [

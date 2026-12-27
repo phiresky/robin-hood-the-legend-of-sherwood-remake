@@ -17,15 +17,33 @@ def read(root, bank, stage):
     return json.loads((root / "results" / f"{bank}.{stage}.json").read_bytes())
 
 
-def surface(bank, prior, root, work):
-    import pixel_shape
-    import pixel_texture
+def transform(params, lut):
+    if lut is not None:
+        return pixel_light.resolve(np.array(lut, "u1"))
+    return grade(**params["curve"]) if params["curve"] else None
+
+
+def surface(bank, prior, root, work, *, lighting=None):
+    if lighting:
+        import inverse_shape as pixel_shape
+        import inverse_texture as pixel_texture
+    else:
+        import pixel_shape
+        import pixel_texture
 
     src = prior / "models" / f"{bank}.glb"
-    params = read(prior, bank, "light")
-    best = read(prior, bank, "bake")
+    params = read(lighting or prior, bank, "light")
+    lut = read(prior, bank, "surface")["lighting"]["lut"] if lighting else None
+    curve = transform(params, lut)
+    best = (
+        evaluate(bank, src, params["style"], transform=curve)
+        if lighting
+        else read(prior, bank, "bake")
+    )
     log = {"baseline": best}
-    curve = grade(**params["curve"]) if params["curve"] else None
+    if lighting:
+        params["lut"] = lut
+        (root / "results" / f"{bank}.light.json").write_text(json.dumps(params))
     shaped = work / "shape" / src.name
     shaped.parent.mkdir()
     fit = pixel_shape.prepare(bank, src, shaped)
@@ -48,27 +66,30 @@ def surface(bank, prior, root, work):
     ):
         src, best = texture, score
     log["texture"] = src == texture
-    actions = json.loads((prior / "roster.json").read_bytes())[bank]["actions"]
-    lighting = pixel_light.fit(bank, src, actions, params)
-    log["lighting"] = lighting
-    if lighting["strength"] is not None:
-        score = evaluate(
-            bank,
-            src,
-            params["style"],
-            transform=pixel_light.resolve(np.array(lighting["lut"], "u1")),
-        )
-        log["lightingScore"] = score
-        if (
-            score["rgb"] < best["rgb"]
-            and score["score"] > best["score"]
-            and score["contrast"] <= best["contrast"] + 3
-        ):
-            best = score
-        else:
-            lighting["strength"] = None
-    if lighting["strength"] is None:
-        lighting["lut"] = None
+    if lighting:
+        log["lighting"] = {"lut": lut, "inherited": True}
+    else:
+        actions = json.loads((prior / "roster.json").read_bytes())[bank]["actions"]
+        lighting = pixel_light.fit(bank, src, actions, params)
+        log["lighting"] = lighting
+        if lighting["strength"] is not None:
+            score = evaluate(
+                bank,
+                src,
+                params["style"],
+                transform=pixel_light.resolve(np.array(lighting["lut"], "u1")),
+            )
+            log["lightingScore"] = score
+            if (
+                score["rgb"] < best["rgb"]
+                and score["score"] > best["score"]
+                and score["contrast"] <= best["contrast"] + 3
+            ):
+                best = score
+            else:
+                lighting["strength"] = None
+        if lighting["strength"] is None:
+            lighting["lut"] = None
     log["final"] = best
     dest = root / "surface" / src.name
     if src.parent == prior / "models":
@@ -78,20 +99,40 @@ def surface(bank, prior, root, work):
     return log
 
 
-def fit(bank, prior, root, work):
-    import pixel_arms
+def fit(bank, prior, root, work, *, lighting=None):
     import pixel_guard
     import pixel_mount
-    import pixel_pose
-    import pixel_shadow
+
+    if lighting:
+        import inverse_arms as pixel_arms
+        import inverse_pose as pixel_pose
+        import inverse_shadow
+        from reconstruct_pair import PREFIXES
+    else:
+        import pixel_arms
+        import pixel_pose
+        import pixel_shadow
     from repair_cast import refit
 
     src = root / "surface" / f"{bank}.glb"
-    params = read(prior, bank, "light")
-    shadow = pixel_shadow.fit(bank, src, params)
+    params = read(root if lighting else prior, bank, "light")
+    if lighting:
+        previous = read(prior, bank, "fit")["shadow"]
+        shadow = inverse_shadow.fit(
+            bank,
+            src,
+            params,
+            previous=previous,
+            transform=transform(params, params["lut"]),
+        )
+    else:
+        shadow = pixel_shadow.fit(bank, src, params)
     dest = root / "trials" / src.name
 
     def move(who, clip, actor, tr, original):
+        if lighting and clip.name in PREFIXES:
+            # Synchronized hands, blades and passenger supports require both rigs.
+            return
         if who.startswith("Knight"):
             pixel_mount.hook(who, clip, actor, tr, original)
         else:
@@ -107,6 +148,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--prior", type=Path, required=True)
+    parser.add_argument(
+        "--lighting",
+        type=Path,
+        help="Activate inverse refinement with the calibrated light directory",
+    )
     parser.add_argument("stage", choices=["surface", "fit", "bake"])
     parser.add_argument("banks", nargs="+")
     args = parser.parse_args()
@@ -142,7 +188,7 @@ def main():
             continue
         with tempfile.TemporaryDirectory(dir=root) as work:
             data = {"surface": surface, "fit": fit, "bake": bake}[args.stage](
-                bank, prior, root, Path(work)
+                bank, prior, root, Path(work), lighting=args.lighting
             )
             tmp = dest.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, indent=2))

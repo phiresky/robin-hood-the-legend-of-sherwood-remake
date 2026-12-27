@@ -17,6 +17,9 @@ input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8
 <header><h1>Campaign frame comparison</h1><div class=row><a id=model href="../cast/CastViewer/index.html">Open pose in 3D ↗</a><a href="inventory.html">Frame inventory ↗</a></div></header>
 <section id="pixelControls" hidden>
 <label><input id="heat" type="checkbox">Pixel error heatmap</label>
+<div class="row"><label>Edge preview <select id="edge"><option value="">Off</option><option value="brown">Warm brown</option><option value="gray">Equal brightness gray</option><option value="black">Black</option></select></label>
+<label>Mix <input id="strength" type="range" min="0" max="70" value="35" step="5"><output id="weight"></output></label>
+<small>Preview only. The filter blends the outermost foreground pixels at native resolution.</small></div>
 <small>Yellow shows larger color errors, dark purple shows smaller ones. Green marks exact matches. Coral marks missing pixels, blue marks extra pixels and violet marks shadow differences. Foreground takes priority over shadow.</small>
 <div id="pixelStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums"></div>
 </section>
@@ -26,8 +29,8 @@ input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8
 <output id="probe" hidden>Point at a sprite to compare its native pixels.</output>
 <main>
 <figure><figcaption>Original sprite</figcaption><canvas></canvas></figure>
-<figure><figcaption>Previous fit</figcaption><canvas></canvas></figure>
-<figure><figcaption>Current fit</figcaption><canvas></canvas></figure>
+<figure><figcaption id="beforeLabel">Previous fit</figcaption><canvas></canvas></figure>
+<figure><figcaption id="afterLabel">Current fit</figcaption><canvas></canvas></figure>
 </main>
 <footer><button id=play>Play</button>
 <label>Frame <input type=range id=frame min=0 value=0><output id=num></output></label>
@@ -68,7 +71,7 @@ function readPixel(){
   return rgb+'  Δ ('+delta.join(', ')+')';
  };
  probe.textContent='('+[x-anchor[0],y-anchor[1]].join(', ')+')   ·   '+
-  colors.map((c,i)=>['Original','Previous','Current'][i]+' '+describe(c,i)).join('   ·   ');
+  colors.map((c,i)=>['Original',get('beforeLabel').textContent,get('afterLabel').textContent][i]+' '+describe(c,i)).join('   ·   ');
 }
 if(priorPath){
  get('pixelControls').hidden=false;
@@ -85,6 +88,96 @@ if(priorPath){
  heat.checked=q.get('heat')==='1';
  heat.oninput=()=>{diff.checked=false;render()};
  diff.onchange=()=>{heat.checked=false;render()};
+}
+const edge=get('edge'),strength=get('strength');
+const mattes={brown:[100,65,35],gray:[70,70,70],black:[0,0,0],cream:[150,120,85],umber:[64,39,20],cool:[42,72,115],orange:[138,58,14]};
+for(const name of ['cream','umber','cool','orange','linear brown','coverage','key light','reverse key','soften','sharpen','contrast','warm highlights','brown + sharpen','brown + RGB565','brown + coverage','RGB565']){
+ edge.add(new Option(name[0].toUpperCase()+name.slice(1),name));
+}
+if([...edge.options].some(o=>o.value===q.get('edge')))edge.value=q.get('edge');
+function edgePixel(p,input,i,width,x,y,h,mode,a){
+ if(a===0&&mode!=='RGB565')return;
+ const stride=width*4;
+ const valid=[x>0,x<width-1,y>0,y<h-1];
+ const neighbors=[i-4,i+4,i-stride,i+stride];
+ const present=neighbors.map((n,k)=>Number(valid[k]&&solid(input,n)));
+ const count=present.reduce((m,v)=>m+v,0);
+ const angle=(present[1]-present[0]+present[3]-present[2])/2;
+ for(let j=0;j<3;j++){
+  const c=input[i+j],brown=mattes.brown[j];
+  const mean=count?neighbors.reduce((s,n,k)=>s+(present[k]?input[n+j]:0),0)/count:c;
+  let v=c;
+  if(Object.hasOwn(mattes,mode))v=c*(1-a)+mattes[mode][j]*a;
+  else if(mode==='linear brown')v=((1-a)*c**2.2+a*brown**2.2)**(1/2.2);
+  else if(mode==='key light'||mode==='reverse key')v=c*(1+angle*a*(mode==='key light'?1:-1));
+  else if(mode==='soften'||mode==='sharpen')v=c+(mean-c)*a*(mode==='soften'?1:-1);
+  else if(mode==='contrast')v=c+(c-90)*a;
+  else if(mode==='warm highlights')v=c*(1+a*[.5,.1,-.35][j]);
+  else if(mode==='brown + sharpen')v=(c+.25*(c-mean))*(1-a)+brown*a;
+  else if(mode==='coverage'||mode==='brown + coverage'){
+   const blend=a*Math.min(1.5,(4-count)*.65);
+   v=c*(1-blend)+(mode==='coverage'?0:brown)*blend;
+  }else if(mode==='RGB565'||mode==='brown + RGB565'){
+   const shift=j===1?2:3;
+   const code=Math.round((mode==='RGB565'?c:c*(1-a)+a*brown)*(255>>shift)/255);
+   v=(code<<shift)|(code>>(8-2*shift));
+  }
+  p[i+j]=Math.round(v);
+ }
+ p[i]=Math.max(1,p[i]);
+}
+function updateEdge(){
+ const active=!!edge.value;
+ strength.disabled=!active||edge.value==='RGB565';
+ get('weight').textContent=strength.disabled?'—':strength.value+'%';
+ get('beforeLabel').textContent=active?'Current fit · unfiltered':'Previous fit';
+ get('afterLabel').textContent=active?'Current fit · filter preview':'Current fit';
+ if(rows)render();
+}
+edge.oninput=strength.oninput=updateEdge;
+updateEdge();
+function raster(img){
+ const c=document.createElement('canvas');
+ c.width=img.width;c.height=img.height;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(img,0,0);
+ return [c,ctx,ctx.getImageData(0,0,c.width,c.height)];
+}
+function solid(p,i){
+ return !!p[i+3]&&(p[i]!==0||!((p[i+1]===251&&!p[i+2])||(!p[i+1]&&p[i+2]===255)));
+}
+// Apply to the entire native sprite before zoom and clipping. Never sample
+// the RGB values of a transparent pixel or of the shadow color key.
+function preview(points,decoded,values){
+ if(!edge.value)return values;
+ const last=decoded.length-1, img=decoded[last], w=img.width,h=img.height;
+ const [canvas,ctx,frameData]=raster(img),p=frameData.data, input=p.slice();
+ const weight=Number(strength.value)/100;
+ let ref,dx,dy,stats;
+ if(values){
+  ref=raster(decoded[0])[2];
+  dx=points[last][0]-points[0][0];dy=points[last][1]-points[0][1];
+  points[1]=points[last];decoded[1]=img;
+  stats=values.slice(9);
+  stats[3]=stats[4]=stats[5]=0;
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=4*(y*w+x);
+  if(!solid(input,i))continue;
+  if(!x||!y||x===w-1||y===h-1||!solid(input,i-4)||!solid(input,i+4)||!solid(input,i-4*w)||!solid(input,i+4*w)){
+   edgePixel(p,input,i,w,x,y,h,edge.value,weight);
+  }
+  if(!ref||x+dx<0||y+dy<0||x+dx>=ref.width||y+dy>=ref.height)continue;
+  const n=4*((y+dy)*ref.width+x+dx),r=ref.data;
+  if(!solid(r,n))continue;
+  const a=p[i]^r[n],b=p[i+1]^r[n+1],c=p[i+2]^r[n+2];
+  stats[3]+=!(a||b||c);
+  stats[4]+=!(a>>3||b>>2||c>>3);
+  stats[5]+=Math.abs(p[i]-r[n])+Math.abs(p[i+1]-r[n+1])+Math.abs(p[i+2]-r[n+2]);
+ }
+ ctx.putImageData(frameData,0,0);
+ decoded[last]=canvas;
+ return stats?[...values.slice(9),...stats]:null;
 }
 function pixelStats(values){
  const [common,missing,extra,exact,exact565,error,shadow,area]=values;
@@ -200,10 +293,12 @@ async function render(){
  const start=performance.now();
  const decoded=await decode(points);
  if(seq!==stamp)return;
- paint(points,decoded,canvases,zoom.value);
+ const shown=points.slice();
+ const values=preview(shown,decoded,rows[d][k][2]);
+ paint(shown,decoded,canvases,zoom.value);
  readPixel();
  if(priorPath){
-  const values=rows[d][k][2];
+
   get('pixelStats').innerHTML='<div>Counts cover the full foreground union at native resolution. Mean color error uses shared foreground. Shadow counts show mismatches over the shadow union.</div><div>'+pixelStats(values.slice(0,9))+'</div><div>'+pixelStats(values.slice(9))+'</div>';
  }
  if(playing)timer=setTimeout(()=>move(frame,1),Math.max(1,ticks*40-(performance.now()-start)));
@@ -289,7 +384,8 @@ async function sheet(seq,d,k){
   const tile=document.createElement('button'), title=document.createElement('span');
   title.textContent='Frame '+pose+' · facing '+dir;
   tile.setAttribute('aria-current',String(dir===d&&pose===k));
-  tile.append(title,'Original','Current');
+  tile.append(title,'Original',edge.value?'Preview':'Current');
+  preview(points,decoded);
   const pair=points.map(()=>document.createElement('canvas'));
   paint(points,decoded,pair,1);
   tile.append(...pair);

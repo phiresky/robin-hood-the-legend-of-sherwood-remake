@@ -24,7 +24,7 @@ from review_cast import group, metrics
 from roster import source
 
 
-def measure(ref, frame):
+def measure(ref, frame, *, shadow=False):
     image = _rendered(frame)
     (a, sa), (b, sb) = _place((ref, image))
     same = a & b
@@ -32,13 +32,21 @@ def measure(ref, frame):
     common = np.count_nonzero(same)
     rgb = ref[0][same[sa]].astype("i2") - image[0][same[sb]]
     error = np.abs(rgb).sum()
-    return (
+    metrics = (
         (union - common + error / 765) / max(1, union),
         common / max(1, union),
         common,
         union,
         int(error),
     )
+
+    if not shadow:
+        return metrics
+    from pixel_shadow import _shadow
+
+    a[sa] = _shadow(ref[0])
+    b[sb] = _shadow(image[0])
+    return (*metrics, np.count_nonzero(a ^ b), np.count_nonzero(a | b))
 
 
 def choose(base, trial):
@@ -64,11 +72,11 @@ def reference(bank, action, d, k, extra):
     return rgba[:, :, :3], mask, int(x), int(y)
 
 
-def bake(bank, prior, root, work):
+def bake(bank, prior, root, work, *, lighting=None):
     def read(base, name):
         return json.loads((base / "results" / f"{bank}.{name}.json").read_bytes())
 
-    params = read(prior, "light")
+    params = read(root if lighting else prior, "light")
     surface = read(root, "surface")
     result = read(root, "fit")
     verdict = result["rejected"]
@@ -119,7 +127,7 @@ def bake(bank, prior, root, work):
         rows = csv.reader(stream)
         next(rows)
         baseline = np.sum(
-            [list(map(int, r[13:19])) for r in rows if r[0] != "WaitingHidden"], axis=0
+            [list(map(int, r[13:21])) for r in rows if r[0] != "WaitingHidden"], axis=0
         )
 
     @lru_cache(maxsize=60)
@@ -132,7 +140,7 @@ def bake(bank, prior, root, work):
         raster.clips = clips
         rows = groups[name]
         count = max(len(r["frames"]) for r in rows)
-        scores = np.zeros((count, len(rows), 5))
+        scores = np.zeros((count, len(rows), 7 if lighting else 5))
         keys = []
         for k, matrix in enumerate(raster.matrices(name, count)):
             key = matrix.tobytes()
@@ -142,7 +150,7 @@ def bake(bank, prior, root, work):
                 if k < len(row["frames"]):
                     d = row["direction"]
                     ref = reference(bank, row["action_id"], d, k, extra)
-                    scores[k, i] = measure(ref, frames[d % 16])
+                    scores[k, i] = measure(ref, frames[d % 16], shadow=bool(lighting))
         return scores, keys
 
     def write(name, scores, keys):
@@ -171,6 +179,11 @@ def bake(bank, prior, root, work):
         reason = verdict.get(name)
         if name not in changed or name == "WaitingHidden":
             reason = "unchanged or concealed"
+            if lighting:
+                from reconstruct_pair import PREFIXES
+
+                if name in PREFIXES:
+                    reason = "paired contact preserved"
         entry = {"surfaceLoss": float(scores[:, :, 0].mean())}
         if not reason:
             trial, other = test(name, actor, new_clips)
@@ -211,11 +224,15 @@ def bake(bank, prior, root, work):
         }
 
     prev = aggregate(baseline[0], sum(baseline[:3]), baseline[5])
-    final = aggregate(*current[2:])
+    final = aggregate(*current[2:5])
+    if lighting:
+        prev["shadow"] = float(baseline[6] / max(1, baseline[7]))
+        final["shadow"] = float(current[5] / max(1, current[6]))
     keep = (
         final["loss"] < prev["loss"]
         and final["iou"] >= prev["iou"]
         and final["rgb"] <= prev["rgb"]
+        and (not lighting or final["shadow"] <= prev["shadow"])
     )
     details = {
         "before": prev,
