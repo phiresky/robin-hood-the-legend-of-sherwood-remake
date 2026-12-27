@@ -1,4 +1,4 @@
-"""Fit the crossbow and supporting hands during backward falls and wall leans."""
+"""Fit the crossbow and supporting hands during falls and wall leans."""
 
 import argparse
 from pathlib import Path
@@ -63,9 +63,53 @@ def pose(i, path=PATH):
     return np.array(p), np.column_stack([np.cross(y, z), y, z])
 
 
+# The stock is already tracked in the forward fall. The last two poses
+# need explicit elbow poles as both arms fold near the ground.
+FORWARD = {
+    s + a
+    for s, suffixes in (
+        ("Dying", ("Upright", "Bow", "Sword")),
+        ("BeingDead", ("", "Bow", "Sword")),
+    )
+    for a in suffixes
+}
+
+
+def forward(bank, clip, actor, tr, original):
+    size = np.ptp(actor.v[:, 1])
+    px = height(bank) / size
+    n = len(clip.extras["frames"])
+    if n != (8 if clip.name.startswith("Dying") else 1):
+        raise ValueError(clip.name)
+    for k in range(max(n - 2, 0), n):
+        last = k == n - 1
+        world = _world(actor, tr, k)
+        rot = Rotation.from_quat(tr["Crossbow", "rotation"][k]).as_matrix()
+        center = tr["Crossbow", "translation"][k]
+        target = center + ((-3.8 if last else -5.6) * rot[:, 2] + 0.2 * rot[:, 1]) / px
+        pole = unit(np.array([-7.0, -4.0, 8.0 if last else 0.0]))
+        reach_arm(
+            actor, tr, k, world, actor.transforms(), size, "Right", target, pole=pole
+        )
+        target = np.array([18.0, 1.7, 21.0] if last else [17.0, 2.8, 20.5]) / px
+        reach_arm(
+            actor,
+            tr,
+            k,
+            world,
+            actor.transforms(),
+            size,
+            "Left",
+            target,
+            pole=unit(np.array([5.0, -7.0, -3.0])),
+        )
+
+
 def fit(bank, clip, actor, tr, original):
     if not bank.startswith("Crossbowman"):
         raise ValueError(bank)
+    if clip.name in FORWARD:
+        return forward(bank, clip, actor, tr, original)
     tied = clip.name == "BeingTied"
     n = len(clip.extras["frames"])
     lean = clip.name in LEAN_KEYS
@@ -113,7 +157,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("src", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument(
+    group = p.add_mutually_exclusive_group()
+    group.add_argument(
+        "--forward",
+        action="store_true",
+        help="Restore the landing grip in the forward fall and the matching static poses",
+    )
+    group.add_argument(
         "--lean",
         action="store_true",
         help="Fit the wall lean and both transitions instead of backward falls",
@@ -125,7 +175,7 @@ if __name__ == "__main__":
     refit(
         a.src,
         a.out / a.src.name,
-        only=set(LEAN_KEYS) if a.lean else ACTIONS,
+        only=set(LEAN_KEYS) if a.lean else FORWARD if a.forward else ACTIONS,
         isolated=True,
         hook=fit,
     )

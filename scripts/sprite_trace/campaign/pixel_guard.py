@@ -74,12 +74,15 @@ def _snapshot(path, bank):
         )
         # Distances to both hands, not just the closest one. A loose
         # supporting hand otherwise goes unnoticed on a long haft.
+        contact = palms
+        if name == "Crossbow" and "RightGrasp" in names and "LeftGrasp" in names:
+            contact = xyz[:, [names["RightGrasp"], names["LeftGrasp"]]]
         lo, hi = points[:, 3:4], points[:, 4:5]
         shaft = hi - lo
-        along = np.sum((palms - lo) * shaft, axis=2, keepdims=True) / np.maximum(
+        along = np.sum((contact - lo) * shaft, axis=2, keepdims=True) / np.maximum(
             np.sum(shaft**2, axis=2, keepdims=True), 1e-8
         )
-        gaps = np.linalg.norm(lo + np.clip(along, 0, 1) * shaft - palms, axis=2)
+        gaps = np.linalg.norm(lo + np.clip(along, 0, 1) * shaft - contact, axis=2)
         stowed = np.min(np.linalg.norm(torso - points[:, 2:3], axis=2), axis=1) < 10
         props[name] = (visible, gaps, stowed, points[:, :2])
     if "Handle" in names:
@@ -167,6 +170,25 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    # Forward falls keep the trigger hand on the stock, while the
+    # supporting hand comes free for the last three keys. Preserve the
+    # repaired contact pattern even if both hands approach the weapon.
+    if (
+        name == "Crossbow"
+        and bank.startswith("Crossbowman")
+        and action in ("DyingUpright", "DyingBow", "DyingSword")
+        and len(shown) == 8
+        and live.all()
+        and np.all(gap[:, 0] <= 2)
+        and np.all(gap[:5, 1] <= 2)
+        and np.all(gap[5:, 1] >= 5)
+        and (
+            np.any(after[:, 0] > 2)
+            or np.any(after[:5, 1] > 2)
+            or np.any(after[5:, 1] < 5)
+        )
+    ):
+        return "Crossbow grip or release lost during forward fall"
     # The seven-key backward falls share a release on the second key.
     # A complete restoration has a right-hand grip through the landing,
     # including keys where the earlier export hid the entire weapon.

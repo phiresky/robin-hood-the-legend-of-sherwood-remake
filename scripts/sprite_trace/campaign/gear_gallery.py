@@ -59,7 +59,7 @@ class Strip:
 
 
 def collect(args):
-    src, work, root, prior = args
+    src, work, root, prior, paired, profile = args
     bank = src.stem
     out = work / bank
     out.mkdir(parents=True, exist_ok=True)
@@ -73,6 +73,8 @@ def collect(args):
         actions.update(ACTIONS)
     if bank.startswith("Crossbowman"):
         actions = set(ACTIONS) | FALLS | set(LEAN_KEYS)
+    if paired:
+        actions.update(ACTIONS)
     strip = Strip()
     review(
         root,
@@ -83,6 +85,8 @@ def collect(args):
         whole_bank=bank == BANK,
         facings=(),
         capture=strip,
+        paired=paired,
+        profile=profile,
     )
     if strip.pics or not strip.items:
         raise ValueError(f"{bank}: incomplete gallery")
@@ -115,6 +119,15 @@ if __name__ == "__main__":
     p.add_argument("--prior", type=Path, default=Path("../inverse"))
     p.add_argument("--html", type=Path)
     p.add_argument("--jobs", type=int, default=2)
+    p.add_argument(
+        "--paired",
+        action="store_true",
+        help="Review both lift sequences with depth compositing",
+    )
+    p.add_argument(
+        "--profile",
+        help="Override the camera and shadow profile for the entire supplied family",
+    )
     a = p.parse_args()
     if a.html:
         build(a.work, a.html)
@@ -123,7 +136,7 @@ if __name__ == "__main__":
             for name in pool.map(
                 collect,
                 [
-                    (src, a.work, a.root, a.prior)
+                    (src, a.work, a.root, a.prior, a.paired, a.profile)
                     for src in sorted(a.models.glob("*.glb"))
                 ],
             ):

@@ -12,6 +12,38 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_curl_jacobian_and_wrist_tangent(self):
+        from stock_hands import START, curl
+
+        p = np.array(
+            [[START, 0.6, 1.0], [START + 0.7, -0.3, 1.0], [START + 2.9, 0.45, -1.0]]
+        )
+        bent, jac = curl(p)
+        np.testing.assert_allclose(bent[0], p[0])
+        self.assertTrue(np.all(np.linalg.det(jac) > 0))
+        for axis in range(3):
+            offset = np.eye(3)[axis] * 1e-6
+            delta = (curl(p + offset)[0] - curl(p - offset)[0]) / 2e-6
+            np.testing.assert_allclose(delta, jac[:, :, axis], atol=1e-8)
+        np.testing.assert_allclose(curl(np.array([[START, 0.0, 0.0]]))[1][0], np.eye(3))
+
+    def test_palm_contact_rotation(self):
+        from stock_hands import center, solve_rotation
+
+        rot = Rotation.from_rotvec([0.2, -0.4, 0.1]).as_matrix()
+        goal = rot[:, 2] * -4.0
+        for sign in (-1, 1):
+            pivot = center(sign)
+            wrist = goal - rot @ pivot
+            basis = Rotation.from_rotvec([0.1, 0.2, -0.2]).as_matrix() @ rot
+            solved = solve_rotation(basis, pivot, wrist, rot, -4.0, 0.7, 12.0)
+            self.assertLess(
+                np.linalg.norm(wrist + solved @ pivot - goal),
+                np.linalg.norm(wrist + basis @ pivot - goal) * 0.25,
+            )
+            np.testing.assert_allclose(solved.T @ solved, np.eye(3), atol=1e-10)
+            self.assertAlmostEqual(np.linalg.det(solved), 1.0)
+
     def test_derivative_in_all_views(self):
         rng = np.random.default_rng(42)
         points = rng.uniform(-3, 3, (2, 6, 3))
@@ -124,6 +156,33 @@ class FallTests(unittest.TestCase):
         gap[4, 0] = 1.0
         gap[1, 1] = 1.0
         self.assertTrue(assess("FallingBackSword"))
+
+    def test_forward_release_timing(self):
+        from pixel_guard import _contact
+
+        live = np.ones(8, bool)
+        ends = np.zeros((8, 2, 3))
+        start = np.arange(7)
+        old = np.ones((8, 2))
+        old[5:, 1] = 12
+
+        def assess(gap):
+            return _contact(
+                "Crossbowman00",
+                "Crossbow",
+                (live, old, ~live, ends),
+                (live, gap, ~live, ends),
+                start,
+                start + 1,
+                np.ones(7),
+                action="DyingUpright",
+            )
+
+        self.assertIsNone(assess(old.copy()))
+        for i, j, error in [(7, 0, 3.0), (5, 1, 1.0), (4, 1, 3.0)]:
+            gap = old.copy()
+            gap[i, j] = error
+            self.assertTrue(assess(gap))
 
     def test_lean_path_and_contact(self):
         from pixel_guard import _contact
