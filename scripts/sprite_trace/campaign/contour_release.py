@@ -10,6 +10,7 @@ import json
 import tempfile
 from pathlib import Path
 
+import crossbow_recovery
 import phase2_motion
 import pixel_guard
 import weapon_recovery
@@ -26,15 +27,20 @@ def accept(before, after):
     )
 
 
-def pose(bank, src, dest, actions, exclude):
+def pose(bank, src, dest, actions, exclude, *, legs_fitted=False):
     legs = phase2_motion.select(bank, actions) - exclude
-    weapons = weapon_recovery.targets(bank).intersection(actions) - exclude
+    if legs_fitted:
+        legs.clear()
+    equipment = (
+        crossbow_recovery if crossbow_recovery.targets(bank) else weapon_recovery
+    )
+    weapons = equipment.targets(bank).intersection(actions) - exclude
 
     def move(bank, clip, actor, tr, original):
         if clip.name in legs:
             phase2_motion.hook(bank, clip, actor, tr, original)
         if clip.name in weapons:
-            weapon_recovery.hook(bank, clip, actor, tr, original)
+            equipment.hook(bank, clip, actor, tr, original)
 
     while True:
         if not (legs or weapons):
@@ -62,7 +68,7 @@ def pose(bank, src, dest, actions, exclude):
         weapons -= drop
 
 
-def release(bank, prior, root):
+def release(bank, prior, root, *, legs_fitted=False):
     actions = json.loads((prior / "roster.json").read_bytes())[bank]["actions"]
     model = root / "models" / (bank + ".glb")
     archive = root / "incremental" / (bank + ".zip")
@@ -74,7 +80,9 @@ def release(bank, prior, root):
         candidate = Path(work) / model.name
         exclude = set()
         while True:
-            changed = pose(bank, model, candidate, actions, exclude)
+            changed = pose(
+                bank, model, candidate, actions, exclude, legs_fitted=legs_fitted
+            )
             report = bake(bank, prior, root, candidate)
             clips = report["clips"]
             drop = {
