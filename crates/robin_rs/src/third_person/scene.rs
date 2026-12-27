@@ -23,7 +23,10 @@ pub(super) struct Actor {
 }
 
 struct Rig {
-    mesh: Mesh,
+    vertices: Buffer,
+    indices: Buffer,
+    count: u32,
+    skin: Buffer,
     positions: Vec<Vec3>,
     skinning: Vec<[u32; 8]>,
     faces: Vec<[u32; 3]>,
@@ -31,13 +34,7 @@ struct Rig {
     clips: HashMap<u32, Vec<f32>>,
 }
 impl Rig {
-    fn load(
-        gpu: &GpuContext,
-        path: &Path,
-        material: &BindGroupLayout,
-        linear: &Sampler,
-        materials: &mut Vec<BindGroup>,
-    ) -> Result<Self> {
+    fn load(gpu: &GpuContext, path: &Path) -> Result<Self> {
         let mut f = BufReader::new(File::open(path.with_extension("bin"))?);
         let n = number(&mut f)? as usize;
         let count = number(&mut f)?;
@@ -86,30 +83,11 @@ impl Rig {
                 return Err("duplicate cast action".into());
             }
         }
-        let view = atlas(gpu, &path.with_extension("png"))?;
-        let texture = materials.len();
-        materials.push(group(
-            d,
-            material,
-            &[
-                BindingResource::TextureView(&view),
-                BindingResource::Sampler(linear),
-                skin.as_entire_binding(),
-            ],
-        ));
-        let mesh = Mesh {
+        Ok(Self {
             vertices,
             indices,
             count,
-            texture,
-            min: Vec3::ZERO,
-            max: Vec3::ZERO,
-            triangles: vec![],
-            bounds: vec![],
-            obscures_hero: false,
-        };
-        Ok(Self {
-            mesh,
+            skin,
             bones,
             clips,
             positions,
@@ -348,6 +326,8 @@ fn atlas(gpu: &GpuContext, path: &Path) -> Result<TextureView> {
 pub(super) struct Scene {
     world: Vec<Mesh>,
     rigs: HashMap<String, Rig>,
+    variants: HashMap<String, String>,
+    uniforms: HashMap<String, BindGroup>,
     dir: PathBuf,
     material: BindGroupLayout,
     linear: Sampler,
@@ -453,6 +433,66 @@ pub(super) fn data_dir() -> PathBuf {
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../output/third-person")
         })
+}
+
+// A numbered bank keeps its own texture and resolves only its mesh and pose
+// palette through the optional family index.
+fn cast_variants(dir: &Path) -> Result<HashMap<String, String>> {
+    let file = match File::open(dir.join("variants.json")) {
+        Ok(file) => file,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(HashMap::new()),
+        Err(err) => return Err(err.into()),
+    };
+    let variants: HashMap<String, String> = serde_json::from_reader(BufReader::new(file))?;
+    for (bank, family) in &variants {
+        if family.is_empty()
+            || !family
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b' '))
+            || !bank.strip_prefix(family).is_some_and(|suffix| {
+                suffix.len() == 2 && suffix.bytes().all(|c| c.is_ascii_digit())
+            })
+            || variants.contains_key(family)
+        {
+            return Err(format!("invalid cast variant {bank:?} → {family:?}").into());
+        }
+    }
+    Ok(variants)
+}
+
+fn rig_name<'a>(variants: &'a HashMap<String, String>, bank: &'a str) -> &'a str {
+    variants.get(bank).map_or(bank, String::as_str)
+}
+
+#[test]
+fn cast_variants_share_rigs_and_leave_standalone_banks_unchanged() {
+    let dir = tempfile::tempdir().unwrap();
+    let empty = cast_variants(dir.path()).unwrap();
+    assert_eq!(rig_name(&empty, "Soldier A03"), "Soldier A03");
+    std::fs::write(
+        dir.path().join("variants.json"),
+        r#"{"Soldier A00":"Soldier A","Soldier A03":"Soldier A"}"#,
+    )
+    .unwrap();
+    let variants = cast_variants(dir.path()).unwrap();
+    assert_eq!(rig_name(&variants, "Soldier A00"), "Soldier A");
+    assert_eq!(rig_name(&variants, "Soldier A03"), "Soldier A");
+    assert_eq!(rig_name(&variants, "RobinHood"), "RobinHood");
+}
+
+#[test]
+fn cast_variants_reject_invalid_names_and_broken_manifests() {
+    let dir = tempfile::tempdir().unwrap();
+    for invalid in [
+        r#"{"../Guard00":"../Guard"}"#,
+        r#"{"Guard00":"Knight"}"#,
+        r#"{"GuardXX":"Guard"}"#,
+        r#"{"Guard0001":"Guard00","Guard00":"Guard"}"#,
+        "{",
+    ] {
+        std::fs::write(dir.path().join("variants.json"), invalid).unwrap();
+        assert!(cast_variants(dir.path()).is_err());
+    }
 }
 
 // The complete cast always includes Robin, even for missions without him.
@@ -692,6 +732,8 @@ impl Scene {
         Ok(Self {
             world,
             rigs: HashMap::new(),
+            variants: cast_variants(&dir.join("cast"))?,
+            uniforms: HashMap::new(),
             dir: dir.join("cast"),
             material,
             linear,
@@ -717,7 +759,7 @@ impl Scene {
         if (offset - ray * offset.dot(ray).clamp(0., limit)).length_squared() > 75. * 75. {
             return limit;
         }
-        let rig = &self.rigs[&actor.bank];
+        let rig = &self.rigs[rig_name(&self.variants, &actor.bank)];
         let mut palette = Vec::new();
         rig.append_pose(actor, &mut palette)
             .expect("presented pose must be loaded");
@@ -822,23 +864,32 @@ impl Scene {
         matrices.push(0.);
         let mut palette = Mat4::IDENTITY.to_cols_array().to_vec();
         for actor in actors {
-            if !self.rigs.contains_key(&actor.bank) {
+            let name = rig_name(&self.variants, &actor.bank);
+            if !self.uniforms.contains_key(&actor.bank) {
                 if actor.bank.contains(['/', '\\']) || actor.bank.starts_with('.') {
                     return Err("invalid bank path".into());
                 }
-                let rig = Rig::load(
-                    gpu,
-                    &self.dir.join(&actor.bank),
+                if !self.rigs.contains_key(name) {
+                    let rig =
+                        Rig::load(gpu, &self.dir.join(name)).map_err(|e| format!("{name}: {e}"))?;
+                    self.rigs.insert(name.to_owned(), rig);
+                }
+                let view = atlas(gpu, &self.dir.join(&actor.bank).with_extension("png"))
+                    .map_err(|e| format!("{}: {e}", actor.bank))?;
+                let binding = group(
+                    d,
                     &self.material,
-                    &self.linear,
-                    &mut self.materials,
-                )
-                .map_err(|e| format!("{}: {e}", actor.bank))?;
-                self.rigs.insert(actor.bank.clone(), rig);
+                    &[
+                        BindingResource::TextureView(&view),
+                        BindingResource::Sampler(&self.linear),
+                        self.rigs[name].skin.as_entire_binding(),
+                    ],
+                );
+                self.uniforms.insert(actor.bank.clone(), binding);
             }
             matrices.extend(actor.transform.to_cols_array());
             matrices.push((palette.len() / 16) as f32);
-            self.rigs[&actor.bank].append_pose(actor, &mut palette)?;
+            self.rigs[name].append_pose(actor, &mut palette)?;
         }
         let poses = buffer(d, BufferUsages::STORAGE, bytemuck::cast_slice(&palette));
         let globals = group(
@@ -969,13 +1020,13 @@ impl Scene {
                 &self.pipeline
             });
             pass.set_vertex_buffer(1, instances.slice(..));
-            let mut draw = |mesh: &Mesh, i: u32| {
-                pass.set_bind_group(1, &self.materials[mesh.texture], &[]);
-                pass.set_vertex_buffer(0, mesh.vertices.slice(..));
-
-                pass.set_index_buffer(mesh.indices.slice(..), IndexFormat::Uint32);
-                pass.draw_indexed(0..mesh.count, 0, i..i + 1);
-            };
+            let mut draw =
+                |vertices: &Buffer, indices: &Buffer, count: u32, material: &BindGroup, i: u32| {
+                    pass.set_bind_group(1, material, &[]);
+                    pass.set_vertex_buffer(0, vertices.slice(..));
+                    pass.set_index_buffer(indices.slice(..), IndexFormat::Uint32);
+                    pass.draw_indexed(0..count, 0, i..i + 1);
+                };
             let projection = if actors_only {
                 actor_light
             } else if shadow {
@@ -994,7 +1045,13 @@ impl Scene {
             if !actors_only {
                 for mesh in &self.world {
                     if (shadow || !mesh.obscures_hero) && visible(mesh.min, mesh.max) {
-                        draw(mesh, 0);
+                        draw(
+                            &mesh.vertices,
+                            &mesh.indices,
+                            mesh.count,
+                            &self.materials[mesh.texture],
+                            0,
+                        );
                     }
                 }
                 if shadow {
@@ -1006,7 +1063,14 @@ impl Scene {
                 if !visible(p - Vec3::splat(75.), p + Vec3::splat(75.)) {
                     continue;
                 }
-                draw(&self.rigs[&actor.bank].mesh, i as u32 + 1);
+                let rig = &self.rigs[rig_name(&self.variants, &actor.bank)];
+                draw(
+                    &rig.vertices,
+                    &rig.indices,
+                    rig.count,
+                    &self.uniforms[&actor.bank],
+                    i as u32 + 1,
+                );
             }
             if !shadow {
                 pass.set_pipeline(&self.ring_pipeline);

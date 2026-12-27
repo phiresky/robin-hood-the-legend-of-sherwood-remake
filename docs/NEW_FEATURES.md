@@ -53,6 +53,28 @@
   containing those binaries and textures. To rebuild only selected maps,
   run e.g. `python3 scripts/third_person/lincoln.py york derby`.
 
+  To share one rig and animation set per numbered uniform family, pass
+  a directory of `KHR_materials_variants` GLBs to the actor converter.
+  Each family file, for example `Soldier A.glb`, lists bank names such
+  as `Soldier A00` and `Soldier A03`. The converter resolves the body
+  and equipment materials independently. It writes one family mesh,
+  one atlas per bank and a `cast/variants.json` index. Other characters
+  keep their own rigs. The renderer loads each rig once and uses the
+  selected bank's texture for that actor. With no index the previous
+  one-file-per-bank layout still works.
+
+  Use a fresh output directory for the shared cast. The optional release
+  comparison checks each atlas and each master rig against a traditional
+  conversion of the same assets.
+
+  ```sh
+  python3 scripts/third_person/actors.py --shared output/inverse/shared \
+    --destination output/shared-preview/cast
+  SHARED_CAST=output/shared-preview/cast REFERENCE_CAST=output/third-person/cast \
+    python3 -m unittest scripts.third_person.test_actor_variants
+  ROBINHOOD_3D_DIR=output/shared-preview target/debug/robin
+  ```
+
   When baking each map, the converter joins narrow vertical texture strips
   into continuous bands around towers and walls. This prevents dark seams
   when the atlas is resized. It leaves the editor assets intact and skips

@@ -1,6 +1,8 @@
 """Convert campaign GLBs to native mesh, skin palette and texture banks."""
 
+import argparse
 import json
+import re
 import struct
 from io import BytesIO
 from pathlib import Path
@@ -48,7 +50,41 @@ class Model:
                              a.get("byteOffset", 0)).reshape(-1, width)
 
 
-def geometry(model):
+VARIANTS = "KHR_materials_variants"
+
+
+def variant_names(doc, family):
+    """Use the GLB's ordered bank names, including nonzero first suffixes."""
+    if not re.fullmatch(r"[a-zA-Z0-9 _-]+", family):
+        raise ValueError(f"Invalid family name {family!r}")
+    names = [entry["name"] for entry in doc["extensions"][VARIANTS]["variants"]]
+    if (len(names) < 2 or len(set(names)) != len(names)
+            or any(not re.fullmatch(re.escape(family) + r"[0-9]{2}", name) for name in names)):
+        raise ValueError(f"Invalid variant names for {family}")
+    return names
+
+
+def material_for(doc, primitive, variant=None):
+    """Resolve this primitive's mapping independently, falling back to its default."""
+    index = primitive["material"]
+    info = primitive.get("extensions", {}).get(VARIANTS)
+    if variant is not None and info is not None:
+        count = len(doc["extensions"][VARIANTS]["variants"])
+        seen = set()
+        for option in info["mappings"]:
+            material = option["material"]
+            if type(material) is not int or not 0 <= material < len(doc["materials"]):
+                raise ValueError("Invalid variant material")
+            for key in option["variants"]:
+                if type(key) is not int or not 0 <= key < count or key in seen:
+                    raise ValueError("Invalid or duplicate variant mapping")
+                seen.add(key)
+                if key == variant:
+                    index = material
+    return doc["materials"][index]["pbrMetallicRoughness"]
+
+
+def geometry(model, variant=None):
     vertices, triangles, skins = [], [], []
     offset = 0
     body = None
@@ -62,7 +98,9 @@ def geometry(model):
             pos = model.get(attrs["POSITION"])
             normal = model.get(attrs["NORMAL"])
             normal = normal / np.linalg.norm(normal, axis=1, keepdims=True)
-            material = doc["materials"][primitive["material"]]["pbrMetallicRoughness"]
+            material = material_for(doc, primitive, variant)
+            if variant is not None and material.get("baseColorFactor", [1]*4) != [1]*4:
+                raise ValueError("Shared cast requires color factors baked into its atlas")
             if "baseColorTexture" in material:
                 if material["baseColorTexture"].get("texCoord", 0) != 0:
                     raise ValueError("Expected UV set 0")
@@ -235,14 +273,33 @@ def validate(path, vertices, indices, skin, clips, palette, body, frame):
     return points[:, 1].max()
 
 
-def convert(bank, source, actions):
-    model = Model(source)
-    vertices, indices, skin, body, surfaces = geometry(model)
-    texture = atlas(model, vertices, body, surfaces)
+def convert(bank, source, actions, *, destination=None):
+    return write_bank(bank, Model(source), actions, destination or DEST, [bank])
+
+
+def write_bank(bank, model, actions, destination, names):
+    # The binary stores atlas UVs, so every option must yield the same tile layout.
+    size = 0
+    for i, name in enumerate(names):
+        parts = geometry(model, i if len(names) > 1 else None)
+        verts, _, _, span, surfaces = parts
+        texture = atlas(model, verts, span, surfaces)
+        if i == 0:
+            vertices, indices, skin, body, _ = parts
+            dimensions = texture.size
+        elif texture.size != dimensions or not np.array_equal(vertices, verts):
+            raise ValueError(f"Incompatible atlas layout for {name}")
+        png = destination / (name + ".png")
+        texture.save(png, compress_level=2)
+        with Image.open(png) as result:
+            if result.mode != "RGBA" or result.size != texture.size:
+                raise ValueError("Invalid cast texture")
+            result.verify()
+        size += png.stat().st_size
     clips, palette, world = animation(model, actions)
     reference, frame = align(model, actions, clips, palette, world, vertices[body, :3], skin[body])
     palette = palette.astype("<f4")
-    path = DEST / (bank + ".bin")
+    path = destination / (bank + ".bin")
     with path.open("wb") as stream:
         stream.write(struct.pack("<4I", len(vertices), len(indices), len(model.bones), len(clips)))
         for array in (vertices, indices, skin):
@@ -251,32 +308,58 @@ def convert(bank, source, actions):
             stream.write(struct.pack("<II", key, span.stop - span.start))
             stream.write(palette[span].swapaxes(-1, -2).tobytes())
     height = validate(path, vertices, indices, skin, clips, palette, body, frame)
-    png = path.with_suffix(".png")
-    texture.save(png, compress_level=2)
-    with Image.open(png) as result:
-        if result.mode != "RGBA" or result.size != texture.size:
-            raise ValueError("Invalid cast texture")
-        result.verify()
     print(f"{bank}: {len(model.bones)} bones, {len(clips)} clips, {len(palette)} frames, "
           f"{reference} {height:.3f} m", flush=True)
-    return len(clips), len(palette), path.stat().st_size + png.stat().st_size
+    return len(clips), len(palette), path.stat().st_size + size
 
 
 def main():
-    roster_path = SOURCE / "work" / "roster.json"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--shared", type=Path, help="Directory of numbered variant GLBs")
+    parser.add_argument("--destination", type=Path, default=DEST, help="Output cast directory")
+    args = parser.parse_args()
+    roster_path = args.source / "work" / "roster.json"
     if not roster_path.is_file():
-        roster_path = SOURCE / "roster.json"
+        roster_path = args.source / "roster.json"
     roster = json.loads(roster_path.read_text())
-    sources = {p.stem: p for p in (SOURCE / "models").rglob("*.glb")}
-    if sources.keys() != roster.keys():
-        raise ValueError(f"Bank mismatch: {sources.keys() ^ roster.keys()}")
-    DEST.mkdir(parents=True, exist_ok=True)
+    sources = {p.stem: p for p in (args.source / "models").rglob("*.glb")}
+    dest = args.destination
+    dest.mkdir(parents=True, exist_ok=True)
+    index = dest / "variants.json"
+    shared = {}
     totals = np.zeros(3, dtype=int)
+    if args.shared:
+        if any(dest.iterdir()):
+            parser.error("Use an empty cast directory for the shared release")
+        for path in sorted(args.shared.glob("*.glb")):
+            family = path.stem
+            model = Model(path)
+            names = variant_names(model.doc, family)
+            if family in roster or set(names) & shared.keys():
+                raise ValueError(f"Conflicting family {family}")
+            actions = roster[names[0]]["actions"]
+            for name in names:
+                if roster[name]["actions"] != actions:
+                    raise ValueError(f"Different clip metadata for {name}")
+                shared[name] = family
+            totals += write_bank(family, model, actions, dest, names)
+        if not shared:
+            parser.error(f"No GLBs found in {args.shared}")
+    available = sources.keys() | shared.keys()
+    if available != roster.keys():
+        raise ValueError(f"Bank mismatch: {available ^ roster.keys()}")
     for bank, entry in roster.items():
+        if bank in shared:
+            continue
         try:
-            totals += convert(bank, sources[bank], entry["actions"])
+            totals += convert(bank, sources[bank], entry["actions"], destination=dest)
         except Exception as error:
             raise RuntimeError(f"Failed converting {bank}") from error
+    if shared:
+        index.write_text(json.dumps(shared, indent=2, sort_keys=True) + "\n")
+    else:
+        index.unlink(missing_ok=True)
     print(f"Verified {len(roster)} banks, {totals[0]} clips, {totals[1]} frames, {totals[2]} bytes")
 
 
