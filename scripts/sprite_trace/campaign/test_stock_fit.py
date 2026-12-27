@@ -73,6 +73,33 @@ class StockTests(unittest.TestCase):
         )
         np.testing.assert_allclose(thicken(changed, 1 / 1.4), v, atol=1e-8)
 
+    def test_triangle_crossings(self):
+        from hand_intersections import contacts
+
+        a = np.array([[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]])
+        b = np.array([[[0.3, 0.3, -1.0], [0.3, 0.3, 1.0], [2.0, 2.0, 0.5]]])
+        for x, y in ((a, b), (b, a)):
+            self.assertEqual(contacts(x, y), 1)
+            self.assertEqual(contacts(x, y + [0.0, 0.0, 2.0]), 0)
+            self.assertEqual(contacts(a, b + [0.65, 0.65, 0.0]), 0)
+            self.assertEqual(contacts(x, x), 0)
+
+    def test_combat_poses(self):
+        from stock_combat import KEYS, PATH, pose
+
+        self.assertEqual(
+            KEYS["TransitionWaitingSwordParryingSword"],
+            KEYS["TransitionParryingSwordWaitingSword"][::-1],
+        )
+        self.assertEqual(
+            KEYS["TransitionWaitingSwordMenacing"][-1],
+            KEYS["TransitionMenacingWaitingSword"][0],
+        )
+        for keys in KEYS.values():
+            for i, j in itertools.pairwise(keys):
+                a, b = pose(i, PATH)[1], pose(j, PATH)[1]
+                self.assertGreater(np.trace(a.T @ b), 1)
+
     def test_reference_height(self):
         from batches import reference_height
 
