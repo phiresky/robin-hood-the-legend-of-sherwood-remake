@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <type_traits>
 #include <vector>
 
 // Packed vertex layout shared with fastbake.py.
@@ -22,15 +23,16 @@ struct Sample {
 static inline float mix(float a, float b, float c, float u, float v) {
   return a + (b - a) * u + (c - a) * v;
 }
-template <bool SH>
+template <bool SH, bool Rotated = false>
 static inline void raster(P a, P b, P c, int idx, int S, Sample *buf,
                           uint8_t *sh) {
-  int x0 = std::ceil(std::min({a.x, b.x, c.x})),
-      x1 = std::floor(std::max({a.x, b.x, c.x}));
+  constexpr float pad = Rotated ? .25f : 0.f;
+  int x0 = std::ceil(std::min({a.x, b.x, c.x}) - pad),
+      x1 = std::floor(std::max({a.x, b.x, c.x}) + pad);
   if (x0 > x1)
     return;
-  int y0 = std::ceil(std::min({a.y, b.y, c.y})),
-      y1 = std::floor(std::max({a.y, b.y, c.y}));
+  int y0 = std::ceil(std::min({a.y, b.y, c.y}) - pad),
+      y1 = std::floor(std::max({a.y, b.y, c.y}) + pad);
   if (y0 > y1)
     return;
   float dx = b.x - a.x, dy = b.y - a.y, ex = c.x - a.x, ey = c.y - a.y;
@@ -43,8 +45,15 @@ static inline void raster(P a, P b, P c, int idx, int S, Sample *buf,
       int i = y * S + x;
       if (SH && sh[i])
         continue;
-      float u = ((x - a.x) * ey - (y - a.y) * ex) * inv;
-      float v = ((y - a.y) * dx - (x - a.x) * dy) * inv;
+      // A rotated grid puts each of the four samples in its own row
+      // and column. The pattern is constant between animation keys.
+      float px = x, py = y;
+      if constexpr (Rotated) {
+        px += (y & 1) ? -.25f : .25f;
+        py += (x & 1) ? .25f : -.25f;
+      }
+      float u = ((px - a.x) * ey - (py - a.y) * ex) * inv;
+      float v = ((py - a.y) * dx - (px - a.x) * dy) * inv;
       if (u >= 0 && v >= 0 && u + v <= 1) {
         if (SH)
           sh[i] = 1;
@@ -71,8 +80,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
                   const unsigned char *img, int tw, int th, float zoom, int S,
                   int threads, uint8_t *output, int *boxes, int style,
                   const float *gain, float dx = 0, float dz = .065f,
-                  int dilation = Calibrated ? 3 : 0,
-                  const float *fit = nullptr) {
+                  int dilation = Calibrated ? 3 : 0, const float *fit = nullptr,
+                  const float *profile = nullptr) {
   std::vector<V> w(nv);
   // Skin once, then rasterize the same pose from all 16 directions.
   for (int i = 0; i < nv; ++i) {
@@ -109,12 +118,37 @@ static int render(int nv, int nf, const V *src, const int *tri,
     tw = std::max(1, tw / 2);
     th = std::max(1, th / 2);
   }
+  // Legacy members keep the exact original coefficients. New profiles
+  // specify camera elevation, subpixel origin, lamp direction and resolve.
+  float ct = .838670568f, st = .544639035f;
+  float shiftX = 0, shiftY = 0;
+  P lamp = {-.46f, .79f, .40f}, half = {-.26f, .72f, .64f};
+  int shadowCoverage = 2, mipBias = 0;
+  bool rotated = false;
+  if (profile) {
+    if (profile[0] != 33) {
+      ct = std::cos(profile[0] * M_PI / 180);
+      st = std::sin(profile[0] * M_PI / 180);
+    }
+    shiftX = profile[1] * 2;
+    shiftY = profile[2] * 2;
+    if (profile[4] > 0) {
+      double az = profile[3] * M_PI / 180, el = profile[4] * M_PI / 180;
+      lamp = {float(std::sin(az) * std::cos(el)), float(std::sin(el)),
+              float(std::cos(az) * std::cos(el))};
+      half = {lamp.x, lamp.y + st, lamp.z + ct};
+      float inv =
+          1.f / std::sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
+      half = {half.x * inv, half.y * inv, half.z * inv};
+    }
+    shadowCoverage = int(profile[5]);
+    rotated = profile[6] != 0;
+    mipBias = int(profile[7]);
+  }
   int error = 0;
 #pragma omp parallel for num_threads(threads) reduction(| : error)             \
     schedule(static)
   for (int d = 0; d < 16; ++d) {
-    // 33 degree camera with near-vertical light for projected shadows.
-    constexpr float ct = .838670568f, st = .544639035f;
     double angle = (8 - d) * M_PI / 8;
     float C = std::cos(angle), D = std::sin(angle);
     std::vector<P> pos(nv), shadow(nv);
@@ -133,12 +167,22 @@ static int render(int nv, int nf, const V *src, const int *tri,
         sx += lift * fit[0] * (x - mid);
         s += lift * (fit[1] * st * z + 2.f * fit[2]);
       }
+      x += shiftX;
+      y += shiftY;
+      sx += shiftX;
+      s += shiftY;
       pos[i] = {x, y, st * q.y + ct * z};
       shadow[i] = {sx, s, 0};
       L = std::min(L, int(std::min(x, sx)));
       R = std::max(R, int(std::max(x, sx)));
       T = std::min(T, int(std::min(y, s)));
       B = std::max(B, int(std::max(y, s)));
+    }
+    if (rotated) {
+      --L;
+      --T;
+      ++R;
+      ++B;
     }
     if (dilation) {
       // Leave room for one native pixel of penumbra on every side.
@@ -163,12 +207,20 @@ static int render(int nv, int nf, const V *src, const int *tri,
       std::fill_n(buf.data() + y * S + L, R - L + 1, Sample{-1e20f, 0, 0, -1});
       std::memset(sh.data() + y * S + L, 0, R - L + 1);
     }
-    for (int i = 0; i < nf * 3; i += 3) {
-      int a = tri[i], b = tri[i + 1], c = tri[i + 2];
-      raster<false>(pos[a], pos[b], pos[c], i, S, buf.data(), sh.data());
-      raster<true>(shadow[a], shadow[b], shadow[c], i, S, buf.data(),
-                   sh.data());
-    }
+    auto project = [&](auto pattern) {
+      constexpr bool rotate = decltype(pattern)::value;
+      for (int i = 0; i < nf * 3; i += 3) {
+        int a = tri[i], b = tri[i + 1], c = tri[i + 2];
+        raster<false, rotate>(pos[a], pos[b], pos[c], i, S, buf.data(),
+                              sh.data());
+        raster<true, rotate>(shadow[a], shadow[b], shadow[c], i, S, buf.data(),
+                             sh.data());
+      }
+    };
+    if (rotated)
+      project(std::true_type{});
+    else
+      project(std::false_type{});
     // Resolve 2x supersampling. Pure blue marks shadow and green marks
     // transparency.
     int l = S, t = S, r = 0, bottom = 0;
@@ -219,6 +271,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
             // surfaces.
             if ((style & FineDetail) && level > 0)
               --level;
+            if (mipBias)
+              level = std::clamp(level + mipBias, 0, levels - 1);
             Tex m = mip[level];
             float U = IP(u) * m.w - .5f, W = IP(v) * m.h - .5f;
             int x0 = std::floor(U), y0 = std::floor(W);
@@ -245,8 +299,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
           if (style & HardLight) {
             // Sharper overhead key and tight highlights for folds and small
             // facets.
-            float key = std::max(0.f, -.46f * X + .79f * Y + .40f * Z);
-            float spec = std::max(0.f, -.26f * X + .72f * Y + .64f * Z);
+            float key = std::max(0.f, lamp.x * X + lamp.y * Y + lamp.z * Z);
+            float spec = std::max(0.f, half.x * X + half.y * Y + half.z * Z);
             spec *= spec;
             spec *= spec;
             spec *= spec;
@@ -289,8 +343,8 @@ static int render(int nv, int nf, const V *src, const int *tri,
             dst[k] = int(color[k] / n + .5f);
         } else {
           dst[0] = 0;
-          dst[1] = h >= 2 ? 0 : 251;
-          dst[2] = h >= 2 ? 255 : 0;
+          dst[1] = h >= shadowCoverage ? 0 : 251;
+          dst[2] = h >= shadowCoverage ? 255 : 0;
         }
       }
     // A native-pixel detail pass. Never mix shadow or transparency keys
@@ -408,10 +462,12 @@ extern "C" int bake_shadow(int nv, int nf, const V *src, const int *tri,
                            const float *matrices, const unsigned char *img,
                            int tw, int th, float zoom, int S, int threads,
                            uint8_t *output, int *boxes, int style,
-                           const float *gain, float dx, float dz, int dilation) {
-  return (gain ? render<true> : render<false>)(
-      nv, nf, src, tri, bones, weights, matrices, img, tw, th, zoom, S, threads,
-      output, boxes, style, gain, dx, dz, dilation, nullptr);
+                           const float *gain, float dx, float dz,
+                           int dilation) {
+  return (gain ? render<true>
+               : render<false>)(nv, nf, src, tri, bones, weights, matrices, img,
+                                tw, th, zoom, S, threads, output, boxes, style,
+                                gain, dx, dz, dilation, nullptr, nullptr);
 }
 
 // Optional per-bank penumbra, key/fill, edge response and coverage.
@@ -422,7 +478,22 @@ extern "C" int bake_fitted(int nv, int nf, const V *src, const int *tri,
                            uint8_t *output, int *boxes, int style,
                            const float *gain, float dx, float dz, int dilation,
                            const float *fit) {
-  return (gain ? render<true> : render<false>)(
-      nv, nf, src, tri, bones, weights, matrices, img, tw, th, zoom, S, threads,
-      output, boxes, style, gain, dx, dz, dilation, fit);
+  return (gain ? render<true>
+               : render<false>)(nv, nf, src, tri, bones, weights, matrices, img,
+                                tw, th, zoom, S, threads, output, boxes, style,
+                                gain, dx, dz, dilation, fit, nullptr);
+}
+
+// The expanded profile adds camera, lighting and sampling parameters.
+extern "C" int bake_profile(int nv, int nf, const V *src, const int *tri,
+                            const int *bones, const float *weights,
+                            const float *matrices, const unsigned char *img,
+                            int tw, int th, float zoom, int S, int threads,
+                            uint8_t *output, int *boxes, int style,
+                            const float *gain, float dx, float dz, int dilation,
+                            const float *fit) {
+  return (gain ? render<true>
+               : render<false>)(nv, nf, src, tri, bones, weights, matrices, img,
+                                tw, th, zoom, S, threads, output, boxes, style,
+                                gain, dx, dz, dilation, fit, fit + 6);
 }

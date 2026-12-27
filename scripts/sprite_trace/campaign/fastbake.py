@@ -49,18 +49,22 @@ def _library():
 
 
 @cache
-def renderer(calibrated=False, projected=False, fitted=False):
+def renderer(calibrated=False, projected=False, fitted=False, profiled=False):
     lib = _library()
     bake = lib.bake_calibrated if calibrated else lib.bake
     I = ct.c_int
     P = ct.c_void_p
     profile = ct.POINTER(ct.c_float) if calibrated else I
     args = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P]
+    if profiled:
+        fitted = True
     if projected or fitted:
         bake = lib.bake_fitted if fitted else lib.bake_shadow
         args.extend([I, ct.POINTER(ct.c_float), ct.c_float, ct.c_float, I])
     else:
         args.append(profile)
+    if profiled:
+        bake = lib.bake_profile
     if fitted:
         args.append(ct.POINTER(ct.c_float))
     bake.argtypes = args
@@ -195,6 +199,9 @@ class Fast:
         The legacy shadow tuple holds horizontal slope, depth slope and
         dilation flags (X=1, Y=2). An inverse fit appends horizontal and
         vertical spread, vertical bias, fill, edge response and coverage.
+        A full profile also specifies camera elevation, horizontal and
+        vertical pixel offsets, key light azimuth and elevation, minimum
+        shadow coverage, rotated sampling and texture level bias.
         """
         if not np.isfinite(M).all():
             raise ValueError("nonfinite joint transform")
@@ -204,12 +211,12 @@ class Fast:
             dx, dz, dilation, *fit = shadow
             if not (-1 <= dx <= 1 and -1 <= dz <= 1 and dilation in range(4)):
                 raise ValueError(f"Invalid shadow projection {shadow!r}")
-            bake = renderer(projected=True, fitted=bool(fit))
+            bake = renderer(projected=True, fitted=bool(fit), profiled=len(fit) == 14)
             options = (self.style, self.gain, dx, dz, dilation)
             if fit:
-                if len(fit) != 6:
+                if len(fit) not in (6, 14):
                     raise ValueError(f"Invalid render fit {fit!r}")
-                width, depth, offset, fill, edge, coverage = fit
+                width, depth, offset, fill, edge, coverage = fit[:6]
                 if not (
                     abs(width) <= 0.25
                     and abs(depth) <= 0.25
@@ -219,7 +226,20 @@ class Fast:
                     and coverage in (1, 2, 3)
                 ):
                     raise ValueError(f"Invalid render fit {fit!r}")
-                options += ((ct.c_float * 6)(*fit),)
+                if len(fit) == 14:
+                    pitch, x, y, azimuth, elevation, threshold, rotate, lod = fit[6:]
+                    if not (
+                        25 <= pitch <= 42
+                        and abs(x) <= 1
+                        and abs(y) <= 1
+                        and abs(azimuth) <= 180
+                        and 0 <= elevation <= 90
+                        and threshold in (1, 2, 3, 4)
+                        and rotate in (0, 1)
+                        and lod in (-1, 0, 1)
+                    ):
+                        raise ValueError(f"Invalid render profile {fit!r}")
+                options += ((ct.c_float * len(fit))(*fit),)
         while bake(
             len(self.v),
             len(self.faces),
