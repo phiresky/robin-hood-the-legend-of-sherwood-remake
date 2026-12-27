@@ -235,3 +235,34 @@ or model download. Drag to turn, toggle shadows or silhouette errors, and
 step through frames with the arrow keys. The preview uses relative frame
 durations with a 100 ms tick. Ground shadow suppression for carried actors
 requires confirmation across all source headings, as for lifts and drops.
+
+### Refinement, backward falls and shared uniforms
+
+Run from the cast directory with the same environment as the pilot.
+Start with a scored full bank including the passenger corrections.
+Use a fresh directory at each step. The selector needs both score archives.
+
+```sh
+src="$work/balanced/Crossbowman00.glb"
+python "$tools/spatial_bank.py" "$src" "$work/trial" --refine
+python "$tools/spatial_review.py" "$work/trial" --whole-bank
+python "$tools/spatial_bank.py" "$src" "$work/accepted" --select "$work/trial"
+python "$tools/stock_fall.py" "$work/accepted/Crossbowman00.glb" "$work/fallen"
+python "$tools/spatial_review.py" "$work/fallen" --whole-bank
+python "$tools/uniform_review.py" "$work/fallen/Crossbowman00.glb" "$work/uniform" --jobs 3
+```
+
+Refinement preserves passenger tracks and restored falls. Selection requires
+improved foreground loss, no decline in silhouette overlap and less than
+0.006 loss increase on each key averaged over headings. Motion checks
+compare the assembled result against both the input and installed bank.
+Inspect selection.json for rejected changes. The fall pass restores the
+crossbow through the three matching backward falls and their resting poses.
+Check the first key for both grips and subsequent keys for release by the
+left hand while the right stays on the stock.
+
+The uniform experiment packs one KHR_materials_variants GLB and scores
+separate copies of the master with the other uniforms' embedded images.
+Compare each bank's summary.json, guard.json and per-clip scores.npz to
+its own installed model. Review shadow error separately from foreground.
+The packed file is for testing in viewers that support material variants.

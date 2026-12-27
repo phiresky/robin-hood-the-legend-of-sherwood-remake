@@ -13,10 +13,10 @@ import numpy as np
 # weapon_audit is also a standalone campaign script.
 if __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-import weapon_audit
-
 from scripts.sprite_trace.campaign import temporal_audit
 from scripts.third_person.actors import Model, animation
+
+import weapon_audit
 
 
 def _links(model, world, names, px):
@@ -120,7 +120,7 @@ def _temporal(old, new):
             return f"{key} {a:.2f} -> {b:.2f}"
 
 
-def _contact(bank, name, old, new, start, end, ticks):
+def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
         return f"missing {name}" if visible.any() else None
@@ -152,6 +152,21 @@ def _contact(bank, name, old, new, start, end, ticks):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    # The seven-key backward falls share a release on the second key.
+    # A complete restoration has a right-hand grip through the landing,
+    # including keys where the earlier export hid the entire weapon.
+    if (
+        name == "Crossbow"
+        and bank.startswith("Crossbowman")
+        and action in ("FallingBackUpright", "FallingBackBow", "FallingBackSword")
+        and len(shown) == 7
+        and shown.all()
+    ):
+        if after[0, 1] > 2 or np.any(after[:, 0] > 2):
+            return "Crossbow missing initial support or sustained right grip"
+        if after[1, 1] < 5:
+            return "Crossbow support hand did not release"
+        failed[1, 1] = False
     if failed.any():
         i, j = np.unravel_index(np.where(failed, after - gap, -1).argmax(), gap.shape)
         return f"{name} grip at {i} {gap[i, j]:.2f} -> {after[i, j]:.2f}px"
@@ -229,7 +244,9 @@ def rejected(bank, src, dest):
                     if weapon in equipment
                     else None
                 )
-                reason = _contact(bank, weapon, reference, trial, start, end, ticks)
+                reason = _contact(
+                    bank, weapon, reference, trial, start, end, ticks, action=name
+                )
                 if reason:
                     result[name] = reason
                     break

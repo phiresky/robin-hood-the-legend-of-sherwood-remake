@@ -177,8 +177,31 @@ SHIELDS = (
 )
 
 
-def shield(actor, tr, px, keys):
+def reach_arm(actor, tr, k, world, bind, size, side, grip):
     from armfit import align, arm_pose, unit
+
+    arm, elbow = [world[actor.names[side + j], :3, 3] for j in ("Arm", "ForeArm")]
+    pole = unit(elbow - arm)
+    fitted = arm_pose(actor, world, bind, size, side, grip, pole)
+    # Distribute twist by keeping each joint close to its prior orientation.
+    # The limb axes determine the hand position, leaving axial roll free.
+    correction = np.eye(3)
+    for joint, child in (
+        (side + "Arm", side + "ForeArm"),
+        (side + "ForeArm", side + "Hand"),
+    ):
+        j = actor.names[joint]
+        axis = actor.nodes[actor.names[child]].translation
+        key = joint, "rotation"
+        prior = Rotation.from_quat(tr[key][k]).as_matrix()
+        desired = correction @ fitted[j, "rotation"]
+        local = align(prior @ axis, desired @ axis) @ prior
+        correction = local.T @ desired
+        tr[key][k] = Rotation.from_matrix(local).as_quat()
+
+
+def shield(actor, tr, px, keys):
+    from armfit import unit
 
     _initialize(tr, "Shield", len(keys))
     world = _world(actor, tr, len(keys))
@@ -199,21 +222,8 @@ def shield(actor, tr, px, keys):
         target = anchor + r.apply([0, 2.0, 0])
         delta = target - arm * px
         anchor -= unit(delta) * max(0, np.linalg.norm(delta) - reach)
-        pole = unit(elbow - arm)
         grip = (anchor + r.apply([0, 2.0, 0])) / px
-        fitted = arm_pose(actor, world[k], bind, size, "Left", grip, pole)
-        # Distribute twist by keeping each joint close to its prior orientation.
-        # The limb axes determine the hand position, leaving axial roll free.
-        correction = np.eye(3)
-        for joint, child in (("LeftArm", "LeftForeArm"), ("LeftForeArm", "LeftHand")):
-            j = actor.names[joint]
-            axis = actor.nodes[actor.names[child]].translation
-            key = joint, "rotation"
-            prior = Rotation.from_quat(tr[key][k]).as_matrix()
-            desired = correction @ fitted[j, "rotation"]
-            local = align(prior @ axis, desired @ axis) @ prior
-            correction = local.T @ desired
-            tr[key][k] = Rotation.from_matrix(local).as_quat()
+        reach_arm(actor, tr, k, world[k], bind, size, "Left", grip)
         tr["Shield", "scale"][k] = 1
         tr["Shield", "translation"][k] = anchor / px
         tr["Shield", "rotation"][k] = r.as_quat()

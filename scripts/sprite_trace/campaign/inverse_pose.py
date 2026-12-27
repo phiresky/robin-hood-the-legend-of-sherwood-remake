@@ -87,7 +87,20 @@ def _differences(clip):
     return first.T @ first + 0.6 * second.T @ second
 
 
-def _solve(base, jac, contact, holds, dual, stance, images, clip, loss=silhouette_loss):
+def _solve(
+    base,
+    jac,
+    contact,
+    holds,
+    dual,
+    stance,
+    images,
+    clip,
+    loss=silhouette_loss,
+    *,
+    lock_root=False,
+    lock_ends=False,
+):
     n, p = jac.shape[:2]
     grounded, support, reference = stance
     precision = np.full((n, 6), 8.0)
@@ -109,7 +122,11 @@ def _solve(base, jac, contact, holds, dual, stance, images, clip, loss=silhouett
     toe_height = marker[:, :, 4:, 1]
     gram += 14000 * (toe_height @ toe_height.transpose(0, 2, 1))
     inverse = np.linalg.inv(np.linalg.cholesky(gram + np.diag(prior)))
-    if travel(clip.name) and n >= 6:
+    if lock_root:
+        inverse[:, :, -3:] = 0
+    if lock_ends:
+        inverse[[0, -1]] = 0
+    elif travel(clip.name) and n >= 6:
         # Keep the cycle join fixed where transitions enter and leave it.
         inverse[[0, -1]] = 0
     elif not clip.extras["loop"]:
@@ -155,7 +172,17 @@ def _solve(base, jac, contact, holds, dual, stance, images, clip, loss=silhouett
     return (result.x.reshape(n, 1, p) @ inverse).reshape(n, -1, 3)
 
 
-def hook(bank, clip, actor, tr, original, *, loss=silhouette_loss):
+def hook(
+    bank,
+    clip,
+    actor,
+    tr,
+    original,
+    *,
+    loss=silhouette_loss,
+    upper_only=False,
+    lock_ends=False,
+):
     """Update existing local tracks with one common trust radius per clip."""
     n = len(clip.extras["frames"])
     if (
@@ -168,6 +195,12 @@ def hook(bank, clip, actor, tr, original, *, loss=silhouette_loss):
         return
     px = height(bank) / np.ptp(actor.v[:, 1])
     names = [name for name in JOINTS if (name, "rotation") in tr]
+    if upper_only:
+        names = [
+            name
+            for name in names
+            if name != "Hips" and not name.endswith(("Leg", "Foot"))
+        ]
     lut, props = _surface(actor)
     world = _world(actor, tr, n)
     base, jac, pos, contact = _linearize(actor, world, names, px, lut)
@@ -187,7 +220,17 @@ def hook(bank, clip, actor, tr, original, *, loss=silhouette_loss):
         base = np.concatenate([base, *clouds.values()], axis=1)
     stance = _support(clip, pos[:, 4:6], _floor(actor, px))
     step = _solve(
-        base, jac, contact, holds, dual, stance, masks(bank, clip), clip, loss
+        base,
+        jac,
+        contact,
+        holds,
+        dual,
+        stance,
+        masks(bank, clip),
+        clip,
+        loss,
+        lock_root=upper_only,
+        lock_ends=lock_ends,
     )
     norm = np.linalg.norm(step, axis=2)
     drift = (step.reshape(n, 1, -1) @ contact.reshape(n, contact.shape[1], -1)).reshape(

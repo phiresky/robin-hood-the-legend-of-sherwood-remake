@@ -7,6 +7,7 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from shutil import copyfile
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from PIL import Image
@@ -15,6 +16,7 @@ from inverse_lift import ACTIONS
 from lift_john import PHASES
 from spatial_pilot import BANK
 from spatial_review import review
+from stock_fall import ACTIONS as FALLS
 
 
 class Strip:
@@ -61,12 +63,15 @@ def collect(args):
     out = work / bank
     out.mkdir(parents=True, exist_ok=True)
     (out / "frames.json").unlink(missing_ok=True)
-    copyfile(src, out / src.name)
+    with TemporaryDirectory(dir=out) as tmp:
+        staging = Path(tmp) / src.name
+        copyfile(src, staging)
+        staging.replace(out / src.name)
     actions = set(PHASES)
     if bank.startswith("Soldier B") or bank == "RobinTown":
         actions.update(ACTIONS)
     if bank.startswith("Crossbowman"):
-        actions = set(ACTIONS)
+        actions = set(ACTIONS) | FALLS
     strip = Strip()
     review(
         root,

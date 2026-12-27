@@ -82,3 +82,45 @@ class PassengerTests(unittest.TestCase):
         self.assertTrue(improvement(values, new))
         new[0, :, 0] = 40
         self.assertFalse(improvement(values, new))
+
+
+class FallTests(unittest.TestCase):
+    def test_symmetric_limbs_keep_orientation(self):
+        from stock_fall import pose
+
+        for i in range(6):
+            a = pose(i)[1]
+            b = pose(i + 1)[1]
+            self.assertGreater(np.trace(a.T @ b), 1)
+            self.assertGreater(a[:, 0] @ b[:, 0], 0)
+
+    def test_release_requires_right_grip(self):
+        from pixel_guard import _contact
+
+        live = np.ones(7, bool)
+        old = np.ones((7, 2))
+        gap = old.copy()
+        gap[1:, 1] = 15
+        ends = np.zeros((7, 2, 3))
+        start = np.arange(6)
+
+        def assess(action):
+            return _contact(
+                "Crossbowman00",
+                "Crossbow",
+                (live, old, ~live, ends),
+                (live, gap, ~live, ends),
+                start,
+                start + 1,
+                np.ones(6),
+                action=action,
+            )
+
+        old[2:, 1] = 15
+        self.assertIsNone(assess("FallingBackSword"))
+        self.assertTrue(assess("WalkingUpright"))
+        gap[4, 0] = 4.0
+        self.assertTrue(assess("FallingBackSword"))
+        gap[4, 0] = 1.0
+        gap[1, 1] = 1.0
+        self.assertTrue(assess("FallingBackSword"))

@@ -8,6 +8,7 @@ import numpy as np
 
 from carryfit import subset
 from contour_bake import metrics
+from inverse_pose import hook as pose_hook
 from pixel_guard import rejected
 from reconstruct_score import _catalog
 from repair_cast import refit, tracks_for
@@ -15,17 +16,30 @@ from spatial_pilot import BANK, CLIPS, fit_clip
 from spatial_splat import Renderer
 
 
-def run(src, out):
+def run(src, out, *, refine=False):
     if src.stem != BANK:
         raise ValueError(src.stem)
     out.mkdir(parents=True, exist_ok=True)
     dst = out / src.name
     names = set(_catalog()[BANK]["actions"]) - set(CLIPS) - {"WaitingHidden"}
+    if refine:
+        names.update(CLIPS)
+        names = {
+            a
+            for a in names
+            if not a.startswith(("BeingCarried", "BeingLifted", "BeingDropped"))
+        }
+        # Preserve calibrated fall tracks when the input includes the restoration.
+        from stock_fall import ACTIONS as falls
+
+        rest, _ = subset(src, ("BeingDeadFallenBack",))
+        if any(("Crossbow", "scale") in tracks_for(rest, c) for c in rest.a.animations):
+            names -= falls
     raster = Renderer()
 
     def solve(bank, clip, actor, tr, original):
         print(clip.name, flush=True)
-        if clip.name == "WaitingUprightBored":
+        if not refine and clip.name == "WaitingUprightBored":
             ref = next(c for c in actor.a.animations if c.name == "WaitingUpright")
             for key, track in tracks_for(actor, ref).items():
                 if key in tr:
@@ -41,7 +55,23 @@ def run(src, out):
                     stack = np.pad(stack, ((0, 0), (0, 0), (1, 1), (1, 1)))
             return raster(points, weights, stack)
 
-        fit_clip(bank, clip, actor, tr, original, loss=loss)
+        if refine and clip.name in (
+            "LeaningOut",
+            "TransitionWaitingUprightSitting",
+            "TransitionSittingWaitingUpright",
+        ):
+            pose_hook(
+                bank,
+                clip,
+                actor,
+                tr,
+                original,
+                loss=loss,
+                upper_only=clip.name != "LeaningOut",
+                lock_ends=True,
+            )
+        else:
+            fit_clip(bank, clip, actor, tr, original, loss=loss)
 
     try:
         refit(src, dst, only=names, hook=solve)
@@ -117,8 +147,9 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--select", type=Path, help="Directory containing scored trial GLB")
     p.add_argument("--models", type=Path, default=Path("../phase2/models"))
+    p.add_argument("--refine", action="store_true")
     a = p.parse_args()
     if a.select:
         select(a.src, a.select, a.out, a.models / a.src.name)
     else:
-        run(a.src, a.out)
+        run(a.src, a.out, refine=a.refine)
