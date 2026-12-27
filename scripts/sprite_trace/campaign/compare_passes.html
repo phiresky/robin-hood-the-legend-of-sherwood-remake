@@ -16,6 +16,7 @@ input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8
 </style>
 <header><h1>Campaign frame comparison</h1><div class=row><a id=model href="../cast/CastViewer/index.html">Open pose in 3D ↗</a><a href="inventory.html">Frame inventory ↗</a></div></header>
 <div class=row><select id=bank aria-label="Character"></select><select id=clip aria-label="Animation"></select><label><input id=diff type=checkbox> Show silhouette errors</label></div>
+<div id=traceBox hidden><label><input id=trace type=checkbox> Project current pose on original and current sprites</label> · <span style="color:#ffd558">weapon ends</span> · <span style="color:#ff92d2">handle</span> · <span style="color:#72faff">palms</span> · <span style="color:#9df89b">feet</span></div>
 <p id=err role=alert></p>
 <main>
 <figure><figcaption>Original sprite</figcaption><canvas></canvas></figure>
@@ -35,7 +36,47 @@ const [bank,clip,frame,facing,zoom,play,diff]=['bank','clip','frame','facing','z
 const canvases=[...document.querySelectorAll('canvas')];
 const q=new URLSearchParams(location.search);
 let rows,images,script,timer,playing=false,stamp=0;
+const trace=get('trace'),tracks=new Map();
+const trackPath=/*LANDMARKS*/null;
+function receiveLandmarks([name,data]){
+ tracks.set(name,data);
+ if(trace.checked && name===bank.value)render();
+}
+function requestTrack(){
+ if(!trace.checked || tracks.has(bank.value))return;
+ const pending=document.createElement('script');
+ pending.src=trackPath+roster[bank.value][0]+'.js';
+ pending.onerror=()=>get('err').textContent='Could not load pose landmarks.';
+ document.head.append(pending);
+}
+if(trackPath){
+ get('traceBox').hidden=false;
+ trace.checked=q.get('trace')==='1';
+ trace.onchange=()=>{requestTrack();render()};
+}
+function drawTrack(ctx,x,y){
+ const pose=tracks.get(bank.value)?.[roster[bank.value][1][clip.value]]?.[frame.value];
+ if(!pose)return;
+ const [hands,feet,weapons]=pose;
+ const angle=(8-facing.value%16)*Math.PI/8,c=Math.cos(angle),s=Math.sin(angle),t=33*Math.PI/180;
+ const project=([a,b,d])=>[x+c*a+s*d,y+Math.sin(t)*(c*d-s*a)-Math.cos(t)*b];
+ function dot(point,color,r=1.3){
+  ctx.beginPath();ctx.arc(...project(point),r,0,Math.PI*2);ctx.strokeStyle='#08242a';ctx.stroke();ctx.fillStyle=color;ctx.fill();
+ }
+ function segment(a,b,color,width){
+  ctx.beginPath();ctx.moveTo(...project(a));ctx.lineTo(...project(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.lineWidth=.6;
+ }
+ ctx.save();ctx.lineWidth=.6;
+ for(const [a,b,pivot,lo,hi] of Object.values(weapons)){
+  segment(a,pivot,'#ffd558',.6);segment(pivot,b,'#ffd558',.6);
+  segment(lo,hi,'#ff92d2',1.1);dot(a,'#ffd558');dot(b,'#ffd558');dot(pivot,'#ff92d2');
+ }
+ for(const p of feet)dot(p,'#9df89b');
+ for(const p of hands)dot(p,'#72faff');
+ ctx.restore();
+}
 function selectAction(name){
+ requestTrack();
  clip.replaceChildren();
  for(const a of Object.keys(roster[bank.value][1]))clip.add(new Option(a,a));
  if(Object.hasOwn(roster[bank.value][1],name))clip.value=name;
@@ -110,6 +151,7 @@ function paint(points,decoded,targets,magnification){
   }
   if(!i)source=p;
   ctx.putImageData(pixels,0,0);
+  if(targets===canvases&&i!==1&&trace.checked)drawTrack(ctx,Math.round(size/2-cx),Math.round(size/2-cy));
  });
 }
 async function sheet(seq,d,k){
@@ -117,12 +159,15 @@ async function sheet(seq,d,k){
  grid.replaceChildren();
  if(!mode)return;
  const views=mode==='views', entries=views?Object.keys(rows):Object.keys(rows[d]);
- for(const index of entries){
+ const tiles=await Promise.all(entries.map(async index=>{
   const dir=views?index:d, pose=views?k:index;
   const entry=rows[dir][pose];
-  if(!entry)continue;
-  const points=[entry[1][0],entry[1][2]], decoded=await decode(points);
-  if(seq!==stamp)return;
+  if(!entry)return null;
+  const points=[entry[1][0],entry[1][2]];
+  return {dir,pose,points,decoded:await decode(points)};
+ }));
+ if(seq!==stamp)return;
+ for(const {dir,pose,points,decoded} of tiles.filter(Boolean)){
   const tile=document.createElement('button'), title=document.createElement('span');
   title.textContent='Frame '+pose+' · facing '+dir;
   tile.setAttribute('aria-current',String(dir===d&&pose===k));

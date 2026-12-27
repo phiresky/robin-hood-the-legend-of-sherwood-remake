@@ -96,14 +96,16 @@ def regressions(candidate, baseline):
     return reject
 
 
-def appearance(bank, root, prepare=precision_look.prepare):
+def appearance(
+    bank, root, prepare=precision_look.prepare, *, style="sharp", prefix="surface"
+):
     model = root / "models" / (bank + ".glb")
     candidate = model.with_suffix(".appearance.glb")
     prepare(bank, model, candidate)
     report = root / "after" / (bank + ".csv")
     folder = root / "patch" / f"Cast {bank}.rhs.d"
     before = group(root / "before" / report.name)
-    bake_edits(bank, folder, candidate, folder, before, "surface")
+    bake_edits(bank, folder, candidate, folder, before, prefix, style=style)
     frame_audit.measure(bank, folder, Path("CastViewer"), report)
     after = group(report)
     if before.keys() != after.keys():

@@ -155,3 +155,68 @@ For a separate lighting experiment, pass `--style calibrated` to
 idle frames, reduces edge contrast and extends the keyed shadow by one native
 pixel. Use a fresh output directory to avoid mixing styles. The campaign
 comparison uses the default `sharp` preset throughout.
+
+## Weapon contact and regression review
+
+Run the contact pass on a snapshot with the same clip names, frame timing
+and map anchors as the source. It reads `temporal.csv` and per-bank
+`checks/<bank>.csv` files. Each check file contains the rows from
+`weapon_audit.py` for one model in the same column order, without the header.
+The directories listed under joint fitting are also required.
+
+From the repository root with the campaign environment active, try one bank
+in a fresh directory. Set `OPENBLAS_NUM_THREADS=1` for parallel bank jobs.
+
+```sh
+tools="$PWD/scripts/sprite_trace/campaign"
+export PYTHONPATH="$PWD:$tools" OPENBLAS_NUM_THREADS=1
+cd output/cast
+python "$tools/grip_cast.py" --prior ../joint --root ../contact-trial "Soldier A00"
+python "$tools/grip_overlay.py" ../contact-trial
+python "$tools/compare_passes.py" --prior ../joint --root ../contact-trial \
+    --base ../audit/base --changes "Soldier A00"
+```
+
+Open `../contact-trial/changes/compare.html` and enable the pose overlay.
+The projected landmarks come from the accepted GLB. The first and third
+panels share the same projection, so an error on the original sprite is
+visible even when the new render looks plausible. Yellow dots mark weapon
+extremities, pink marks the allowed handle segment, cyan estimates the palms
+and green marks toes or hooves. The line through the handle approximates the
+weapon centerline. Curved bows, asymmetric blades, chain segments and fingers
+can extend beyond it. Turn the model to check apparent contact from the side.
+
+Each solver works on its own character's channels. The blade, ranged, hero
+and polearm fits use the source projections and pose-specific grip choices.
+The fall and death corrections retain equipment after release. Transition
+fits use the surrounding poses as fixed targets and check source overlap
+before moving a boundary. Foot fits compensate for travel at each key and
+test the resulting support phase after inverse kinematics. They use the
+actor's neutral floor, so stairs and sloped surfaces need visual inspection.
+
+The comparison screen can accept a small loss in silhouette for a measured
+contact gain. It rejects new large jumps, slides and floating grips. Inspect
+the final audit again after selection because adjacent clips can be rejected
+independently. The reported grip is the closest plausible contact with either
+palm. Verify the second hand visually where the actor needs both. Do not
+force the free hand onto a staff during the approach to a two-handed guard.
+
+The cast pass adjusts clothing on RobinTown, MerryManC and MarianneWedding.
+Use repeated `--calibrated BANK` arguments for lighting. The reviewed set is
+RobinTown, LittleJohn, "Friar Tuck", Stuteley and WillScarlet. Each surface
+or lighting change requires a full bank rebake. In that case the motion
+choices are in `motion-decisions/` while `decisions/` records all rebaked
+clips. Keep each run in a separate directory to protect inherited images.
+
+Once the full snapshot has its comparison gallery, `after/`, `temporal.csv`
+and `weapons.csv`, generate the ranked dashboard from the repository root.
+
+```sh
+python scripts/sprite_trace/campaign/contact_report.py output/gripcast --prior output/joint
+```
+
+Open `output/gripcast/contact.html`. Check newly flagged poses first, then
+the largest remaining errors. Compare both endpoints of a transition and
+the nearest unobstructed direction for a weapon. A silhouette can include
+an occluder, and a projected weapon tip can match a nearby arm. The dashboard
+provides candidates for visual review, not proof of correct motion.

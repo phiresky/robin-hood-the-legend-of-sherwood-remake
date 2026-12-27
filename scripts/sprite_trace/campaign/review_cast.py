@@ -9,14 +9,16 @@ from pathlib import Path
 import frame_audit
 import numpy as np
 from carryfit import subset
-from fastbake import Fast, height
+from fastbake import STYLES, Fast, height
 from PIL import Image
 from repair_cast import save
 
 
-def bake_edits(bank, base, candidate, rendered, changed, prefix="fit"):
+def bake_edits(
+    bank, base, candidate, rendered, changed, prefix="fit", *, style="sharp"
+):
     model, doc = subset(candidate, tuple(changed))
-    raster = Fast(bank, height(bank), 1, model=model)
+    raster = Fast(bank, height(bank), 1, model=model, style=STYLES[style])
     raw = json.loads((base / "manifest.json").read_bytes())
     profile = raw["profiles"][0]
     groups = defaultdict(list)
@@ -123,14 +125,17 @@ def review(bank, models, root, force=None, prefix="fit"):
                 )
             ):
                 keep = False
-            if force and action in force:
+            if prefix == "grip" and force and force.get(action):
+                # Allow small silhouette costs for measured contact improvements.
+                keep |= j >= i - 0.008 and f <= e + 0.18 and n <= m + 0.5
+            elif force and action in force:
                 keep = force[action]
             decisions.append(
                 [action, int(keep), len(changed[action]), i, j, e, f, m, n]
             )
             if keep:
                 accepted.add(action)
-        if prefix == "joint":
+        if prefix in ("joint", "grip"):
             from sequence_pair import coherent_actions
 
             accepted = coherent_actions(accepted, changed)

@@ -197,7 +197,7 @@ def projected_errors(cloud, ends, pivot, reach):
         yield end, np.sqrt(d2.min()), angle
 
 
-def audit(args):
+def audit(args, *, only=None):
     path, viewer, data = args
     bank = path.stem
     model = Model(path)
@@ -235,6 +235,8 @@ def audit(args):
     result = []
     for clip in clips:
         action = clip["name"]
+        if only is not None and action not in only:
+            continue
         key = clip["extras"]["actionId"]
         span = spans[key]
         rows = groups[action]

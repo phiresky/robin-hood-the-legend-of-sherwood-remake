@@ -90,6 +90,9 @@ def index(root, *, changes=False):
         if (root / "comparisons" / b.encode().hex()).is_dir()
     }
     html = Path(__file__).with_suffix(".html").read_text()
+    tracks = (root.parent if changes else root) / "landmarks"
+    if tracks.is_dir():
+        html = html.replace("/*LANDMARKS*/null", json.dumps("../landmarks/" if changes else "landmarks/"))
     if changes:
         if not roster:
             raise ValueError("No accepted changes to compare")

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign · Frame review</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#304543;--soft:#aabeba;--mint:#9ae1cb;--gold:#ffda8b;--red:#ffa894}
+body{margin:0;background:#101b1c;color:#edf2eb;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1490px,94%);margin:2.5rem auto}header,nav,footer,.tools,.stats{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font:normal clamp(34px,4vw,55px) Georgia,serif;margin:0 auto 0 0}
+#run{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+a{color:var(--mint);text-underline-offset:.2em}
+nav{gap:6px;border-bottom:1px solid var(--line);margin:24px 0 18px;padding-bottom:14px}
+button,input,select{background:#1b2c2d;border:1px solid #405954;border-radius:6px;padding:.55rem .7rem;font:inherit;color:inherit;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button:hover:enabled,select:hover{border-color:var(--mint)}
+nav button{background:transparent;color:var(--soft);border-color:transparent}
+nav button[aria-pressed=true]{background:var(--mint);color:#152826;font-weight:600}
+label{display:grid;gap:6px;color:var(--soft);font-size:13px}
+label>*{color:white;font-size:15px}#query{width:245px}
+.stats{margin:28px 0 0;gap:2.5em;font-variant-numeric:tabular-nums}
+.stats b{font-size:28px;display:block;font-weight:500;line-height:1.15}
+.stats span{font-size:13px;color:var(--soft)}
+#flagged{color:var(--gold)}#crossed,.worse{color:var(--red)}.better{color:var(--mint)}
+p,small{color:var(--soft)}#help{max-width:105ch}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left}
+td,th{padding:.75rem;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:500;background:#1a2a2a}
+td:first-child{color:var(--soft)}td:nth-child(5){color:var(--gold)}
+td:nth-child(n+5):nth-child(-n+7),th:nth-child(n+5):nth-child(-n+7){text-align:right}
+tr:hover{background:#192d2c}td button{font-size:13px;padding:4px 8px}
+footer{margin-top:20px}#count{margin-right:auto}small{display:block;margin:20px 0}
+dialog{background:#111719;color:inherit;width:min(1440px,97vw);height:94vh;border:1px solid var(--line);padding:0;border-radius:10px}
+dialog::backdrop{background:#020806dc}
+dialog[open]{display:flex;flex-direction:column}dialog header{padding:10px 18px}#pose{margin-right:auto}
+iframe{width:100%;border:0;flex:1}
+@media(max-width:680px){main{margin:1rem auto}.stats{gap:1em}.stats b{font-size:22px}td,th{padding:.5rem}nav{gap:2px}}
+</style>
+<main>
+<div id=run></div>
+<header><h1>Frame review</h1><a id=viewer>Open sprite comparison ↗</a></header>
+<nav aria-label="Measurement" id=tabs></nav>
+<section class=tools>
+<label>Character<select id=bank><option value="">All characters</option></select></label>
+<label>Search<input type=search id=query placeholder="Action, weapon or joint"></label>
+<label>Show<select id=status>
+<option value="">All measurements</option>
+<option value=flags>Over threshold</option>
+<option value=new>New flags</option>
+<option value=worse>Regressions</option>
+<option value=better>Improvements</option>
+<option value=changed>Changed measurements</option>
+<option value=missing>No prior measurement</option>
+</select></label>
+<label>Clips<select id=scope><option value="">All clips</option><option value=edited>Accepted edits</option></select></label>
+<label>Rank by<select id=order><option value="">Worst current value</option><option value=delta>Largest regression</option><option value=gain>Largest improvement</option></select></label>
+</section>
+<section class=stats aria-live=polite>
+<div><b id=total>…</b><span>Measurements</span></div>
+<div><b id=flagged>…</b><span id=threshold></span></div>
+<div><b id=crossed>…</b><span>New flags</span></div>
+<div><b id=fixed>…</b><span>Flags cleared</span></div>
+</section>
+<p id=help></p>
+<div class=scroll><table>
+<thead><tr><th>Rank</th><th>Character</th><th>Action</th><th>Part</th><th>Current</th><th>Prior</th><th>Change</th><th>Frame · facing</th><th>Other pose</th><th></th></tr></thead>
+<tbody id=rows></tbody></table></div>
+<footer><span id=count role=status></span><button id=prev>Previous</button><button id=next>Next</button></footer>
+<small>Counts cover the selected character, search and clip scope. A new flag crossed the review threshold from a previously measured value. Red changes indicate deterioration. Thresholds prioritize inspection and do not establish an animation error. Frame and facing numbers start at zero.</small>
+</main>
+<dialog id=preview aria-label="Enlarged frame comparison">
+<header><strong id=pose></strong><button id=other>Other pose</button><a id=full target=_blank rel=noopener>Open separately ↗</a><button id=close>Close</button></header>
+<iframe id=sheet title="Interactive sprite comparison"></iframe>
+</dialog>
+<script>
+const data=/*DATA*/;
+const metrics={
+ weapon:['Weapon tip',' px',10,'Largest gap from the exposed end to a sprite pixel at this pose. Occluded and stowed equipment can yield misleading results.'],
+ angle:['Weapon angle','°',90,'Largest angle to a thin sprite contour. Check other facings for arms or armor mistaken for the weapon.'],
+ hand:['Hand contact',' px',4,'Estimated gap from the nearest palm to the grip. Likely stowed equipment and loose arrows are excluded.'],
+ foot:['Foot drift',' px',10,'Largest toe or hoof movement between near-ground poses after allowing for travel. Look for an intended step.'],
+ turn:['Joint turn','°',150,'Largest local joint rotation between consecutive poses. Open both poses to check the turn.'],
+ entry:['Entry',' px',10,'Largest marker shift relative to the hips from the preceding action into this one.'],
+ exit:['Exit',' px',10,'Largest marker shift relative to the hips from this action into the next.'],
+ loop:['Loop',' px',10,'Largest marker shift relative to the hips from the last frame to the first.'],
+ shape:['Silhouette','%',50,'Foreground overlap at each exact frame and facing. Lower values are worse. Changes are in percentage points.']
+};
+const el=id=>document.getElementById(id);
+const {clips,viewer}=data, size=40;
+const [bank,query,scope,statusFilter,order,rows]=['bank','query','scope','status','order','rows'].map(el);
+el('run').textContent=data.prior+'  →  '+data.current+'    /    '+clips.length.toLocaleString()+' clips';
+el('viewer').href=viewer;
+for(const b of [...new Set(clips.map(c=>c[0]))].sort())bank.add(new Option(b,b));
+const params=new URLSearchParams(location.search);
+for(const field of [bank,query,scope,statusFilter,order]){
+ if(params.has(field.id))field.value=params.get(field.id);
+}
+let metric,records=[],filtered=[],page=0,request=0,timeout;
+for(const [key,[title]] of Object.entries(metrics)){
+ const button=document.createElement('button');button.textContent=title;button.id='tab-'+key;
+ button.onclick=()=>load(key);button.disabled=!data.observations[key];el('tabs').append(button);
+}
+async function load(key){
+ const serial=++request;
+ metric=key;records=[];filtered=[];rows.replaceChildren();page=0;
+ for(const name in metrics)el('tab-'+name).setAttribute('aria-pressed',String(name===key));
+ el('help').textContent=metrics[key][3]+(['weapon','angle','shape'].includes(key)?'':' The link opens the weakest silhouette view of this pose.')+
+ (['weapon','angle'].includes(key)?' Prior and current peaks can occur at different facings.':
+  ['turn','foot'].includes(key)?' Prior and current peaks can occur at different frames.':'');
+ el('count').textContent='Reading measurements…';
+ el('prev').disabled=el('next').disabled=true;
+ try{
+  const encoded=data.observations[key];
+  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const list=await new Response(stream).json();
+  if(serial!==request)return;
+  records=list;filter();
+ }catch(error){el('count').textContent='Could not read the audit. '+error.message;throw error}
+}
+function filter(){
+ page=0;
+ const shape=metric==='shape',sign=shape?-1:1,limit=metrics[metric][2]/(shape?100:1);
+ const word=query.value.trim().toLowerCase(),mode=statusFilter.value;
+ const eligible=clips.map(([b,a,n,p,f,edited])=>(!bank.value||bank.value===b)&&(!scope.value||edited));
+ const named=clips.map(([b,a])=>a.toLowerCase().includes(word));
+ let total=0,flags=0,crossed=0,fixed=0;
+ filtered=[];
+ for(const rec of records){
+  const [i,k,d,part,v,old]=rec;
+  if(!eligible[i]||(!named[i]&&!part.toLowerCase().includes(word)))continue;
+  const bad=(v-limit)*sign>0,was=old!==null&&(old-limit)*sign>0;
+  const fresh=bad&&!was&&old!==null;
+  total++;if(bad)flags++;if(fresh)crossed++;if(was&&!bad)fixed++;
+  if(mode==='flags'&&!bad||mode==='new'&&!fresh||mode==='missing'&&old!==null)continue;
+  if(mode==='worse'||mode==='better'||mode==='changed'){
+   if(old===null||v===old||mode==='worse'&&(v-old)*sign<0||mode==='better'&&(v-old)*sign>0)continue;
+  }
+  filtered.push(rec);
+ }
+ for(const [id,n] of Object.entries({total,flagged:flags,crossed,fixed}))el(id).textContent=n.toLocaleString();
+ el('threshold').textContent=(shape?'Below ':'Above ')+metrics[metric][2]+metrics[metric][1];
+ const dir=sign*(order.value==='gain'?-1:1);
+ const score=order.value?r=>r[5]===null?-Infinity:(r[4]-r[5])*dir:r=>r[4]*dir;
+ filtered.sort((a,b)=>score(b)-score(a));display();
+}
+function link(i,k,d){
+ const [bank,clip]=clips[i];
+ return viewer+'?'+new URLSearchParams({bank,clip,frame:k,direction:d,trace:metric==='shape'?0:1});
+}
+function pair(i,k,d){
+ const [,a,n,prev,next]=clips[i];
+ // Extended facing sets reuse the sixteen camera angles on the neighboring clip.
+ if(metric==='entry'&&prev!==null)return [prev,clips[prev][2]-1,d%16];
+ if(metric==='exit'&&next!==null)return [next,0,d%16];
+ if(metric==='turn'||metric==='foot'||metric==='loop')return [i,(k+1)%n,d];
+ return null;
+}
+function preview(point,other){
+ function open(p){
+  const [i,k,d]=p;
+  el('pose').textContent=clips[i][0]+' · '+clips[i][1]+' · '+k+' / '+d;
+  el('sheet').src=el('full').href=link(...p);
+  el('other').textContent=p===point?'Other pose':'Return to ranked pose';
+  el('other').onclick=()=>open(p===point?other:point);
+ }
+ el('other').hidden=!other;
+ el('preview').showModal();open(point);
+}
+el('close').onclick=()=>el('preview').close();
+el('preview').onclose=()=>el('sheet').src='about:blank';
+function anchor(cell,text,point){
+ const a=document.createElement('a');a.textContent=text;a.href=link(...point);cell.append(a);
+}
+function display(){
+ rows.replaceChildren();
+ const scale=metric==='shape'?100:1,unit=metrics[metric][1];
+ const value=x=>x===null?'—':(x*scale).toFixed(3)+unit;
+ const from=page*size;
+ for(const [j,[i,k,d,part,v,old]] of filtered.slice(from,from+size).entries()){
+  const [b,a]=clips[i],row=rows.insertRow();
+  for(const s of [from+j+1,b,a,part||'Outline',value(v),value(old)])row.insertCell().textContent=s;
+  const delta=row.insertCell();
+  if(old===null)delta.textContent='—';
+  else if(old===v)delta.textContent='0';
+  else{
+   const diff=(v-old)*scale;
+   delta.textContent=(diff>0?'+':'')+(Math.abs(diff)<.001?diff.toPrecision(2):diff.toFixed(3))+(scale===100?' pp':unit);
+   delta.className=(diff>0)!==(scale===100)?'worse':'better';
+  }
+  const point=[i,k,d],other=pair(...point),cell=row.insertCell();
+  anchor(cell,k+' · '+d,point);
+  const neighbor=row.insertCell();
+  if(other)anchor(neighbor,(other[0]===i?'':clips[other[0]][1]+' ')+other[1],other);
+  const button=document.createElement('button');button.textContent='Inspect';button.onclick=()=>preview(point,other);
+  row.insertCell().append(button);
+ }
+ el('count').textContent=filtered.length.toLocaleString()+' matches · page '+(page+1)+' of '+Math.max(1,Math.ceil(filtered.length/size));
+ el('prev').disabled=!page;el('next').disabled=from+size>=filtered.length;
+}
+for(const input of [query,statusFilter,bank,scope,order])input.oninput=()=>{
+ clearTimeout(timeout);timeout=setTimeout(filter,input===query?160:0);
+};
+el('prev').onclick=()=>{page--;display()};el('next').onclick=()=>{page++;display()};
+load(Object.hasOwn(data.observations,params.get('metric'))?params.get('metric'):Object.keys(metrics).find(k=>data.observations[k]));
+</script>
+</html>
