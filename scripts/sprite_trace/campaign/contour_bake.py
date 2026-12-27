@@ -53,7 +53,9 @@ def metrics(values):
 def detached(name, ref):
     # Passenger and ladder frames often contain only a one-pixel blue fringe.
     # Require evidence from every heading before suppressing a ground shadow.
-    if not name.startswith(("BeingLifted", "BeingDropped", "ClimbingLadder")):
+    if not name.startswith(
+        ("BeingLifted", "BeingCarried", "BeingDropped", "ClimbingLadder")
+    ):
         return False
     for rgb, mask, *_ in ref:
         b = _shadow(rgb)

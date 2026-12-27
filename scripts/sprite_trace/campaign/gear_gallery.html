@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign sprite review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(12px,3vw,48px);max-width:1700px;background:#10171a;color:#ecf0ea;font:16px/1.45 system-ui,sans-serif}
+header,section,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}h1{font-size:clamp(22px,3vw,34px);font-weight:550;margin:0}p{color:#afbec1}output,small{color:#8ce5c7;font-variant-numeric:tabular-nums}select,button{background:#243236;color:inherit;border:1px solid #536167;border-radius:7px;padding:10px;font:inherit;max-width:100%}button{cursor:pointer;min-width:85px}input{accent-color:#84e1bd}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+canvas{display:block;width:100%;margin-top:8px;touch-action:none;cursor:grab;image-rendering:pixelated;background:#454e54;border-radius:6px}
+canvas:active{cursor:grabbing}section{margin:12px 0}section label{flex-wrap:nowrap}small{display:block;font-size:14px;min-height:1.6em}
+@media(max-width:720px){body{font-size:13px}main{gap:4px}small{font-size:11px}input[type=range]{width:105px}select{font-size:13px}}
+</style>
+<header><h1>Campaign sprite review</h1><output id="summary"></output></header>
+<section><select id="character" aria-label="Character"></select><select id="action" aria-label="Action"></select>
+<label><input type="checkbox" id="shadow" checked>Shadows</label>
+<label><input type="checkbox" id="error">Silhouette errors</label></section>
+<main>
+<div>Original sprite<canvas></canvas><small></small></div>
+<div>Installed<canvas></canvas><small></small></div>
+<div>Candidate<canvas></canvas><small></small></div>
+</main>
+<section>
+<button id="play">Play</button>
+<label>Frame <input type="range" id="frame" min="0" value="0"><output id="position"></output></label>
+<label>Facing <input type="range" id="face" min="0" max="15" value="8"><output id="direction"></output></label>
+<label>Zoom <input type="range" id="zoom" min="50" max="180" value="100"></label>
+</section>
+<p>Drag horizontally to rotate. Use ← → to step, ↑ ↓ to turn and Space to play. Playback preserves relative frame durations. <span style="color:#ff9979">Orange marks missing pixels.</span> <span style="color:#65dbff">Blue marks extra pixels.</span></p>
+<p>All panels use the same frame anchor. Overlap measures the foreground silhouette and excludes shadows. Crossbowman00 includes the full animation bank. Other characters show the passenger clips under review.</p>
+<script type="application/json" id="source">/*DATA*/</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const db=JSON.parse(byId("source").textContent);
+byId("source").remove();
+const [who,action,face,key,zoom,play,shadow,errors]=["character","action","face","frame","zoom","play","shadow","error"].map(byId);
+const panels=Array.from(document.querySelectorAll("canvas")), captions=document.querySelectorAll("small");
+const buf=document.createElement("canvas"),ctx=buf.getContext("2d",{willReadFrequently:true});
+let current,img,timer,drag;
+const list=(select,items,preferred)=>{
+ select.replaceChildren(...items.map(name=>new Option(name,name)));
+ if(items.includes(preferred))select.value=preferred;
+ else if(items.includes("BeingLiftedPeasantC"))select.value="BeingLiftedPeasantC";
+};
+function stop(){clearTimeout(timer);timer=null;play.textContent="Play"}
+function change(){
+ stop();
+ current=db[who.value][action.value];
+ key.max=current.ticks.length-1;key.value=0;
+ const sheet=new Image(),requested=current;img=null;
+ sheet.onload=()=>{if(current===requested){img=sheet;draw()}};
+ sheet.src="data:image/png;base64,"+current.data;
+}
+function choose(){
+ list(action,Object.keys(db[who.value]),action.value||"BeingLiftedLittleJohn");change()
+}
+function draw(){
+ if(!img)return;
+ const {w,h,ticks}=current,k=Number(key.value),d=Number(face.value);
+ byId("position").value=(k+1)+" / "+ticks.length;
+ byId("direction").value=d;
+ buf.width=w;buf.height=h;
+ const size=Math.ceil(Math.max(w,h)*110/Number(zoom.value));
+ let ref;
+ panels.forEach((canvas,j)=>{
+  canvas.width=canvas.height=size;
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(img,d*w,(k*3+j)*h,w,h,0,0,w,h);
+  const frame=ctx.getImageData(0,0,w,h),data=frame.data;
+  const mask=new Uint8Array(w*h);
+  let miss=0,extra=0,common=0,shade=0;
+  if(!j)ref=mask;
+  for(let i=0;i<mask.length;i++){
+   let p=i*4;
+   if(data[p+3]){
+    if(!data[p]&&!data[p+1]&&data[p+2]===255){
+      data.set([0,0,0,shadow.checked?105:0],p);shade++;
+    }else mask[i]=1;
+   }
+   if(mask[i]&&ref[i])common++;
+   if(ref[i]!==mask[i]){
+     if(ref[i])miss++;else extra++;
+     if(errors.checked)data.set(ref[i]?[255,153,121,255]:[101,219,255,255],p);
+   }
+  }
+  canvas.getContext("2d").putImageData(frame,Math.floor((size-w)/2),Math.floor((size-h)/2));
+  captions[j].textContent=j?(100*common/Math.max(1,common+miss+extra)).toFixed(1)+"% overlap · "+miss+" missing · "+extra+" extra":common+" foreground · "+shade+" shadow";
+ });
+}
+function step(n){key.value=(Number(key.value)+n+current.ticks.length)%current.ticks.length;draw()}
+function turn(n){face.value=((n%16)+16)%16;draw()}
+function schedule(){timer=setTimeout(()=>{step(1);schedule()},100*current.ticks[Number(key.value)])}
+play.onclick=()=>{if(timer)stop();else{play.textContent="Pause";schedule()}};
+who.onchange=choose;action.onchange=change;
+for(const el of [face,key,zoom,shadow,errors])el.oninput=draw;
+for(const panel of panels){
+ panel.onpointerdown=e=>{panel.setPointerCapture(e.pointerId);drag=[e.clientX,Number(face.value)]};
+ panel.onpointermove=e=>{if(drag&&panel.hasPointerCapture(e.pointerId))turn(drag[1]+Math.round((e.clientX-drag[0])/20))};
+ panel.onlostpointercapture=()=>drag=null;
+}
+document.addEventListener("keydown",e=>{
+ if(e.target.matches("select,input,button")||e.altKey||e.ctrlKey||e.metaKey)return;
+ const commands={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>turn(Number(face.value)+1),ArrowDown:()=>turn(Number(face.value)-1)," ":()=>play.click()};
+ if(commands[e.key]){e.preventDefault();commands[e.key]()}
+});
+const clips=Object.values(db).flatMap(Object.values);
+byId("summary").value=Object.keys(db).length+" characters · "+clips.length+" clips · "+(16*clips.reduce((n,a)=>n+a.ticks.length,0)).toLocaleString()+" views";
+list(who,Object.keys(db),"Soldier A00");choose();
+</script>
+</html>

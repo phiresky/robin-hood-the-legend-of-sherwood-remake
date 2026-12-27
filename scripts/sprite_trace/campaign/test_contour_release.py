@@ -38,6 +38,7 @@ class ContourTests(unittest.TestCase):
     def test_no_shadow_only_for_verified_passengers(self):
         src = (self.rgb, self.mask, 0, 0)
         self.assertTrue(detached("BeingLiftedPeasantC", [src]))
+        self.assertTrue(detached("BeingCarriedLittleJohn", [src]))
         self.assertFalse(detached("StandingUp", [src]))
         other = self.rgb.copy()
         other[10, :] = [0, 0, 255]

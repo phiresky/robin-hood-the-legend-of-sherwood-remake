@@ -205,3 +205,33 @@ The bank pass preserves pilot tracks, checks individual key losses and
 rechecks motion after assembling the selected clips. The passenger pass
 uses a single right-hand grip and the same three weapon transforms across
 the lift, carry and reversed drop.
+
+### Passenger equipment and offline comparison
+
+`passenger_gear.py` handles missing weapon assemblies during lifting,
+carrying and dropping. Give it a fresh output directory and all palette
+variants together. Within a class, the first sorted bank supplies the bow
+or scabbard trace, and each bank still uses its own body and arm tracks.
+The greatsword and shield use shared multiview measurements. Check the
+four enlarged views, `guard.json` and per-action scores in each directory.
+
+```sh
+python "$tools/passenger_gear.py" "$work/passengers" Archer0{0..5} \
+    "Soldier A0"{0..5} "Soldier B0"{0..5} Crossbowman0{0..5} RobinTown
+```
+
+For the offline viewer, stage reviewed GLBs together in a flat directory.
+Use the full pilot candidate for Crossbowman00. The gallery scores its
+whole bank and the passenger actions for the other models. Use a fresh
+gallery directory for each set so earlier comparisons stay separate.
+
+```sh
+python "$tools/gear_gallery.py" "$work/candidates" "$work/gallery" --jobs 3
+python "$tools/gear_gallery.py" "$work/candidates" "$work/gallery" --html "$work/review.html"
+```
+
+The HTML embeds lossless frames at the original anchors. It needs no server
+or model download. Drag to turn, toggle shadows or silhouette errors, and
+step through frames with the arrow keys. The preview uses relative frame
+durations with a 100 ms tick. Ground shadow suppression for carried actors
+requires confirmation across all source headings, as for lifts and drops.

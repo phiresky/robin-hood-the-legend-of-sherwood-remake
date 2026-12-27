@@ -20,13 +20,22 @@ from reconstruct_score import _reference, _rendered
 from spatial_pilot import BANK, CLIPS
 
 
-def review(root, prior, out, *, whole_bank=False):
-
-    bank = BANK
+def review(
+    root,
+    prior,
+    out,
+    *,
+    whole_bank=False,
+    bank=BANK,
+    only=None,
+    facings=(8,),
+    capture=None,
+):
 
     dest = out / (bank + ".glb")
     src = root / "models" / dest.name
-    actions = set(CLIPS)
+    actions = set(CLIPS if only is None else only)
+    color_trial = not whole_bank and only is None and bank == BANK
     params = read(prior, bank, "light")
     apply = transform(params, read(prior, bank, "surface")["lighting"]["lut"])
     shadow = json.loads((root / "profiles" / (bank + ".json")).read_bytes())["shadow"]
@@ -49,7 +58,7 @@ def review(root, prior, out, *, whole_bank=False):
             scores = np.zeros((2, n, 16, 9))
             W = 92
             H = 98
-            fmt = [8]
+            fmt = list(facings)
             sheets = [
                 Image.new("RGB", (W * min(n, 6), H * 3 * ((n + 5) // 6)), (68, 78, 87))
                 for d in fmt
@@ -74,7 +83,7 @@ def review(root, prior, out, *, whole_bank=False):
                         compare(refp, pic, u - ref[2], v - ref[3]),
                         compare(refp, packed(rgb, mask), x - ref[2], y - ref[3]),
                     )
-                    if not whole_bank and k in (0, n // 2, n - 1):
+                    if color_trial and k in (0, n // 2, n - 1):
                         yy, xx = np.nonzero(mask)
                         sy, sx = yy + int(y - ref[3]), xx + int(x - ref[2])
                         valid = (
@@ -92,6 +101,16 @@ def review(root, prior, out, *, whole_bank=False):
                                 rgb[mask][valid].astype("f"),
                                 ref[0][sy[valid], sx[valid]].astype("f"),
                             )
+                        )
+                    if capture is not None:
+                        capture(
+                            a,
+                            k,
+                            d,
+                            clip.extras["frames"],
+                            (refp, *ref[2:]),
+                            (pic, u, v),
+                            (packed(rgb, mask), x, y),
                         )
                     if d in fmt:
                         h, w = pic.shape
@@ -145,7 +164,7 @@ def review(root, prior, out, *, whole_bank=False):
         (out / "summary.json").write_text(json.dumps(summary, indent=2))
         np.savez(out / "scores.npz", **allscores)
 
-        if whole_bank:
+        if not color_trial:
             return
         train = [s[2:] for s in samples if s[0] in color.TRAIN and s[1] % 4]
         coeff = color.fit(train)
