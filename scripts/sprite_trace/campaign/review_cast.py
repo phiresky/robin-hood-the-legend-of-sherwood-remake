@@ -6,12 +6,11 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
-
 import frame_audit
+import numpy as np
 from carryfit import subset
 from fastbake import Fast, height
+from PIL import Image
 from repair_cast import save
 
 
@@ -131,6 +130,12 @@ def review(bank, models, root, force=None, prefix="fit"):
             )
             if keep:
                 accepted.add(action)
+        if prefix == "joint":
+            from sequence_pair import coherent_actions
+
+            accepted = coherent_actions(accepted, changed)
+            for decision in decisions:
+                decision[1] = int(decision[0] in accepted)
         _, original = subset(models / filename, ())
         for idx, clip in enumerate(doc["animations"]):
             if clip["name"] not in accepted:

@@ -65,11 +65,12 @@ static bool isKey(const uint8_t *q) {
          ((q[1] == 251 && q[2] == 0) || (q[1] == 0 && q[2] == 255));
 }
 
-extern "C" int bake(int nv, int nf, const V *src, const int *tri,
-                    const int *bones, const float *weights,
-                    const float *matrices, const unsigned char *img, int tw,
-                    int th, float zoom, int S, int threads, uint8_t *output,
-                    int *boxes, int style) {
+template <bool Calibrated>
+static int render(int nv, int nf, const V *src, const int *tri,
+                  const int *bones, const float *weights, const float *matrices,
+                  const unsigned char *img, int tw, int th, float zoom, int S,
+                  int threads, uint8_t *output, int *boxes, int style,
+                  const float *gain) {
   std::vector<V> w(nv);
   // Skin once, then rasterize the same pose from all 16 directions.
   for (int i = 0; i < nv; ++i) {
@@ -127,6 +128,13 @@ extern "C" int bake(int nv, int nf, const V *src, const int *tri,
       R = std::max(R, int(x));
       T = std::min(T, int(std::min(y, s)));
       B = std::max(B, int(std::max(y, s)));
+    }
+    if constexpr (Calibrated) {
+      // Leave room for one native pixel of penumbra on every side.
+      L -= 2;
+      R += 2;
+      T -= 2;
+      B += 2;
     }
     if (L < 1 || R > S - 2 || T < 1 || B > S - 2) {
       error |= 1;
@@ -232,9 +240,18 @@ extern "C" int bake(int nv, int nf, const V *src, const int *tri,
             spec *= spec;
             spec *= spec;
             spec *= spec;
-            light[0] = .31f + .10f * Y + 1.12f * key;
-            light[1] = .29f + .10f * Y + 1.05f * key;
-            light[2] = .28f + .10f * Y + .90f * key;
+            if constexpr (Calibrated) {
+              // Correct the diffuse color only. Highlights stay neutral.
+              for (int k = 0; k < 3; ++k)
+                base[k] *= gain[k];
+              light[0] = .27f + .10f * Y + 1.21f * key;
+              light[1] = .255f + .10f * Y + 1.14f * key;
+              light[2] = .235f + .10f * Y + 1.f * key;
+            } else {
+              light[0] = .31f + .10f * Y + 1.12f * key;
+              light[1] = .29f + .10f * Y + 1.05f * key;
+              light[2] = .28f + .10f * Y + .90f * key;
+            }
             rim = rim * .42f + 44.f * spec;
           }
           for (int k = 0; k < 3; ++k)
@@ -285,8 +302,11 @@ extern "C" int bake(int nv, int nf, const V *src, const int *tri,
             }
           // Reuse the now redundant shadow plane as a separate resolve target.
           for (int k = 0; k < 3; ++k) {
-            float high = (n * center[k] - sum[k]) * .21f;
-            float edge = n == 4 ? 1.f : n == 3 ? .78f : .64f;
+            constexpr float strength = Calibrated ? .075f : .21f;
+            constexpr float border = Calibrated ? .88f : .78f;
+            constexpr float thin = Calibrated ? .76f : .64f;
+            float high = (n * center[k] - sum[k]) * strength;
+            float edge = n == 4 ? 1.f : n == 3 ? border : thin;
             // Reserve zero red for the two engine color keys.
             sh[3 * (x + y * stride) + k] = std::clamp(
                 int(edge * (center[k] + std::clamp(high, -40.f, 40.f)) + .5f),
@@ -302,10 +322,59 @@ extern "C" int bake(int nv, int nf, const V *src, const int *tri,
           std::memcpy(q, sh.data() + i, 3);
         }
     }
+    if constexpr (Calibrated) {
+      // Expand the resolved ground shadow once, without touching the model.
+      // Reuse the supersampling buffer to keep this independent of scan order.
+      auto plane = output + 3 * d * S * S / 4;
+      int stride = S / 2;
+      for (int y = T / 2; y <= B / 2; ++y)
+        for (int x = L / 2; x <= R / 2; ++x) {
+          int i = y * stride + x;
+          auto q = plane + 3 * i;
+          sh[i] = q[0] == 0 && q[1] == 0 && q[2] == 255;
+        }
+      for (int y = T / 2 + 1; y < B / 2; ++y)
+        for (int x = L / 2 + 1; x < R / 2; ++x) {
+          int i = y * stride + x;
+          if (!sh[i])
+            continue;
+          for (int j : {i - 1, i + 1, i - stride, i + stride}) {
+            auto q = plane + 3 * j;
+            if (!isKey(q))
+              continue;
+            q[1] = 0;
+            q[2] = 255;
+            l = std::min(l, 2 * (j % stride));
+            r = std::max(r, 2 * (j % stride));
+            t = std::min(t, 2 * (j / stride));
+            bottom = std::max(bottom, 2 * (j / stride));
+          }
+        }
+    }
     boxes[d * 4] = l / 2;
     boxes[d * 4 + 1] = t / 2;
     boxes[d * 4 + 2] = r / 2 + 1;
     boxes[d * 4 + 3] = bottom / 2 + 1;
   }
   return error;
+}
+
+extern "C" int bake(int nv, int nf, const V *src, const int *tri,
+                    const int *bones, const float *weights,
+                    const float *matrices, const unsigned char *img, int tw,
+                    int th, float zoom, int S, int threads, uint8_t *output,
+                    int *boxes, int style) {
+  return render<false>(nv, nf, src, tri, bones, weights, matrices, img, tw, th,
+                       zoom, S, threads, output, boxes, style, nullptr);
+}
+
+// Separate entry point so callers compiled for bake never need a gain pointer.
+extern "C" int bake_calibrated(int nv, int nf, const V *src, const int *tri,
+                               const int *bones, const float *weights,
+                               const float *matrices, const unsigned char *img,
+                               int tw, int th, float zoom, int S, int threads,
+                               uint8_t *output, int *boxes, const float *gain) {
+  return render<true>(nv, nf, src, tri, bones, weights, matrices, img, tw, th,
+                      zoom, S, threads, output, boxes, HardLight | FineDetail,
+                      gain);
 }

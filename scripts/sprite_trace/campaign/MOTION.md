@@ -105,3 +105,53 @@ python "$tools/precision_film.py" ../finishcast "$tools/precision_shots.json" \
 
 The film needs EGL, ModernGL, FFmpeg and Noto fonts. Set `CAST_FONTS` to
 the directory containing the font files if they are installed elsewhere.
+
+## Joint fitting across time and directions
+
+Start with a finished snapshot containing `models/`, `patch/`, `after/`
+and `temporal.csv`. Keep the original frames in `CastViewer/assets` and the
+base raster cache in `../audit/base`. From the repository root, activate
+the campaign Python environment and run the following commands. The native
+loss kernel needs g++ with C++17 support. Each process builds it once.
+
+```sh
+tools="$PWD/scripts/sprite_trace/campaign"
+export PYTHONPATH="$PWD:$tools" OPENBLAS_NUM_THREADS=1
+cd output/cast
+python -m unittest test_sequence_fit test_fastbake
+python "$tools/sequence_cast.py" --prior ../finishcast --root ../joint-trial RobinHood
+python "$tools/compare_passes.py" --prior ../finishcast --root ../joint-trial \
+    --base ../audit/base --changes RobinHood
+```
+
+Open `../joint-trial/changes/compare.html`. Use the same camera and map origin
+for all three columns. Include at least one side view when checking a weapon
+that points toward the camera. Review the neighboring clips and both actors
+in a paired action before publishing.
+
+The common pass fits each character independently. It covers the actions in
+`sequence_cast.COMMON` with 1–32 poses on unmounted humanoids. It skips the
+dead Longchamp asset. For each clip the fitter samples the skinned surface
+once and follows those same samples through all poses. It projects them
+into 16 masks per pose at 33 degrees of elevation. A differentiable opacity
+estimate and its gradient guide small joint, root and visible prop corrections.
+L-BFGS-B solves the entire clip together. Velocity and acceleration penalties
+act on corrections, so the authored motion survives. A contact term uses
+the movement distance recorded on each frame to reduce sliding.
+
+The objective approximates joint motion locally. Always evaluate the actual
+skinned result with the sprite baker. The temporal screen rejects excessive
+new foot drift, turns and loop gaps before the clip-level sprite comparison.
+For five banks `sequence_shape.py` also adjusts the bind mesh and rebakes all
+actions. In those banks an accepted row records a rebake, so use the candidate
+JSON and the GLB tracks to distinguish motion edits from geometry changes.
+The separate interaction solver in `sequence_pair.py` preserves action timing
+and adjusts carries, releases and attacks. If any part of a carry fails the
+screen, the entire sequence keeps its previous poses. Check both endpoints
+against the passenger in the corresponding facing.
+
+For a separate lighting experiment, pass `--style calibrated` to
+`fastbake.py`. The preset applies bounded per-bank colour gains measured on
+idle frames, reduces edge contrast and extends the keyed shadow by one native
+pixel. Use a fresh output directory to avoid mixing styles. The campaign
+comparison uses the default `sharp` preset throughout.

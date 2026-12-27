@@ -18,13 +18,13 @@ from roster import source
 from scipy.spatial.transform import Rotation as Rot
 from skin import Actor
 
-# Native renderer flags. The two independent switches support matched
-# comparisons of the light model and final texture/edge filtering.
-STYLES = {"baseline": 0, "light": 1, "detail": 2, "sharp": 3}
+# Values 0–3 retain the original renderer flags. The calibrated preset uses
+# a separate entry point so callers of bake keep their original ABI.
+STYLES = {"baseline": 0, "light": 1, "detail": 2, "sharp": 3, "calibrated": 7}
 
 
 @cache
-def renderer():
+def _library():
     """Build from the adjacent source in a private directory once per invocation."""
     os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
     with tempfile.TemporaryDirectory() as tmp:
@@ -45,18 +45,48 @@ def renderer():
             ],
             check=True,
         )
-        bake = ct.CDLL(str(lib)).bake
-        I = ct.c_int
-        P = ct.c_void_p
-        bake.argtypes = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P, I]
-        bake.restype = I
-        return bake
+        return ct.CDLL(str(lib))
+
+
+@cache
+def renderer(calibrated=False):
+    lib = _library()
+    bake = lib.bake_calibrated if calibrated else lib.bake
+    I = ct.c_int
+    P = ct.c_void_p
+    profile = ct.POINTER(ct.c_float) if calibrated else I
+    bake.argtypes = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P, profile]
+    bake.restype = I
+    return bake
+
+
+@cache
+def _gains():
+    """Per-bank RGB factors from the 16 views of one stationary pose.
+
+    Compare the mean foreground channel values of matching reference and
+    sharp views. Clamp ((reference + 6) / (sharp + 6)) ** 1.05 to [0.72, 1.6]
+    to keep near-black material and extreme palette differences bounded.
+    Use the same factors on every frame to avoid changing exposure in motion.
+    """
+    return json.loads(Path(__file__).with_name("bake_gains.json").read_text())
+
+
+def _gain(who):
+    if who not in _gains():
+        raise ValueError(f"No calibrated sprite colors for {who!r}")
+    rgb = _gains()[who]
+    if len(rgb) != 3 or not all(0.72 <= x <= 1.60 for x in rgb):
+        raise ValueError(f"Invalid sprite gains for {who!r}")
+    return (ct.c_float * 3)(*rgb)
 
 
 class Fast:
     def __init__(self, who, px, threads, style=STYLES["sharp"], model=None):
         self.style = style
-        self.bake = renderer()
+        calibrated = style == STYLES["calibrated"]
+        self.gain = _gain(who) if calibrated else None
+        self.bake = renderer(calibrated)
         m = self.m = model or Actor("models/" + who + ".glb")
         self.px = px
         self.threads = threads
@@ -169,7 +199,7 @@ class Fast:
             self.threads,
             self.out.ctypes.data,
             self.boxes.ctypes.data,
-            self.style,
+            self.gain if self.gain is not None else self.style,
         ):
             if self.side >= 1024:
                 raise ValueError("geometry out of bounds")

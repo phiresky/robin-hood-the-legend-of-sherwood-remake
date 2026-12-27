@@ -96,10 +96,10 @@ def regressions(candidate, baseline):
     return reject
 
 
-def appearance(bank, root):
+def appearance(bank, root, prepare=precision_look.prepare):
     model = root / "models" / (bank + ".glb")
     candidate = model.with_suffix(".appearance.glb")
-    precision_look.prepare(bank, model, candidate)
+    prepare(bank, model, candidate)
     report = root / "after" / (bank + ".csv")
     folder = root / "patch" / f"Cast {bank}.rhs.d"
     before = group(root / "before" / report.name)
