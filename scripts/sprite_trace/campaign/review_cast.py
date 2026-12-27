@@ -15,7 +15,15 @@ from repair_cast import save
 
 
 def bake_edits(
-    bank, base, candidate, rendered, changed, prefix="fit", *, style="sharp"
+    bank,
+    base,
+    candidate,
+    rendered,
+    changed,
+    prefix="fit",
+    *,
+    style="sharp",
+    transform=None,
 ):
     model, doc = subset(candidate, tuple(changed))
     raster = Fast(bank, height(bank), 1, model=model, style=STYLES[style])
@@ -35,6 +43,8 @@ def bake_edits(
             if key not in poses:
                 views = []
                 for d, (rgb, w, h, x, y) in enumerate(raster.render(matrix)):
+                    if transform is not None:
+                        rgb, w, h, x, y = transform((rgb, w, h, x, y))
                     file = f"{prefix}-{len(poses)}-{d}.png"
                     Image.frombytes("RGB", (w, h), rgb).save(
                         images / file, compress_level=1

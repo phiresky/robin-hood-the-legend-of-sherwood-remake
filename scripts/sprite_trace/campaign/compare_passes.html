@@ -15,9 +15,15 @@ input[type=range]{width:clamp(90px,17vw,310px)}small{display:block;color:#aab8b8
 #sheet span{grid-column:1/-1;color:#97dec9}
 </style>
 <header><h1>Campaign frame comparison</h1><div class=row><a id=model href="../cast/CastViewer/index.html">Open pose in 3D ↗</a><a href="inventory.html">Frame inventory ↗</a></div></header>
+<section id="pixelControls" hidden>
+<label><input id="heat" type="checkbox">Pixel error heatmap</label>
+<small>Yellow shows larger color errors, dark purple shows smaller ones. Green marks exact matches. Coral marks missing pixels, blue marks extra pixels and violet marks shadow differences. Foreground takes priority over shadow.</small>
+<div id="pixelStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums"></div>
+</section>
 <div class=row><select id=bank aria-label="Character"></select><select id=clip aria-label="Animation"></select><label><input id=diff type=checkbox> Show silhouette errors</label></div>
 <div id=traceBox hidden><label><input id=trace type=checkbox> Project current pose on original and current sprites</label> · <span style="color:#ffd558">weapon ends</span> · <span style="color:#ff92d2">handle</span> · <span style="color:#72faff">palms</span> · <span style="color:#9df89b">feet</span></div>
 <p id=err role=alert></p>
+<output id="probe" hidden>Point at a sprite to compare its native pixels.</output>
 <main>
 <figure><figcaption>Original sprite</figcaption><canvas></canvas></figure>
 <figure><figcaption>Previous fit</figcaption><canvas></canvas></figure>
@@ -36,6 +42,73 @@ const [bank,clip,frame,facing,zoom,play,diff]=['bank','clip','frame','facing','z
 const canvases=[...document.querySelectorAll('canvas')];
 const q=new URLSearchParams(location.search);
 let rows,images,script,timer,playing=false,stamp=0;
+const priorPath=/*PIXELS*/null, heat=get('heat');
+let sourceScript, reference, updated;
+const probe=get('probe'), rawFrames=[];
+const hint=probe.textContent;
+let anchor, pointer;
+function readPixel(){
+ if(!pointer||!anchor||rawFrames.length!==3)return;
+ const [x,y]=pointer;
+ const size=canvases[0].width;
+ if(x>=size||y>=size||x<0||y<0)return;
+ const offset=4*(y*size+x);
+ const colors=rawFrames.map(p=>{
+  const [r,g,b,a]=p.subarray(offset,offset+4);
+  if(!a||(!r&&g===251&&!b))return 'empty';
+  if(!r&&!g&&b===255)return 'shadow';
+  return [r,g,b];
+ });
+ const describe=(c,i)=>{
+  if(typeof c==='string')return c;
+  const rgb='RGB ('+c.join(', ')+')';
+  if(!i||typeof colors[0]==='string')return rgb;
+  const delta=c.map((v,k)=>v-colors[0][k]);
+  return rgb+'  Δ ('+delta.join(', ')+')';
+ };
+ probe.textContent='('+[x-anchor[0],y-anchor[1]].join(', ')+')   ·   '+
+  colors.map((c,i)=>['Original','Previous','Current'][i]+' '+describe(c,i)).join('   ·   ');
+}
+if(priorPath){
+ get('pixelControls').hidden=false;
+ probe.hidden=false;
+ for(const canvas of canvases){
+  canvas.addEventListener('pointermove',ev=>{
+   const box=canvas.getBoundingClientRect();
+   pointer=[Math.floor((ev.clientX-box.left)*canvas.width/box.width),
+            Math.floor((ev.clientY-box.top)*canvas.height/box.height)];
+   readPixel();
+  });
+  canvas.addEventListener('pointerleave',()=>{pointer=null;probe.textContent=hint});
+ }
+ heat.checked=q.get('heat')==='1';
+ heat.oninput=()=>{diff.checked=false;render()};
+ diff.onchange=()=>{heat.checked=false;render()};
+}
+function pixelStats(values){
+ const [common,missing,extra,exact,exact565,error,shadow,area]=values;
+ const union=common+missing+extra;
+ const rate=n=>union?(n*100/union).toFixed(3)+'%':'—';
+ return 'Exact RGB '+exact+' / '+union+' ('+rate(exact)+')<br>RGB565 '+exact565+' / '+union+' ('+rate(exact565)+')<br>Mean channel error '+(common?(error/(3*common)).toFixed(2):'—')+
+ '<br>Missing '+missing+' · extra '+extra+' · shadow '+shadow+' / '+area;
+}
+function receivePixels(payload){
+ if(payload[0]!==bank.value||payload[1]!==roster[bank.value][1][clip.value])return;
+ updated=payload;
+ combine();
+}
+function combine(){
+ if(!updated||!reference)return;
+ const [name,id,views,data]=reference, [, ,changes,added]=updated;
+ for(const [d,frames] of Object.entries(views)){
+  for(const [k,entry] of frames.entries()){
+   const [[old,current],stats,source]=changes[d][k];
+   entry[1]=[source||entry[1][0],old||entry[1][2],current];
+   entry[2]=stats;
+  }
+ }
+ showFrames([name,id,views,{...data,...added}]);
+}
 const trace=get('trace'),tracks=new Map();
 const trackPath=/*LANDMARKS*/null;
 function receiveLandmarks([name,data]){
@@ -88,9 +161,23 @@ function load(){
  script=document.createElement('script');
  script.src='comparisons/'+roster[bank.value][0]+'/'+roster[bank.value][1][clip.value]+'.js';
  script.onerror=()=>get('err').textContent='Could not load comparison data for this action.';
+ if(priorPath){
+  reference=updated=null;
+  sourceScript?.remove();
+  sourceScript=document.createElement('script');
+  sourceScript.src=priorPath+roster[bank.value][0]+'/'+roster[bank.value][1][clip.value]+'.js';
+  sourceScript.onerror=script.onerror;
+  document.head.append(sourceScript);
+ }
  document.head.append(script);
 }
-function receiveFrames([name,id,views,data]){
+function receiveFrames(payload){
+ if(!priorPath)return showFrames(payload);
+ if(payload[0]!==bank.value||payload[1]!==roster[bank.value][1][clip.value])return;
+ reference=payload;
+ combine();
+}
+function showFrames([name,id,views,data]){
  if(name!==bank.value||id!==roster[name][1][clip.value])return;
  rows=views;images=data;
  facing.max=Object.keys(rows).length-1;
@@ -114,6 +201,11 @@ async function render(){
  const decoded=await decode(points);
  if(seq!==stamp)return;
  paint(points,decoded,canvases,zoom.value);
+ readPixel();
+ if(priorPath){
+  const values=rows[d][k][2];
+  get('pixelStats').innerHTML='<div>Counts cover the full foreground union at native resolution. Mean color error uses shared foreground. Shadow counts show mismatches over the shadow union.</div><div>'+pixelStats(values.slice(0,9))+'</div><div>'+pixelStats(values.slice(9))+'</div>';
+ }
  if(playing)timer=setTimeout(()=>move(frame,1),Math.max(1,ticks*40-(performance.now()-start)));
  else await sheet(seq,d,k);
 }
@@ -142,14 +234,40 @@ function paint(points,decoded,targets,magnification){
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(decoded[i],Math.round(size/2-cx+points[i][0]),Math.round(size/2-cy+points[i][1]));
   const pixels=ctx.getImageData(0,0,size,size),p=pixels.data;
+  if(priorPath&&targets===canvases){
+   rawFrames[i]=p.slice();
+   anchor=[Math.round(size/2-cx),Math.round(size/2-cy)];
+  }
   for(let n=0;n<p.length;n+=4){
+   if(heat.checked){
+    const type=a=>!a[n+3]||(!a[n]&&a[n+1]===251&&!a[n+2])?0:(!a[n]&&!a[n+1]&&a[n+2]===255?1:2);
+    const b=type(p);
+    if(!i)continue;
+    const a=type(source);
+    if(a===2&&b===2){
+     const error=(Math.abs(source[n]-p[n])+Math.abs(source[n+1]-p[n+1])+Math.abs(source[n+2]-p[n+2]))/3;
+     const t=Math.min(1,error/135);
+     p.set(error?[40+215*t,15+220*t*t,96-57*t,255]:[105,245,172,255],n);
+    }else if(a!==b)p.set(a===2?[255,153,121,255]:b===2?[120,218,255,255]:[187,123,255,255],n);
+    else p[n+3]=0;
+    continue;
+   }
    if(!p[n]&&((p[n+1]===251&&!p[n+2])||(!p[n+1]&&p[n+2]===255)))p[n+3]=0;
    if(i&&diff.checked){
     if(!!source[n+3]!==!!p[n+3])p.set(p[n+3]?[120,218,255,255]:[255,153,121,255],n);
     else if(p[n+3])p.set([178,190,187,255],n);
    }
   }
-  if(!i)source=p;
+  if(!i){
+   source=p;
+   if(heat.checked){
+    source=p.slice();
+    for(let n=0;n<p.length;n+=4){
+     if(!p[n]&&p[n+1]===251&&!p[n+2])p[n+3]=0;
+     if(!p[n]&&!p[n+1]&&p[n+2]===255)p.set([20,25,26,145],n);
+    }
+   }
+  }
   ctx.putImageData(pixels,0,0);
   if(targets===canvases&&i!==1&&trace.checked)drawTrack(ctx,Math.round(size/2-cx),Math.round(size/2-cy));
  });

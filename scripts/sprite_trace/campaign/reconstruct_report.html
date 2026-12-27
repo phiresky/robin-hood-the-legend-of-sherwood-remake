@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign · Pixel audit</title>
+<style>
+*{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:3vw;background:#111719;color:#eef6f4;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}a{color:#97dec9;text-underline-offset:4px}a:hover{color:white}header,nav,section{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0}p,small,th{color:#aec0bd}section{margin:24px 0 16px}article{background:#1d292b;padding:18px;border-radius:10px;flex:1;min-width:170px}strong{display:block;font-size:26px}select,input,button{background:#263033;border:1px solid #485558;border-radius:6px;color:inherit;font:inherit;padding:8px}button{cursor:pointer}button:disabled{opacity:.4}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{border-bottom:1px solid #354243;padding:10px 8px;text-align:right}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}th{font-size:14px}tbody tr:hover{background:#1d292b}div{overflow:auto}#page{margin-left:auto}.up{color:#95dfbc}.down{color:#ffaf93}summary{cursor:pointer;color:#a6ded4}details{margin:18px 0}
+</style>
+<header><h1>Campaign pixel audit</h1><nav><a href="compare.html?heat=1">Frame viewer</a><a href="../cast/CastViewer/index.html">3D viewer</a><a href="pixel-clips.csv">Clip CSV</a></nav></header>
+<p id="info"></p><section id="metrics"></section>
+<details><summary>How to read the measurements</summary>
+<p>Each frame uses the original game anchor. Foreground overlap and exact color match use the union of the two silhouettes. RGB565 truncates both colors to 5 red, 6 green and 5 blue bits. Mean absolute error measures color on shared foreground, from 0 to 255 per channel. Shadow error divides differing shadow pixels by either sprite’s shadow area. Every count excludes shared empty space.</p>
+<p>The worst frame score counts missing and extra pixels as full errors, adds the mean absolute color difference divided by 255 for each shared pixel, then divides by the foreground union. Shadows are reported separately. A negative change in color error means improvement. Click a clip to inspect its worst frame or a character to download the raw frame counts. Fully concealed characters keep the original leaf pile.</p></details>
+<nav><select id="bank" aria-label="Character"><option value="">All characters</option></select><input id="query" placeholder="Find an animation" aria-label="Animation"><select id="order" aria-label="Sort"><option value="loss">Worst frame first</option><option value="mae">Largest color error</option><option value="regress">Color regressions</option><option value="gain">Color improvements</option><option value="iou">Lowest overlap</option><option value="shadow">Largest shadow error</option></select><span id="page"></span><button id="prev">Previous</button><button id="next">Next</button></nav>
+<div><table><thead><tr><th>Character</th><th>Animation</th><th>Views</th><th>Worst frame</th><th>Overlap</th><th>Exact RGB565</th><th>Color error</th><th>Change</th><th>Shadow error</th></tr></thead><tbody id="grid"></tbody></table></div>
+<script>
+const [summary,banks,records]=/*DATA*/;
+const $=id=>document.getElementById(id), num=(x,d=2)=>x==null?'—':x.toFixed(d);
+$('info').textContent=summary.banks+' character banks · '+summary.clips.toLocaleString()+' clips · '+summary.frames.toLocaleString()+' directional frames · '+summary.perfect.toLocaleString()+' fully identical reconstructed frames · '+summary.inherited+' original leaf frames excluded from aggregate metrics';
+for(const [key,title,suffix,places] of [['iou','Overlap','%',2],['mae','Color error','',2],['exact','Exact RGB','%',4],['exact565','Exact RGB565','%',3],['shadow_error','Shadow error','%',2]]){
+ const el=document.createElement('article');
+ el.innerHTML=title+'<strong>'+num(summary.after[key],places)+suffix+'</strong><small>Previously '+num(summary.before[key],places)+suffix+'</small>';
+ $('metrics').append(el);
+}
+for(const [name] of banks)$('bank').add(new Option(name,name));
+let page=0;
+function refresh(){
+ const name=$('bank').value, q=$('query').value.toLowerCase(), mode=$('order').value;
+ const filtered=records.filter(r=>(!name||r[0]===name)&&r[1].toLowerCase().includes(q));
+ const rank=r=>({loss:r[5],mae:r[7].mae,regress:r[7].mae-r[6].mae,gain:r[6].mae-r[7].mae,iou:-r[7].iou,shadow:r[7].shadow_error})[mode]??-Infinity;
+ filtered.sort((a,b)=>rank(b)-rank(a));
+ const start=page*60,end=Math.min(filtered.length,start+60);
+ $('prev').disabled=!page;$('next').disabled=end===filtered.length;
+ $('page').textContent=filtered.length?(start+1)+'–'+end+' of '+filtered.length:'No clips';
+ $('grid').replaceChildren();
+ for(const [bank,clip,n,direction,frame,loss,old,current] of filtered.slice(start,end)){
+  const row=$('grid').insertRow(), delta=current.mae-old.mae;
+  for(const [url,label] of [['pixels/'+encodeURIComponent(bank)+'.csv',bank],['compare.html?'+new URLSearchParams({bank,clip,direction,frame,heat:1}),clip]]){
+   const a=document.createElement('a');a.textContent=label;a.href=url;row.insertCell().append(a);
+  }
+  for(const value of [n,num(loss)+'%',num(current.iou)+'%',num(current.exact565,3)+'%',num(current.mae),num(delta),num(current.shadow_error)+'%'])row.insertCell().textContent=value;
+  row.cells[7].className=delta<0?'up':delta>0?'down':'';
+ }
+}
+for(const id of ['query','bank','order'])$(id).oninput=()=>{page=0;refresh()};
+$('next').onclick=()=>{page++;refresh()};$('prev').onclick=()=>{page--;refresh()};refresh();
+</script></html>

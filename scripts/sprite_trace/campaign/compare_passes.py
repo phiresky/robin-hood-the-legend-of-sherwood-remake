@@ -58,7 +58,7 @@ def build(bank, prior, root, *, changes=False, fallback=None):
                         name = f"ref-{d}-{k}"
                         png[name] = data
                     else:
-                        name = f"{len(points)}-{f['file']}"
+                        name = f"{len(points)}-{r['path']}/{f['file']}"
                         if name not in png:
                             path = directory / r["path"] / f["file"]
                             if not path.exists():
