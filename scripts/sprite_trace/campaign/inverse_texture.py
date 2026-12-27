@@ -1,0 +1,181 @@
+"""Estimate a shared diffuse field on welded vertices and a UV mip grid.
+
+Run from output/cast. All training and held-out renders use the same material,
+regardless of heading or animation. Keep the high-frequency albedo in the GLB.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+from carryfit import subset
+from fastbake import STYLES, Fast, height
+from pixel_light import resolve
+from pixel_texture import _LUMA, _training
+from reconstruct_color import _projector, _recolor, _replace
+from reconstruct_light import grade
+from reconstruct_score import _catalog, _reference, _rendered
+from scipy import sparse
+
+
+def _samples(hit, ref, pred, exposure, offset, nf):
+    # Filter by projected area, occlusion and exact visibility. Keeping the
+    # native pixel values avoids mixing adjacent materials at narrow belts.
+    y, x = np.nonzero((hit[:, :, 0] > 0) & (hit[:, :, 0] <= nf) & (hit[:, :, 3] > 0.22))
+    mid = hit.shape[0] // 2
+
+    def aligned(frame):
+        rgb, mask, left, top = frame
+        h, w = mask.shape
+        i, j = y - mid - top, x - mid - left
+        inside = (i >= 0) & (i < h) & (j >= 0) & (j < w)
+        coords = i.clip(0, h - 1), j.clip(0, w - 1)
+        return rgb[coords].astype("f"), inside & mask[coords], rgb[mask] @ _LUMA
+
+    target, a, source_luma = aligned(ref)
+    current, b, model_luma = aligned(pred)
+    valid = a & b
+    if valid.sum() < 12:
+        return None
+    target, current = target[valid], current[valid]
+    face, u, v, cosine, shine = hit[y[valid], x[valid]].T
+    # Exclude additive highlights from the gain derivative. Encourage the
+    # residual to reproduce the frame's dynamic range as well as local RGB.
+    light = (current - offset - exposure * shine[:, None]).clip(12, 240)
+    spread = max(10, model_luma.std())
+    z = ((current @ _LUMA - model_luma.mean()) / spread).clip(-2, 2)
+    contrast = np.clip(source_luma.std() - spread, -22, 22)
+    # Multi-view pooling attenuates contrast even when both frames have
+    # matching spread. Reserve nine 8-bit levels for this loss. The caller
+    # scores the resulting contrast on held-out poses before accepting it.
+    error = target - current + z[:, None] * (contrast + 9)
+    return (
+        face.astype("i") - 1,
+        np.stack([1 - u - v, u, v], 1),
+        light / 96,
+        error / 96,
+        cosine / (1 + shine / 40),
+    )
+
+
+def _observe(bank, ras, training, lighting):
+    nf = len(ras.m.faces)
+    if not np.array_equal(ras.faces[:nf], ras.m.faces):
+        raise ValueError(f"{bank}: unexpected body mesh order")
+    curve = lighting["curve"]
+    lut = lighting.get("lut")
+    transform = grade(**curve) if curve else None
+    if lut is not None:
+        transform = resolve(np.asarray(lut, "u1"))
+    exposure = curve["exposure"] if curve else 1
+    offset = np.array(curve["offset"] if curve else [0] * 3, "f")
+    side = 192
+    hits = np.empty((16, side, side, 5), "f")
+    project = _projector().project_surface
+    for name, keys in training.items():
+        key = ras.clips[name].extras["actionId"]
+        for k, matrix in enumerate(ras.matrices(name, max(keys) + 1)):
+            if k not in keys:
+                continue
+            project(
+                len(ras.v),
+                len(ras.faces),
+                ras.v.ctypes.data,
+                ras.faces.ctypes.data,
+                ras.bones.ctypes.data,
+                ras.weights.ctypes.data,
+                matrix.ctypes.data,
+                ras.zoom / 2,
+                side,
+                hits.ctypes.data,
+            )
+            for d, frame in enumerate(ras.render(matrix)):
+                if d % 4 == 1:
+                    continue
+                ref = _reference(bank, key, d, k)
+                pred = _rendered(transform(frame) if transform else frame)
+                obs = _samples(hits[d], ref, pred, exposure, offset, nf)
+                if obs is not None:
+                    yield obs
+
+
+def _grid(uv, w, h):
+    """Bilinear interpolation matrix on a texture mip, with wrap addressing."""
+    x, y = uv.T * np.array([[w], [h]], "f") - 0.5
+    i, j = np.floor(x).astype("i"), np.floor(y).astype("i")
+    x, y = x - i, y - j
+    columns = np.stack(
+        [(i + a) % w + w * ((j + b) % h) for a in range(2) for b in range(2)], 1
+    )
+    values = np.stack([(1 - x) * (1 - y), (1 - x) * y, x * (1 - y), x * y], 1)
+    return sparse.csr_matrix(
+        (values.ravel().astype("f"), columns.ravel(), np.arange(len(uv) + 1) * 4),
+        shape=(len(uv), w * h),
+    )
+
+
+def _fit(actor, samples):
+    face, bary, light, error, weight = [np.concatenate(col) for col in zip(*samples)]
+    points, index = np.unique(actor.v.round(5), axis=0, return_inverse=True)
+    index = index.ravel()
+    tri = index[actor.faces]
+    edges = sparse.csr_matrix(
+        (np.ones(tri.size, "f"), (tri.ravel(), tri[:, [1, 2, 0]].ravel())),
+        shape=(len(points), len(points)),
+    )
+    edges += edges.T
+    # Preserve material boundaries while denoising underobserved folds.
+    tex = np.asarray(actor.pic.resize((512, 512)), dtype="f")
+    x, y = (actor.uv * 512).astype("i").clip(0, 511).T
+    tint = np.zeros((len(points), 3), "f")
+    np.add.at(tint, index, tex[y, x, :3])
+    tint /= np.bincount(index)[:, None]
+    p, q = edges.nonzero()
+    edges.data[:] = 1.4 / (1 + np.mean((tint[p] - tint[q]) ** 2, 1) / 32**2)
+    degree = np.asarray(edges.sum(axis=1))
+    mesh = sparse.csr_matrix(
+        (bary.ravel(), tri[face].ravel(), np.arange(len(face) + 1) * 3),
+        shape=(len(face), len(points)),
+    )
+    uv = np.einsum("ij,ijk->ik", bary, actor.uv[actor.faces[face]])
+    size = tuple(max(1, s // 32) for s in actor.pic.size)
+    grid = _grid(uv, *size)
+    # Alternate updates of the broad response on the body and local UV
+    # residuals. Coherent evidence across many observations can overcome the
+    # stronger regularizer on the grid. A single glimpse cannot.
+    body = np.zeros((len(points), 3), "f")
+    atlas = np.zeros((grid.shape[1], 3), "f")
+    for scale in (0.50, 0.32, 0.22, 0.16):
+        fine = grid @ atlas
+        residual = error - light * (mesh @ body + fine)
+        confidence = weight[:, None] / np.sqrt(1 + (residual / scale) ** 2)
+        obs = mesh.T @ (confidence * light * (error - light * fine))
+        denom = mesh.T @ (confidence * light**2) + degree + 0.25
+        for _ in range(18):
+            body = (obs + edges @ body) / denom
+        obs = grid.T @ (confidence * light * (error - light * (mesh @ body)))
+        atlas = (obs / (grid.T @ (confidence * light**2) + 3)).clip(-0.15, 0.15)
+    # Average split vertex corrections before rasterizing back to the full
+    # atlas. Otherwise adjacent UV charts could disagree along a visible seam.
+    fine = np.zeros_like(body)
+    np.add.at(fine, index, _grid(actor.uv, *size) @ atlas)
+    gain = body + fine / np.bincount(index)[:, None]
+    gain = (gain - 0.12 * gain.mean(1, keepdims=True)).clip(-0.34, 0.44)
+    return np.ascontiguousarray(np.log1p(gain[index]), "f")
+
+
+def prepare(bank, src, dest, *, lighting=None):
+    """Write a new GLB with the main body albedo revised in bind space."""
+    src, dest = Path(src), Path(dest)
+    if src.resolve() == dest.resolve():
+        raise ValueError("Use a distinct destination for the texture refinement")
+    if lighting is None:
+        lighting = json.loads(
+            (src.parent.parent / "results" / f"{bank}.light.json").read_bytes()
+        )
+    training = _training(_catalog()[bank]["actions"], limit=36)
+    actor, doc = subset(src, tuple(training))
+    ras = Fast(bank, height(bank), 1, style=STYLES[lighting["style"]], model=actor)
+    correction = _fit(actor, _observe(bank, ras, training, lighting))
+    _replace(actor, doc, _recolor(actor, correction), dest)
+    return dest
