@@ -286,3 +286,43 @@ directions. The right elbow bends down and back to keep it stable as the
 stock swings. The left hand leaves the stock to reach over the wall.
 Inspect these transitions from the side and front. In the gallery the
 other crossbow uniforms include these clips, falls and passenger actions.
+
+### Repeated poses, gestures and paired actions
+
+A sprite pose can recur across several actions. The match pass compares
+all sixteen encoded frames plus their offsets. It copies tracks only for
+compatible visible props. Keep this pass separate from selection. Two
+keys can have the same silhouette and still need different joint twists
+to reach their respective neighbors.
+
+```sh
+src="$work/refined/Crossbowman00.glb"
+python "$tools/pose_matches.py" "$src" "$work/matches"
+python "$tools/spatial_review.py" "$work/matches" --whole-bank
+python "$tools/spatial_bank.py" "$src" "$work/selected" --select "$work/matches"
+python "$tools/stock_alert.py" "$work/selected/Crossbowman00.glb" "$work/alert"
+python "$tools/spatial_review.py" "$work/alert" --whole-bank
+```
+
+The optional `--nearby` match pass limits local rotations to 36 degrees
+and marker displacement to 2.5 pixels. Run it on a scored result for a
+second round. The alert pass fits the right-hand gesture and checks that
+the left hand supports the stock. Check the forward and return animations
+individually because their gesture timing differs. To relinearize a body
+fit several times before selection use `spatial_bank.py --refine --iterations 3`.
+
+```sh
+python "$tools/spatial_lift.py" "$work/alert/Crossbowman00.glb" "$work/lift" --iterations 18
+python "$tools/paired_depth.py" "$work/lift/Crossbowman00.glb" "$work/pairs"
+```
+
+Passenger fitting checks the source images, fits the lift once and uses
+the same keys for the hold and reversed drop. Review the entire triplet
+together. Try fewer iterations if the grip or speed checks fail.
+The depth experiment displays the original pair, the passenger over the
+carrier and a depth composite, in groups of three rows. The passenger
+uses the same key and position as the carrier with a quarter-turn offset.
+The report compares RGB error on common foreground and on changed pixels.
+Positive margin gains indicate lower summed RGB error when the carrier
+must be at least that many native depth units in front. These comparisons
+are offline and leave runtime rendering unchanged.

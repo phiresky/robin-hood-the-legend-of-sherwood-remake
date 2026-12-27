@@ -6,10 +6,10 @@ struct Hit {
   float triangle, u, v, facing, highlight;
 };
 
-extern "C" void project_surface(int nv, int nf, const V *src, const int *tri,
-                                const int *bones, const float *weights,
-                                const float *matrices, float scale, int side,
-                                Hit *out) {
+static void project(int nv, int nf, const V *src, const int *tri,
+                    const int *bones, const float *weights,
+                    const float *matrices, float scale, int side,
+                    Hit *out, float *depth) {
   std::vector<V> skin(nv);
   for (int i = 0; i < nv; ++i) {
     auto &a = src[i];
@@ -52,6 +52,10 @@ extern "C" void project_surface(int nv, int nf, const V *src, const int *tri,
         raster<false>(a, b, c, f, side, samples.data(), nullptr);
     }
     for (auto sample : samples) {
+      if (depth) {
+        *depth++ = sample.z * scale;
+        continue;
+      }
       auto &dst = *out++;
       int f = sample.face;
       if (f < 0) {
@@ -73,6 +77,20 @@ extern "C" void project_surface(int nv, int nf, const V *src, const int *tri,
              .42f * rim + 44.f * std::pow(spec, 16.f)};
     }
   }
+}
+
+extern "C" void project_surface(int nv, int nf, const V *src, const int *tri,
+                                const int *bones, const float *weights,
+                                const float *matrices, float scale, int side,
+                                Hit *out) {
+  project(nv, nf, src, tri, bones, weights, matrices, scale, side, out, nullptr);
+}
+
+extern "C" void project_depth(int nv, int nf, const V *src, const int *tri,
+                              const int *bones, const float *weights,
+                              const float *matrices, float scale, int side,
+                              float *depth) {
+  project(nv, nf, src, tri, bones, weights, matrices, scale, side, nullptr, depth);
 }
 
 extern "C" void transfer_uv(int nf, const int *tri, const float *uv,

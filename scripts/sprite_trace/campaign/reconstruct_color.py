@@ -12,13 +12,14 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+from scipy import sparse
+
 from carryfit import subset
 from fastbake import STYLES, Fast, height
 from fidelity import embedded_frames, load
-from PIL import Image
 from repair_cast import save
-from scipy import ndimage as nd
-from scipy import sparse
 
 ASSETS = Path(__file__).resolve().parents[3] / "output/cast/CastViewer/assets"
 POSES = {
@@ -67,6 +68,8 @@ def _projector():
     i, p = ct.c_int, ct.c_void_p
     lib.project_surface.argtypes = [i, i, p, p, p, p, p, ct.c_float, i, p]
     lib.transfer_uv.argtypes = [i, p, p, p, i, i, p]
+    lib.project_depth.argtypes = lib.project_surface.argtypes
+    lib.project_depth.restype = None
     lib.project_surface.restype = lib.transfer_uv.restype = None
     return lib
 

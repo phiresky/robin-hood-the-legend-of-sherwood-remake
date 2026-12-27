@@ -120,6 +120,21 @@ def _temporal(old, new):
             return f"{key} {a:.2f} -> {b:.2f}"
 
 
+ALERT_RELEASES = {
+    "TransitionWaitingUprightWaitingAlerted": (0, 4, 9, 4, 0, 0),
+    "TransitionWaitingAlertedWaitingUpright": (0, 0, 0, 0, 7, 16, 0, 0, 0),
+}
+
+
+def alert_contacts(action, shown, gaps):
+    minimum = np.array(ALERT_RELEASES[action])
+    if len(minimum) != len(shown) or not shown.all():
+        return False
+    maximum = np.where(minimum == 0, 2, minimum + 10)
+    right, left = gaps.T
+    return np.all(left <= 2) and np.all((minimum <= right) & (right <= maximum))
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -193,6 +208,17 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             failed[:, 1] = False
         elif supported(gap):
             return "Crossbow support hand or sustained right grip lost during lean"
+    # The right hand gestures while the left supports the crossbow.
+    # Require the release, peak excursion and regrip at the measured keys.
+    if (
+        name == "Crossbow"
+        and bank.startswith("Crossbowman")
+        and action in ALERT_RELEASES
+    ):
+        if alert_contacts(action, shown, after):
+            failed[:, 0] = False
+        elif alert_contacts(action, visible, gap):
+            return "Crossbow alert gesture lost contact or missed release"
     if failed.any():
         i, j = np.unravel_index(np.where(failed, after - gap, -1).argmax(), gap.shape)
         return f"{name} grip at {i} {gap[i, j]:.2f} -> {after[i, j]:.2f}px"

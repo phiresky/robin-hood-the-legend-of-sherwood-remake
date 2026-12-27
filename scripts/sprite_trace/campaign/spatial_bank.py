@@ -16,7 +16,11 @@ from spatial_pilot import BANK, CLIPS, fit_clip
 from spatial_splat import Renderer
 
 
-def run(src, out, *, refine=False):
+def run(src, out, *, refine=False, iterations=1):
+    if iterations < 1 or (not refine and iterations != 1):
+        raise ValueError(
+            "Repeated solves require refinement and a positive iteration count"
+        )
     if src.stem != BANK:
         raise ValueError(src.stem)
     out.mkdir(parents=True, exist_ok=True)
@@ -37,7 +41,7 @@ def run(src, out, *, refine=False):
             names -= falls
     raster = Renderer()
 
-    def solve(bank, clip, actor, tr, original):
+    def step(bank, clip, actor, tr, original):
         print(clip.name, flush=True)
         if not refine and clip.name == "WaitingUprightBored":
             ref = next(c for c in actor.a.animations if c.name == "WaitingUpright")
@@ -78,6 +82,11 @@ def run(src, out, *, refine=False):
             )
         else:
             fit_clip(bank, clip, actor, tr, original, loss=loss)
+
+    def solve(bank, clip, actor, tr, original):
+        step(bank, clip, actor, tr, original)
+        for _ in range(1, iterations):
+            step(bank, clip, actor, tr, {key: v.copy() for key, v in tr.items()})
 
     try:
         refit(src, dst, only=names, hook=solve)
@@ -154,8 +163,9 @@ if __name__ == "__main__":
     p.add_argument("--select", type=Path, help="Directory containing scored trial GLB")
     p.add_argument("--models", type=Path, default=Path("../phase2/models"))
     p.add_argument("--refine", action="store_true")
+    p.add_argument("--iterations", type=int, default=1)
     a = p.parse_args()
     if a.select:
         select(a.src, a.select, a.out, a.models / a.src.name)
     else:
-        run(a.src, a.out, refine=a.refine)
+        run(a.src, a.out, refine=a.refine, iterations=a.iterations)
