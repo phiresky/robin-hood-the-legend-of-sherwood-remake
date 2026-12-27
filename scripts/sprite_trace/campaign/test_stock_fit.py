@@ -100,6 +100,41 @@ class StockTests(unittest.TestCase):
                 a, b = pose(i, PATH)[1], pose(j, PATH)[1]
                 self.assertGreater(np.trace(a.T @ b), 1)
 
+    def test_gesture_contact_and_endpoints(self):
+        from pixel_guard import ALERT_RELEASES, GESTURE_BUTTS, GESTURE_TIPS, _contact
+        from stock_gestures import KEYS
+
+        for action, keys in KEYS.items():
+            n = len(keys)
+            live = np.ones(n, bool)
+            start = np.arange(n - 1)
+            ends = np.stack(
+                [GESTURE_BUTTS[action], GESTURE_TIPS[action]], axis=1
+            ).astype(float)
+            gap = np.zeros((n, 2))
+            gap[:, 0] = ALERT_RELEASES[action]
+            if action.startswith("Transition"):
+                gap[keys.index(2), 1] = 6.0
+
+            def assess(live=live, gap=gap, ends=ends, start=start, n=n, action=action):
+                return _contact(
+                    "Crossbowman00",
+                    "Crossbow",
+                    (live, np.ones_like(gap), ~live, np.zeros_like(ends)),
+                    (live, gap, ~live, ends),
+                    start,
+                    start + 1,
+                    np.ones(n - 1),
+                    action=action,
+                )
+
+            self.assertIsNone(assess())
+            ends[1, 0, 0] += 5
+            self.assertTrue(assess())
+            ends[1, 0, 0] -= 5
+            gap[:, 1] = 8.0
+            self.assertTrue(assess())
+
     def test_reference_height(self):
         from batches import reference_height
 

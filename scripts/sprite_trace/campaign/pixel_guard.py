@@ -123,7 +123,50 @@ def _temporal(old, new):
             return f"{key} {a:.2f} -> {b:.2f}"
 
 
+# Verify the stirrup path when a fast swing exceeds the generic speed bound.
+GESTURE_TIPS = {
+    "Pointing": np.array(
+        [
+            [-7, 27, 27],
+            [15, 27, 18],
+            [16, 26, 18],
+            [16, 26, 18],
+            [15, 27, 18],
+            [-7, 27, 27],
+        ]
+    ),
+    "Special": np.tile([-7, 0, 9], (12, 1)),
+    "TransitionWaitingUprightSpecial": np.array(
+        [[14, 26, 20], [-4, 14, 18]] + [[-7, 0, 9]] * 7
+    ),
+}
+GESTURE_TIPS["TransitionSpecialWaitingUpright"] = GESTURE_TIPS[
+    "TransitionWaitingUprightSpecial"
+][::-1]
+GESTURE_BUTTS = {
+    "Pointing": np.array(
+        [
+            [-11, 30, -2],
+            [-11, 30, 1],
+            [-10, 31, 2],
+            [-10, 31, 2],
+            [-11, 30, 1],
+            [-11, 30, -2],
+        ]
+    ),
+    "Special": np.tile([-4, 31, 9], (12, 1)),
+    "TransitionWaitingUprightSpecial": np.array(
+        [[-10, 32, 1], [-8, 35, -6]] + [[-4, 31, 9]] * 7
+    ),
+}
+GESTURE_BUTTS["TransitionSpecialWaitingUpright"] = GESTURE_BUTTS[
+    "TransitionWaitingUprightSpecial"
+][::-1]
 ALERT_RELEASES = {
+    "Pointing": (0, 4, 8, 8, 4, 0),
+    "Special": (11,) * 12,
+    "TransitionWaitingUprightSpecial": (0, 0, 0, 5, 5, 5, 8, 10, 11),
+    "TransitionSpecialWaitingUpright": (11, 10, 8, 5, 5, 5, 0, 0, 0),
     "TransitionWaitingUprightWaitingAlerted": (0, 4, 9, 4, 0, 0),
     "TransitionWaitingAlertedWaitingUpright": (0, 0, 0, 0, 7, 16, 0, 0, 0),
 }
@@ -135,7 +178,13 @@ def alert_contacts(action, shown, gaps):
         return False
     maximum = np.where(minimum == 0, 2, minimum + 10)
     right, left = gaps.T
-    return np.all(left <= 2) and np.all((minimum <= right) & (right <= maximum))
+    support = left <= 2
+    # The left hand changes position when the stirrup touches the ground.
+    # The right hand holds through that key, then releases to gesture.
+    if action in ("TransitionWaitingUprightSpecial", "TransitionSpecialWaitingUpright"):
+        handoff = 2 if action.startswith("TransitionWaiting") else -3
+        support[handoff] = 4 <= left[handoff] <= 8
+    return np.all(support) and np.all((minimum <= right) & (right <= maximum))
 
 
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
@@ -230,6 +279,7 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             failed[:, 1] = False
         elif supported(gap):
             return "Crossbow support hand or sustained right grip lost during lean"
+    traced = False
     # The right hand gestures while the left supports the crossbow.
     # Require the release, peak excursion and regrip at the measured keys.
     if (
@@ -238,6 +288,21 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
         and action in ALERT_RELEASES
     ):
         if alert_contacts(action, shown, after):
+            if action in GESTURE_TIPS:
+                expected = np.stack(
+                    [GESTURE_BUTTS[action], GESTURE_TIPS[action]], axis=1
+                )
+                error = np.linalg.norm(ends - expected, axis=2)
+                if np.any(error > 3):
+                    return "Crossbow missed gesture path"
+                traced = True
+                if action in (
+                    "TransitionWaitingUprightSpecial",
+                    "TransitionSpecialWaitingUpright",
+                ):
+                    failed[2 if action.startswith("TransitionWaiting") else -3, 1] = (
+                        False
+                    )
             failed[:, 0] = False
         elif alert_contacts(action, visible, gap):
             return "Crossbow alert gesture lost contact or missed release"
@@ -247,7 +312,7 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     # Include the cyclic edge, but never project velocity across hiding
     # or releasing an implement. The material endpoints detect flips
     # around a perfectly stationary grip.
-    if len(start) and "arrow" not in name.lower():
+    if len(start) and not traced and "arrow" not in name.lower():
 
         def speed(x):
             return np.linalg.norm(x[end] - x[start], axis=2).max(axis=1) / ticks
