@@ -135,6 +135,27 @@ class StockTests(unittest.TestCase):
             gap[:, 1] = 8.0
             self.assertTrue(assess())
 
+    def test_grasp_separation(self):
+        from stock_clearance import spread
+
+        for width in (5.2, 6.5, 7.5, 8.5):
+            for x in (-7, -2, 0, 3, 7):
+                axial = np.array([x - 1, x + 1])
+                after = axial + spread(axial, width)
+                self.assertAlmostEqual(after[1] - after[0], width)
+                self.assertLessEqual(max(abs(after)), 7.0)
+                if abs(x) + width / 2 <= 7:
+                    self.assertAlmostEqual(after.mean(), x)
+
+    def test_ladder_donors_and_struggle_path(self):
+        from stock_recovery import DOWN, DOWN_ALERT, LADDER, PATH, UP, UP_ALERT, pose
+
+        for up, down in ((UP, DOWN), (UP_ALERT, DOWN_ALERT)):
+            self.assertEqual(LADDER[up][1:], LADDER[down][-3::-1])
+        self.assertEqual(len(PATH), 11)
+        for i in range(len(PATH) - 1):
+            self.assertGreater(np.trace(pose(i, PATH)[1].T @ pose(i + 1, PATH)[1]), 0)
+
     def test_reference_height(self):
         from batches import reference_height
 

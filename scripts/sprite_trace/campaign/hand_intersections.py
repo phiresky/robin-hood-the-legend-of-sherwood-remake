@@ -51,9 +51,7 @@ def contacts(a, b):
     return int(np.sum(crosses(l, r) | crosses(r, l)))
 
 
-def audit(src):
-    a, _ = subset(src, ("",))
-    px = height(src.stem) / reference_height(a.a.asset.extras, np.ptp(a.v[:, 1]))
+def regions(a):
     # Include the boundaries of triangles that cross the wrist weights.
     masks = [
         np.where(a.j == a.ids.index(a.names[s + "Hand"]), a.w, 0).sum(1) > 0.55
@@ -61,14 +59,26 @@ def audit(src):
     ]
     use = np.unique(a.faces[(masks[0] | masks[1])[a.faces].any(1)])
     faces = [np.searchsorted(use, a.faces[m[a.faces].any(1)]) for m in masks]
+    return use, faces
+
+
+def count(a, w, px, region):
+    use, faces = region
+    M = (w[a.ids] @ a.inv)[:, :3]
+    v = np.einsum("vijk,vi,vk->vj", M[a.j[use]], a.w[use], a.coords[use]) * px
+    return contacts(v[faces[0]], v[faces[1]])
+
+
+def audit(src):
+    a, _ = subset(src, ("",))
+    px = height(src.stem) / reference_height(a.a.asset.extras, np.ptp(a.v[:, 1]))
+    region = regions(a)
     table = []
     for c in a.a.animations:
         tr = tracks_for(a, c)
         for k in range(len(c.extras["frames"])):
             w = _world(a, tr, k)
-            M = (w[a.ids] @ a.inv)[:, :3]
-            v = np.einsum("vijk,vi,vk->vj", M[a.j[use]], a.w[use], a.coords[use]) * px
-            n = contacts(v[faces[0]], v[faces[1]])
+            n = count(a, w, px, region)
             if n:
                 table.append([n, c.name, k])
     return sorted(table, reverse=True)
