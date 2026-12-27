@@ -90,3 +90,45 @@ generated frames, music, and archives in the local working directory.
 
 Run the lightweight archive and scene tests with
 `python -m unittest discover -s "$tools" -p test_showcase.py`.
+
+## Calibrate a new sprite pass
+
+Start in `output/cast` with a completed inverse fit. Keep its `models`,
+`results`, `pixels`, `incremental`, `roster.json` and comparison pages intact.
+The new directory must be on the same filesystem because rejected assets
+are linked to the previous snapshot. Use the Python environment above.
+
+```bash
+tools=../../scripts/sprite_trace/campaign
+export PYTHONPATH="../..:$tools" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python "$tools/contour_campaign.py" ../inverse ../calibration Crossbowman00 RobinHood LittleJohn Knight03
+python "$tools/reconstruct_report.py" ../inverse ../calibration
+```
+
+Omit bank names to process the entire roster in a fresh directory. Open
+`index.html` there and check the worst frames and largest regressions
+against the original. Drag to turn, then step through neighboring poses.
+Inspect the grip on Soldier B's roll and the shield throughout Soldier A's
+ladder entry, climb and exit. Check lift and drop in both directions.
+
+The fit estimates contours and albedo, then camera projection, light,
+shadow coverage and sampling. The edge fit learns from separate actions
+and preserves transparency, shadow keys and interior colors. Each clip
+uses one continuous set of tracks across facings. A whole bank reverts
+if overlap falls, color or shadow error rises, or foreground loss fails
+to improve. Individual views can still regress. The final audit decodes
+the ZIPs at game anchors, including the original hidden foliage.
+
+For a separate native release, build the shared GLBs from a complete
+snapshot. Keep the output directory empty before conversion.
+
+```bash
+python "$tools/variant_glb.py" ../calibration/models ../calibration/shared
+python "$tools/variant_glb.py" ../calibration/models ../calibration/shared --verify
+python ../../scripts/third_person/actors.py --source ../calibration --shared ../calibration/shared --destination ../calibration/compact/cast
+```
+
+Numbered banks keep their textures and gameplay profiles. They share the
+first bank's mesh, skin and clips in each family. Review those defaults
+before deploying the compact directory, since independently fitted banks
+can have different joint weights and poses.
