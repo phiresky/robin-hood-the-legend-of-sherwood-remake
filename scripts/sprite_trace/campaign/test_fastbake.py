@@ -4,8 +4,9 @@ import unittest
 from types import SimpleNamespace
 
 import numpy as np
-from fastbake import STYLES, Fast, _gain, _gains
 from PIL import Image
+
+from fastbake import STYLES, Fast, _gain, _gains
 
 
 def triangle():
@@ -24,7 +25,9 @@ def triangle():
         transforms=lambda: None,
         skin=lambda _: np.array([[0, 0, 0], [0, 2, 0]]),
         render_atlas=lambda: (Image.new("RGB", (1, 1)), None),
-        a=SimpleNamespace(meshes=[mesh], animations=[]),
+        a=SimpleNamespace(
+            asset=SimpleNamespace(extras={}), meshes=[mesh], animations=[]
+        ),
         nodes=[SimpleNamespace(mesh=0)],
         ids=[],
         get=lambda data: data,
@@ -32,6 +35,12 @@ def triangle():
 
 
 class BakeTests(unittest.TestCase):
+    def test_helmet_scale_override(self):
+        model = triangle()
+        self.assertEqual(Fast("RobinHood", 24, 1, model=model).zoom, 24)
+        model.a.asset.extras["spriteReferenceHeight"] = 3
+        self.assertEqual(Fast("RobinHood", 24, 1, model=model).zoom, 16)
+
     def test_gain_table(self):
         self.assertEqual(len(_gains()), 83)
         for bank in _gains():

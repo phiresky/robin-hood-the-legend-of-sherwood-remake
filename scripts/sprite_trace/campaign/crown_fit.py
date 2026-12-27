@@ -15,24 +15,32 @@ from shape_fit import store
 from spatial_pilot import CLIPS
 
 
-def crown(v, scale, widen, trim):
-    # The upper nine native pixels correspond to the fitted mail and helmet.
-    # Fade into the neck with zero derivative at the lower boundary.
+def crown(v, scale, widen, trim, shift=0):
+    # The dome needs more width above the visor. Fade the vertical and
+    # horizontal displacements into the neck with zero derivative at the lower boundary.
     depth = (v[:, 1].max() - v[:, 1]) * scale
     t = np.clip(1 - depth / 9, 0, 1)
     w = t * t * (3 - 2 * t)
     dw = 6 * t * (1 - t) * scale / 9
     axis = np.array([-0.15, 0, 0.2]) / scale
-    offset = (v - axis) * [widen, 0, 0.5 * widen]
-    offset[:, 1] = -trim / scale
+    offset = (v - axis) * [widen, 0, 0.4 * widen]
+    offset[:, 2] += shift / scale
+    t2 = np.clip((11.5 - depth) / 7, 0, 1)
+    w2 = t2 * t2 * (3 - 2 * t2)
+    dw2 = t2 * (1 - t2) * scale * 6 / 7
     gradient = np.broadcast_to(np.eye(3), (len(v), 3, 3)).copy()
-    gradient[:, 0, 0] += w * widen
-    gradient[:, 2, 2] += w * widen * 0.5
-    gradient[:, :, 1] += dw[:, None] * offset
-    return (v + w[:, None] * offset).astype("f"), gradient
+    gradient[:, 0, 0] += w2 * widen
+    gradient[:, 2, 2] += w2 * widen * 0.4
+    gradient[:, :, 1] += dw2[:, None] * offset
+    gradient[:, 1, 1] -= dw * trim / scale
+    out = v + w2[:, None] * offset
+    out[:, 1] -= w * trim / scale
+    return out.astype("f"), gradient
 
 
 def fit(src, dest):
+    if src.resolve() == (dest / src.name).resolve():
+        raise ValueError("Use a separate output directory")
     bank = src.stem
     if not bank.startswith("Crossbowman"):
         raise ValueError(bank)
@@ -47,11 +55,15 @@ def fit(src, dest):
 
     def assess(param, rows):
         v, _ = crown(actor.v, scale, *param)
-        fast.zoom = 2 * height(bank) / np.ptp(v[:, 1])
         return score(fast, rows, v)[:, :, 0]
 
-    base = (0, 0)
-    candidates = [(a, b) for a in (0, 0.15, 0.3, 0.45) for b in (0, 0.5, 1.0, 1.5)]
+    base = (0, 0, 0)
+    candidates = [base] + [
+        (a, b, c)
+        for a in (0.45, 0.6, 0.75, 0.9)
+        for b in (3, 3.4, 3.8)
+        for c in (-0.5, 0, 0.5)
+    ]
     values = {pair: assess(pair, training).mean() for pair in candidates}
     selected = max(values, key=values.get)
     before = assess(base, validation)
@@ -79,6 +91,9 @@ def fit(src, dest):
         or (np.sum(normals(actor.v) * normals(v), 1) < 0).any()
     ):
         raise ValueError("Unsafe crown deformation")
+    doc["asset"].setdefault("extras", {})["spriteReferenceHeight"] = float(
+        height(bank) / scale
+    )
     store(dest / src.name, actor, doc, v, g)
 
 

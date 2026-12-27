@@ -7,7 +7,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from armfit import unit
-from batches import height
+from batches import height, reference_height
 from crossbow_recovery import _world
 from passenger_gear import reach_arm
 from reconstruct_bow import _crossbow, _initialize
@@ -76,7 +76,7 @@ FORWARD = {
 
 
 def forward(bank, clip, actor, tr, original):
-    size = np.ptp(actor.v[:, 1])
+    size = reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
     px = height(bank) / size
     n = len(clip.extras["frames"])
     if n != (8 if clip.name.startswith("Dying") else 1):
@@ -121,7 +121,7 @@ def fit(bank, clip, actor, tr, original):
     if len(keys) != n:
         raise ValueError(clip.name)
     _initialize(tr, "Crossbow", n)
-    size = np.ptp(actor.v[:, 1])
+    size = reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
     px = height(bank) / size
     bind = actor.transforms()
     for k, i in enumerate(keys):

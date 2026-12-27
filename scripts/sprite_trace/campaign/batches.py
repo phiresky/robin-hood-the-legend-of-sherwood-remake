@@ -76,3 +76,15 @@ def height(name):
         return sprite_heights[name]
     template = name[:-2] + "03" if name[-2:].isdigit() else name
     return sprite_heights[template]
+
+
+def reference_height(extras, measured):
+    """Keep character scale fixed when a headpiece changes the mesh bounds."""
+    import math
+
+    if not extras or "spriteReferenceHeight" not in extras:
+        return measured
+    h = extras["spriteReferenceHeight"]
+    if type(h) not in (int, float) or not math.isfinite(h) or h <= 0:
+        raise ValueError("Invalid spriteReferenceHeight")
+    return h

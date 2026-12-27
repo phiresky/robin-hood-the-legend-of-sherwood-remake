@@ -9,7 +9,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 
-from batches import height
+from batches import height, reference_height
 from inverse_pose import _differences
 from pixel_pose import COUNT, SIDES, _cross, _linearize, _surface, _world
 from reconstruct_bow import _crossbow
@@ -95,7 +95,7 @@ def update(bank, clip, actor, tr, render, strength, grip):
     original = {key: value.copy() for key, value in tr.items()}
     n = len(clip.extras["frames"])
     world = _world(actor, tr, n)
-    scale = height(bank) / np.ptp(actor.v[:, 1])
+    scale = height(bank) / reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
     joints = [side + part for side in SIDES for part in ("Shoulder", "Arm", "ForeArm")]
     lut, props = _surface(actor)
     body, jac, pos, contact = _linearize(actor, world, joints, scale, lut)

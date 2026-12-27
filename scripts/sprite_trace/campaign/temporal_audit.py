@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from scripts.third_person.actors import Model, animation
 
-from .batches import height
+from .batches import height, reference_height
 
 # Canonical neighbors where the transition name omits one or both postures.
 POSTURES = {
@@ -135,8 +135,9 @@ def audit(path):
     ]
     markers = ["Head", "Hips", "LeftHand", "RightHand", *feet]
     primitive = model.doc["meshes"][0]["primitives"][0]
-    px = height(path.stem) / np.ptp(
-        model.get(primitive["attributes"]["POSITION"])[:, 1]
+    px = height(path.stem) / reference_height(
+        model.doc["asset"].get("extras"),
+        np.ptp(model.get(primitive["attributes"]["POSITION"])[:, 1]),
     )
     points = p[:, [nodes.index(n) for n in markers]] * px
     toes = points[:, 4:]

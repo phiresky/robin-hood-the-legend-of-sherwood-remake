@@ -24,7 +24,7 @@ import numpy as np
 from scipy.ndimage import uniform_filter
 from scipy.spatial.transform import Rotation
 
-from batches import height
+from batches import height, reference_height
 from fidelity import load
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -118,7 +118,7 @@ def scale(model, bank):
         w,
         np.column_stack([pos, np.ones(len(pos), "f")]),
     )
-    return height(bank) / np.ptp(ys)
+    return height(bank) / reference_height(model.doc["asset"].get("extras"), np.ptp(ys))
 
 
 def geometry(model, index):

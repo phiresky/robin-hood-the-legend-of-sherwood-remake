@@ -12,10 +12,11 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
-from batches import height
 from PIL import Image
-from roster import source
 from scipy.spatial.transform import Rotation as Rot
+
+from batches import height, reference_height
+from roster import source
 from skin import Actor
 
 # Values 0–3 retain the original renderer flags. The calibrated preset uses
@@ -102,7 +103,11 @@ class Fast:
         m = self.m = model or Actor("models/" + who + ".glb")
         self.px = px
         self.threads = threads
-        self.zoom = 2 * px / np.ptp(m.skin(m.transforms())[:, 1])
+        self.zoom = (
+            2
+            * px
+            / reference_height(m.a.asset.extras, np.ptp(m.skin(m.transforms())[:, 1]))
+        )
         self.clips = {clip.name: clip for clip in m.a.animations}
         atlas, coordinates = m.render_atlas()
         vs = []

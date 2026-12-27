@@ -73,9 +73,18 @@ class StockTests(unittest.TestCase):
         )
         np.testing.assert_allclose(thicken(changed, 1 / 1.4), v, atol=1e-8)
 
+    def test_reference_height(self):
+        from batches import reference_height
+
+        self.assertEqual(reference_height({}, 1.6), 1.6)
+        self.assertEqual(reference_height({"spriteReferenceHeight": 1.76}, 1.6), 1.76)
+        for bad in (0, -1, None, "1", float("nan"), float("inf"), True):
+            with self.assertRaises(ValueError):
+                reference_height({"spriteReferenceHeight": bad}, 1.6)
+
     def test_helmet_fades_at_neck(self):
         v = np.array(
-            [[0, 56.0, 0], [2.0, 53.0, 1.0], [2.0, 47.0, 1.0], [1.0, 36.0, 2.0]]
+            [[0, 56.0, 0], [2.0, 53.0, 1.0], [2.0, 44.0, 1.0], [1.0, 36.0, 2.0]]
         )
         pos, grad = crown(v, 1.0, 0.3, 0.5)
         np.testing.assert_allclose(pos[2:], v[2:])

@@ -8,7 +8,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from armfit import unit
-from batches import height
+from batches import height, reference_height
 from carryfit import subset
 from crossbow_recovery import _world
 from passenger_gear import reach_arm
@@ -46,7 +46,7 @@ def center(sign):
 def curve_mesh(src, dst):
     a, doc = subset(src, ("WaitingUpright",))
     b = a.transforms()
-    px = height(src.stem) / np.ptp(a.v[:, 1])
+    px = height(src.stem) / reference_height(a.a.asset.extras, np.ptp(a.v[:, 1]))
     v = a.v.copy()
     gradient = np.tile(np.eye(3), (len(v), 1, 1))
     bases = {}
@@ -183,7 +183,7 @@ def run(src, out, weight=0.7, regularization=12.0):
             if ("Crossbow", "scale") not in tr:
                 return
             idx = spans[c.name].start
-            size = np.ptp(actor.v[:, 1])
+            size = reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
             px = height(bank) / size
             bind = actor.transforms()
             n = len(c.extras["frames"])
@@ -224,7 +224,9 @@ def run(src, out, weight=0.7, regularization=12.0):
         refit(curved, dest, hook=apply)
     model, doc = subset(dest, ("WaitingUpright",))
     bind = model.transforms()
-    px = height(src.stem) / np.ptp(model.v[:, 1])
+    px = height(src.stem) / reference_height(
+        model.a.asset.extras, np.ptp(model.v[:, 1])
+    )
     for side, sign in SIDES:
         j = model.names[side + "Hand"]
         offset = np.linalg.solve(bind[j, :3, :3], bases[side] @ center(sign) / px)

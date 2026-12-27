@@ -10,7 +10,7 @@ from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 from scripts.sprite_trace.campaign.temporal_audit import travel
 
-from batches import height
+from batches import height, reference_height
 from pixel_pose import (
     BONES,
     COUNT,
@@ -203,7 +203,7 @@ def hook(
         or clip.name == "WaitingHidden"
     ):
         return
-    px = height(bank) / np.ptp(actor.v[:, 1])
+    px = height(bank) / reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
     names = [name for name in JOINTS if (name, "rotation") in tr]
     if upper_only:
         names = [

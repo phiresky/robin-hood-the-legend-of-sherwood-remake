@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from batches import height
+from batches import height, reference_height
 from carryfit import subset
 from contour_bake import metrics
 from fidelity import embedded_frames
@@ -73,7 +73,10 @@ def propose(src, out, assets, *, local=False):
                 world = _world(actor, tr, len(rows))
                 markers[name] = world[:, [actor.names[j] for j in MARKERS]][
                     :, :, :3, 3
-                ] * (height(bank) / np.ptp(actor.v[:, 1]))
+                ] * (
+                    height(bank)
+                    / reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
+                )
             for k, row in enumerate(rows):
                 key = signature(directions, k)
                 keys.add(key)

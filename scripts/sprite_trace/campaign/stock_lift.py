@@ -7,7 +7,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from armfit import arm_pose, unit
-from batches import height
+from batches import height, reference_height
 from crossbow_recovery import _world
 from inverse_lift import ACTIONS, CARRY, DROP, LIFT
 from reconstruct_bow import _crossbow, _initialize
@@ -48,7 +48,7 @@ def fit(bank, clip, actor, tr, original):
     if n != len(keys):
         raise ValueError(clip.name)
     _initialize(tr, "Crossbow", n)
-    size = np.ptp(actor.v[:, 1])
+    size = reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
     px = height(bank) / size
     bind = actor.transforms()
     for k, i in enumerate(keys):

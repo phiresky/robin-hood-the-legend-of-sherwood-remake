@@ -10,7 +10,7 @@ from scipy.ndimage import binary_opening, distance_transform_edt, gaussian_filte
 from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 
-from batches import height
+from batches import height, reference_height
 from inverse_lift import ACTIONS, CARRY, DROP, LIFT
 from lift_john import PHASES
 from pixel_pose import _world
@@ -207,7 +207,7 @@ def shield(actor, tr, px, keys):
     _initialize(tr, "Shield", len(keys))
     world = _world(actor, tr, len(keys))
     bind = actor.transforms()
-    size = np.ptp(actor.v[:, 1])
+    size = reference_height(actor.a.asset.extras, np.ptp(actor.v[:, 1]))
     for k, i in enumerate(keys):
         center, rot = SHIELDS[i]
         r = Rotation.from_rotvec(rot)
@@ -234,7 +234,9 @@ def fit(bank, clip, actor, tr, original, *, cache):
     source = tracks_for(actor, next(c for c in actor.a.animations if c.name == SOURCE))
     n = len(clip.extras["frames"])
     if bank.startswith(("Archer", "Soldier B", "Soldier A")) or bank == "RobinTown":
-        px = height(bank) / np.ptp(actor.v[:, 1])
+        px = height(bank) / reference_height(
+            actor.a.asset.extras, np.ptp(actor.v[:, 1])
+        )
         lift = "BeingLiftedLittleJohn" if clip.name in PHASES else LIFT
         keys = (
             PHASES[clip.name]
