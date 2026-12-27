@@ -266,3 +266,23 @@ separate copies of the master with the other uniforms' embedded images.
 Compare each bank's summary.json, guard.json and per-clip scores.npz to
 its own installed model. Review shadow error separately from foreground.
 The packed file is for testing in viewers that support material variants.
+
+For a further pass, score the restored model and repeat the refine,
+review and select commands with new directories. Two-key transitions
+use upper-body corrections with the root fixed and predicted wrist motion
+limited to 0.45 native pixels per pass. Review repeated passes against
+the installed baseline as well as the previous result.
+
+After body refinement, run the wall lean correction before packing uniforms.
+
+```sh
+python "$tools/stock_fall.py" "$work/refined/Crossbowman00.glb" "$work/lean" --lean
+python "$tools/spatial_review.py" "$work/lean" --whole-bank
+python "$tools/uniform_review.py" "$work/lean/Crossbowman00.glb" "$work/shared" --jobs 3
+```
+
+The lean uses measured stirrup and limb positions for both transition
+directions. The right elbow bends down and back to keep it stable as the
+stock swings. The left hand leaves the stock to reach over the wall.
+Inspect these transitions from the side and front. In the gallery the
+other crossbow uniforms include these clips, falls and passenger actions.

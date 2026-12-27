@@ -100,6 +100,7 @@ def _solve(
     *,
     lock_root=False,
     lock_ends=False,
+    short_transition=False,
 ):
     n, p = jac.shape[:2]
     grounded, support, reference = stance
@@ -126,6 +127,10 @@ def _solve(
         inverse[:, :, -3:] = 0
     if lock_ends:
         inverse[[0, -1]] = 0
+    elif short_transition:
+        # A two-key transition has no interior keys. Penalize both ends
+        # and limit wrist displacement before updating the attached props.
+        inverse *= 0.25
     elif travel(clip.name) and n >= 6:
         # Keep the cycle join fixed where transitions enter and leave it.
         inverse[[0, -1]] = 0
@@ -182,14 +187,19 @@ def hook(
     loss=silhouette_loss,
     upper_only=False,
     lock_ends=False,
+    short_transition=False,
 ):
     """Update existing local tracks with one common trust radius per clip."""
     n = len(clip.extras["frames"])
+    short_transition = (
+        short_transition and clip.name.startswith("Transition") and n == 2
+    )
+    upper_only = upper_only or short_transition
     if (
         bank.startswith("Knight")
         or ("Hips", "translation") not in tr
         or not all(k in actor.names for k in MARKERS)
-        or (clip.name.startswith("Transition") and n <= 2)
+        or (clip.name.startswith("Transition") and n <= 2 and not short_transition)
         or clip.name == "WaitingHidden"
     ):
         return
@@ -231,6 +241,7 @@ def hook(
         loss,
         lock_root=upper_only,
         lock_ends=lock_ends,
+        short_transition=short_transition,
     )
     norm = np.linalg.norm(step, axis=2)
     drift = (step.reshape(n, 1, -1) @ contact.reshape(n, contact.shape[1], -1)).reshape(
@@ -242,6 +253,7 @@ def hook(
         1.0,
         distance[:, :2][holds].max(initial=0) / 0.9,
         grip / 0.38,
+        distance[:, :2].max() / 0.45 if short_transition else 0,
         distance[:, 4:6][stance[0]].max(initial=0) / 0.8,
         norm[:, :-1].max(initial=0) / 0.14,
         norm[:, -1].max() / 1.5,

@@ -55,7 +55,13 @@ def run(src, out, *, refine=False):
                     stack = np.pad(stack, ((0, 0), (0, 0), (1, 1), (1, 1)))
             return raster(points, weights, stack)
 
-        if refine and clip.name in (
+        if (
+            refine
+            and clip.name.startswith("Transition")
+            and len(clip.extras["frames"]) == 2
+        ):
+            pose_hook(bank, clip, actor, tr, original, loss=loss, short_transition=True)
+        elif refine and clip.name in (
             "LeaningOut",
             "TransitionWaitingUprightSitting",
             "TransitionSittingWaitingUpright",

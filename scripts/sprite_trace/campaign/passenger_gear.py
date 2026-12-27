@@ -177,11 +177,12 @@ SHIELDS = (
 )
 
 
-def reach_arm(actor, tr, k, world, bind, size, side, grip):
+def reach_arm(actor, tr, k, world, bind, size, side, grip, *, pole=None):
     from armfit import align, arm_pose, unit
 
     arm, elbow = [world[actor.names[side + j], :3, 3] for j in ("Arm", "ForeArm")]
-    pole = unit(elbow - arm)
+    if pole is None:
+        pole = unit(elbow - arm)
     fitted = arm_pose(actor, world, bind, size, side, grip, pole)
     # Distribute twist by keeping each joint close to its prior orientation.
     # The limb axes determine the hand position, leaving axial roll free.

@@ -124,3 +124,42 @@ class FallTests(unittest.TestCase):
         gap[4, 0] = 1.0
         gap[1, 1] = 1.0
         self.assertTrue(assess("FallingBackSword"))
+
+    def test_lean_path_and_contact(self):
+        from pixel_guard import _contact
+        from stock_fall import LEAN_KEYS, LEAN_PATH, pose
+
+        enter = "TransitionWaitingAlertedLeaningOut"
+        leave = "TransitionLeaningOutWaitingAlerted"
+        self.assertEqual(LEAN_KEYS[enter], LEAN_KEYS[leave][::-1])
+        rotations = [
+            pose(i, LEAN_PATH)[1] for i in (*LEAN_KEYS[enter], *LEAN_KEYS["LeaningOut"])
+        ]
+        for a, b in itertools.pairwise(rotations):
+            np.testing.assert_allclose(a.T @ a, np.eye(3), atol=1e-8)
+            self.assertGreater(np.trace(a.T @ b), 2)
+        live = np.ones(4, bool)
+        tips = np.zeros((4, 2, 3))
+        start = np.arange(3)
+        for action in (enter, leave):
+
+            def assess(a, b, action=action):
+                return _contact(
+                    "Crossbowman00",
+                    "Crossbow",
+                    (live, a, ~live, tips),
+                    (live, b, ~live, tips),
+                    start,
+                    start + 1,
+                    np.ones(3),
+                    action=action,
+                )
+
+            old = np.ones((4, 2))
+            gap = old.copy()
+            gap[:, 1] = [1, 10, 19, 25] if action == enter else [25, 19, 10, 1]
+            self.assertIsNone(assess(old, gap))
+            self.assertTrue(assess(gap, old))
+            broken = gap.copy()
+            broken[1, 0] = 3
+            self.assertTrue(assess(gap, broken))

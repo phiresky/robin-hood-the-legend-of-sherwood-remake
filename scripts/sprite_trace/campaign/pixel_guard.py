@@ -167,6 +167,32 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
         if after[1, 1] < 5:
             return "Crossbow support hand did not release"
         failed[1, 1] = False
+    # The free hand reaches over the wall. Only the key adjacent to the
+    # alerted stance has two hands on the stock. Recognize this correction
+    # only if the entire sequence meets the measured contact pattern.
+    if (
+        name == "Crossbow"
+        and bank.startswith("Crossbowman")
+        and action
+        in ("TransitionWaitingAlertedLeaningOut", "TransitionLeaningOutWaitingAlerted")
+        and len(shown) == 4
+        and shown.all()
+    ):
+
+        def supported(gaps):
+            left = (
+                gaps[:, 1] if action.startswith("TransitionWaiting") else gaps[::-1, 1]
+            )
+            return (
+                np.all(gaps[:, 0] <= 2)
+                and left[0] <= 2
+                and np.all(left[1:] >= [5, 12, 16])
+            )
+
+        if supported(after):
+            failed[:, 1] = False
+        elif supported(gap):
+            return "Crossbow support hand or sustained right grip lost during lean"
     if failed.any():
         i, j = np.unravel_index(np.where(failed, after - gap, -1).argmax(), gap.shape)
         return f"{name} grip at {i} {gap[i, j]:.2f} -> {after[i, j]:.2f}px"

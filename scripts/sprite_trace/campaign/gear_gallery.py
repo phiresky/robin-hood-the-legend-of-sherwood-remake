@@ -17,6 +17,7 @@ from lift_john import PHASES
 from spatial_pilot import BANK
 from spatial_review import review
 from stock_fall import ACTIONS as FALLS
+from stock_fall import LEAN_KEYS
 
 
 class Strip:
@@ -71,7 +72,7 @@ def collect(args):
     if bank.startswith("Soldier B") or bank == "RobinTown":
         actions.update(ACTIONS)
     if bank.startswith("Crossbowman"):
-        actions = set(ACTIONS) | FALLS
+        actions = set(ACTIONS) | FALLS | set(LEAN_KEYS)
     strip = Strip()
     review(
         root,

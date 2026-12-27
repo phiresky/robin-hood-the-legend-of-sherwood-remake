@@ -1,4 +1,4 @@
-"""Keep the crossbow in the right hand through a backward fall and its resting pose."""
+"""Fit the crossbow and supporting hands during backward falls and wall leans."""
 
 import argparse
 from pathlib import Path
@@ -37,8 +37,27 @@ ACTIONS = (
 )
 
 
-def pose(i):
-    p, z, x = PATH[i]
+# The two transition clips run the same poses in reverse. The lean
+# repeats the middle keys on its return. Keep the limb axis continuous.
+LEAN_PATH = (
+    ((-11.69, 22.72, 9.56), (-0.448, -0.700, 0.556), (0.848, -0.137, 0.511)),
+    ((-9.57, 24.30, 11.13), (-0.115, -0.550, 0.827), (0.991, -0.012, 0.130)),
+    ((-5.42, 25.55, 10.03), (0.291, -0.193, 0.937), (0.957, 0.054, -0.287)),
+    ((-1.38, 29.84, 7.30), (0.735, -0.180, 0.653), (0.676, 0.122, -0.727)),
+    ((-11.86, 22.32, 3.53), (-0.653, -0.754, 0.072), (0.491, -0.348, 0.799)),
+    ((-11.94, 22.23, 3.60), (-0.641, -0.764, 0.072), (0.496, -0.341, 0.799)),
+    ((-11.78, 22.14, 3.45), (-0.650, -0.755, 0.084), (0.497, -0.340, 0.798)),
+    ((-11.76, 22.07, 3.51), (-0.654, -0.753, 0.078), (0.495, -0.347, 0.796)),
+)
+LEAN_KEYS = {
+    "TransitionLeaningOutWaitingAlerted": (0, 1, 2, 3),
+    "TransitionWaitingAlertedLeaningOut": (3, 2, 1, 0),
+    "LeaningOut": (4, 5, 6, 7, 6, 5),
+}
+
+
+def pose(i, path=PATH):
+    p, z, x = path[i]
     z = unit(np.array(z))
     y = unit(np.cross(z, x))
     return np.array(p), np.column_stack([np.cross(y, z), y, z])
@@ -49,7 +68,12 @@ def fit(bank, clip, actor, tr, original):
         raise ValueError(bank)
     tied = clip.name == "BeingTied"
     n = len(clip.extras["frames"])
-    keys = range(7) if clip.name.startswith("FallingBack") else [7 if tied else 6]
+    lean = clip.name in LEAN_KEYS
+    keys = (
+        LEAN_KEYS[clip.name]
+        if lean
+        else (range(7) if clip.name.startswith("FallingBack") else [7 if tied else 6])
+    )
     if len(keys) != n:
         raise ValueError(clip.name)
     _initialize(tr, "Crossbow", n)
@@ -57,18 +81,28 @@ def fit(bank, clip, actor, tr, original):
     px = height(bank) / size
     bind = actor.transforms()
     for k, i in enumerate(keys):
-        center, rot = pose(i)
+        center, rot = pose(i, LEAN_PATH if lean else PATH)
         center /= px
         if not tied:
             world = _world(actor, tr, k)
-            offsets = {"Right": (-2.8 * rot[:, 2] - 0.7 * rot[:, 1]) / px}
-            if i == 0:
+            right = -4.5 if lean and i >= 4 else -2.8
+            offsets = {"Right": (right * rot[:, 2] - 0.7 * rot[:, 1]) / px}
+            if i == (3 if lean else 0):
                 offsets["Left"] = (4.5 * rot[:, 2] - 0.7 * rot[:, 1]) / px
             for _ in range(6):
                 for side, offset in offsets.items():
                     center = _grasp(actor, world, side, center + offset) - offset
             for side, offset in offsets.items():
-                reach_arm(actor, tr, k, world, bind, size, side, center + offset)
+                # A fixed bend direction avoids an elbow flip when the
+                # stirrup swings down past the wall.
+                pole = (
+                    unit(np.array([-5.0, -8.0, -6.0]))
+                    if lean and side == "Right"
+                    else None
+                )
+                reach_arm(
+                    actor, tr, k, world, bind, size, side, center + offset, pole=pole
+                )
         tr["Crossbow", "translation"][k] = center
         tr["Crossbow", "rotation"][k] = Rotation.from_matrix(rot).as_quat()
         tr["Crossbow", "scale"][k] = 0.924
@@ -79,6 +113,19 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("src", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument(
+        "--lean",
+        action="store_true",
+        help="Fit the wall lean and both transitions instead of backward falls",
+    )
     a = p.parse_args()
+    if a.src.resolve() == (a.out / a.src.name).resolve():
+        p.error("Use a separate output directory")
     a.out.mkdir(parents=True, exist_ok=True)
-    refit(a.src, a.out / a.src.name, only=ACTIONS, isolated=True, hook=fit)
+    refit(
+        a.src,
+        a.out / a.src.name,
+        only=set(LEAN_KEYS) if a.lean else ACTIONS,
+        isolated=True,
+        hook=fit,
+    )
