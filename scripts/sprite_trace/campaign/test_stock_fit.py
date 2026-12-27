@@ -1,0 +1,84 @@
+import itertools
+import unittest
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from arsenal import ash, crossbow
+from crown_fit import crown
+from prod_fit import thicken
+from sequence_fit import cameras
+from stock_fit import lookup, rigid
+
+
+class StockTests(unittest.TestCase):
+    def test_derivative_in_all_views(self):
+        rng = np.random.default_rng(42)
+        points = rng.uniform(-3, 3, (2, 6, 3))
+        cost = rng.random((2, 16, 14, 14))
+        axes = cameras().reshape(-1, 3)
+        _, grad = lookup(points, cost, axes)
+        delta = rng.normal(size=points.shape)
+        h = 1e-6
+        hi = lookup(points + h * delta, cost, axes)[0]
+        lo = lookup(points - h * delta, cost, axes)[0]
+        self.assertAlmostEqual((hi - lo) / (2 * h), np.sum(grad * delta), places=5)
+
+    def test_twist_jacobian(self):
+        points = np.array([[[1.0, -2.0, 4.0], [-3.0, 0.0, 12.0]]])
+        step = np.array([0.3, -0.4, 0.7, -2.0, 1.0, 0.5]) * 1e-6
+        actual = Rotation.from_rotvec(step[:3]).apply(points[0]) + step[3:]
+        predicted = points[0] + np.einsum("p,pij->ij", step, rigid(points)[0])
+        np.testing.assert_allclose(actual, predicted, atol=1e-10)
+
+    def test_limb_centers_fixed(self):
+        v = np.vstack(
+            [m.vertices for m, color in crossbow() if np.allclose(color, ash)]
+        )
+        changed = thicken(v, 1.4)
+        np.testing.assert_allclose(
+            changed.reshape(-1, 22, 3)[:, [0, 3]], v.reshape(-1, 22, 3)[:, [0, 3]]
+        )
+        np.testing.assert_allclose(thicken(changed, 1 / 1.4), v, atol=1e-8)
+
+    def test_helmet_fades_at_neck(self):
+        v = np.array(
+            [[0, 56.0, 0], [2.0, 53.0, 1.0], [2.0, 47.0, 1.0], [1.0, 36.0, 2.0]]
+        )
+        pos, grad = crown(v, 1.0, 0.3, 0.5)
+        np.testing.assert_allclose(pos[2:], v[2:])
+        np.testing.assert_allclose(grad[2:], np.tile(np.eye(3), (2, 1, 1)))
+        for axis in range(3):
+            offset = np.zeros_like(v)
+            offset[1, axis] = 0.005
+            diff = (
+                crown(v + offset, 1.0, 0.3, 0.5)[0]
+                - crown(v - offset, 1.0, 0.3, 0.5)[0]
+            )
+            np.testing.assert_allclose(diff[1] / 0.01, grad[1, :, axis], atol=0.0005)
+
+
+class PassengerTests(unittest.TestCase):
+    def test_passenger_keys(self):
+        from stock_lift import CARRY, DROP, KEYS, LIFT, pose
+
+        self.assertEqual(KEYS[LIFT], KEYS[DROP][::-1])
+        self.assertEqual(KEYS[LIFT][-1:], KEYS[CARRY])
+        rotations = [pose(i)[1] for i in KEYS[LIFT]]
+        for r in rotations:
+            np.testing.assert_allclose(r.T @ r, np.eye(3), atol=1e-8)
+            self.assertAlmostEqual(np.linalg.det(r), 1.0)
+        for left, right in itertools.pairwise(rotations):
+            self.assertGreater(np.trace(left.T @ right), 1)
+
+    def test_select_whole_clip(self):
+        from spatial_bank import improvement
+
+        values = np.zeros((3, 16, 9))
+        values[:, :, :3] = [60, 30, 10]
+        new = values.copy()
+        new[:, :, 0] += 10
+        new[:, :, 1] -= 10
+        self.assertTrue(improvement(values, new))
+        new[0, :, 0] = 40
+        self.assertFalse(improvement(values, new))

@@ -20,7 +20,7 @@ from reconstruct_score import _reference, _rendered
 from spatial_pilot import BANK, CLIPS
 
 
-def review(root, prior, out):
+def review(root, prior, out, *, whole_bank=False):
 
     bank = BANK
 
@@ -31,7 +31,9 @@ def review(root, prior, out):
     apply = transform(params, read(prior, bank, "surface")["lighting"]["lut"])
     shadow = json.loads((root / "profiles" / (bank + ".json")).read_bytes())["shadow"]
     coeff = json.loads((root / "edge" / (bank + ".json")).read_bytes())["coeff"]
-    new, _ = subset(dest, tuple(actions))
+    new, _ = subset(dest, ("",) if whole_bank else tuple(actions))
+    if whole_bank:
+        actions = {a.name for a in new.a.animations} - {"WaitingHidden"}
     f = Fast(bank, height(bank), 1, model=new, style=STYLES[params["style"]])
     verdict = rejected(bank, src, dest)
     print(bank, "guard", verdict, flush=True)
@@ -72,7 +74,7 @@ def review(root, prior, out):
                         compare(refp, pic, u - ref[2], v - ref[3]),
                         compare(refp, packed(rgb, mask), x - ref[2], y - ref[3]),
                     )
-                    if k == n // 2 or k == 0 or k == n - 1:
+                    if not whole_bank and k in (0, n // 2, n - 1):
                         yy, xx = np.nonzero(mask)
                         sy, sx = yy + int(y - ref[3]), xx + int(x - ref[2])
                         valid = (
@@ -143,6 +145,8 @@ def review(root, prior, out):
         (out / "summary.json").write_text(json.dumps(summary, indent=2))
         np.savez(out / "scores.npz", **allscores)
 
+        if whole_bank:
+            return
         train = [s[2:] for s in samples if s[0] in color.TRAIN and s[1] % 4]
         coeff = color.fit(train)
         results = {}
@@ -179,5 +183,6 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--root", type=Path, default=Path("../phase2"))
     parser.add_argument("--prior", type=Path, default=Path("../inverse"))
+    parser.add_argument("--whole-bank", action="store_true")
     args = parser.parse_args()
-    review(args.root, args.prior, args.out)
+    review(args.root, args.prior, args.out, whole_bank=args.whole_bank)

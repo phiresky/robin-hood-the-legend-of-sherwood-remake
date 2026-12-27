@@ -166,3 +166,42 @@ frames. Its `color.json` rows list overlap pixels, prior and trial mean absolute
 errors, and prior and trial contrast errors for the other actions on every
 fourth heading. The proposed color correction remains outside the GLB and
 the main pose scores.
+
+### Crossbowman mesh, grip and bank experiments
+
+Run these commands from the same campaign workspace after the full GPU
+pilot. Use fresh scratch directories. A rejected mesh trial writes a report
+only. Check the report before passing its model to the next step.
+
+```sh
+bank=Crossbowman00.glb
+python "$tools/spatial_mesh.py" "$work/full/$bank" "$work/surface"
+python "$tools/stock_fit.py" "$work/surface/$bank" "$work/coupled"
+python "$tools/spatial_review.py" "$work/coupled" --whole-bank
+python "$tools/spatial_bank.py" "$work/coupled/$bank" "$work/trial"
+python "$tools/spatial_review.py" "$work/trial" --whole-bank
+python "$tools/spatial_bank.py" "$work/coupled/$bank" "$work/accepted" --select "$work/trial"
+python "$tools/stock_lift.py" "$work/accepted/$bank" "$work/passenger"
+python "$tools/spatial_review.py" "$work/passenger" --whole-bank
+```
+
+Set `work` to the pilot output directory. Whole-bank review replaces the
+summary and scores in its input directory. It measures the full set of
+eligible clips at all sixteen headings and produces enlarged facing-8 sheets.
+Check `guard.json` against the installed model and `selection.json` for
+unchanged clips before using an export. No command installs a model.
+
+The mesh solver takes a median of regularized spline fits from shuffled
+batches, then checks triangle orientation, distortion and silhouette change
+on separate actions. Run `crown_fit.py` or `prod_fit.py` with an input GLB and
+a separate directory for optional helmet or bow thickness sweeps. Inspect
+thin limbs carefully because reducing their visibility can improve overall
+silhouette scores.
+
+The stock solver uses cool highlights on sleeves and warm wood as soft
+position cues. Set `--strength 0` for the silhouette control. Each iteration
+keeps both wrists close to their original locations in weapon space.
+The bank pass preserves pilot tracks, checks individual key losses and
+rechecks motion after assembling the selected clips. The passenger pass
+uses a single right-hand grip and the same three weapon transforms across
+the lift, carry and reversed drop.
