@@ -212,7 +212,9 @@ def _recolor(actor, correction):
     delta[pad] = delta[tuple(indices[:, pad])]
     # Apply low frequency gains to the full resolution texture, preserving
     # grain, stitching, facial features and other unresolved detail.
-    field = Image.fromarray(np.uint8(np.rint(128 + delta * 240))).resize(
+    # Saturate experimental gain values before quantizing. Wrapping a
+    # highlight to zero would darken the very pixels it should brighten.
+    field = Image.fromarray(np.uint8(np.rint(128 + delta * 240).clip(0, 255))).resize(
         pic.size, Image.Resampling.BILINEAR
     )
     gain = np.exp((np.arange(256, dtype="f") - 128) / 240)
