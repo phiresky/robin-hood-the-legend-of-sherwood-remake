@@ -219,6 +219,26 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    # During the rise the left hand pushes against the ground, then
+    # travels towards the stock and catches it on the sixth pose.
+    if (
+        name == "Crossbow"
+        and bank.startswith("Crossbowman")
+        and len(shown) == {"StandingUp": 7, "StandingUpBow": 9}.get(action)
+    ):
+        def rising(active, distances):
+            return (
+                active.all()
+                and np.all(distances[:, 0] <= 2)
+                and np.all(distances[:4, 1] >= 12)
+                and 5 <= distances[4, 1] <= 14
+                and np.all(distances[5:, 1] <= 2)
+            )
+
+        if rising(shown, after):
+            failed[:5, 1] = False
+        elif rising(visible, gap):
+            return "Crossbow support hand lost the stand-up release or regrip"
     # Forward falls keep the trigger hand on the stock, while the
     # supporting hand comes free for the last three keys. Preserve the
     # repaired contact pattern even if both hands approach the weapon.

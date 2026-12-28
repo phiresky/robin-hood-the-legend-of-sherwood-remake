@@ -12,6 +12,37 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_ground_support_before_crossbow_regrip(self):
+        from pixel_guard import _contact
+        from stock_rise import LENGTHS
+
+        for action, n in LENGTHS.items():
+            live = np.ones(n, bool)
+            tips = np.zeros((n, 2, 3))
+            start = np.arange(n - 1)
+
+            def check(before, after, name=action):
+                return _contact(
+                    "Crossbowman00",
+                    "Crossbow",
+                    (live, before, ~live, tips),
+                    (live, after, ~live, tips),
+                    start,
+                    start + 1,
+                    np.ones(len(start)),
+                    action=name,
+                )
+
+            old = np.ones((n, 2))
+            new = old.copy()
+            new[:5, 1] = [20, 26, 25, 23, 10]
+            self.assertIsNone(check(old, new))
+            self.assertTrue(check(old, new, "WalkingUpright"))
+            for i, j, error in [(3, 1, 1), (4, 1, 20), (5, 1, 4), (0, 0, 3)]:
+                gap = new.copy()
+                gap[i, j] = error
+                self.assertTrue(check(new, gap))
+
     def test_curl_jacobian_and_wrist_tangent(self):
         from stock_hands import START, curl
 
