@@ -985,7 +985,9 @@ python "$tools/forest_recovery.py" "$f/native/RobinHood.glb" "$f/recovery/RobinH
 python "$tools/spatial_review.py" "$f/recovery" --bank RobinHood --whole-bank --paired
 python "$tools/forest_finish.py" "$f/recovery/RobinHood.glb" "$f/finish/RobinHood.glb"
 python "$tools/forest_sling.py" "$f/finish/RobinHood.glb" "$f/sling/RobinHood.glb"
-python "$tools/forest_playback.py" "$f/sling/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/forest_archery.py" "$f/sling/RobinHood.glb" "$f/archery/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/forest_playback.py" "$f/archery/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/forest_contacts.py" "$f/playback/RobinHood.glb" --samples 3
 python "$tools/spatial_review.py" "$f/final" --bank RobinHood --whole-bank --paired
 ```
 
@@ -1004,10 +1006,21 @@ and penalizes intersections with the body and quiver. Playback reconnects
 both string segments to the bow tips between keys. Check both strafes in
 slow motion where the left shoulder rises and the right thigh approaches
 the lower string. Other staff actions still lack a stowed bow. Skip the
-sling step and pass the finish model to playback to compare them without
+sling step and pass the finish model to archery to compare them without
 the change in equipment visibility.
 
 Run `python "$tools/sling_clearance.py" "$f/playback/RobinHood.glb" --samples 2`
 after including the sling. This checks every exported pose plus the midpoint
 between each pair, including string connectivity and triangle intersections
 against the body, staff and quiver.
+
+The archery pass covers level and high aim, both shots and the transitions
+between the two elevations. It checks all sixteen source images before
+sharing poses. The hand and arrow coordinates in `forest_archery.ANCHORS`
+are specific to this rig. Refit those coordinates after changing the
+glove shape. The drawing fingers follow the nock between keys, while
+the supporting hand stays on the grip. During release the arrow moves
+forward until the game takes over on the second pose. Inspect both
+the arrow's path over the glove and the lower string by the forearm.
+Use the native file for sprite baking and the playback file for real-time
+inspection. The contact checker expects the added playback samples.

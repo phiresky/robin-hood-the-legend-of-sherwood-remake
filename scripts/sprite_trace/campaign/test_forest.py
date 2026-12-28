@@ -7,7 +7,9 @@ from types import SimpleNamespace
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from forest_archery import FLIGHT, HIGH, LEVEL, LOWER, RAISE, SHOT, release, source
 from forest_balance import anchor_idle, balance
+from forest_contacts import forward_motion
 from forest_finish import reshape
 from forest_playback import run, separation
 from forest_recovery import blend, limit
@@ -17,6 +19,34 @@ from halberd_hands import weights
 from halberd_playback import scale_bank, weapon
 from sling_clearance import intersects
 from town_color import fit_texture
+
+
+class ForestArchery(unittest.TestCase):
+    def test_raise_lower_and_release_share_the_draw(self):
+        self.assertEqual(source(SHOT, 0), (LEVEL, 0))
+        self.assertEqual(source(SHOT + "Up", 0), (HIGH, 0))
+        for k in range(3):
+            self.assertEqual(source(RAISE, k), source(LOWER, 2 - k))
+        self.assertEqual(source(SHOT + "Up", 1), (SHOT + "Up", 1))
+
+    def test_release_moves_hidden_endpoint_forward(self):
+        rot = Rotation.from_euler("x", [[90.0], [0.0], [0.0]], degrees=True).as_quat()
+        pos = np.array([[1.0, 2.0, 3.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
+        tr = {
+            ("ExtractionArrow", "translation"): pos,
+            ("ExtractionArrow", "rotation"): rot,
+        }
+        release(tr, 2.0)
+        np.testing.assert_allclose(pos[1], [1.0, 2.0, 3.0 + FLIGHT / 2])
+        np.testing.assert_array_equal(pos[1], pos[2])
+        np.testing.assert_array_equal(rot[0], rot[1])
+
+    def test_reject_backtracking_before_hiding(self):
+        axis = np.array([0.0, 0.0, 1.0])
+        shown = np.array([True, True, True, False])
+        forward_motion(np.outer([0, 5, 10, 0], axis), axis, shown)
+        with self.assertRaisesRegex(ValueError, "reversed"):
+            forward_motion(np.outer([0, 5, 4, 0], axis), axis, shown)
 
 
 class ForestSling(unittest.TestCase):

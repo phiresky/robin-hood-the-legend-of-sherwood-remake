@@ -42,6 +42,9 @@ def collect(a, px, steps, tol):
     by_clip = {}
     groups = []
     for c in a.a.animations:
+        # During archery the fingers close on the bow while the staff stays packed.
+        if prop == "Staff" and "Bow" in c.name:
+            continue
         tr = tracks_for(a, c)
         if not any((s + "Curl1", "rotation") in tr for s in SIDES):
             continue
@@ -348,6 +351,8 @@ def check(src, dst, samples=8):
     prop = weapon(a)
     report = []
     for c, orig, idx, tr, w in checked_samples(a, b, px, samples):
+        if prop == "Staff" and "Bow" in c.name:
+            continue
         if pull_distances(a, c, orig, px) is not None:
             start, stop = (5, 8) if prop == "Sword" else (3, 5)
             span = slice(idx[start] * samples, idx[stop] * samples + 1)

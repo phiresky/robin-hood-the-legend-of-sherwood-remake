@@ -1,0 +1,103 @@
+"""Check both forest shots and their aiming transitions after export."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+from carryfit import subset
+from forest_archery import ACTIONS, REST, SHOT
+from halberd import prop_scale
+from repair_cast import tracks_for
+from sling_clearance import intersects, prop
+from stock_playback import sample_tracks, world_matrices
+
+
+def forward_motion(tip, axis, shown):
+    """The last visible segment must not turn back toward the bow."""
+    if not shown[0] or shown[-1] or np.any(shown[1:] & ~shown[:-1]):
+        raise ValueError("Invalid arrow visibility during release")
+    if np.any(np.diff(tip[shown] @ axis) <= 0):
+        raise ValueError("Arrow reversed or stalled during release")
+
+
+def check(src, samples=2):
+    if samples < 1:
+        raise ValueError("Expected positive sample count")
+    a, _ = subset(src, tuple(ACTIONS))
+    px = prop_scale(a, src.stem)
+    finger = np.isin(
+        a.j,
+        [
+            i
+            for i, j in enumerate(a.ids)
+            if (a.nodes[j].name or "").startswith("RightCurl")
+            or a.nodes[j].name == "RightHand"
+        ],
+    )
+    ids = (finger * a.w).sum(1) > 0.55
+    clips = {c.name: c for c in a.a.animations}
+    count = 0
+    worst = np.zeros(6)
+    for name in sorted(ACTIONS):
+        c = clips[name]
+        tr = tracks_for(a, c)
+        w = world_matrices(a, sample_tracks(a, c, tr, samples))[:-1]
+        if name.startswith(SHOT):
+            if c.extras["actionDone"] != 1:
+                raise ValueError(f"{name} release event moved")
+            A = w[:, a.names["ExtractionArrow"]]
+            forward_motion(
+                A[:, :3, 3], A[0, :3, 1], np.linalg.norm(A[:, :3, 1], axis=1) > 0.01
+            )
+        for k, m in enumerate(w):
+            errors = np.zeros(6)
+            skin = a.skin(m) * px
+            B = m[a.names["Bow"]]
+            grip = B[:3, 3] * px
+            errors[0] = np.linalg.norm(grip - m[a.names["LeftGrasp"], :3, 3] * px)
+            nocks = []
+            for sign, node in ((1, "Top string"), (-1, "Bottom string")):
+                tip = grip + sign * 21.42 * B[:3, 1] - 8.19 * B[:3, 2]
+                mat = m[a.names[node]]
+                errors[1] = max(errors[1], np.linalg.norm(tip - mat[:3, 3] * px))
+                nocks.append(mat[:3, 3] * px + 63 * mat[:3, 1])
+            errors[2] = np.linalg.norm(nocks[0] - nocks[1])
+            if not name.startswith(SHOT) or not k:
+                A = m[a.names["ExtractionArrow"]]
+                tail = A[:3, 3] * px - 0.54 * A[:3, 1] * px
+                errors[3] = np.linalg.norm(nocks[0] - tail)
+                errors[4] = np.linalg.norm(skin[ids] - tail, axis=1).min()
+                shaft = A[:3, 3] * px - tail
+                u = (grip + B[:3, :3] @ REST - tail) @ shaft / max(1e-8, shaft @ shaft)
+                errors[5] = np.linalg.norm(
+                    grip + B[:3, :3] @ REST - tail - np.clip(u, 0, 1) * shaft
+                )
+            if not np.all(errors <= [0.02, 0.02, 0.08, 0.02, 0.65, 0.02]):
+                raise ValueError(f"{name} sample {k} equipment gaps {errors}")
+            worst = np.maximum(worst, errors)
+            for node in ("Bow", "Top string", "Bottom string", "ExtractionArrow"):
+                if not m[a.names[node], :3, :3].any():
+                    continue
+                args = prop(a, m, node, px)
+                axes = m[a.names[node], :3, :3]
+                if intersects(*args, axes, skin, a.faces):
+                    raise ValueError(f"{name} sample {k} body intersects {node}")
+                if node == "ExtractionArrow" and intersects(
+                    *args, axes, *prop(a, m, "Bow", px)
+                ):
+                    raise ValueError(f"{name} sample {k} shaft intersects bow")
+            count += 1
+    return count, worst
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("src", type=Path)
+    p.add_argument("--samples", type=int, default=2)
+    count, worst = check(**vars(p.parse_args()))
+    print(
+        count,
+        "poses, maximum grip, tip, string join, arrow, fingertip and rest errors",
+        worst,
+    )
