@@ -692,3 +692,23 @@ Sum the RGB absolute differences over shared foreground pixels and divide by
 three times their count. A texture-only pass should preserve the silhouette,
 shadow and contact checks. Inspect the individual outliers even when the
 aggregate improves.
+
+### Soldier A passenger shield
+
+From the campaign workspace, seed Little John's pickup from the equipped
+ladder pose. Keep Peasant C's original equipment tracks as the starting
+point for the second pickup.
+
+```sh
+export SPATIAL_EGL=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+s="$work/shield"
+python "$tools/passenger_gear.py" "$s/seed" "Soldier A00"
+python "$tools/spatial_lift.py" "$s/seed/Soldier A00/Soldier A00.glb" \
+  "$s/lifts" --iterations 28 --shield
+```
+
+The shield pass fits all 16 directions with a rigid board. It penalizes
+the head and left arm crossing the board, then reuses verified pickup
+keys for carry and drop. Review the paired images and `guard.json`. Check
+Peasant C's side view at facing 4 and shield face at facing 12. The
+carrier hides different parts of the passenger in each view.
