@@ -79,8 +79,11 @@ def _snapshot(path, bank, bow_checks=None):
         if name == "Crossbow" and "RightGrasp" in names and "LeftGrasp" in names:
             contact = xyz[:, [names["RightGrasp"], names["LeftGrasp"]]]
         heater = name == "Shield" and bank.startswith("Soldier A")
-        finger_grip = heater or name in ("Pole", "Sword") or (
-            name == "ExtractionArrow" and bank.startswith("Soldier B")
+        finger_grip = (
+            heater
+            or (bank.startswith("Archer") and name in ("Bow", "ExtractionArrow"))
+            or name in ("Pole", "Sword")
+            or (name == "ExtractionArrow" and bank.startswith("Soldier B"))
         )
         if finger_grip and "RightCurl1" in names and "LeftCurl1" in names:
             # The grip center only describes a closed hand. On release the

@@ -24,6 +24,47 @@ for name, rev, suffix in [
     SOURCES[rev] = SOURCES[name][::-1]
 
 
+def arrow_rest(name, t, names):
+    """Rest offset in bow coordinates, in sprite pixels.
+
+    Clear the knuckles on the way in, then lower the arrow alongside the
+    riser. Earlier open-palm exports used the bow origin as the rest.
+    """
+    if "LeftCurl1" not in names:
+        return np.zeros(3)
+    lift = 0.0
+    if name == LOAD:
+        lift = np.clip(4 - t, 0, 1)
+    elif name == UNLOAD:
+        lift = np.clip(t, 0, 1)
+    return np.array([1.32 + 1.03 * lift, 2.2 + lift, 0.0])
+
+
+def palm_positions(world, names, side, *, opening=False):
+    """Use the actual handle center only while the fingers are closed."""
+    wrist = world[..., names[side + "Hand"], :3, 3]
+    arm = wrist - world[..., names[side + "ForeArm"], :3, 3]
+    estimate = wrist + 0.05 * arm / np.linalg.norm(arm, axis=-1, keepdims=True).clip(
+        1e-8
+    )
+    if side + "Curl1" not in names:
+        return estimate
+    hand = world[..., names[side + "Hand"], :3, :3]
+    finger = world[..., names[side + "Curl1"], :3, :3]
+    trace = np.trace(np.linalg.solve(hand, finger), axis1=-2, axis2=-1)
+    if opening:
+        # The nock stays with the fingertips as they uncurl on unloading.
+        # Blend toward the extended palm across the full 67 degree bend.
+        curl = np.clip((3 - trace) / (2 - 2 * np.cos(np.deg2rad(67))), 0, 1)
+        return estimate + curl[..., None] * (
+            world[..., names[side + "Grasp"], :3, 3] - estimate
+        )
+    closed = trace < 1 + 2 * np.cos(0.45)
+    return np.where(
+        closed[..., None], world[..., names[side + "Grasp"], :3, 3], estimate
+    )
+
+
 def contacts(name, event, world, names, px):
     """Check moving string tips, release timing and both hands in world space."""
     if len(world) != len(SOURCES[name]):
@@ -38,9 +79,7 @@ def contacts(name, event, world, names, px):
         return world[:, names[node], :3, 3] * px
 
     def palm(side):
-        wrist = position(side + "Hand")
-        v = wrist - position(side + "ForeArm")
-        return wrist + (0.05 * px) * v / np.maximum(distance(v)[:, None], 1e-8)
+        return palm_positions(world, names, side) * px
 
     def axes(node):
         return world[:, names[node], :3, :3] * px
@@ -68,7 +107,7 @@ def contacts(name, event, world, names, px):
         return "arrow visibility or length"
     if not np.all(distance(palm("Right") - arrow)[visible] < 0.5):
         return "arrow left the draw hand"
-    delta = grip - arrow
+    delta = grip + v @ arrow_rest(name, 0 if name == UNLOAD else 4, names) / px - arrow
     axis = shaft[:, :, 1] * 1.841
     t = np.clip((axis * delta).sum(1) / np.maximum(distance(axis) ** 2, 1e-8), 0, 1)
     if not np.all(distance(delta - t[:, None] * axis)[nocked] < 0.4):
@@ -120,8 +159,7 @@ def running_contacts(name, world, names, px):
     for i, d in enumerate(holds):
         if d is None:
             continue
-        wr, fore = world[i, [names["LeftHand"], names["LeftForeArm"]], :3, 3]
-        palm = wr + 0.05 * (wr - fore) / np.linalg.norm(wr - fore)
+        palm = palm_positions(world[i], names, "Left")
         gap = (palm - bow[i, :3, 3]) * px - bow[i, :3, :3] @ offset(d)
         if not np.linalg.norm(gap) < 0.5:
             return f"bow slipped from hand at {i}"
@@ -191,14 +229,7 @@ def lookout_contacts(name, world, names, px):
         if not np.all(np.linalg.norm(actual - target, axis=1) < tol):
             return "bow left the traced carry position"
     for j, side in enumerate(("Right", "Left")):
-        wrist = world[:, names[side + "Hand"], :3, 3]
-        axis = wrist - world[:, names[side + "ForeArm"], :3, 3]
-        hand = (
-            wrist
-            + 0.05
-            * axis
-            / np.maximum(np.linalg.norm(axis, axis=1, keepdims=True), 1e-8)
-        ) * px
+        hand = palm_positions(world, names, side) * px
         if not np.all(np.linalg.norm(hand - LOOK_HANDS[keys, j], axis=1) < 2.5):
             return side + " hand missed the lookout pose"
     return string_contacts(world, names, px, bow)

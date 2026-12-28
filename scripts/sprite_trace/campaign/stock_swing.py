@@ -75,6 +75,18 @@ def grip(
     ids = [a.names[j] for j in joints]
     scale = np.array([0.18] + [0.34, 0.25, 0.23, 0.27] * 2)
     keys = [(j, "rotation") for j in joints] + [(weapon, "rotation")]
+    # A closed glove follows wrist roll. An open palm extends along the
+    # forearm, independent of the wrist's rotation.
+    markers = np.array(
+        [
+            wrist_extension is None
+            or (
+                (s + "Curl1", "rotation") in tr
+                and R.from_quat(tr[s + "Curl1", "rotation"][i]).magnitude() > 0.45
+            )
+            for s in sides
+        ]
+    )
     rest = R.from_quat([tr[key][i] for key in keys])
     keypos = (weapon, "translation")
     origin = tr[keypos][i].copy() * px
@@ -93,6 +105,8 @@ def grip(
                 wrists
                 + wrist_extension * axis / np.linalg.norm(axis, axis=1, keepdims=True)
             ) * px
+            for j in np.flatnonzero(markers):
+                grasp[j] = w[a.names[sides[j] + "Grasp"], :3, 3] * px
         goal = pos + np.asarray(offsets)[:, None] * D[:, 2] if palms is None else palms
         diff = (goal - grasp).ravel()
         axis = w[ids, :3, :3].transpose(0, 2, 1).copy()
@@ -102,7 +116,7 @@ def grip(
         J = np.cross(axis[None], (grasp[:, None] - w[ids, :3, 3] * px)[:, :, None, :])
         if wrist_extension is not None:
             # This palm estimate follows the forearm, independent of wrist roll.
-            J[:, [4, 8]] = 0
+            J[:, np.array([4, 8])[~markers]] = 0
         J[1, 1:5] = 0
         J[0, 5:9] = 0
         mat = J.transpose(0, 3, 1, 2).reshape(6, -1)

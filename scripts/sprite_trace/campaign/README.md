@@ -794,3 +794,26 @@ python "$tools/archer_clearance.py" --pack "$a/equipped" "$a/play-gestures/Arche
 Check every uniform's `guard.json` and compare the three changed clips
 against the previous scores. The smooth export checks the shaft and bottle
 against the same palm positions between the original frames.
+
+### Archer quiver, fingers and release
+
+Start from the gesture pass before adding the bottle. Keep the six
+texture donors from the uniform pass. The body and quiver fits use the
+same input pose so a quiver adjustment cannot pull the shoulders with
+it. Leave partially hidden quivers with the body fit.
+
+```sh
+mkdir -p "$a/balanced" "$a/hands"
+python "$tools/archer_balance.py" "$a/gestures/Archer00.glb" "$a/balanced/Archer00.glb"
+python "$tools/archer_fingers.py" "$a/balanced/Archer00.glb" "$a/hands/Archer00.glb"
+python "$tools/uniform_review.py" "$a/hands/Archer00.glb" "$a/grips" --paired --shared-camera \
+  --texture-source "$a/native" --ale-bottle
+python "$tools/archer_clearance.py" --pack "$a/grips" "$a/play-grips/Archer.glb"
+```
+
+Check the aiming pose from both sides. The shaft should run over the
+knuckles beside the bow. Watch the draw hand open during unloading and
+the bow hand drop after the leaning shot. The export checks the arrow
+mesh against the bow and support glove between keys. It checks the draw
+hand against the nock separately because the fingers touch the string.
+The firing event stays on key 1 for all three shot directions.

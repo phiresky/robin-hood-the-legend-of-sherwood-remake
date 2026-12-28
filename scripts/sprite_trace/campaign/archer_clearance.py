@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from archer_draw import palm
+from archer_contacts import palm_positions
 from archer_grip import check_grip, close_grip
 from archer_playback import CLIPS, check, export
 from carryfit import subset
@@ -16,7 +16,6 @@ from precision_feet import world
 from reconstruct_bow import _axes, _put
 from repair_cast import refit, save, tracks_for
 from stock_playback import (
-    bottle_contact,
     check_bottle,
     checked_samples,
     follow_bottle,
@@ -34,7 +33,8 @@ axes = np.c_[axes, -axes]
 
 
 def adjust(a, tr, k, px, d):
-    palms = np.array([palm(a, tr, k, s) * px for s in ("Right", "Left")])
+    w = world(a, tr, k)
+    palms = np.array([palm_positions(w, a.names, s) * px for s in ("Right", "Left")])
     weight = 0.5
     if ("ExtractionArrow", "scale") in tr and tr["ExtractionArrow", "scale"][k].any():
         origin = tr["ExtractionArrow", "translation"][k] * px
@@ -107,13 +107,22 @@ def extraction_gap(a, w, px):
     arrow = w[:, a.names["ExtractionArrow"]]
     axis = arrow[:, :3, 1]
     direction = axis / np.linalg.norm(axis, axis=1, keepdims=True).clip(1e-8)
-    return (arrow[:, :3, 3] - bottle_contact(a, w, "RightHand")) * px - 7 * direction
+    return (arrow[:, :3, 3] - palm_positions(w, a.names, "Right")) * px - 7 * direction
 
 
 def fitted_pull(c, a, w, px, keys):
-    if c.name not in {"ExtractingArrowSword", "ExtractingArrowUpright"}:
+    if c.name not in {
+        "ExtractingArrowSword",
+        "ExtractingArrowUpright",
+        "ExtractingArrowBow",
+    }:
         return False
-    return np.linalg.norm(extraction_gap(a, w[keys], px), axis=1).max() < 0.05
+    gap = np.linalg.norm(extraction_gap(a, w[keys], px), axis=1).max()
+    if "RightCurl1" in a.names:
+        if gap > 0.15:
+            raise ValueError(f"{c.name}: missed extraction grip by {gap:.3f}px")
+        return True
+    return gap < 0.05
 
 
 def smooth(intermediate, dst):

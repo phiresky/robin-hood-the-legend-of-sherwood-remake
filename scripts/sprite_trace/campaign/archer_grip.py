@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-from archer_contacts import offset
+from archer_contacts import offset, palm_positions
 from stock_swing import grip
 
 # Sample both curved limbs to recover the grip distance along the bow.
@@ -13,9 +13,7 @@ tree = cKDTree([offset(d) for d in coords])
 
 def local(w, names, px):
     def palm(side):
-        wr = w[:, names[side + "Hand"], :3, 3]
-        arm = wr - w[:, names[side + "ForeArm"], :3, 3]
-        return wr + 0.05 * arm / np.linalg.norm(arm, axis=1, keepdims=True)
+        return palm_positions(w, names, side)
 
     u = np.stack([palm("Right"), palm("Left")], axis=1)
     bow = w[:, names["Bow"]]

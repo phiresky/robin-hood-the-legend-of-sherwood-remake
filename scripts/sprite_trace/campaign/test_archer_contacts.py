@@ -14,16 +14,73 @@ from archer_contacts import (
     SOURCES,
     START,
     UNLOAD,
+    arrow_rest,
     contacts,
     lookout_contacts,
     offset,
+    palm_positions,
     running_contacts,
 )
 from archer_grip import check_grip
+from archer_playback import delay_recoil
 from stock_playback import bottle_contact, check_bottle
 
 
 class ArcherContacts(unittest.TestCase):
+    def test_marker_only_follows_closed_hand(self):
+        names = {"LeftHand": 0, "LeftForeArm": 1, "LeftGrasp": 2, "LeftCurl1": 3}
+        w = np.tile(np.eye(4), (2, 4, 1, 1))
+        w[:, 0, 0, 3] = 1
+        w[:, 2, 0, 3] = 1.08
+        w[1, 3, :2, :2] = [[0, -1], [1, 0]]
+        palms = palm_positions(w, names, "Left")
+        np.testing.assert_allclose(palms[:, 0], [1.05, 1.08])
+        np.testing.assert_allclose(palm_positions(w[1], names, "Left"), palms[1])
+
+    def test_nock_moves_continuously_as_the_hand_opens(self):
+        names = {"RightHand": 0, "RightForeArm": 1, "RightGrasp": 2, "RightCurl1": 3}
+        w = np.tile(np.eye(4), (65, 4, 1, 1))
+        w[:, 0, 0, 3] = 1
+        w[:, 2, 0, 3] = 1.15
+        t = np.deg2rad(np.linspace(67, 0, len(w)))
+        w[:, 3, 0, 0] = w[:, 3, 1, 1] = np.cos(t)
+        w[:, 3, 0, 1] = -np.sin(t)
+        w[:, 3, 1, 0] = np.sin(t)
+        x = palm_positions(w, names, "Right", opening=True)[:, 0]
+        np.testing.assert_allclose(x[[0, -1]], [1.15, 1.05])
+        self.assertLess(np.abs(np.diff(x)).max(), 0.004)
+
+    def test_arrow_clears_the_glove_before_settling(self):
+        names = {"LeftCurl1": 0}
+        rest = arrow_rest(SHOT, 0, names)
+        self.assertTrue(np.all(rest[:2] > 0))
+        self.assertTrue(np.all(arrow_rest(LOAD, 3, names)[:2] > rest[:2]))
+        np.testing.assert_allclose(
+            arrow_rest(LOAD, 3.75, names), arrow_rest(UNLOAD, 0.25, names)
+        )
+        np.testing.assert_allclose(arrow_rest(LOAD, 4, names), rest)
+        np.testing.assert_allclose(arrow_rest(SHOT, 0, {}), np.zeros(3))
+
+    def test_leaning_recoil_leaves_projectile_and_keys_alone(self):
+        shaft = np.arange(15, dtype=float).reshape(5, 3)
+        body = shaft.copy()
+        q = np.tile([0.0, 0.0, 0.0, 1.0], (5, 1))
+        q[4] = [0, 0, 1, 0]
+        delay_recoil(
+            {
+                ("Arrow", "translation"): shaft,
+                ("Hips", "translation"): body,
+                ("LeftArm", "rotation"): q,
+            },
+            4,
+        )
+        np.testing.assert_allclose(shaft.ravel(), np.arange(15))
+        np.testing.assert_allclose(body[[0, 4]], shaft[[0, 4]])
+        self.assertLess(body[2, 0], shaft[2, 0])
+        np.testing.assert_allclose(np.linalg.norm(q, axis=1), 1)
+        self.assertGreater(q[2, 2], 0)
+        np.testing.assert_allclose(q[4], [0, 0, 1, 0])
+
     def test_arrow_hold_uses_palm_and_normalized_shaft(self):
         a = SimpleNamespace(
             names={"ExtractionArrow": 0, "RightForeArm": 1, "RightHand": 2}
@@ -37,6 +94,25 @@ class ArcherContacts(unittest.TestCase):
         self.assertTrue(fitted_pull(c, a, w, 28, np.arange(3)))
         w[1, 0, 0, 3] += 0.1
         self.assertFalse(fitted_pull(c, a, w, 28, np.arange(3)))
+
+    def test_curled_extraction_hand_must_be_on_the_shaft(self):
+        a = SimpleNamespace(
+            names={
+                "ExtractionArrow": 0,
+                "RightForeArm": 1,
+                "RightHand": 2,
+                "RightGrasp": 3,
+                "RightCurl1": 4,
+            }
+        )
+        c = SimpleNamespace(name="ExtractingArrowBow")
+        w = np.tile(np.eye(4), (3, 5, 1, 1))
+        w[:, 4, :2, :2] = [[0, -1], [1, 0]]
+        w[:, 0, 1, 3] = 0.25
+        self.assertTrue(fitted_pull(c, a, w, 28, np.arange(3)))
+        w[1, 3, 2, 3] = 0.02
+        with self.assertRaisesRegex(ValueError, "missed extraction grip"):
+            fitted_pull(c, a, w, 28, np.arange(3))
 
     def test_pickup_requires_visible_bottle_at_right_palm(self):
         a = SimpleNamespace(names={"RightForeArm": 0, "RightHand": 1})
