@@ -50,7 +50,25 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
     return fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off)
 
 
-def fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off, *, board=None):
+def fit_grip(
+    a,
+    world,
+    edges,
+    bind,
+    px,
+    side,
+    spear,
+    held,
+    O,
+    D,
+    off,
+    *,
+    board=None,
+    palm_offset=None,
+    lock_axis=False,
+    speed_limit=6.2,
+    speed_weight=32,
+):
     """Solve a complete arm chain against a handle in native pixel coordinates."""
     arm, elbow, hand = [a.names[side + k] for k in ("Arm", "ForeArm", "Hand")]
     U, E, W = [world[:, j, :3, 3] * px for j in (arm, elbow, hand)]
@@ -67,7 +85,9 @@ def fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off, *, board=N
     local = R.copy()
     local[:, 1:] = R[:, :-1].transpose(0, 1, 3, 2) @ R[:, 1:]
     hand_base = np.linalg.inv(bind[hand, :3, :3])
-    palm = hand_base @ grip_center(side, spear)
+    palm = hand_base @ (
+        grip_center(side, spear) if palm_offset is None else palm_offset
+    )
     along = hand_base @ frame(side)[:, 2]
     targets = O + D * off
 
@@ -112,7 +132,7 @@ def fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off, *, board=N
     def speeds(rotation):
         return (rotation[A] - rotation[B]).square().sum((2, 3))
 
-    before = speeds(local0).clamp(min=2.7, max=6.2)
+    before = speeds(local0).clamp(min=2.7, max=speed_limit)
 
     lower, upper = off - 0.3, off + 0.3
 
@@ -143,7 +163,7 @@ def fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off, *, board=N
         cost = (
             contact * sq(miss[ids])
             + 0.24 * sq(slide[ids])
-            + 35 * sq((h @ axis - dirs)[ids])
+            + (35 + 2 * contact if lock_axis else 35) * sq((h @ axis - dirs)[ids])
         )
         axial = ((w + (h @ center[:, :, None]).squeeze(-1) - tensor(O)) * dirs).sum(1)
         cost += contact * (
@@ -158,7 +178,7 @@ def fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off, *, board=N
         )
         cost += 0.75 * sq(T[A] - T[B]) + 0.18 * sq(T - torch.eye(3))
         cost += 0.25 * sq((w - w0)[A] - (w - w0)[B])
-        cost += 32 * sq(torch.relu(speeds(local0 @ T) - before))
+        cost += speed_weight * sq(torch.relu(speeds(local0 @ T) - before))
         cost += 12 * sq(torch.relu(travel(w) - limit))
         cost += 650 * sq(torch.relu(0.984 - ((h @ axis) * dirs).sum(1)[ids]))
         if board is not None:
@@ -171,7 +191,10 @@ def fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off, *, board=N
     x = np.tile([0.0, 0.0, 0.0, 1.0], len(ids) * 4)
     # Start with a soft constraint so the elbow can swivel before locking
     # the palm to the hilt. Each hand has a separate axial range.
-    for contact in (2.0, 48.0, 320.0, 1800.0):
+    stages = (2.0, 48.0, 320.0, 1800.0)
+    if lock_axis:
+        stages += (7200.0,)
+    for contact in stages:
         res = minimize(
             loss,
             x,

@@ -123,6 +123,7 @@ def _snapshot(path, bank, bow_checks=None, town=None):
         heater = name == "Shield" and bank.startswith("Soldier A")
         finger_grip = (
             heater
+            or (bank == "RobinHood" and name == "Staff")
             or (bank.startswith("Archer") and name in ("Bow", "ExtractionArrow"))
             or name in ("Pole", "Sword")
             or (name == "ExtractionArrow" and bank.startswith("Soldier B"))

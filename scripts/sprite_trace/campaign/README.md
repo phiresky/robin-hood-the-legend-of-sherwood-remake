@@ -943,3 +943,19 @@ The second fit keeps the ends of the strides fixed and increases the
 penalty for moving planted toes. The idle pass also preserves both leg
 chains and the hips throughout the clip. Check the idle loop boundary,
 then compare foot height in the walk and run before adjusting the mesh.
+
+Use the scores from the shape review to choose texture observations. The
+staff pass fits separate gloves, holds the hand order through strikes,
+and projects the wrists back onto their grip targets after each body
+correction. Keep the unmodified model as the reference for the final
+motion and contact checks.
+
+```sh
+python "$tools/forest_staff.py" "$f/shape/RobinHood.glb" "$f/staff/RobinHood.glb" ../phase2/models/RobinHood.glb --retexture
+python "$tools/spatial_review.py" "$f/staff" --bank RobinHood --whole-bank --paired
+```
+
+In the overhead block, look for a wider grip as the left hand moves
+down the shaft. Check that the left hand releases in the long jump and
+changes sides when stowing the staff. This pass targets native keys.
+Check interpolated motion separately before publishing a playback GLB.

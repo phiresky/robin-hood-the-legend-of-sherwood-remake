@@ -7,6 +7,7 @@ renderer for pose refinement and CPU PyTorch for grip derivatives.
 
 import argparse
 import itertools
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -116,8 +117,16 @@ def grip_center(side, spear=False):
     return frame(side) @ np.array([0.32 * f, -3.00 if spear else -3.20, 0.95])
 
 
-def rig(a, doc, data, bind, px, spear):
-    layout = SPEAR_BENDS if spear else BENDS
+@dataclass(frozen=True)
+class Palm:
+    """Grip offset in bind space, finger bends in pixels/degrees and lateral pivots."""
+
+    center: np.ndarray
+    bends: tuple
+    lateral: tuple = (-0.95, -0.95, -0.95)
+
+
+def rig(a, doc, data, bind, px, spear, *, palms=None):
     if any(side + "Grasp" in a.names for side in SIDES):
         raise ValueError("This rig already has grip markers")
     skin = doc["skins"][0]
@@ -129,6 +138,14 @@ def rig(a, doc, data, bind, px, spear):
     xyz = a.skin(bind)
     joints = {}
     for side, f in zip(SIDES, [1, -1]):
+        palm = (
+            palms[side]
+            if palms is not None
+            else Palm(grip_center(side, spear), tuple(SPEAR_BENDS if spear else BENDS))
+        )
+        layout = palm.bends
+        if len(layout) != 3 or len(palm.lateral) != 3:
+            raise ValueError("Expected three finger pivots")
         h = a.names[side + "Hand"]
         n = a.ids.index(h)
         root = bind[h]
@@ -139,14 +156,16 @@ def rig(a, doc, data, bind, px, spear):
         nodes.append(
             {
                 "name": side + "Grasp",
-                "translation": (matrix @ grip_center(side, spear)).tolist(),
+                "translation": (matrix @ palm.center).tolist(),
             }
         )
         parent = h
         prev = wrist
         bends = []
         for i, (start, angle) in enumerate(layout):
-            pivot = wrist + frame(side) @ np.array([-0.95 * f, -start, 0]) / px
+            pivot = (
+                wrist + frame(side) @ np.array([palm.lateral[i] * f, -start, 0]) / px
+            )
             child = len(nodes)
             nodes[parent].setdefault("children", []).append(child)
             nodes.append(
@@ -422,7 +441,7 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
     return held, T
 
 
-def articulate(src, dst, *, solver=solve_arm, include_shoulder=False):
+def articulate(src, dst, *, solver=solve_arm, include_shoulder=False, palms=None):
     torch.set_num_threads(1)
     a, doc = subset(src, ("WaitingUpright",))
     bind = a.transforms()
@@ -430,7 +449,7 @@ def articulate(src, dst, *, solver=solve_arm, include_shoulder=False):
     world, spans, edges = batch(src, doc)
     data = bytearray(a.data)
     spear = src.stem == "Guard B00"
-    joints = rig(a, doc, data, bind, px, spear)
+    joints = rig(a, doc, data, bind, px, spear, palms=palms)
     for side in SIDES:
         held, T = solver(a, world, spans, edges, bind, px, side, spear)
         chain = [side + joint for joint in ("Shoulder", "Arm", "ForeArm", "Hand")]
