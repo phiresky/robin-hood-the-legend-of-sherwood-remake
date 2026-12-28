@@ -16,6 +16,7 @@ if __package__:
 from scripts.sprite_trace.campaign import temporal_audit
 from scripts.third_person.actors import Model, animation
 
+import archer_contacts
 import weapon_audit
 
 
@@ -41,7 +42,7 @@ def _links(model, world, names, px):
     return links
 
 
-def _snapshot(path, bank):
+def _snapshot(path, bank, bow_checks=None):
     rows = {r["action"]: r for r in temporal_audit.audit(path)}
     model = Model(path)
     actions = {
@@ -103,6 +104,13 @@ def _snapshot(path, bank):
             visible = np.ones(len(base), bool)
             props[name] = (visible, gaps, ~visible, np.stack((base, end), axis=1))
     inputs = {c["name"]: c["extras"] for c in model.doc["animations"]}
+    if bow_checks is not None and bank.startswith("Archer") and all(
+        node in names for node in ("Bow", "Arrow", "Upper string", "Lower string")
+    ):
+        for name in inputs.keys() & archer_contacts.SOURCES.keys():
+            bow_checks[name] = archer_contacts.contacts(
+                name, inputs[name].get("actionDone"), world[spans[name]], names, px
+            )
     # Keep rotations too. A wrist can flip without moving the wrist joint.
     markers = world[:, model.skin["joints"], :3].copy()
     markers[:, :, :, 3] *= px
@@ -801,9 +809,10 @@ def vault_takeoff(hips, pole, family="Guard A"):
 
 def rejected(bank, src, dest):
     """Return a rejection reason for each unsafe candidate action."""
-    old, spans, metadata, xyz, props, links, hips = _snapshot(Path(src), bank)
+    prior_bow, bow = {}, {}
+    old, spans, metadata, xyz, props, links, hips = _snapshot(Path(src), bank, prior_bow)
     new, ranges, details, points, equipment, attachments, pelvis = _snapshot(
-        Path(dest), bank
+        Path(dest), bank, bow
     )
     if old.keys() != new.keys():
         raise ValueError(f"{bank}: changed action set")
@@ -816,6 +825,10 @@ def rejected(bank, src, dest):
             meta[key] != details[name][key] for key in ("actionId", "loop", "frames")
         ):
             result[name] = "changed timing or action metadata"
+            continue
+        fitted = name in bow and bow[name] is None
+        if name in prior_bow and prior_bow[name] is None and not fitted:
+            result[name] = bow.get(name, "missing bow assembly")
             continue
         reason = _temporal(row, new[name])
         if reason:
@@ -851,6 +864,10 @@ def rejected(bank, src, dest):
                 i = pop.argmax()
                 result[name] = f"hips at {i} {a[i]:.2f} -> {b[i]:.2f}px/tick"
             for child, (visible, offsets) in links.items():
+                # A draw changes the arrow offset relative to the bow. Use
+                # the checked string, grip and shaft constraints in that case.
+                if fitted and child == "Arrow":
+                    continue
                 held = visible[span]
                 if not held.any():
                     continue
@@ -864,6 +881,8 @@ def rejected(bank, src, dest):
                     result[name] = f"{child} disconnected at {lost.argmax()}"
                     break
             for weapon, data in props.items():
+                if fitted and weapon == "Arrow":
+                    continue
                 reference = tuple(v[span] for v in data)
                 if not reference[0].any():
                     continue

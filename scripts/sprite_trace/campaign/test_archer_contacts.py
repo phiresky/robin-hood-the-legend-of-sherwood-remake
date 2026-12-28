@@ -1,0 +1,66 @@
+import unittest
+
+import numpy as np
+
+from archer_contacts import LOAD, SHOT, SOURCES, UNLOAD, contacts
+
+
+class ArcherContacts(unittest.TestCase):
+    def setUp(self):
+        names = (
+            "LeftHand",
+            "LeftForeArm",
+            "RightHand",
+            "RightForeArm",
+            "Bow",
+            "Upper string",
+            "Lower string",
+            "Arrow",
+        )
+        self.ids = {name: i for i, name in enumerate(names)}
+        self.w = np.tile(np.eye(4), (4, len(names), 1, 1))
+        self.w[:, 0, 0, 3] = -0.05
+        self.w[:, 1, 0, 3] = -0.25
+        self.w[:, 2, 2, 3] = -0.75
+        self.w[:, 3, 2, 3] = -0.95
+        self.w[:, 7, 2, 3] = -0.70
+        self.w[0, 7, :3, :3] = [[1, 0, 0], [0, 0, -1], [0, .815 / 1.841, 0]]
+        self.w[1:, 7, :3, :3] = 0
+        rest = -0.129 * 1.78
+        for i, sign in ((5, 1), (6, -1)):
+            self.w[:, i, 1, 3] = sign * 0.356 * 1.78
+            self.w[:, i, 2, 3] = rest
+            self.w[:, i, 1, 1] = -sign * 0.356
+            self.w[0, i, 2, 1] = (-0.70 - rest) / 1.78
+
+    def reason(self):
+        return contacts(SHOT, 1, self.w, self.ids, 32)
+
+    def test_release(self):
+        self.assertIsNone(self.reason())
+        self.assertIsNotNone(contacts(SHOT, 2, self.w, self.ids, 32))
+        self.w[1, 7] = self.w[0, 7]
+        self.assertIn("visibility", self.reason())
+
+    def test_string_and_grip(self):
+        self.w[2, 5, 1, 1] *= 0.95
+        self.assertIn("nock", self.reason())
+        self.w[2, 5, 1, 3] += 0.02
+        self.assertIn("tip", self.reason())
+        self.w[0, 0, 0, 3] += 0.1
+        self.assertIn("palm", self.reason())
+
+    def test_arrow_direction(self):
+        self.w[0, 7, 2, 1] *= -1
+        self.assertIn("rest", self.reason())
+
+    def test_draw_hand(self):
+        self.w[0, 2, 2, 3] -= 0.04
+        self.assertIn("draw hand", self.reason())
+
+    def test_matching_sprites_share_sources(self):
+        self.assertEqual(SOURCES[UNLOAD], [SOURCES[LOAD][k] for k in (6, 3, 2, 1, 0)])
+        for suffix in ("", "Up", "LeaningOut"):
+            self.assertEqual(
+                SOURCES["AimingWithBow" + suffix], SOURCES[SHOT + suffix][:1]
+            )

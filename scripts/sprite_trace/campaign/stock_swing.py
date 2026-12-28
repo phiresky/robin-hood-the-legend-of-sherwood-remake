@@ -58,7 +58,8 @@ def grip(
     stock=(0.036, 0.84),
     *,
     palms=None,
-    weapon="Crossbow"
+    weapon="Crossbow",
+    wrist_extension=None,
 ):
     """Damped least squares with a pose prior. No bone translations change."""
     if weapon != "Crossbow" and palms is None:
@@ -82,7 +83,16 @@ def grip(
         rot = R.from_quat([tr[key][i] for key in keys])
         pos = tr[keypos][i] * px
         D = axes(tr, i) if palms is None else rot.as_matrix()[-1]
-        grasp = w[[a.names[s + "Grasp"] for s in sides], :3, 3] * px
+        if wrist_extension is None:
+            grasp = w[[a.names[s + "Grasp"] for s in sides], :3, 3] * px
+        else:
+            wrists = w[[a.names[s + "Hand"] for s in sides], :3, 3]
+            forearms = w[[a.names[s + "ForeArm"] for s in sides], :3, 3]
+            axis = wrists - forearms
+            grasp = (
+                wrists
+                + wrist_extension * axis / np.linalg.norm(axis, axis=1, keepdims=True)
+            ) * px
         goal = pos + np.asarray(offsets)[:, None] * D[:, 2] if palms is None else palms
         diff = (goal - grasp).ravel()
         axis = w[ids, :3, :3].transpose(0, 2, 1).copy()
@@ -90,6 +100,9 @@ def grip(
         # A local rotation moves a point by the cross product of its
         # world axis and lever arm. The spine affects both palms.
         J = np.cross(axis[None], (grasp[:, None] - w[ids, :3, 3] * px)[:, :, None, :])
+        if wrist_extension is not None:
+            # This palm estimate follows the forearm, independent of wrist roll.
+            J[:, [4, 8]] = 0
         J[1, 1:5] = 0
         J[0, 5:9] = 0
         mat = J.transpose(0, 3, 1, 2).reshape(6, -1)

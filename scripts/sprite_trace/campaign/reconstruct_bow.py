@@ -3,10 +3,11 @@
 from shutil import copyfile
 
 import numpy as np
+from scipy.spatial.transform import Rotation
+
 from arsenal import ash, blade, box, cord, ivory, stick, trimesh
 from carryfit import subset
 from repair_cast import append_track, save, validate
-from scipy.spatial.transform import Rotation
 
 BANKS = {
     "RobinHood",
@@ -200,7 +201,7 @@ def _crossbow(name, t, n):
     return {_LEFT, _RIGHT, _BOLT}
 
 
-def _bow(actor, bank, name, t, n):
+def _bow(actor, bank, name, t, n, *, released=False):
     hero = bank in ("RobinHood", "LadyMarian")
     upper, lower = (
         ("Top string", "Bottom string") if hero else ("Upper string", "Lower string")
@@ -234,7 +235,7 @@ def _bow(actor, bank, name, t, n):
         nock = grip - depth * scale[2] * front
         if held:
             nock = palm
-        elif name.startswith("ShootingWithBow") and k == 1:
+        elif name.startswith("ShootingWithBow") and k == 1 and not released:
             # Release in progress on the two Robin rigs.
             old = Rotation.from_quat(t[upper, "rotation"][k]).as_matrix()
             nock = t[upper, "translation"][k] + old[:, 1] * h * t[upper, "scale"][k, 1]
