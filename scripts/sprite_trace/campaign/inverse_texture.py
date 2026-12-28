@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy import sparse
+
 from carryfit import subset
 from fastbake import STYLES, Fast, height
 from pixel_light import resolve
@@ -15,7 +17,6 @@ from pixel_texture import _LUMA, _training
 from reconstruct_color import _projector, _recolor, _replace
 from reconstruct_light import grade
 from reconstruct_score import _catalog, _reference, _rendered
-from scipy import sparse
 
 
 def _samples(hit, ref, pred, exposure, offset, nf):
@@ -164,7 +165,65 @@ def _fit(actor, samples):
     return np.ascontiguousarray(np.log1p(gain[index]), "f")
 
 
-def prepare(bank, src, dest, *, lighting=None):
+def diverse_samples(groups, limit=108):
+    """Select one well-aligned pose per action per round, skipping duplicates."""
+    result = {}
+    seen = set()
+    for rank in range(max(map(len, groups.values()), default=0)):
+        for name, keys in groups.items():
+            if rank >= len(keys):
+                continue
+            key, signature = keys[rank]
+            if signature in seen:
+                continue
+            seen.add(signature)
+            result.setdefault(name, []).append(key)
+            if len(seen) == limit:
+                return result
+    return result
+
+
+def aligned_training(bank, path, exclude=()):
+    """Use prior native-view scores to avoid learning occluders and bad poses."""
+    from pose_matches import embedded_frames, signature
+    from repair_guards import VIEWER
+
+    actions = _catalog()[bank]["actions"]
+    groups = {}
+    reserved = set()
+    for name in exclude:
+        frames = embedded_frames(VIEWER, bank, actions[name]["id"])
+        reserved.update(signature(frames, k) for k in range(len(frames[0])))
+    with np.load(path) as scores:
+        for name in scores.files:
+            if name in exclude or name.startswith(
+                ("BeingCarried", "BeingLifted", "BeingDropped", "WaitingHidden")
+            ):
+                continue
+            frames = embedded_frames(VIEWER, bank, actions[name]["id"])
+            totals = scores[name][1, :, :, :3].sum(axis=1, dtype=float)
+            if totals.shape != (len(frames[0]), 3):
+                raise ValueError(f"{bank} {name} has inconsistent pose counts")
+            overlap = totals[:, 0] / totals.sum(1).clip(1)
+            groups[name] = [
+                (int(k), signature(frames, k))
+                for k in np.argsort(-overlap, kind="stable")
+                if overlap[k] >= 0.76 and signature(frames, k) not in reserved
+            ]
+    training = diverse_samples(groups)
+    for name, keys in _training(actions, limit=48).items():
+        if name in exclude:
+            continue
+        frames = embedded_frames(VIEWER, bank, actions[name]["id"])
+        extra = {k for k in keys if signature(frames, k) not in reserved}
+        if extra:
+            training[name] = sorted(extra.union(training.get(name, ())))
+    if not training:
+        raise ValueError(f"No training frames for {bank}")
+    return training
+
+
+def prepare(bank, src, dest, *, lighting=None, scores=None, exclude=()):
     """Write a new GLB with the main body albedo revised in bind space."""
     src, dest = Path(src), Path(dest)
     if src.resolve() == dest.resolve():
@@ -173,9 +232,17 @@ def prepare(bank, src, dest, *, lighting=None):
         lighting = json.loads(
             (src.parent.parent / "results" / f"{bank}.light.json").read_bytes()
         )
-    training = _training(_catalog()[bank]["actions"], limit=36)
+    if scores is None and exclude:
+        raise ValueError("Held-out clips require prior scores")
+    training = (
+        _training(_catalog()[bank]["actions"], limit=36)
+        if scores is None
+        else aligned_training(bank, scores, exclude)
+    )
     actor, doc = subset(src, tuple(training))
     ras = Fast(bank, height(bank), 1, style=STYLES[lighting["style"]], model=actor)
     correction = _fit(actor, _observe(bank, ras, training, lighting))
+    if scores is not None:
+        correction = (correction * 1.65).clip(-0.53, 0.525).astype("f")
     _replace(actor, doc, _recolor(actor, correction), dest)
     return dest

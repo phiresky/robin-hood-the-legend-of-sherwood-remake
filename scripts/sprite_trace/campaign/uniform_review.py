@@ -71,7 +71,12 @@ def run(args):
         if opt.retexture:
             lighting = read(opt.prior, donor.stem, "light")
             lighting["lut"] = read(opt.prior, donor.stem, "surface")["lighting"]["lut"]
-            prepare(donor.stem, trial, dest, lighting=lighting)
+            scores = (
+                opt.texture_scores / donor.stem / "scores.npz"
+                if opt.texture_scores
+                else None
+            )
+            prepare(donor.stem, trial, dest, lighting=lighting, scores=scores)
         else:
             trial.replace(dest)
     review(
@@ -113,7 +118,14 @@ if __name__ == "__main__":
     p.add_argument(
         "--meal", action="store_true", help="Match Guard A donors to the eating props"
     )
+    p.add_argument(
+        "--texture-scores",
+        type=Path,
+        help="Prior uniform review folder for wider, overlap-ranked texture sampling",
+    )
     a = p.parse_args()
+    if a.texture_scores and not a.retexture:
+        p.error("--texture-scores requires --retexture")
     if a.meal and not a.halberd:
         p.error("--meal requires --halberd")
     family = a.src.stem.rstrip("0123456789")
