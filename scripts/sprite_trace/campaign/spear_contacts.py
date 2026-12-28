@@ -14,6 +14,7 @@ from scripts.third_person.actors import Model
 from armfit import align
 from carryfit import subset
 from guard_bank import BANK
+from guard_ladder import fit_ladder, settle_idle
 from guard_rest import fit_collapse, fit_rest
 from guard_stride import decelerate
 from halberd import prop_scale
@@ -95,9 +96,13 @@ def run(src, out, root, prior):
         try:
             fit_collapse(reach, collapse, gpu)
             fit_rest(collapse, rest, gpu)
+            ladder = Path(folder) / "ladder" / src.name
+            fit_ladder(rest, ladder, gpu)
         finally:
             gpu.close()
-        articulate(rest, result)
+        grip = Path(folder) / "grip" / src.name
+        articulate(ladder, grip)
+        settle_idle(grip, result)
         bad = rejected(BANK, src, result)
         if bad:
             raise ValueError(bad)

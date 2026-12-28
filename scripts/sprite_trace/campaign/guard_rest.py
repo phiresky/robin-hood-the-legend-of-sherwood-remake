@@ -5,7 +5,9 @@ from scipy.spatial.transform import Rotation
 
 from armfit import align
 from guard_bank import solve
+from guard_parry import rotate_towards
 from guard_turn import grip
+from halberd import prop_scale
 from precision_feet import place_boot, world
 from repair_cast import refit, tracks_for
 from repair_guards import observations
@@ -97,3 +99,54 @@ def fit_rest(src, dest, gpu):
         },
         hook=prep,
     )
+
+
+def settle_hands(src, dest, gpu):
+    """Refit the landing after the halberd drops and the fingers uncurl."""
+
+    def fit(bank, c, a, tr, orig):
+        px = prop_scale(a, bank)
+        dom = np.array([a.nodes[i].name for i in a.ids])[
+            a.j[np.arange(len(a.j)), np.argmax(a.w, axis=1)]
+        ]
+        solve(gpu, bank, c, a, tr, 25)
+        for key in orig:
+            tr[key][:6] = orig[key][:6]
+        for k in (6, 7):
+            m = world(a, tr, k)
+            v = a.skin(m) * px
+            # The lowest boot vertices in the idle stance sit 3.1 to 3.3
+            # pixels below the anchor. Limit root changes to preserve the
+            # prone outline and correct deeper hand penetration at the arm.
+            target = -3.1
+            core = np.isin(dom, ["Hips", "LeftUpLeg", "RightUpLeg"])
+            lift = min(0.15, max(0, target - v[core, 1].min()))
+            p = next(
+                i for i, node in enumerate(a.nodes) if a.names["Hips"] in node.children
+            )
+            tr["Hips", "translation"][k] += np.linalg.solve(
+                m[p, :3, :3], [0, lift / px, 0]
+            )
+            tr["Pole", "translation"][k, 1] = 1.0 / px
+            for side in ("Right", "Left"):
+                mask = np.char.startswith(dom, side + "Curl") | (dom == side + "Hand")
+                for _ in range(4):
+                    m = world(a, tr, k)
+                    hand = a.skin(m)[mask]
+                    point = hand[hand[:, 1].argmin()]
+                    step = target / px - point[1]
+                    if step < 0.01 / px:
+                        break
+                    rotate_towards(
+                        a,
+                        tr,
+                        k,
+                        m,
+                        side + "Arm",
+                        side + "Shoulder",
+                        point,
+                        point + [0, step, 0],
+                        1,
+                    )
+
+    refit(src, dest, only={"DyingUpright", "DyingSword"}, hook=fit)

@@ -15,7 +15,9 @@ canvas:active{cursor:grabbing}section{margin:12px 0}section label{flex-wrap:nowr
 <header><h1>Campaign sprite review</h1><output id="summary"></output></header>
 <section><select id="character" aria-label="Character"></select><select id="action" aria-label="Action"></select>
 <label><input type="checkbox" id="shadow" checked>Shadows</label>
-<label><input type="checkbox" id="error">Silhouette errors</label></section>
+<label><input type="checkbox" id="error">Silhouette errors</label>
+<label><input type="checkbox" id="color">Colour errors</label></section>
+<output id="pixel">Point at a sprite to inspect the same pixel in all three views.</output>
 <main>
 <div>Original sprite<canvas></canvas><small></small></div>
 <div>Installed<canvas></canvas><small></small></div>
@@ -28,7 +30,7 @@ canvas:active{cursor:grabbing}section{margin:12px 0}section label{flex-wrap:nowr
 <label>Zoom <input type="range" id="zoom" min="50" max="180" value="100"></label>
 </section>
 <p>Drag horizontally to rotate. Use ← → to step, ↑ ↓ to turn and Space to play. Playback preserves relative frame durations. <span style="color:#ff9979">Orange marks missing pixels.</span> <span style="color:#65dbff">Blue marks extra pixels.</span></p>
-<p>All panels use the same frame anchor. Overlap measures the foreground silhouette and excludes shadows. Crossbowman00, Guard A00 and Guard B00 include their full animation banks. Other characters show the passenger and fall clips under review.</p>
+<p>All panels use the same frame anchor. Overlap measures the foreground silhouette and excludes shadows. RGB error averages absolute channel differences on shared foreground pixels. The colour error view shows larger differences in brighter yellow.</p>
 <script type="application/json" id="source">/*DATA*/</script>
 <script>
 "use strict";
@@ -38,7 +40,9 @@ byId("source").remove();
 const [who,action,face,key,zoom,play,shadow,errors]=["character","action","face","frame","zoom","play","shadow","error"].map(byId);
 const panels=Array.from(document.querySelectorAll("canvas")), captions=document.querySelectorAll("small");
 const buf=document.createElement("canvas"),ctx=buf.getContext("2d",{willReadFrequently:true});
-let current,img,timer,drag;
+let current,img,timer,drag,pointer;
+const color=byId('color'),pixel=byId('pixel');
+let sources=[];
 const list=(select,items,preferred)=>{
  select.replaceChildren(...items.map(name=>new Option(name,name)));
  if(items.includes(preferred))select.value=preferred;
@@ -64,13 +68,15 @@ function draw(){
  buf.width=w;buf.height=h;
  const size=Math.ceil(Math.max(w,h)*110/Number(zoom.value));
  let ref;
+ sources=[];
  panels.forEach((canvas,j)=>{
   canvas.width=canvas.height=size;
   ctx.clearRect(0,0,w,h);
   ctx.drawImage(img,d*w,(k*3+j)*h,w,h,0,0,w,h);
   const frame=ctx.getImageData(0,0,w,h),data=frame.data;
+  sources.push(data.slice());
   const mask=new Uint8Array(w*h);
-  let miss=0,extra=0,common=0,shade=0;
+  let miss=0,extra=0,common=0,shade=0,error=0;
   if(!j)ref=mask;
   for(let i=0;i<mask.length;i++){
    let p=i*4;
@@ -79,25 +85,57 @@ function draw(){
       data.set([0,0,0,shadow.checked?105:0],p);shade++;
     }else mask[i]=1;
    }
-   if(mask[i]&&ref[i])common++;
+   if(mask[i]&&ref[i]){
+     common++;
+     const original=sources[0];
+     const gap=Math.abs(data[p]-original[p])+Math.abs(data[p+1]-original[p+1])+Math.abs(data[p+2]-original[p+2]);
+     error+=gap;
+     if(j&&color.checked){
+       const heat=Math.sqrt(gap/765);
+       data.set([23+232*heat,10+224*heat*heat,44,255],p);
+     }
+   }
    if(ref[i]!==mask[i]){
      if(ref[i])miss++;else extra++;
      if(errors.checked)data.set(ref[i]?[255,153,121,255]:[101,219,255,255],p);
    }
   }
   canvas.getContext("2d").putImageData(frame,Math.floor((size-w)/2),Math.floor((size-h)/2));
-  captions[j].textContent=j?(100*common/Math.max(1,common+miss+extra)).toFixed(1)+"% overlap · "+miss+" missing · "+extra+" extra":common+" foreground · "+shade+" shadow";
+  captions[j].textContent=j?(100*common/Math.max(1,common+miss+extra)).toFixed(1)+"% overlap · "+miss+" missing · "+extra+" extra · RGB error "+(common?(error/(3*common)).toFixed(2):"—"):common+" foreground · "+shade+" shadow";
  });
+ inspect();
+}
+function inspect(){
+ if(!pointer||sources.length!==3){
+   pixel.value="Point at a sprite to inspect the same pixel in all three views.";
+   return;
+ }
+ const {w,h}=current,size=panels[0].width;
+ const [x,y]=pointer.map((n,i)=>Math.floor(n*size)-Math.floor((size-(i?h:w))/2));
+ if(x<0||y<0||x>=w||y>=h){pixel.value="Outside the sprite sheet";return}
+ const p=4*(y*w+x);
+ const describe=data=>{
+   if(!data[p+3])return "empty";
+   if(!data[p]&&!data[p+1]&&data[p+2]===255)return "shadow";
+   return "#"+Array.from(data.subarray(p,p+3),v=>v.toString(16).padStart(2,"0")).join("");
+ };
+ const [a,b,c]=sources.map(describe);
+ pixel.value="("+x+", "+y+")   Original "+a+" · Installed "+b+" · Candidate "+c;
 }
 function step(n){key.value=(Number(key.value)+n+current.ticks.length)%current.ticks.length;draw()}
 function turn(n){face.value=((n%16)+16)%16;draw()}
 function schedule(){timer=setTimeout(()=>{step(1);schedule()},100*current.ticks[Number(key.value)])}
 play.onclick=()=>{if(timer)stop();else{play.textContent="Pause";schedule()}};
 who.onchange=choose;action.onchange=change;
-for(const el of [face,key,zoom,shadow,errors])el.oninput=draw;
+for(const el of [face,key,zoom,shadow,errors,color])el.oninput=draw;
 for(const panel of panels){
  panel.onpointerdown=e=>{panel.setPointerCapture(e.pointerId);drag=[e.clientX,Number(face.value)]};
- panel.onpointermove=e=>{if(drag&&panel.hasPointerCapture(e.pointerId))turn(drag[1]+Math.round((e.clientX-drag[0])/20))};
+ panel.onpointerleave=()=>{pointer=null;inspect()};
+ panel.onpointermove=e=>{
+   const box=panel.getBoundingClientRect();
+   pointer=[(e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height];
+   inspect();
+   if(drag&&panel.hasPointerCapture(e.pointerId))turn(drag[1]+Math.round((e.clientX-drag[0])/20))};
  panel.onlostpointercapture=()=>drag=null;
 }
 document.addEventListener("keydown",e=>{

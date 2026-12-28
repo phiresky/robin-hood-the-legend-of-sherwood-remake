@@ -230,10 +230,45 @@ HALBERD_SWING = np.array([
 ])
 
 
+LADDER_EXIT = "TransitionClimbingLadderUpWaitingUprightAlerted"
+
+
+def climbs_with_spear(action, active, gaps):
+    """The right arm reaches for rungs while the left holds the spear."""
+    if action not in (
+        "ClimbingLadderUp",
+        "ClimbingLadderUpAlerted",
+        "ClimbingLadderDown",
+        "ClimbingLadderDownAlerted",
+    ):
+        return False
+    # The right palm passes below the shaft, reaching its greatest
+    # separation halfway through the cycle. Descent reverses the poses.
+    right = gaps[:, 0] if "Up" in action else gaps[::-1, 0]
+    return (
+        len(active) == 12
+        and active.all()
+        and np.all(gaps[:, 1] <= 1)
+        and np.all((right >= 3) & (right <= 17))
+        and np.all(right[4:8] >= 9)
+        and np.all(right[:4] <= 9)
+        and np.all(right[8:] <= 9)
+    )
+
+
 def spear_trace(action, active, gaps, ends, swing=HIT_SWING):
     if not active.all() or not np.all(gaps[:, 1] <= 2):
         return False
-    if action == "TransitionWaitingUprightClimbingLadderDownAlerted" and len(active) == 9:
+    if action == LADDER_EXIT and len(active) == 8:
+        return (
+            gaps[-1, 0] <= 2
+            and np.all(gaps[:-1, 0] >= 6)
+            and np.all(np.linalg.norm(ends[-3:] - LADDER_ENTRY[::-1], axis=2) <= 3)
+        )
+    if (
+        action == "TransitionWaitingUprightClimbingLadderDownAlerted"
+        and len(active) == 9
+    ):
         return (
             gaps[0, 0] <= 2
             and np.all(gaps[1:, 0] >= 6)
@@ -397,6 +432,16 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             failed[:, 1] = False
         elif one_handed(visible, gap):
             return "Guard lost the right halberd grip or the free left hand"
+    if (
+        name == "Pole"
+        and bank.startswith("Guard B")
+        and action
+        and action.startswith("ClimbingLadder")
+    ):
+        if climbs_with_spear(action, shown, after):
+            failed[:, 0] = False
+        elif climbs_with_spear(action, visible, gap):
+            return "Guard lost left spear grip or mistimed the reach for a rung"
     if name == "Pole" and bank.startswith("Guard B") and action in SPEAR_RELEASES:
         if spear_release(action, shown, after):
             _, first, last = SPEAR_RELEASES[action]
@@ -577,11 +622,14 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
                 # the speed of the same physical end on both sides of the arc.
                 expected = swing if action == "Hitting" else LADDER_ENTRY
                 count = len(expected)
-                prior_axis = tips[:count, 1] - tips[:count, 0]
+                indices=np.arange(count)
+                if action == LADDER_EXIT:
+                    indices = len(tips) - 1 - indices
+                prior_axis = tips[indices, 1] - tips[indices, 0]
                 axis = expected[:, 1] - expected[:, 0]
                 reverse = np.flatnonzero(np.sum(prior_axis * axis, axis=1) < 0)
                 aligned = tips.copy()
-                aligned[reverse] = tips[reverse, ::-1]
+                aligned[indices[reverse]] = tips[indices[reverse], ::-1]
                 a = speed(aligned)
             elif spear_trace(action, visible, gap, tips, swing):
                 return "Guard reversed the spear or lost the traced grip"

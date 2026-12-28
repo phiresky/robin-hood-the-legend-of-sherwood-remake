@@ -20,7 +20,7 @@ from armfit import unit
 from carryfit import subset
 from guard_bank import solve
 from guard_parry import tighten
-from guard_rest import collapse_grips, fit_collapse, fit_rest
+from guard_rest import collapse_grips, fit_collapse, fit_rest, settle_hands
 from guard_stride import decelerate
 from guard_turn import grip
 from halberd import prop_scale
@@ -479,6 +479,14 @@ def run(src, out):
             gpu.close()
         trial = Path(folder) / "grip" / src.name
         articulate(fall, trial)
+        if src.stem == "Guard A00":
+            settled = Path(folder) / "settled" / src.name
+            gpu = Renderer()
+            try:
+                settle_hands(trial, settled, gpu)
+            finally:
+                gpu.close()
+            trial = settled
         bad = rejected(src.stem, src, trial)
         if bad:
             raise ValueError(f"Unstable hand fit: {bad}")
