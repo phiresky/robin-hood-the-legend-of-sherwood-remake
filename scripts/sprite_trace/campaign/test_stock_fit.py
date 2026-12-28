@@ -12,6 +12,17 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_palm_closure_preserves_releases_and_loading(self):
+        from stock_kick import STRONG, close_grip
+        from stock_ladder import LANDING
+
+        self.assertTrue(close_grip(STRONG, 2, "Left", 1.4))
+        self.assertFalse(close_grip(STRONG, 2, "Left", 3.2))
+        self.assertFalse(close_grip("TransitionLoadingBow", 8, "Right", 1.6))
+        self.assertTrue(close_grip(LANDING, 1, "Left", 2.1))
+        self.assertFalse(close_grip(LANDING, 0, "Left", 2.1))
+        self.assertFalse(close_grip(LANDING, 1, "Right", 2.1))
+
     def test_rising_sweep_requires_both_ends_and_full_contact_sequence(self):
         from pixel_guard import RISE_ENDS, _contact
 
