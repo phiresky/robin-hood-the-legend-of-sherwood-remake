@@ -224,6 +224,33 @@ def spear_trace(action, active, gaps, ends):
     return False
 
 
+# The same three released-hand poses recur in multiple transitions.
+# Each tuple gives the exact key count and the half-open release window.
+SPEAR_RELEASES = {
+    "TransitionRaisingSword": (4, 2, 3),
+    "TransitionLoweringSword": (4, 1, 2),
+    "TransitionWaitingUprightWaitingAlerted": (6, 0, 5),
+    "TransitionWaitingAlertedWaitingUpright": (10, 2, 10),
+    "TransitionWaitingAlertedWaitingUprightOfficer": (4, 2, 4),
+    "TransitionWalkingAlertedRunningAlerted": (2, 0, 2),
+    "TransitionWaitingAlertedRunningAlerted": (2, 0, 2),
+    "TransitionRunningAlertedWalkingAlerted": (3, 1, 2),
+    "TransitionRunningAlertedWaitingAlerted": (7, 4, 6),
+}
+
+
+def spear_release(action, active, gaps):
+    count, start, end = SPEAR_RELEASES[action]
+    return (
+        len(active) == count
+        and active.all()
+        and np.all(gaps[:, 1] <= 2)
+        and np.all(gaps[:start, 0] <= 2)
+        and np.all(gaps[start:end, 0] >= 6)
+        and np.all(gaps[end:, 0] <= 2)
+    )
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -256,6 +283,12 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if name == "Pole" and bank.startswith("Guard B") and action in SPEAR_RELEASES:
+        if spear_release(action, shown, after):
+            _, first, last = SPEAR_RELEASES[action]
+            failed[first:last, 0] = False
+        elif spear_release(action, visible, gap):
+            return "Guard lost left grip or mistimed right-hand release"
     # The right arm swings free in the fall and pushes off the ground
     # during recovery. Only the combat rise ends in a two-handed hold.
     if (

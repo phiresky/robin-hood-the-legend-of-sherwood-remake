@@ -7,6 +7,22 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_release_requires_all_left_grips_and_exact_regrip_time(self):
+        from pixel_guard import SPEAR_RELEASES, spear_release
+
+        for action, (n, start, end) in SPEAR_RELEASES.items():
+            active = np.ones(n, bool)
+            gaps = np.ones((n, 2))
+            gaps[start:end, 0] = 8
+            self.assertTrue(spear_release(action, active, gaps))
+            for k in range(n):
+                broken = gaps.copy()
+                broken[k, 1] = 3
+                self.assertFalse(spear_release(action, active, broken))
+                broken = gaps.copy()
+                broken[k, 0] = 1 if start <= k < end else 8
+                self.assertFalse(spear_release(action, active, broken))
+
     def test_spear_turn_compares_speed_at_the_same_end(self):
         from pixel_guard import HIT_SWING, LADDER_ENTRY
 
