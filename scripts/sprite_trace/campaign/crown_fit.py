@@ -42,11 +42,12 @@ def fit(src, dest):
     if src.resolve() == (dest / src.name).resolve():
         raise ValueError("Use a separate output directory")
     bank = src.stem
-    if not bank.startswith("Crossbowman"):
+    guard = bank.startswith("Guard A")
+    if not (guard or bank.startswith("Crossbowman")):
         raise ValueError(bank)
     actions = _catalog()[bank]["actions"]
     test = {a: 1 for a, _ in sample(actions) if a not in CLIPS}
-    train = {name: 1 for name in CLIPS}
+    train = {name: 1 for name in CLIPS if name in actions}
     actor, doc = subset(src, tuple(train) + tuple(test))
     fast = Fast(bank, height(bank), 2, model=actor)
     training = observations(fast, bank, train)
@@ -58,12 +59,10 @@ def fit(src, dest):
         return score(fast, rows, v)[:, :, 0]
 
     base = (0, 0, 0)
-    candidates = [base] + [
-        (a, b, c)
-        for a in (0.45, 0.6, 0.75, 0.9)
-        for b in (3, 3.4, 3.8)
-        for c in (-0.5, 0, 0.5)
-    ]
+    widths = (0.25, 0.48, 0.70, 0.9) if guard else (0.45, 0.6, 0.75, 0.9)
+    trims = (1, 2, 3, 3.4) if guard else (3, 3.4, 3.8)
+    shifts = (-0.75, 0, 0.75) if guard else (-0.5, 0, 0.5)
+    candidates = [base] + [(a, b, c) for a in widths for b in trims for c in shifts]
     values = {pair: assess(pair, training).mean() for pair in candidates}
     selected = max(values, key=values.get)
     before = assess(base, validation)

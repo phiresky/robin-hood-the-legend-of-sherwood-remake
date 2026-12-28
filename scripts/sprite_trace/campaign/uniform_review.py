@@ -60,6 +60,13 @@ def run(args):
                 revised.parent.mkdir()
                 replace_pole(donor, revised)
                 donor = revised
+                if opt.meal:
+                    from guard_meal import put
+
+                    equipped = Path(temp) / "meal" / donor.name
+                    equipped.parent.mkdir()
+                    put(donor, equipped)
+                    donor = equipped
             uniform(src, donor, trial)
         if opt.retexture:
             lighting = read(opt.prior, donor.stem, "light")
@@ -103,7 +110,12 @@ if __name__ == "__main__":
         action="store_true",
         help="Match Guard A donors to the revised halberd mesh",
     )
+    p.add_argument(
+        "--meal", action="store_true", help="Match Guard A donors to the eating props"
+    )
     a = p.parse_args()
+    if a.meal and not a.halberd:
+        p.error("--meal requires --halberd")
     family = a.src.stem.rstrip("0123456789")
     if a.halberd and family != "Guard A":
         p.error("--halberd requires a Guard A master")
