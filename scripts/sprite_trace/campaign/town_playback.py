@@ -24,6 +24,18 @@ def field_shot(c, tr):
     return c.name in PLAIN and ("LeftCurl1", "rotation") in tr
 
 
+def fold_tracks(a, tr):
+    """Match the drawing arm at every sample, opening with the mantle."""
+    M = world_matrices(a, tr)[:, a.names["RightArm"]]
+    S = np.linalg.norm(M[:, :3, :3], axis=1)
+    on = np.any(tr["Open cape", "scale"], axis=1)
+    return {
+        "scale": S * on[:, None],
+        "translation": M[:, :3, 3],
+        "rotation": Rotation.from_matrix(M[:, :3, :3] / S[:, None, :]).as_quat(),
+    }
+
+
 def dense(a, c, tr, px, steps):
     d = sample_tracks(a, c, tr, steps)
     field = field_shot(c, tr)
@@ -173,6 +185,9 @@ def dense(a, c, tr, px, steps):
                 _axes(delta, B[:3, 0]),
                 [1.75, np.linalg.norm(delta) / 1.79, 1.75],
             )
+    if ("Mantle fold", "scale") in d:
+        for kind, values in fold_tracks(a, d).items():
+            d["Mantle fold", kind][:] = values
     return d
 
 
@@ -322,6 +337,8 @@ def collisions(src, samples):
         return a.get(p.attributes.POSITION), a.get(p.indices).reshape(-1, 3)
 
     cloth = ("Town hood", "Open cape", "Fastened cape")
+    if "Mantle fold" in a.names:
+        cloth += ("Mantle fold",)
     gear = ("Upper string", "Lower string", "Arrow", "Bow")
     meshes = {n: mesh(n) for n in cloth + gear}
     for c in a.a.animations:

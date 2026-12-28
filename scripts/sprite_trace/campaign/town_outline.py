@@ -10,11 +10,12 @@ from scipy.spatial.distance import cdist
 from carryfit import subset
 from contour_shape import constraints, unsafe_faces
 from fastbake import Fast, height
-from hood_fit import prop_primitive
+from hood_fit import add_prop, prop_primitive
 from reconstruct_shape import observations
-from repair_cast import save
+from repair_cast import append_track, save, tracks_for
 from town_archery import tint
 from town_cloak import write
+from town_playback import fold_tracks
 
 
 def lined(v, n, rgb, f):
@@ -144,6 +145,60 @@ def outline(src, dst):
     save(dst, d, data)
 
 
+def sleeve():
+    """Shape the lifted mantle around the upper arm in local joint coordinates."""
+
+    h, r = np.array(
+        [
+            [-6, 1],
+            [-4, 7],
+            [0, 10.5],
+            [5, 11],
+            [10, 10],
+            [14, 9.5],
+            [17, 9],
+            [20, 9],
+            [23, 8],
+            [26, 6],
+            [28, 1],
+        ],
+        float,
+    ).T
+    t = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    y, t = np.meshgrid(h, t, indexing="ij")
+    R = 1.16 * r[:, None] * (1 + 0.055 * np.cos(6 * t + y * 0.09))
+    v = np.stack([R * np.cos(t) + 0.3, y, R * np.sin(t) + 2], -1).reshape(-1, 3)
+    ix = np.arange(len(v)).reshape(len(h), -1)
+    i, j = ix[:-1].ravel(), np.roll(ix, -1, axis=1)[:-1].ravel()
+    f = np.vstack((np.c_[i, i + 32, j], np.c_[j, i + 32, j + 32]))
+    # Close both ends with opposing winding.
+    cap = np.c_[np.zeros(30, int), np.arange(1, 31), np.arange(2, 32)]
+    f = np.vstack((f, cap, cap[:, ::-1] + len(v) - 32))
+    n = np.zeros_like(v)
+    A, B, C = v[f].transpose(1, 0, 2)
+    for k in f.T:
+        np.add.at(n, k, np.cross(B - A, C - A))
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    color = np.array([0.085, 0.035, 0.008]) * (
+        0.94 + 0.23 * np.cos(t * 6 + y * 0.09)
+    ).reshape(-1, 1)
+    return v, n, color, f
+
+
+def fold(src, dst):
+    a, d = subset(src, ("",))
+    if "Mantle fold" in a.names:
+        raise ValueError("Expected unlined mantle from town_field")
+    data = bytearray(a.data)
+    node = add_prop(d, data, "Mantle fold", sleeve())
+    for c, clip in zip(a.a.animations, d["animations"], strict=True):
+        if "Anonymous" not in c.name:
+            continue
+        for kind, values in fold_tracks(a, tracks_for(a, c)).items():
+            append_track(d, data, clip, (node, kind), values.astype("<f4"))
+    save(dst, d, data)
+
+
 def refine(src, dst, root, prior):
     if src.resolve() == dst.resolve() or (dst.exists() and src.samefile(dst)):
         raise ValueError("Use a separate output GLB")
@@ -154,7 +209,9 @@ def refine(src, dst, root, prior):
         colored.parent.mkdir()
         outline(src, shaped)
         tint(shaped, colored, root, prior)
-        line(colored, dst)
+        line(colored, shaped)
+        fold(shaped, colored)
+        tint(colored, dst, root, prior, gear=("Mantle fold",))
 
 
 if __name__ == "__main__":

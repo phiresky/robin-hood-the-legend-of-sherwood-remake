@@ -264,7 +264,14 @@ def lean(b, c, a, tr, orig):
         tr["Open cape", "scale"][k] *= [1.035, 1.0, 1.04]
 
 
-def tint(src, dst, root, prior):
+def tint(
+    src,
+    dst,
+    root,
+    prior,
+    *,
+    gear=("Town hood", "Open cape", "Fastened cape", "Discarded cape")
+):
     """Project shared foreground pixels onto lit triangles with a quarter of directions held out."""
     bank = src.stem
     a, doc = subset(src, ("",))
@@ -277,7 +284,6 @@ def tint(src, dst, root, prior):
     coeff = json.loads((root / "edge" / (bank + ".json")).read_bytes())["coeff"]
     shadow = json.loads((root / "profiles" / (bank + ".json")).read_bytes())["shadow"]
     fast = Fast(bank, height(bank), 1, model=a, style=STYLES[params["style"]])
-    gear = ("Town hood", "Open cape", "Fastened cape", "Discarded cape")
     data = bytearray(a.data)
     samples = {s: [] for s in gear}
     tables = {}

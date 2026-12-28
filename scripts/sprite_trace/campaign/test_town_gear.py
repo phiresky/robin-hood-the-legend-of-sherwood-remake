@@ -1,6 +1,8 @@
 """RobinTown sword, belt and archery contact checks."""
 
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -8,11 +10,36 @@ from scipy.spatial.transform import Rotation
 from pixel_guard import _contact, town_reference, town_sheathed
 from town_climb import CRENEL, DESCENT, constrain, limit
 from town_contacts import REST, contacts, limb_offset
-from town_outline import basis, bounded, lined
-from town_playback import held_intervals
+from town_outline import basis, bounded, lined, sleeve
+from town_playback import fold_tracks, held_intervals
 
 
 class TownOutline(unittest.TestCase):
+    def test_fold_is_closed_and_follows_drawing_arm(self):
+        v, n, color, f = sleeve()
+        self.assertTrue(np.all((color >= 0) & (color <= 1)))
+        np.testing.assert_allclose(np.linalg.norm(n, axis=1), 1)
+        edges = np.vstack([f[:, [i, (i + 1) % 3]] for i in range(3)])
+        self.assertEqual(len(np.unique(edges, axis=0)), len(edges))
+        self.assertEqual(set(map(tuple, edges)), set(map(tuple, edges[:, ::-1])))
+        A, B, C = v[f].transpose(1, 0, 2)
+        self.assertGreater((A * np.cross(B, C)).sum(), 0)
+        M = np.tile(np.eye(4), (2, 1, 1, 1))
+        M[1, 0, :3, :3] = Rotation.from_euler("z", 1.3).as_matrix() * 0.01
+        M[1, 0, :3, 3] = [1, 2, 3]
+        with patch("town_playback.world_matrices", return_value=M):
+            tracks = fold_tracks(
+                SimpleNamespace(names={"RightArm": 0}),
+                {("Open cape", "scale"): np.array([[0, 0, 0], [1, 1, 1]])},
+            )
+        np.testing.assert_array_equal(tracks["scale"][0], 0)
+        np.testing.assert_allclose(tracks["translation"][1], [1, 2, 3])
+        np.testing.assert_allclose(
+            Rotation.from_quat(tracks["rotation"][1]).as_matrix() * tracks["scale"][1],
+            M[1, 0, :3, :3],
+            atol=1e-8,
+        )
+
     def test_lining_closes_only_exposed_edges(self):
         v = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], float)
         n = np.tile([0.0, 0.0, 1.0], (4, 1))

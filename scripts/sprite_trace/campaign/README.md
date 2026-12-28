@@ -862,7 +862,9 @@ shots release at key 1 and have five poses each in the hooded bank.
 The final contour pass adjusts the hood and both cape shapes while
 pinning the neckline. It checks triangle area and orientation, refreshes
 the colors under the updated normals, then stitches a green lining into
-the open cape. Run it once on the unlined mesh from the field pass.
+the open cape. A separate fold follows the drawing arm, with a second
+color fit restricted to that fold. Run this pass once on the unlined
+mesh from the field pass.
 
 Inspect `WaitingCape` from behind for exposed shoulders. Watch the hands
 reach around the hood during both bow transitions. In the smooth file the
