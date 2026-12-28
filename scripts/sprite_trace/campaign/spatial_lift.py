@@ -39,12 +39,14 @@ def check_reverse(views, ref, keys):
     return all(signature(views, k) == signature(ref, i) for k, i in enumerate(keys))
 
 
-def run(src, dst, iterations, root, prior):
+def run(src, dst, iterations, root, prior, *, shield=False):
     if iterations < 1 or dst.resolve() == src.parent.resolve():
         raise ValueError(
             "Use a positive iteration count and a distinct output directory"
         )
     bank = src.stem
+    if shield and not bank.startswith("Soldier A"):
+        raise ValueError("Shield fitting requires a Soldier A bank")
     actor, _ = subset(src)
     clips = {c.name: c for c in actor.a.animations}
 
@@ -69,6 +71,10 @@ def run(src, dst, iterations, root, prior):
                 print(bank, lift, "different source keys", flush=True)
                 continue
             solution = fit(bank, actor, clips[lift], raster, iterations)
+            if shield:
+                from shield_fit import fit as fit_shield
+
+                fit_shield(bank, clips[lift], actor, solution, raster)
             for name, keys in group.items():
                 if solution.keys() != tracks_for(actor, clips[name]).keys():
                     raise ValueError(f"{bank}/{name}: incompatible tracks")
@@ -86,7 +92,16 @@ def run(src, dst, iterations, root, prior):
 
     dst.mkdir(parents=True, exist_ok=True)
     refit(src, dst / src.name, only=set(actions), isolated=True, hook=apply)
-    review(root, prior, dst, bank=bank, only=set(actions), facings=(0, 4, 8, 12))
+    review(
+        root,
+        prior,
+        dst,
+        bank=bank,
+        only=set(actions),
+        facings=(0, 4, 8, 12),
+        paired=shield,
+        profile=bank if shield else None,
+    )
 
 
 if __name__ == "__main__":
@@ -96,5 +111,10 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, default=Path("../phase2"))
     p.add_argument("--prior", type=Path, default=Path("../inverse"))
     p.add_argument("--iterations", type=int, default=18)
+    p.add_argument(
+        "--shield",
+        action="store_true",
+        help="Fit Soldier A shield rotation and review with the carrier",
+    )
     args = p.parse_args()
-    run(args.src, args.out, args.iterations, args.root, args.prior)
+    run(args.src, args.out, args.iterations, args.root, args.prior, shield=args.shield)
