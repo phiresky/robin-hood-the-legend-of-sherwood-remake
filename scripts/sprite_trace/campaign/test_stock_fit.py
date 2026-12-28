@@ -156,6 +156,38 @@ class StockTests(unittest.TestCase):
         for i in range(len(PATH) - 1):
             self.assertGreater(np.trace(pose(i, PATH)[1].T @ pose(i + 1, PATH)[1]), 0)
 
+    def test_playback_short_arc_and_visibility(self):
+        from types import SimpleNamespace as Record
+
+        from stock_playback import sample_tracks
+
+        kinds = ("rotation", "translation", "scale")
+        actor = Record(nodes=[Record(name="Crossbow")])
+        clip = Record(
+            channels=[
+                Record(sampler=i, target=Record(node=0, path=k))
+                for i, k in enumerate(kinds)
+            ],
+            samplers=[Record(interpolation=v) for v in ("LINEAR", "LINEAR", "STEP")],
+        )
+        rotations = Rotation.from_euler("z", [[170], [-170]], degrees=True).as_quat()
+        tr = {
+            ("Crossbow", "rotation"): rotations,
+            ("Crossbow", "translation"): np.array([[1.0, 2.0, 3.0], [3.0, 4.0, 5.0]]),
+            ("Crossbow", "scale"): np.array([[1.0, 1.0, 1.0], [0.0, 0.0, 0.0]]),
+        }
+        dense = sample_tracks(actor, clip, tr, 4)
+        np.testing.assert_array_equal(
+            dense["Crossbow", "translation"][2], [2.0, 3.0, 4.0]
+        )
+        np.testing.assert_array_equal(
+            dense["Crossbow", "scale"][:, 0], [1.0, 1.0, 1.0, 1.0, 0.0]
+        )
+        mid = Rotation.from_quat(dense["Crossbow", "rotation"][2])
+        np.testing.assert_allclose(
+            mid.apply([1.0, 0.0, 0.0]), [-1.0, 0.0, 0.0], atol=1e-8
+        )
+
     def test_reference_height(self):
         from batches import reference_height
 
