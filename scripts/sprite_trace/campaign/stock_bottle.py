@@ -38,9 +38,11 @@ def bottle(px):
 
 def put(src, dest):
     if src.resolve() == dest.resolve() or not src.stem.startswith(
-        ("Crossbowman", "Guard A", "Guard B")
+        ("Crossbowman", "Guard A", "Guard B", "Soldier A")
     ):
-        raise ValueError("Use a crossbowman or guard and a separate output")
+        raise ValueError(
+            "Use a crossbowman, guard or shield soldier and a separate output"
+        )
     a, d = subset(src, ("DrinkingAle",))
     px = prop_scale(a, src.stem)
     (c,) = a.a.animations

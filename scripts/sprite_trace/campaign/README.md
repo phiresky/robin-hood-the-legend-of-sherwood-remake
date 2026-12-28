@@ -743,3 +743,34 @@ sustained grip errors above 0.45 native pixels. If a new pose fit changes
 those paths, refit the affected arcs and recheck the interpolated result.
 Add the leather grip after packing uniforms so the board and its handle
 share a rigid transform and the livery switch affects only the painted face.
+
+### Soldier A movement, gestures and equipment
+
+Run this after the passenger merge above. Use fresh review folders. The
+first fit changes the body pose, then the second fits the shield around
+the new shoulder. It retains the ladder joins and the two-key hold during
+the punch. Check the fist from facing 4 and the shield from facings 0 and
+12. Check the change of grip during the fourth frame of `DrinkingAle`.
+
+```sh
+python "$tools/shield_refine.py" "$s"
+hold=(WalkingUpright StandingUpSword ParryingSword StrikingStraightStrongSword
+      ExtractingArrowUpright DrinkingAle BeingTied ParryingLowSword StrafingRightSword
+      WaitingAlerted LookingRightAlerted FallingBackSword RunningUpright StrikingRightSword)
+python "$tools/uniform_review.py" "$s/refined/$m" "$s/colors" --shared-camera --paired \
+  --retexture --interior-weighting --texture-scores "$s/base" --hold-out "${hold[@]}"
+python "$tools/uniform_review.py" "$s/refined/$m" "$s/equipped" --shared-camera --paired \
+  --texture-source "$s/colors" --texture-scores "$s/colors" --hold-out "${hold[@]}" \
+  --retexture --interior-weighting --fine-tune --ale-bottle
+python "$tools/shield_playback.py" "$s/equipped/Soldier A.glb" "$s/smooth/Soldier A.glb" --refined
+for bank in equipped smooth; do
+  python "$tools/shield_mount.py" "$s/$bank/Soldier A.glb" "$s/$bank/finished/Soldier A.glb"
+done
+```
+
+The example fits fresh textures against the current pose bank. Reusing an
+earlier review as the texture source can give different colors. Keep
+the same held-out clips across trials. Use the refined playback arcs with
+this movement bank only. The bottle appears on the pickup event, follows
+the palm between keys and disappears at the end of the clip. Finger curl
+during that gesture has no effect on the sheathed sword.

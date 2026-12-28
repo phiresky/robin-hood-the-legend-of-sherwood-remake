@@ -39,7 +39,7 @@ HELD = (
 )
 
 
-def solve_arm(a, world, spans, edges, bind, px, side, spear):
+def solve_arm(a, world, spans, edges, bind, px, side, spear, *, shield_grips=()):
     elbow, hand = a.names[side + "ForeArm"], a.names[side + "Hand"]
     prop = world[:, a.names["Sword" if side == "Right" else "Shield"]]
     E, W = [world[:, j, :3, 3] * px for j in (elbow, hand)]
@@ -77,7 +77,7 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
             held[span] = False
         if name.startswith("Dying"):
             held[span.start + 2 : span.stop] = False
-        if name == "FallingBackSword" and side == "Left":
+        if side == "Left" and (name == "FallingBackSword" or name in shield_grips):
             held[span] = True
         if side == "Right" and name == "GettingFreeFromWasp":
             held[span] = False

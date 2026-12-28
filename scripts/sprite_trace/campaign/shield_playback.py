@@ -11,7 +11,14 @@ from carryfit import subset
 from halberd_hands import prop_scale
 from repair_cast import save, tracks_for
 from shield_fit import GRIP
-from stock_playback import checked_samples, sample_tracks, world_matrices, write_samples
+from stock_playback import (
+    check_bottle,
+    checked_samples,
+    follow_bottle,
+    sample_tracks,
+    world_matrices,
+    write_samples,
+)
 
 # Local arm rotation offsets at mid-swing. Fit against the opposite glove
 # surface and fade to zero at both source keys.
@@ -31,6 +38,28 @@ ARCS = {
 }
 
 
+def playback_arcs(refined):
+    if not refined:
+        return ARCS
+    arcs = {
+        key: value
+        for key, value in ARCS.items()
+        if key[0]
+        not in {
+            "DrinkingAle",
+            "StrikingLeftSword",
+            "StrikingRoundRightSword",
+            "StrikingSemiroundRightSword",
+        }
+    }
+    for name in ("StrikingRoundRightSword", "StrikingSemiroundRightSword"):
+        arcs[name, 5] = ("RightArm", [0.995703, -0.045448, -0.080689])
+    arcs["LookingRight", 0] = ("LeftArm", [0.03936, -0.045598, 0.079823])
+    arcs["LookingRight", 3] = ("LeftArm", [0.025838, -0.057562, 0.077582])
+    arcs["Pointing", 8] = ("LeftArm", [0.02853, -0.065621, 0.069856])
+    return arcs
+
+
 def contact(a, w, side, prop, px):
     p = w[:, a.names[prop]]
     gap = (w[:, a.names[side + "Grasp"], :3, 3] - p[:, :3, 3]) * px
@@ -42,7 +71,8 @@ def contact(a, w, side, prop, px):
 PAIRS = [("Left", "Shield"), ("Right", "Sword")]
 
 
-def export(src, dst, steps):
+def export(src, dst, steps, *, refined=False):
+    arcs = playback_arcs(refined)
     a, d = subset(src, ("",))
     if (
         "playbackSubdivisions" in (a.a.asset.extras or {})
@@ -55,7 +85,7 @@ def export(src, dst, steps):
         tr = tracks_for(a, c)
         dense = sample_tracks(a, c, tr, steps)
         knots = set()
-        for (n, k), (bone, vec) in ARCS.items():
+        for (n, k), (bone, vec) in arcs.items():
             if c.name != n:
                 continue
             knots.add(k)
@@ -70,7 +100,7 @@ def export(src, dst, steps):
         w = world_matrices(a, dense)
         for side, prop in PAIRS:
             key = side + "Curl1", "rotation"
-            if key not in tr:
+            if key not in tr or (side == "Right" and c.name == "DrinkingAle"):
                 continue
             held = Rotation.from_quat(tr[key]).magnitude() > 0.5
             gap = contact(a, w, side, prop, px)
@@ -83,6 +113,9 @@ def export(src, dst, steps):
                     gap[k * steps], gap[(k + 1) * steps], steps + 1
                 )
                 dense[prop, "translation"][sl] += delta / px
+        if ("Ale bottle", "translation") in dense:
+            follow_bottle(a, dense, "RightGrasp")
+            knots.update(range(len(c.extras["frames"])))
         if knots:
             idx = np.array(
                 [i for i in range(len(w)) if i % steps == 0 or i // steps in knots]
@@ -98,9 +131,11 @@ def check(src, dst, samples=6):
     b, _ = subset(dst, ("",))
     report = []
     for c, tr, idx, dense, w in checked_samples(a, b, px, samples):
+        if c.name == "DrinkingAle" and "Ale bottle" in b.names:
+            check_bottle(b, c, idx, dense, w, samples, px, "RightGrasp")
         for side, prop in PAIRS:
             key = side + "Curl1", "rotation"
-            if key not in tr:
+            if key not in tr or (side == "Right" and c.name == "DrinkingAle"):
                 continue
             gap = np.linalg.norm(contact(b, w, side, prop, px), axis=1)
             held = Rotation.from_quat(tr[key]).magnitude() > 0.5
@@ -119,7 +154,7 @@ def check(src, dst, samples=6):
     return report
 
 
-def run(src, dst, steps):
+def run(src, dst, steps, *, refined=False):
     if (
         src.stem not in ("Soldier A00", "Soldier A")
         or src.resolve() == dst.resolve()
@@ -131,7 +166,7 @@ def run(src, dst, steps):
     dst.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dst.parent) as tmp:
         path = Path(tmp) / src.name
-        export(src, path, steps)
+        export(src, path, steps, refined=refined)
         report = check(src, path)
         print(len(report), "sustained grips, largest gap", max(report))
         path.replace(dst)
@@ -142,5 +177,10 @@ if __name__ == "__main__":
     p.add_argument("src", type=Path)
     p.add_argument("dst", type=Path)
     p.add_argument("--steps", type=int, default=12)
+    p.add_argument(
+        "--refined",
+        action="store_true",
+        help="Use arm paths fitted to shield_refine.py output",
+    )
     args = p.parse_args()
-    run(args.src, args.dst, args.steps)
+    run(args.src, args.dst, args.steps, refined=args.refined)
