@@ -446,3 +446,23 @@ the limb and stirrup radii around their existing centerlines. Inspect the
 stirrup in side views and the string tips during loading. Compare the
 paired lift and drop scores separately because the carrier obscures some
 of these pixels.
+
+### One-handed pickup and recovery
+
+```sh
+base="$work/finished"
+python "$tools/stock_pickup.py" "$base/Crossbowman00/Crossbowman00.glb" "$work/pickup"
+python "$tools/uniform_review.py" "$work/pickup/Crossbowman00.glb" \
+    "$work/equipped" --texture-source "$base" --ale-bottle \
+    --jobs 3 --paired --shared-camera
+python "$tools/stock_playback.py" "$work/equipped/Crossbowman.glb" \
+    "$work/equipped-playback/Crossbowman.glb"
+```
+
+The crossbow stays in the left hand during the reach. The first key swings
+the butt below the knee in a single tick. Check both stock endpoints against
+the traced path before accepting that speed. The right hand takes the ale
+bottle at the action event on zero-based key 3. Visibility uses a step track.
+The playback export follows the palm between keys and checks its distance
+from the bottle. Searching and waking use the matching poses without the
+bottle, and the alerted glance retains its two-handed grip.

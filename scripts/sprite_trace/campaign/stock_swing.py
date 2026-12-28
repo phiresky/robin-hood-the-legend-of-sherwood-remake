@@ -49,8 +49,12 @@ STEPS = {
 }
 
 
-def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84)):
+def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84), *, palms=None):
     """Damped least squares with a pose prior. No bone translations change."""
+    if palms is not None:
+        # A released hand can have a separate target (ground, bottle).
+        # Lock the stock in its measured pose while solving the two arms.
+        stock = (0, 0)
     sides = ["Right", "Left"]
     joints = ["Spine"] + [
         s + j for s in sides for j in ("Shoulder", "Arm", "ForeArm", "Hand")
@@ -67,7 +71,7 @@ def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84)):
         pos = tr[keypos][i] * px
         D = axes(tr, i)
         grasp = w[[a.names[s + "Grasp"] for s in sides], :3, 3] * px
-        goal = pos + np.asarray(offsets)[:, None] * D[:, 2]
+        goal = pos + np.asarray(offsets)[:, None] * D[:, 2] if palms is None else palms
         diff = (goal - grasp).ravel()
         axis = w[ids, :3, :3].transpose(0, 2, 1).copy()
         axis /= np.linalg.norm(axis, axis=2, keepdims=True)
@@ -95,6 +99,8 @@ def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84)):
         for key, v in zip(
             keys, (rot * R.from_rotvec(step[:-3].reshape(-1, 3))).as_quat()
         ):
+            if palms is not None and key[0] == "Crossbow":
+                continue
             tr[key][i] = v
         tr[keypos][i] += step[-3:] / px
 

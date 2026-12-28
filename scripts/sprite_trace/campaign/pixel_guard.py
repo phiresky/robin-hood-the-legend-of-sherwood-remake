@@ -172,6 +172,7 @@ GESTURE_BUTTS["TransitionSpecialWaitingUpright"] = GESTURE_BUTTS[
     "TransitionWaitingUprightSpecial"
 ][::-1]
 ALERT_RELEASES = {
+    "LookingRightAlerted": (0,) * 5,
     "Pointing": (0, 4, 8, 8, 4, 0),
     "Special": (11,) * 12,
     "TransitionWaitingUprightSpecial": (0, 0, 0, 5, 5, 5, 8, 10, 11),
@@ -179,6 +180,32 @@ ALERT_RELEASES = {
     "TransitionWaitingUprightWaitingAlerted": (0, 4, 9, 4, 0, 0),
     "TransitionWaitingAlertedWaitingUpright": (0, 0, 0, 0, 7, 16, 0, 0, 0),
 }
+
+
+# A fast first key moves the butt from shoulder height to below the knee.
+# Require both measured endpoints and the right-hand release throughout.
+# Rows give butt, stirrup and minimum separation of the free hand.
+_PICKUP = [
+    ((-12, 30, -5), (-7, 27, 26), 0),
+    ((-1, 5, 1), (12, 25, 27), 7),
+    ((3, 24, -14), (22, 11, 12), 23),
+    ((3, 24, -14), (22, 11, 12), 23),
+    ((2, 25, -18), (20, 14, 9), 17),
+    ((10, 18, -19), (17, 21, 14), 13),
+    ((15, 15, -19), (13, 24, 14), 14),
+    ((15, 13, -16), (14, 27, 16), 16),
+    ((14, 11, -12), (14, 30, 16), 19),
+    ((13, 10, -8), (14, 33, 17), 13),
+    ((6, 18, -13), (19, 17, 19), 11),
+]
+for _action, _keys in (
+    ("DrinkingAle", range(10)),
+    ("Searching", (0, 1, 2, 3, 2, 10, 0)),
+    ("WakingUp", (0, 1, 3, 2, 3, 2, 10, 0)),
+):
+    GESTURE_BUTTS[_action] = np.array([_PICKUP[k][0] for k in _keys])
+    GESTURE_TIPS[_action] = np.array([_PICKUP[k][1] for k in _keys])
+    ALERT_RELEASES[_action] = tuple(_PICKUP[k][2] for k in _keys)
 
 
 def alert_contacts(action, shown, gaps):

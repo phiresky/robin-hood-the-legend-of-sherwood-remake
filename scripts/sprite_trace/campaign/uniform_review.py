@@ -61,12 +61,17 @@ def run(args):
             if opt.retexture:
                 fit_texture(previous, trial, opt)
                 previous = trial
-            if opt.finish_stock:
-                from stock_finish import finish
-
+            if opt.finish_stock or opt.ale_bottle:
                 equipped = Path(temp) / "equipment" / donor.name
                 uniform(src, previous, equipped)
-                finish(equipped, dest)
+                if opt.finish_stock:
+                    from stock_finish import finish
+
+                    finish(equipped, dest)
+                else:
+                    from stock_bottle import put
+
+                    put(equipped, dest)
             else:
                 uniform(src, previous, dest)
         elif donor.name == src.name:
@@ -145,10 +150,14 @@ if __name__ == "__main__":
         help="During texture fitting, downweight silhouette edges and sample more poses",
     )
     p.add_argument("--paired", action="store_true", help="Depth-test lifts and drops")
-    p.add_argument(
+    equipment = p.add_mutually_exclusive_group()
+    equipment.add_argument(
         "--finish-stock",
         action="store_true",
         help="Apply crossbow geometry and vertex colors after transferring each uniform",
+    )
+    equipment.add_argument(
+        "--ale-bottle", action="store_true", help="Equip the fitted pickup motion"
     )
     p.add_argument(
         "--halberd",
@@ -186,8 +195,10 @@ if __name__ == "__main__":
     if a.meal and not a.halberd:
         p.error("--meal requires --halberd")
     family = a.src.stem.rstrip("0123456789")
-    if a.finish_stock and (family != "Crossbowman" or not a.texture_source):
-        p.error("--finish-stock requires a Crossbowman master and --texture-source")
+    if (a.finish_stock or a.ale_bottle) and (
+        family != "Crossbowman" or not a.texture_source
+    ):
+        p.error("Crossbow equipment requires a Crossbowman master and --texture-source")
     if a.halberd and family != "Guard A":
         p.error("--halberd requires a Guard A master")
     others = sorted((a.root / "models").glob(family + "[0-9][0-9].glb"))
