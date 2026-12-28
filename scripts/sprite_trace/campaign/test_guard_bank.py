@@ -7,6 +7,32 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_sweep_checks_the_material_end_of_the_shaft(self):
+        from guard_sweep import verify_sweep
+
+        tips = np.zeros((9, 2, 3))
+        tips[6:, 1] = [[29, 46, -36], [57, 32, -7], [53, 26, 29]]
+        verify_sweep(tips)
+        for k in (6, 7, 8):
+            bad = tips.copy()
+            bad[k] = bad[k, ::-1].copy()
+            with self.assertRaises(ValueError):
+                verify_sweep(bad)
+
+    def test_elbow_swivel_and_roll_keep_the_palm_fixed(self):
+        from scipy.spatial.transform import Rotation
+        from arm_swivel import adjust
+
+        arm, fore = np.eye(3)[:2]
+        rotations = Rotation.random(6, random_state=10)
+        q, r, s = rotations[:2], rotations[2:4], rotations[4:]
+        palm = 9 * q.apply(arm) + 12 * (q * r).apply(fore)
+        swivel = palm / np.linalg.norm(palm, axis=1, keepdims=True)
+        a, b, _ = adjust(
+            (q, r, s), arm, fore, swivel, np.array([0.3, -0.5, 0.4, 0.7, 0.1, -0.3])
+        )
+        np.testing.assert_allclose(9 * a.apply(arm) + 12 * (a * b).apply(fore), palm)
+
     def test_parry_uses_shared_poses_in_reverse_on_exit(self):
         from guard_parry import ENTER, EXIT, HOLD, LENGTHS, MATCHES, STRIKE
 
