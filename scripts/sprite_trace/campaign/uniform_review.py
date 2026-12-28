@@ -53,6 +53,13 @@ def run(args):
         if donor.name == src.name:
             copyfile(src, trial)
         else:
+            if opt.halberd:
+                from halberd import replace_pole
+
+                revised = Path(temp) / "equipment" / donor.name
+                revised.parent.mkdir()
+                replace_pole(donor, revised)
+                donor = revised
             uniform(src, donor, trial)
         if opt.retexture:
             lighting = read(opt.prior, donor.stem, "light")
@@ -91,8 +98,15 @@ if __name__ == "__main__":
         help="Use the master camera and shadow profile",
     )
     p.add_argument("--paired", action="store_true", help="Depth-test lifts and drops")
+    p.add_argument(
+        "--halberd",
+        action="store_true",
+        help="Match Guard A donors to the revised halberd mesh",
+    )
     a = p.parse_args()
     family = a.src.stem.rstrip("0123456789")
+    if a.halberd and family != "Guard A":
+        p.error("--halberd requires a Guard A master")
     others = sorted((a.root / "models").glob(family + "[0-9][0-9].glb"))
     donors = [path for path in others if path.name != a.src.name]
     include_master = a.retexture or a.paired

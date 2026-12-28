@@ -99,7 +99,7 @@ def cloth(hood=False, opened=False, fallen=False):
     return pos, normals, rgb, triangles
 
 
-def add_prop(doc, binary, name, geometry):
+def prop_primitive(doc, binary, geometry):
     def accessor(values, *, index=False, bounds=False):
         data = np.asarray(values, dtype="<u4" if index else "<f4")
         entry = {
@@ -132,6 +132,11 @@ def add_prop(doc, binary, name, geometry):
         "indices": accessor(triangles.ravel(), index=True),
         "material": len(doc["materials"]) - 1,
     }
+    return primitive
+
+
+def add_prop(doc, binary, name, geometry):
+    primitive = prop_primitive(doc, binary, geometry)
     node = len(doc["nodes"])
     doc["scenes"][doc.get("scene", 0)]["nodes"].append(node)
     doc["nodes"].append({"mesh": len(doc["meshes"]), "scale": [0, 0, 0], "name": name})
