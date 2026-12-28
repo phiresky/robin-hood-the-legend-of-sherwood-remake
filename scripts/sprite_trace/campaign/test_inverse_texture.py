@@ -9,6 +9,23 @@ from inverse_texture import aligned_training, diverse_samples
 
 
 class SamplingTests(unittest.TestCase):
+    def test_low_confidence_at_both_silhouette_boundaries(self):
+        from inverse_texture import _samples
+
+        hit = np.zeros((8, 8, 5), "f")
+        hit[:, :, 0] = 1
+        hit[:, :, 3] = 1
+        rgb = np.full((6, 6, 3), 100, "u1")
+        mask = np.ones((6, 6), bool)
+        args = (hit, (rgb, mask, -3, -3), (rgb, mask, -2, -3), 1, 0, 1)
+        original = _samples(*args)
+        interior = _samples(*args, interior_weighting=True)
+        np.testing.assert_array_equal(original[4], np.ones(30))
+        weights = interior[4].reshape(6, 5)
+        expected = np.full((6, 5), 0.18)
+        expected[1:5, 1:4] = 1
+        np.testing.assert_allclose(weights, expected)
+
     def test_round_robin_skips_repeated_poses(self):
         groups = {
             "A": [(3, "a"), (2, "b"), (1, "c")],

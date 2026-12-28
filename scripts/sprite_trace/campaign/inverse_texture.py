@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import sparse
+from scipy.ndimage import binary_erosion
 
 from carryfit import subset
 from fastbake import STYLES, Fast, height
@@ -19,7 +20,7 @@ from reconstruct_light import grade
 from reconstruct_score import _catalog, _reference, _rendered
 
 
-def _samples(hit, ref, pred, exposure, offset, nf):
+def _samples(hit, ref, pred, exposure, offset, nf, interior_weighting=False):
     # Filter by projected area, occlusion and exact visibility. Keeping the
     # native pixel values avoids mixing adjacent materials at narrow belts.
     y, x = np.nonzero((hit[:, :, 0] > 0) & (hit[:, :, 0] <= nf) & (hit[:, :, 3] > 0.22))
@@ -31,10 +32,16 @@ def _samples(hit, ref, pred, exposure, offset, nf):
         i, j = y - mid - top, x - mid - left
         inside = (i >= 0) & (i < h) & (j >= 0) & (j < w)
         coords = i.clip(0, h - 1), j.clip(0, w - 1)
-        return rgb[coords].astype("f"), inside & mask[coords], rgb[mask] @ _LUMA
+        inner = binary_erosion(mask) if interior_weighting else mask
+        return (
+            rgb[coords].astype("f"),
+            inside & mask[coords],
+            rgb[mask] @ _LUMA,
+            inner[coords],
+        )
 
-    target, a, source_luma = aligned(ref)
-    current, b, model_luma = aligned(pred)
+    target, a, source_luma, interior = aligned(ref)
+    current, b, model_luma, solid = aligned(pred)
     valid = a & b
     if valid.sum() < 12:
         return None
@@ -46,20 +53,27 @@ def _samples(hit, ref, pred, exposure, offset, nf):
     spread = max(10, model_luma.std())
     z = ((current @ _LUMA - model_luma.mean()) / spread).clip(-2, 2)
     contrast = np.clip(source_luma.std() - spread, -22, 22)
-    # Multi-view pooling attenuates contrast even when both frames have
-    # matching spread. Reserve nine 8-bit levels for this loss. The caller
-    # scores the resulting contrast on held-out poses before accepting it.
-    error = target - current + z[:, None] * (contrast + 9)
+    # Pooling reduces contrast. With fewer edge samples a smaller
+    # adjustment keeps highlights from clipping on bright uniforms.
+    boost = 5 if interior_weighting else 9
+    error = target - current + z[:, None] * (contrast + boost)
+    weight = cosine / (1 + shine / 40)
+    if interior_weighting:
+        weight = (
+            cosine
+            * np.where(interior[valid] & solid[valid], 1.0, 0.18).astype("f")
+            / (1 + shine / 40)
+        )
     return (
         face.astype("i") - 1,
         np.stack([1 - u - v, u, v], 1),
         light / 96,
         error / 96,
-        cosine / (1 + shine / 40),
+        weight,
     )
 
 
-def _observe(bank, ras, training, lighting):
+def _observe(bank, ras, training, lighting, interior_weighting=False):
     nf = len(ras.m.faces)
     if not np.array_equal(ras.faces[:nf], ras.m.faces):
         raise ValueError(f"{bank}: unexpected body mesh order")
@@ -95,7 +109,9 @@ def _observe(bank, ras, training, lighting):
                     continue
                 ref = _reference(bank, key, d, k)
                 pred = _rendered(transform(frame) if transform else frame)
-                obs = _samples(hits[d], ref, pred, exposure, offset, nf)
+                obs = _samples(
+                    hits[d], ref, pred, exposure, offset, nf, interior_weighting
+                )
                 if obs is not None:
                     yield obs
 
@@ -183,7 +199,7 @@ def diverse_samples(groups, limit=108):
     return result
 
 
-def aligned_training(bank, path, exclude=()):
+def aligned_training(bank, path, exclude=(), limit=108):
     """Use prior native-view scores to avoid learning occluders and bad poses."""
     from pose_matches import embedded_frames, signature
     from repair_guards import VIEWER
@@ -210,7 +226,7 @@ def aligned_training(bank, path, exclude=()):
                 for k in np.argsort(-overlap, kind="stable")
                 if overlap[k] >= 0.76 and signature(frames, k) not in reserved
             ]
-    training = diverse_samples(groups)
+    training = diverse_samples(groups, limit=limit)
     for name, keys in _training(actions, limit=48).items():
         if name in exclude:
             continue
@@ -223,7 +239,9 @@ def aligned_training(bank, path, exclude=()):
     return training
 
 
-def prepare(bank, src, dest, *, lighting=None, scores=None, exclude=()):
+def prepare(
+    bank, src, dest, *, lighting=None, scores=None, exclude=(), interior_weighting=False
+):
     """Write a new GLB with the main body albedo revised in bind space."""
     src, dest = Path(src), Path(dest)
     if src.resolve() == dest.resolve():
@@ -237,11 +255,13 @@ def prepare(bank, src, dest, *, lighting=None, scores=None, exclude=()):
     training = (
         _training(_catalog()[bank]["actions"], limit=36)
         if scores is None
-        else aligned_training(bank, scores, exclude)
+        else aligned_training(bank, scores, exclude, 208 if interior_weighting else 108)
     )
     actor, doc = subset(src, tuple(training))
     ras = Fast(bank, height(bank), 1, style=STYLES[lighting["style"]], model=actor)
-    correction = _fit(actor, _observe(bank, ras, training, lighting))
+    correction = _fit(
+        actor, _observe(bank, ras, training, lighting, interior_weighting)
+    )
     if scores is not None:
         correction = (correction * 1.65).clip(-0.53, 0.525).astype("f")
     _replace(actor, doc, _recolor(actor, correction), dest)

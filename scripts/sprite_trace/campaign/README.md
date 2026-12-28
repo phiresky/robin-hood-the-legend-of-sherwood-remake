@@ -395,3 +395,27 @@ motion and texture source without `--retexture`, `--texture-scores` or
 `--hold-out`. Use the native bank for sprite rendering. The playback
 export adds samples for glTF viewers and verifies native transforms,
 hand intersections, sustained grips and string drift before saving.
+
+For a further geometry pass, use the scored passenger bank as the starting
+point. Each round fits a different batch of contours. Glove weights lock
+nearby control points, and the face checks compare against the initial mesh
+throughout. The first unsuccessful validation ends the fit.
+
+```sh
+base="$work/passenger-uniforms"
+python "$tools/contour_shape.py" "$base/Crossbowman00" "$work/contours" \
+    Crossbowman00 --refine-rounds 3
+python "$tools/uniform_review.py" "$work/contours/Crossbowman00.glb" \
+    "$work/refined" --jobs 3 --paired --shared-camera --retexture \
+    --texture-source "$base" --texture-scores "$base" --interior-weighting \
+    --hold-out WalkingUpright StandingUpSword ParryingSword \
+    StrikingStraightStrongSword TransitionWaitingAlertedLeaningOut \
+    DyingUpright DrinkingAle BeingTied TransitionLoadingBow StrafingRightSword \
+    WaitingAlerted TransitionEquipBow FallingBackBow RunningUpright
+```
+
+Interior weighting samples up to 208 ranked poses plus the baseline set.
+Pixels on either silhouette boundary contribute 18% of the usual weight.
+Check changes in brightness and contrast in the enlarged sprites, especially
+the thin stock and sleeves. Recheck hand intersections and export playback
+from the new packed GLB after any geometry change.

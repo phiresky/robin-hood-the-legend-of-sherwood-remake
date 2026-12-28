@@ -16,8 +16,13 @@ import json
 import shutil
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
+from scipy import ndimage as nd
+from scipy.optimize import minimize
+from scipy.sparse import csr_matrix
+
 from carryfit import subset
 from fastbake import Fast, height
 from pixel_shape import lattice
@@ -25,14 +30,11 @@ from reconstruct_color import _projector
 from reconstruct_score import _catalog
 from reconstruct_score import sample as holdout
 from reconstruct_shape import observations, score
-from scipy import ndimage as nd
-from scipy.optimize import minimize
-from scipy.sparse import csr_matrix
 from sequence_fit import cameras
 from shape_fit import store
 
 
-def split(actions):
+def split(actions, refinement=None):
     """Sample across the full motion library with separate held-out poses."""
     test = {a: 1 for a, _ in holdout(actions)}
     names = [
@@ -40,12 +42,18 @@ def split(actions):
         for a, info in sorted(actions.items())
         if a not in test
         and a != "WaitingHidden"
+        and (
+            refinement is None
+            or not a.startswith(
+                ("WaitingHidden", "BeingCarried", "BeingDropped", "BeingLifted")
+            )
+        )
         and info["directions"] == 16
         and info["poses"] > 0
     ]
-    rng = np.random.default_rng(3502)
+    rng = np.random.default_rng(3502 + (refinement or 0))
     rng.shuffle(names)
-    train = {a: 1 for a in names[:30]}
+    train = {a: 1 for a in names[: 30 if refinement is None else 62]}
     return train, test
 
 
@@ -102,7 +110,7 @@ def constraints(fast, rows):
             yield tri, jac, requested
 
 
-def solve(fast, rows, enabled, basis):
+def solve(fast, rows, enabled, basis, penalty=4):
     samples = list(constraints(fast, rows))
     if not samples:
         raise ValueError("No visible body contours")
@@ -128,8 +136,8 @@ def solve(fast, rows, enabled, basis):
         g = design.T @ ((operator.T @ (w * diff)).reshape(-1, 3))
         for op in strain:
             a = op @ controls
-            value += 4 * np.sum(a * a)
-            g += 8 * (op.T @ a)
+            value += penalty * np.sum(a * a)
+            g += 2 * penalty * (op.T @ a)
         return value, g[enabled].astype(float) + 3 * x
 
     result = minimize(
@@ -146,13 +154,24 @@ def solve(fast, rows, enabled, basis):
     return controls, n
 
 
-def prepare(bank, src, dest):
+def unsafe_faces(reference, normal):
+    """Measure accumulated area and orientation changes from the initial mesh."""
+    area = np.linalg.norm(reference, axis=1)
+    current = np.linalg.norm(normal, axis=1)
+    return (area > 1e-10) & (
+        (current < area * 0.49)
+        | (current > area * 1.78)
+        | ((reference * normal).sum(1) < area * current * 0.75)
+    )
+
+
+def prepare(bank, src, dest, *, initial=None, refinement=None):
     start = time.monotonic()
     src, dest = Path(src), Path(dest)
     if src.resolve() == dest.resolve() or (dest.exists() and dest.samefile(src)):
         raise ValueError("Use a separate output GLB")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    train, test = split(_catalog()[bank]["actions"])
+    train, test = split(_catalog()[bank]["actions"], refinement)
     if len(train) < 3 or not test:
         shutil.copyfile(src, dest)
         return {"bank": bank, "accepted": False, "reason": "Too few motions"}
@@ -163,19 +182,40 @@ def prepare(bank, src, dest):
     scale = fast.zoom / 2
     step = 3.0 if bank.startswith("Knight") else 2.25
     enabled, basis = lattice(actor, scale * 4.5 / step)
+    if initial is not None:
+        # Keep all glove influences unchanged, even weak weights at the cuffs.
+        region = [
+            i
+            for i, n in enumerate(actor.ids)
+            if "Hand" in actor.nodes[n].name or "Curl" in actor.nodes[n].name
+        ]
+        lock = (np.isin(actor.j, region) & (actor.w > 0)).any(1)
+        enabled[basis()[lock].indices] = False
     if not enabled.any() or not training or not validation:
         shutil.copyfile(src, dest)
         return {"bank": bank, "accepted": False, "reason": "No usable field"}
-    c, n = solve(fast, training, enabled, basis)
+    c, n = solve(fast, training, enabled, basis, 11 if initial is not None else 4)
     c /= scale
-    delta = basis() @ c
-    tangent = np.stack([basis(i) @ c for i in range(3)], axis=2)
 
     def normals(v):
         a, b, d = v[actor.faces].transpose(1, 0, 2)
         return np.cross(b - a, d - a)
 
     old = normals(actor.v)
+    op = basis()
+    if initial is not None:
+        reference = normals(initial)
+        # Attenuate only the lattice controls influencing stretched faces.
+        # A global line search below checks the resulting field again.
+        for _ in range(16):
+            candidate = (actor.v + op @ c).astype("f")
+            unsafe = unsafe_faces(reference, normals(candidate))
+            if not unsafe.any():
+                break
+            affected = np.unique(op[np.unique(actor.faces[unsafe])].indices)
+            c[affected] *= 0.66
+    delta = op @ c
+    tangent = np.stack([basis(i) @ c for i in range(3)], axis=2)
     for factor in (1.0, 0.8, 0.6, 0.4, 0.2):
         grad = np.eye(3) + factor * tangent
         revised = (actor.v + factor * delta).astype("f")
@@ -184,6 +224,7 @@ def prepare(bank, src, dest):
             det.min() > 0.56
             and det.max() < 1.8
             and np.all(np.sum(old * normals(revised), axis=1) >= 0)
+            and (initial is None or not unsafe_faces(reference, normals(revised)).any())
         )
         if safe:
             break
@@ -212,14 +253,47 @@ def prepare(bank, src, dest):
     }
 
 
+def refine(bank, src, dest, rounds):
+    if (
+        rounds < 1
+        or src.resolve() == dest.resolve()
+        or (dest.exists() and dest.samefile(src))
+    ):
+        raise ValueError("Use positive rounds and a separate output")
+    dest.parent.mkdir(exist_ok=True, parents=True)
+    actor, _ = subset(src, ("",))
+    initial = actor.v.copy()
+    results = []
+    with TemporaryDirectory() as work:
+        for i in range(rounds):
+            path = Path(work) / str(i) / dest.name
+            result = prepare(bank, src, path, initial=initial, refinement=i)
+            results.append(result)
+            src = path
+            if not result["accepted"]:
+                break
+        shutil.copyfile(src, dest)
+    return results
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("models", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("banks", nargs="*")
+    p.add_argument(
+        "--refine-rounds",
+        type=int,
+        help="Fit successive batches with fixed gloves and cumulative face checks",
+    )
     args = p.parse_args()
     for bank in args.banks or sorted(_catalog()):
         name = bank + ".glb"
-        result = prepare(bank, args.models / name, args.output / name)
+        if args.refine_rounds is None:
+            result = prepare(bank, args.models / name, args.output / name)
+        else:
+            result = refine(
+                bank, args.models / name, args.output / name, args.refine_rounds
+            )
         (args.output / (bank + ".json")).write_text(json.dumps(result, indent=2))
         print(json.dumps(result), flush=True)

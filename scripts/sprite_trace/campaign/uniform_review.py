@@ -104,7 +104,15 @@ def fit_texture(src, dest, opt):
     scores = (
         opt.texture_scores / src.stem / "scores.npz" if opt.texture_scores else None
     )
-    prepare(src.stem, src, dest, lighting=lighting, scores=scores, exclude=opt.hold_out)
+    prepare(
+        src.stem,
+        src,
+        dest,
+        lighting=lighting,
+        scores=scores,
+        exclude=opt.hold_out,
+        interior_weighting=opt.interior_weighting,
+    )
 
 
 if __name__ == "__main__":
@@ -123,6 +131,11 @@ if __name__ == "__main__":
         "--shared-camera",
         action="store_true",
         help="Use the master camera and shadow profile",
+    )
+    p.add_argument(
+        "--interior-weighting",
+        action="store_true",
+        help="During texture fitting, downweight silhouette edges and sample more poses",
     )
     p.add_argument("--paired", action="store_true", help="Depth-test lifts and drops")
     p.add_argument(
@@ -150,6 +163,8 @@ if __name__ == "__main__":
         help="Exclude these clips and matching poses from texture fitting",
     )
     a = p.parse_args()
+    if a.interior_weighting and not a.retexture:
+        p.error("--interior-weighting requires --retexture")
     if a.hold_out and not a.texture_scores:
         p.error("--hold-out requires --texture-scores")
     if a.texture_source and a.halberd:
