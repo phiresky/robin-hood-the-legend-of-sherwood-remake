@@ -24,6 +24,43 @@ to inspect hand contact, foot placement and clothing against enlarged sprites.
 The poses combine fitted landmarks, authored actions and retargeted motion.
 An audit pass does not establish a visual match.
 
+## Review at two scales
+
+Use the same animation and equipment timing for both reviews. Keep a clean
+GLB as the reference for proportions, material colors and surface detail.
+
+* **Full scale.** Inspect the bind pose, idle, walk and action sequences from
+  the front, back and sides in neutral light. Check faces, cloth seams, joint
+  deformation, weapon contact, planted feet and the frames between poses.
+  Reject changes that stretch hands or armor, distort proportions or paint
+  scene lighting into the body texture, even if a sprite score improves.
+* **Game scale.** Compare every native pose and direction against the game
+  sprite at its original anchor. Enlarge with nearest-neighbor sampling for
+  inspection. Report silhouette overlap, foreground color error and shadow
+  error separately. Inspect individual regressions and moving transitions.
+  Apply sprite-specific lighting, edge treatment and palette calibration at
+  render time. Keep these changes out of the default GLB materials.
+
+Native exports retain the sprite keys and a closing key. Smooth exports add
+intermediate samples for continuous playback. Compare by time because a key
+index in one export may refer to a different moment in the other.
+
+To isolate the effect of the surface fit, use an earlier GLB directory
+as a source for the body and its base color. Run from `output/cast` with
+the repository on `PYTHONPATH` and `tools` pointing to this script directory.
+
+```sh
+python "$tools/restore_body.py" models/LittleJohn.glb .. ../review/LittleJohn.glb
+python "$tools/restore_body.py" models/LadyMarian.glb .. ../review/LadyMarian.glb --original-skin
+```
+
+By default the export retains fitted skin weights, additional cloth
+panels, props and animation channels. For a shared uniform GLB it restores
+each numbered body texture. Use `--original-skin` to restore the earlier
+body triangles and weights as well. This disconnects any newer finger and
+cloth joints from the body. Inspect the result for grips, garment openings
+and equipment clearance before using it as a new baseline.
+
 To package GLBs after the audit, run this from the repository root.
 The optional viewer check compares every embedded model byte for byte.
 
