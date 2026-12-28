@@ -7,6 +7,30 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_lean_endpoints_depend_on_uniform_family(self):
+        from scripts.sprite_trace.campaign.temporal_audit import neighbors
+
+        names = {"WaitingUpright", "WaitingAlerted", "LeaningOut"}
+        for bank in ("Archer00", "Guard A04", "Guard B", "Soldier A03", "Soldier B01", "Crossbowman05", "Officer03", "Officier B01"):
+            idle = "WaitingAlerted" if bank.startswith("Off") else "WaitingUpright"
+            self.assertEqual(neighbors("TransitionWaitingAlertedLeaningOut", names, bank), (idle, "LeaningOut"))
+            self.assertEqual(neighbors("TransitionLeaningOutWaitingAlerted", names, bank), ("LeaningOut", idle))
+
+    def test_lean_needs_the_right_hand_on_the_visible_pole(self):
+        from pixel_guard import LEAN_KEYS, halberd_lean
+
+        for action, n in LEAN_KEYS.items():
+            active = np.ones(n, bool)
+            gaps = np.tile([0.5, 20.0], (n, 1))
+            self.assertTrue(halberd_lean(action, active, gaps))
+            self.assertFalse(halberd_lean(action, active[:-1], gaps[:-1]))
+            for gap in ([3, 20], [1, 2], [1, 30]):
+                wrong = gaps.copy()
+                wrong[1] = gap
+                self.assertFalse(halberd_lean(action, active, wrong))
+            active[0] = False
+            self.assertFalse(halberd_lean(action, active, gaps))
+
     def test_halberd_fall_preserves_a_free_left_hand(self):
         visible = np.ones(7, bool)
         ends = np.zeros((7, 2, 3))

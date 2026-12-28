@@ -53,10 +53,17 @@ POSTURES = {
 }
 
 
-def neighbors(name, names):
+def neighbors(name, names, bank=""):
     if not name.startswith("Transition"):
         return None, None
     pair = name.removeprefix("Transition")
+    # These banks reuse the upright frame at the outer ends of the lean.
+    # Officers use their alert pose despite having the same clip names.
+    if pair in ("WaitingAlertedLeaningOut", "LeaningOutWaitingAlerted") and (
+        bank.rstrip("0123456789")
+        in {"Archer", "Crossbowman", "Guard A", "Guard B", "Soldier A", "Soldier B"}
+    ):
+        pair = pair.replace("WaitingAlerted", "WaitingUpright")
     if pair.endswith("Anonymous") and pair[:-9] in POSTURES:
         a, b = (state + "Anonymous" for state in POSTURES[pair[:-9]])
     elif pair in POSTURES:
@@ -169,7 +176,7 @@ def audit(path):
         }
         if loop:
             seam(row, "loop", q, points, joints, markers, span.stop - 1, span.start)
-        before, after = neighbors(name, spans)
+        before, after = neighbors(name, spans, path.stem)
         row.update(previous=before, following=after)
         if before:
             seam(

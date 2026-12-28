@@ -282,6 +282,23 @@ def halberd_release(action, active, gaps):
     )
 
 
+LEAN_KEYS = {
+    "TransitionWaitingAlertedLeaningOut": 4,
+    "LeaningOut": 6,
+    "TransitionLeaningOutWaitingAlerted": 4,
+}
+
+
+def halberd_lean(action, active, gaps):
+    # The free hand moves from the hip to the brow, clear of the pole.
+    return (
+        len(active) == LEAN_KEYS.get(action)
+        and active.all()
+        and np.all(gaps[:, 0] <= 2)
+        and np.all((gaps[:, 1] >= 15) & (gaps[:, 1] <= 26))
+    )
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -314,6 +331,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if name == "Pole" and bank.startswith("Guard A") and action in LEAN_KEYS:
+        if halberd_lean(action, shown, after):
+            failed[:, 1] = False
+        elif halberd_lean(action, visible, gap):
+            return "Guard lost the right grip or free left hand during the lean"
     if name == "Pole" and bank.startswith("Guard A") and action in HALBERD_RELEASE:
         if halberd_release(action, shown, after):
             failed[np.asarray(HALBERD_RELEASE[action]), 1] = False
