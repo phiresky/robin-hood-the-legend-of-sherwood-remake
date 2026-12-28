@@ -1,0 +1,157 @@
+"""Fit the running hand exchange and braced thrust after halberd_lean.py."""
+
+import argparse
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+from scipy.spatial.transform import Rotation as R
+
+from armfit import align
+from guard_bank import solve
+from guard_parry import tighten
+from guard_turn import grip
+from halberd_bank import BANK, failures
+from pixel_guard import _snapshot, charge_release
+from precision_feet import _place, world
+from repair_cast import refit
+from repair_mounted import _dimensions, _hand
+from spatial_splat import Renderer
+
+ACTION = "TransitionCharging"
+
+
+def charge(gpu, c, a, tr, orig):
+    if len(c.extras["frames"]) != 10:
+        raise ValueError("Unexpected charge length")
+    dims = _dimensions(a, BANK)
+    bind, h, px = dims
+    scale = np.linalg.norm(world(a, tr, 0)[a.names["Hips"], :3, 1])
+    # Toe locations from dark boot silhouettes in the sixteen views.
+    toes = [
+        ([-4, 10, -8], [4, 1, -10]),
+        ([-4, 7, 5], [4, 2.7, -9]),
+        ([-5, 4, 15], [4, 2.7, -8]),
+        ([-6, 1, 16], [4, 3.2, -6]),
+        ([-6, 1, 11], [4, 3, -3]),
+    ] + [([-5, 1, 5], [5, 1, 11])] * 5
+
+    def plant():
+        for k in range(10):
+            for side, goal in zip(("Right", "Left"), toes[k]):
+                m = world(a, tr, k)
+                if k >= 5 or (k <= 4 and side == "Left"):
+                    parent, ankle, toe = [
+                        m[a.names[side + j]] for j in ("Leg", "Foot", "ToeBase")
+                    ]
+                    direction = (
+                        ([-2, -2, 5] if side == "Right" else [2, -2, 5])
+                        if k >= 5
+                        else [1, -5, 2]
+                    )
+                    swivel = align(toe[:3, 3] - ankle[:3, 3], direction)
+                    tr[side + "Foot", "rotation"][k] = R.from_matrix(
+                        parent[:3, :3].T @ swivel @ ankle[:3, :3]
+                    ).as_quat()
+                    m = world(a, tr, k)
+                foot = side + "ToeBase"
+                delta = np.array(goal) / px - m[a.names[foot], :3, 3]
+                for key, rot in _place(a, m, foot, delta).items():
+                    tr[key][k] = rot
+
+    for k in range(10):
+        if k == 9:
+            tr["Hips", "translation"][k, 1] -= 6 / (px * scale)
+        if k == 0:
+            tr["Hips", "translation"][k, 1] -= 2 / (px * scale)
+        if k >= 5:
+            for key, track in tr.items():
+                if key[0].endswith(("Leg", "Foot", "ToeBase")):
+                    track[k] = orig[key][8]
+        right, left = [
+            (7, -14),
+            (7, -14),
+            (2, -9),
+            (-3, 6),
+            (-9, 8),
+            (-12, 8),
+            (-20, -2),
+            (-24, -8),
+            (-24, -8),
+            (-12, 6),
+        ][k]
+        grip(a, tr, k, dims, right, left)
+        if k == 2:
+            _hand(
+                a, bind, world(a, tr, k), h, tr, k, "Left", np.array([-4, 32, 18]) / px
+            )
+    plant()
+    for count in (18, 19, 14):
+        solve(gpu, BANK, c, a, tr, count)
+        tr["Hips", "translation"][9, 1] += (
+            27 / px - world(a, tr, 9)[a.names["Hips"], 1, 3]
+        ) / scale
+        tr["Hips", "translation"][0, 1] += (
+            32 / px - world(a, tr, 0)[a.names["Hips"], 1, 3]
+        ) / scale
+        plant()
+        for k in range(10):
+            for key, track in tr.items():
+                if key[0] == "Pole":
+                    track[k] = orig[key][k]
+            for _ in range(5):
+                tighten(a, tr, k, px, ("Right",) if k == 2 else ("Right", "Left"))
+    # These two source keys have identical pixels and anchors.
+    for v in tr.values():
+        v[8] = v[7]
+
+    # Positive shaft offsets run toward the blade. Keep the leading hand
+    # on the correct side even when both wrists are close to the pole.
+    for k in (0, 1, 3, 4, 5, 6, 7, 8, 9):
+        m = world(a, tr, k)
+        axis = R.from_quat(tr["Pole", "rotation"][k]).as_matrix()[:, 1]
+        separation = (
+            (m[a.names["RightHand"], :3, 3] - m[a.names["LeftHand"], :3, 3]) @ axis * px
+        )
+        if separation * (1 if k < 2 else -1) < 4:
+            raise ValueError(f"Incorrect hand order on key {k}")
+
+
+def fit(src, dst, gpu):
+    def apply(bank, c, a, tr, orig):
+        charge(gpu, c, a, tr, orig)
+
+    refit(src, dst, only={ACTION}, hook=apply)
+    _, spans, _, _, props, *_ = _snapshot(dst, BANK)
+    shown, gaps, _, _ = props["Pole"]
+    if not charge_release(shown[spans[ACTION]], gaps[spans[ACTION]]):
+        raise ValueError("Lost grip during the charge")
+
+
+def run(src, out, root):
+    dest = out / src.name
+    inputs = [root / "models" / f"Guard A0{i}.glb" for i in range(6)]
+    if src.stem != BANK or dest.resolve() in {p.resolve() for p in (src, *inputs)}:
+        raise ValueError("Use a Guard A00 GLB and a separate output")
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out) as folder:
+        trial = Path(folder) / src.name
+        gpu = Renderer()
+        try:
+            fit(src, trial, gpu)
+        finally:
+            gpu.close()
+        bad = failures(inputs, trial)
+        if bad:
+            raise ValueError(bad)
+        trial.replace(dest)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("src", type=Path)
+    p.add_argument("out", type=Path)
+    p.add_argument("--root", type=Path, default=Path("../phase2"))
+
+    args = p.parse_args()
+    run(args.src, args.out, args.root)

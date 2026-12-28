@@ -7,6 +7,18 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_charge_requires_one_free_hand_for_one_key(self):
+        from pixel_guard import charge_release
+
+        shown = np.ones(10, bool)
+        gaps = np.ones((10, 2))
+        gaps[2, 1] = 10
+        self.assertTrue(charge_release(shown, gaps))
+        self.assertFalse(charge_release(shown, gaps[:, ::-1]))
+        self.assertFalse(charge_release(shown, np.roll(gaps, 1, axis=0)))
+        gaps[3, 1] = 6
+        self.assertFalse(charge_release(shown, gaps))
+
     def test_lean_endpoints_depend_on_uniform_family(self):
         from scripts.sprite_trace.campaign.temporal_audit import neighbors
 

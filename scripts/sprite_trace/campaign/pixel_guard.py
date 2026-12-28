@@ -299,6 +299,17 @@ def halberd_lean(action, active, gaps):
     )
 
 
+def charge_release(active, gaps):
+    # The left hand crosses the right one on the third key.
+    return (
+        len(active) == 10
+        and active.all()
+        and np.all(gaps[:, 0] <= 2)
+        and np.all(np.delete(gaps[:, 1], 2) <= 2)
+        and 6 <= gaps[2, 1] <= 14
+    )
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -331,6 +342,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if name == "Pole" and bank.startswith("Guard A") and action == "TransitionCharging":
+        if charge_release(shown, after):
+            failed[2, 1] = False
+        elif charge_release(visible, gap):
+            return "Guard lost the charging grip or mistimed the hand exchange"
     if name == "Pole" and bank.startswith("Guard A") and action in LEAN_KEYS:
         if halberd_lean(action, shown, after):
             failed[:, 1] = False

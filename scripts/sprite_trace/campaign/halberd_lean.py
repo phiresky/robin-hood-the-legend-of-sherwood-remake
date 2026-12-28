@@ -52,10 +52,10 @@ def fit(src, dst, gpu):
             yaw = [0, -44, -80, -88][phase]
             q = tr["Hips", "rotation"]
             q[k] = (R.from_euler("y", yaw, degrees=True) * R.from_quat(q[k])).as_quat()
+            hips = world(a, tr, k)[a.names["Hips"]]
             tr["Hips", "translation"][k] += (
-                np.array([0, 25.5, 6 if phase == 1 else 9]) / px
-                - world(a, tr, k)[a.names["Hips"], :3, 3]
-            )
+                np.array([0, 30, 6 if phase == 1 else 9]) / px - hips[:3, 3]
+            ) / np.linalg.norm(hips[:3, 1])
             pos = tr["Pole", "translation"][k]
             axis = R.from_quat(tr["Pole", "rotation"][k]).as_matrix()[:, 1]
             _hand(a, bind, world(a, tr, k), h, tr, k, "Right", pos + axis * (12 / px))
