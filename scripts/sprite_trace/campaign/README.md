@@ -982,6 +982,15 @@ the new poses have passed review.
 
 ```sh
 python "$tools/forest_recovery.py" "$f/native/RobinHood.glb" "$f/recovery/RobinHood.glb" ../phase2/models/RobinHood.glb
-python "$tools/forest_playback.py" "$f/recovery/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/spatial_review.py" "$f/recovery" --bank RobinHood --whole-bank --paired
+python "$tools/forest_finish.py" "$f/recovery/RobinHood.glb" "$f/finish/RobinHood.glb"
+python "$tools/forest_playback.py" "$f/finish/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
 python "$tools/spatial_review.py" "$f/final" --bank RobinHood --whole-bank --paired
 ```
+
+The finish pass uses recovery scores to select well-aligned poses for
+texture fitting. It gives extra weight to the wall transitions, roll, staff
+idle and right strike. Reserve the walking, running and parry clips listed
+in `town_color.EXCLUDE` for evaluation. The quiver scales along its own
+long axis to preserve its tilt and skin weights. Check the back view in
+`WalkingSword` and the side view in `WaitingUpright` for equipment alignment.
