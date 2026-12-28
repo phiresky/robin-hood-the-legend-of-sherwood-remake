@@ -16,6 +16,7 @@ from scipy.spatial.transform import Rotation
 
 from carryfit import subset
 from halberd_hands import SIDES, frame, prop_scale
+from hand_intersections import HandSurfaces
 from repair_cast import save, tracks_for
 from stock_playback import sample_tracks, write_samples
 
@@ -180,6 +181,20 @@ def smooth(a, px, groups):
     return q[:, :, :3] * 6 / px, q[:, :, 3:].reshape(n, m - 2, 2, 3, 3)
 
 
+def release(a, dense, steps):
+    """Clear the sliding right hand as the left lets go of the halberd."""
+    span = slice(2 * steps, 3 * steps + 1)
+    tr = {k: v[span] for k, v in dense.items()}
+    w = world_matrices(a, tr)
+    parent = Rotation.from_matrix(w[1:-1, a.names["LeftShoulder"], :3, :3])
+    t = np.arange(1, steps) / steps
+    # Zero velocity at each end of the outward arc.
+    angle = 21 * np.sin(np.pi * t) ** 2
+    delta = Rotation.from_euler("y", angle[:, None], degrees=True)
+    seq = tr["LeftArm", "rotation"][1:-1]
+    seq[:] = (parent.inv() * delta * parent * Rotation.from_quat(seq)).as_quat()
+
+
 def export(src, dst, steps):
     a, d = subset(src, ("",))
     if "playbackSubdivisions" in (a.a.asset.extras or {}) or any(
@@ -213,6 +228,13 @@ def export(src, dst, steps):
                         np.column_stack([turn[r, :, j, b], np.ones(steps - 1)])
                     )
                     ar[span] = (Rotation.from_quat(ar[span]) * delta).as_quat()
+        if (
+            src.stem.startswith("Guard A")
+            and c.name == "TransitionWaitingAlertedWaitingUpright"
+        ):
+            if 2 not in selected:
+                raise ValueError("Missing halberd release interval")
+            release(a, dense, steps)
         write_samples(a, d, binary, c, doc, dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
@@ -223,6 +245,7 @@ def check(src, dst, samples=8):
     b, _ = subset(dst, ("",))
     px = prop_scale(a, src.stem.rstrip("0") + "00")
     report = []
+    hands = HandSurfaces(b)
     for c, other in zip(a.a.animations, b.a.animations, strict=True):
         if c.name != other.name or c.extras != other.extras:
             raise ValueError(c.name)
@@ -236,10 +259,14 @@ def check(src, dst, samples=8):
         for key in orig:
             if not np.array_equal(orig[key], new[key][idx]):
                 raise ValueError((c.name, key))
-        if not any((s + "Curl1", "rotation") in orig for s in SIDES):
-            continue
         tr = sample_tracks(b, other, new, samples)
         w = world_matrices(b, tr)
+        for k, n in hands.intersections(w, px):
+            raise ValueError(
+                f"{c.name} at sample {k} has {n} intersecting hand triangle pairs"
+            )
+        if not any((s + "Curl1", "rotation") in orig for s in SIDES):
+            continue
         o = w[:, b.names["Pole"], :3, 3]
         d = Rotation.from_quat(tr["Pole", "rotation"]).as_matrix()[:, :, 1]
         for s in SIDES:

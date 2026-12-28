@@ -13,92 +13,16 @@ from scripts.third_person.actors import Model
 
 from armfit import align
 from carryfit import subset
-from guard_bank import BANK, solve
-from guard_parry import tighten
-from guard_turn import SLOW, grip
+from guard_bank import BANK
+from guard_rest import fit_collapse, fit_rest
+from guard_stride import decelerate
 from halberd import prop_scale
 from halberd_contacts import PHASES, PHASES_OTHER
 from halberd_contacts import fit as fit_contacts
 from halberd_hands import SIDES, articulate, batch, fit_fall
 from pixel_guard import rejected
-from precision_feet import place_boot
-from repair_cast import append_track, refit, save, tracks_for, validate
-from repair_mounted import _dimensions
+from repair_cast import append_track, save, validate
 from spatial_splat import Renderer
-
-UPRIGHT = "TransitionRunningUprightWalkingUpright"
-
-
-def decelerate(src, dest, gpu):
-    a, _ = subset(
-        src,
-        (
-            "RunningUpright",
-            "TransitionWaitingAlertedRunningAlerted",
-            "TransitionRaisingSword",
-            SLOW,
-        ),
-    )
-    donors = {c.name: tracks_for(a, c) for c in a.a.animations}
-
-    def fit(bank, c, a, tr, orig):
-        dims = _dimensions(a, bank)
-        px = dims[2]
-
-        def copy(dst, n, k, prop=True):
-            for key in tr:
-                if key[0] == "Pole" and not prop:
-                    continue
-                if key in donors[n]:
-                    tr[key][dst] = donors[n][key][k]
-
-        # Both starts show the same stride. The trailing foot is still raised.
-        copy(0, "RunningUpright", 4, False)
-        for key in tr:
-            if key[0] == "Pole":
-                tr[key][0] = donors[SLOW][key][0]
-        grip(a, tr, 0, dims, -14, 5)
-
-        def plant():
-            place_boot(a, tr, 0, "Right", [-4, 1, 6], px, [-0.5, -3, 5])
-            place_boot(a, tr, 0, "Left", [4, 5, -19], px, [1, -5, -1])
-            if c.name == UPRIGHT:
-                place_boot(a, tr, 1, "Right", [-5, 1, 13], px, None)
-                place_boot(a, tr, 1, "Left", [4, 4, -15], px, None)
-
-        if c.name == UPRIGHT:
-            copy(1, "RunningUpright", 10, False)
-            copy(2, "TransitionWaitingAlertedRunningAlerted", 1)
-        else:
-            copy(1, "TransitionWaitingAlertedRunningAlerted", 0)
-            copy(2, "TransitionRaisingSword", 1)
-        plant()
-        solve(gpu, bank, c, a, tr, 17)
-        plant()
-        solve(gpu, bank, c, a, tr, 7)
-        for k in range(3):
-            for _ in range(4):
-                tighten(
-                    a,
-                    tr,
-                    k,
-                    px,
-                    (
-                        ["Left", "Right"]
-                        if k == 0 or (c.name == SLOW and k == 2)
-                        else ["Left"]
-                    ),
-                )
-        if c.name == UPRIGHT:
-            # Shorten the first step to join the loop and preserve the exit feet.
-            place_boot(a, tr, 0, "Right", [-4, 3, -2], px, None)
-            place_boot(a, tr, 0, "Left", [4, 4, -13], px, None)
-            for key in tr:
-                if key[0].endswith(("Foot", "Leg", "ToeBase")):
-                    tr[key][2] = orig[key][2]
-
-    names = {UPRIGHT, SLOW}
-    refit(src, dest, only=names, hook=fit)
 
 
 def shoulders(src, trial, dest):
@@ -165,7 +89,15 @@ def run(src, out, root, prior):
             gpu.close()
         articulate(walk, trial)
         shoulders(walk, trial, reach)
-        articulate(reach, result)
+        collapse = Path(folder) / "collapse" / src.name
+        rest = Path(folder) / "rest" / src.name
+        gpu = Renderer()
+        try:
+            fit_collapse(reach, collapse, gpu)
+            fit_rest(collapse, rest, gpu)
+        finally:
+            gpu.close()
+        articulate(rest, result)
         bad = rejected(BANK, src, result)
         if bad:
             raise ValueError(bad)

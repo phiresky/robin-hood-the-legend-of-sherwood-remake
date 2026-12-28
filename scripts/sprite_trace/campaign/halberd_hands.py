@@ -1,8 +1,8 @@
 """Articulate both guards' finger chains and fit both hands over the native timeline.
 
-Run in output/cast with a Guard A00 or Guard B00 master after guard_strafe. The optional
-uniform texture pass can precede this step. This solver uses CPU PyTorch for
-derivatives and the spatial renderer to refit the five-frame fall.
+Run in output/cast on Guard A00 after guard_strafe and optional retexturing.
+Use spear_contacts for the full Guard B00 sequence. Both use the spatial
+renderer for pose refinement and CPU PyTorch for grip derivatives.
 """
 
 import argparse
@@ -20,6 +20,8 @@ from armfit import unit
 from carryfit import subset
 from guard_bank import solve
 from guard_parry import tighten
+from guard_rest import collapse_grips, fit_collapse, fit_rest
+from guard_stride import decelerate
 from guard_turn import grip
 from halberd import prop_scale
 from pixel_guard import rejected
@@ -227,12 +229,16 @@ def contacts(P, O, D, spans, side, spear):
     for name, span in spans.items():
         if name.startswith("ClimbingLadder") or name == "WriggleUnderNet":
             held[span] = side == ("Left" if spear else "Right")
-        if name == "FallingInHole":
+        if name in ("SleepingUpright", "BeingTied", "RunningUpright", "FallingInHole"):
             held[span] = True
-        if name in ("DyingUpright", "DyingSword") and side == (
-            "Right" if spear else "Left"
-        ):
-            held[span.start + 5 : span.stop] = False
+        if name == "Placeholder161":
+            held[span.stop - 1] = True
+        if name == "TransitionSleepingWaitingUpright":
+            held[span.start] = True
+        if name in ("DyingUpright", "DyingSword"):
+            held[span.start : span.start + len(collapse_grips(spear))] = True
+            if not spear:
+                held[span.start + 5 : span.stop] = False
         if (
             "ClimbingLadder" in name
             and side == ("Right" if spear else "Left")
@@ -240,6 +246,29 @@ def contacts(P, O, D, spans, side, spear):
         ):
             held[span] &= ((P[span] - O[span]) * D[span]).sum(1) < 19
     return held & np.any(D, axis=1)
+
+
+def grip_pins(spans, side, spear):
+    """Distances along the shaft in native pixels, paired with arm regularization."""
+    right = side == "Right"
+    for name in ("DyingUpright", "DyingSword"):
+        span = spans[name]
+        if span.stop - span.start != 8:
+            raise ValueError(name)
+        for k, pair in enumerate(collapse_grips(spear)):
+            yield span.start + k, pair[0 if right else 1], 0.22 if spear else 0.2
+    if spear:
+        for name in ("StrikingRoundRightSword", "StrikingSemiroundRightSword"):
+            yield spans[name].start + 6, -8 if right else 2, 0.22
+    # The sleeping loop and the two transitions share one leaning pose.
+    sleeping = spans["SleepingUpright"]
+    v = (9 if right else 18) if spear else (11 if right else 1)
+    for i in range(sleeping.start, sleeping.stop):
+        yield i, v, 0.3
+    yield spans["Placeholder161"].stop - 1, v, 0.3
+    yield spans["TransitionSleepingWaitingUpright"].start, v, 0.3
+    tied = (5 if right else 14) if spear else (14 if right else 4)
+    yield spans["BeingTied"].start, tied, 0.2
 
 
 def solve_arm(a, world, spans, edges, bind, px, side, spear):
@@ -270,11 +299,22 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
     targets[fall] = O[fall] + D[fall] * (7 if side == "Right" else -11.5)
     if spear:
         targets[fall] = O[fall] + D[fall] * (-5 if side == "Right" else 13)
+    run = spans["RunningUpright"]
+    slide = (
+        (-5 if side == "Right" else 13) if spear else (7 if side == "Right" else -14)
+    )
+    targets[run] = O[run] + D[run] * slide
     relax = np.ones((len(E), 1))
     relax[fall] = 0.13
+    relax[run] = 0.25
     if spear:
         # Keep the adjacent hand clear of the lodged arrow during extraction.
         relax[spans["ExtractingArrowUpright"].start + 2] = 8
+    pins = []
+    for i, v, weight in grip_pins(spans, side, spear):
+        pins.append(i)
+        relax[i] = weight
+        targets[i] = O[i] + D[i] * v
     relax = torch.from_numpy(relax)
 
     def tensor(x):
@@ -340,9 +380,13 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
             + 35 * sq((h @ axis - dirs)[ids])
         )
         axial = ((w + (h @ center[:, :, None]).squeeze(-1) - tensor(O)) * dirs).sum(1)
-        cost += contact * (
-            sq(torch.relu(axial[ids] - upper)) + sq(torch.relu(lower - axial[ids]))
-        ) + 12 * sq(slide[fall])
+        cost += (
+            contact
+            * (sq(torch.relu(axial[ids] - upper)) + sq(torch.relu(lower - axial[ids])))
+            + 12 * sq(slide[fall])
+            + 3 * sq(slide[run])
+            + 6 * sq(slide[pins])
+        )
         cost += (
             0.42 * sq((w - w0) * relax)
             + 0.75 * sq((el - el0) * relax)
@@ -424,6 +468,13 @@ def run(src, out):
         gpu = Renderer()
         try:
             fit_fall(src, fall, gpu)
+            if src.stem == "Guard A00":
+                walk = Path(folder) / "walk" / src.name
+                decelerate(fall, walk, gpu)
+                rest = Path(folder) / "rest" / src.name
+                fit_rest(walk, rest, gpu)
+                fall = Path(folder) / "collapse" / src.name
+                fit_collapse(rest, fall, gpu)
         finally:
             gpu.close()
         trial = Path(folder) / "grip" / src.name

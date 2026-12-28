@@ -54,7 +54,20 @@ def contacts(a, b):
 def regions(a):
     # Include the boundaries of triangles that cross the wrist weights.
     masks = [
-        np.where(a.j == a.ids.index(a.names[s + "Hand"]), a.w, 0).sum(1) > 0.55
+        np.where(
+            np.isin(
+                a.j,
+                [
+                    i
+                    for i, n in enumerate(a.ids)
+                    if a.nodes[n].name == s + "Hand"
+                    or (a.nodes[n].name or "").startswith(s + "Curl")
+                ],
+            ),
+            a.w,
+            0,
+        ).sum(1)
+        > 0.55
         for s in ("Left", "Right")
     ]
     use = np.unique(a.faces[(masks[0] | masks[1])[a.faces].any(1)])
@@ -67,6 +80,41 @@ def count(a, w, px, region):
     M = (w[a.ids] @ a.inv)[:, :3]
     v = np.einsum("vijk,vi,vk->vj", M[a.j[use]], a.w[use], a.coords[use]) * px
     return contacts(v[faces[0]], v[faces[1]])
+
+
+class HandSurfaces:
+    """Skin the two hand regions together for dense playback checks."""
+
+    def __init__(self, a):
+        use, self.faces = regions(a)
+        self.vertices = [np.unique(f) for f in self.faces]
+        if any(len(v) == 0 for v in self.vertices):
+            raise ValueError("No hand surface found")
+        j = a.j[use]
+        bones, slots = np.unique(j, return_inverse=True)
+        self.nodes = np.asarray(a.ids)[bones]
+        self.inv = a.inv[bones]
+        # Fold the weights into the homogeneous coordinates once. This
+        # leaves one matrix product for all vertices at all sample times.
+        x = np.zeros((len(use), len(bones), 4))
+        np.add.at(
+            x,
+            (np.arange(len(use))[:, None], slots.reshape(j.shape)),
+            a.w[use, :, None] * a.coords[use, None, :],
+        )
+        self.weights = x.reshape(len(use), -1)
+
+    def intersections(self, world, px):
+        for start in range(0, len(world), 128):
+            m = (world[start : start + 128, self.nodes] @ self.inv)[:, :, :3]
+            v = self.weights @ m.transpose(1, 3, 0, 2).reshape(len(self.nodes) * 4, -1)
+            v = v.reshape(len(v), -1, 3) * px
+            x, y = [v[i] for i in self.vertices]
+            overlap = ((x.min(0) <= y.max(0)) & (y.min(0) <= x.max(0))).all(1)
+            for k in np.flatnonzero(overlap):
+                n = contacts(v[self.faces[0], k], v[self.faces[1], k])
+                if n:
+                    yield start + int(k), n
 
 
 def audit(src):
