@@ -8,6 +8,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 import forest_archery
+import forest_carry
 import forest_equip
 import forest_load
 from archer_clearance import axes, detour
@@ -129,7 +130,7 @@ def redirect(a, h, c, tr, steps, px):
     return knots
 
 
-def route(src, dst):
+def route(src, dst, carry=None):
     a, d = subset(src, ("",))
     h = HandSurfaces(a)
     binary = bytearray(a.data)
@@ -140,7 +141,7 @@ def route(src, dst):
         forest_load.playback(a, subdivisions, px) if "Quiver mount" in a.names else {}
     )
     if loads:
-        loads.update(forest_equip.playback(a, subdivisions, px))
+        loads.update(carry[1] if carry else forest_equip.playback(a, subdivisions, px))
     for c, doc in zip(a.a.animations, d["animations"], strict=True):
         if c.name in ACTIONS:
             continue
@@ -155,6 +156,8 @@ def route(src, dst):
                     if c.name in loads
                     else forest_archery.dense(a, c, tr, subdivisions, px)
                 )
+                if carry and c.name not in carry[1]:
+                    forest_carry.staff_curve(carry[0], c.name, dense)
                 keys = np.arange((len(c.extras["frames"]) - 1) * subdivisions + 1)
                 keys = np.append(keys, len(c.extras["frames"]) * subdivisions)
                 write_samples(a, d, binary, c, doc, dense, keys, subdivisions)
@@ -174,7 +177,7 @@ def route(src, dst):
     save(dst, d, binary)
 
 
-def run(src, native, smooth, reference):
+def run(src, native, smooth, reference, clear_staff=False):
     if (
         src.name != "RobinHood.glb"
         or len({p.resolve() for p in (src, native, smooth, reference)}) != 4
@@ -187,9 +190,14 @@ def run(src, native, smooth, reference):
         stage = tmp / "native" / src.name
         dense = tmp / "staff" / src.name
         final = tmp / "smooth" / src.name
+        carry = None
+        if clear_staff:
+            fitted = tmp / "carry" / src.name
+            carry = forest_carry.fit(src, fitted)
+            src = fitted
         separate(src, stage, reference)
         export(stage, dense, 32, correct=project)
-        route(dense, final)
+        route(dense, final, carry)
         report = check(stage, final)
         if (
             not report
@@ -206,4 +214,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("src", "native", "smooth", "reference"):
         p.add_argument(key, type=Path)
+    p.add_argument("--clear-staff", action="store_true")
     run(**vars(p.parse_args()))

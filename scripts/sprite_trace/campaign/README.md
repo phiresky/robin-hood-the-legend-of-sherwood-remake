@@ -1054,3 +1054,31 @@ After the catch, derive the bow position from the left grasp and
 nock. When changing the rig, inspect the side view during the catch and
 the rear view as the bow clears the cap. Run the contact check on the
 smooth export to catch intersections between native poses.
+
+### Stowed staff clearance during archery
+
+For a free camera, add the optional clearance pass after fitting the bow
+catch. Keep the earlier export for sprite comparison. Moving the staff
+behind the calf and shoulder costs a few points of silhouette overlap in
+some directions.
+
+```sh
+python "$tools/forest_playback.py" "$f/equip/RobinHood.glb" "$f/clear/RobinHood.glb" "$f/clear-playback/RobinHood.glb" ../phase2/models/RobinHood.glb --clear-staff
+python "$tools/forest_contacts.py" "$f/clear-playback/RobinHood.glb" --staff --samples 3
+```
+
+The optional pass is calibrated for the forest Robin rig. In
+`forest_carry.json`, `poses` holds local transforms at unique native poses.
+Shared endpoints reuse the same controls. Each staff row has a time in
+48ths of a frame, a translation and an xyzw quaternion. Nock rows give
+the string meeting point in world units during the catch. The curves
+come from fitting the shaft and skeleton jointly, then displacing the
+shaft along the separation normals of nearby triangles between poses.
+The catch keeps both wrists and the case in place while the torso moves.
+The elbow follows a smoothed path as the arm passes overhead.
+
+Inspect the bottom of the shaft during recoil and the bowstring near
+the shoulder during equip. The extra check tests the staff against the
+skin, bow, cord and visible arrow throughout the ten actions. It allows
+the arrow inside the case during loading and unloading. Use the smooth
+GLB for interpolation and the native GLB for sprite baking.

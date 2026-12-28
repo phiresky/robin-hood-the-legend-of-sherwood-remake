@@ -1,5 +1,6 @@
 """Ground and equipment constraints for forest Robin."""
 
+import json
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -7,6 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+import forest_carry
 import forest_equip
 from forest_archery import FLIGHT, HIGH, LEVEL, LOWER, RAISE, SHOT, release, source
 from forest_balance import anchor_idle, balance
@@ -266,3 +268,50 @@ class ForestBalance(unittest.TestCase):
             balance(src, src)
         with self.assertRaises(ValueError):
             balance(Path("RobinTown.glb"), src)
+
+
+class StowedStaff(unittest.TestCase):
+    def test_shared_poses(self):
+        for name, order in forest_equip.ORDER.items():
+            for i, k in enumerate(order):
+                self.assertEqual(
+                    forest_carry.source(name, i),
+                    forest_carry.source(forest_equip.EQUIP, k),
+                )
+        for name, order in ORDER.items():
+            for i, k in enumerate(order):
+                self.assertEqual(
+                    forest_carry.source(name, i), forest_carry.source(LOAD, k)
+                )
+        self.assertEqual(
+            forest_carry.source(LOAD, 0), forest_carry.source(forest_equip.EQUIP, 9)
+        )
+        self.assertEqual(forest_carry.source(LOAD, 6), forest_carry.source(SHOT, 0))
+
+    def test_staff_curves(self):
+        data = json.loads(Path(forest_carry.__file__).with_suffix(".json").read_text())
+        paths = {}
+        for name, n in [
+            (SHOT, 4),
+            (SHOT + "Up", 4),
+            (RAISE, 3),
+            (LOWER, 3),
+            (LOAD, 7),
+            (UNLOAD, 5),
+            (forest_equip.EQUIP, 10),
+        ]:
+            tr = {
+                ("Staff", k): np.zeros((n * 48 + 1, size))
+                for k, size in [("rotation", 4), ("translation", 3)]
+            }
+            forest_carry.staff_curve(data, name, tr)
+            np.testing.assert_allclose(
+                np.linalg.norm(tr["Staff", "rotation"], axis=1), 1
+            )
+            for values in tr.values():
+                np.testing.assert_array_equal(np.diff(values[-49:], axis=0), 0)
+            paths[name] = np.column_stack(list(tr.values()))[:-48]
+        np.testing.assert_allclose(paths[LOWER], paths[RAISE][::-1])
+        np.testing.assert_allclose(
+            paths[LOAD][0], paths[forest_equip.EQUIP][-1], atol=1e-5
+        )

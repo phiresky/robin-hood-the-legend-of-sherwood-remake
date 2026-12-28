@@ -34,7 +34,7 @@ def loading_state(name, k, interval):
     raise ValueError(name)
 
 
-def check(src, samples=2):
+def check(src, samples=2, staff=False):
     if samples < 1:
         raise ValueError("Expected positive sample count")
     a, _ = subset(src, tuple(ACTIONS | set(ORDER) | set(EQUIP_ORDER)))
@@ -89,6 +89,10 @@ def check(src, samples=2):
                 errors[1] = max(errors[1], np.linalg.norm(tip - mat[:3, 3] * px))
                 nocks.append(mat[:3, 3] * px + 63 * mat[:3, 1])
             errors[2] = np.linalg.norm(nocks[0] - nocks[1])
+            if staff and intersects(
+                *prop(a, m, "Staff", px), m[a.names["Staff"], :3, :3], skin, a.faces
+            ):
+                raise ValueError(f"{name} sample {k} staff intersects body")
             if mounted:
                 q, f = quiver(a, m, px)
                 axes = np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T
@@ -148,8 +152,12 @@ def check(src, samples=2):
                 axes = m[a.names[node], :3, :3]
                 if intersects(*args, axes, skin, a.faces):
                     raise ValueError(f"{name} sample {k} body intersects {node}")
-                if equip and (
-                    intersects(*args, axes, q, f)
+                if (equip or staff) and (
+                    (
+                        mounted
+                        and (node != "ExtractionArrow" or name not in ORDER)
+                        and intersects(*args, axes, q, f)
+                    )
                     or intersects(*args, axes, *prop(a, m, "Staff", px))
                 ):
                     raise ValueError(f"{name} sample {k} gear intersects {node}")
@@ -165,6 +173,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("src", type=Path)
     p.add_argument("--samples", type=int, default=2)
+    p.add_argument("--staff", action="store_true")
     count, worst = check(**vars(p.parse_args()))
     print(
         count,
