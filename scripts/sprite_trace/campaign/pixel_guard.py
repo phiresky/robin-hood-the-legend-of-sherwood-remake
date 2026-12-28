@@ -42,6 +42,21 @@ def _links(model, world, names, px):
     return links
 
 
+def town_sheathed(sword, scabbard, hips):
+    """RobinTown's holstered blade points back down the sheath from the hilt."""
+    axis = scabbard[:, :3, 1]
+    belt = scabbard[:, :3, 3]
+    hilt = sword[:, :3, 3]
+    # The seated hilt is 0.1181 model units beyond the belt attachment.
+    # Require the sheath to be at the hip as well as aligned with the blade.
+    return (
+        (np.linalg.norm(axis, axis=1) > 0.99)
+        & (np.linalg.norm(sword[:, :3, 1] + axis, axis=1) < 0.002)
+        & (np.linalg.norm(hilt - belt - 0.1181 * axis, axis=1) < 0.002)
+        & (np.linalg.norm(belt - hips[:, :3, 3], axis=1) < 0.27)
+    )
+
+
 def _snapshot(path, bank, bow_checks=None):
     rows = {r["action"]: r for r in temporal_audit.audit(path)}
     model = Model(path)
@@ -108,6 +123,10 @@ def _snapshot(path, bank, bow_checks=None):
         )
         gaps = np.linalg.norm(lo + np.clip(along, 0, 1) * shaft - contact, axis=2)
         stowed = np.min(np.linalg.norm(torso - points[:, 2:3], axis=2), axis=1) < 10
+        if bank == "RobinTown" and name == "Sword":
+            stowed = town_sheathed(
+                world[:, i], world[:, names["Scabbard"]], world[:, names["Hips"]]
+            )
         props[name] = (visible, gaps, stowed, points[:, :2])
     if "Handle" in names:
         # The mounted weapon and reins are skinned bones.
@@ -589,6 +608,13 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=Fa
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if bank == "RobinTown" and name == "Sword":
+        # A passing hand can be nearer than the grip threshold even when
+        # the sword stays in its scabbard for the entire walk.
+        changed = live & (stow != stored)
+        if changed.any():
+            return f"Sword changed sheath contact at {changed.argmax()}"
+        failed[stow & stored] = False
     if name == "Sword" and bank.startswith("Soldier B"):
         if left_sword_hold(action, shown, after):
             failed[:6, 0] = False
