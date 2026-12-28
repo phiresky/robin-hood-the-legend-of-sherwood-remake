@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from archer_draw import palm
+from archer_grip import check_grip, close_grip
 from archer_playback import CLIPS, check, export
 from carryfit import subset
 from halberd import prop_scale
@@ -108,8 +109,11 @@ def smooth(intermediate, dst):
         tr = tracks_for(a, c)
         dense = sample_tracks(a, c, tr, steps)
         w = world_matrices(a, dense)
+        changed = close_grip(a, c, dense, w, px, steps)
+        if changed:
+            w = world_matrices(a, dense)
         hits = list(h.intersections(w, px))
-        intervals = {i // steps for i, _ in hits}
+        intervals = {i // steps for i, _ in hits} | changed
         if ("Bow", "scale") in tr:
             visible = tr["Bow", "scale"].any(1)
             for k in range(n):
@@ -174,9 +178,16 @@ def playback(src, dst):
     b, _ = subset(dst, ("",))
     px = prop_scale(a, "Archer00")
     count = 0
-    for _, _, _, _, w in checked_samples(a, b, px, 8):
+    grips = []
+    for c, orig, idx, _, w in checked_samples(a, b, px, 8):
+        if c.name not in CLIPS and ("Bow", "scale") in orig:
+            for k, side, gap in check_grip(w, b.names, px, idx, 8):
+                grips.append((gap, c.name, k, side))
         count += len(w)
     print(count, "samples checked")
+    if not grips or max(grips)[0] > 2.05:
+        raise ValueError(f"Sustained grips failed: {sorted(grips,reverse=True)[:5]}")
+    print(len(grips), "sustained grips, maximum gap", max(grips))
 
 
 def pack_playback(src, dst):

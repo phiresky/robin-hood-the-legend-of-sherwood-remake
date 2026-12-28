@@ -583,7 +583,8 @@ python "$tools/uniform_review.py" "$a/clear/Archer00.glb" "$a/second" --paired -
   LeaningOut DrinkingAle BeingTied ParryingLowSword StrafingRightSword WaitingAlerted \
   LookingRightAlerted FallingBackSword RunningUpright ShootingWithBow
 python "$tools/archer_refine.py" "$a/second/Archer00/Archer00.glb" "$a/refined/Archer00.glb"
-python "$tools/uniform_review.py" "$a/refined/Archer00.glb" "$a/native" --paired --shared-camera --texture-source "$a/second"
+python "$tools/archer_swing.py" "$a/refined/Archer00.glb" "$a/swing/Archer00.glb"
+python "$tools/uniform_review.py" "$a/swing/Archer00.glb" "$a/native" --paired --shared-camera --texture-source "$a/second"
 python "$tools/archer_clearance.py" --pack "$a/native" "$a/play/Archer.glb"
 python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --paired --profile Archer00
 python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --compact --html "$a/review.html"
@@ -600,3 +601,7 @@ playback. Check every uniform's `guard.json` and `scores.npz` before promoting
 a build. Inspect both the per-clip RGB error and the silhouette. Playback
 validation resamples eight times per exported interval and checks native
 key equality, hand intersections and bow contact during draws and runs.
+For other clips the playback pass finds palms within two native pixels
+of the curved bow on consecutive keys. It interpolates their positions
+along the limb, smooths elbow turns, and checks the exported tracks again.
+A hand that releases between keys is outside this sustained-grip check.

@@ -18,6 +18,7 @@ from archer_contacts import (
     offset,
     running_contacts,
 )
+from archer_grip import check_grip
 
 
 class ArcherContacts(unittest.TestCase):
@@ -134,3 +135,20 @@ class ArcherContacts(unittest.TestCase):
         self.assertIn("hand", lookout_contacts(LOOK_IN, w, self.ids, 32))
         w[2, 4, 0, 3] += 0.2
         self.assertIn("carry", lookout_contacts(LOOK_IN, w, self.ids, 32))
+
+    def test_intermediate_grip_loss_and_release(self):
+        w = self.w[:3].copy()
+        idx = np.array([0, 1])
+        w[:, 2, 2, 3] = 2
+        w[:, 3, 2, 3] = 1.8
+        w[:, 0, :3, 3] += offset(14) / 32
+        w[:, 1, :3, 3] += offset(14) / 32
+        # The hand is exactly on the upper limb at both native keys.
+        self.assertAlmostEqual(next(check_grip(w, self.ids, 32, idx, 2))[2], 0)
+        w[1, 0:2, 0, 3] += 0.25
+        self.assertAlmostEqual(next(check_grip(w, self.ids, 32, idx, 2))[2], 8)
+        w[2, 0:2, 0, 3] += 0.25
+        self.assertFalse(list(check_grip(w, self.ids, 32, idx, 2)))
+        w[2, 0:2, 0, 3] -= 0.25
+        w[2, 4, :3, :3] = 0
+        self.assertFalse(list(check_grip(w, self.ids, 32, idx, 2)))

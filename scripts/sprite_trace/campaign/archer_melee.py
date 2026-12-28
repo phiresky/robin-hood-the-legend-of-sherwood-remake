@@ -159,7 +159,7 @@ def strike(bank, c, model, tr, orig, *, trial):
             relax(model, tr, n, side)
 
 
-def relax(model, tr, n, side):
+def relax(model, tr, n, side, *, limit=132, weight=12):
     arm = (side + "Arm", "rotation")
     fore = (side + "ForeArm", "rotation")
     q = R.from_quat(tr[arm][:n])
@@ -181,7 +181,7 @@ def relax(model, tr, n, side):
 
     def penalty(d):
         angles = np.stack([(a[:-1].inv() * a[1:]).magnitude() for a in pose(d)])
-        return np.r_[d, np.maximum(angles - np.deg2rad(132), 0).ravel() * 12]
+        return np.r_[d, np.maximum(angles - np.deg2rad(limit), 0).ravel() * weight]
 
     opt = least_squares(penalty, np.zeros(2 * n))
     if not opt.success:
