@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+
 from arm_swivel import smooth
 from carryfit import subset
 from guard_bank import solve
@@ -101,9 +102,10 @@ def position(a, tr, stage):
         _hand(a, bind, world(a, tr, 2), h, tr, 2, "Left", np.array([-2, 37, 23]) / px)
 
 
-def optimize(gpu, a, clip, tr, gaps, depths):
+def optimize(gpu, a, clip, tr, gaps, depths, *, bank=BANK):
+    spear = bank == "Guard B00"
     fixed = {key: x.copy() for key, x in tr.items() if key[0] == "Pole"}
-    px = _dimensions(a, BANK)[2]
+    px = _dimensions(a, bank)[2]
     stack = None
 
     def loss(points, weights, masks):
@@ -120,12 +122,12 @@ def optimize(gpu, a, clip, tr, gaps, depths):
             stack[hidden & (stack == 0)] = -1
         return gpu(points, weights, stack)
 
-    for stage, steps in enumerate((24, 22, 10)):
-        if clip.name == LIFT:
+    for stage, steps in enumerate((17,) if spear else (24, 22, 10)):
+        if not spear and clip.name == LIFT:
             position(a, tr, stage)
         for _ in range(steps):
             hook(
-                BANK,
+                bank,
                 clip,
                 a,
                 tr,
@@ -140,16 +142,21 @@ def optimize(gpu, a, clip, tr, gaps, depths):
             held = [
                 s
                 for s, gap in zip(SIDES, g, strict=True)
-                if gap < 5 and not (s == "Left" and release)
+                if gap < (2.65 if spear else 5) and not (s == "Left" and release)
             ]
-            for _ in range(3 if stage == 0 else 9):
+            for _ in range(3 if stage == 0 and not spear else 9):
                 tighten(a, tr, k, px, held)
         smooth(a, tr, clip)
+        if spear:
+            for key, v in fixed.items():
+                tr[key][:] = v
 
 
-def fit(src, dest, root, prior, gpu):
-    _, spans, _, _, props, *_ = _snapshot(src, BANK)
-    a, _ = subset(src, ("",))
+def fit(src, dest, root, prior, gpu, *, bank=BANK):
+    if bank not in (BANK, "Guard B00"):
+        raise ValueError(bank)
+    _, spans, _, _, props, *_ = _snapshot(src, bank)
+    a, _ = subset(src, ("BeingLifted",))
     solved = {}
     for clip in a.a.animations:
         if clip.name not in (LIFT, OTHER):
@@ -159,7 +166,9 @@ def fit(src, dest, root, prior, gpu):
         depths = np.array(carrier_depths(root, prior, carrier, RAISE))
         if len(clip.extras["frames"]) != len(depths):
             raise ValueError(clip.name)
-        optimize(gpu, a, clip, tr, props["Pole"][1][spans[clip.name]], depths)
+        optimize(
+            gpu, a, clip, tr, props["Pole"][1][spans[clip.name]], depths, bank=bank
+        )
         solved[clip.name] = tr
 
     def apply(bank, c, a, tr, orig):
@@ -171,7 +180,11 @@ def fit(src, dest, root, prior, gpu):
         for key, x in solved[mode].items():
             tr[key] = x[[*phases, phases[-1]]].copy()
 
-    refit(src, dest, only=set(PHASES) | set(PHASES_OTHER) | {THRUST}, hook=apply)
+    actions = set(PHASES) | set(PHASES_OTHER)
+    if bank != BANK:
+        refit(src, dest, only=actions, hook=apply)
+        return
+    refit(src, dest, only=actions | {THRUST}, hook=apply)
     _, spans, _, _, props, *_ = _snapshot(dest, BANK)
     shown, gaps, _, _ = props["Pole"]
     for name in PHASES:
