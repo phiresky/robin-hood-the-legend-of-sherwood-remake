@@ -847,7 +847,9 @@ python "$tools/town_archery.py" "$t/shape/RobinTown.glb" "$t/archery/RobinTown.g
 python "$tools/town_recovery.py" "$t/archery/RobinTown.glb" "$t/recovery/RobinTown.glb" ../phase2/models/RobinTown.glb
 python "$tools/town_climb.py" "$t/recovery/RobinTown.glb" "$t/climb/RobinTown.glb" ../phase2/models/RobinTown.glb
 python "$tools/town_field.py" "$t/climb/RobinTown.glb" "$t/field/RobinTown.glb" ../phase2/models/RobinTown.glb
-python "$tools/town_outline.py" "$t/field/RobinTown.glb" "$t/native/RobinTown.glb"
+python "$tools/town_outline.py" "$t/field/RobinTown.glb" "$t/cloth/RobinTown.glb"
+python "$tools/spatial_review.py" "$t/cloth" --bank RobinTown --whole-bank --paired
+python "$tools/town_color.py" "$t/cloth/RobinTown.glb" "$t/native/RobinTown.glb"
 python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
 python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
 ```
@@ -865,6 +867,11 @@ the colors under the updated normals, then stitches a green lining into
 the open cape. A separate fold follows the drawing arm, with a second
 color fit restricted to that fold. Run this pass once on the unlined
 mesh from the field pass.
+
+The body color pass uses the cloth review scores to select aligned poses.
+It gives extra weight to the upright stance, roll and sword execution.
+Check the twelve reserved actions and four unused directions per pose
+before keeping the new texture.
 
 Inspect `WaitingCape` from behind for exposed shoulders. Watch the hands
 reach around the hood during both bow transitions. In the smooth file the
