@@ -206,6 +206,40 @@ def adjust(a, tr, i, n, px, bind, collision, name):
             correct(a, tr, i, px, bind, size, w, s, delta * envelope)
 
 
+def write_samples(a, d, binary, c, doc, dense, idx, steps):
+    """Preserve each native pose exactly while inserting intermediate samples."""
+    n = len(c.extras["frames"])
+    tr = tracks_for(a, c)
+    old = a.get(c.samplers[0].input).ravel()
+    if len(old) != n + 1 or not all(
+        np.array_equal(a.get(channel.input).ravel(), old) for channel in c.samplers
+    ):
+        raise ValueError(f"{c.name}: expected one common clock at native key times")
+    times = np.interp(idx / steps, np.arange(n + 1), old).astype("<f4")
+    acc = len(d["accessors"])
+    d["accessors"].append(
+        {
+            "bufferView": len(d["bufferViews"]),
+            "componentType": 5126,
+            "count": len(times),
+            "type": "SCALAR",
+            "min": [float(times[0])],
+            "max": [float(times[-1])],
+        }
+    )
+    d["bufferViews"].append(
+        {"buffer": 0, "byteOffset": len(binary), "byteLength": times.nbytes}
+    )
+    binary.extend(times.tobytes())
+    for channel in doc["channels"]:
+        node = channel["target"]["node"]
+        kind = channel["target"]["path"]
+        key = a.nodes[node].name, kind
+        doc["samplers"][channel["sampler"]]["input"] = acc
+        dense[key][::steps] = tr[key]
+        append_track(d, binary, doc, (node, kind), dense[key][idx].astype("<f4"))
+
+
 def export(src, dst, steps, report):
     a, d = subset(src, ("",))
     binary = bytearray(a.data)
@@ -243,34 +277,7 @@ def export(src, dst, steps, report):
                     (c.name, i // steps) in collisions,
                     c.name,
                 )
-        old = a.get(c.samplers[0].input).ravel()
-        if len(old) != n + 1 or not all(
-            np.array_equal(a.get(channel.input).ravel(), old) for channel in c.samplers
-        ):
-            raise ValueError(f"{c.name}: expected one common clock at native key times")
-        times = np.interp(idx / steps, np.arange(n + 1), old).astype("<f4")
-        acc = len(d["accessors"])
-        d["accessors"].append(
-            {
-                "bufferView": len(d["bufferViews"]),
-                "componentType": 5126,
-                "count": len(times),
-                "type": "SCALAR",
-                "min": [float(times[0])],
-                "max": [float(times[-1])],
-            }
-        )
-        d["bufferViews"].append(
-            {"buffer": 0, "byteOffset": len(binary), "byteLength": times.nbytes}
-        )
-        binary.extend(times.tobytes())
-        for channel in doc["channels"]:
-            node = channel["target"]["node"]
-            kind = channel["target"]["path"]
-            key = a.nodes[node].name, kind
-            doc["samplers"][channel["sampler"]]["input"] = acc
-            dense[key][::steps] = tr[key]
-            append_track(d, binary, doc, (node, kind), dense[key][idx].astype("<f4"))
+        write_samples(a, d, binary, c, doc, dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
 

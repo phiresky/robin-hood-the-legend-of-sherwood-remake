@@ -1,0 +1,300 @@
+"""Keep closed hands on Guard A's halberd between native poses in GLB viewers.
+
+The native bank remains the sprite source. This separate export fits the pole
+translation and six arm rotations at intermediate times. Every source sample
+is copied back verbatim and verified after decoding the playback GLB.
+"""
+
+import argparse
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import torch
+from scipy.optimize import minimize
+from scipy.spatial.transform import Rotation
+
+from carryfit import subset
+from halberd_hands import SIDES, frame, prop_scale
+from repair_cast import save, tracks_for
+from stock_playback import sample_tracks, write_samples
+
+
+def world_matrices(a, tr):
+    count = len(next(iter(tr.values())))
+    world = np.empty((count, len(a.nodes), 4, 4))
+
+    def visit(i, parent):
+        node = a.nodes[i]
+        m = np.tile(np.eye(4), (count, 1, 1))
+        m[:, :3, 3] = tr.get((node.name, "translation"), node.translation or [0] * 3)
+        m[:, :3, :3] = (
+            Rotation.from_quat(
+                tr.get((node.name, "rotation"), node.rotation or [0, 0, 0, 1])
+            ).as_matrix()
+            * np.asarray(tr.get((node.name, "scale"), node.scale or [1] * 3))[
+                ..., None, :
+            ]
+        )
+        world[:, i] = parent @ m
+        for child in node.children:
+            visit(child, world[:, i])
+
+    for i in a.a.scenes[0].nodes:
+        visit(i, np.eye(4))
+    return world
+
+
+def collect(a, px, steps, tol):
+    by_clip = {}
+    groups = []
+    for c in a.a.animations:
+        tr = tracks_for(a, c)
+        if not any((s + "Curl1", "rotation") in tr for s in SIDES):
+            continue
+        dense = sample_tracks(a, c, tr, steps)
+        w = world_matrices(a, dense)
+        o = w[:, a.names["Pole"], :3, 3]
+        d = Rotation.from_quat(dense["Pole", "rotation"]).as_matrix()[:, :, 1]
+        g = w[:, [a.names[s + "Grasp"] for s in SIDES]][:, :, :3, 3]
+        gap = np.linalg.norm(np.cross(g - o[:, None], d[:, None]), axis=2) * px
+        enabled = np.stack(
+            [
+                (
+                    Rotation.from_quat(tr[s + "Curl1", "rotation"]).magnitude() > 0.5
+                    if (s + "Curl1", "rotation") in tr
+                    else np.zeros(len(c.extras["frames"]) + 1, bool)
+                )
+                for s in SIDES
+            ],
+            1,
+        )
+        selected = {}
+        for k, both in enumerate(enabled[:-1] & enabled[1:]):
+            if not both.any():
+                continue
+            chunk = slice(k * steps, (k + 1) * steps + 1)
+            if np.max(gap[chunk][:, both]) <= tol:
+                continue
+            selected[k] = len(groups)
+            groups.append((w[chunk], both))
+        if selected:
+            by_clip[c.name] = (dense, selected)
+    return by_clip, groups
+
+
+def smooth(a, px, groups):
+    torch.set_num_threads(1)
+    w, held = map(np.stack, zip(*groups))
+    n, m = w.shape[:2]
+    bind = a.transforms()
+
+    def tensor(x):
+        return torch.as_tensor(x, dtype=torch.float64)
+
+    def xyz(name):
+        return w[:, :, a.names[name], :3, 3] * px
+
+    def basis(name):
+        R = w[:, :, a.names[name], :3, :3]
+        return R / np.linalg.norm(R, axis=-2, keepdims=True)
+
+    origin = xyz("Pole")
+    axis = basis("Pole")[..., 1]
+    limbs = []
+    for j, s in enumerate(SIDES):
+        mask = np.flatnonzero(held[:, j])
+        root = xyz(s + "Arm")
+        bones = np.stack([xyz(s + k) for k in ("Arm", "ForeArm", "Hand", "Grasp")], 2)
+        R = np.stack([basis(s + k) for k in ("Arm", "ForeArm", "Hand")], 2)
+        offsets = R.swapaxes(-1, -2) @ np.diff(bones, axis=2)[..., None]
+        local = R.copy()
+        local[:, :, 1:] = R[:, :, :-1].swapaxes(-1, -2) @ R[:, :, 1:]
+        width = np.linalg.solve(bind[a.names[s + "Hand"], :3, :3], frame(s)[:, 2])
+        along = ((bones[:, :, 3] - origin) * axis).sum(-1)
+        t = np.linspace(0, 1, m)
+        slide = along[:, :1] * (1 - t) + along[:, -1:] * t
+        goal = origin + axis * slide[..., None]
+        limbs.append(
+            (
+                mask,
+                tensor(local[mask]),
+                tensor(offsets[mask]),
+                tensor((goal - root)[mask]),
+                tensor(width / np.linalg.norm(width)),
+            )
+        )
+    dirs = tensor(axis)
+
+    def sq(x):
+        return x.square().sum()
+
+    # Use one translation for the pole and local rotations for both arms.
+    # Fixed endpoint corrections prevent drift at native keys. Penalize
+    # acceleration as well as displacement to avoid abrupt grip changes.
+    def loss(x, contact):
+        delta = torch.tensor(x.reshape(n, m - 2, 21), requires_grad=True)
+        q = torch.nn.functional.pad(delta, (0, 0, 1, 1))
+        shift = q[:, :, :3] * 6
+        rot = q[:, :, 3:].reshape(n, m, 2, 3, 3)
+        b, c, d = rot.unbind(-1)
+        z = b * 0
+        K = torch.stack([z, -d, c, d, z, -b, -c, b, z], -1).view(n, m, 2, 3, 3, 3)
+        T = torch.eye(3) + 2 * (K + K @ K) / (1 + rot.square().sum(-1)[..., None, None])
+        cost = (
+            0.08 * sq(shift)
+            + sq(rot)
+            + 70 * sq(torch.diff(q, dim=1))
+            + 620 * sq(torch.diff(q, n=2, dim=1))
+        )
+        for j, (mask, local, offsets, goal, width) in enumerate(limbs):
+            u, e, h = (local @ T[mask, :, j]).unbind(2)
+            e = u @ e
+            h = e @ h
+            endpoint = (torch.stack([u, e, h], 2) @ offsets).sum(2).squeeze(-1)
+            diff = endpoint - goal - shift[mask]
+            slide = (diff * dirs[mask]).sum(-1, keepdim=True)
+            cost += (
+                contact * sq(diff - slide * dirs[mask])
+                + 1.25 * sq(slide)
+                + 7 * sq(h @ width - dirs[mask])
+            )
+        cost.backward()
+        return cost.item(), delta.grad.numpy().ravel()
+
+    x = np.zeros(n * (m - 2) * 21)
+    for contact in (4.0, 80.0, 270.0):
+        res = minimize(
+            loss,
+            x,
+            args=(contact,),
+            jac=True,
+            method="L-BFGS-B",
+            options={"maxiter": 190},
+        )
+        if res.status not in (0, 1) or not np.isfinite(res.fun):
+            raise ValueError(res.message)
+        x = res.x
+        print(n, res.nit, res.fun, flush=True)
+    q = x.reshape(n, m - 2, 21)
+    return q[:, :, :3] * 6 / px, q[:, :, 3:].reshape(n, m - 2, 2, 3, 3)
+
+
+def export(src, dst, steps):
+    a, d = subset(src, ("",))
+    if "playbackSubdivisions" in (a.a.asset.extras or {}) or any(
+        s + "Curl1" not in a.names for s in SIDES
+    ):
+        raise ValueError("Expected the native Guard A finger rig")
+    px = prop_scale(a, "Guard A00")
+    binary = bytearray(a.data)
+    clips, groups = collect(a, px, steps, 0.34)
+    if groups:
+        shift, turn = smooth(a, px, groups)
+    for c, doc in zip(a.a.animations, d["animations"], strict=True):
+        if c.name not in clips:
+            continue
+        dense, selected = clips[c.name]
+        n = len(c.extras["frames"])
+        idx = np.array(
+            [
+                i
+                for i in range(n * steps + 1)
+                if i % steps == 0 or i // steps in selected
+            ]
+        )
+        for k, r in selected.items():
+            span = slice(k * steps + 1, (k + 1) * steps)
+            dense["Pole", "translation"][span] += shift[r]
+            for j, side in enumerate(SIDES):
+                for b, bone in enumerate(("Arm", "ForeArm", "Hand")):
+                    ar = dense[side + bone, "rotation"]
+                    delta = Rotation.from_quat(
+                        np.column_stack([turn[r, :, j, b], np.ones(steps - 1)])
+                    )
+                    ar[span] = (Rotation.from_quat(ar[span]) * delta).as_quat()
+        write_samples(a, d, binary, c, doc, dense, idx, steps)
+    d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
+    save(dst, d, binary)
+
+
+def check(src, dst, samples=8):
+    a, _ = subset(src, ("",))
+    b, _ = subset(dst, ("",))
+    px = prop_scale(a, "Guard A00")
+    report = []
+    for c, other in zip(a.a.animations, b.a.animations, strict=True):
+        if c.name != other.name or c.extras != other.extras:
+            raise ValueError(c.name)
+        orig = tracks_for(a, c)
+        new = tracks_for(b, other)
+        times = a.get(c.samplers[0].input).ravel()
+        dense = b.get(other.samplers[0].input).ravel()
+        idx = np.searchsorted(dense, times)
+        if not np.array_equal(dense[idx], times) or orig.keys() != new.keys():
+            raise ValueError(c.name)
+        for key in orig:
+            if not np.array_equal(orig[key], new[key][idx]):
+                raise ValueError((c.name, key))
+        if not any((s + "Curl1", "rotation") in orig for s in SIDES):
+            continue
+        tr = sample_tracks(b, other, new, samples)
+        w = world_matrices(b, tr)
+        o = w[:, b.names["Pole"], :3, 3]
+        d = Rotation.from_quat(tr["Pole", "rotation"]).as_matrix()[:, :, 1]
+        for s in SIDES:
+            if (s + "Curl1", "rotation") not in orig:
+                continue
+            held = Rotation.from_quat(orig[s + "Curl1", "rotation"]).magnitude() > 0.5
+            delta = (w[:, b.names[s + "Grasp"], :3, 3] - o) * px
+            gap = np.linalg.norm(np.cross(delta, d), axis=1)
+            axial = (delta * d).sum(1)
+            for k in np.flatnonzero(held[1:] & held[:-1]):
+                span = slice(idx[k] * samples, idx[k + 1] * samples + 1)
+                report.append(
+                    (
+                        float(gap[span].max()),
+                        c.name,
+                        int(k),
+                        s,
+                        float(axial[span].min()),
+                        float(axial[span].max()),
+                    )
+                )
+    return report
+
+
+def run(src, dst, steps):
+    if (
+        src.resolve() == dst.resolve()
+        or steps < 2
+        or src.stem not in ("Guard A00", "Guard A")
+    ):
+        raise ValueError(
+            "Use a native Guard A rig, separate output file and at least two subdivisions"
+        )
+    dst.parent.mkdir(exist_ok=True, parents=True)
+    with TemporaryDirectory(dir=dst.parent) as temp:
+        path = Path(temp) / dst.name
+        export(src, path, steps)
+        report = check(src, path)
+        if (
+            not report
+            or max(report)[0] > 1
+            or min(r[-2] for r in report) < -33
+            or max(r[-1] for r in report) > 16
+        ):
+            raise ValueError(
+                f"Unstable hand contact: {sorted(report,reverse=True)[:3]}"
+            )
+        print(f"{len(report)} grips, maximum sampled gap {max(report)[0]:.3f}px")
+        path.replace(dst)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("src", type=Path)
+    p.add_argument("out", type=Path)
+    p.add_argument("--steps", type=int, default=24)
+    args = p.parse_args()
+    run(args.src, args.out, args.steps)
