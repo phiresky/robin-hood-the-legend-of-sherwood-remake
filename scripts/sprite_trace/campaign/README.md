@@ -817,3 +817,13 @@ the bow hand drop after the leaning shot. The export checks the arrow
 mesh against the bow and support glove between keys. It checks the draw
 hand against the nock separately because the fingers touch the string.
 The firing event stays on key 1 for all three shot directions.
+
+To remove the seams between individual cylinders, run the continuous bow
+pass on both packed files. It keeps the string anchors and the handle
+radius. Running it after packing lets the uniform pass compare the same
+mesh layout against each original texture donor.
+
+```sh
+python "$tools/archer_bow.py" "$a/grips/Archer.glb" "$a/curved/native/Archer.glb"
+python "$tools/archer_bow.py" "$a/play-grips/Archer.glb" "$a/curved/smooth/Archer.glb"
+```
