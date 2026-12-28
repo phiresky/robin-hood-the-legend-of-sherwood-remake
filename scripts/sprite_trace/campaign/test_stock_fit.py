@@ -12,6 +12,19 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_punch_keeps_the_stirrup_up_and_the_limb_axis_continuous(self):
+        from stock_fall import pose
+        from stock_punch import PATH
+
+        centers, axes = zip(*(pose(i, PATH) for i in range(len(PATH))))
+        np.testing.assert_array_equal(centers[2], centers[3])
+        np.testing.assert_array_equal(axes[2], axes[3])
+        for rot in axes:
+            np.testing.assert_allclose(rot.T @ rot, np.eye(3), atol=1e-8)
+            self.assertGreater(rot[1, 2], 0.65)
+        for a, b in itertools.pairwise(axes):
+            self.assertGreater(a[:, 0] @ b[:, 0], 0)
+
     def test_ground_support_before_crossbow_regrip(self):
         from pixel_guard import _contact
         from stock_rise import LENGTHS
