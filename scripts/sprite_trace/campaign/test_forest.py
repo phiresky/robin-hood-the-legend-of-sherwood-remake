@@ -5,12 +5,32 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from forest_balance import anchor_idle, balance
 from forest_playback import run, separation
+from forest_recovery import blend, limit
 from forest_staff import PALMS, contacts, offsets
 from halberd_hands import weights
 from halberd_playback import scale_bank, weapon
+
+
+class ForestRecovery(unittest.TestCase):
+    def test_partial_turn_follows_short_arc(self):
+        key = ("LeftArm", "rotation")
+        original = {key: Rotation.from_euler("x", [[175]], degrees=True).as_quat()}
+        trial = {key: Rotation.from_euler("x", [[-175]], degrees=True).as_quat()}
+        blend(trial, original, 0.5)
+        self.assertAlmostEqual(abs(trial[key][0, 0]), 1.0)
+
+    def test_reduce_abrupt_turn_without_changing_equipment(self):
+        arm, staff = ("LeftArm", "rotation"), ("Staff", "rotation")
+        q = Rotation.from_euler("y", [[0], [178], [178]], degrees=True).as_quat()
+        trial = {arm: q.copy(), staff: q.copy()}
+        original = {arm: Rotation.identity(3).as_quat()}
+        limit(trial, original)
+        np.testing.assert_array_equal(trial[staff], q)
+        self.assertLess(np.degrees(Rotation.from_quat(trial[arm][1]).magnitude()), 147)
 
 
 class ForestPlayback(unittest.TestCase):

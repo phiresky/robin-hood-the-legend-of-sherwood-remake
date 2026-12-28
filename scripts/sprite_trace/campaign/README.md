@@ -971,3 +971,17 @@ and for free hands passing close together. Use the native output for
 sprite rendering and the smooth output for interpolation. Validation
 compares every retained key and tests the skinned hand surfaces at
 eight samples per exported interval.
+
+Fit the remaining transitions and recoveries against the separated
+native model. The lift pass verifies that all sixteen source views share
+the carry pose and reverse the lift for the drop. It uses the same
+solution for those keys and allows the passenger’s feet to leave the
+ground. Review the archer's hand during arrow extraction and the two
+identical impact keys in `ExecutingSword`. Rebuild interpolation after
+the new poses have passed review.
+
+```sh
+python "$tools/forest_recovery.py" "$f/native/RobinHood.glb" "$f/recovery/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/forest_playback.py" "$f/recovery/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/spatial_review.py" "$f/final" --bank RobinHood --whole-bank --paired
+```
