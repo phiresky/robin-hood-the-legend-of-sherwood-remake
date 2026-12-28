@@ -851,7 +851,8 @@ python "$tools/town_outline.py" "$t/field/RobinTown.glb" "$t/cloth/RobinTown.glb
 python "$tools/spatial_review.py" "$t/cloth" --bank RobinTown --whole-bank --paired
 python "$tools/town_color.py" "$t/cloth/RobinTown.glb" "$t/color/RobinTown.glb"
 python "$tools/town_execution.py" "$t/color/RobinTown.glb" "$t/execution/RobinTown.glb"
-python "$tools/town_jump.py" "$t/execution/RobinTown.glb" "$t/native/RobinTown.glb"
+python "$tools/town_jump.py" "$t/execution/RobinTown.glb" "$t/jump/RobinTown.glb"
+python "$tools/town_melee.py" "$t/jump/RobinTown.glb" "$t/native/RobinTown.glb"
 python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
 python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
 ```
@@ -883,6 +884,11 @@ Keys 8 and 9 hold the same pose through the action event.
 For vertical jumps, inspect the hand path across each takeoff and landing.
 The shoulder boost has a larger height offset than the standing jump.
 Check the wrist displacement both relative to the hips and in world space.
+
+The final melee pass refits held strikes and jump transitions. Compare
+the left round strike at keys 1, 3, 5 and 7, then check the vertical
+blade in the middle of the parry transition. The palm should follow
+the hilt through both actions and between the exported keys.
 
 Inspect `WaitingCape` from behind for exposed shoulders. Watch the hands
 reach around the hood during both bow transitions. In the smooth file the

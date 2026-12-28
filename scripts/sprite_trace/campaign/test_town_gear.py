@@ -12,6 +12,7 @@ from town_climb import CRENEL, DESCENT, constrain, limit
 from town_contacts import REST, contacts, limb_offset
 from town_execution import aim
 from town_jump import join_arm
+from town_melee import anchor
 from town_outline import basis, bounded, lined, sleeve
 from town_playback import fold_tracks, held_intervals
 
@@ -38,6 +39,18 @@ class VerticalJump(unittest.TestCase):
 
 
 class ExecutionArc(unittest.TestCase):
+    def test_sword_follows_grasp_and_preserves_terminal_sample(self):
+        world = np.zeros((4, 1, 4, 4))
+        world[:, 0, :3, 3] = np.arange(12).reshape(4, 3)
+        blade = np.ones((4, 3))
+        with patch("town_melee.world_matrices", return_value=world):
+            anchor(
+                SimpleNamespace(names={"RightGrasp": 0}),
+                {("Sword", "translation"): blade},
+            )
+        np.testing.assert_array_equal(blade[:3], world[:3, 0, :3, 3])
+        np.testing.assert_array_equal(blade[3], 1.0)
+
     def test_sweep_and_windup(self):
         grip = np.array([-2.0, 34.0, 12.0])
         axis = np.array([0.0, 0.0, 1.0])
