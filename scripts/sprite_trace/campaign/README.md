@@ -665,9 +665,12 @@ Keep a fixed holdout set when comparing successive passes.
 
 ```sh
 previous="$b/base"
-for pass in first native; do
+for pass in first second native; do
+  # Reserve the smaller texture adjustments for the last pass.
+  tune=
+  if [ "$pass" = native ]; then tune=--fine-tune; fi
   python "$tools/uniform_review.py" "$b/fingers/$m" "$b/$pass" --paired --shared-camera \
-    --retexture --interior-weighting --texture-source "$previous" --texture-scores "$previous" \
+    --retexture $tune --interior-weighting --texture-source "$previous" --texture-scores "$previous" \
     --hold-out WalkingUpright StandingUpSword ParryingSword StrikingStraightStrongSword \
     ExtractingArrowUpright DrinkingAle BeingTied ParryingLowSword StrafingRightSword \
     WaitingAlerted LookingRightAlerted FallingBackSword RunningUpright StrikingRightSword
@@ -684,3 +687,8 @@ tracks the shaft on keys 5–8 and returns to the sword on key 9, counting
 from zero. The playback pass checks all native times and transforms,
 finger intersections and sustained grips between keys. Review each
 uniform’s `guard.json` and per-action scores separately before release.
+Compare the final two passes on the held-out clips across all six uniforms.
+Sum the RGB absolute differences over shared foreground pixels and divide by
+three times their count. A texture-only pass should preserve the silhouette,
+shadow and contact checks. Inspect the individual outliers even when the
+aggregate improves.
