@@ -78,7 +78,8 @@ def _snapshot(path, bank, bow_checks=None):
         contact = palms
         if name == "Crossbow" and "RightGrasp" in names and "LeftGrasp" in names:
             contact = xyz[:, [names["RightGrasp"], names["LeftGrasp"]]]
-        finger_grip = name in ("Pole", "Sword") or (
+        heater = name == "Shield" and bank.startswith("Soldier A")
+        finger_grip = heater or name in ("Pole", "Sword") or (
             name == "ExtractionArrow" and bank.startswith("Soldier B")
         )
         if finger_grip and "RightCurl1" in names and "LeftCurl1" in names:
@@ -90,6 +91,13 @@ def _snapshot(path, bank, bow_checks=None):
                 hand = world[:, names[side + "Hand"], :3, :3]
                 closed = np.trace(np.linalg.solve(hand, joint), axis1=1, axis2=2) < 2.8
                 contact[closed, column] = xyz[closed, names[side + "Grasp"]]
+                if heater and side == "Left":
+                    from shield_fit import GRIP
+
+                    # Measure the closed palm against the handle behind the board.
+                    # Open hands retain the original broad contact segment.
+                    handle = xyz[closed, i] + matrix[closed] @ GRIP
+                    points[closed, 3:5] = handle[:, None]
         lo, hi = points[:, 3:4], points[:, 4:5]
         shaft = hi - lo
         along = np.sum((contact - lo) * shaft, axis=2, keepdims=True) / np.maximum(
@@ -556,7 +564,13 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=Fa
         or name == "Sword"
         and bank.startswith("Soldier B")
     )
-    if not both:
+    if bank.startswith("Soldier A") and name in ("Shield", "Sword"):
+        # The shield hand passes close to the sheathed sword during a stride.
+        # Only the hand assigned to each prop can establish or lose its grip.
+        column = int(name == "Shield")
+        gap = gap[:, column : column + 1]
+        after = after[:, column : column + 1]
+    elif not both:
         gap = gap.min(axis=1, keepdims=True)
         after = after.min(axis=1, keepdims=True)
     # A packed bow and a released arrow need not stay near the wrist.

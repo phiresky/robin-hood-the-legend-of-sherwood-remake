@@ -5,10 +5,31 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from pixel_guard import _contact
 from shield_fit import clearance, rotation_gradient
 
 
 class ShieldTests(unittest.TestCase):
+    def test_only_assigned_hand_can_hold_prop(self):
+        def snapshot(right, left):
+            return (
+                np.ones(1, bool),
+                np.array([[right, left]]),
+                np.zeros(1, bool),
+                np.zeros((1, 2, 3)),
+            )
+
+        def check(name, old, new):
+            return _contact("Soldier A00", name, old, new, [], [], [])
+
+        near = snapshot(1, 1)
+        right = snapshot(1, 8)
+        left = snapshot(8, 1)
+        self.assertIsNone(check("Shield", near, left))
+        self.assertIsNone(check("Sword", near, right))
+        self.assertIn("grip", check("Shield", left, right))
+        self.assertIn("grip", check("Sword", right, left))
+
     def test_clearance(self):
         joints = np.array([[[1.0, 2.0, 1.0], [3.0, 1.0, -4.0]]])
 
