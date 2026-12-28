@@ -40,7 +40,7 @@ TRACE = {
 }
 
 
-def trace(bank, c, k, grip, axis, elbow):
+def trace(bank, c, k, grip, axis, elbow, *, local=False):
     """Reward lines supported from multiple angles and penalize unreachable hilts."""
     P = cameras().reshape(16, 2, 3)
     rng = np.random.default_rng([413, c.extras["actionId"], k])
@@ -58,6 +58,8 @@ def trace(bank, c, k, grip, axis, elbow):
         vals.append(v - 0.11 * np.minimum(5, distance_transform_edt(~mask)))
     field = np.array(vals)
     dist = np.arange(4, 27, 2)
+
+    grip_weight, tip_weight = (0.0011, 0.00055) if local else (0.00045, 0.0001)
 
     def loss(x):
         x = x.T
@@ -80,14 +82,14 @@ def trace(bank, c, k, grip, axis, elbow):
         a = (q + (j - iy) * (z - q)) * np.linalg.norm(v, axis=2)[:, :, None]
         return (
             -a.mean((1, 2))
-            + 0.00045 * ((O - grip) ** 2).sum(1)
-            + 0.0001 * ((tip2 - tip) ** 2).sum(1)
+            + grip_weight * ((O - grip) ** 2).sum(1)
+            + tip_weight * ((tip2 - tip) ** 2).sum(1)
             + 0.001 * (length - 26.22) ** 2
             + 0.02 * np.maximum(np.linalg.norm(O - elbow, axis=1) - 15, 0) ** 2
         )
 
     x = np.r_[grip, tip]
-    diff = np.array([9] * 3 + [21] * 3)
+    diff = np.repeat([5, 8] if local else [9, 21], 3)
     result = differential_evolution(
         loss,
         list(zip(x - diff, x + diff)),

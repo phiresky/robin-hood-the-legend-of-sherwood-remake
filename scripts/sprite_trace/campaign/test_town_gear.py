@@ -10,8 +10,22 @@ from scipy.spatial.transform import Rotation
 from pixel_guard import _contact, town_reference, town_sheathed
 from town_climb import CRENEL, DESCENT, constrain, limit
 from town_contacts import REST, contacts, limb_offset
+from town_execution import aim
 from town_outline import basis, bounded, lined, sleeve
 from town_playback import fold_tracks, held_intervals
+
+
+class ExecutionArc(unittest.TestCase):
+    def test_sweep_and_windup(self):
+        grip = np.array([-2.0, 34.0, 12.0])
+        axis = np.array([0.0, 0.0, 1.0])
+        arc = [aim(k, grip, axis) for k in range(2, 8)]
+        np.testing.assert_allclose([np.linalg.norm(d) for _, d in arc], 1.0)
+        self.assertLess(arc[1][1][1], -0.6)
+        self.assertLess(arc[2][1][2], -0.8)
+        self.assertGreater(arc[-1][1][1], 0.9)
+        for k in (0, 1, 8, 9, 10, 11, 12):
+            np.testing.assert_array_equal(aim(k, grip, axis), (grip, axis))
 
 
 class TownOutline(unittest.TestCase):

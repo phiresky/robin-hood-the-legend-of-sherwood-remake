@@ -849,7 +849,8 @@ python "$tools/town_climb.py" "$t/recovery/RobinTown.glb" "$t/climb/RobinTown.gl
 python "$tools/town_field.py" "$t/climb/RobinTown.glb" "$t/field/RobinTown.glb" ../phase2/models/RobinTown.glb
 python "$tools/town_outline.py" "$t/field/RobinTown.glb" "$t/cloth/RobinTown.glb"
 python "$tools/spatial_review.py" "$t/cloth" --bank RobinTown --whole-bank --paired
-python "$tools/town_color.py" "$t/cloth/RobinTown.glb" "$t/native/RobinTown.glb"
+python "$tools/town_color.py" "$t/cloth/RobinTown.glb" "$t/color/RobinTown.glb"
+python "$tools/town_execution.py" "$t/color/RobinTown.glb" "$t/native/RobinTown.glb"
 python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
 python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
 ```
@@ -872,6 +873,11 @@ The body color pass uses the cloth review scores to select aligned poses.
 It gives extra weight to the upright stance, roll and sword execution.
 Check the twelve reserved actions and four unused directions per pose
 before keeping the new texture.
+
+For `ExecutingSword`, inspect keys 2 through 7 from headings 0, 4, 8 and 12.
+The right hand sweeps low then rises above shoulder height. The blade
+search stays near this arc to avoid following the slung bow or belt.
+Keys 8 and 9 hold the same pose through the action event.
 
 Inspect `WaitingCape` from behind for exposed shoulders. Watch the hands
 reach around the hood during both bow transitions. In the smooth file the
