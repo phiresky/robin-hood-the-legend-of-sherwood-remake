@@ -183,7 +183,7 @@ STRIDES = {
 }
 
 
-def step(bank, c, a, tr, orig):
+def step(bank, c, a, tr, orig, *, limit_entry=False):
     name = c.name
     n = len(c.extras["frames"])
     px = prop_scale(a, bank)
@@ -220,9 +220,9 @@ def step(bank, c, a, tr, orig):
         tr["Bow", "rotation"][k] = rot.as_quat()
         tr["Bow", "translation"][k] = p / px
         tr["Bow", "scale"][k] = 1
-    if name in (START, STOP):
+    if name in (START, STOP) or (limit_entry and name == ENTER):
         # Limit the larger tip displacement without breaking palm contact.
-        i, j, limit = (0, 1, 33.0) if name == START else (7, 6, 37.0)
+        i, j, limit = (0, 1, 33.0) if name in (START, ENTER) else (7, 6, 37.0)
         q = R.from_quat(tr["Bow", "rotation"][i])
         off = offset(poses[i])
         ends = np.array([[0, sgn * 20.55, -7.35] for sgn in (-1, 1)])

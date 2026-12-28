@@ -576,11 +576,24 @@ python "$tools/uniform_review.py" "$a/shape/Archer00.glb" "$a/tint" --paired --s
   --hold-out WalkingUpright StandingUpSword ParryingSword StrikingStraightStrongSword \
   LeaningOut DrinkingAle BeingTied ParryingLowSword StrafingRightSword WaitingAlerted \
   LookingRightAlerted FallingBackSword RunningUpright ShootingWithBow
-python "$tools/uniform_review.py" "$a/clear/Archer00.glb" "$a/native" --paired --shared-camera --texture-source "$a/tint"
+python "$tools/uniform_review.py" "$a/clear/Archer00.glb" "$a/first" --paired --shared-camera --texture-source "$a/tint"
+python "$tools/uniform_review.py" "$a/clear/Archer00.glb" "$a/second" --paired --shared-camera \
+  --retexture --texture-source "$a/first" --texture-scores "$a/first" --interior-weighting \
+  --hold-out WalkingUpright StandingUpSword ParryingSword StrikingStraightStrongSword \
+  LeaningOut DrinkingAle BeingTied ParryingLowSword StrafingRightSword WaitingAlerted \
+  LookingRightAlerted FallingBackSword RunningUpright ShootingWithBow
+python "$tools/archer_refine.py" "$a/second/Archer00/Archer00.glb" "$a/refined/Archer00.glb"
+python "$tools/uniform_review.py" "$a/refined/Archer00.glb" "$a/native" --paired --shared-camera --texture-source "$a/second"
 python "$tools/archer_clearance.py" --pack "$a/native" "$a/play/Archer.glb"
 python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --paired --profile Archer00
 python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --compact --html "$a/review.html"
 ```
+
+The second texture pass keeps the same holdout set. The pose refinement
+allows short transition endpoints to move, checks repeated poses against
+all 16 headings and tests the resulting joins against each uniform.
+In the lookout sequence check the raised palm near the brow and the bow
+on the back. The two transitions use the same poses in reverse order.
 
 Use `native/Archer.glb` for sprite sampling and `play/Archer.glb` for smooth
 playback. Check every uniform's `guard.json` and `scores.npz` before promoting

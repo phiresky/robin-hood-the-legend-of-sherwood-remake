@@ -5,11 +5,16 @@ import numpy as np
 from archer_clearance import detour
 from archer_contacts import (
     LOAD,
+    LOOK_BOW,
+    LOOK_HANDS,
+    LOOK_IN,
+    LOOK_OUT,
     SHOT,
     SOURCES,
     START,
     UNLOAD,
     contacts,
+    lookout_contacts,
     offset,
     running_contacts,
 )
@@ -103,3 +108,29 @@ class ArcherContacts(unittest.TestCase):
     def test_clear_interval_keeps_existing_pose(self):
         path = detour([np.array([[0.1, 0, 0], [0, 0, 0]])] * 5)
         np.testing.assert_array_equal(path, np.zeros((5, 3)))
+
+    def test_lookout_stows_bow_and_shades_eyes(self):
+        w = self.w.copy()
+        w[:, 7, :3, :3] = 0
+        for k, (p, z, y) in enumerate(LOOK_BOW[:4]):
+            y = y / np.linalg.norm(y)
+            z = z - y * (z @ y)
+            z = z / np.linalg.norm(z)
+            w[k, 4, :3, 3] = p / 32
+            w[k, 4, :3, :3] = np.column_stack((np.cross(y, z), y, z))
+            for j, side in enumerate(("Right", "Left")):
+                for part, length in (("Hand", 0.05), ("ForeArm", 0.25)):
+                    w[k, self.ids[side + part], :3, 3] = LOOK_HANDS[k, j] / 32 - [
+                        0,
+                        0,
+                        length,
+                    ]
+            for i, sign in ((5, 1), (6, -1)):
+                w[k, i, :3, 3] = p / 32 - 0.129 * 1.78 * z + sign * 0.356 * 1.78 * y
+                w[k, i, :3, 1] = -sign * 0.356 * y
+        self.assertIsNone(lookout_contacts(LOOK_IN, w, self.ids, 32))
+        self.assertIsNone(lookout_contacts(LOOK_OUT, w[::-1], self.ids, 32))
+        w[3, 0, :3, 3] = w[3, 4, :3, 3]
+        self.assertIn("hand", lookout_contacts(LOOK_IN, w, self.ids, 32))
+        w[2, 4, 0, 3] += 0.2
+        self.assertIn("carry", lookout_contacts(LOOK_IN, w, self.ids, 32))

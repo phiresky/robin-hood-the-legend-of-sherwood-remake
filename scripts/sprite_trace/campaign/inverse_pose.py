@@ -101,13 +101,15 @@ def _solve(
     lock_root=False,
     lock_ends=False,
     short_transition=False,
+    mobile=False,
+    toe_weight=None,
 ):
     n, p = jac.shape[:2]
     grounded, support, reference = stance
     precision = np.full((n, 6), 8.0)
     precision[:, :2] += holds * 48
-    precision[:, 2:4] += grounded * 40
-    precision[:, 4:6] += grounded * 60
+    precision[:, 2:4] += grounded * (9 if mobile else 40)
+    precision[:, 4:6] += grounded * (18 if mobile else 60)
     if "Climbing" in clip.name:
         precision[:, :2] += 120
     marker = contact[:, :, :6]
@@ -116,17 +118,26 @@ def _solve(
     # Whiten each key's independent regularizer for L-BFGS. Evaluate the
     # temporal penalty on actual joint and marker offsets, since whitened
     # coordinates change whenever a foot lands or a hand grabs a weapon.
-    prior = np.array([6 / 0.08**2] * (p - 3) + [6 / 0.75**2] * 3)
+    weight = 3 if mobile else 6
+    prior = np.array([weight / 0.08**2] * (p - 3) + [weight / 0.75**2] * 3)
     gram = c @ c.transpose(0, 2, 1) + 150 * (relative @ relative.transpose(0, 2, 1))
     # Keep authored toe clearance even in the swing phase. A few tenths of a
     # pixel of vertical movement can put a swinging foot back on the ground.
     toe_height = marker[:, :, 4:, 1]
-    gram += 14000 * (toe_height @ toe_height.transpose(0, 2, 1))
+    if toe_weight is None:
+        toe_weight = 36 if mobile else 14000
+    clearance = toe_height @ toe_height.transpose(0, 2, 1)
+    for factor in np.atleast_1d(toe_weight):
+        gram += float(factor) * clearance
     inverse = np.linalg.inv(np.linalg.cholesky(gram + np.diag(prior)))
     if lock_root:
         inverse[:, :, -3:] = 0
     if lock_ends:
         inverse[[0, -1]] = 0
+    elif mobile and clip.name.startswith("Transition"):
+        # The caller validates both adjacent clips after reassembling the bank.
+        # Let both endpoints move even when there are no intermediate keys.
+        pass
     elif short_transition:
         # A two-key transition has no interior keys. Penalize both ends
         # and limit wrist displacement before updating the attached props.
@@ -188,13 +199,16 @@ def hook(
     upper_only=False,
     lock_ends=False,
     short_transition=False,
+    mobile=False,
+    toe_weight=None,
+    restrict=None,
 ):
     """Update existing local tracks with one common trust radius per clip."""
     n = len(clip.extras["frames"])
     short_transition = (
-        short_transition and clip.name.startswith("Transition") and n == 2
+        (short_transition or mobile) and clip.name.startswith("Transition") and n == 2
     )
-    upper_only = upper_only or short_transition
+    upper_only = upper_only or (short_transition and not mobile)
     if (
         bank.startswith("Knight")
         or ("Hips", "translation") not in tr
@@ -242,7 +256,11 @@ def hook(
         lock_root=upper_only,
         lock_ends=lock_ends,
         short_transition=short_transition,
+        mobile=mobile,
+        toe_weight=toe_weight,
     )
+    if restrict is not None:
+        restrict(clip.name, names, step)
     norm = np.linalg.norm(step, axis=2)
     drift = (step.reshape(n, 1, -1) @ contact.reshape(n, contact.shape[1], -1)).reshape(
         n, -1, 3
@@ -253,7 +271,7 @@ def hook(
         1.0,
         distance[:, :2][holds].max(initial=0) / 0.9,
         grip / 0.38,
-        distance[:, :2].max() / 0.45 if short_transition else 0,
+        distance[:, :2].max() / (1.5 if mobile else 0.45) if short_transition else 0,
         distance[:, 4:6][stance[0]].max(initial=0) / 0.8,
         norm[:, :-1].max(initial=0) / 0.14,
         norm[:, -1].max() / 1.5,

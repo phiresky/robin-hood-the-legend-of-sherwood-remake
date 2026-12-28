@@ -111,6 +111,10 @@ def _snapshot(path, bank, bow_checks=None):
             bow_checks[name] = archer_contacts.contacts(
                 name, inputs[name].get("actionDone"), world[spans[name]], names, px
             )
+        for name in inputs.keys() & archer_contacts.LOOK_KEYS.keys():
+            bow_checks[name] = archer_contacts.lookout_contacts(
+                name, world[spans[name]], names, px
+            )
         for name in inputs.keys() & archer_contacts.HOLDS.keys():
             bow_checks[name] = archer_contacts.running_contacts(
                 name, world[spans[name]], names, px
@@ -490,7 +494,7 @@ def spear_reach(action, visible, gaps):
     return np.all(gaps[:, 0] <= 1) and np.all(abs(gaps[:, 1] - expected) <= tolerance)
 
 
-def _contact(bank, name, old, new, start, end, ticks, *, action=None):
+def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=False):
     visible, gap, stow, tips = old
     if new is None:
         return f"missing {name}" if visible.any() else None
@@ -522,6 +526,10 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if lookout and name == "Bow" and bank.startswith("Archer") and action in archer_contacts.LOOK_KEYS:
+        # The lookout has a verified back carry and separate palm targets.
+        # Keep checking visibility and tip velocity through both transitions.
+        failed[:] = False
     if name == "Pole" and bank.startswith("Guard B") and action in GROUND_REACH:
         if spear_reach(action, shown, after):
             failed[:, 1] = False
@@ -896,7 +904,7 @@ def rejected(bank, src, dest):
                     else None
                 )
                 reason = _contact(
-                    bank, weapon, reference, trial, start, end, ticks, action=name
+                    bank, weapon, reference, trial, start, end, ticks, action=name, lookout=fitted and name in archer_contacts.LOOK_KEYS
                 )
                 if reason:
                     result[name] = reason

@@ -33,7 +33,7 @@ PLANT = (-14, 1.3, 2.4)
 RIGHT = (PLANT, PLANT, PLANT, (-14, 7, 3), (-15, 14, 7), (-11, 20, 6), (-8, 22, 0))
 
 
-def solve(gpu, bank, clip, a, tr, iterations):
+def solve(gpu, bank, clip, a, tr, iterations, **options):
     images = None
 
     def loss(points, weights, masks):
@@ -46,7 +46,7 @@ def solve(gpu, bank, clip, a, tr, iterations):
 
     for _ in range(iterations):
         before = {key: v.copy() for key, v in tr.items()}
-        hook(bank, clip, a, tr, before, loss=loss, short_transition=True)
+        hook(bank, clip, a, tr, before, loss=loss, short_transition=True, **options)
 
 
 def steady_feet(a, tr, n):

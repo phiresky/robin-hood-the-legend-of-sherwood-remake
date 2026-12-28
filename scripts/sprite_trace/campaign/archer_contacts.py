@@ -125,6 +125,10 @@ def running_contacts(name, world, names, px):
         gap = (palm - bow[i, :3, 3]) * px - bow[i, :3, :3] @ offset(d)
         if not np.linalg.norm(gap) < 0.5:
             return f"bow slipped from hand at {i}"
+    return string_contacts(world, names, px, bow)
+
+
+def string_contacts(world, names, px, bow):
     rest = bow[:, :3, 3] - 0.129 * 1.78 * bow[:, :3, 2]
     for node, sign in (("Upper string", 1), ("Lower string", -1)):
         line = world[:, names[node]]
@@ -137,3 +141,64 @@ def running_contacts(name, world, names, px):
         ):
             return node + " detached at center"
     return None
+
+
+# The lookout keeps the bow on the back. The near hand moves to the brow
+# while the other stays at the waist. Positions are in native sprite pixels.
+LOOK_IN = "TransitionWaitingAlertedLeaningOut"
+LOOK_OUT = "TransitionLeaningOutWaitingAlerted"
+LOOK = "LeaningOut"
+LOOK_KEYS = {LOOK_IN: (0, 1, 2, 3), LOOK_OUT: (3, 2, 1, 0), LOOK: (3, 4, 5, 6, 5, 4)}
+LOOK_HANDS = np.array(
+    [
+        [[-7.5, 33.18, 1.14], [3.49, 30.96, 4.5]],
+        [[-4.55, 28.89, 6.44], [0.84, 35.71, 14.99]],
+        [[-6.2, 32.17, 4.62], [-2.46, 39.55, 22.22]],
+        [[-5.5, 31.5, 7.5], [-5.72, 42.03, 26.1]],
+        [[-5.5, 31.51, 7.5], [-5.88, 41.75, 26.25]],
+        [[-5.5, 31.51, 7.51], [-5.83, 41.69, 26.33]],
+        [[-5.63, 31.52, 7.47], [-5.96, 41.69, 26.21]],
+    ]
+)
+LOOK_BOW = np.array(
+    [
+        [[1.72, 40.55, -9.6], [-0.18, -0.15, -0.97], [0.57, 0.79, -0.22]],
+        [[3.821, 41.115, -4.54], [0.163, 0.118, -0.98], [0.565, 0.803, 0.191]],
+        [[5.418, 40.625, 1.027], [0.471, 0.325, -0.82], [0.454, 0.708, 0.541]],
+        [[7.263, 40.452, 9.042], [0.752, 0.5, -0.43], [0.18, 0.472, 0.863]],
+        [[7.283, 40.689, 9.785], [0.766, 0.49, -0.415], [0.176, 0.462, 0.869]],
+        [[7.304, 40.657, 10.075], [0.771, 0.486, -0.411], [0.18, 0.453, 0.873]],
+        [[7.254, 40.532, 10.049], [0.77, 0.489, -0.409], [0.184, 0.443, 0.877]],
+    ]
+)
+
+
+def lookout_contacts(name, world, names, px):
+    keys = list(LOOK_KEYS[name])
+    if len(world) != len(keys):
+        return "unexpected lookout frame count"
+    bow = world[:, names["Bow"]]
+    if np.any(world[:, names["Arrow"], :3, :3]):
+        return "arrow displayed while looking out"
+    if not np.allclose(np.linalg.norm(bow[:, :3, :3], axis=1), 1, atol=0.001):
+        return "lookout bow size changed"
+    p, z, y = LOOK_BOW[keys].transpose(1, 0, 2)
+    for actual, target, tol in [
+        (bow[:, :3, 3] * px, p, 1),
+        (bow[:, :3, 2], z, 0.05),
+        (bow[:, :3, 1], y, 0.05),
+    ]:
+        if not np.all(np.linalg.norm(actual - target, axis=1) < tol):
+            return "bow left the traced carry position"
+    for j, side in enumerate(("Right", "Left")):
+        wrist = world[:, names[side + "Hand"], :3, 3]
+        axis = wrist - world[:, names[side + "ForeArm"], :3, 3]
+        hand = (
+            wrist
+            + 0.05
+            * axis
+            / np.maximum(np.linalg.norm(axis, axis=1, keepdims=True), 1e-8)
+        ) * px
+        if not np.all(np.linalg.norm(hand - LOOK_HANDS[keys, j], axis=1) < 2.5):
+            return side + " hand missed the lookout pose"
+    return string_contacts(world, names, px, bow)
