@@ -6,10 +6,24 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from pixel_guard import _contact
-from shield_fit import clearance, rotation_gradient
+from shield_fit import clearance, parry_travel, rotation_gradient
 
 
 class ShieldTests(unittest.TestCase):
+    def test_parry_travel(self):
+        rotation = np.repeat(np.eye(3)[None], 5, axis=0)
+        p = np.zeros((5, 3))
+        p[3:, 0] = 56
+        self.assertEqual(parry_travel(p, rotation)[0], 0)
+        p[3:, 0] += 2
+        cost, shift, moment = parry_travel(p, rotation)
+        self.assertAlmostEqual(cost, 76)
+        np.testing.assert_allclose(shift.sum(0), 0)
+        np.testing.assert_allclose(moment.sum(0), 0)
+        self.assertGreater(shift[3, 0], 0)
+        with self.assertRaises(ValueError):
+            parry_travel(p[:4], rotation[:4])
+
     def test_only_assigned_hand_can_hold_prop(self):
         def snapshot(right, left):
             return (

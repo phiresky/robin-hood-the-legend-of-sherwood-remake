@@ -17,9 +17,9 @@ from repair_cast import refit
 
 
 def solve_arm(a, world, spans, edges, bind, px, side, spear):
-    arm, elbow, hand = [a.names[side + k] for k in ("Arm", "ForeArm", "Hand")]
+    elbow, hand = a.names[side + "ForeArm"], a.names[side + "Hand"]
     sword = world[:, a.names["Sword"]]
-    U, E, W = [world[:, j, :3, 3] * px for j in (arm, elbow, hand)]
+    E, W = [world[:, j, :3, 3] * px for j in (elbow, hand)]
 
     def normal(x):
         return x / np.linalg.norm(x, axis=1, keepdims=True).clip(1e-8)
@@ -46,7 +46,17 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
             held[span.start : span.start + 9] = side == "Right"
     if (held & ~visible).any():
         raise ValueError(f"{side}: expected a visible sword")
+    off = -3.28 if side == "Right" else 3.28
+    return fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off)
+
+
+def fit_grip(a, world, edges, bind, px, side, spear, held, O, D, off, *, board=None):
+    """Solve a complete arm chain against a handle in native pixel coordinates."""
+    arm, elbow, hand = [a.names[side + k] for k in ("Arm", "ForeArm", "Hand")]
+    U, E, W = [world[:, j, :3, 3] * px for j in (arm, elbow, hand)]
     ids = np.flatnonzero(held)
+    if not len(ids):
+        return held, np.tile(np.eye(3), (len(world), 4, 1, 1))
     # Corrections multiply on the right of each local joint rotation.
     shoulder = a.names[side + "Shoulder"]
     S = world[:, shoulder, :3, 3] * px
@@ -59,7 +69,6 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
     hand_base = np.linalg.inv(bind[hand, :3, :3])
     palm = hand_base @ grip_center(side, spear)
     along = hand_base @ frame(side)[:, 2]
-    off = -3.28 if side == "Right" else 3.28
     targets = O + D * off
 
     def tensor(x):
@@ -92,6 +101,8 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
         )
     )
     hips = tensor(world[:, a.names["Hips"], :3, 3] * px)
+    if board is not None:
+        plane, normal = map(tensor, board)
 
     def travel(w):
         return torch.linalg.vector_norm((w - hips)[A] - (w - hips)[B], dim=1)
@@ -150,6 +161,10 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
         cost += 32 * sq(torch.relu(speeds(local0 @ T) - before))
         cost += 12 * sq(torch.relu(travel(w) - limit))
         cost += 650 * sq(torch.relu(0.984 - ((h @ axis) * dirs).sum(1)[ids]))
+        if board is not None:
+            for point, radius in ((el, 1.3), (w, 0.8), (armpos, 1.0)):
+                depth = ((point - plane) * normal).sum(1)
+                cost += 150 * sq(torch.relu(depth[ids] + radius))
         cost.backward()
         return cost.item(), delta.grad.numpy().ravel()
 

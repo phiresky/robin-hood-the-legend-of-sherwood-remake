@@ -712,3 +712,34 @@ the head and left arm crossing the board, then reuses verified pickup
 keys for carry and drop. Review the paired images and `guard.json`. Check
 Peasant C's side view at facing 4 and shield face at facing 12. The
 carrier hides different parts of the passenger in each view.
+
+### Soldier A combat and playback
+
+Use the same workspace and shell variables as the passenger pass. The
+three full pose trials are independent of the lifts. To repeat selection
+from saved scores, use `select` in place of `screen`.
+
+```sh
+m="Soldier A00.glb"
+python "$tools/shield_bank.py" "$s" screen
+python "$tools/shield_bank.py" "$s" combat
+python "$tools/shield_hands.py" "$s/combat/$m" "$s/fingers/$m"
+python "$tools/contour_shape.py" "$s/fingers" "$s/shape" "Soldier A00" --refine-rounds 3
+python "$tools/shield_bank.py" "$s" passengers
+python "$tools/uniform_review.py" "$s/combined/$m" "$s/base" --paired --shared-camera
+python "$tools/shield_playback.py" "$s/base/Soldier A.glb" "$s/play/Soldier A.glb"
+for bank in base play; do
+  python "$tools/shield_mount.py" "$s/$bank/Soldier A.glb" "$s/$bank/finished/Soldier A.glb"
+done
+```
+
+Inspect the painted face during the last two keys of `ParryingShield`.
+Check the hilt crossing the shield during `TransitionRaisingSword` in
+both side views. The hand solver treats the shield and sword independently.
+The playback export keeps the original poses, bends the arm paths between
+keys where gloves intersect, and follows both closed palms with the props.
+It rejects sampled hand intersections, changed native transforms and
+sustained grip errors above 0.45 native pixels. If a new pose fit changes
+those paths, refit the affected arcs and recheck the interpolated result.
+Add the leather grip after packing uniforms so the board and its handle
+share a rigid transform and the livery switch affects only the painted face.
