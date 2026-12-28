@@ -1,4 +1,4 @@
-"""Fit the running hand exchange and braced thrust after halberd_lean.py."""
+"""Fit the stair cycle and running hand exchange after halberd_lean.py."""
 
 import argparse
 from pathlib import Path
@@ -7,13 +7,12 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from armfit import align
 from guard_bank import solve
 from guard_parry import tighten
 from guard_turn import grip
 from halberd_bank import BANK, failures
 from pixel_guard import _snapshot, charge_release
-from precision_feet import _place, world
+from precision_feet import place_boot, world
 from repair_cast import refit
 from repair_mounted import _dimensions, _hand
 from spatial_splat import Renderer
@@ -39,25 +38,12 @@ def charge(gpu, c, a, tr, orig):
     def plant():
         for k in range(10):
             for side, goal in zip(("Right", "Left"), toes[k]):
-                m = world(a, tr, k)
-                if k >= 5 or (k <= 4 and side == "Left"):
-                    parent, ankle, toe = [
-                        m[a.names[side + j]] for j in ("Leg", "Foot", "ToeBase")
-                    ]
-                    direction = (
-                        ([-2, -2, 5] if side == "Right" else [2, -2, 5])
-                        if k >= 5
-                        else [1, -5, 2]
-                    )
-                    swivel = align(toe[:3, 3] - ankle[:3, 3], direction)
-                    tr[side + "Foot", "rotation"][k] = R.from_matrix(
-                        parent[:3, :3].T @ swivel @ ankle[:3, :3]
-                    ).as_quat()
-                    m = world(a, tr, k)
-                foot = side + "ToeBase"
-                delta = np.array(goal) / px - m[a.names[foot], :3, 3]
-                for key, rot in _place(a, m, foot, delta).items():
-                    tr[key][k] = rot
+                direction = None
+                if k >= 5:
+                    direction = [-2, -2, 5] if side == "Right" else [2, -2, 5]
+                elif side == "Left":
+                    direction = [1, -5, 2]
+                place_boot(a, tr, k, side, goal, px, direction)
 
     for k in range(10):
         if k == 9:
@@ -117,11 +103,86 @@ def charge(gpu, c, a, tr, orig):
             raise ValueError(f"Incorrect hand order on key {k}")
 
 
+STAIRS = "WalkingStairsAlerted"
+# Toe targets and boot directions from the sixteen silhouettes. Mirror
+# the step half a cycle later for the other foot.
+TOES = [
+    (8, 3, -4),
+    (7, 3, -1),
+    (6, 3, 2),
+    (5, 3, 6),
+    (5, 3.2, 12),
+    (5, 1.8, 9),
+    (5, 1, 6),
+    (5, 1, 2),
+    (5, 1, -1),
+    (5, 1.3, -4),
+    (5, 2.8, -5),
+    (8, 3.8, -8),
+]
+PITCH = [
+    (3, -4, 2),
+    (3, -3, 3),
+    (2, -2, 4),
+    (1, -2, 5),
+    (1, -2, 5),
+    (2, -2, 5),
+    (2, -2, 5),
+    (2, -2, 5),
+    (2, -2, 5),
+    (2, -2, 5),
+    (2, -4, 3),
+    (3, -5, 2),
+]
+
+
+def stairs(gpu, c, a, tr, orig):
+    if len(c.extras["frames"]) != 12 or not c.extras["loop"]:
+        raise ValueError("Unexpected stair cycle")
+    px = _dimensions(a, BANK)[2]
+
+    def plant(aim=True):
+        for k in range(12):
+            for side, sign in (("Right", -1), ("Left", 1)):
+                phase = (k + (6 if sign > 0 else 0)) % 12
+                x, y, z = TOES[phase]
+                dx, dy, dz = PITCH[phase]
+                place_boot(
+                    a,
+                    tr,
+                    k,
+                    side,
+                    [sign * x, y, z],
+                    px,
+                    [sign * dx, dy, dz] if aim else None,
+                )
+
+    plant()
+    for _ in range(2):
+        solve(gpu, BANK, c, a, tr, 12)
+        plant()
+        for k in range(12):
+            for key, track in tr.items():
+                if key[0] == "Pole":
+                    track[k] = orig[key][k]
+            for _step in range(5):
+                tighten(a, tr, k, px)
+    # Average around the loop on the same quaternion hemisphere, then
+    # restore the contacts without undoing the ankle smoothing.
+    for side in ("Right", "Left"):
+        for joint in ("Foot", "Leg", "UpLeg"):
+            q = tr[side + joint, "rotation"][:12]
+            adj = [np.roll(q, j, axis=0) for j in (-1, 1)]
+            mean = 3 * q + sum(v * np.sign((v * q).sum(1, keepdims=True)) for v in adj)
+            q[:] = mean / np.linalg.norm(mean, axis=1, keepdims=True)
+    plant(False)
+
+
 def fit(src, dst, gpu):
     def apply(bank, c, a, tr, orig):
-        charge(gpu, c, a, tr, orig)
+        {ACTION: charge, STAIRS: stairs}[c.name](gpu, c, a, tr, orig)
 
-    refit(src, dst, only={ACTION}, hook=apply)
+    refit(src, dst, only={ACTION, STAIRS}, hook=apply)
     _, spans, _, _, props, *_ = _snapshot(dst, BANK)
     shown, gaps, _, _ = props["Pole"]
     if not charge_release(shown[spans[ACTION]], gaps[spans[ACTION]]):

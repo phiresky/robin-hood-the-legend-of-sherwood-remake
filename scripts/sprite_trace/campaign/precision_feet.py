@@ -84,6 +84,22 @@ def select(bank, actions):
     return actions & ACTIONS.get(key, set()), repair, ("WaitingUpright",)
 
 
+def place_boot(actor, tracks, k, side, goal, px, direction=None):
+    """Aim the boot before solving the leg to a toe target in sprite pixels."""
+    m = world(actor, tracks, k)
+    if direction is not None:
+        parent, ankle, toe = [m[actor.names[side + j]] for j in ("Leg", "Foot", "ToeBase")]
+        swivel = align(toe[:3, 3] - ankle[:3, 3], direction)
+        tracks[side + "Foot", "rotation"][k] = Rotation.from_matrix(
+            parent[:3, :3].T @ swivel @ ankle[:3, :3]
+        ).as_quat()
+        m = world(actor, tracks, k)
+    foot = side + "ToeBase"
+    delta = np.asarray(goal) / px - m[actor.names[foot], :3, 3]
+    for key, rot in _place(actor, m, foot, delta).items():
+        tracks[key][k] = rot
+
+
 def _place(actor, m, foot, delta):
     if foot.endswith("Hoof"):
         leg = foot[:-4]

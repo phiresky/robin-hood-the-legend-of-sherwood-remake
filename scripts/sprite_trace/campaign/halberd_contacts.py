@@ -69,8 +69,12 @@ def position(a, tr, stage):
         for i, p in enumerate(
             [(-26, 5, 0), (-18, 26, 3), (-19, 41, 7), (-18, 49, 0), (-6, 61, 1)]
         ):
+            # Only the departure from the ground needs the full correction.
+            # Elsewhere keep the fitted motion under the carrier occlusion.
+            hips = world(a, tr, i)[a.names["Hips"]]
+            weight = 1.0 if i == 1 else 0.01
             tr["Hips", "translation"][i] += (
-                np.array(p) / px - world(a, tr, i)[a.names["Hips"], :3, 3]
+                weight * (np.array(p) / px - hips[:3, 3]) / np.linalg.norm(hips[:3, 1])
             )
         for k, pair in enumerate(
             [

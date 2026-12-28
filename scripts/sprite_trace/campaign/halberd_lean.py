@@ -18,7 +18,7 @@ from guard_bank import solve
 from guard_parry import tighten
 from halberd_bank import BANK, failures
 from pixel_guard import LEAN_KEYS, _snapshot, halberd_lean
-from precision_feet import _place, world
+from precision_feet import place_boot, world
 from repair_cast import refit, tracks_for
 from repair_mounted import _dimensions, _hand
 from spatial_splat import Renderer
@@ -70,28 +70,15 @@ def fit(src, dst, gpu):
                 if not phase:
                     continue
                 for side in ("Right", "Left"):
-                    m = world(a, tr, k)
                     goal = (
                         [-6, 1.1, 1.0]
                         if side == "Right"
                         else ([4, 4, 10] if phase == 1 else [0, 1.1, 19])
                     )
-                    foot = side + "ToeBase"
+                    direction = None
                     if phase >= 2 and final:
-                        parent, ankle, toe = [
-                            m[a.names[side + j]] for j in ("Leg", "Foot", "ToeBase")
-                        ]
-                        swivel = align(
-                            toe[:3, 3] - ankle[:3, 3],
-                            [-3, -2, -4] if side == "Right" else [-1, -2, 5],
-                        )
-                        tr[side + "Foot", "rotation"][k] = R.from_matrix(
-                            parent[:3, :3].T @ swivel @ ankle[:3, :3]
-                        ).as_quat()
-                        m = world(a, tr, k)
-                    delta = np.array(goal) / px - m[a.names[foot], :3, 3]
-                    for key, rot in _place(a, m, foot, delta).items():
-                        tr[key][k] = rot
+                        direction = [-3, -2, -4] if side == "Right" else [-1, -2, 5]
+                    place_boot(a, tr, k, side, goal, px, direction)
 
         plant()
         solve(gpu, b, c, a, tr, 18)
