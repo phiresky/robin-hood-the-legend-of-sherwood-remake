@@ -10,9 +10,10 @@ from scipy.spatial.transform import Rotation
 
 import forest_carry
 import forest_equip
+import forest_pull
 from forest_archery import FLIGHT, HIGH, LEVEL, LOWER, RAISE, SHOT, release, source
 from forest_balance import anchor_idle, balance
-from forest_contacts import forward_motion, loading_state
+from forest_contacts import forward_motion, loading_state, withdrawal
 from forest_finish import reshape
 from forest_load import LOAD, ORDER, UNLOAD, verify
 from forest_playback import run, separation
@@ -21,7 +22,7 @@ from forest_sling import DEPTH, HALF, STRINGS, follow, surface
 from forest_staff import PALMS, contacts, offsets
 from halberd_hands import weights
 from halberd_playback import scale_bank, weapon
-from pixel_guard import forest_bow_grip
+from pixel_guard import _contact, forest_bow_grip
 from sling_clearance import intersects
 from town_color import fit_texture
 
@@ -315,3 +316,35 @@ class StowedStaff(unittest.TestCase):
         np.testing.assert_allclose(
             paths[LOAD][0], paths[forest_equip.EQUIP][-1], atol=1e-5
         )
+
+
+class ForestWithdrawal(unittest.TestCase):
+    def test_arrow_scale_and_slide(self):
+        names = {"ExtractionArrow": 0, "RightGrasp": 1}
+        m = np.stack([np.eye(4)] * 2)
+        for k, pos in ((5, 0.24), (7, 0.24), (7.5, 0.14), (8, 0.04)):
+            m[0, 1, 3] = pos
+            self.assertAlmostEqual(withdrawal(m, names, 34, k), 0)
+        self.assertGreater(withdrawal(m, names, 34, 5), 6)
+        with self.assertRaises(ValueError):
+            withdrawal(m, names, 34, 9)
+        m[0, :3, :3] *= 0.5
+        with self.assertRaises(ValueError):
+            withdrawal(m, names, 34, 8.5)
+        m[0, :3, :3] = 0
+        self.assertEqual(withdrawal(m, names, 34, 9), 0)
+
+    def test_recoil_staff_must_be_stowed(self):
+        live = np.ones(10, bool)
+        packed = live.copy()
+        tips = np.zeros((10, 2, 3))
+        old = (live, np.ones((10, 2)), live, tips)
+        new = (live, np.full((10, 2), 8.0), packed, tips)
+
+        def failure(name):
+            return _contact("RobinHood", "Staff", old, new, [], [], [], action=name)
+
+        self.assertIsNone(failure(forest_pull.ACTION))
+        self.assertIsNotNone(failure("WalkingSword"))
+        packed[2] = False
+        self.assertIsNotNone(failure(forest_pull.ACTION))

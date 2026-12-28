@@ -1082,3 +1082,22 @@ the shoulder during equip. The extra check tests the staff against the
 skin, bow, cord and visible arrow throughout the ten actions. It allows
 the arrow inside the case during loading and unloading. Use the smooth
 GLB for interpolation and the native GLB for sprite baking.
+
+### Pulling out an arrow
+
+Pass `--extract` to the same playback command to include the staff pass
+and `ExtractingArrowBow`. Run the usual staff check plus
+
+```sh
+python "$tools/forest_contacts.py" "$f/clear-playback/RobinHood.glb" --extraction-only --samples 3
+```
+
+The ten poses include a repeated recoil and end in the loading stance.
+`forest_pull.json` stores seven unique poses and a staff curve. Local
+rotations use xyzw order. The left palm carries the bow and the right
+hand grasps the embedded shaft on pose 5. The wrist rises over the bow
+limb before turning the arrow down. The fingers open on pose 8 and
+visibility switches off on pose 9. Inspect the sleeve and upper string
+during the pull, then the arrow tip during release. The checker requires
+a single withdrawal, checks the grasp along the moving shaft, and tests
+the arrow against the limbs and cord even while embedded.

@@ -9,6 +9,7 @@ from carryfit import subset
 from forest_archery import ACTIONS, REST, SHOT
 from forest_equip import ORDER as EQUIP_ORDER
 from forest_load import LOAD, ORDER, UNLOAD
+from forest_pull import ACTION as PULL
 from forest_sling import quiver
 from halberd import prop_scale
 from pixel_guard import forest_limb
@@ -34,10 +35,25 @@ def loading_state(name, k, interval):
     raise ValueError(name)
 
 
-def check(src, samples=2, staff=False):
+def withdrawal(m, names, px, pose):
+    arrow = m[names["ExtractionArrow"]]
+    axis = arrow[:3, 1]
+    if abs(np.linalg.norm(axis) - float(pose < 9)) > 1e-4:
+        raise ValueError(f"Incorrect arrow visibility during extraction at {pose}")
+    if 5 <= pose <= 8:
+        d = arrow[:3, 3] - m[names["RightGrasp"], :3, 3]
+        reach = np.interp(pose, [5, 7, 8], [0.24, 0.24, 0.04])
+        return np.linalg.norm(d - axis * reach) * px
+    return 0.0
+
+
+def check(src, samples=2, staff=False, extraction_only=False):
     if samples < 1:
         raise ValueError("Expected positive sample count")
-    a, _ = subset(src, tuple(ACTIONS | set(ORDER) | set(EQUIP_ORDER)))
+    a, _ = subset(
+        src,
+        (PULL,) if extraction_only else tuple(ACTIONS | set(ORDER) | set(EQUIP_ORDER)),
+    )
     px = prop_scale(a, src.stem)
     finger = np.isin(
         a.j,
@@ -54,7 +70,12 @@ def check(src, samples=2, staff=False):
     worst = np.zeros(6)
     mounted = "Quiver mount" in a.names
     names = ACTIONS | set(ORDER) if mounted else ACTIONS
-    if mounted and any(
+    if extraction_only:
+        if not mounted or clips[PULL].extras["actionDone"] != 9:
+            raise ValueError("Check extraction rig and timing")
+        names = {PULL}
+        staff = True
+    elif mounted and any(
         ("Quiver mount", "translation") in tracks_for(a, clips[n]) for n in EQUIP_ORDER
     ):
         names = names | set(EQUIP_ORDER)
@@ -70,6 +91,9 @@ def check(src, samples=2, staff=False):
                 A[:, :3, 3], A[0, :3, 1], np.linalg.norm(A[:, :3, 1], axis=1) > 0.01
             )
         order = EQUIP_ORDER.get(name, ORDER.get(name))
+        if name == PULL:
+            order = range(10)
+            embedded = True
         if order is not None:
             if (len(tr["Bow", "rotation"]) - 2) % (len(order) - 1):
                 raise ValueError("Unequal transition sample counts")
@@ -122,6 +146,9 @@ def check(src, samples=2, staff=False):
                 if shown:
                     tail = (A[:3, 3] - 0.54 * A[:3, 1]) * px
                     errors[4] = np.linalg.norm(skin[ids] - tail, axis=1).min()
+            if name == PULL:
+                nocked = False
+                errors[3] = withdrawal(m, a.names, px, k / interval)
             if nocked:
                 A = m[a.names["ExtractionArrow"]]
                 tail = A[:3, 3] * px - 0.54 * A[:3, 1] * px
@@ -150,7 +177,17 @@ def check(src, samples=2, staff=False):
                     continue
                 args = prop(a, m, node, px)
                 axes = m[a.names[node], :3, :3]
-                if intersects(*args, axes, skin, a.faces):
+                crossing = intersects(*args, axes, skin, a.faces)
+                if name == PULL and node == "ExtractionArrow":
+                    if (crossing and (not embedded or k >= 6 * interval)) or (
+                        not crossing and k <= 5 * interval
+                    ):
+                        raise ValueError(f"Incorrect withdrawal at {k}")
+                    embedded = crossing
+                    for cord in ("Top string", "Bottom string"):
+                        if intersects(*args, axes, *prop(a, m, cord, px)):
+                            raise ValueError(f"Arrow crossed {cord} at {k}")
+                elif crossing:
                     raise ValueError(f"{name} sample {k} body intersects {node}")
                 if (equip or staff) and (
                     (
@@ -174,6 +211,7 @@ if __name__ == "__main__":
     p.add_argument("src", type=Path)
     p.add_argument("--samples", type=int, default=2)
     p.add_argument("--staff", action="store_true")
+    p.add_argument("--extraction-only", action="store_true")
     count, worst = check(**vars(p.parse_args()))
     print(
         count,

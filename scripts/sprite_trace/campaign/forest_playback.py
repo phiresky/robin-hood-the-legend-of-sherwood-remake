@@ -11,6 +11,7 @@ import forest_archery
 import forest_carry
 import forest_equip
 import forest_load
+import forest_pull
 from archer_clearance import axes, detour
 from armfit import align
 from carryfit import subset
@@ -161,6 +162,8 @@ def route(src, dst, carry=None):
                 keys = np.arange((len(c.extras["frames"]) - 1) * subdivisions + 1)
                 keys = np.append(keys, len(c.extras["frames"]) * subdivisions)
                 write_samples(a, d, binary, c, doc, dense, keys, subdivisions)
+                if c.name == forest_pull.ACTION:
+                    forest_pull.visibility(a, doc)
                 continue
         dense = sample_tracks(a, c, tracks_for(a, c), steps)
         knots = redirect(a, h, c, dense, steps, px)
@@ -177,7 +180,7 @@ def route(src, dst, carry=None):
     save(dst, d, binary)
 
 
-def run(src, native, smooth, reference, clear_staff=False):
+def run(src, native, smooth, reference, clear_staff=False, extract=False):
     if (
         src.name != "RobinHood.glb"
         or len({p.resolve() for p in (src, native, smooth, reference)}) != 4
@@ -191,9 +194,9 @@ def run(src, native, smooth, reference, clear_staff=False):
         dense = tmp / "staff" / src.name
         final = tmp / "smooth" / src.name
         carry = None
-        if clear_staff:
+        if clear_staff or extract:
             fitted = tmp / "carry" / src.name
-            carry = forest_carry.fit(src, fitted)
+            carry = forest_carry.fit(src, fitted, extract)
             src = fitted
         separate(src, stage, reference)
         export(stage, dense, 32, correct=project)
@@ -215,4 +218,9 @@ if __name__ == "__main__":
     for key in ("src", "native", "smooth", "reference"):
         p.add_argument(key, type=Path)
     p.add_argument("--clear-staff", action="store_true")
+    p.add_argument(
+        "--extract",
+        action="store_true",
+        help="Include staff clearance and arrow extraction",
+    )
     run(**vars(p.parse_args()))

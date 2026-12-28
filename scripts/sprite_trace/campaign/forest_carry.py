@@ -10,6 +10,7 @@ from scipy.spatial.transform import Rotation, Slerp
 import forest_archery as bow
 import forest_equip as equip
 import forest_load as load
+import forest_pull
 from carryfit import subset
 from forest_staff import hold
 from halberd_hands import prop_scale
@@ -98,7 +99,7 @@ def retarget(a, t, target, px, data):
     return {name: equip.segment(t, order, 1) for name, order in equip.ORDER.items()}
 
 
-def fit(src, dst):
+def fit(src, dst, extract=False):
     data = json.loads(Path(__file__).with_suffix(".json").read_text())
     a, _ = subset(src, tuple(ACTIONS))
     px = prop_scale(a, src.stem)
@@ -123,6 +124,8 @@ def fit(src, dst):
     for key, values in target.items():
         values[-2:] = poses[load.LOAD][key][0]
     routes = retarget(a, dense[equip.EQUIP], target, px, data)
+    if extract:
+        routes[forest_pull.ACTION] = forest_pull.motion(a, poses[load.LOAD], px)
 
     def apply(bank, c, actor, tr, orig):
         if c.name in routes:
@@ -130,5 +133,5 @@ def fit(src, dst):
         else:
             tr.update(poses[c.name])
 
-    refit(src, dst, only=ACTIONS, hook=apply)
+    refit(src, dst, only=ACTIONS | set(routes), hook=apply)
     return data, routes

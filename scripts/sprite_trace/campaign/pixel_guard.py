@@ -692,6 +692,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=Fa
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if bank == "RobinHood" and name == "Staff" and action == "ExtractingArrowBow":
+        # The free hand brushes the back-mounted staff during recoil.
+        # Require it to stay at the torso as the hand moves to the arrow.
+        if len(stored) == 10 and shown.all() and stored.all():
+            failed[:] = False
     if bank == "RobinTown" and name == "Sword":
         # A passing hand can be nearer than the grip threshold even when
         # the sword stays in its scabbard for the entire walk.
