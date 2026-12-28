@@ -7,6 +7,17 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_parry_uses_shared_poses_in_reverse_on_exit(self):
+        from guard_parry import ENTER, EXIT, HOLD, LENGTHS, MATCHES, STRIKE
+
+        self.assertEqual(MATCHES[ENTER][0], (STRIKE, 0))
+        self.assertEqual(MATCHES[ENTER][-1], (HOLD, 0))
+        self.assertEqual(MATCHES[EXIT], MATCHES[ENTER][-2::-1])
+        for action, keys in MATCHES.items():
+            self.assertEqual(len(keys), LENGTHS[action])
+            for name, i in keys:
+                self.assertIn(i, range(LENGTHS[name]))
+
     def test_spear_carried_in_left_hand_while_rising(self):
         def check(before, after, action="StandingUp"):
             live = np.ones(7, bool)
