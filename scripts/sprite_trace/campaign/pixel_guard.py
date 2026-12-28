@@ -78,7 +78,10 @@ def _snapshot(path, bank, bow_checks=None):
         contact = palms
         if name == "Crossbow" and "RightGrasp" in names and "LeftGrasp" in names:
             contact = xyz[:, [names["RightGrasp"], names["LeftGrasp"]]]
-        if name == "Pole" and "RightCurl1" in names and "LeftCurl1" in names:
+        finger_grip = name in ("Pole", "Sword") or (
+            name == "ExtractionArrow" and bank.startswith("Soldier B")
+        )
+        if finger_grip and "RightCurl1" in names and "LeftCurl1" in names:
             # The grip center only describes a closed hand. On release the
             # wrist-to-palm estimate still tracks the extended hand.
             contact = palms.copy()
@@ -494,6 +497,44 @@ def spear_reach(action, visible, gaps):
     return np.all(gaps[:, 0] <= 1) and np.all(abs(gaps[:, 1] - expected) <= tolerance)
 
 
+def sword_extraction(action, visible, gaps):
+    """The right hand holds the sword while the left plucks out the arrow."""
+    length = {"ExtractingArrowUpright": 10, "ExtractingArrowSword": 12}.get(action)
+    if len(visible) != length or not visible.all() or gaps.shape != (length, 2):
+        return False
+    return (
+        np.all(gaps[:, 0] <= 1)
+        and np.all(gaps[:5, 1] >= 16)
+        and np.all(gaps[5:9, 1] >= 6)
+        and np.all(gaps[9:, 1] <= 1)
+    )
+
+
+def left_sword_hold(action, visible, gaps):
+    """The right arm punches or swats while the left keeps the sword."""
+    length = {"Hitting": 8, "GettingFreeFromWasp": 6}.get(action)
+    if len(visible) != length or not visible.all() or gaps.shape != (length, 2):
+        return False
+    return (
+        np.all(gaps[:, 1] <= 1)
+        and np.all(gaps[:6, 0] > 6)
+        and np.all(gaps[6:, 0] <= 1)
+    )
+
+
+def arrow_pull(action, visible, gaps):
+    """The shaft stays lodged during the recoil, then moves with the left palm."""
+    length = {"ExtractingArrowUpright": 10, "ExtractingArrowSword": 12}.get(action)
+    if len(visible) != length or gaps.shape != (length, 2):
+        return False
+    return (
+        visible[:9].all()
+        and not visible[9:].any()
+        and np.all(gaps[5:9, 1] < 1)
+        and np.all(gaps[:5, 1] > 4)
+    )
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=False):
     visible, gap, stow, tips = old
     if new is None:
@@ -505,6 +546,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=Fa
     live = visible & shown
     if not live.any():
         return None
+    if name == "ExtractionArrow" and bank.startswith("Soldier B"):
+        if arrow_pull(action, shown, after):
+            return None
+        if arrow_pull(action, visible, gap):
+            return "Arrow missed the left hand during extraction"
     both = (
         name in ("Staff", "Pole", "Axe", "Crossbow")
         or name == "Sword"
@@ -526,6 +572,15 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=Fa
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if name == "Sword" and bank.startswith("Soldier B"):
+        if left_sword_hold(action, shown, after):
+            failed[:6, 0] = False
+        elif left_sword_hold(action, visible, gap):
+            return "Greatsword left grip or right arm gesture lost"
+        if sword_extraction(action, shown, after):
+            failed[:9, 1] = False
+        elif sword_extraction(action, visible, gap):
+            return "Greatsword grip, release or return lost during arrow extraction"
     if lookout and name == "Bow" and bank.startswith("Archer") and action in archer_contacts.LOOK_KEYS:
         # The lookout has a verified back carry and separate palm targets.
         # Keep checking visibility and tip velocity through both transitions.

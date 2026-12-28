@@ -19,7 +19,7 @@ from spatial_splat import Renderer
 PASSENGER = ("BeingLifted", "BeingCarried", "BeingDropped")
 
 
-def fit(src, dst, iterations):
+def fit(src, dst, iterations, *, mobile=False):
     model, _ = subset(src, ("",))
     names = {
         c.name
@@ -30,18 +30,25 @@ def fit(src, dst, iterations):
     try:
 
         def step(bank, c, actor, tr, orig):
-            solve(gpu, bank, c, actor, tr, iterations)
+            solve(gpu, bank, c, actor, tr, iterations, mobile=mobile)
 
         refit(src, dst, only=names, hook=step)
     finally:
         gpu.close()
 
 
-def select(src, dst, trials):
+def select(src, dst, trials, *, final_only=SOURCES, variants=(), fallback=None):
     """Retest seams after splicing. Fall back to the next safe whole clip."""
     options = {}
     donors = []
+    if fallback:
+        for name, path in fallback.items():
+            actor, _ = subset(path, (name,))
+            clip = next(c for c in actor.a.animations if c.name == name)
+            options[name] = [(float("inf"), len(donors))]
+            donors.append({name: (clip.extras, tracks_for(actor, clip))})
     for i, trial in enumerate(trials):
+        index = len(donors)
         failures = json.loads((trial.parent / "guard.json").read_text())
         with np.load(trial.parent / "scores.npz") as scores:
             actor, _ = subset(trial, tuple(scores.files))
@@ -56,16 +63,16 @@ def select(src, dst, trials):
                 if (
                     name in failures
                     or name.startswith(PASSENGER)
-                    or (name in SOURCES) != (i == len(trials) - 1)
+                    or (final_only and (name in final_only) != (i == len(trials) - 1))
                 ):
                     continue
                 if improved(values):
                     loss = metrics(values[1].reshape(-1, 9))["loss"]
-                    options.setdefault(name, []).append((loss, i))
+                    options.setdefault(name, []).append((loss, index))
     while True:
         chosen = {name: min(v)[1] for name, v in options.items() if v}
-        if not SOURCES.keys() <= chosen.keys():
-            raise ValueError("Incomplete draw family", SOURCES.keys() - chosen.keys())
+        if missing := set(final_only) - chosen.keys():
+            raise ValueError("Incomplete final pass", missing)
 
         def apply(bank, c, a, tr, orig, chosen=chosen):
             extras, other = donors[chosen[c.name]][c.name]
@@ -75,6 +82,8 @@ def select(src, dst, trials):
 
         refit(src, dst, only=set(chosen), hook=apply)
         bad = rejected(src.stem, src, dst)
+        for variant in variants:
+            bad.update(rejected(variant.stem, variant, dst))
         if not bad:
             break
         if not bad.keys() & chosen.keys():
