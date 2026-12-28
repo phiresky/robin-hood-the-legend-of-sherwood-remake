@@ -844,7 +844,8 @@ python "$tools/town_balance.py" "$work/passengers/RobinTown/RobinTown.glb" "$t/b
 python "$tools/contour_shape.py" "$t/balanced" "$t/shape" RobinTown --refine-rounds 4
 python "$tools/spatial_review.py" "$t/shape" --bank RobinTown --whole-bank --paired
 python "$tools/town_archery.py" "$t/shape/RobinTown.glb" "$t/archery/RobinTown.glb" --retexture
-python "$tools/town_recovery.py" "$t/archery/RobinTown.glb" "$t/native/RobinTown.glb" ../phase2/models/RobinTown.glb
+python "$tools/town_recovery.py" "$t/archery/RobinTown.glb" "$t/recovery/RobinTown.glb" ../phase2/models/RobinTown.glb
+python "$tools/town_climb.py" "$t/recovery/RobinTown.glb" "$t/native/RobinTown.glb" ../phase2/models/RobinTown.glb
 python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
 python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
 ```
@@ -876,3 +877,10 @@ and the reverse transfer in the lowering action. The glove closes while
 the hilt is still on the belt and the blade slides through the sheath.
 Smooth playback resamples the grip, checks for intersecting gloves, and
 rejects sustained gaps over half a sprite pixel.
+
+The climb pass fits ten transitions, with separate hand and ankle targets
+for the vault over a crenel. Inspect the green sleeves on keys 4 to 7.
+The raised boot and the hand can occupy the same image region. Check
+from the side as well as the back. Keep the vertical offset at the
+action event in the sprite bank. The actor changes map position there,
+so a stationary GLB viewer shows a vertical jump.

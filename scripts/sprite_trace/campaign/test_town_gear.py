@@ -3,10 +3,31 @@
 import unittest
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from pixel_guard import _contact, town_reference, town_sheathed
+from town_climb import CRENEL, DESCENT, constrain, limit
 from town_contacts import REST, contacts
 from town_playback import held_intervals
+
+
+class TownClimb(unittest.TestCase):
+    def test_limit_preserves_boundary_and_reduces_spike(self):
+        track = Rotation.from_rotvec(
+            np.array([[0, 0, 0], [0, 2.5, 0], [0, 0.1, 0], [0, 0, 0]])
+        ).as_quat()
+        ends = track[[0, -1]].copy()
+        limit(track, 0, 3, 1.65)
+        np.testing.assert_allclose(track[[0, -1]], ends)
+        self.assertLessEqual(Rotation.from_quat(track).magnitude().max(), 1.65001)
+
+    def test_keep_map_offset_and_pin_adjoining_pose(self):
+        key = ("Hips", "translation")
+        for action, last in ((CRENEL, 10), (DESCENT, 0)):
+            old = np.zeros((3, 3))
+            fit = np.array([[0, 40, 0], [0, -26, 0], [0, 10, 0]])
+            constrain(action, 3, {key: fit}, {key: old})
+            np.testing.assert_array_equal(fit[:, 1], [0, -26, last])
 
 
 class TownSword(unittest.TestCase):
