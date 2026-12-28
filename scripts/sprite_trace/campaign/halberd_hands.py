@@ -6,6 +6,7 @@ renderer for pose refinement and CPU PyTorch for grip derivatives.
 """
 
 import argparse
+import itertools
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -421,7 +422,7 @@ def solve_arm(a, world, spans, edges, bind, px, side, spear):
     return held, T
 
 
-def articulate(src, dst):
+def articulate(src, dst, *, solver=solve_arm, include_shoulder=False):
     torch.set_num_threads(1)
     a, doc = subset(src, ("WaitingUpright",))
     bind = a.transforms()
@@ -431,7 +432,12 @@ def articulate(src, dst):
     spear = src.stem == "Guard B00"
     joints = rig(a, doc, data, bind, px, spear)
     for side in SIDES:
-        held, T = solve_arm(a, world, spans, edges, bind, px, side, spear)
+        held, T = solver(a, world, spans, edges, bind, px, side, spear)
+        chain = [side + joint for joint in ("Shoulder", "Arm", "ForeArm", "Hand")]
+        if include_shoulder:
+            shoulder = a.names[chain[0]]
+            parent = next(n.name for n in a.nodes if shoulder in (n.children or []))
+            chain.insert(0, parent)
         for c in doc["animations"]:
             name = c["name"]
             span = spans[name]
@@ -445,12 +451,10 @@ def articulate(src, dst):
 
             for i, angle in joints[side]:
                 add(i, Rotation.from_rotvec(held[span, None] * angle).as_quat())
-            for k, (child, parent) in enumerate(
-                (("Arm", "Shoulder"), ("ForeArm", "Arm"), ("Hand", "ForeArm"))
-            ):
-                i = a.names[side + child]
+            for k, (parent, child) in enumerate(itertools.pairwise(chain)):
+                i = a.names[child]
                 rot = np.linalg.solve(
-                    world[span, a.names[side + parent], :3, :3], world[span, i, :3, :3]
+                    world[span, a.names[parent], :3, :3], world[span, i, :3, :3]
                 )
                 add(i, Rotation.from_matrix(rot @ T[span, k]).as_quat())
     save(dst, doc, data)
