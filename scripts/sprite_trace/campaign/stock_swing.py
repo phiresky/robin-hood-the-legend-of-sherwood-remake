@@ -49,8 +49,20 @@ STEPS = {
 }
 
 
-def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84), *, palms=None):
+def grip(
+    a,
+    tr,
+    i,
+    px,
+    offsets=(-7.5, 0.4),
+    stock=(0.036, 0.84),
+    *,
+    palms=None,
+    weapon="Crossbow"
+):
     """Damped least squares with a pose prior. No bone translations change."""
+    if weapon != "Crossbow" and palms is None:
+        raise ValueError("A fixed prop needs explicit palm positions")
     if palms is not None:
         # A released hand can have a separate target (ground, bottle).
         # Lock the stock in its measured pose while solving the two arms.
@@ -61,15 +73,15 @@ def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84), *, palms=None):
     ]
     ids = [a.names[j] for j in joints]
     scale = np.array([0.18] + [0.34, 0.25, 0.23, 0.27] * 2)
-    keys = [(j, "rotation") for j in joints] + [("Crossbow", "rotation")]
+    keys = [(j, "rotation") for j in joints] + [(weapon, "rotation")]
     rest = R.from_quat([tr[key][i] for key in keys])
-    keypos = ("Crossbow", "translation")
+    keypos = (weapon, "translation")
     origin = tr[keypos][i].copy() * px
     for _ in range(22):
         w = world(a, tr, i)
         rot = R.from_quat([tr[key][i] for key in keys])
         pos = tr[keypos][i] * px
-        D = axes(tr, i)
+        D = axes(tr, i) if palms is None else rot.as_matrix()[-1]
         grasp = w[[a.names[s + "Grasp"] for s in sides], :3, 3] * px
         goal = pos + np.asarray(offsets)[:, None] * D[:, 2] if palms is None else palms
         diff = (goal - grasp).ravel()
@@ -99,7 +111,7 @@ def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84), *, palms=None):
         for key, v in zip(
             keys, (rot * R.from_rotvec(step[:-3].reshape(-1, 3))).as_quat()
         ):
-            if palms is not None and key[0] == "Crossbow":
+            if palms is not None and key[0] == weapon:
                 continue
             tr[key][i] = v
         tr[keypos][i] += step[-3:] / px

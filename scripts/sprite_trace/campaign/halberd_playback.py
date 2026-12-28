@@ -17,7 +17,14 @@ from scipy.spatial.transform import Rotation
 from carryfit import subset
 from halberd_hands import SIDES, frame, prop_scale
 from repair_cast import save, tracks_for
-from stock_playback import checked_samples, sample_tracks, world_matrices, write_samples
+from stock_playback import (
+    check_bottle,
+    checked_samples,
+    follow_bottle,
+    sample_tracks,
+    world_matrices,
+    write_samples,
+)
 
 
 def collect(a, px, steps, tol):
@@ -53,7 +60,7 @@ def collect(a, px, steps, tol):
                 continue
             selected[k] = len(groups)
             groups.append((w[chunk], both))
-        if selected:
+        if selected or ("Ale bottle", "translation") in dense:
             by_clip[c.name] = (dense, selected)
     return by_clip, groups
 
@@ -169,6 +176,22 @@ def release(a, dense, steps):
     seq[:] = (parent.inv() * delta * parent * Rotation.from_quat(seq)).as_quat()
 
 
+def reach_under(a, dense, steps):
+    """Route the empty hand below the spear hand as it starts to reach."""
+    span = slice(1, steps)
+    w = world_matrices(a, {k: v[span] for k, v in dense.items()})
+    parent = Rotation.from_matrix(w[:, a.names["RightShoulder"], :3, :3])
+    t = np.arange(1, steps) / steps
+    arc = np.sin(np.pi * t) ** 2
+    delta = Rotation.from_rotvec(np.radians([20, 20, 20])[None, :] * arc[:, None])
+    arm = dense["RightArm", "rotation"][span]
+    arm[:] = (parent.inv() * delta * parent * Rotation.from_quat(arm)).as_quat()
+
+
+def bottle_hand(src):
+    return "LeftGrasp" if src.stem.startswith("Guard A") else "RightGrasp"
+
+
 def export(src, dst, steps):
     a, d = subset(src, ("",))
     if "playbackSubdivisions" in (a.a.asset.extras or {}) or any(
@@ -185,12 +208,11 @@ def export(src, dst, steps):
             continue
         dense, selected = clips[c.name]
         n = len(c.extras["frames"])
+        knots = set(selected)
+        if ("Ale bottle", "translation") in dense:
+            knots.update(range(n))
         idx = np.array(
-            [
-                i
-                for i in range(n * steps + 1)
-                if i % steps == 0 or i // steps in selected
-            ]
+            [i for i in range(n * steps + 1) if i % steps == 0 or i // steps in knots]
         )
         for k, r in selected.items():
             span = slice(k * steps + 1, (k + 1) * steps)
@@ -209,6 +231,10 @@ def export(src, dst, steps):
             if 2 not in selected:
                 raise ValueError("Missing halberd release interval")
             release(a, dense, steps)
+        if ("Ale bottle", "translation") in dense:
+            if src.stem.startswith("Guard B"):
+                reach_under(a, dense, steps)
+            follow_bottle(a, dense, bottle_hand(src))
         write_samples(a, d, binary, c, doc, dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
@@ -220,6 +246,8 @@ def check(src, dst, samples=8):
     px = prop_scale(a, src.stem.rstrip("0") + "00")
     report = []
     for c, orig, idx, tr, w in checked_samples(a, b, px, samples):
+        if c.name == "DrinkingAle" and "Ale bottle" in b.names:
+            check_bottle(b, c, idx, tr, w, samples, px, bottle_hand(src))
         if not any((s + "Curl1", "rotation") in orig for s in SIDES):
             continue
         o = w[:, b.names["Pole"], :3, 3]

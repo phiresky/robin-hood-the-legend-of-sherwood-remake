@@ -282,6 +282,23 @@ def write_samples(a, d, binary, c, doc, dense, idx, steps):
         append_track(d, binary, doc, (node, kind), dense[key][idx].astype("<f4"))
 
 
+def follow_bottle(a, dense, hand):
+    # Follow the corrected palm through the arc to the mouth.
+    on = dense["Ale bottle", "scale"].any(1)
+    palm = world_matrices(a, dense)[:, a.names[hand], :3, 3]
+    dense["Ale bottle", "translation"][on] = palm[on]
+
+
+def check_bottle(b, c, idx, tr, w, samples, px, hand):
+    on = tr["Ale bottle", "scale"].any(1)
+    pickup = idx[c.extras["actionDone"]] * samples
+    if on[:pickup].any() or not on[pickup:].all():
+        raise ValueError("Bottle visibility changed outside the pickup event")
+    delta = tr["Ale bottle", "translation"] - w[:, b.names[hand], :3, 3]
+    if np.linalg.norm(delta[on], axis=1).max() * px > 0.3:
+        raise ValueError("Bottle left the palm")
+
+
 def export(src, dst, steps, report):
     a, d = subset(src, ("",))
     binary = bytearray(a.data)
@@ -331,10 +348,7 @@ def export(src, dst, steps, report):
                     c.name,
                 )
         if ("Ale bottle", "translation") in dense:
-            # Follow the corrected palm through the arc to the mouth.
-            on = dense["Ale bottle", "scale"].any(1)
-            palm = world_matrices(a, dense)[:, a.names["RightGrasp"], :3, 3]
-            dense["Ale bottle", "translation"][on] = palm[on]
+            follow_bottle(a, dense, "RightGrasp")
         write_samples(a, d, binary, c, doc, dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
@@ -419,13 +433,7 @@ def check(src, dst, samples=8):
     report = []
     for c, orig, idx, tr, w in checked_samples(a, b, px, samples):
         if c.name == "DrinkingAle" and "Ale bottle" in b.names:
-            on = tr["Ale bottle", "scale"].any(1)
-            pickup = idx[c.extras["actionDone"]] * samples
-            if on[:pickup].any() or not on[pickup:].all():
-                raise ValueError("Bottle visibility changed outside the pickup event")
-            delta = tr["Ale bottle", "translation"] - w[:, b.names["RightGrasp"], :3, 3]
-            if np.linalg.norm(delta[on], axis=1).max() * px > 0.3:
-                raise ValueError("Bottle left the palm")
+            check_bottle(b, c, idx, tr, w, samples, px, "RightGrasp")
         if ("Crossbow", "rotation") not in tr:
             continue
         axis = Rotation.from_quat(tr["Crossbow", "rotation"]).as_matrix()

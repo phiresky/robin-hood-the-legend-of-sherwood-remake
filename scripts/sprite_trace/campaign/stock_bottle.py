@@ -1,4 +1,4 @@
-"""Attach a bottle to the crossbowman's free palm at the pickup event."""
+"""Attach a bottle to a soldier's free palm at the pickup event."""
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -37,8 +37,10 @@ def bottle(px):
 
 
 def put(src, dest):
-    if src.resolve() == dest.resolve() or not src.stem.startswith("Crossbowman"):
-        raise ValueError("Use a crossbowman and a separate output")
+    if src.resolve() == dest.resolve() or not src.stem.startswith(
+        ("Crossbowman", "Guard A", "Guard B")
+    ):
+        raise ValueError("Use a crossbowman or guard and a separate output")
     a, d = subset(src, ("DrinkingAle",))
     px = prop_scale(a, src.stem)
     (c,) = a.a.animations
@@ -54,14 +56,16 @@ def put(src, dest):
     data = bytearray(a.data)
     idx = add_prop(d, data, "Ale bottle", bottle(px))
     pos = np.zeros((11, 3))
+    hand = "LeftGrasp" if src.stem.startswith("Guard A") else "RightGrasp"
+    lower = -37 if src.stem.startswith("Crossbowman") else -35
     rot = Rotation.from_euler(
         "x",
-        np.array([-5, -5, -5, -5, -13, -22, -35, -61, -111, -37, -37])[:, None],
+        np.array([-5, -5, -5, -5, -13, -22, -35, -61, -111, lower, lower])[:, None],
         degrees=True,
     ).as_quat()
     size = np.zeros_like(pos)
     for k in range(c.extras["actionDone"], 10):
-        pos[k] = world(a, tr, k)[a.names["RightGrasp"], :3, 3]
+        pos[k] = world(a, tr, k)[a.names[hand], :3, 3]
         size[k] = 1
     pos[:3] = pos[3]
     for kind, values in (("scale", size), ("translation", pos), ("rotation", rot)):

@@ -195,9 +195,11 @@ if __name__ == "__main__":
     if a.meal and not a.halberd:
         p.error("--meal requires --halberd")
     family = a.src.stem.rstrip("0123456789")
-    if (a.finish_stock or a.ale_bottle) and (
-        family != "Crossbowman" or not a.texture_source
+    if a.ale_bottle and (
+        family not in ("Guard A", "Guard B", "Crossbowman") or not a.texture_source
     ):
+        p.error("--ale-bottle requires a guard or crossbowman and --texture-source")
+    if a.finish_stock and (family != "Crossbowman" or not a.texture_source):
         p.error("Crossbow equipment requires a Crossbowman master and --texture-source")
     if a.halberd and family != "Guard A":
         p.error("--halberd requires a Guard A master")

@@ -484,3 +484,44 @@ feet. The two struggle clips use identical sprite poses and keep separate
 event tracks. Between keys 9 and 10 the playback solver slides the right
 hand back while the left closes. Check the maximum gap to the nearer palm
 through this transfer as well as the usual sustained grips.
+
+### Guard shape, upright transitions and bottle pickup
+
+Run in `output/cast`. Set `base` to the folder containing the six scored,
+finger-rigged guard variants. Each subfolder must still contain its GLB and
+`scores.npz`. Use a separate working folder per class. Change `family` to
+`Guard B` for the spearman.
+
+```sh
+family="Guard A"
+bank="${family}00"
+python "$tools/contour_shape.py" "$base/$bank" "$work/body" "$bank" --refine-rounds 3
+source_dir="$base"
+for pass in first second; do
+    python "$tools/uniform_review.py" "$work/body/$bank.glb" "$work/$pass" \
+        --texture-source "$source_dir" --texture-scores "$source_dir" \
+        --jobs 2 --paired --shared-camera --retexture --interior-weighting \
+        --hold-out WalkingUpright StandingUpSword ParryingSword \
+        StrikingStraightStrongSword LeaningOut DyingUpright DrinkingAle \
+        BeingTied ParryingLowSword StrafingRightSword WaitingAlerted \
+        LookingRightAlerted FallingBackSword RunningUpright
+    source_dir="$work/$pass"
+done
+python "$tools/guard_idle.py" "$work/first/$bank/$bank.glb" "$work/idle"
+python "$tools/guard_pickup.py" "$work/idle/$bank.glb" "$work/reach"
+python "$tools/uniform_review.py" "$work/reach/$bank.glb" "$work/equipped" \
+    --texture-source "$work/second" --ale-bottle --jobs 2 --paired --shared-camera
+python "$tools/halberd_playback.py" "$work/equipped/$family.glb" \
+    "$work/playback/$family.glb"
+```
+
+The first texture fit uses the previous geometry. The second uses the reshaped
+surface and its new scores. Compare the held-out actions after both passes.
+The standing pose can replace keys only when all sixteen sprite images and
+their offsets match. Check the motion into each shared pose for foot sliding,
+wrist flips and equipment contact.
+
+At the pickup event on key 3, the halberd guard takes the bottle in his left
+hand and the spearman uses his right. Inspect the front and both sides at
+enlarged pixel scale. Check the spearman's free hand between keys 0 and 1
+where it passes underneath the hand supporting the spear.
