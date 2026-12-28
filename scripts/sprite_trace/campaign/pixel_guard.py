@@ -17,6 +17,7 @@ from scripts.sprite_trace.campaign import temporal_audit
 from scripts.third_person.actors import Model, animation
 
 import archer_contacts
+import town_contacts
 import weapon_audit
 
 
@@ -137,6 +138,13 @@ def _snapshot(path, bank, bow_checks=None):
             visible = np.ones(len(base), bool)
             props[name] = (visible, gaps, ~visible, np.stack((base, end), axis=1))
     inputs = {c["name"]: c["extras"] for c in model.doc["animations"]}
+    if bow_checks is not None and bank == "RobinTown" and all(
+        node in names for node in ("Bow", "Arrow", "Upper string", "Lower string")
+    ):
+        for name in inputs.keys() & town_contacts.ACTIONS:
+            bow_checks[name] = town_contacts.contacts(
+                name, inputs[name].get("actionDone"), world[spans[name]], names, px
+            )
     if bow_checks is not None and bank.startswith("Archer") and all(
         node in names for node in ("Bow", "Arrow", "Upper string", "Lower string")
     ):
