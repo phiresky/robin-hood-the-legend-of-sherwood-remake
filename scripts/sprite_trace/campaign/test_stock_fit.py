@@ -127,6 +127,15 @@ class StockTests(unittest.TestCase):
                 wrong[key, end, 2] += 30
                 self.assertTrue(check(wrong, released))
 
+    def test_extra_turn_checks_the_entire_interpolated_path(self):
+        from stock_playback import excess_turn
+
+        axis = Rotation.from_euler(
+            "y", np.array([0, 15, 35, 135, 235, 335])[:, None], degrees=True
+        ).as_matrix()
+        turns = excess_turn(axis, np.array([0, 2, 5]))
+        np.testing.assert_allclose(np.degrees(turns), [0, 240], atol=1e-6)
+
     def test_playback_checks_each_hand_across_unequal_intervals(self):
         from stock_playback import grip_gaps
 

@@ -159,7 +159,20 @@ def adjust(a, tr, i, n, px, bind, collision, name):
     R = np.eye(3)
     if held.all() and np.linalg.norm(np.diff(p, axis=0)) > 3:
         R = align(unit(target[1] - target[0]), unit(p[1] - p[0]))
-    if held.any():
+    # During the right strike the interpolated palms briefly cross.
+    # Following their axis here can spin the stock almost a full turn.
+    crossing = (
+        collision
+        and held.all()
+        and name == "StrikingRightSmalltalk"
+        and start in (0, 2 * n)
+    )
+    if crossing:
+        from stock_swing import grip
+
+        spread = 4 * f * (1 - f)
+        grip(a, tr, i, px, target[:, 2] + np.array([-spread, spread]), (0.018, 0.39))
+    elif held.any():
         correction = (p - target @ R.T)[held].mean(0)
         tr["Crossbow", "translation"][i] += axis @ correction / px
         tr["Crossbow", "rotation"][i] = (
@@ -185,7 +198,7 @@ def adjust(a, tr, i, n, px, bind, collision, name):
         tr[part, "translation"][i] = tr["Crossbow", "translation"][i] + carrier.apply(
             (1 - f) * offset[0] + f * offset[1]
         )
-    if collision:
+    if collision and not crossing:
         local = axes(tr, i)
         envelope = (4 * f * (1 - f)) ** 0.78
         if name.startswith(("StrikingLeft", "StrikingLowLeft")):
@@ -349,6 +362,14 @@ def grip_gaps(gap, idx):
                 yield k, side, float(gap[lo : hi + 1, side].max())
 
 
+def excess_turn(axis, idx):
+    """Extra radians traveled between native keys beyond the shortest arc."""
+    r = Rotation.from_matrix(axis)
+    travel = np.r_[0.0, np.cumsum((r[:-1].inv() * r[1:]).magnitude())]
+    knots = r[idx]
+    return np.diff(travel[idx]) - (knots[:-1].inv() * knots[1:]).magnitude()
+
+
 def check(src, dst, samples=8):
     a, _ = subset(src, ("",))
     b, _ = subset(dst, ("",))
@@ -360,6 +381,13 @@ def check(src, dst, samples=8):
         axis = Rotation.from_quat(tr["Crossbow", "rotation"]).as_matrix()
         pos = tr["Crossbow", "translation"]
         gap = sampled_distances(b, w, tr, axis, px)
+        active = tr["Crossbow", "scale"][::samples].any(1)
+        if active.all():
+            turns = excess_turn(axis, idx * samples)
+            if np.any(turns > np.pi / 2):
+                raise ValueError(
+                    (c.name, int(np.argmax(turns)), "excess crossbow rotation")
+                )
         for k, side, d in grip_gaps(gap, idx * samples):
             report.append((d, c.name, k, side))
         # Measure drift from the string center in stock coordinates,

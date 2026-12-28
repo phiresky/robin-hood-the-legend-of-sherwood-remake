@@ -352,12 +352,12 @@ kicks during `StrikingStraightStrongSword`.
 
 ```sh
 src="$work/selected/Crossbowman00.glb"
-for stage in clearance rise punch extract lean ladder landing kick rungs stance stride swing
+for stage in clearance rise punch extract lean ladder landing kick rungs stance stride swing close
 do
     python "$tools/stock_$stage.py" "$src" "$work/$stage" || exit 1
     src="$work/$stage/Crossbowman00.glb"
 done
-python "$tools/spatial_review.py" "$work/swing" --whole-bank --paired
+python "$tools/spatial_review.py" "$work/close" --whole-bank --paired
 python "$tools/hand_intersections.py" "$src" "$work/contacts.json"
 ```
 
@@ -372,7 +372,7 @@ strikes, especially at full extension. Check `guard.json` and the contact report
 To repeat the texture experiment, keep a previous scored review of the
 kick stage with each numbered GLB and its `scores.npz` in a separate
 subdirectory. Supply that directory as `base`. The fit uses the poses from
-that review, then transfers the images to the swing bank. The exclusions
+that review, then transfers the images to the close combat bank. The exclusions
 apply to this texture pass and include identical poses in other clips.
 
 ```sh

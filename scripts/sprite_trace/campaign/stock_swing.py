@@ -49,7 +49,7 @@ STEPS = {
 }
 
 
-def grip(a, tr, i, px):
+def grip(a, tr, i, px, offsets=(-7.5, 0.4), stock=(0.036, 0.84)):
     """Damped least squares with a pose prior. No bone translations change."""
     sides = ["Right", "Left"]
     joints = ["Spine"] + [
@@ -67,7 +67,7 @@ def grip(a, tr, i, px):
         pos = tr[keypos][i] * px
         D = axes(tr, i)
         grasp = w[[a.names[s + "Grasp"] for s in sides], :3, 3] * px
-        goal = pos + np.array([-7.5, 0.4])[:, None] * D[:, 2]
+        goal = pos + np.asarray(offsets)[:, None] * D[:, 2]
         diff = (goal - grasp).ravel()
         axis = w[ids, :3, :3].transpose(0, 2, 1).copy()
         axis /= np.linalg.norm(axis, axis=2, keepdims=True)
@@ -83,9 +83,9 @@ def grip(a, tr, i, px):
             .reshape(6, 3)
         )
         jac = np.c_[mat, arm, -np.tile(np.eye(3), (2, 1))]
-        # The stock may turn slightly and slide a fraction of a pixel.
+        # The last two weights govern stock rotation and translation.
         # Pull back toward the initial pose in the remaining degrees of freedom.
-        sigma = np.repeat(np.r_[scale, 0.036, 0.84], 3)
+        sigma = np.repeat(np.r_[scale, stock], 3)
         prior = np.r_[(rot.inv() * rest).as_rotvec().ravel(), origin - pos]
         m = jac * sigma
         step = prior + sigma * (
