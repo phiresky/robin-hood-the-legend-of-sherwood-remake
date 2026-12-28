@@ -2,6 +2,7 @@ import unittest
 
 import numpy as np
 
+from archer_clearance import detour
 from archer_contacts import (
     LOAD,
     SHOT,
@@ -90,3 +91,15 @@ class ArcherContacts(unittest.TestCase):
         self.assertIn("tip", running_contacts(START, w, self.ids, 32))
         w[0, 7] = self.w[0, 7]
         self.assertIn("arrow", running_contacts(START, w, self.ids, 32))
+
+    def test_detour_stays_on_one_side_when_shortest_direction_switches(self):
+        candidates = [
+            np.array([[0.9, 0, 0], [-1.0, 0, 0]]),
+            np.array([[1.0, 0, 0], [-0.9, 0, 0]]),
+        ]
+        x = detour(candidates)[:, 0]
+        self.assertGreater(x[0] * x[1], 0)
+
+    def test_clear_interval_keeps_existing_pose(self):
+        path = detour([np.array([[0.1, 0, 0], [0, 0, 0]])] * 5)
+        np.testing.assert_array_equal(path, np.zeros((5, 3)))

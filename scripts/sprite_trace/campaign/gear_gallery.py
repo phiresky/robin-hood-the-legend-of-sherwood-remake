@@ -82,7 +82,7 @@ def collect(args):
         out,
         bank=bank,
         only=actions,
-        whole_bank=bank in (BANK, "Guard A00", "Guard B00"),
+        whole_bank=bank in (BANK, "Guard A00", "Guard B00", "Archer00"),
         facings=(),
         capture=strip,
         paired=paired,

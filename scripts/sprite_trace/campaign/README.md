@@ -537,3 +537,53 @@ from key 3 through key 5. The tip starts in the wound, follows the hand
 during the pull, then drops in front of the boots. The right hand keeps
 the spear steady. The playback check measures the distance to the finite
 arrow shaft between native keys as well as the sustained spear grip.
+
+### Archer uniforms, grip and playback
+
+Use a fresh working directory on a machine with EGL. Run from the cast
+directory. The pose search compares passes at 9 and 24 iterations, fits
+the bow family separately, then checks the assembled transition seams.
+All six variants share the same rig and clips.
+
+```sh
+export SPATIAL_EGL=1 OPENBLAS_NUM_THREADS=1
+a="$work/archer"
+python "$tools/archer_bank.py" "$a"
+python "$tools/contour_shape.py" "$a/screened" "$a/shape" Archer00 --refine-rounds 3
+python "$tools/archer_motion.py" "$a/shape/Archer00.glb" "$a/motion/Archer00.glb" "$a/late/Archer00.glb"
+python "$tools/archer_bank.py" "$a" --passengers
+python "$tools/archer_melee.py" "$a/passengers/Archer00.glb" "$a/combat/Archer00.glb" "$a/late/Archer00.glb"
+python "$tools/archer_motion.py" --strides "$a/combat/Archer00.glb" "$a/strides/Archer00.glb"
+python "$tools/archer_clearance.py" "$a/strides/Archer00.glb" "$a/clear/Archer00.glb"
+```
+
+The measured bow axes depend on this rig's mesh, node origins and scale.
+When changing the mesh, recheck both tips and the handle across 16 headings.
+Check the draw against the quiver, the string against both limb tips and
+the arrow against the right palm. The three shots release on key 1, counting
+from zero. The game takes over flight at the release event. Check the
+left hand sliding along the limb as the archer starts running. The combat
+clips with sword names use the bow for close attacks.
+
+Fit the texture on the earlier rig to keep the appearance experiment
+independent of later motion changes. Exclude both the named actions and
+any identical poses from training.
+
+```sh
+python "$tools/uniform_review.py" "$a/screened/Archer00.glb" "$a/base" --paired --shared-camera
+python "$tools/uniform_review.py" "$a/shape/Archer00.glb" "$a/tint" --paired --shared-camera \
+  --retexture --texture-source "$a/base" --texture-scores "$a/base" --interior-weighting \
+  --hold-out WalkingUpright StandingUpSword ParryingSword StrikingStraightStrongSword \
+  LeaningOut DrinkingAle BeingTied ParryingLowSword StrafingRightSword WaitingAlerted \
+  LookingRightAlerted FallingBackSword RunningUpright ShootingWithBow
+python "$tools/uniform_review.py" "$a/clear/Archer00.glb" "$a/native" --paired --shared-camera --texture-source "$a/tint"
+python "$tools/archer_clearance.py" --pack "$a/native" "$a/play/Archer.glb"
+python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --paired --profile Archer00
+python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --compact --html "$a/review.html"
+```
+
+Use `native/Archer.glb` for sprite sampling and `play/Archer.glb` for smooth
+playback. Check every uniform's `guard.json` and `scores.npz` before promoting
+a build. Inspect both the per-clip RGB error and the silhouette. Playback
+validation resamples eight times per exported interval and checks native
+key equality, hand intersections and bow contact during draws and runs.
