@@ -845,7 +845,8 @@ python "$tools/contour_shape.py" "$t/balanced" "$t/shape" RobinTown --refine-rou
 python "$tools/spatial_review.py" "$t/shape" --bank RobinTown --whole-bank --paired
 python "$tools/town_archery.py" "$t/shape/RobinTown.glb" "$t/archery/RobinTown.glb" --retexture
 python "$tools/town_recovery.py" "$t/archery/RobinTown.glb" "$t/recovery/RobinTown.glb" ../phase2/models/RobinTown.glb
-python "$tools/town_climb.py" "$t/recovery/RobinTown.glb" "$t/native/RobinTown.glb" ../phase2/models/RobinTown.glb
+python "$tools/town_climb.py" "$t/recovery/RobinTown.glb" "$t/climb/RobinTown.glb" ../phase2/models/RobinTown.glb
+python "$tools/town_field.py" "$t/climb/RobinTown.glb" "$t/native/RobinTown.glb" ../phase2/models/RobinTown.glb
 python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
 python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
 ```
@@ -884,3 +885,9 @@ The raised boot and the hand can occupy the same image region. Check
 from the side as well as the back. Keep the vertical offset at the
 action event in the sprite bank. The actor changes map position there,
 so a stationary GLB viewer shows a vertical jump.
+
+The last pass fits unhooded archery. Watch the left hand catch the
+upper bow limb and slide down to the grip. During unloading the nock
+stays at the fingers until the arrow disappears. The unhooded shots
+have four keys and release on key 1. Check both the low and high shots
+in the smooth export, including the first moment of recoil.

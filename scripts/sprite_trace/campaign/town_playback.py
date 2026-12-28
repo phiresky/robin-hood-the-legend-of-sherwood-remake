@@ -17,11 +17,21 @@ from reconstruct_bow import _axes, _put
 from repair_cast import append_track, save, tracks_for
 from stock_playback import sample_tracks, world_matrices, write_samples
 from town_archery import CLIPS
-from town_contacts import REST
+from town_contacts import OPEN_REST, PLAIN, REST, limb_offset
+
+
+def field_shot(c, tr):
+    return c.name in PLAIN and ("LeftCurl1", "rotation") in tr
 
 
 def dense(a, c, tr, px, steps):
     d = sample_tracks(a, c, tr, steps)
+    field = field_shot(c, tr)
+    if field and c.name == UNLOAD:
+        # Keep holding the nock until it disappears into the quiver.
+        for key in d:
+            if key[0].startswith("RightCurl"):
+                d[key][2 * steps : 3 * steps] = tr[key][2]
     name = c.name.removesuffix("Anonymous")
     if name == "TransitionEquipBow":
         # Open the slit before the hands leave the waiting pose.
@@ -76,7 +86,11 @@ def dense(a, c, tr, px, steps):
     # Delay recoil until the projectile has cleared the bow.
     if name.startswith(SHOT):
         for node, kind in d:
-            if node.startswith("Left") or node == "Bow":
+            if (
+                node.startswith("Left")
+                or node == "Bow"
+                or (field and node.startswith(("Spine", "Hips")))
+            ):
                 key = node, kind
                 for i in range(1, steps):
                     t = i / steps
@@ -120,17 +134,32 @@ def dense(a, c, tr, px, steps):
                     target = (
                         pos
                         + B[:3, :3]
-                        @ (REST * factor + np.array([-2.4, 3.8, 0]) * (1 - factor))
+                        @ (
+                            (OPEN_REST if field else REST) * factor
+                            + np.array([-2.4, 3.8, 0]) * (1 - factor)
+                        )
                         / px
                     )
-                    d["Arrow", "rotation"][i] = _axes(target - draw, up)
+                    # Pass the moving arrow around the riser before nocking.
+                    if field and u < 4:
+                        q = Rotation.from_quat(
+                            tr["Arrow", "rotation"][3 if name == LOAD else 1]
+                        )
+                        initial = q.apply([0.0, 1.0, 0.0])
+                        nxt = target - draw
+                        nxt /= np.linalg.norm(nxt)
+                        mid = (1 - factor) * initial + factor * nxt
+                        mid[0] -= 0.28 * np.sin(np.pi * factor)
+                        d["Arrow", "rotation"][i] = _axes(mid, up)
+                    else:
+                        d["Arrow", "rotation"][i] = _axes(target - draw, up)
                     nock = rest + (draw - rest) * factor
                 elif u > 2:
                     # Carry the shaft around the outside of the hood.
                     v = Rotation.from_quat(d["Arrow", "rotation"][i]).apply(
                         [0.0, 1.0, 0.0]
                     )
-                    v[0] -= np.sin(np.pi * (u - 2)) * 0.7
+                    v[0] -= np.sin(np.pi * (u - 2)) * (0.4 if field else 0.7)
                     d["Arrow", "rotation"][i] = _axes(v, up)
             d["Arrow", "translation"][i] = draw
         for node, sign in (("Upper string", 1), ("Lower string", -1)):
@@ -155,7 +184,7 @@ def held_intervals(closed, steps):
 
 
 def weapon_samples(a, c, tr, steps):
-    recovery = c.name == "StandingUpBow"
+    recovery = "Bow" in c.name
     key = ("LeftCurl1" if recovery else "RightCurl1", "rotation")
     if key not in tr:
         return None
@@ -172,8 +201,17 @@ def weapon_samples(a, c, tr, steps):
         q[j] = (arc * Rotation.from_quat(q[j])).as_quat()
     w = world_matrices(a, d)
     if recovery:
+        # Close only when the hand has reached the limb.
+        for k in np.flatnonzero(closed[1:] != closed[:-1]):
+            for name, kind in d:
+                if name.startswith("LeftCurl"):
+                    d[name, kind][k * steps + 1 : (k + 1) * steps] = tr[name, kind][
+                        k + int(closed[k])
+                    ]
         B = w[idx, a.names["Bow"]]
-        center = w[idx, a.names["LeftGrasp"], :3, 3]
+        center = w[idx, a.names["LeftGrasp"], :3, 3] - limb_offset(
+            B, c.name, idx / steps
+        )
         d["Bow", "translation"][idx] = center
         rest = center - 0.129 * 1.78 * B[:, :3, 2]
         for node, sign in (("Upper string", 1), ("Lower string", -1)):
@@ -237,7 +275,7 @@ def export(src, dst, steps):
         if n == 1:
             continue
         tr = tracks_for(a, c)
-        if c.name in CLIPS:
+        if c.name in CLIPS or field_shot(c, tr):
             work = dense(a, c, tr, px, steps)
         else:
             work = weapon_samples(a, c, tr, steps)
@@ -246,7 +284,10 @@ def export(src, dst, steps):
         idx = np.r_[np.arange((n - 1) * steps + 1), n * steps]
         write_samples(a, d, binary, c, docs[c.name], work, idx, steps)
         # Pin hidden transforms so interpolation cannot drag a still-visible limb through the hood.
-        if c.name in ("TransitionUnequipBowAnonymous", "TransitionUnloadBowAnonymous"):
+        if c.name in (
+            "TransitionUnequipBowAnonymous",
+            "TransitionUnloadBowAnonymous",
+        ) or (c.name == UNLOAD and field_shot(c, tr)):
             last, gear = (
                 (4, ("Bow", "Upper string", "Lower string"))
                 if c.name.startswith("TransitionUnequip")
@@ -256,6 +297,12 @@ def export(src, dst, steps):
                 for kind in ("rotation", "translation"):
                     vals = work[node, kind][idx].astype("<f4")
                     vals[last * steps :] = vals[last * steps - 1]
+                    if c.name == UNLOAD and kind == "translation":
+                        # The arrow remains visible until the next scale key.
+                        w = world_matrices(a, work)
+                        vals[last * steps :] = w[
+                            last * steps, a.names["RightGrasp"], :3, 3
+                        ]
                     append_track(d, binary, docs[c.name], (a.names[node], kind), vals)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
@@ -278,9 +325,9 @@ def collisions(src, samples):
     gear = ("Upper string", "Lower string", "Arrow", "Bow")
     meshes = {n: mesh(n) for n in cloth + gear}
     for c in a.a.animations:
-        if c.name not in CLIPS:
-            tr = tracks_for(a, c)
-            bow = c.name == "StandingUpBow"
+        tr = tracks_for(a, c)
+        if c.name not in CLIPS and not field_shot(c, tr):
+            bow = "Bow" in c.name
             side = "Left" if bow else "Right"
             key = side + "Curl1", "rotation"
             if key not in tr:
@@ -298,14 +345,32 @@ def collisions(src, samples):
             delta = (
                 w[idx, a.names[side + "Grasp"], :3, 3] - w[idx, a.names[weapon], :3, 3]
             )
+            if bow:
+                steps = a.a.asset.extras.get("playbackSubdivisions", 1)
+                delta -= limb_offset(
+                    w[idx, a.names["Bow"]], c.name, idx / (steps * samples)
+                )
             gap = np.linalg.norm(delta, axis=1) * px
             if gap.max() > 0.5:
                 yield c.name, idx[gap.argmax()], weapon, gap.max()
             continue
-        tr = tracks_for(a, c)
         w = world_matrices(a, sample_tracks(a, c, tr, samples))[:-1]
         for k, part in arrow_collisions(a, w, px):
             yield c.name, k, "Arrow", part
+        if field_shot(c, tr):
+            for k, count in hands.intersections(w, px):
+                yield c.name, k, "gloves", count
+            for side, node in (("Left", "Bow"), ("Right", "Arrow")):
+                visible = w[:, a.names[node], :3, :3].any(axis=(1, 2))
+                if node == "Arrow" and c.name.startswith(SHOT):
+                    visible[1:] = False
+                delta = (
+                    w[:, a.names[side + "Grasp"], :3, 3] - w[:, a.names[node], :3, 3]
+                )
+                gap = np.linalg.norm(delta, axis=1) * px * visible
+                if gap.max() > 0.5:
+                    yield c.name, gap.argmax(), node, gap.max()
+            continue
         for k, m in enumerate(w):
             M = (m[a.ids] @ a.inv)[:, :3]
             v = np.einsum("vijk,vi,vk->vj", M[a.j[use]], a.w[use], a.coords[use])

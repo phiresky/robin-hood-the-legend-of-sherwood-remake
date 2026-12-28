@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation
 
 from pixel_guard import _contact, town_reference, town_sheathed
 from town_climb import CRENEL, DESCENT, constrain, limit
-from town_contacts import REST, contacts
+from town_contacts import REST, contacts, limb_offset
 from town_playback import held_intervals
 
 
@@ -91,6 +91,16 @@ class TownSword(unittest.TestCase):
 
 
 class TownArcher(unittest.TestCase):
+    def test_slide_follows_curved_upper_limb_in_both_directions(self):
+        axes = np.tile(np.eye(4), (3, 1, 1))
+        equip = limb_offset(axes, "TransitionEquipBow", np.array([3, 3.5, 4]))
+        reverse = limb_offset(axes, "TransitionUnequipBow", np.array([6, 5.5, 5]))
+        np.testing.assert_allclose(equip, reverse)
+        np.testing.assert_allclose(equip[:, 1], [0.54, 0.27, 0.0])
+        self.assertAlmostEqual(equip[0, 2], 4 * equip[1, 2])
+        self.assertLess(equip[0, 2], -0.15)
+        np.testing.assert_allclose(equip[2], 0)
+
     def setUp(self):
         names = (
             "LeftHand",
@@ -126,6 +136,10 @@ class TownArcher(unittest.TestCase):
         self.assertIn("release", self.reason(2))
         self.w[1, 7] = self.w[0, 7]
         self.assertIn("visibility", self.reason())
+
+    def test_plain_shot_has_one_less_recovery_pose(self):
+        self.assertIsNone(contacts("ShootingWithBow", 1, self.w[:4], self.ids, 32))
+        self.assertIn("count", contacts("ShootingWithBow", 1, self.w, self.ids, 32))
 
     def test_moving_rest(self):
         self.w[0, 7, 0, 1] *= -1

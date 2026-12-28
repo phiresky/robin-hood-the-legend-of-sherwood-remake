@@ -183,7 +183,7 @@ def _snapshot(path, bank, bow_checks=None, town=None):
     if bow_checks is not None and bank == "RobinTown" and all(
         node in names for node in ("Bow", "Arrow", "Upper string", "Lower string")
     ):
-        for name in inputs.keys() & town_contacts.ACTIONS:
+        for name in inputs.keys() & (town_contacts.ACTIONS | town_contacts.PLAIN):
             bow_checks[name] = town_contacts.contacts(
                 name, inputs[name].get("actionDone"), world[spans[name]], names, px
             )

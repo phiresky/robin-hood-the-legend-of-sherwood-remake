@@ -17,12 +17,29 @@ LENGTHS = {
     SHOT + "Up": 5,
 }
 ACTIONS = {n + "Anonymous" for n in LENGTHS}
+PLAIN = set(LENGTHS)
 REST = np.array([-1.32, 2.45, 0.0])
+OPEN_REST = np.array([-1.49, 2.53, 0.0])
+
+
+def limb_offset(bow, name, key):
+    """Slide the hand along the same curved limb used by the bow mesh."""
+    if name == "TransitionEquipBow":
+        t = np.clip(4 - key, 0, 1)
+    elif name == "TransitionUnequipBow":
+        t = np.clip(key - 5, 0, 1)
+    else:
+        return np.zeros_like(bow[..., :3, 3])
+    y = np.asarray(t)[..., None] * 0.54
+    z = -0.129 * 1.78 * (y / (0.356 * 1.78)) ** 2
+    return y * bow[..., :3, 1] + z * bow[..., :3, 2]
 
 
 def contacts(action, event, w, names, px):
     name = action.removesuffix("Anonymous")
-    if len(w) != LENGTHS[name]:
+    # The unhooded shots return to the ready stance a key earlier.
+    length = 4 if action in PLAIN and name.startswith(SHOT) else LENGTHS[name]
+    if len(w) != length:
         return "unexpected town archery frame count"
     k = np.arange(len(w))
     visible = nocked = np.ones(len(w), dtype=bool)
