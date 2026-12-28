@@ -8,11 +8,30 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from forest_balance import anchor_idle, balance
+from forest_finish import reshape
 from forest_playback import run, separation
 from forest_recovery import blend, limit
 from forest_staff import PALMS, contacts, offsets
 from halberd_hands import weights
 from halberd_playback import scale_bank, weapon
+from town_color import fit_texture
+
+
+class ForestFinish(unittest.TestCase):
+    def test_quiver_principal_axis_and_normals(self):
+        points = np.array(
+            [[0.0, 0.0, -8.0], [0.0, 0.0, 8.0], [-1.0, 0.0, 0.0], [1.0, 0.0, 0.0]]
+        )
+        normals = np.tile([1.0, 0.0, 1.0], (4, 1))
+        v, n = reshape(points, normals, 2.0)
+        np.testing.assert_allclose(v.mean(0), [0.15, -0.45, 0.375])
+        np.testing.assert_allclose(np.ptp(v, axis=0), [0.94, 0.0, 14.56])
+        np.testing.assert_allclose(np.linalg.norm(n, axis=1), 1.0)
+        np.testing.assert_allclose(n @ [0.47, 0.0, -0.91], 0.0, atol=1e-8)
+
+    def test_keep_reserved_actions_out_of_texture_fit(self):
+        with self.assertRaisesRegex(ValueError, "held-out"):
+            fit_texture(None, None, None, None, ["ParryingSword"], 4)
 
 
 class ForestRecovery(unittest.TestCase):

@@ -32,23 +32,30 @@ def refine(src, dst, prior, scores):
         or (dst.exists() and dst.samefile(src))
     ):
         raise ValueError("Provide RobinTown.glb and a separate output")
+    fit_texture(src, dst, prior, scores, FOCUS, 7)
+
+
+def fit_texture(src, dst, prior, scores, focus, weight):
+    """Include the selected difficult views while preserving the holdout clips."""
+    if set(focus).intersection(EXCLUDE):
+        raise ValueError("A held-out clip cannot be a training target")
     bank = src.stem
     dst.parent.mkdir(exist_ok=True, parents=True)
     lighting = read(prior, bank, "light")
     lighting["lut"] = read(prior, bank, "surface")["lighting"]["lut"]
     # Reserve the locomotion, combat and transition checks, including identical poses.
-    training = aligned_training(bank, scores, EXCLUDE + FOCUS, limit=108, minimum=0.74)
-    actor, doc = subset(src, tuple(training) + tuple(FOCUS))
+    training = aligned_training(bank, scores, EXCLUDE + focus, limit=108, minimum=0.74)
+    actor, doc = subset(src, tuple(training) + tuple(focus))
     ras = Fast(bank, height(bank), 1, style=STYLES[lighting["style"]], model=actor)
-    for n in FOCUS:
+    for n in focus:
         training[n] = list(range(len(ras.clips[n].extras["frames"])))
 
     def observe():
         for name, keys in training.items():
             for obs in _observe(bank, ras, {name: keys}, lighting, True, True):
                 # Prevent the many similar upright poses overwhelming the rare views.
-                if name in FOCUS:
-                    obs[-1][:] *= 7
+                if name in focus:
+                    obs[-1][:] *= weight
                 yield obs
 
     corr = _fit(actor, observe(), True)
