@@ -42,6 +42,16 @@ class GuardBankTests(unittest.TestCase):
         broken = free.copy()
         broken[3, 1] = 4
         self.assertTrue(check(free, broken))
+        combat = free.copy()
+        combat[5:] = both[5:]
+        self.assertIsNone(check(both, combat, "StandingUpSword"))
+        self.assertTrue(check(combat, free, "StandingUpSword"))
+        for action in ("FallingBackUpright", "FallingBackSword"):
+            swing = free.copy()
+            swing[3, 0] = 8.5
+            self.assertIsNone(check(both, swing, action))
+            self.assertTrue(check(swing, broken, action))
+            self.assertTrue(check(swing, combat, action))
 
     def test_color_gain_cannot_hide_a_worse_shape(self):
         scores = np.zeros((2, 2, 16, 9))

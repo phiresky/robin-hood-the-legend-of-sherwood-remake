@@ -107,12 +107,13 @@ def improvement(base, new):
     )
 
 
-def select(src, trial, out, installed):
+def select(src, trial, out, installed, *, variants=(), preserve=()):
     """Retain whole animations only and retest seams with adjacent clips."""
     out.mkdir(parents=True, exist_ok=True)
     dst = out / src.name
     candidate = trial / src.name
-    if dst.resolve() in (src.resolve(), candidate.resolve(), installed.resolve()):
+    references = (src, installed, *variants)
+    if dst.resolve() in {p.resolve() for p in (*references, candidate)}:
         raise ValueError("Use a separate output directory")
     changed = json.loads(candidate.with_suffix(".json").read_bytes())
     with (
@@ -122,7 +123,8 @@ def select(src, trial, out, installed):
         if set(base) != set(new) or set(changed) - set(new):
             raise ValueError("Need whole-bank scores for both models")
         approved = {
-            name for name in changed if improvement(base[name][1], new[name][1])
+            name for name in changed
+            if name not in preserve and improvement(base[name][1], new[name][1])
         }
     actor, _ = subset(candidate, ("",))
     actions = {c.name: c for c in actor.a.animations}
@@ -139,7 +141,9 @@ def select(src, trial, out, installed):
     dropped = {}
     while True:
         refit(src, dst, only=approved, hook=apply)
-        failures = {**rejected(BANK, src, dst), **rejected(BANK, installed, dst)}
+        failures = {}
+        for path in references:
+            failures.update(rejected(path.stem, path, dst))
         if not failures:
             break
         affected = approved.intersection(failures)
@@ -150,7 +154,8 @@ def select(src, trial, out, installed):
     report = {
         "approved": sorted(approved),
         "motion_rejections": dropped,
-        "score_rejections": sorted(set(changed) - approved - set(dropped)),
+        "score_rejections": sorted(set(changed) - approved - set(dropped) - set(preserve)),
+        "preserved": sorted(set(changed).intersection(preserve)),
     }
     (out / "selection.json").write_text(json.dumps(report, indent=2))
     print(report)
