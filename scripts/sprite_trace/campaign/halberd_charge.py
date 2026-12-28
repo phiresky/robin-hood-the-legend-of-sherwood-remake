@@ -168,16 +168,20 @@ PITCH = [
 ]
 
 
-def stairs(gpu, c, a, tr, orig):
+SPEAR_TOES = [(7, 3, -6), (6, 3, -2), (5, 3, 1), *TOES[3:11], (7, 4, -9)]
+
+
+def stairs(gpu, c, a, tr, orig, *, bank=BANK):
+    targets = SPEAR_TOES if bank == "Guard B00" else TOES
     if len(c.extras["frames"]) != 12 or not c.extras["loop"]:
         raise ValueError("Unexpected stair cycle")
-    px = _dimensions(a, BANK)[2]
+    px = _dimensions(a, bank)[2]
 
     def plant(aim=True):
         for k in range(12):
             for side, sign in (("Right", -1), ("Left", 1)):
                 phase = (k + (6 if sign > 0 else 0)) % 12
-                x, y, z = TOES[phase]
+                x, y, z = targets[phase]
                 dx, dy, dz = PITCH[phase]
                 place_boot(
                     a,
@@ -191,11 +195,11 @@ def stairs(gpu, c, a, tr, orig):
 
     plant()
     for _ in range(2):
-        solve(gpu, BANK, c, a, tr, 12)
+        solve(gpu, bank, c, a, tr, 12)
         plant()
         for k in range(12):
             for key, track in tr.items():
-                if key[0] == "Pole":
+                if bank == BANK and key[0] == "Pole":
                     track[k] = orig[key][k]
             for _step in range(5):
                 tighten(a, tr, k, px)
