@@ -39,7 +39,8 @@ void main(){
         for(int z=0;z<16;z++){
             int j=origin+z%4+size*(z/4);
             e[z]=exp(-float(density[j])/scale);
-            r[z]=1.-e[z]-target[j].x;
+            // A negative target means the carrier hides this pixel.
+            r[z]=target[j].x<0.?0.:1.-e[z]-target[j].x;
             coarse+=r[z]/16.;
         }
         value+=.5*spatial*16.*coarse*coarse;
@@ -47,7 +48,7 @@ void main(){
             int j=origin+z%4+size*(z/4);
             float weight=1.+spatial*target[j].y;
             value+=.5*weight*r[z]*r[z];
-            derivative[j]=e[z]*(weight*r[z]+spatial*coarse);
+            derivative[j]=target[j].x<0.?0.:e[z]*(weight*r[z]+spatial*coarse);
         }
     }
     sums[lane]=value;

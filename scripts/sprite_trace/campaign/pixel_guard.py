@@ -264,6 +264,24 @@ def spear_release(action, active, gaps):
     )
 
 
+HALBERD_RELEASE = {
+    "BeingLiftedLittleJohn": (False, False, True, False, True),
+    "BeingCarriedLittleJohn": (True,),
+    "BeingDroppedLittleJohn": (True, False, True, False, False),
+}
+
+
+def halberd_release(action, active, gaps):
+    free = np.asarray(HALBERD_RELEASE[action])
+    return (
+        len(active) == len(free)
+        and active.all()
+        and np.all(gaps[:, 0] <= 2)
+        and np.all(gaps[~free, 1] <= 2)
+        and np.all((gaps[free, 1] >= 6) & (gaps[free, 1] <= 14))
+    )
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -296,6 +314,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if name == "Pole" and bank.startswith("Guard A") and action in HALBERD_RELEASE:
+        if halberd_release(action, shown, after):
+            failed[np.asarray(HALBERD_RELEASE[action]), 1] = False
+        elif halberd_release(action, visible, gap):
+            return "Guard lost the halberd or mistimed the free hand during pickup"
     # The halberd stays in the right hand through both seven-key falls.
     # The free hand passes the shaft in projection on its way to the ground.
     if (

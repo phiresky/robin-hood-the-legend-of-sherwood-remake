@@ -6,10 +6,15 @@ from pathlib import Path
 
 import numpy as np
 
+from batches import height, reference_height
 from carryfit import subset
 from hood_fit import prop_primitive
 from repair_cast import save
-from repair_mounted import _dimensions
+
+
+def prop_scale(actor, bank):
+    measured = np.ptp(actor.skin(actor.transforms())[:, 1])
+    return height(bank) / reference_height(actor.a.asset.extras, measured)
 
 
 def halberd(px):
@@ -101,7 +106,16 @@ def halberd(px):
             (3, 36.8, 39.2, 0.7, edge),
         ]
     )
-    return np.array(v) / px, np.array(n), np.array(col), np.array(tri)
+    # Calibrated against visible weapon pixels. The long wooden grip is
+    # lighter than the short section above the collar and the steel blade.
+    y = np.array(v)[:, 1]
+    gain = np.select(
+        [y > 43, y > 34, y > 23.1, y > 20, y > -39],
+        [0.70, 0.65, 0.56, 0.70, 1.30],
+        1.0,
+    )
+    colors = np.clip(np.array(col) * gain[:, None] ** 2.2, 0, 1)
+    return np.array(v) / px, np.array(n), colors, np.array(tri)
 
 
 def replace_pole(src, dst):
@@ -111,7 +125,7 @@ def replace_pole(src, dst):
     binary = bytearray(a.data)
     idx = doc["nodes"][a.names["Pole"]]["mesh"]
     old = doc["meshes"][idx]["primitives"][0]
-    prop = prop_primitive(doc, binary, halberd(_dimensions(a, src.stem)[2]))
+    prop = prop_primitive(doc, binary, halberd(prop_scale(a, src.stem)))
     prop["material"] = old["material"]
     doc["meshes"][idx]["primitives"] = [prop]
     save(dst, doc, binary)

@@ -12,6 +12,7 @@ from armfit import align, unit
 from carryfit import subset
 from guard_bank import solve
 from guard_parry import tighten
+from halberd import prop_scale
 from hood_fit import add_prop
 from precision_feet import world
 from repair_cast import append_track, refit, save, tracks_for, validate
@@ -66,7 +67,7 @@ def put(src, dest):
     if "Drumstick bone" in a.names:
         raise ValueError("Meal already present")
     data = bytearray(a.data)
-    px = _dimensions(a, src.stem)[2]
+    px = prop_scale(a, src.stem)
     c = next(c for c in a.a.animations if c.name == "Special")
     raw = next(c for c in doc["animations"] if c["name"] == "Special")
     tr = tracks_for(a, c)

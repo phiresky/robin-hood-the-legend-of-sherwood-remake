@@ -7,6 +7,41 @@ from halberd import halberd
 
 
 class HalberdTest(unittest.TestCase):
+    def test_shorter_helmet_does_not_rescale_props(self):
+        from types import SimpleNamespace
+
+        from batches import height
+        from halberd import prop_scale
+
+        actor = SimpleNamespace(
+            transforms=lambda: np.eye(4),
+            skin=lambda bind: np.array([[0, 0, 0], [0, 1.75, 0]]),
+            a=SimpleNamespace(
+                asset=SimpleNamespace(extras={"spriteReferenceHeight": 1.84})
+            ),
+        )
+        self.assertAlmostEqual(
+            prop_scale(actor, "Guard A00"), height("Guard A00") / 1.84
+        )
+
+    def test_release_timing_and_reversed_drop(self):
+        from pixel_guard import HALBERD_RELEASE, halberd_release
+
+        self.assertEqual(
+            HALBERD_RELEASE["BeingLiftedLittleJohn"][::-1],
+            HALBERD_RELEASE["BeingDroppedLittleJohn"],
+        )
+        for action, release in HALBERD_RELEASE.items():
+            active = np.ones(len(release), bool)
+            gaps = np.ones((len(release), 2))
+            gaps[np.asarray(release), 1] = 9
+            self.assertTrue(halberd_release(action, active, gaps))
+            for k, free in enumerate(release):
+                for side, distance in ((0, 3), (1, 1 if free else 9)):
+                    broken = gaps.copy()
+                    broken[k, side] = distance
+                    self.assertFalse(halberd_release(action, active, broken))
+
     def test_scale_and_blade_direction(self):
         points, normals, colors, faces = halberd(32)
         np.testing.assert_allclose(points.min(0)[:2] * 32, [-6.9, -41])
