@@ -51,7 +51,7 @@ function change(){
  key.max=current.ticks.length-1;key.value=0;
  const sheet=new Image(),requested=current;img=null;
  sheet.onload=()=>{if(current===requested){img=sheet;draw()}};
- sheet.src="data:image/png;base64,"+current.data;
+ sheet.src="data:image/"+(current.format||"png")+";base64,"+current.data;
 }
 function choose(){
  list(action,Object.keys(db[who.value]),action.value||"BeingLiftedLittleJohn");change()

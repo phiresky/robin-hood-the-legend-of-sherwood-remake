@@ -96,12 +96,35 @@ def collect(args):
     return bank
 
 
-def build(work, html):
+def compact(item):
+    """Repack a strip only if the decoded pixels match and the file shrinks."""
+    if item.get("format", "png") != "png":
+        return item
+    raw = base64.b64decode(item["data"], validate=True)
+    with Image.open(io.BytesIO(raw)) as sheet:
+        # Long actions can exceed the WebP dimension limit.
+        if max(sheet.size) > 16383:
+            return item
+        out = io.BytesIO()
+        sheet.save(out, format="WEBP", lossless=True, method=1, exact=True)
+        encoded = out.getvalue()
+        if len(encoded) >= len(raw):
+            return item
+        with Image.open(io.BytesIO(encoded)) as check:
+            if check.size != sheet.size or check.convert("RGBA").tobytes() != sheet.tobytes():
+                raise ValueError("Lossless gallery conversion changed pixels")
+    return {**item, "data": base64.b64encode(encoded).decode(), "format": "webp"}
+
+
+def build(work, html, *, compress=False):
     template = Path(__file__).with_suffix(".html").read_text()
-    data = {
-        path.parent.name: json.loads(path.read_bytes())
-        for path in sorted(work.glob("*/frames.json"))
-    }
+    data = {}
+    for path in sorted(work.glob("*/frames.json")):
+        clips = json.loads(path.read_bytes())
+        if compress:
+            for name, item in clips.items():
+                clips[name] = compact(item)
+        data[path.parent.name] = clips
     if not data:
         raise ValueError("No saved comparisons")
     html.write_text(
@@ -118,6 +141,7 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, default=Path("../phase2"))
     p.add_argument("--prior", type=Path, default=Path("../inverse"))
     p.add_argument("--html", type=Path)
+    p.add_argument("--compact", action="store_true", help="Try lossless WebP when building the HTML")
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument(
         "--paired",
@@ -130,7 +154,7 @@ if __name__ == "__main__":
     )
     a = p.parse_args()
     if a.html:
-        build(a.work, a.html)
+        build(a.work, a.html, compress=a.compact)
     else:
         with ProcessPoolExecutor(a.jobs) as pool:
             for name in pool.map(
