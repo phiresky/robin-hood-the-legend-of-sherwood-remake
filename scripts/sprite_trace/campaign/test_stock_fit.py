@@ -12,6 +12,52 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_swing_pairs_keep_common_poses_and_support(self):
+        from stock_swing import RR, RL, SOURCES, STEPS
+
+        for name in (RR, RL):
+            self.assertEqual(SOURCES[name], SOURCES[name.replace("Round", "Semiround")])
+        self.assertEqual(SOURCES[RR][0], SOURCES[RR][-1])
+        for table in SOURCES.values():
+            self.assertEqual(table[0], (RR, 0))
+            for name, index in table:
+                self.assertIn(index, range(len(STEPS[name])))
+
+    def test_grip_moves_both_palms_to_separate_stock_positions(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from stock_swing import grip
+
+        names = {"Spine": 0}
+        for side in ("Right", "Left"):
+            for part in ("Shoulder", "Arm", "ForeArm", "Hand", "Grasp"):
+                names[side + part] = len(names)
+        actor = SimpleNamespace(names=names)
+        tr = {
+            (key, "rotation"): np.array([[0.0, 0.0, 0.0, 1.0]])
+            for key in [*names, "Crossbow"]
+        }
+        tr["Crossbow", "translation"] = np.zeros((1, 3))
+
+        def forward(actor, tr, index):
+            w = np.tile(np.eye(4), (len(names), 1, 1))
+            for side, z in (("Right", -7.5), ("Left", 0.4)):
+                rot = Rotation.from_quat(tr["Spine", "rotation"][index])
+                for part in ("Shoulder", "Arm", "ForeArm", "Hand", "Grasp"):
+                    key = side + part
+                    rot *= Rotation.from_quat(tr[key, "rotation"][index])
+                    w[names[key], :3, :3] = rot.as_matrix()
+                w[names[key], :3, 3] = rot.apply([0.3, 0.1, z])
+            return w
+
+        with patch("stock_swing.world", forward):
+            grip(actor, tr, 0, 1.0)
+        w = forward(actor, tr, 0)
+        rot = Rotation.from_quat(tr["Crossbow", "rotation"][0])
+        for side, z in (("Right", -7.5), ("Left", 0.4)):
+            p = w[names[side + "Grasp"], :3, 3] - tr["Crossbow", "translation"][0]
+            self.assertLess(np.linalg.norm(rot.inv().apply(p) - [0, 0, z]), 0.1)
+
     def test_stair_support_tracks_motion_and_releases_at_push_off(self):
         from stock_stride import support
 
@@ -26,14 +72,19 @@ class StockTests(unittest.TestCase):
         from stock_stance import LEFT, RIGHT, support
         from scripts.sprite_trace.campaign.temporal_audit import travel
 
-        for action, distances in ((LEFT, [3, 3, 3, 3, 3, 0]), (RIGHT, [0, 3, 3, 3, 3, 3])):
+        for action, distances in (
+            (LEFT, [3, 3, 3, 3, 3, 0]),
+            (RIGHT, [0, 3, 3, 3, 3, 3]),
+        ):
             toes = np.array([support(action, i) for i in range(6)])
             for i, distance in enumerate(distances):
                 before, after = toes[i - 1], toes[i]
                 stance = (before[:, 1] == 1) & (after[:, 1] == 1)
                 self.assertEqual(stance.sum(), 1)
                 delta = (after - before)[stance][0, [0, 2]]
-                np.testing.assert_array_equal(delta + np.array(travel(action)) * distance, [0, 0])
+                np.testing.assert_array_equal(
+                    delta + np.array(travel(action)) * distance, [0, 0]
+                )
 
     def test_palm_closure_preserves_releases_and_loading(self):
         from stock_kick import STRONG, close_grip
@@ -80,9 +131,7 @@ class StockTests(unittest.TestCase):
         from stock_playback import grip_gaps
 
         gap = np.array([[0, 4], [3, 5], [1, 0], [1, 1], [4, 3], [4, 2]])
-        self.assertEqual(
-            list(grip_gaps(gap, [0, 2, 5])), [(0, 0, 3), (1, 1, 3)]
-        )
+        self.assertEqual(list(grip_gaps(gap, [0, 2, 5])), [(0, 0, 3), (1, 1, 3)])
 
     def test_glove_center_excludes_sleeve_and_weak_hand_weights(self):
         from types import SimpleNamespace
