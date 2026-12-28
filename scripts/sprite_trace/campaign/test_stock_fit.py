@@ -12,6 +12,30 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_playback_checks_each_hand_across_unequal_intervals(self):
+        from stock_playback import grip_gaps
+
+        gap = np.array([[0, 4], [3, 5], [1, 0], [1, 1], [4, 3], [4, 2]])
+        self.assertEqual(
+            list(grip_gaps(gap, [0, 2, 5])), [(0, 0, 3), (1, 1, 3)]
+        )
+
+    def test_glove_center_excludes_sleeve_and_weak_hand_weights(self):
+        from types import SimpleNamespace
+
+        from stock_lean import glove
+
+        a = SimpleNamespace(
+            ids=[4, 7],
+            names={"LeftHand": 7},
+            w=np.array([[0.7, 0.3], [0.51, 0.49], [0.1, 0.9]]),
+            j=np.array([[0, 1], [1, 0], [0, 1]]),
+        )
+        np.testing.assert_array_equal(glove(a), [False, False, True])
+        a.w[-1] = [1, 0]
+        with self.assertRaises(ValueError):
+            glove(a)
+
     def test_arrow_extraction_needs_a_free_left_hand_until_discard(self):
         from pixel_guard import _contact
         from stock_extract import LENGTHS

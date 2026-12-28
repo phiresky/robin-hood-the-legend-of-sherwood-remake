@@ -16,34 +16,8 @@ from scipy.spatial.transform import Rotation
 
 from carryfit import subset
 from halberd_hands import SIDES, frame, prop_scale
-from hand_intersections import HandSurfaces
 from repair_cast import save, tracks_for
-from stock_playback import sample_tracks, write_samples
-
-
-def world_matrices(a, tr):
-    count = len(next(iter(tr.values())))
-    world = np.empty((count, len(a.nodes), 4, 4))
-
-    def visit(i, parent):
-        node = a.nodes[i]
-        m = np.tile(np.eye(4), (count, 1, 1))
-        m[:, :3, 3] = tr.get((node.name, "translation"), node.translation or [0] * 3)
-        m[:, :3, :3] = (
-            Rotation.from_quat(
-                tr.get((node.name, "rotation"), node.rotation or [0, 0, 0, 1])
-            ).as_matrix()
-            * np.asarray(tr.get((node.name, "scale"), node.scale or [1] * 3))[
-                ..., None, :
-            ]
-        )
-        world[:, i] = parent @ m
-        for child in node.children:
-            visit(child, world[:, i])
-
-    for i in a.a.scenes[0].nodes:
-        visit(i, np.eye(4))
-    return world
+from stock_playback import checked_samples, sample_tracks, world_matrices, write_samples
 
 
 def collect(a, px, steps, tol):
@@ -245,26 +219,7 @@ def check(src, dst, samples=8):
     b, _ = subset(dst, ("",))
     px = prop_scale(a, src.stem.rstrip("0") + "00")
     report = []
-    hands = HandSurfaces(b)
-    for c, other in zip(a.a.animations, b.a.animations, strict=True):
-        if c.name != other.name or c.extras != other.extras:
-            raise ValueError(c.name)
-        orig = tracks_for(a, c)
-        new = tracks_for(b, other)
-        times = a.get(c.samplers[0].input).ravel()
-        dense = b.get(other.samplers[0].input).ravel()
-        idx = np.searchsorted(dense, times)
-        if not np.array_equal(dense[idx], times) or orig.keys() != new.keys():
-            raise ValueError(c.name)
-        for key in orig:
-            if not np.array_equal(orig[key], new[key][idx]):
-                raise ValueError((c.name, key))
-        tr = sample_tracks(b, other, new, samples)
-        w = world_matrices(b, tr)
-        for k, n in hands.intersections(w, px):
-            raise ValueError(
-                f"{c.name} at sample {k} has {n} intersecting hand triangle pairs"
-            )
+    for c, orig, idx, tr, w in checked_samples(a, b, px, samples):
         if not any((s + "Curl1", "rotation") in orig for s in SIDES):
             continue
         o = w[:, b.names["Pole"], :3, 3]

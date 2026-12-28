@@ -5,8 +5,10 @@ key times and transforms, while adding samples between them for glTF viewers.
 """
 
 import argparse
+import itertools
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -15,7 +17,7 @@ from armfit import align, unit
 from batches import height, reference_height
 from carryfit import subset
 from crossbow_recovery import _world
-from hand_intersections import count, regions
+from hand_intersections import HandSurfaces, count, regions
 from passenger_gear import reach_arm
 from repair_cast import append_track, save, tracks_for
 
@@ -282,6 +284,108 @@ def export(src, dst, steps, report):
     save(dst, d, binary)
 
 
+def world_matrices(a, tr):
+    count = len(next(iter(tr.values())))
+    world = np.empty((count, len(a.nodes), 4, 4))
+
+    def visit(i, parent):
+        node = a.nodes[i]
+        m = np.tile(np.eye(4), (count, 1, 1))
+        m[:, :3, 3] = tr.get((node.name, "translation"), node.translation or [0] * 3)
+        m[:, :3, :3] = (
+            Rotation.from_quat(
+                tr.get((node.name, "rotation"), node.rotation or [0, 0, 0, 1])
+            ).as_matrix()
+            * np.asarray(tr.get((node.name, "scale"), node.scale or [1] * 3))[
+                ..., None, :
+            ]
+        )
+        world[:, i] = parent @ m
+        for child in node.children:
+            visit(child, world[:, i])
+
+    for i in a.a.scenes[0].nodes:
+        visit(i, np.eye(4))
+    return world
+
+
+def checked_samples(a, b, px, samples):
+    """Check all native keys and hand collisions before measuring weapon contact."""
+    if samples < 1:
+        raise ValueError(samples)
+    hands = HandSurfaces(b)
+    for c, other in zip(a.a.animations, b.a.animations, strict=True):
+        if c.name != other.name or c.extras != other.extras:
+            raise ValueError(c.name)
+        orig = tracks_for(a, c)
+        new = tracks_for(b, other)
+        times = a.get(c.samplers[0].input).ravel()
+        dense = b.get(other.samplers[0].input).ravel()
+        idx = np.searchsorted(dense, times)
+        if (
+            np.any(idx >= len(dense))
+            or not np.array_equal(dense[idx], times)
+            or orig.keys() != new.keys()
+        ):
+            raise ValueError(c.name)
+        for key in orig:
+            if not np.array_equal(orig[key], new[key][idx]):
+                raise ValueError((c.name, key))
+        tr = sample_tracks(b, other, new, samples)
+        w = world_matrices(b, tr)
+        for k, n in hands.intersections(w, px):
+            raise ValueError(
+                f"{c.name} at sample {k} has {n} intersecting hand triangle pairs"
+            )
+        yield c, orig, idx, tr, w
+
+
+def grip_gaps(gap, idx):
+    """Only require continuous contact when both bounding poses hold the stock."""
+    for k, (lo, hi) in enumerate(itertools.pairwise(idx)):
+        for side in range(2):
+            if max(gap[lo, side], gap[hi, side]) <= 2:
+                yield k, side, float(gap[lo : hi + 1, side].max())
+
+
+def check(src, dst, samples=8):
+    a, _ = subset(src, ("",))
+    b, _ = subset(dst, ("",))
+    px = height("Crossbowman00") / reference_height(a.a.asset.extras, np.ptp(a.v[:, 1]))
+    report = []
+    for c, orig, idx, tr, w in checked_samples(a, b, px, samples):
+        if ("Crossbow", "rotation") not in tr:
+            continue
+        axis = Rotation.from_quat(tr["Crossbow", "rotation"]).as_matrix()
+        pos = tr["Crossbow", "translation"]
+        hand = w[:, :, :3, 3][:, [b.names[s + "Grasp"] for s in ("Right", "Left")]]
+        local = (hand - pos[:, None]) @ axis * px
+        gap = distance(local.reshape(-1, 3)).reshape(-1, 2)
+        gap[~tr["Crossbow", "scale"].any(1)] = np.inf
+        for k, side, d in grip_gaps(gap, idx * samples):
+            report.append((d, c.name, k, side))
+        # Measure drift from the string center in stock coordinates,
+        # allowing for the draw changing between neighboring exported keys.
+        for part in ("Left crossbow string", "Right crossbow string"):
+            if (part, "scale") not in tr:
+                continue
+            local = ((tr[part, "translation"] - pos)[:, None] @ axis)[:, 0] * px
+            on = tr[part, "scale"][::samples].any(1)
+            knots = local[::samples]
+            t = np.arange(samples) / samples
+            expected = (
+                knots[:-1, None] + np.diff(knots, axis=0)[:, None] * t[None, :, None]
+            )
+            error = np.linalg.norm(
+                local[:-1].reshape(-1, samples, 3) - expected, axis=2
+            )
+            if np.any(error[on[:-1] & on[1:]] > 0.3):
+                raise ValueError((c.name, part, "string drift"))
+    if not report or max(report)[0] > 2:
+        raise ValueError(sorted(report, reverse=True)[:5])
+    return report
+
+
 def run(src, dst, steps):
     if (
         src.resolve() == dst.resolve()
@@ -298,7 +402,13 @@ def run(src, dst, steps):
         *[len(x) for x in report],
         flush=True,
     )
-    export(src, dst, steps, report)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=dst.parent) as temp:
+        trial = Path(temp) / dst.name
+        export(src, trial, steps, report)
+        grips = check(src, trial)
+        print(f"{len(grips)} grips, maximum sampled gap {max(grips)[0]:.3f}px")
+        trial.replace(dst)
 
 
 if __name__ == "__main__":
