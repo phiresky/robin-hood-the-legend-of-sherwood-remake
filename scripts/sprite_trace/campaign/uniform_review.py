@@ -13,6 +13,21 @@ from spatial_review import review
 from variant_glb import Model, check, pack
 
 
+def image_payload(image, source, model):
+    """Keep texture slots fixed while allowing JPEG and PNG uniforms."""
+    if "bufferView" not in image or "bufferView" not in source:
+        raise ValueError("Expected embedded uniform images")
+    if dict(image, mimeType=None) != dict(source, mimeType=None):
+        raise ValueError("Uniform image layout differs")
+    signatures = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8"}
+    mime = source["mimeType"]
+    payload = model.view(source["bufferView"])
+    if mime not in signatures or not bytes(payload[:8]).startswith(signatures[mime]):
+        raise ValueError(f"Unexpected image encoding for {mime}")
+    image["mimeType"] = mime
+    return payload
+
+
 def uniform(src, donor, dest):
     if dest.resolve() in (src.resolve(), donor.resolve()):
         raise ValueError("Use a separate output")
@@ -20,13 +35,13 @@ def uniform(src, donor, dest):
     other = Model(donor)
     check(master, other, donor.stem)
     doc = master.doc
-    for field in ("materials", "images", "textures"):
+    for field in ("materials", "textures"):
         if doc[field] != other.doc[field]:
             raise ValueError(f"{donor}: different {field}")
     data = bytearray(master.data)
-    for image in doc["images"]:
+    for image, source in zip(doc["images"], other.doc["images"], strict=True):
+        payload = image_payload(image, source, other)
         index = image["bufferView"]
-        payload = other.view(index)
         view = doc["bufferViews"][index]
         start = view.get("byteOffset", 0)
         end = start + view["byteLength"]
