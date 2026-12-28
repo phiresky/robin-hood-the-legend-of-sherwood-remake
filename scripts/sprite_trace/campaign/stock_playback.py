@@ -194,6 +194,13 @@ def adjust(a, tr, i, n, px, bind, collision, name):
                 delta = np.array([-1 if j == 0 else 1, 0.0, 0.0]) * (
                     5.0 if held.any() else 3.5
                 )
+                # The free glove passes behind the trigger hand as the
+                # crossbow turns upright. A lateral arc alone clips it.
+                if j == 1 and name in (
+                    "TransitionWaitingUprightSpecial",
+                    "TransitionSpecialWaitingUpright",
+                ):
+                    delta[2] = -2.5
             else:
                 continue
             correct(a, tr, i, px, bind, size, w, s, delta * envelope)
@@ -277,7 +284,8 @@ def run(src, dst, steps):
         raise ValueError(
             "Use a native crossbowman bank, separate output file and at least two subdivisions"
         )
-    report = inspect(src, 16)
+    # Brief crossings during a release can fall between sixteenth steps.
+    report = inspect(src, 32)
     print(
         "Subframe intersections, grip losses and string errors:",
         *[len(x) for x in report],
