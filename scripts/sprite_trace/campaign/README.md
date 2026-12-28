@@ -605,3 +605,24 @@ For other clips the playback pass finds palms within two native pixels
 of the curved bow on consecutive keys. It interpolates their positions
 along the limb, smooths elbow turns, and checks the exported tracks again.
 A hand that releases between keys is outside this sustained-grip check.
+
+### Refining equipped guard and crossbow transitions
+
+Start with the complete native bank after adding the props. Set `base`
+to the directory containing the six scored uniforms and `family` to
+`Guard A`, `Guard B` or `Crossbowman`. Run each family in its own folder.
+
+```sh
+bank="${family}00"
+python "$tools/soldier_transitions.py" "$base/$bank/$bank.glb" "$work/mobile/$bank.glb"
+python "$tools/uniform_review.py" "$work/mobile/$bank.glb" "$work/checked" \
+    --texture-source "$base" --jobs 2 --paired --shared-camera
+playback=halberd_playback
+if [ "$family" = Crossbowman ]; then playback=stock_playback; fi
+python "$tools/$playback.py" "$work/checked/$family.glb" "$work/smooth/$family.glb"
+```
+
+Check the per-clip scores against both the previous fit and the installed
+models. The hand projection uses the finger curl to distinguish a grip from
+a release. Verify playback after fitting the polearms. A good score at the
+native keys can still hide a hand separating from the shaft between keys.
