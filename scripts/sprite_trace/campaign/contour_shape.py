@@ -67,12 +67,23 @@ def edge_offsets(mask, x0, y0, x, y, normals, side):
     return nd.map_coordinates(sdf, uv[:, ::-1].T, order=1, cval=-6)
 
 
-def constraints(fast, rows):
+def constraints(fast, rows, *, selected=None):
     """Linearize displacement normal to each visible contour in bind space."""
     model = fast.m
     nf = len(model.faces)
     if not np.array_equal(fast.faces[:nf], model.faces):
         raise ValueError("Unexpected body mesh order")
+    # Face IDs start at one, with zero reserved for the background.
+    if selected is None:
+        faces, weights, bones = model.faces, model.w, model.j
+    else:
+        if (
+            selected.shape != (len(fast.faces) + 1,)
+            or selected.dtype != bool
+            or selected[0]
+        ):
+            raise ValueError("Expected a visible-face mask excluding background")
+        faces, weights, bones = fast.faces, fast.weights, fast.bones
     side = 384
     hits = np.empty((16, side, side, 5), "f")
     projection = cameras().reshape(16, 2, 3)
@@ -88,7 +99,11 @@ def constraints(fast, rows):
         for d, (hit, (mask, x0, y0)) in enumerate(zip(hits, views, strict=True)):
             face = hit[:, :, 0]
             occupied = face > 0
-            border = occupied & ~nd.binary_erosion(occupied) & (face <= nf)
+            border = (
+                occupied
+                & ~nd.binary_erosion(occupied)
+                & ((face <= nf) if selected is None else selected[face.astype(int)])
+            )
             y, x = np.nonzero(border)
             if not len(y):
                 continue
@@ -102,10 +117,10 @@ def constraints(fast, rows):
             # Sample at the half-subsample edge beyond the visible pixel.
             requested = edge_offsets(mask, x0, y0, x, y, normals, side)
             idx, u, v = hit[y, x, :3].T
-            tri = model.faces[idx.astype(int) - 1]
+            tri = faces[idx.astype(int) - 1]
             bary = np.column_stack((1 - u - v, u, v))
             # Project every skinned corner of the visible triangle independently.
-            skin = np.einsum("ntk,ntkij->ntij", model.w[tri], m[model.j[tri], :3, :3])
+            skin = np.einsum("ntk,ntkij->ntij", weights[tri], m[bones[tri], :3, :3])
             jac = np.einsum("ni,ntij,nt->ntj", normals @ projection[d], skin, bary)
             yield tri, jac, requested
 

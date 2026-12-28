@@ -8,7 +8,33 @@ from scipy.spatial.transform import Rotation
 from pixel_guard import _contact, town_reference, town_sheathed
 from town_climb import CRENEL, DESCENT, constrain, limit
 from town_contacts import REST, contacts, limb_offset
+from town_outline import basis, bounded, lined
 from town_playback import held_intervals
+
+
+class TownOutline(unittest.TestCase):
+    def test_lining_closes_only_exposed_edges(self):
+        v = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], float)
+        n = np.tile([0.0, 0.0, 1.0], (4, 1))
+        f = np.array([[0, 1, 2], [0, 2, 3]])
+        pos, norm, color, tri = lined(v, n, np.ones_like(n), f)
+        self.assertEqual(len(tri), 12)
+        np.testing.assert_allclose(pos[4:], v - 0.004 * n)
+        np.testing.assert_allclose(norm[4:], -n)
+        self.assertTrue(np.all(color[4:, 1] > color[4:, 0]))
+        edges = np.vstack([tri[:, [i, (i + 1) % 3]] for i in range(3)])
+        self.assertEqual(len(np.unique(edges, axis=0)), len(edges))
+        self.assertEqual(set(map(tuple, edges)), set(map(tuple, edges[:, ::-1])))
+
+    def test_lock_neck_and_reject_inverted_faces(self):
+        v = np.array([[0.0, 5, 0], [0, 15, 0], [3, 28, 0]])
+        self.assertFalse(basis("Town hood", v)[0].any())
+        self.assertFalse(basis("Open cape", v)[2].any())
+        trial = v.copy()
+        trial[2, 0] = -3
+        safe = bounded(v, trial, np.array([[0, 1, 2]]))
+        self.assertGreaterEqual(safe[2, 0], 1.47)
+        self.assertLess(safe[2, 0], 3)
 
 
 class TownClimb(unittest.TestCase):

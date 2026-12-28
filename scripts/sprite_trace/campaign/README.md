@@ -846,7 +846,8 @@ python "$tools/spatial_review.py" "$t/shape" --bank RobinTown --whole-bank --pai
 python "$tools/town_archery.py" "$t/shape/RobinTown.glb" "$t/archery/RobinTown.glb" --retexture
 python "$tools/town_recovery.py" "$t/archery/RobinTown.glb" "$t/recovery/RobinTown.glb" ../phase2/models/RobinTown.glb
 python "$tools/town_climb.py" "$t/recovery/RobinTown.glb" "$t/climb/RobinTown.glb" ../phase2/models/RobinTown.glb
-python "$tools/town_field.py" "$t/climb/RobinTown.glb" "$t/native/RobinTown.glb" ../phase2/models/RobinTown.glb
+python "$tools/town_field.py" "$t/climb/RobinTown.glb" "$t/field/RobinTown.glb" ../phase2/models/RobinTown.glb
+python "$tools/town_outline.py" "$t/field/RobinTown.glb" "$t/native/RobinTown.glb"
 python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
 python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
 ```
@@ -857,6 +858,11 @@ color pass uses visible triangles in the overlapping foreground and
 reserves four directions per pose. The draw hand closes around the
 nock, and the shaft passes over the support glove. The high and level
 shots release at key 1 and have five poses each in the hooded bank.
+
+The final contour pass adjusts the hood and both cape shapes while
+pinning the neckline. It checks triangle area and orientation, refreshes
+the colors under the updated normals, then stitches a green lining into
+the open cape. Run it once on the unlined mesh from the field pass.
 
 Inspect `WaitingCape` from behind for exposed shoulders. Watch the hands
 reach around the hood during both bow transitions. In the smooth file the
