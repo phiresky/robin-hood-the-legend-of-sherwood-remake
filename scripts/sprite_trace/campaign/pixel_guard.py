@@ -375,6 +375,37 @@ RISE_ENDS = np.array([
 ])
 
 
+# Little John lifts the passenger with both of the passenger's hands on
+# the stock. The support hand then opens and hangs beside the carrier.
+CARRY_ENDS = np.array(
+    [
+        [[-36, 17, -3], [-8, 31, 1]],
+        [[-20, 35, 8], [4, 55, 3]],
+        [[-21, 39, 25], [9, 30, 22]],
+        [[-22, 41, 18], [5, 24, 18]],
+        [[-23, 47, 3], [-2, 26, 13]],
+    ]
+)
+CARRY_POSES = {
+    "BeingLiftedLittleJohn": (0, 1, 2, 3, 4),
+    "BeingCarriedLittleJohn": (4,),
+    "BeingDroppedLittleJohn": (4, 3, 2, 1, 0),
+}
+
+
+def stock_release(action, active, gaps, ends):
+    keys = list(CARRY_POSES[action])
+    low = np.array([0, 0, 0, 5, 11])[keys]
+    high = np.array([2, 2, 2, 10, 17])[keys]
+    return (
+        len(active) == len(keys)
+        and active.all()
+        and np.all(gaps[:, 0] <= 2)
+        and np.all((low <= gaps[:, 1]) & (gaps[:, 1] <= high))
+        and np.all(np.linalg.norm(ends - CARRY_ENDS[keys], axis=2) <= 2.5)
+    )
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -504,6 +535,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             failed[:9, 1] = False
         elif extracting(visible, gap):
             return "Crossbow lost the trigger grip or mistimed the extraction regrip"
+    if name == "Crossbow" and bank.startswith("Crossbowman") and action in CARRY_POSES:
+        if stock_release(action, shown, after, ends):
+            failed[np.asarray(CARRY_POSES[action]) >= 3, 1] = False
+        elif stock_release(action, visible, gap, tips):
+            return "Crossbow lost its trigger grip, support release or lift path"
     # During the rise the left hand pushes against the ground, then
     # travels towards the stock and catches it on the sixth pose.
     rise_matched = False

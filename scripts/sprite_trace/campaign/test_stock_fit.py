@@ -97,6 +97,44 @@ class StockTests(unittest.TestCase):
         self.assertFalse(close_grip(LANDING, 0, "Left", 2.1))
         self.assertFalse(close_grip(LANDING, 1, "Right", 2.1))
 
+    def test_little_john_release_requires_traced_weapon_and_trigger_grip(self):
+        from pixel_guard import CARRY_ENDS, CARRY_POSES, _contact
+
+        for action, indices in CARRY_POSES.items():
+            n = len(indices)
+            active = np.ones(n, bool)
+            neutral = np.zeros((n, 2))
+            released = np.array([[0, 0], [0, 0], [0, 0], [0, 8], [0, 14]], float)[
+                list(indices)
+            ]
+            tips = CARRY_ENDS[list(indices)].copy()
+            before = (active, neutral, ~active, tips)
+            fitted = (active, released, ~active, tips)
+            step = np.arange(n - 1)
+            args = ("Crossbowman00", "Crossbow")
+            times = (step, step + 1, np.ones(n - 1))
+            self.assertIsNone(_contact(*args, before, fitted, *times, action=action))
+            self.assertTrue(_contact(*args, fitted, before, *times, action=action))
+            for bad in (0, 1):
+                wrong = tips.copy()
+                wrong[0, bad, 0] += 4
+                self.assertTrue(
+                    _contact(
+                        *args,
+                        before,
+                        (active, released, ~active, wrong),
+                        *times,
+                        action=action
+                    )
+                )
+            lost = released.copy()
+            lost[0, 0] = 3
+            self.assertTrue(
+                _contact(
+                    *args, before, (active, lost, ~active, tips), *times, action=action
+                )
+            )
+
     def test_rising_sweep_requires_both_ends_and_full_contact_sequence(self):
         from pixel_guard import RISE_ENDS, _contact
 

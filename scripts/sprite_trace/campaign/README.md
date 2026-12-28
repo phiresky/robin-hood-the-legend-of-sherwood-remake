@@ -189,7 +189,8 @@ Set `work` to the pilot output directory. Whole-bank review replaces the
 summary and scores in its input directory. It measures the full set of
 eligible clips at all sixteen headings and produces enlarged facing-8 sheets.
 Check that both gloves stay on the stock through the round and semiround
-strikes, especially at full extension. Check `guard.json` against the installed model and `selection.json` for
+strikes, especially at full extension. In the lift, follow the left hand
+as the passenger settles on Little John’s shoulders. Check `guard.json` against the installed model and `selection.json` for
 unchanged clips before using an export. No command installs a model.
 
 The mesh solver takes a median of regularized spline fits from shuffled
@@ -352,12 +353,12 @@ kicks during `StrikingStraightStrongSword`.
 
 ```sh
 src="$work/selected/Crossbowman00.glb"
-for stage in clearance rise punch extract lean ladder landing kick rungs stance stride swing close
+for stage in clearance rise punch extract lean ladder landing kick rungs stance stride swing close passenger
 do
     python "$tools/stock_$stage.py" "$src" "$work/$stage" || exit 1
     src="$work/$stage/Crossbowman00.glb"
 done
-python "$tools/spatial_review.py" "$work/close" --whole-bank --paired
+python "$tools/spatial_review.py" "$work/passenger" --whole-bank --paired
 python "$tools/hand_intersections.py" "$src" "$work/contacts.json"
 ```
 
@@ -367,24 +368,25 @@ through the kick. Step through both ladder joins and the complete strafe
 loop. During the charge, check the raised knee and both hands on the stock.
 On stairs, compare each planted toe to the frame travel through the loop.
 Check that both gloves stay on the stock through the round and semiround
-strikes, especially at full extension. Check `guard.json` and the contact report before packing.
+strikes, especially at full extension. In the lift, follow the left hand
+as the passenger settles on Little John’s shoulders. Check `guard.json` and the contact report before packing.
 
 To repeat the texture experiment, keep a previous scored review of the
 kick stage with each numbered GLB and its `scores.npz` in a separate
 subdirectory. Supply that directory as `base`. The fit uses the poses from
-that review, then transfers the images to the close combat bank. The exclusions
+that review, then transfers the images to the passenger bank. The exclusions
 apply to this texture pass and include identical poses in other clips.
 
 ```sh
 base="$work/kick-uniforms"
-python "$tools/uniform_review.py" "$src" "$work/stance-uniforms" \
+python "$tools/uniform_review.py" "$src" "$work/passenger-uniforms" \
     --jobs 3 --paired --shared-camera --retexture \
     --texture-source "$base" --texture-scores "$base" \
     --hold-out WalkingUpright StandingUpSword ParryingSword \
     StrikingStraightStrongSword TransitionWaitingAlertedLeaningOut \
     DyingUpright DrinkingAle BeingTied TransitionLoadingBow StrafingRightSword \
     WaitingAlerted TransitionEquipBow FallingBackBow RunningUpright
-python "$tools/stock_playback.py" "$work/stance-uniforms/Crossbowman.glb" \
+python "$tools/stock_playback.py" "$work/passenger-uniforms/Crossbowman.glb" \
     "$work/playback/Crossbowman.glb"
 ```
 
