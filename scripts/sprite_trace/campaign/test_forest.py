@@ -9,8 +9,9 @@ from scipy.spatial.transform import Rotation
 
 from forest_archery import FLIGHT, HIGH, LEVEL, LOWER, RAISE, SHOT, release, source
 from forest_balance import anchor_idle, balance
-from forest_contacts import forward_motion
+from forest_contacts import forward_motion, loading_state
 from forest_finish import reshape
+from forest_load import LOAD, ORDER, UNLOAD, verify
 from forest_playback import run, separation
 from forest_recovery import blend, limit
 from forest_sling import DEPTH, HALF, STRINGS, follow, surface
@@ -22,6 +23,31 @@ from town_color import fit_texture
 
 
 class ForestArchery(unittest.TestCase):
+    def test_loading_visibility_and_nock(self):
+        for k in range(7):
+            self.assertEqual(loading_state(LOAD, k * 48, 48), (k >= 2, k >= 4))
+        for k in range(5):
+            self.assertEqual(loading_state(UNLOAD, k * 48, 48), (k < 3, k == 0))
+        self.assertEqual(loading_state(UNLOAD, 143, 48), (True, False))
+        self.assertEqual(loading_state(LOAD, 191, 48), (True, False))
+
+    def test_unload_skips_intermediate_nock_pose(self):
+        self.assertEqual(ORDER[UNLOAD], (5, 3, 2, 1, 0))
+        from unittest.mock import patch
+
+        clips = {
+            n: SimpleNamespace(extras={"actionId": n, "frames": list(order)})
+            for n, order in {**ORDER, LEVEL: (6,), SHOT: (7, 8, 9, 0)}.items()
+        }
+        with patch(
+            "forest_load.embedded_frames",
+            side_effect=lambda path, bank, name: clips[name].extras["frames"],
+        ), patch("forest_load.signature", side_effect=lambda frames, k: frames[k]):
+            verify("RobinHood", clips)
+            clips[UNLOAD].extras["frames"][1] = 4
+            with self.assertRaisesRegex(ValueError, "key 1"):
+                verify("RobinHood", clips)
+
     def test_raise_lower_and_release_share_the_draw(self):
         self.assertEqual(source(SHOT, 0), (LEVEL, 0))
         self.assertEqual(source(SHOT + "Up", 0), (HIGH, 0))

@@ -8,6 +8,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 import forest_archery
+import forest_load
 from archer_clearance import axes, detour
 from armfit import align
 from carryfit import subset
@@ -133,14 +134,24 @@ def route(src, dst):
     binary = bytearray(a.data)
     px = prop_scale(a, src.stem)
     steps = 16
+    subdivisions = 48
+    loads = (
+        forest_load.playback(a, subdivisions, px) if "Quiver mount" in a.names else {}
+    )
     for c, doc in zip(a.a.animations, d["animations"], strict=True):
         if c.name in ACTIONS:
             continue
-        if c.name in forest_archery.ACTIONS and len(c.extras["frames"]) > 1:
+        if (
+            c.name in (forest_archery.ACTIONS | set(loads))
+            and len(c.extras["frames"]) > 1
+        ):
             tr = tracks_for(a, c)
             if ("LeftCurl1", "rotation") in tr:
-                subdivisions = 48
-                dense = forest_archery.dense(a, c, tr, subdivisions, px)
+                dense = (
+                    loads[c.name]
+                    if c.name in loads
+                    else forest_archery.dense(a, c, tr, subdivisions, px)
+                )
                 keys = np.arange((len(c.extras["frames"]) - 1) * subdivisions + 1)
                 keys = np.append(keys, len(c.extras["frames"]) * subdivisions)
                 write_samples(a, d, binary, c, doc, dense, keys, subdivisions)

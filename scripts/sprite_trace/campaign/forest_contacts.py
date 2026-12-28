@@ -7,6 +7,8 @@ import numpy as np
 
 from carryfit import subset
 from forest_archery import ACTIONS, REST, SHOT
+from forest_load import LOAD, ORDER, UNLOAD
+from forest_sling import quiver
 from halberd import prop_scale
 from repair_cast import tracks_for
 from sling_clearance import intersects, prop
@@ -21,10 +23,19 @@ def forward_motion(tip, axis, shown):
         raise ValueError("Arrow reversed or stalled during release")
 
 
+def loading_state(name, k, interval):
+    """Report arrow visibility and contact with the string at a playback sample."""
+    if name == LOAD:
+        return k >= 2 * interval, k >= 4 * interval
+    if name == UNLOAD:
+        return k < 3 * interval, k == 0
+    raise ValueError(name)
+
+
 def check(src, samples=2):
     if samples < 1:
         raise ValueError("Expected positive sample count")
-    a, _ = subset(src, tuple(ACTIONS))
+    a, _ = subset(src, tuple(ACTIONS | set(ORDER)))
     px = prop_scale(a, src.stem)
     finger = np.isin(
         a.j,
@@ -39,7 +50,8 @@ def check(src, samples=2):
     clips = {c.name: c for c in a.a.animations}
     count = 0
     worst = np.zeros(6)
-    for name in sorted(ACTIONS):
+    mounted = "Quiver mount" in a.names
+    for name in sorted(ACTIONS | set(ORDER) if mounted else ACTIONS):
         c = clips[name]
         tr = tracks_for(a, c)
         w = world_matrices(a, sample_tracks(a, c, tr, samples))[:-1]
@@ -50,6 +62,14 @@ def check(src, samples=2):
             forward_motion(
                 A[:, :3, 3], A[0, :3, 1], np.linalg.norm(A[:, :3, 1], axis=1) > 0.01
             )
+        if name in ORDER:
+            if (len(tr["Bow", "rotation"]) - 2) % (len(ORDER[name]) - 1):
+                raise ValueError("Unequal loading sample counts")
+            interval = samples * (
+                (len(tr["Bow", "rotation"]) - 2) // (len(ORDER[name]) - 1)
+            )
+            if interval < samples:
+                raise ValueError("Missing loading keys")
         for k, m in enumerate(w):
             errors = np.zeros(6)
             skin = a.skin(m) * px
@@ -63,7 +83,23 @@ def check(src, samples=2):
                 errors[1] = max(errors[1], np.linalg.norm(tip - mat[:3, 3] * px))
                 nocks.append(mat[:3, 3] * px + 63 * mat[:3, 1])
             errors[2] = np.linalg.norm(nocks[0] - nocks[1])
-            if not name.startswith(SHOT) or not k:
+            if mounted:
+                q, f = quiver(a, m, px)
+                axes = np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T
+                if intersects(q, f, axes, skin, a.faces) or intersects(
+                    q, f, axes, *prop(a, m, "Staff", px)
+                ):
+                    raise ValueError(f"{name} sample {k} intersects quiver")
+            nocked = not name.startswith(SHOT) or k == 0
+            if name in ORDER:
+                shown, nocked = loading_state(name, k, interval)
+                A = m[a.names["ExtractionArrow"]]
+                if bool(A[:3, :3].any()) != shown:
+                    raise ValueError(f"{name} sample {k} arrow visibility")
+                if shown:
+                    tail = (A[:3, 3] - 0.54 * A[:3, 1]) * px
+                    errors[4] = np.linalg.norm(skin[ids] - tail, axis=1).min()
+            if nocked:
                 A = m[a.names["ExtractionArrow"]]
                 tail = A[:3, 3] * px - 0.54 * A[:3, 1] * px
                 errors[3] = np.linalg.norm(nocks[0] - tail)
@@ -73,7 +109,10 @@ def check(src, samples=2):
                 errors[5] = np.linalg.norm(
                     grip + B[:3, :3] @ REST - tail - np.clip(u, 0, 1) * shaft
                 )
-            if not np.all(errors <= [0.02, 0.02, 0.08, 0.02, 0.65, 0.02]):
+            if not np.all(
+                errors
+                <= [0.02, 0.02, 0.08, 0.02, 0.80 if name in ORDER else 0.65, 0.02]
+            ):
                 raise ValueError(f"{name} sample {k} equipment gaps {errors}")
             worst = np.maximum(worst, errors)
             for node in ("Bow", "Top string", "Bottom string", "ExtractionArrow"):

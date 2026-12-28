@@ -1014,8 +1014,8 @@ after including the sling. This checks every exported pose plus the midpoint
 between each pair, including string connectivity and triangle intersections
 against the body, staff and quiver.
 
-The archery pass covers level and high aim, both shots and the transitions
-between the two elevations. It checks all sixteen source images before
+The archery pass covers level and high aim, both shots, the transitions
+between elevations, loading and unloading. It checks all sixteen source images before
 sharing poses. The hand and arrow coordinates in `forest_archery.ANCHORS`
 are specific to this rig. Refit those coordinates after changing the
 glove shape. The drawing fingers follow the nock between keys, while
@@ -1024,3 +1024,16 @@ forward until the game takes over on the second pose. Inspect both
 the arrow's path over the glove and the lower string by the forearm.
 Use the native file for sprite baking and the playback file for real-time
 inspection. The contact checker expects the added playback samples.
+
+For forest Robin, unloading uses loading poses 5, 3, 2, 1 and 0 in that
+order. Preserve this shorter sequence and the original action events.
+`forest_load.py` adds a spine joint for the quiver, leaving the other
+actions in their previous bind pose. During playback the case tilts as
+the torso turns. The arrow crosses the shoulder along a path selected
+from exposed glove vertices, with penalties for body contact and jumps
+between consecutive samples. The same path runs in reverse during loading.
+Inspect the reach from the side and behind, especially where the arrow
+tip leaves the case. The checker allows the arrow inside the quiver,
+tests the case against the body and staff, and checks arrow contact
+with the string and rest only once the arrow is nocked. Rerun it after
+changing the hand, quiver, bow geometry or playback sampling rate.

@@ -75,10 +75,10 @@ def verify(bank, clips):
                 raise ValueError(f"{name} key {k} no longer matches {n} key {j}")
 
 
-def support(actor, doc, src, px):
+def support(actor, doc, src, px, names=ACTIONS):
     w, spans, edges = batch(src, doc)
     mask = np.zeros(len(w), bool)
-    for name in ACTIONS:
+    for name in names:
         mask[spans[name]] = True
     bow = w[:, actor.names["Bow"]]
     bind = actor.transforms()
@@ -102,7 +102,7 @@ def support(actor, doc, src, px):
         palm_offset=PALMS["Left"].center,
         lock_axis=True,
     )
-    return {name: turn[spans[name]] for name in ACTIONS}
+    return {name: turn[spans[name]] for name in names}
 
 
 def strings(tr, k, B, rest, nock, px):
@@ -330,10 +330,14 @@ def refine(src, dst, installed):
         finally:
             gpu.close()
         assemble(stage, src, result)
-        bad = rejected(src.stem, installed, result)
+        from forest_load import refine as load_bow
+
+        loaded = Path(tmp) / "loaded" / src.name
+        load_bow(stage, result, loaded)
+        bad = rejected(src.stem, installed, loaded)
         if bad:
             raise ValueError(bad)
-        result.replace(dst)
+        loaded.replace(dst)
 
 
 if __name__ == "__main__":
