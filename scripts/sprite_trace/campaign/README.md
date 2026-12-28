@@ -827,3 +827,38 @@ mesh layout against each original texture donor.
 python "$tools/archer_bow.py" "$a/grips/Archer.glb" "$a/curved/native/Archer.glb"
 python "$tools/archer_bow.py" "$a/play-grips/Archer.glb" "$a/curved/smooth/Archer.glb"
 ```
+
+### RobinTown cloak and archery
+
+Start with the paired RobinTown bank after the lift pass. Keep the standing
+reference fixed because its foot height sets the floor across all actions.
+The body fit uses separate settings for planted feet, free motion, locked
+endpoints and upper-body corrections. Score the reshaped mesh before
+refitting its texture. Run from `output/cast` with the campaign tools on
+`PYTHONPATH` and the spatial renderer available.
+
+```sh
+t=../spatial/town
+mkdir -p "$t/balanced" "$t/shape" "$t/native" "$t/smooth"
+python "$tools/town_balance.py" "$work/passengers/RobinTown/RobinTown.glb" "$t/balanced/RobinTown.glb"
+python "$tools/contour_shape.py" "$t/balanced" "$t/shape" RobinTown --refine-rounds 4
+python "$tools/spatial_review.py" "$t/shape" --bank RobinTown --whole-bank --paired
+python "$tools/town_archery.py" "$t/shape/RobinTown.glb" "$t/native/RobinTown.glb" --retexture
+python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
+python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
+```
+
+The cloak fit expects the original section counts from `hood_fit.py`.
+The two fitted displacement fields adjust the hem and shoulders. The
+color pass uses visible triangles in the overlapping foreground and
+reserves four directions per pose. The draw hand closes around the
+nock, and the shaft passes over the support glove. The high and level
+shots release at key 1 and have five poses each in the hooded bank.
+
+Inspect `WaitingCape` from behind for exposed shoulders. Watch the hands
+reach around the hood during both bow transitions. In the smooth file the
+cape opens between the first two keys so the hands can emerge through
+the slit. Playback checks the exported triangles for intersections
+between the cloth, hands and equipment, and checks the arrow against
+the bow and support hand. Only the hooded archery clips receive these
+extra samples. Keep using the native file for sprite baking.
