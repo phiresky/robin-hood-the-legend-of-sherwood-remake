@@ -2,7 +2,16 @@ import unittest
 
 import numpy as np
 
-from archer_contacts import LOAD, SHOT, SOURCES, UNLOAD, contacts
+from archer_contacts import (
+    LOAD,
+    SHOT,
+    SOURCES,
+    START,
+    UNLOAD,
+    contacts,
+    offset,
+    running_contacts,
+)
 
 
 class ArcherContacts(unittest.TestCase):
@@ -24,7 +33,7 @@ class ArcherContacts(unittest.TestCase):
         self.w[:, 2, 2, 3] = -0.75
         self.w[:, 3, 2, 3] = -0.95
         self.w[:, 7, 2, 3] = -0.70
-        self.w[0, 7, :3, :3] = [[1, 0, 0], [0, 0, -1], [0, .815 / 1.841, 0]]
+        self.w[0, 7, :3, :3] = [[1, 0, 0], [0, 0, -1], [0, 0.815 / 1.841, 0]]
         self.w[1:, 7, :3, :3] = 0
         rest = -0.129 * 1.78
         for i, sign in ((5, 1), (6, -1)):
@@ -64,3 +73,20 @@ class ArcherContacts(unittest.TestCase):
             self.assertEqual(
                 SOURCES["AimingWithBow" + suffix], SOURCES[SHOT + suffix][:1]
             )
+
+    def test_slide_along_limb_before_running(self):
+        w = self.w[1:].copy()
+        for i, d in enumerate((11, -6, 0)):
+            w[i, :2, :3, 3] += offset(d) / 32
+        self.assertIsNone(running_contacts(START, w, self.ids, 32))
+        w[0, 0, :3, 3] -= offset(11) / 32
+        self.assertIn("slipped", running_contacts(START, w, self.ids, 32))
+
+    def test_running_requires_relaxed_string_and_empty_bow(self):
+        w = self.w[1:].copy()
+        for i, d in enumerate((11, -6, 0)):
+            w[i, :2, :3, 3] += offset(d) / 32
+        w[0, 6, 0, 3] += 0.03
+        self.assertIn("tip", running_contacts(START, w, self.ids, 32))
+        w[0, 7] = self.w[0, 7]
+        self.assertIn("arrow", running_contacts(START, w, self.ids, 32))

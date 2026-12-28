@@ -81,3 +81,59 @@ def contacts(name, event, world, names, px):
         if not np.all(distance(tip + 1.78 * axes(node)[:, :, 1] - nock) < 0.15):
             return node + " detached at nock"
     return None
+
+
+# Left hand distance along the curved limb, in native pixels. The palm
+# slides from the upper limb to the handle as the bow comes off the back.
+RUN = "RunningUpright"
+START = "TransitionWaitingUprightRunningUpright"
+STOP = "TransitionRunningUprightWaitingUpright"
+ENTER = "TransitionWalkingUprightRunningUpright"
+EXIT = "TransitionRunningUprightWalkingUpright"
+HOLDS = {
+    RUN: (0,) * 32,
+    START: (11, -6, 0),
+    ENTER: (13, -6, 0),
+    STOP: (0,) * 6 + (-6, 14, 12, None, None),
+    EXIT: (0, 0, 14, 12, None, None),
+}
+
+
+def offset(d):
+    # Approximate the centerline sampled from the mesh.
+    return (
+        np.array([0, d, -0.33 * min(abs(d) / 2, 1) - 0.0168 * d * d])
+        if d
+        else np.zeros(3)
+    )
+
+
+def running_contacts(name, world, names, px):
+    holds = HOLDS[name]
+    if len(holds) != len(world):
+        return "unexpected running frame count"
+    if np.any(world[:, names["Arrow"], :3, :3]):
+        return "unexpected arrow when running"
+    bow = world[:, names["Bow"]]
+    if not np.allclose(np.linalg.norm(bow[:, :3, :3], axis=1), 1, atol=0.001):
+        return "bow size changed"
+    for i, d in enumerate(holds):
+        if d is None:
+            continue
+        wr, fore = world[i, [names["LeftHand"], names["LeftForeArm"]], :3, 3]
+        palm = wr + 0.05 * (wr - fore) / np.linalg.norm(wr - fore)
+        gap = (palm - bow[i, :3, 3]) * px - bow[i, :3, :3] @ offset(d)
+        if not np.linalg.norm(gap) < 0.5:
+            return f"bow slipped from hand at {i}"
+    rest = bow[:, :3, 3] - 0.129 * 1.78 * bow[:, :3, 2]
+    for node, sign in (("Upper string", 1), ("Lower string", -1)):
+        line = world[:, names[node]]
+        tip = rest + sign * 0.356 * 1.78 * bow[:, :3, 1]
+        if not np.all(np.linalg.norm(line[:, :3, 3] - tip, axis=1) * px < 0.15):
+            return node + " detached at tip"
+        if not np.all(
+            np.linalg.norm(line[:, :3, 3] + 1.78 * line[:, :3, 1] - rest, axis=1) * px
+            < 0.15
+        ):
+            return node + " detached at center"
+    return None

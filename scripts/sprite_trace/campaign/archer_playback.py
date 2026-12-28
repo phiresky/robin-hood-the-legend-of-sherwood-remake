@@ -1,19 +1,31 @@
 """Sample the archer's grip and both halves of the bowstring between sprite keys."""
 
 import argparse
+import itertools
 from pathlib import Path
 
 import numpy as np
 
-from archer_contacts import LOAD, SHOT, SOURCES, UNLOAD, contacts
+from archer_contacts import (
+    HOLDS,
+    LOAD,
+    SHOT,
+    SOURCES,
+    UNLOAD,
+    contacts,
+    offset,
+    running_contacts,
+)
 from carryfit import subset
 from halberd import prop_scale
 from reconstruct_bow import _axes, _put
 from repair_cast import save, tracks_for
 from stock_playback import sample_tracks, world_matrices, write_samples
 
+CLIPS = tuple(SOURCES) + tuple(HOLDS)
 
-def correct(name, tr, w, names, i, steps):
+
+def correct(name, tr, w, names, i, steps, px):
     t = i / steps
 
     def palm(side):
@@ -21,9 +33,16 @@ def correct(name, tr, w, names, i, steps):
         delta = wrist - w[names[side + "ForeArm"], :3, 3]
         return wrist + 0.05 * delta / np.linalg.norm(delta)
 
-    pos = palm("Left")
-    tr["Bow", "translation"][i] = pos
     rot = w[names["Bow"], :3, :3]
+    pos = palm("Left")
+    if name in HOLDS:
+        a, b = HOLDS[name][int(t) : int(t) + 2]
+        if a is None or b is None:
+            pos = tr["Bow", "translation"][i]
+        else:
+            d = a + (b - a) * (t - int(t))
+            pos -= rot @ offset(d) / px
+    tr["Bow", "translation"][i] = pos
     up, front = rot[:, 1], rot[:, 2]
     rest = pos - 0.129 * 1.78 * front
     nock = rest
@@ -35,7 +54,7 @@ def correct(name, tr, w, names, i, steps):
             depth = max(0.0, (rest - origin) @ front)
             lateral = origin - rest + depth * front
             nock = rest - depth * front + min(1.0, depth / 0.1) * lateral
-    else:
+    elif name not in HOLDS:
         draw = palm("Right")
         tr["Arrow", "translation"][i] = draw
         amount = 1.0
@@ -66,17 +85,21 @@ def correct(name, tr, w, names, i, steps):
 def export(src, dst, steps):
     if src.resolve() == dst.resolve() or steps < 2:
         raise ValueError("Use a separate output and at least two samples")
-    a, d = subset(src, tuple(SOURCES))
+    a, d = subset(src, CLIPS)
     binary = bytearray(a.data)
     px = prop_scale(a, "Archer00")
     docs = {c["name"]: c for c in d["animations"]}
     for c in a.a.animations:
-        if c.name not in SOURCES:
+        if c.name not in CLIPS:
             continue
         n = len(c.extras["frames"])
         tr = tracks_for(a, c)
-        reason = contacts(
-            c.name, c.extras["actionDone"], world_matrices(a, tr)[:n], a.names, px
+        reason = (
+            running_contacts(c.name, world_matrices(a, tr)[:n], a.names, px)
+            if c.name in HOLDS
+            else contacts(
+                c.name, c.extras["actionDone"], world_matrices(a, tr)[:n], a.names, px
+            )
         )
         if reason:
             raise ValueError((c.name, reason))
@@ -86,7 +109,7 @@ def export(src, dst, steps):
         w = world_matrices(a, dense)
         for i in range((n - 1) * steps):
             if i % steps:
-                correct(c.name, dense, w[i], a.names, i, steps)
+                correct(c.name, dense, w[i], a.names, i, steps, px)
         idx = np.r_[np.arange((n - 1) * steps + 1), n * steps]
         write_samples(a, d, binary, c, docs[c.name], dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
@@ -97,8 +120,8 @@ def check(src, dst, samples=8):
     """Resample the actual exported tracks and compare every native transform."""
     from stock_playback import checked_samples
 
-    a, _ = subset(src, tuple(SOURCES))
-    b, _ = subset(dst, tuple(SOURCES))
+    a, _ = subset(src, CLIPS)
+    b, _ = subset(dst, CLIPS)
     px = prop_scale(a, "Archer00")
     maxima = {}
 
@@ -123,13 +146,29 @@ def check(src, dst, samples=8):
             return pos(node) + 1.78 * w[:, b.names[node], :3, 1]
 
         grip = pos("Bow")
-        measure("grip", grip - palm("Left"))
+
         upper = end("Upper string")
         measure("string", upper - end("Lower string"))
         axes = w[:, b.names["Bow"], :3, :3]
         rest = grip - 0.129 * 1.78 * axes[:, :, 2]
         for sign, node in ((1, "Upper string"), (-1, "Lower string")):
             measure("tip", pos(node) - rest - sign * 0.356 * 1.78 * axes[:, :, 1])
+        if c.name in HOLDS:
+            measure("relaxed", upper - rest)
+            hand = palm("Left")
+            holds = HOLDS[c.name]
+            for k, (first, last) in enumerate(itertools.pairwise(holds)):
+                if first is None or last is None:
+                    continue
+                count = (idx[k + 1] - idx[k]) * samples
+                span = slice(idx[k] * samples, idx[k + 1] * samples + 1)
+                local = np.stack(
+                    [offset(d) for d in np.linspace(first, last, count + 1)]
+                )
+                target = grip[span] + np.einsum("nij,nj->ni", axes[span], local) / px
+                measure("sliding", target - hand[span])
+            continue
+        measure("grip", grip - palm("Left"))
         visible = tr["Arrow", "scale"][:, 1] > 0
         if c.name.startswith(SHOT):
             visible[1:] = False

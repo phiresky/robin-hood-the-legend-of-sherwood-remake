@@ -111,6 +111,10 @@ def _snapshot(path, bank, bow_checks=None):
             bow_checks[name] = archer_contacts.contacts(
                 name, inputs[name].get("actionDone"), world[spans[name]], names, px
             )
+        for name in inputs.keys() & archer_contacts.HOLDS.keys():
+            bow_checks[name] = archer_contacts.running_contacts(
+                name, world[spans[name]], names, px
+            )
     # Keep rotations too. A wrist can flip without moving the wrist joint.
     markers = world[:, model.skin["joints"], :3].copy()
     markers[:, :, :, 3] *= px
@@ -866,7 +870,7 @@ def rejected(bank, src, dest):
             for child, (visible, offsets) in links.items():
                 # A draw changes the arrow offset relative to the bow. Use
                 # the checked string, grip and shaft constraints in that case.
-                if fitted and child == "Arrow":
+                if fitted and child in ("Arrow", "Upper string", "Lower string"):
                     continue
                 held = visible[span]
                 if not held.any():
