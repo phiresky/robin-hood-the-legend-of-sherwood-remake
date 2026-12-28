@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+import forest_equip
 from forest_archery import FLIGHT, HIGH, LEVEL, LOWER, RAISE, SHOT, release, source
 from forest_balance import anchor_idle, balance
 from forest_contacts import forward_motion, loading_state
@@ -18,11 +19,55 @@ from forest_sling import DEPTH, HALF, STRINGS, follow, surface
 from forest_staff import PALMS, contacts, offsets
 from halberd_hands import weights
 from halberd_playback import scale_bank, weapon
+from pixel_guard import forest_bow_grip
 from sling_clearance import intersects
 from town_color import fit_texture
 
 
 class ForestArchery(unittest.TestCase):
+    def test_bow_return_reverses_the_middle_eight_poses(self):
+        order = forest_equip.ORDER[forest_equip.STOW]
+        t = {"pose": np.arange(433)}
+        dense = forest_equip.segment(t, order, 1)["pose"]
+        native = forest_equip.segment(t, order, 48)["pose"]
+        np.testing.assert_array_equal(
+            native, [384, 336, 288, 240, 192, 144, 96, 48, 48]
+        )
+        np.testing.assert_array_equal(dense[::48], native)
+        np.testing.assert_array_equal(dense[:337], np.arange(384, 47, -1))
+        self.assertTrue(np.all(dense[337:] == 48))
+
+    def test_bow_curves_preserve_native_keys_and_normalize(self):
+        points = [
+            [0, 0, 0, 0, 1],
+            [24, 0, 0.7, 0, 0.7],
+            [48, 0, 1, 0, 0],
+            [96, 0, 0.7, 0, -0.7],
+        ]
+        q = forest_equip.curve(points, np.linspace(0, 1, 49) ** 2 * 48, True)
+        np.testing.assert_allclose(np.linalg.norm(q, axis=1), 1)
+        np.testing.assert_allclose(q[48], [0, 1, 0, 0], atol=1e-8)
+        with self.assertRaises(ValueError):
+            forest_equip.curve(points[:2] + points[3:], np.arange(49), True)
+
+    def test_slide_grip_checks_the_limb_and_release(self):
+        bow = np.tile(np.eye(4), (10, 1, 1))
+        bow[:, 1, 3] = 2
+        closed = np.arange(10) >= 2
+        hand = np.tile([0.0, 68.0, 0.0], (10, 1))
+        for i, t in enumerate((0.77, 0.68, 0.38, 0.16), 2):
+            hand[i] += [0.0, 21.42 * t, -8.19 * t * t]
+        held, gap = forest_bow_grip("TransitionEquipBow", bow, hand, closed, 34)
+        np.testing.assert_array_equal(held, closed)
+        np.testing.assert_allclose(gap, 0, atol=1e-8)
+        hand[3, 0] += 7
+        rev = slice(8, 0, -1)
+        held, gap = forest_bow_grip(
+            "TransitionUnequipBow", bow[rev], hand[rev], closed[rev], 34
+        )
+        self.assertAlmostEqual(gap[5], 7)
+        self.assertFalse(held[-1])
+
     def test_loading_visibility_and_nock(self):
         for k in range(7):
             self.assertEqual(loading_state(LOAD, k * 48, 48), (k >= 2, k >= 4))

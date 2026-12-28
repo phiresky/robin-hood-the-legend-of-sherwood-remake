@@ -7,9 +7,11 @@ import numpy as np
 
 from carryfit import subset
 from forest_archery import ACTIONS, REST, SHOT
+from forest_equip import ORDER as EQUIP_ORDER
 from forest_load import LOAD, ORDER, UNLOAD
 from forest_sling import quiver
 from halberd import prop_scale
+from pixel_guard import forest_limb
 from repair_cast import tracks_for
 from sling_clearance import intersects, prop
 from stock_playback import sample_tracks, world_matrices
@@ -35,7 +37,7 @@ def loading_state(name, k, interval):
 def check(src, samples=2):
     if samples < 1:
         raise ValueError("Expected positive sample count")
-    a, _ = subset(src, tuple(ACTIONS | set(ORDER)))
+    a, _ = subset(src, tuple(ACTIONS | set(ORDER) | set(EQUIP_ORDER)))
     px = prop_scale(a, src.stem)
     finger = np.isin(
         a.j,
@@ -51,7 +53,12 @@ def check(src, samples=2):
     count = 0
     worst = np.zeros(6)
     mounted = "Quiver mount" in a.names
-    for name in sorted(ACTIONS | set(ORDER) if mounted else ACTIONS):
+    names = ACTIONS | set(ORDER) if mounted else ACTIONS
+    if mounted and any(
+        ("Quiver mount", "translation") in tracks_for(a, clips[n]) for n in EQUIP_ORDER
+    ):
+        names = names | set(EQUIP_ORDER)
+    for name in sorted(names):
         c = clips[name]
         tr = tracks_for(a, c)
         w = world_matrices(a, sample_tracks(a, c, tr, samples))[:-1]
@@ -62,14 +69,13 @@ def check(src, samples=2):
             forward_motion(
                 A[:, :3, 3], A[0, :3, 1], np.linalg.norm(A[:, :3, 1], axis=1) > 0.01
             )
-        if name in ORDER:
-            if (len(tr["Bow", "rotation"]) - 2) % (len(ORDER[name]) - 1):
-                raise ValueError("Unequal loading sample counts")
-            interval = samples * (
-                (len(tr["Bow", "rotation"]) - 2) // (len(ORDER[name]) - 1)
-            )
+        order = EQUIP_ORDER.get(name, ORDER.get(name))
+        if order is not None:
+            if (len(tr["Bow", "rotation"]) - 2) % (len(order) - 1):
+                raise ValueError("Unequal transition sample counts")
+            interval = samples * ((len(tr["Bow", "rotation"]) - 2) // (len(order) - 1))
             if interval < samples:
-                raise ValueError("Missing loading keys")
+                raise ValueError("Missing transition keys")
         for k, m in enumerate(w):
             errors = np.zeros(6)
             skin = a.skin(m) * px
@@ -91,6 +97,19 @@ def check(src, samples=2):
                 ):
                     raise ValueError(f"{name} sample {k} intersects quiver")
             nocked = not name.startswith(SHOT) or k == 0
+            equip = name in EQUIP_ORDER
+            if equip:
+                nocked = False
+                pose = order.start + order.step * min(k / interval, len(order) - 1)
+                if pose >= 2:
+                    grip += B[:3, :3] @ forest_limb(pose)
+                    errors[0] = np.linalg.norm(
+                        grip - m[a.names["LeftGrasp"], :3, 3] * px
+                    )
+                else:
+                    errors[0] = 0
+                if m[a.names["ExtractionArrow"], :3, :3].any():
+                    raise ValueError(f"{name} sample {k} exposed arrow before loading")
             if name in ORDER:
                 shown, nocked = loading_state(name, k, interval)
                 A = m[a.names["ExtractionArrow"]]
@@ -111,7 +130,14 @@ def check(src, samples=2):
                 )
             if not np.all(
                 errors
-                <= [0.02, 0.02, 0.08, 0.02, 0.80 if name in ORDER else 0.65, 0.02]
+                <= [
+                    0.09 if equip else 0.02,
+                    0.09 if equip else 0.02,
+                    0.20 if equip else 0.08,
+                    0.02,
+                    0.80 if name in ORDER else 0.65,
+                    0.02,
+                ]
             ):
                 raise ValueError(f"{name} sample {k} equipment gaps {errors}")
             worst = np.maximum(worst, errors)
@@ -122,6 +148,11 @@ def check(src, samples=2):
                 axes = m[a.names[node], :3, :3]
                 if intersects(*args, axes, skin, a.faces):
                     raise ValueError(f"{name} sample {k} body intersects {node}")
+                if equip and (
+                    intersects(*args, axes, q, f)
+                    or intersects(*args, axes, *prop(a, m, "Staff", px))
+                ):
+                    raise ValueError(f"{name} sample {k} gear intersects {node}")
                 if node == "ExtractionArrow" and intersects(
                     *args, axes, *prop(a, m, "Bow", px)
                 ):

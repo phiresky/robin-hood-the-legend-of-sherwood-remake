@@ -8,6 +8,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 import forest_archery
+import forest_equip
 import forest_load
 from archer_clearance import axes, detour
 from armfit import align
@@ -138,6 +139,8 @@ def route(src, dst):
     loads = (
         forest_load.playback(a, subdivisions, px) if "Quiver mount" in a.names else {}
     )
+    if loads:
+        loads.update(forest_equip.playback(a, subdivisions, px))
     for c, doc in zip(a.a.animations, d["animations"], strict=True):
         if c.name in ACTIONS:
             continue

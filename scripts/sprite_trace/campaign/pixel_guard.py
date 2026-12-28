@@ -21,6 +21,27 @@ import town_contacts
 import weapon_audit
 
 
+def forest_limb(pose):
+    """Bow-local support point in sprite pixels, indexed by equip pose."""
+    u = np.interp(pose, np.arange(10), [0, 0, .77, .68, .38, .16, 0, 0, 0, 0])
+    return np.stack([0 * u, 21.42 * u, -8.19 * u**2], axis=-1)
+
+
+def forest_bow_grip(action, bow, hand, closed, px):
+    """Follow the left hand along the curved limb during the overhand catch."""
+    poses = np.arange(10)
+    if action == "TransitionUnequipBow":
+        poses = poses[8:0:-1]
+    elif action != "TransitionEquipBow":
+        raise ValueError(action)
+    if len(bow) != len(poses):
+        raise ValueError("Unexpected bow equip timing")
+    offset = forest_limb(poses)
+    center = bow[:, :3, 3] * px + np.einsum("nij,nj->ni", bow[:, :3, :3], offset)
+    gap = np.linalg.norm(center - hand, axis=1)
+    return closed & bow[:, :3, :3].any(axis=(1, 2)), gap
+
+
 def _links(model, world, names, px):
     """Positions relative to assembly axes, independent of world motion."""
     links = {}
@@ -150,6 +171,18 @@ def _snapshot(path, bank, bow_checks=None, town=None):
             np.sum(shaft**2, axis=2, keepdims=True), 1e-8
         )
         gaps = np.linalg.norm(lo + np.clip(along, 0, 1) * shaft - contact, axis=2)
+        if bank == "RobinHood" and name == "Bow" and "Quiver mount" in names:
+            for action in ("TransitionEquipBow", "TransitionUnequipBow"):
+                if action not in spans:
+                    continue
+                span = spans[action]
+                joint = world[span, names["LeftCurl1"], :3, :3]
+                hand = world[span, names["LeftHand"], :3, :3]
+                closed = np.trace(np.linalg.solve(hand, joint), axis1=1, axis2=2) < 2.8
+                held, gap = forest_bow_grip(
+                    action, world[span, i], xyz[span, names["LeftGrasp"]], closed, px
+                )
+                gaps[span, 1][held] = gap[held]
         stowed = np.min(np.linalg.norm(torso - points[:, 2:3], axis=2), axis=1) < 10
         if bank == "RobinTown" and name == "Sword":
             stowed = town_sheathed(

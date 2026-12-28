@@ -986,7 +986,8 @@ python "$tools/spatial_review.py" "$f/recovery" --bank RobinHood --whole-bank --
 python "$tools/forest_finish.py" "$f/recovery/RobinHood.glb" "$f/finish/RobinHood.glb"
 python "$tools/forest_sling.py" "$f/finish/RobinHood.glb" "$f/sling/RobinHood.glb"
 python "$tools/forest_archery.py" "$f/sling/RobinHood.glb" "$f/archery/RobinHood.glb" ../phase2/models/RobinHood.glb
-python "$tools/forest_playback.py" "$f/archery/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/forest_equip.py" "$f/archery/RobinHood.glb" "$f/equip/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/forest_playback.py" "$f/equip/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
 python "$tools/forest_contacts.py" "$f/playback/RobinHood.glb" --samples 3
 python "$tools/spatial_review.py" "$f/final" --bank RobinHood --whole-bank --paired
 ```
@@ -1037,3 +1038,19 @@ tip leaves the case. The checker allows the arrow inside the quiver,
 tests the case against the body and staff, and checks arrow contact
 with the string and rest only once the arrow is nocked. Rerun it after
 changing the hand, quiver, bow geometry or playback sampling rate.
+
+The forest equip pass uses ten poses. Robin catches the upper limb on
+pose 2, slides down to the handle by pose 6 and ends on the first loading
+pose. Stowing plays poses 8 through 1 in reverse. The pass verifies these
+matches in all sixteen views before sharing the curves.
+
+`forest_equip.json` contains fitted local joint and prop controls. Each row
+starts with a time in 48ths of a native frame, followed by a translation
+in the node's local units, a scale, or a quaternion in xyzw order. The
+`reach` array retimes simple channels between poses 1 and 2. Extra knots
+steer the glove around the string and keep the case clear of the shoulder.
+After the catch, derive the bow position from the left grasp and
+`forest_limb`. Rebuild both string halves from the tips and the shared
+nock. When changing the rig, inspect the side view during the catch and
+the rear view as the bow clears the cap. Run the contact check on the
+smooth export to catch intersections between native poses.
