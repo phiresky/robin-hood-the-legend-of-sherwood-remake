@@ -16,6 +16,10 @@ class GuardBankTests(unittest.TestCase):
         ends[2] = [[-40, 41, 19], [36, 76, 15]]
         pole = (np.ones(7, bool), np.ones((7, 2)), None, ends)
         self.assertTrue(vault_takeoff(hips, pole))
+        self.assertFalse(vault_takeoff(hips, pole, "Guard B"))
+        spear = ends.copy()
+        spear[2] = [[-30, 38, -3], [16, 69, 33]]
+        self.assertTrue(vault_takeoff(hips, (*pole[:3], spear), "Guard B"))
         self.assertFalse(vault_takeoff(hips[:-1], pole))
         self.assertFalse(vault_takeoff(np.roll(hips, 1, axis=0), pole))
         hips[2, 0] = 8
@@ -34,6 +38,13 @@ class GuardBankTests(unittest.TestCase):
         gaps = np.ones((10, 2))
         gaps[2, 1] = 10
         self.assertTrue(charge_release(shown, gaps))
+        self.assertFalse(charge_release(shown, gaps, "Guard B"))
+        spear = np.ones_like(gaps)
+        spear[2:4, 0] = 9
+        self.assertTrue(charge_release(shown, spear, "Guard B"))
+        self.assertFalse(charge_release(shown, spear))
+        spear[3, 0] = 1
+        self.assertFalse(charge_release(shown, spear, "Guard B"))
         self.assertFalse(charge_release(shown, gaps[:, ::-1]))
         self.assertFalse(charge_release(shown, np.roll(gaps, 1, axis=0)))
         gaps[3, 1] = 6

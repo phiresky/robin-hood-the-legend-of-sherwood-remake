@@ -18,10 +18,11 @@ from repair_mounted import _dimensions, _hand
 ACTION = "TransitionCharging"
 
 
-def charge(gpu, c, a, tr, orig):
+def charge(gpu, c, a, tr, orig, *, bank=BANK):
+    spear = bank == "Guard B00"
     if len(c.extras["frames"]) != 10:
         raise ValueError("Unexpected charge length")
-    dims = _dimensions(a, BANK)
+    dims = _dimensions(a, bank)
     bind, h, px = dims
     scale = np.linalg.norm(world(a, tr, 0)[a.names["Hips"], :3, 1])
     # Toe locations from dark boot silhouettes in the sixteen views.
@@ -52,39 +53,70 @@ def charge(gpu, c, a, tr, orig):
             for key, track in tr.items():
                 if key[0].endswith(("Leg", "Foot", "ToeBase")):
                     track[k] = orig[key][8]
-        right, left = [
-            (7, -14),
-            (7, -14),
-            (2, -9),
-            (-3, 6),
-            (-9, 8),
-            (-12, 8),
-            (-20, -2),
-            (-24, -8),
-            (-24, -8),
-            (-12, 6),
-        ][k]
+        if spear:
+            offsets = [
+                (-6, 10),
+                (-6, 10),
+                (-6, 6),
+                (-6, 6),
+                (-9, 9),
+                (-13, 1),
+                (-23, -8),
+                (-23, -8),
+                (-23, -8),
+                (-15, 0),
+            ]
+        else:
+            offsets = [
+                (7, -14),
+                (7, -14),
+                (2, -9),
+                (-3, 6),
+                (-9, 8),
+                (-12, 8),
+                (-20, -2),
+                (-24, -8),
+                (-24, -8),
+                (-12, 6),
+            ]
+        right, left = offsets[k]
         grip(a, tr, k, dims, right, left)
-        if k == 2:
+        if spear and k in (2, 3):
+            _hand(
+                a,
+                bind,
+                world(a, tr, k),
+                h,
+                tr,
+                k,
+                "Right",
+                np.array([-13, 35, 18]) / px,
+            )
+        elif not spear and k == 2:
             _hand(
                 a, bind, world(a, tr, k), h, tr, k, "Left", np.array([-4, 32, 18]) / px
             )
     plant()
     for count in (18, 19, 14):
-        solve(gpu, BANK, c, a, tr, count)
+        solve(gpu, bank, c, a, tr, count)
         tr["Hips", "translation"][9, 1] += (
-            27 / px - world(a, tr, 9)[a.names["Hips"], 1, 3]
+            (25 if spear else 27) / px - world(a, tr, 9)[a.names["Hips"], 1, 3]
         ) / scale
         tr["Hips", "translation"][0, 1] += (
-            32 / px - world(a, tr, 0)[a.names["Hips"], 1, 3]
+            (30 if spear else 32) / px - world(a, tr, 0)[a.names["Hips"], 1, 3]
         ) / scale
         plant()
         for k in range(10):
             for key, track in tr.items():
-                if key[0] == "Pole":
+                if not spear and key[0] == "Pole":
                     track[k] = orig[key][k]
             for _ in range(5):
-                tighten(a, tr, k, px, ("Right",) if k == 2 else ("Right", "Left"))
+                sides = (
+                    ("Left",)
+                    if spear and k in (2, 3)
+                    else ("Right",) if not spear and k == 2 else ("Right", "Left")
+                )
+                tighten(a, tr, k, px, sides)
     # These two source keys have identical pixels and anchors.
     for v in tr.values():
         v[8] = v[7]
@@ -92,12 +124,14 @@ def charge(gpu, c, a, tr, orig):
     # Positive shaft offsets run toward the blade. Keep the leading hand
     # on the correct side even when both wrists are close to the pole.
     for k in (0, 1, 3, 4, 5, 6, 7, 8, 9):
+        if spear and k == 3:
+            continue
         m = world(a, tr, k)
         axis = R.from_quat(tr["Pole", "rotation"][k]).as_matrix()[:, 1]
         separation = (
             (m[a.names["RightHand"], :3, 3] - m[a.names["LeftHand"], :3, 3]) @ axis * px
         )
-        if separation * (1 if k < 2 else -1) < 4:
+        if separation * (1 if not spear and k < 2 else -1) < 4:
             raise ValueError(f"Incorrect hand order on key {k}")
 
 

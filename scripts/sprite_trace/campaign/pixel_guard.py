@@ -299,10 +299,20 @@ def halberd_lean(action, active, gaps):
     )
 
 
-def charge_release(active, gaps):
-    # The left hand crosses the right one on the third key.
+def charge_release(active, gaps, family="Guard A"):
+    # The spear's right hand swings clear for two keys. The halberd's
+    # left hand crosses the other hand on the third key only.
+    if family == "Guard B":
+        return (
+            len(active) == 10
+            and active.all()
+            and np.all(gaps[:, 1] <= 2)
+            and np.all(np.delete(gaps[:, 0], [2, 3]) <= 2)
+            and np.all((gaps[2:4, 0] >= 6) & (gaps[2:4, 0] <= 15))
+        )
     return (
-        len(active) == 10
+        family == "Guard A"
+        and len(active) == 10
         and active.all()
         and np.all(gaps[:, 0] <= 2)
         and np.all(np.delete(gaps[:, 1], 2) <= 2)
@@ -342,10 +352,14 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
-    if name == "Pole" and bank.startswith("Guard A") and action == "TransitionCharging":
-        if charge_release(shown, after):
-            failed[2, 1] = False
-        elif charge_release(visible, gap):
+    if name == "Pole" and bank.startswith(("Guard A", "Guard B")) and action == "TransitionCharging":
+        family = bank.rstrip("0123456789")
+        if charge_release(shown, after, family):
+            if family == "Guard B":
+                failed[2:4, 0] = False
+            else:
+                failed[2, 1] = False
+        elif charge_release(visible, gap, family):
             return "Guard lost the charging grip or mistimed the hand exchange"
     if name == "Pole" and bank.startswith("Guard A") and action in LEAN_KEYS:
         if halberd_lean(action, shown, after):
@@ -566,20 +580,25 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             return f"{name} tip at {i} {a[i]:.2f} -> {b[i]:.2f}px/tick"
 
 
-def vault_takeoff(hips, pole):
+def vault_takeoff(hips, pole, family="Guard A"):
     """Verify the seven-key low parry where both boots leave the ground."""
-    if len(hips) != 7 or pole is None:
+    paths = {
+        "Guard A": ([24, 22, 42, 32, 32, 21, 27], [[-40, 41, 19], [36, 76, 15]]),
+        "Guard B": ([24, 20, 42, 32, 32, 19, 25], [[-30, 38, -3], [16, 69, 33]]),
+    }
+    if len(hips) != 7 or pole is None or family not in paths:
         return False
+    heights, apex = paths[family]
     active, gaps, _, ends = pole
     # Native pixel heights at crouch, takeoff, apex, descent and recovery.
     # The weapon rises overhead on the same key as the body.
     return (
         active.all()
         and np.all(gaps <= 2)
-        and np.all(np.abs(hips[:, 1] - [24, 22, 42, 32, 32, 21, 27]) <= 3)
+        and np.all(np.abs(hips[:, 1] - heights) <= 3)
         and np.linalg.norm(hips[2, ::2] - hips[1, ::2]) <= 3
         and np.linalg.norm(hips[3] - hips[4]) <= 0.5
-        and np.all(np.linalg.norm(ends[2] - [[-40, 41, 19], [36, 76, 15]], axis=1) <= 3)
+        and np.all(np.linalg.norm(ends[2] - apex, axis=1) <= 3)
     )
 
 
@@ -618,13 +637,17 @@ def rejected(bank, src, dest):
             )
             pop = (b > 8) & (b - a > 3)
             if (
-                bank.startswith("Guard A")
+                bank.startswith(("Guard A", "Guard B"))
                 and name == "ParryingLowSword"
                 and count == 7
                 and pop[1]
                 and b[1] <= 11.5
                 and "Pole" in equipment
-                and vault_takeoff(pelvis[other], tuple(x[other] for x in equipment["Pole"]))
+                and vault_takeoff(
+                    pelvis[other],
+                    tuple(x[other] for x in equipment["Pole"]),
+                    bank.rstrip("0123456789"),
+                )
             ):
                 pop[1] = False
             if pop.any():

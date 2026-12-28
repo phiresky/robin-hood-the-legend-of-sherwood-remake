@@ -117,12 +117,12 @@ def failures(inputs, path):
     return bad
 
 
-def checked_fit(src, out, root, fit):
+def checked_fit(src, out, root, fit, *, bank=BANK):
     """Publish a fitted bank only after every uniform passes the audit."""
     dest = out / src.name
-    inputs = [root / "models" / f"Guard A0{i}.glb" for i in range(6)]
-    if src.stem != BANK or dest.resolve() in {p.resolve() for p in (src, *inputs)}:
-        raise ValueError("Use a Guard A00 GLB and a separate output")
+    inputs = [root / "models" / f"{bank[:-1]}{i}.glb" for i in range(6)]
+    if src.stem != bank or dest.resolve() in {p.resolve() for p in (src, *inputs)}:
+        raise ValueError(f"Use a {bank} GLB and a separate output")
     out.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out) as folder:
         trial = Path(folder) / src.name
