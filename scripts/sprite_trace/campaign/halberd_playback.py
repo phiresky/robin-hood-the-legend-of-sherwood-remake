@@ -1,4 +1,4 @@
-"""Keep closed hands on Guard A's halberd between native poses in GLB viewers.
+"""Keep closed hands on guard polearms between native poses in GLB viewers.
 
 The native bank remains the sprite source. This separate export fits the pole
 translation and six arm rotations at intermediate times. Every source sample
@@ -185,8 +185,8 @@ def export(src, dst, steps):
     if "playbackSubdivisions" in (a.a.asset.extras or {}) or any(
         s + "Curl1" not in a.names for s in SIDES
     ):
-        raise ValueError("Expected the native Guard A finger rig")
-    px = prop_scale(a, "Guard A00")
+        raise ValueError("Expected a native guard finger rig")
+    px = prop_scale(a, src.stem.rstrip("0") + "00")
     binary = bytearray(a.data)
     clips, groups = collect(a, px, steps, 0.34)
     if groups:
@@ -221,7 +221,7 @@ def export(src, dst, steps):
 def check(src, dst, samples=8):
     a, _ = subset(src, ("",))
     b, _ = subset(dst, ("",))
-    px = prop_scale(a, "Guard A00")
+    px = prop_scale(a, src.stem.rstrip("0") + "00")
     report = []
     for c, other in zip(a.a.animations, b.a.animations, strict=True):
         if c.name != other.name or c.extras != other.extras:
@@ -268,21 +268,22 @@ def run(src, dst, steps):
     if (
         src.resolve() == dst.resolve()
         or steps < 2
-        or src.stem not in ("Guard A00", "Guard A")
+        or src.stem not in ("Guard A00", "Guard A", "Guard B00", "Guard B")
     ):
         raise ValueError(
-            "Use a native Guard A rig, separate output file and at least two subdivisions"
+            "Use a native guard rig, separate output file and at least two subdivisions"
         )
     dst.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=dst.parent) as temp:
         path = Path(temp) / dst.name
         export(src, path, steps)
         report = check(src, path)
+        lower, upper = (-24, 23.5) if src.stem.startswith("Guard B") else (-33, 16)
         if (
             not report
             or max(report)[0] > 1
-            or min(r[-2] for r in report) < -33
-            or max(r[-1] for r in report) > 16
+            or min(r[-2] for r in report) < lower
+            or max(r[-1] for r in report) > upper
         ):
             raise ValueError(
                 f"Unstable hand contact: {sorted(report,reverse=True)[:3]}"

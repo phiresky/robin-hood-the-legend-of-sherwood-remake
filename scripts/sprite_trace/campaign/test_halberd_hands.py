@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from halberd_hands import frame, grip_center, weights
+from halberd_hands import contacts, frame, grip_center, weights
 
 
 class FingerTests(unittest.TestCase):
@@ -26,3 +26,19 @@ class FingerTests(unittest.TestCase):
         flip = np.diag([-1, 1, 1])
         np.testing.assert_allclose(frame("Left"), flip @ frame("Right") @ flip)
         np.testing.assert_allclose(grip_center("Left"), flip @ grip_center("Right"))
+
+    def test_primary_grip_changes_with_weapon(self):
+        points = np.array([[0, 1, 0], [9, 0, 0], [0, 2, 0], [0, 0, 0]])
+        origin = np.zeros_like(points)
+        axes = np.tile([0, 1, 0], (4, 1))
+        axes[3] = 0
+        spans = {
+            "ClimbingLadderUp": slice(0, 1),
+            "FallingInHole": slice(1, 2),
+            "WriggleUnderNet": slice(2, 4),
+        }
+        for spear in (False, True):
+            for side in ("Right", "Left"):
+                main = (side == "Left") == spear
+                held = contacts(points, origin, axes, spans, side, spear)
+                np.testing.assert_array_equal(held, [main, True, main, False])

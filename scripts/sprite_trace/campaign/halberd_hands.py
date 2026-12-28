@@ -1,6 +1,6 @@
-"""Articulate Guard A's finger chains and fit both hands over the native timeline.
+"""Articulate both guards' finger chains and fit both hands over the native timeline.
 
-Run in output/cast with the Guard A00 master after guard_strafe. The optional
+Run in output/cast with a Guard A00 or Guard B00 master after guard_strafe. The optional
 uniform texture pass can precede this step. This solver uses CPU PyTorch for
 derivatives and the spatial renderer to refit the five-frame fall.
 """
@@ -36,6 +36,7 @@ def fit_fall(src, dst, gpu):
             raise ValueError("Unexpected fall duration")
         # Ground clearance and stride from dark boot pixels across all views.
         px = dims[2]
+        spear = bank == "Guard B00"
         targets = [
             ([-4, 7, 5], [4, 2, -9]),
             ([-5, 4, 13], [4, 2, -6]),
@@ -44,6 +45,14 @@ def fit_fall(src, dst, gpu):
             ([-6, 0, 7], [6, 1, -1]),
         ]
 
+        if spear:
+            targets[1:4] = [
+                ([-5, 4, 13], [4, 2, -7]),
+                ([-6, 1, 13], [4, 4, -5]),
+                ([-6, 0, 9], [4, 2, -3]),
+            ]
+        offsets = (-5, 13) if spear else (7, -15)
+
         def plant():
             for k, p in enumerate(targets):
                 for side, xyz in zip(["Right", "Left"], p):
@@ -51,7 +60,7 @@ def fit_fall(src, dst, gpu):
 
         def pose():
             for k in range(5):
-                grip(a, tr, k, dims, 7, -15)
+                grip(a, tr, k, dims, *offsets)
                 for _ in range(4):
                     tighten(a, tr, k, px)
 
@@ -83,25 +92,29 @@ SIDES = ("Right", "Left")
 BENDS = [(3.25, 67), (5.05, 70), (6.30, 55)]
 
 
-def weights(local, f):
+SPEAR_BENDS = [(3.05, 67), (4.75, 70), (5.95, 55)]
+
+
+def weights(local, f, bends=BENDS):
     x, y, z = local.T
     # Bend the four fingers together. Leave the thumb on the opposite
     # side of the haft and feather its boundary with the palm.
     thumb = np.clip((x * f - 0.05) * 2.5, 0, 1) * np.clip((z - 1.6) * 2, 0, 1)
     bend = np.column_stack(
-        [np.clip(-y - start + 0.50, 0, 1) * (1 - thumb) for start, _ in BENDS]
+        [np.clip(-y - start + 0.50, 0, 1) * (1 - thumb) for start, _ in bends]
     )
     return -np.diff(
         np.column_stack([np.ones(len(local)), bend, np.zeros(len(local))]), axis=1
     )
 
 
-def grip_center(side):
+def grip_center(side, spear=False):
     f = 1 if side == "Right" else -1
-    return frame(side) @ np.array([0.32 * f, -3.20, 0.95])
+    return frame(side) @ np.array([0.32 * f, -3.00 if spear else -3.20, 0.95])
 
 
-def rig(a, doc, data, bind, px):
+def rig(a, doc, data, bind, px, spear):
+    layout = SPEAR_BENDS if spear else BENDS
     if any(side + "Grasp" in a.names for side in SIDES):
         raise ValueError("This rig already has grip markers")
     skin = doc["skins"][0]
@@ -123,13 +136,13 @@ def rig(a, doc, data, bind, px):
         nodes.append(
             {
                 "name": side + "Grasp",
-                "translation": (matrix @ grip_center(side)).tolist(),
+                "translation": (matrix @ grip_center(side, spear)).tolist(),
             }
         )
         parent = h
         prev = wrist
         bends = []
-        for i, (start, angle) in enumerate(BENDS):
+        for i, (start, angle) in enumerate(layout):
             pivot = wrist + frame(side) @ np.array([-0.95 * f, -start, 0]) / px
             child = len(nodes)
             nodes[parent].setdefault("children", []).append(child)
@@ -148,7 +161,7 @@ def rig(a, doc, data, bind, px):
             parent, prev = child, pivot
         joints[side] = bends
         idx = np.where((w * (j == n)).sum(1) > 0)[0]
-        prob = weights(local[idx], f)
+        prob = weights(local[idx], f, layout)
         for k, channels in zip(idx, prob):
             if channels[0] == 1:
                 continue
@@ -206,7 +219,30 @@ def batch(src, doc):
     return world, spans, np.array(edge).T
 
 
-def solve_arm(a, world, spans, edges, bind, px, side):
+def contacts(P, O, D, spans, side, spear):
+    gap = np.linalg.norm(np.cross(P - O, D), axis=1)
+    # Proximity alone confuses the free hand with the gripping hand on
+    # ladders and can pick up the blade after a weapon has been dropped.
+    held = (gap < 2.65) & np.any(D, axis=1)
+    for name, span in spans.items():
+        if name.startswith("ClimbingLadder") or name == "WriggleUnderNet":
+            held[span] = side == ("Left" if spear else "Right")
+        if name == "FallingInHole":
+            held[span] = True
+        if name in ("DyingUpright", "DyingSword") and side == (
+            "Right" if spear else "Left"
+        ):
+            held[span.start + 5 : span.stop] = False
+        if (
+            "ClimbingLadder" in name
+            and side == ("Right" if spear else "Left")
+            and name.startswith("Transition")
+        ):
+            held[span] &= ((P[span] - O[span]) * D[span]).sum(1) < 19
+    return held & np.any(D, axis=1)
+
+
+def solve_arm(a, world, spans, edges, bind, px, side, spear):
     arm, elbow, hand = [a.names[side + k] for k in ("Arm", "ForeArm", "Hand")]
     pole = world[:, a.names["Pole"]]
     U, E, W = [world[:, j, :3, 3] * px for j in (arm, elbow, hand)]
@@ -217,25 +253,7 @@ def solve_arm(a, world, spans, edges, bind, px, side):
     D = normal(pole[:, :3, 1])
     O = pole[:, :3, 3] * px
     P = W + normal(W - E) * 1.8
-    gap = np.linalg.norm(np.cross(P - O, D), axis=1)
-    # Proximity alone confuses the free hand with the gripping hand on
-    # ladders and can pick up the blade after a weapon has been dropped.
-    held = (gap < 2.65) & np.any(D, axis=1)
-    for name, span in spans.items():
-        if name.startswith("ClimbingLadder"):
-            held[span] = side == "Right"
-        if name == "WriggleUnderNet":
-            held[span] = side == "Right"
-        if name == "FallingInHole":
-            held[span] = True
-        if name in ("DyingUpright", "DyingSword") and side == "Left":
-            held[span.start + 5 : span.stop] = False
-        if (
-            "ClimbingLadder" in name
-            and side == "Left"
-            and name.startswith("Transition")
-        ):
-            held[span] &= ((P[span] - O[span]) * D[span]).sum(1) < 19
+    held = contacts(P, O, D, spans, side, spear)
     ids = np.flatnonzero(held)
     # Corrections multiply on the right of each local joint rotation.
     J = world[:, [arm, elbow, hand], :3, :3]
@@ -245,13 +263,18 @@ def solve_arm(a, world, spans, edges, bind, px, side):
     local = R.copy()
     local[:, 1:] = R[:, :-1].transpose(0, 1, 3, 2) @ R[:, 1:]
     hand_base = np.linalg.inv(bind[hand, :3, :3])
-    palm = hand_base @ grip_center(side)
+    palm = hand_base @ grip_center(side, spear)
     along = hand_base @ frame(side)[:, 2]
     targets = O + D * np.sum((P - O) * D, axis=1, keepdims=True)
     fall = spans["FallingInHole"]
     targets[fall] = O[fall] + D[fall] * (7 if side == "Right" else -11.5)
+    if spear:
+        targets[fall] = O[fall] + D[fall] * (-5 if side == "Right" else 13)
     relax = np.ones((len(E), 1))
     relax[fall] = 0.13
+    if spear:
+        # Keep the adjacent hand clear of the lodged arrow during extraction.
+        relax[spans["ExtractingArrowUpright"].start + 2] = 8
     relax = torch.from_numpy(relax)
 
     def tensor(x):
@@ -285,6 +308,10 @@ def solve_arm(a, world, spans, edges, bind, px, side):
 
     before = speeds(local0).clamp(min=2.7)
 
+    if spear:
+        before = before.clamp(max=7)
+    lower, upper = (-23, 22.8) if spear else (-32, 15.5)
+
     def loss(x, contact):
         delta = torch.tensor(x.reshape(-1, 3, 4), requires_grad=True)
         q = torch.zeros((*r.shape[:2], 4), dtype=delta.dtype)
@@ -314,7 +341,7 @@ def solve_arm(a, world, spans, edges, bind, px, side):
         )
         axial = ((w + (h @ center[:, :, None]).squeeze(-1) - tensor(O)) * dirs).sum(1)
         cost += contact * (
-            sq(torch.relu(axial[ids] - 15.5)) + sq(torch.relu(-32 - axial[ids]))
+            sq(torch.relu(axial[ids] - upper)) + sq(torch.relu(lower - axial[ids]))
         ) + 12 * sq(slide[fall])
         cost += (
             0.42 * sq((w - w0) * relax)
@@ -323,8 +350,8 @@ def solve_arm(a, world, spans, edges, bind, px, side):
         )
         cost += 0.75 * sq(T[A] - T[B]) + 0.18 * sq(T - torch.eye(3))
         cost += 0.25 * sq(((w - w0)[A] - (w - w0)[B]) * relax[A])
-        cost += 32 * sq(torch.relu(speeds(local0 @ T) - before))
-        cost += 12 * sq(torch.relu(travel(w) - limit))
+        cost += (70 if spear else 32) * sq(torch.relu(speeds(local0 @ T) - before))
+        cost += (85 if spear else 12) * sq(torch.relu(travel(w) - limit))
         cost += 2200 * sq(torch.relu(0.984 - ((h @ axis) * dirs).sum(1)[ids]))
         cost.backward()
         return cost.item(), delta.grad.numpy().ravel()
@@ -357,9 +384,10 @@ def articulate(src, dst):
     px = prop_scale(a, src.stem)
     world, spans, edges = batch(src, doc)
     data = bytearray(a.data)
-    joints = rig(a, doc, data, bind, px)
+    spear = src.stem == "Guard B00"
+    joints = rig(a, doc, data, bind, px, spear)
     for side in SIDES:
-        held, T = solve_arm(a, world, spans, edges, bind, px, side)
+        held, T = solve_arm(a, world, spans, edges, bind, px, side, spear)
         for c in doc["animations"]:
             name = c["name"]
             span = spans[name]
@@ -386,8 +414,10 @@ def articulate(src, dst):
 
 def run(src, out):
     dst = out / src.name
-    if src.stem != "Guard A00" or src.resolve() == dst.resolve():
-        raise ValueError("Use the Guard A00 master and a separate output directory")
+    if src.stem not in ("Guard A00", "Guard B00") or src.resolve() == dst.resolve():
+        raise ValueError(
+            "Use a Guard A00 or Guard B00 master and a separate output directory"
+        )
     out.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=out) as folder:
         fall = Path(folder) / src.name
