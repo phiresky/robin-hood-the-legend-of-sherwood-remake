@@ -11,8 +11,30 @@ from pixel_guard import _contact, town_reference, town_sheathed
 from town_climb import CRENEL, DESCENT, constrain, limit
 from town_contacts import REST, contacts, limb_offset
 from town_execution import aim
+from town_jump import join_arm
 from town_outline import basis, bounded, lined, sleeve
 from town_playback import fold_tracks, held_intervals
+
+
+class VerticalJump(unittest.TestCase):
+    def test_correct_half_turn_without_moving_wrist(self):
+        names = ["RightShoulder", "RightArm", "RightForeArm", "RightHand", "Hips"]
+        a = SimpleNamespace(names={name: i for i, name in enumerate(names)})
+        M = np.tile(np.eye(4), (5, 1, 1))
+        M[:4, 1, 3] = [0, 2, 6, 9]
+        tr = {(n, "rotation"): np.array([[0.0, 0.0, 0.0, 1.0]]) for n in names}
+        ref = {k: v.copy() for k, v in tr.items()}
+        ref["RightArm", "rotation"][0] = Rotation.from_euler("y", 3.1).as_quat()
+        join_arm(a, tr, ref, 0, M, M, 4, (1.0, 1.0), 1.0, "Right")
+        self.assertGreater(
+            Rotation.from_quat(tr["RightArm", "rotation"][0]).magnitude(), 1.4
+        )
+        for name in names:
+            np.testing.assert_allclose(
+                Rotation.from_quat(tr[name, "rotation"][0]).apply([0, 1, 0]),
+                [0, 1, 0],
+                atol=1e-5,
+            )
 
 
 class ExecutionArc(unittest.TestCase):
