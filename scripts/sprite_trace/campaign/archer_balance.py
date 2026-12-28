@@ -13,7 +13,7 @@ from batches import height, reference_height
 from carryfit import subset
 from guard_bank import solve
 from pixel_pose import COUNT, _attachments, _linearize, _surface, _world, sample
-from repair_cast import refit, tracks_for
+from repair_cast import refit, tracks_for, validate
 from sequence_fit import masks
 from shield_fit import rotation_gradient
 from spatial_splat import Renderer
@@ -214,6 +214,14 @@ def balance(src, dst):
             native(b, c, a, tr, orig)
         if c.name in quiver:
             tr.update({k: v for k, v in q.items() if k[0] == "Quiver"})
+
+        # Reproduce the normalized rotations of the individually screened
+        # clips before merging. Tiny differences here affect the hand solve.
+        for key, values in tr.items():
+            if key[1] == "rotation" and not np.array_equal(values, orig[key]):
+                tr[key] = validate(
+                    values, key[1], len(c.extras["frames"]), c.extras["loop"]
+                )
 
     try:
         refit(src, dst, only=quiver | MOBILE | UPPER | FREE, hook=step)
