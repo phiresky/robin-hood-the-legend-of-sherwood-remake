@@ -77,6 +77,15 @@ def _snapshot(path, bank):
         contact = palms
         if name == "Crossbow" and "RightGrasp" in names and "LeftGrasp" in names:
             contact = xyz[:, [names["RightGrasp"], names["LeftGrasp"]]]
+        if name == "Pole" and "RightCurl1" in names and "LeftCurl1" in names:
+            # The grip center only describes a closed hand. On release the
+            # wrist-to-palm estimate still tracks the extended hand.
+            contact = palms.copy()
+            for column, side in enumerate(("Right", "Left")):
+                joint = world[:, names[side + "Curl1"], :3, :3]
+                hand = world[:, names[side + "Hand"], :3, :3]
+                closed = np.trace(np.linalg.solve(hand, joint), axis1=1, axis2=2) < 2.8
+                contact[closed, column] = xyz[closed, names[side + "Grasp"]]
         lo, hi = points[:, 3:4], points[:, 4:5]
         shaft = hi - lo
         along = np.sum((contact - lo) * shaft, axis=2, keepdims=True) / np.maximum(
