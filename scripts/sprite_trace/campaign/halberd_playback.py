@@ -60,7 +60,11 @@ def collect(a, px, steps, tol):
                 continue
             selected[k] = len(groups)
             groups.append((w[chunk], both))
-        if selected or ("Ale bottle", "translation") in dense:
+        if (
+            selected
+            or ("Ale bottle", "translation") in dense
+            or pull_distances(a, c, tr, px) is not None
+        ):
             by_clip[c.name] = (dense, selected)
     return by_clip, groups
 
@@ -192,6 +196,40 @@ def bottle_hand(src):
     return "LeftGrasp" if src.stem.startswith("Guard A") else "RightGrasp"
 
 
+def arrow_gap(tr, palm, span):
+    axis = Rotation.from_quat(tr["ExtractionArrow", "rotation"][span]).as_matrix()[
+        :, :, 1
+    ]
+    delta = tr["ExtractionArrow", "translation"][span] - palm[span]
+    dist = (axis * delta).sum(1)
+    length = tr["ExtractionArrow", "scale"][span, 1] * 0.54
+    error = np.linalg.norm(delta - axis * np.clip(dist, 0, length)[:, None], axis=1)
+    return error, dist, axis
+
+
+def pull_distances(a, c, tr, px):
+    if (
+        c.name != "ExtractingArrowSword"
+        or ("ExtractionArrow", "translation") not in tr
+        or len(c.extras["frames"]) != 8
+    ):
+        return None
+    palm = world_matrices(a, tr)[:, a.names["LeftGrasp"], :3, 3]
+    error, dist, _ = arrow_gap(tr, palm, slice(3, 6))
+    # Older banks use a wrist target instead of a grasp-center track.
+    if error.max() * px < 0.01 and np.allclose(dist[1:] * px, 8, atol=0.01):
+        return dist
+    return None
+
+
+def follow_arrow(a, dense, steps, dist):
+    span = slice(3 * steps, 5 * steps + 1)
+    palm = world_matrices(a, dense)[:, a.names["LeftGrasp"], :3, 3]
+    _, _, axis = arrow_gap(dense, palm, span)
+    along = np.interp(np.arange(2 * steps + 1), np.arange(3) * steps, dist)
+    dense["ExtractionArrow", "translation"][span] = palm[span] + axis * along[:, None]
+
+
 def export(src, dst, steps):
     a, d = subset(src, ("",))
     if "playbackSubdivisions" in (a.a.asset.extras or {}) or any(
@@ -209,6 +247,9 @@ def export(src, dst, steps):
         dense, selected = clips[c.name]
         n = len(c.extras["frames"])
         knots = set(selected)
+        pull = pull_distances(a, c, tracks_for(a, c), px)
+        if pull is not None:
+            knots.update((3, 4))
         if ("Ale bottle", "translation") in dense:
             knots.update(range(n))
         idx = np.array(
@@ -235,6 +276,8 @@ def export(src, dst, steps):
             if src.stem.startswith("Guard B"):
                 reach_under(a, dense, steps)
             follow_bottle(a, dense, bottle_hand(src))
+        if pull is not None:
+            follow_arrow(a, dense, steps, pull)
         write_samples(a, d, binary, c, doc, dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
@@ -246,6 +289,11 @@ def check(src, dst, samples=8):
     px = prop_scale(a, src.stem.rstrip("0") + "00")
     report = []
     for c, orig, idx, tr, w in checked_samples(a, b, px, samples):
+        if pull_distances(a, c, orig, px) is not None:
+            span = slice(idx[3] * samples, idx[5] * samples + 1)
+            error, _, _ = arrow_gap(tr, w[:, b.names["LeftGrasp"], :3, 3], span)
+            if error.max() * px > 0.3:
+                raise ValueError("Arrow slid out of the left hand")
         if c.name == "DrinkingAle" and "Ale bottle" in b.names:
             check_bottle(b, c, idx, tr, w, samples, px, bottle_hand(src))
         if not any((s + "Curl1", "rotation") in orig for s in SIDES):

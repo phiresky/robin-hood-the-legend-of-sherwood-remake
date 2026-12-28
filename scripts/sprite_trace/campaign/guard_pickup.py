@@ -13,13 +13,15 @@ from spatial_splat import Renderer
 from stock_swing import grip
 
 
-def relax(v):
+def relax(v, count=10, threshold=38):
     """Spread large turns over adjacent keys before restoring both grips."""
-    r = R.from_quat(v[:10])
+    r = R.from_quat(v[:count])
     d = (r[:-1].inv() * r[1:]).as_rotvec()
-    f = np.maximum(0, 1 - np.radians(38) / np.maximum(np.linalg.norm(d, axis=1), 0.01))
+    f = np.maximum(
+        0, 1 - np.radians(threshold) / np.maximum(np.linalg.norm(d, axis=1), 0.01)
+    )
     turn = d * f[:, None] * 0.32
-    v[:10] = (
+    v[:count] = (
         r * R.from_rotvec(np.vstack([turn, [0, 0, 0]]) - np.vstack([[0, 0, 0], turn]))
     ).as_quat()
 

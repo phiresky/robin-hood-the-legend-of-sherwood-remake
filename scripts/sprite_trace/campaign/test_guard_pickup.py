@@ -8,7 +8,7 @@ from scipy.spatial.transform import Rotation
 from guard_idle import apply_pose
 from guard_pickup import relax
 from guard_reach import seed
-from halberd_playback import bottle_hand
+from halberd_playback import arrow_gap, bottle_hand, follow_arrow
 from pixel_guard import GROUND_REACH, spear_reach
 from stock_playback import check_bottle
 
@@ -78,6 +78,29 @@ class PickupTests(unittest.TestCase):
         np.testing.assert_array_equal(
             tr[left], np.tile([0, 0, 0, 1], (len(path) + 1, 1))
         )
+
+    def test_arrow_follows_a_moving_palm_between_keys(self):
+        from unittest.mock import patch
+
+        actor = SimpleNamespace(names={"LeftGrasp": 0})
+        world = np.zeros((17, 1, 4, 4))
+        palm = world[:, 0, :3, 3]
+        palm[:, 0] = np.linspace(0, 0.5, len(palm)) ** 2
+        tr = {
+            ("ExtractionArrow", "translation"): np.zeros_like(palm),
+            ("ExtractionArrow", "rotation"): Rotation.from_euler(
+                "x", np.linspace(0, 90, len(palm))[:, None], degrees=True
+            ).as_quat(),
+            ("ExtractionArrow", "scale"): np.ones_like(palm),
+        }
+        with patch("halberd_playback.world_matrices", return_value=world):
+            follow_arrow(actor, tr, 2, np.array([0.25, 0.3, 0.3]))
+        error, dist, _ = arrow_gap(tr, palm, slice(6, 11))
+        np.testing.assert_allclose(error, 0, atol=1e-8)
+        np.testing.assert_allclose(dist, [0.25, 0.275, 0.3, 0.3, 0.3])
+        np.testing.assert_array_equal(tr["ExtractionArrow", "translation"][[5, 11]], 0)
+        tr["ExtractionArrow", "scale"][8] = 0
+        self.assertAlmostEqual(arrow_gap(tr, palm, slice(8, 9))[0][0], 0.3)
 
     def test_idle_only_resets_unused_fingers(self):
         finger = ("LeftCurl1", "rotation")
