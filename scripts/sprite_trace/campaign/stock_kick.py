@@ -58,7 +58,7 @@ def close_grip(action, i, side, gap):
     )
 
 
-def tighten(bank, c, a, tr, orig):
+def tighten(bank, c, a, tr, orig, *, both_held=False):
     if ("Crossbow", "rotation") not in tr:
         return
     px = prop_scale(a, bank)
@@ -69,7 +69,10 @@ def tighten(bank, c, a, tr, orig):
         gaps = distance(grasp(a, w, tr, i, px))
         R = axes(tr, i)
         for j, side in enumerate(("Right", "Left")):
-            if not close_grip(c.name, i, side, gaps[j]):
+            needed = (
+                gaps[j] > 0.85 if both_held else close_grip(c.name, i, side, gaps[j])
+            )
+            if not needed:
                 continue
             for joint, parent, amount in [
                 ("ForeArm", "Arm", 0.65),

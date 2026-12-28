@@ -12,6 +12,16 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_stair_support_tracks_motion_and_releases_at_push_off(self):
+        from stock_stride import support
+
+        for advance, side in itertools.product((3, 4), (0, 1)):
+            path = np.array([support(k, side, (1, 0, 2), advance) for k in range(12)])
+            np.testing.assert_allclose(np.diff(path[6:11, 2]), -advance)
+            np.testing.assert_allclose(path[6:11, 0], (-3.65, 3.65)[side])
+            self.assertTrue((path[6:11, 1] < 1).all())
+            self.assertTrue((path[[5, 11], 1] > 2).all())
+
     def test_side_steps_alternate_support_without_sliding(self):
         from stock_stance import LEFT, RIGHT, support
         from scripts.sprite_trace.campaign.temporal_audit import travel
