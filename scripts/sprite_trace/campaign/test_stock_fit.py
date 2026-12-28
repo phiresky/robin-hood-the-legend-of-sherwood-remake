@@ -12,6 +12,47 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_slide_preserves_attachments_and_contacts(self):
+        from stock_seat import PARTS, seat
+
+        tr = {
+            ("Crossbow", "rotation"): Rotation.from_euler(
+                "y", 90, degrees=True
+            ).as_quat()[None]
+        }
+        for i, part in enumerate(PARTS):
+            tr[part, "scale"] = np.full((1, 3), float(i != 3))
+            tr[part, "translation"] = np.full((1, 3), float(i))
+        local = np.array([[0, 0, -7], [0, 0, 1]])
+        seat(tr, 0, 2, local, 4)
+        for i, part in enumerate(PARTS):
+            np.testing.assert_allclose(
+                tr[part, "translation"][0], [i - 2 if i != 3 else i, i, i], atol=1e-10
+            )
+        for z in (7, -10):
+            local[1, 2] = z
+            with self.assertRaisesRegex(ValueError, "Unsafe grip"):
+                seat(tr, 0, 2, local, 4)
+
+    def test_finish_preserves_nocks_and_stock_and_rejects_reapplication(self):
+        from stock_finish import shape
+
+        meshes = crossbow()
+        v = np.vstack([m.vertices for m, _ in meshes])
+        colors = np.vstack([np.tile(c, (len(m.vertices), 1)) for m, c in meshes])
+        out, rgb = shape(v, colors)
+        np.testing.assert_array_equal(out[:24], v[:24])
+        for sl, scale in ((slice(24, 420), 0.8), (slice(464, 530), 1.75)):
+            before, after = [data[sl].reshape(-1, 22, 3) for data in (v, out)]
+            np.testing.assert_array_equal(before[:, [0, 3]], after[:, [0, 3]])
+            np.testing.assert_allclose(
+                after[:, 1] - after[:, 0],
+                scale * (before[:, 1] - before[:, 0]),
+                atol=1e-7,
+            )
+        with self.assertRaises(ValueError):
+            shape(out, rgb)
+
     def test_swing_pairs_keep_common_poses_and_support(self):
         from stock_swing import RR, RL, SOURCES, STEPS
 

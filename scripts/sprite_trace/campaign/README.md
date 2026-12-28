@@ -419,3 +419,30 @@ Pixels on either silhouette boundary contribute 18% of the usual weight.
 Check changes in brightness and contrast in the enlarged sprites, especially
 the thin stock and sleeves. Recheck hand intersections and export playback
 from the new packed GLB after any geometry change.
+
+### Crossbow grip and visibility
+
+Run this pass once on the refined uniforms. It keeps both arms fixed and
+slides the weapon, live strings and bolt together along the stock. Each
+action uses one offset for its entire duration, including the loop seam.
+The offset table comes from testing zero through four native pixels on the
+even headings and checking the odd headings separately. The grip check
+rejects changes to which palms hold the stock. For a different rig, repeat
+the sweep and inspect the hand positions before using these values.
+
+```sh
+base="$work/refined"
+python "$tools/stock_seat.py" "$base/Crossbowman00/Crossbowman00.glb" "$work/seated"
+python "$tools/uniform_review.py" "$work/seated/Crossbowman00.glb" \
+    "$work/finished" --texture-source "$base" --finish-stock \
+    --jobs 3 --paired --shared-camera
+python "$tools/stock_playback.py" "$work/finished/Crossbowman.glb" \
+    "$work/finished-playback/Crossbowman.glb"
+```
+
+Apply the vertex colors after transferring each uniform so the material
+compatibility check still compares the same equipment. The finish changes
+the limb and stirrup radii around their existing centerlines. Inspect the
+stirrup in side views and the string tips during loading. Compare the
+paired lift and drop scores separately because the carrier obscures some
+of these pixels.

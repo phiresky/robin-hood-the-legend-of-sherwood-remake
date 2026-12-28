@@ -61,7 +61,14 @@ def run(args):
             if opt.retexture:
                 fit_texture(previous, trial, opt)
                 previous = trial
-            uniform(src, previous, dest)
+            if opt.finish_stock:
+                from stock_finish import finish
+
+                equipped = Path(temp) / "equipment" / donor.name
+                uniform(src, previous, equipped)
+                finish(equipped, dest)
+            else:
+                uniform(src, previous, dest)
         elif donor.name == src.name:
             copyfile(src, trial)
         else:
@@ -139,6 +146,11 @@ if __name__ == "__main__":
     )
     p.add_argument("--paired", action="store_true", help="Depth-test lifts and drops")
     p.add_argument(
+        "--finish-stock",
+        action="store_true",
+        help="Apply crossbow geometry and vertex colors after transferring each uniform",
+    )
+    p.add_argument(
         "--halberd",
         action="store_true",
         help="Match Guard A donors to the revised halberd mesh",
@@ -174,6 +186,8 @@ if __name__ == "__main__":
     if a.meal and not a.halberd:
         p.error("--meal requires --halberd")
     family = a.src.stem.rstrip("0123456789")
+    if a.finish_stock and (family != "Crossbowman" or not a.texture_source):
+        p.error("--finish-stock requires a Crossbowman master and --texture-source")
     if a.halberd and family != "Guard A":
         p.error("--halberd requires a Guard A master")
     others = sorted((a.root / "models").glob(family + "[0-9][0-9].glb"))
