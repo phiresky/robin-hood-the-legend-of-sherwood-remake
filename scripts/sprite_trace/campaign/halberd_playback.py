@@ -1,4 +1,4 @@
-"""Keep closed hands on guard polearms between native poses in GLB viewers.
+"""Keep closed hands on guard polearms and greatswords between native poses in GLB viewers.
 
 The native bank remains the sprite source. This separate export fits the pole
 translation and six arm rotations at intermediate times. Every source sample
@@ -27,7 +27,12 @@ from stock_playback import (
 )
 
 
+def weapon(a):
+    return "Pole" if "Pole" in a.names else "Sword"
+
+
 def collect(a, px, steps, tol):
+    prop = weapon(a)
     by_clip = {}
     groups = []
     for c in a.a.animations:
@@ -36,8 +41,8 @@ def collect(a, px, steps, tol):
             continue
         dense = sample_tracks(a, c, tr, steps)
         w = world_matrices(a, dense)
-        o = w[:, a.names["Pole"], :3, 3]
-        d = Rotation.from_quat(dense["Pole", "rotation"]).as_matrix()[:, :, 1]
+        o = w[:, a.names[prop], :3, 3]
+        d = Rotation.from_quat(dense[prop, "rotation"]).as_matrix()[:, :, 1]
         g = w[:, [a.names[s + "Grasp"] for s in SIDES]][:, :, :3, 3]
         gap = np.linalg.norm(np.cross(g - o[:, None], d[:, None]), axis=2) * px
         enabled = np.stack(
@@ -51,6 +56,9 @@ def collect(a, px, steps, tol):
             ],
             1,
         )
+        # A closed left fist holds the arrow through the extraction.
+        if prop == "Sword" and c.name.startswith("ExtractingArrow"):
+            enabled[5:9, 1] = False
         selected = {}
         for k, both in enumerate(enabled[:-1] & enabled[1:]):
             if not both.any():
@@ -70,6 +78,7 @@ def collect(a, px, steps, tol):
 
 
 def smooth(a, px, groups):
+    prop = weapon(a)
     torch.set_num_threads(1)
     w, held = map(np.stack, zip(*groups))
     n, m = w.shape[:2]
@@ -85,8 +94,8 @@ def smooth(a, px, groups):
         R = w[:, :, a.names[name], :3, :3]
         return R / np.linalg.norm(R, axis=-2, keepdims=True)
 
-    origin = xyz("Pole")
-    axis = basis("Pole")[..., 1]
+    origin = xyz(prop)
+    axis = basis(prop)[..., 1]
     limbs = []
     for j, s in enumerate(SIDES):
         mask = np.flatnonzero(held[:, j])
@@ -142,7 +151,7 @@ def smooth(a, px, groups):
             slide = (diff * dirs[mask]).sum(-1, keepdim=True)
             cost += (
                 contact * sq(diff - slide * dirs[mask])
-                + 1.25 * sq(slide)
+                + (contact if prop == "Sword" else 1.25) * sq(slide)
                 + 7 * sq(h @ width - dirs[mask])
             )
         cost.backward()
@@ -208,6 +217,12 @@ def arrow_gap(tr, palm, span):
 
 
 def pull_distances(a, c, tr, px):
+    if weapon(a) == "Sword" and c.name.startswith("ExtractingArrow"):
+        palm = world_matrices(a, tr)[:, a.names["LeftGrasp"], :3, 3]
+        error, dist, _ = arrow_gap(tr, palm, slice(5, 9))
+        if error.max() * px >= 0.05:
+            raise ValueError(f"{c.name}: missed arrow at a native pose")
+        return dist
     if (
         c.name != "ExtractingArrowSword"
         or ("ExtractionArrow", "translation") not in tr
@@ -222,12 +237,35 @@ def pull_distances(a, c, tr, px):
     return None
 
 
-def follow_arrow(a, dense, steps, dist):
-    span = slice(3 * steps, 5 * steps + 1)
+def follow_arrow(a, dense, steps, dist, *, start=3):
+    stop = start + len(dist) - 1
+    span = slice(start * steps, stop * steps + 1)
     palm = world_matrices(a, dense)[:, a.names["LeftGrasp"], :3, 3]
     _, _, axis = arrow_gap(dense, palm, span)
-    along = np.interp(np.arange(2 * steps + 1), np.arange(3) * steps, dist)
+    along = np.interp(
+        np.arange((stop - start) * steps + 1), np.arange(len(dist)) * steps, dist
+    )
     dense["ExtractionArrow", "translation"][span] = palm[span] + axis * along[:, None]
+
+
+# Native interval and shoulder-space arc in degrees. The free arm must
+# clear the holding hand on release and on the approach to a catch.
+ARCS = {
+    "StrikingStraightStrongSword": (0, [-32, 0, 0]),
+    "TransitionWaitingSwordParryingSword": (0, [-1.5, 0, 0]),
+    "StandingUpSword": (6, [-8, 0, 0]),
+    "TransitionClimbingLadderUpWaitingUprightAlerted": (5, [0, 0, 26]),
+}
+
+
+def arc(dense, name, steps):
+    k, rot = ARCS[name]
+    seq = dense["LeftArm", "rotation"][k * steps + 1 : (k + 1) * steps]
+    angle = np.sin(np.arange(1, steps) * np.pi / steps)
+    if name.startswith("TransitionClimbing"):
+        angle *= np.arange(1, steps) / steps
+    turn = Rotation.from_rotvec(angle[:, None] * np.radians(rot))
+    seq[:] = (turn * Rotation.from_quat(seq)).as_quat()
 
 
 def export(src, dst, steps):
@@ -235,10 +273,11 @@ def export(src, dst, steps):
     if "playbackSubdivisions" in (a.a.asset.extras or {}) or any(
         s + "Curl1" not in a.names for s in SIDES
     ):
-        raise ValueError("Expected a native guard finger rig")
+        raise ValueError("Expected a native finger rig")
     px = prop_scale(a, src.stem.rstrip("0") + "00")
     binary = bytearray(a.data)
-    clips, groups = collect(a, px, steps, 0.34)
+    prop = weapon(a)
+    clips, groups = collect(a, px, steps, 0.22 if prop == "Sword" else 0.34)
     if groups:
         shift, turn = smooth(a, px, groups)
     for c, doc in zip(a.a.animations, d["animations"], strict=True):
@@ -247,9 +286,11 @@ def export(src, dst, steps):
         dense, selected = clips[c.name]
         n = len(c.extras["frames"])
         knots = set(selected)
+        if prop == "Sword" and c.name in ARCS:
+            knots.add(ARCS[c.name][0])
         pull = pull_distances(a, c, tracks_for(a, c), px)
         if pull is not None:
-            knots.update((3, 4))
+            knots.update((5, 6, 7) if prop == "Sword" else (3, 4))
         if ("Ale bottle", "translation") in dense:
             knots.update(range(n))
         idx = np.array(
@@ -257,7 +298,7 @@ def export(src, dst, steps):
         )
         for k, r in selected.items():
             span = slice(k * steps + 1, (k + 1) * steps)
-            dense["Pole", "translation"][span] += shift[r]
+            dense[prop, "translation"][span] += shift[r]
             for j, side in enumerate(SIDES):
                 for b, bone in enumerate(("Arm", "ForeArm", "Hand")):
                     ar = dense[side + bone, "rotation"]
@@ -277,7 +318,9 @@ def export(src, dst, steps):
                 reach_under(a, dense, steps)
             follow_bottle(a, dense, bottle_hand(src))
         if pull is not None:
-            follow_arrow(a, dense, steps, pull)
+            follow_arrow(a, dense, steps, pull, start=5 if prop == "Sword" else 3)
+        if prop == "Sword" and c.name in ARCS:
+            arc(dense, c.name, steps)
         write_samples(a, d, binary, c, doc, dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
@@ -287,10 +330,12 @@ def check(src, dst, samples=8):
     a, _ = subset(src, ("",))
     b, _ = subset(dst, ("",))
     px = prop_scale(a, src.stem.rstrip("0") + "00")
+    prop = weapon(a)
     report = []
     for c, orig, idx, tr, w in checked_samples(a, b, px, samples):
         if pull_distances(a, c, orig, px) is not None:
-            span = slice(idx[3] * samples, idx[5] * samples + 1)
+            start, stop = (5, 8) if prop == "Sword" else (3, 5)
+            span = slice(idx[start] * samples, idx[stop] * samples + 1)
             error, _, _ = arrow_gap(tr, w[:, b.names["LeftGrasp"], :3, 3], span)
             if error.max() * px > 0.3:
                 raise ValueError("Arrow slid out of the left hand")
@@ -298,12 +343,14 @@ def check(src, dst, samples=8):
             check_bottle(b, c, idx, tr, w, samples, px, bottle_hand(src))
         if not any((s + "Curl1", "rotation") in orig for s in SIDES):
             continue
-        o = w[:, b.names["Pole"], :3, 3]
-        d = Rotation.from_quat(tr["Pole", "rotation"]).as_matrix()[:, :, 1]
+        o = w[:, b.names[prop], :3, 3]
+        d = Rotation.from_quat(tr[prop, "rotation"]).as_matrix()[:, :, 1]
         for s in SIDES:
             if (s + "Curl1", "rotation") not in orig:
                 continue
             held = Rotation.from_quat(orig[s + "Curl1", "rotation"]).magnitude() > 0.5
+            if prop == "Sword" and s == "Left" and c.name.startswith("ExtractingArrow"):
+                held[5:9] = False
             delta = (w[:, b.names[s + "Grasp"], :3, 3] - o) * px
             gap = np.linalg.norm(np.cross(delta, d), axis=1)
             axial = (delta * d).sum(1)
@@ -326,10 +373,18 @@ def run(src, dst, steps):
     if (
         src.resolve() == dst.resolve()
         or steps < 2
-        or src.stem not in ("Guard A00", "Guard A", "Guard B00", "Guard B")
+        or src.stem
+        not in (
+            "Guard A00",
+            "Guard A",
+            "Guard B00",
+            "Guard B",
+            "Soldier B00",
+            "Soldier B",
+        )
     ):
         raise ValueError(
-            "Use a native guard rig, separate output file and at least two subdivisions"
+            "Use a native guard or greatsword rig, separate output file and at least two subdivisions"
         )
     dst.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=dst.parent) as temp:
@@ -337,6 +392,8 @@ def run(src, dst, steps):
         export(src, path, steps)
         report = check(src, path)
         lower, upper = (-24, 23.5) if src.stem.startswith("Guard B") else (-33, 16)
+        if src.stem.startswith("Soldier B"):
+            lower, upper = -4, 4
         if (
             not report
             or max(report)[0] > 1

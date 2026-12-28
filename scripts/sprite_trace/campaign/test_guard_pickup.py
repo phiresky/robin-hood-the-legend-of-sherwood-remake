@@ -101,6 +101,13 @@ class PickupTests(unittest.TestCase):
         np.testing.assert_array_equal(tr["ExtractionArrow", "translation"][[5, 11]], 0)
         tr["ExtractionArrow", "scale"][8] = 0
         self.assertAlmostEqual(arrow_gap(tr, palm, slice(8, 9))[0][0], 0.3)
+        tr["ExtractionArrow", "translation"][:] = 0
+        with patch("halberd_playback.world_matrices", return_value=world):
+            follow_arrow(actor, tr, 2, np.array([0.1, 0.3, 0.3, 0.5]), start=5)
+        error, dist, _ = arrow_gap(tr, palm, slice(10, 17))
+        np.testing.assert_allclose(error, 0, atol=1e-8)
+        np.testing.assert_allclose(dist, [0.1, 0.2, 0.3, 0.3, 0.3, 0.4, 0.5])
+        np.testing.assert_array_equal(tr["ExtractionArrow", "translation"][:10], 0)
 
     def test_idle_only_resets_unused_fingers(self):
         finger = ("LeftCurl1", "rotation")

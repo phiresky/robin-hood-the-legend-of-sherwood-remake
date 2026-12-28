@@ -636,3 +636,51 @@ Check the per-clip scores against both the previous fit and the installed
 models. The hand projection uses the finger curl to distinguish a grip from
 a release. Verify playback after fitting the polearms. A good score at the
 native keys can still hide a hand separating from the shaft between keys.
+
+### Two-handed swordsmen
+
+Run from the cast directory with EGL. The three trials vary endpoint
+mobility and iteration count. Selection checks the joined clips against
+all six uniforms. The contour fit stops when a round fails validation.
+The passenger pass uses the same keys for lifting and dropping. Resolve
+the free arm before adding fingers so it can leave the sword to punch,
+swat or pull an arrow.
+
+```sh
+export SPATIAL_EGL=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+b="$work/greatsword"
+m="Soldier B00.glb"
+python "$tools/greatsword_bank.py" "$b"
+python "$tools/contour_shape.py" "$b/screened" "$b/shape" "Soldier B00" --refine-rounds 3
+python "$tools/greatsword_bank.py" "$b" --passengers
+python "$tools/greatsword_motion.py" "$b"
+python "$tools/greatsword_hands.py" "$b/motion/$m" "$b/fingers/$m"
+python "$tools/uniform_review.py" "$b/fingers/$m" "$b/base" --paired --shared-camera
+```
+
+For a fresh build, start the texture fit from the scored base. A previous
+review with the same UVs and clip layout can also supply the textures
+and scores. The measured trials used earlier pose fits as the donors.
+Keep a fixed holdout set when comparing successive passes.
+
+```sh
+previous="$b/base"
+for pass in first native; do
+  python "$tools/uniform_review.py" "$b/fingers/$m" "$b/$pass" --paired --shared-camera \
+    --retexture --interior-weighting --texture-source "$previous" --texture-scores "$previous" \
+    --hold-out WalkingUpright StandingUpSword ParryingSword StrikingStraightStrongSword \
+    ExtractingArrowUpright DrinkingAle BeingTied ParryingLowSword StrafingRightSword \
+    WaitingAlerted LookingRightAlerted FallingBackSword RunningUpright StrikingRightSword
+  previous="$b/$pass"
+done
+python "$tools/halberd_playback.py" "$b/native/Soldier B.glb" "$b/play/Soldier B.glb" --steps 12
+python "$tools/gear_gallery.py" "$b/native/Soldier B00" "$b/review" --paired --profile "Soldier B00"
+python "$tools/gear_gallery.py" "$b/native/Soldier B00" "$b/review" --compact --html "$b/review.html"
+```
+
+Inspect the blade during both contact frames of `Hitting` and the left
+hand during `ExtractingArrowUpright` and `ExtractingArrowSword`. The palm
+tracks the shaft on keys 5–8 and returns to the sword on key 9, counting
+from zero. The playback pass checks all native times and transforms,
+finger intersections and sustained grips between keys. Review each
+uniform’s `guard.json` and per-action scores separately before release.
