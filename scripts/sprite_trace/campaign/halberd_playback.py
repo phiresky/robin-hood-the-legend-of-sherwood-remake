@@ -28,7 +28,13 @@ from stock_playback import (
 
 
 def weapon(a):
+    if "Staff" in a.names:
+        return "Staff"
     return "Pole" if "Pole" in a.names else "Sword"
+
+
+def scale_bank(src):
+    return src.stem if src.stem == "RobinHood" else src.stem.rstrip("0") + "00"
 
 
 def collect(a, px, steps, tol):
@@ -151,14 +157,18 @@ def smooth(a, px, groups):
             slide = (diff * dirs[mask]).sum(-1, keepdim=True)
             cost += (
                 contact * sq(diff - slide * dirs[mask])
-                + (contact if prop == "Sword" else 1.25) * sq(slide)
-                + 7 * sq(h @ width - dirs[mask])
+                + (contact if prop in ("Sword", "Staff") else 1.25) * sq(slide)
+                + (7 + 2 * contact if prop == "Staff" else 7)
+                * sq(h @ width - dirs[mask])
             )
         cost.backward()
         return cost.item(), delta.grad.numpy().ravel()
 
     x = np.zeros(n * (m - 2) * 21)
-    for contact in (4.0, 80.0, 270.0):
+    stages = (4.0, 80.0, 270.0)
+    if prop == "Staff":
+        stages += (1800.0, 6000.0)
+    for contact in stages:
         res = minimize(
             loss,
             x,
@@ -217,6 +227,8 @@ def arrow_gap(tr, palm, span):
 
 
 def pull_distances(a, c, tr, px):
+    if weapon(a) == "Staff":
+        return None
     if weapon(a) == "Sword" and c.name.startswith("ExtractingArrow"):
         palm = world_matrices(a, tr)[:, a.names["LeftGrasp"], :3, 3]
         error, dist, _ = arrow_gap(tr, palm, slice(5, 9))
@@ -268,16 +280,17 @@ def arc(dense, name, steps):
     seq[:] = (turn * Rotation.from_quat(seq)).as_quat()
 
 
-def export(src, dst, steps):
+def export(src, dst, steps, *, correct=None):
     a, d = subset(src, ("",))
     if "playbackSubdivisions" in (a.a.asset.extras or {}) or any(
         s + "Curl1" not in a.names for s in SIDES
     ):
         raise ValueError("Expected a native finger rig")
-    px = prop_scale(a, src.stem.rstrip("0") + "00")
+    px = prop_scale(a, scale_bank(src))
     binary = bytearray(a.data)
     prop = weapon(a)
-    clips, groups = collect(a, px, steps, 0.22 if prop == "Sword" else 0.34)
+    tolerance = {"Staff": 0.001, "Sword": 0.22, "Pole": 0.34}
+    clips, groups = collect(a, px, steps, tolerance[prop])
     if groups:
         shift, turn = smooth(a, px, groups)
     for c, doc in zip(a.a.animations, d["animations"], strict=True):
@@ -321,6 +334,8 @@ def export(src, dst, steps):
             follow_arrow(a, dense, steps, pull, start=5 if prop == "Sword" else 3)
         if prop == "Sword" and c.name in ARCS:
             arc(dense, c.name, steps)
+        if correct is not None:
+            correct(a, c, dense, steps, px)
         write_samples(a, d, binary, c, doc, dense, idx, steps)
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = steps
     save(dst, d, binary)
@@ -329,7 +344,7 @@ def export(src, dst, steps):
 def check(src, dst, samples=8):
     a, _ = subset(src, ("",))
     b, _ = subset(dst, ("",))
-    px = prop_scale(a, src.stem.rstrip("0") + "00")
+    px = prop_scale(a, scale_bank(src))
     prop = weapon(a)
     report = []
     for c, orig, idx, tr, w in checked_samples(a, b, px, samples):

@@ -959,3 +959,15 @@ In the overhead block, look for a wider grip as the left hand moves
 down the shaft. Check that the left hand releases in the long jump and
 changes sides when stowing the staff. This pass targets native keys.
 Check interpolated motion separately before publishing a playback GLB.
+
+```sh
+python "$tools/forest_playback.py" "$f/staff/RobinHood.glb" "$f/native/RobinHood.glb" "$f/smooth/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/spatial_review.py" "$f/native" --bank RobinHood --whole-bank --paired
+```
+
+The playback pass separates intersecting gloves at native keys first.
+It then inserts samples between those keys for continuous staff contact
+and for free hands passing close together. Use the native output for
+sprite rendering and the smooth output for interpolation. Validation
+compares every retained key and tests the skinned hand surfaces at
+eight samples per exported interval.

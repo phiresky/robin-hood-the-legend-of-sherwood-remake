@@ -2,11 +2,42 @@
 
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
+
 from forest_balance import anchor_idle, balance
+from forest_playback import run, separation
 from forest_staff import PALMS, contacts, offsets
 from halberd_hands import weights
+from halberd_playback import scale_bank, weapon
+
+
+class ForestPlayback(unittest.TestCase):
+    def test_staff_and_existing_weapon_profiles(self):
+        for node in ("Staff", "Sword", "Pole"):
+            self.assertEqual(weapon(SimpleNamespace(names={node: 0})), node)
+        self.assertEqual(scale_bank(Path("RobinHood.glb")), "RobinHood")
+        self.assertEqual(scale_bank(Path("Guard B.glb")), "Guard B00")
+
+    def test_signed_glove_gap(self):
+        h = SimpleNamespace(
+            nodes=[0],
+            inv=np.eye(4)[None],
+            weights=np.array([[3, 0, 0, 1], [5, 0, 0, 1], [1, 0, 0, 1], [2, 0, 0, 1]]),
+            vertices=([0, 1], [2, 3]),
+        )
+        dirs = np.array([[1.0, -1.0], [0, 0], [0, 0]])
+        np.testing.assert_array_equal(separation(np.eye(4)[None], h, 2, dirs), [2, -8])
+
+    def test_cannot_overwrite_native_with_playback(self):
+        with self.assertRaises(ValueError):
+            run(
+                Path("RobinHood.glb"),
+                Path("out.glb"),
+                Path("out.glb"),
+                Path("base.glb"),
+            )
 
 
 class ForestStaff(unittest.TestCase):
