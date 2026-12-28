@@ -12,6 +12,36 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_rising_sweep_requires_both_ends_and_full_contact_sequence(self):
+        from pixel_guard import RISE_ENDS, _contact
+
+        live = np.ones(9, bool)
+        start = np.arange(8)
+        gap = np.ones((9, 2))
+        released = gap.copy()
+        released[:5, 1] = [18, 26, 25, 23, 10]
+        ends = np.stack([*RISE_ENDS, *([RISE_ENDS[-1]] * 6)])
+
+        def check(path, hands):
+            return _contact(
+                "Crossbowman00",
+                "Crossbow",
+                (live, gap, ~live, np.zeros_like(ends)),
+                (live, hands, ~live, path),
+                start,
+                start + 1,
+                np.ones(len(start)),
+                action="StandingUpSword",
+            )
+
+        self.assertIsNone(check(ends, released))
+        self.assertTrue(check(ends, gap))
+        for key in (0, 1, 2, 6):
+            for end in (0, 1):
+                wrong = ends.copy()
+                wrong[key, end, 2] += 30
+                self.assertTrue(check(wrong, released))
+
     def test_playback_checks_each_hand_across_unequal_intervals(self):
         from stock_playback import grip_gaps
 

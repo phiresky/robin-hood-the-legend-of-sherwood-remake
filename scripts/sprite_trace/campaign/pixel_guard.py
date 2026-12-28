@@ -366,6 +366,15 @@ def charge_release(active, gaps, family="Guard A"):
     )
 
 
+# Butt and stirrup triangulated from the floor and first two rising sprites.
+# The large opening sweep crosses the body while the left palm stays planted.
+RISE_ENDS = np.array([
+    [[-19.1, 1.3, -2.8], [8.7, 14.7, -8.6]],
+    [[-9.9, 7.5, -4.2], [-8.5, 28.5, 19.2]],
+    [[-8.2, 11.8, 0.3], [-2.5, 19.4, 30.3]],
+])
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -497,10 +506,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             return "Crossbow lost the trigger grip or mistimed the extraction regrip"
     # During the rise the left hand pushes against the ground, then
     # travels towards the stock and catches it on the sixth pose.
+    rise_matched = False
     if (
         name == "Crossbow"
         and bank.startswith("Crossbowman")
-        and len(shown) == {"StandingUp": 7, "StandingUpBow": 9}.get(action)
+        and len(shown) == {"StandingUp": 7, "StandingUpBow": 9, "StandingUpSword": 9}.get(action)
     ):
         def rising(active, distances):
             return (
@@ -513,6 +523,9 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
 
         if rising(shown, after):
             failed[:5, 1] = False
+            rise_matched = np.all(np.linalg.norm(ends[:3] - RISE_ENDS, axis=2) <= 2)
+            if not rise_matched and np.all(np.linalg.norm(tips[:3] - RISE_ENDS, axis=2) <= 2):
+                return "Crossbow drifted from the traced stand-up sweep"
         elif rising(visible, gap):
             return "Crossbow support hand lost the stand-up release or regrip"
     # Forward falls keep the trigger hand on the stock, while the
@@ -634,6 +647,8 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             elif spear_trace(action, visible, gap, tips, swing):
                 return "Guard reversed the spear or lost the traced grip"
         jump = live[start] & live[end] & (b > 17) & (b - a > 5)
+        if rise_matched:
+            jump &= ~((start == 0) & (end == 1))
         if jump.any():
             i = jump.argmax()
             return f"{name} tip at {i} {a[i]:.2f} -> {b[i]:.2f}px/tick"
