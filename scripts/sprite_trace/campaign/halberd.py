@@ -1,6 +1,7 @@
 """Rebuild Guard A's asymmetric halberd in its animated shaft coordinates."""
 
 import argparse
+import itertools
 from pathlib import Path
 
 import numpy as np
@@ -34,9 +35,9 @@ def halberd(px):
     def lathe(rows, count=16):
         for i in range(count):
             angle = 2 * np.pi * np.array([i, i + 1]) / count
-            for (p, r, c), (q, s, d) in zip(rows, rows[1:]):
+            for (p, r, c), (q, s, d) in itertools.pairwise(rows):
 
-                def ring(y, w):
+                def ring(y, w, angle=angle):
                     return [(w * np.cos(t), y, w * np.sin(t)) for t in angle]
 
                 x, y = ring(p, r)
@@ -73,7 +74,7 @@ def halberd(px):
     )
 
     def blade(rows):
-        for (x, a, b, h, c), (y, d, e, l, f) in zip(rows, rows[1:]):
+        for (x, a, b, h, c), (y, d, e, l, f) in itertools.pairwise(rows):
             p = np.array([[x, a, -h], [x, b, -h], [x, b, h], [x, a, h]])
             q = np.array([[y, d, -l], [y, e, -l], [y, e, l], [y, d, l]])
             if x == rows[0][0]:

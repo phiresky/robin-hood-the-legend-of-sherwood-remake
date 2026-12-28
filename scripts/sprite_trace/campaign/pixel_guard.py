@@ -208,7 +208,20 @@ HIT_SWING = np.array([
 ])
 
 
-def spear_trace(action, active, gaps, ends):
+# Guard A has a longer shaft and a different two-handed swing. Endpoints
+# come from fitting the asymmetric blade and collar across all 16 views.
+HALBERD_SWING = np.array([
+    [[-17, 23, -38], [-8, 37, 45]],
+    [[-29, 22, -31], [6, 41, 43]],
+    [[-17, 38, 55], [33, 30, -12]],
+    [[-19, 40, 46], [37, 32, -17]],
+    [[-19, 41, 46], [37, 32, -17]],
+    [[-41, 33, 0], [37, 34, 31]],
+    [[-31, 22, -20], [18, 37, 47]],
+])
+
+
+def spear_trace(action, active, gaps, ends, swing=HIT_SWING):
     if not active.all() or not np.all(gaps[:, 1] <= 2):
         return False
     if action == "TransitionWaitingUprightClimbingLadderDownAlerted" and len(active) == 9:
@@ -219,7 +232,7 @@ def spear_trace(action, active, gaps, ends):
         )
     if action == "Hitting" and len(active) == 7:
         return np.all(gaps[:, 0] <= 2) and np.all(
-            np.linalg.norm(ends - HIT_SWING, axis=2) <= 3
+            np.linalg.norm(ends - swing, axis=2) <= 3
         )
     return False
 
@@ -283,6 +296,21 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    # The halberd stays in the right hand through both seven-key falls.
+    # The free hand passes the shaft in projection on its way to the ground.
+    if (
+        name == "Pole"
+        and bank.startswith("Guard A")
+        and action in ("FallingBackUpright", "FallingBackSword")
+        and len(shown) == 7
+    ):
+        def one_handed(active, gaps):
+            return active.all() and np.all(gaps[:, 0] <= 2) and np.all(gaps[:, 1] >= 6)
+
+        if one_handed(shown, after):
+            failed[:, 1] = False
+        elif one_handed(visible, gap):
+            return "Guard lost the right halberd grip or the free left hand"
     if name == "Pole" and bank.startswith("Guard B") and action in SPEAR_RELEASES:
         if spear_release(action, shown, after):
             _, first, last = SPEAR_RELEASES[action]
@@ -455,11 +483,13 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             return np.linalg.norm(x[end] - x[start], axis=2).max(axis=1) / ticks
 
         a, b = speed(tips), speed(ends)
-        if name == "Pole" and bank.startswith("Guard B"):
-            if spear_trace(action, shown, after, ends):
+        halberd = bank.startswith("Guard A") and action == "Hitting"
+        if name == "Pole" and (bank.startswith("Guard B") or halberd):
+            swing = HALBERD_SWING if halberd else HIT_SWING
+            if spear_trace(action, shown, after, ends, swing):
                 # The earlier shaft is backwards during these turns. Compare
                 # the speed of the same physical end on both sides of the arc.
-                expected = HIT_SWING if action == "Hitting" else LADDER_ENTRY
+                expected = swing if action == "Hitting" else LADDER_ENTRY
                 count = len(expected)
                 prior_axis = tips[:count, 1] - tips[:count, 0]
                 axis = expected[:, 1] - expected[:, 0]
@@ -467,7 +497,7 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
                 aligned = tips.copy()
                 aligned[reverse] = tips[reverse, ::-1]
                 a = speed(aligned)
-            elif spear_trace(action, visible, gap, tips):
+            elif spear_trace(action, visible, gap, tips, swing):
                 return "Guard reversed the spear or lost the traced grip"
         jump = live[start] & live[end] & (b > 17) & (b - a > 5)
         if jump.any():

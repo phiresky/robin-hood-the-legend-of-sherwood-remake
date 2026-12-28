@@ -38,11 +38,11 @@ def rotate_towards(a, tr, i, m, joint, parent, start, target, amount):
     tr[joint, "rotation"][i] = Rotation.from_matrix(local).as_quat()
 
 
-def tighten(a, tr, i, px):
+def tighten(a, tr, i, px, sides=("Right", "Left")):
     """Bring each palm onto the line without changing the spear projection."""
     axis = Rotation.from_quat(tr["Pole", "rotation"][i]).as_matrix()[:, 1]
     pos = tr["Pole", "translation"][i]
-    for side in ("Right", "Left"):
+    for side in sides:
         hand = a.names[side + "Hand"]
         fore = a.names[side + "ForeArm"]
         target = None

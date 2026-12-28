@@ -7,6 +7,28 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_halberd_fall_preserves_a_free_left_hand(self):
+        visible = np.ones(7, bool)
+        ends = np.zeros((7, 2, 3))
+        start = np.arange(6)
+
+        def contact(left, right=1.0):
+            gaps = np.tile([1.0, 12.0], (7, 1))
+            gaps[3] = right, left
+            return visible, gaps, ~visible, ends
+
+        for action in ("FallingBackUpright", "FallingBackSword"):
+            def check(before, after, action=action):
+                return _contact(
+                    "Guard A04", "Pole", before, after, start, start + 1,
+                    np.ones(6), action=action,
+                )
+
+            self.assertIsNone(check(contact(5.7), contact(10)))
+            self.assertIsNotNone(check(contact(10), contact(1)))
+            self.assertIsNotNone(check(contact(10), contact(10, 3)))
+            self.assertIsNotNone(check(contact(5.7), contact(10, 3)))
+
     def test_release_requires_all_left_grips_and_exact_regrip_time(self):
         from pixel_guard import SPEAR_RELEASES, spear_release
 
@@ -24,10 +46,11 @@ class GuardBankTests(unittest.TestCase):
                 self.assertFalse(spear_release(action, active, broken))
 
     def test_spear_turn_compares_speed_at_the_same_end(self):
-        from pixel_guard import HIT_SWING, LADDER_ENTRY
+        from pixel_guard import HALBERD_SWING, HIT_SWING, LADDER_ENTRY
 
         for action, trace, count, reverse in (
             ("Hitting", HIT_SWING, 7, slice(2, None)),
+            ("Hitting", HALBERD_SWING, 7, slice(2, None)),
             ("TransitionWaitingUprightClimbingLadderDownAlerted", LADDER_ENTRY, 9, slice(1, 3)),
         ):
             tips = np.zeros((count, 2, 3))
@@ -44,7 +67,8 @@ class GuardBankTests(unittest.TestCase):
 
             def check(before, after):
                 return _contact(
-                    "Guard B04", "Pole", before, after, start, start + 1,
+                    "Guard A04" if trace is HALBERD_SWING else "Guard B04",
+                    "Pole", before, after, start, start + 1,
                     np.full(count - 1, 2), action=action,
                 )
 

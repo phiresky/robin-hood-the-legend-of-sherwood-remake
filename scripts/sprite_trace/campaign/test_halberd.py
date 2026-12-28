@@ -28,3 +28,57 @@ class HalberdTest(unittest.TestCase):
             for i, j in zip(tri, np.roll(tri, 1))
         )
         self.assertEqual(edges, Counter({(j, i): n for (i, j), n in edges.items()}))
+
+    def test_blade_spin_does_not_change_axis(self):
+        from scipy.spatial.transform import Rotation
+
+        from halberd_roll import path, twist
+
+        angles = np.array([0, 170, 0])
+        m = Rotation.from_euler("y", angles[:, None], degrees=True).as_matrix()
+        turns = twist(m)
+        np.testing.assert_allclose(turns, [0, 170, -170])
+        choices = np.array([0, 180])
+        # One ambiguous profile should not invert the blade and immediately undo it.
+        cost = np.array([[0, 1], [0, 0.1], [0, 1]])
+        pick = path(cost, turns, choices, True)
+        self.assertEqual(pick, [0, 1, 0])
+        roll = Rotation.from_euler("y", choices[pick, None], degrees=True).as_matrix()
+        np.testing.assert_allclose((m @ roll)[:, :, 1], m[:, :, 1])
+        np.testing.assert_allclose(twist(m @ roll), [0, -10, 10])
+
+    def test_loop_uses_last_to_first_cost(self):
+        from itertools import product
+
+        from halberd_roll import path
+
+        angles = np.array([-90, 0, 90])
+        turns = np.array([-95, 60, 35])
+        cost = np.array([[0.3, 0, 0.2], [0, 0.1, 0.4], [0.3, 0.25, 0.15]])
+
+        def loss(sequence, loop):
+            total = sum(cost[k, i] for k, i in enumerate(sequence))
+            for k in range(0 if loop else 1, len(sequence)):
+                angle = turns[k] + angles[sequence[k]] - angles[sequence[k - 1]]
+                total += 0.08 * (((angle + 180) % 360 - 180) / 45) ** 2
+            return total
+
+        for loop in (False, True):
+            expected = min(loss(s, loop) for s in product(range(3), repeat=3))
+            self.assertAlmostEqual(
+                loss(path(cost, turns, angles, loop), loop), expected
+            )
+
+    def test_samples_prefer_thin_edges_over_occlusion(self):
+        from unittest.mock import patch
+
+        from halberd_trace import field
+
+        mask = np.zeros((24, 24), bool)
+        mask[:, 3:5] = True
+        mask[:, 10:] = True
+        with patch("halberd_trace._reference", return_value=(None, mask, -12, -12)):
+            value = field("Guard A00", 1, 0)
+        self.assertEqual(value.shape, (16, 240, 240))
+        self.assertLess(value[0, 120, 111], value[0, 120, 124])
+        self.assertLess(value[0, 120, 124], value[0, 120, 96])
