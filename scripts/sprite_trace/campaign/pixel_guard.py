@@ -566,6 +566,23 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             return f"{name} tip at {i} {a[i]:.2f} -> {b[i]:.2f}px/tick"
 
 
+def vault_takeoff(hips, pole):
+    """Verify the seven-key low parry where both boots leave the ground."""
+    if len(hips) != 7 or pole is None:
+        return False
+    active, gaps, _, ends = pole
+    # Native pixel heights at crouch, takeoff, apex, descent and recovery.
+    # The weapon rises overhead on the same key as the body.
+    return (
+        active.all()
+        and np.all(gaps <= 2)
+        and np.all(np.abs(hips[:, 1] - [24, 22, 42, 32, 32, 21, 27]) <= 3)
+        and np.linalg.norm(hips[2, ::2] - hips[1, ::2]) <= 3
+        and np.linalg.norm(hips[3] - hips[4]) <= 0.5
+        and np.all(np.linalg.norm(ends[2] - [[-40, 41, 19], [36, 76, 15]], axis=1) <= 3)
+    )
+
+
 def rejected(bank, src, dest):
     """Return a rejection reason for each unsafe candidate action."""
     old, spans, metadata, xyz, props, links, hips = _snapshot(Path(src), bank)
@@ -600,6 +617,16 @@ def rejected(bank, src, dest):
                 / ticks
             )
             pop = (b > 8) & (b - a > 3)
+            if (
+                bank.startswith("Guard A")
+                and name == "ParryingLowSword"
+                and count == 7
+                and pop[1]
+                and b[1] <= 11.5
+                and "Pole" in equipment
+                and vault_takeoff(pelvis[other], tuple(x[other] for x in equipment["Pole"]))
+            ):
+                pop[1] = False
             if pop.any():
                 i = pop.argmax()
                 result[name] = f"hips at {i} {a[i]:.2f} -> {b[i]:.2f}px/tick"

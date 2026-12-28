@@ -117,6 +117,26 @@ def failures(inputs, path):
     return bad
 
 
+def checked_fit(src, out, root, fit):
+    """Publish a fitted bank only after every uniform passes the audit."""
+    dest = out / src.name
+    inputs = [root / "models" / f"Guard A0{i}.glb" for i in range(6)]
+    if src.stem != BANK or dest.resolve() in {p.resolve() for p in (src, *inputs)}:
+        raise ValueError("Use a Guard A00 GLB and a separate output")
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out) as folder:
+        trial = Path(folder) / src.name
+        gpu = Renderer()
+        try:
+            fit(src, trial, gpu)
+        finally:
+            gpu.close()
+        bad = failures(inputs, trial)
+        if bad:
+            raise ValueError(bad)
+        trial.replace(dest)
+
+
 def blend(u, v, alpha):
     x = (1 - alpha) * u + alpha * v * np.sign(u @ v)
     return x / np.linalg.norm(x)

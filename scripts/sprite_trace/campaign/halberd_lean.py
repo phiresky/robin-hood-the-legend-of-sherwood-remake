@@ -7,7 +7,6 @@ path and share the boundary poses exactly.
 
 import argparse
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 from scipy.spatial.transform import Rotation as R
@@ -16,12 +15,11 @@ from armfit import align
 from carryfit import subset
 from guard_bank import solve
 from guard_parry import tighten
-from halberd_bank import BANK, failures
+from halberd_bank import BANK, checked_fit
 from pixel_guard import LEAN_KEYS, _snapshot, halberd_lean
 from precision_feet import place_boot, world
 from repair_cast import refit, tracks_for
 from repair_mounted import _dimensions, _hand
-from spatial_splat import Renderer
 
 
 def fit(src, dst, gpu):
@@ -130,22 +128,7 @@ def fit(src, dst, gpu):
 
 
 def run(src, out, root):
-    dest = out / src.name
-    inputs = [root / "models" / f"Guard A0{i}.glb" for i in range(6)]
-    if src.stem != BANK or dest.resolve() in {p.resolve() for p in (src, *inputs)}:
-        raise ValueError("Use a Guard A00 GLB and a separate output")
-    out.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=out) as folder:
-        trial = Path(folder) / src.name
-        gpu = Renderer()
-        try:
-            fit(src, trial, gpu)
-        finally:
-            gpu.close()
-        bad = failures(inputs, trial)
-        if bad:
-            raise ValueError(bad)
-        trial.replace(dest)
+    checked_fit(src, out, root, fit)
 
 
 if __name__ == "__main__":

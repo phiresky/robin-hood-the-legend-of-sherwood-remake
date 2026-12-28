@@ -7,6 +7,26 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_low_parry_jump_needs_both_grips_and_the_overhead_blade(self):
+        from pixel_guard import vault_takeoff
+
+        hips = np.zeros((7, 3))
+        hips[:, 1] = [24, 22, 42, 32, 32, 21, 27]
+        ends = np.zeros((7, 2, 3))
+        ends[2] = [[-40, 41, 19], [36, 76, 15]]
+        pole = (np.ones(7, bool), np.ones((7, 2)), None, ends)
+        self.assertTrue(vault_takeoff(hips, pole))
+        self.assertFalse(vault_takeoff(hips[:-1], pole))
+        self.assertFalse(vault_takeoff(np.roll(hips, 1, axis=0), pole))
+        hips[2, 0] = 8
+        self.assertFalse(vault_takeoff(hips, pole))
+        hips[2, 0] = 0
+        pole[1][2, 1] = 4
+        self.assertFalse(vault_takeoff(hips, pole))
+        pole[1][2, 1] = 1
+        ends[2] = ends[2, ::-1]
+        self.assertFalse(vault_takeoff(hips, pole))
+
     def test_charge_requires_one_free_hand_for_one_key(self):
         from pixel_guard import charge_release
 
