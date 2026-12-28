@@ -8,10 +8,11 @@ from scipy.spatial.transform import Rotation
 
 from archer_contacts import LOAD, SHOT, UNLOAD, palm_positions
 from archer_playback import arrow_collisions
+from armfit import align
 from carryfit import subset
 from halberd import prop_scale
+from hand_intersections import HandSurfaces, regions
 from hand_intersections import contacts as mesh_contacts
-from hand_intersections import regions
 from reconstruct_bow import _axes, _put
 from repair_cast import append_track, save, tracks_for
 from stock_playback import sample_tracks, world_matrices, write_samples
@@ -146,6 +147,81 @@ def dense(a, c, tr, px, steps):
     return d
 
 
+def held_intervals(closed, steps):
+    """Only constrain the open interval between two confirmed grip keys."""
+    i = np.arange((len(closed) - 1) * steps)
+    k = i // steps
+    return i[(i % steps != 0) & closed[k] & closed[k + 1]]
+
+
+def weapon_samples(a, c, tr, steps):
+    recovery = c.name == "StandingUpBow"
+    key = ("LeftCurl1" if recovery else "RightCurl1", "rotation")
+    if key not in tr:
+        return None
+    closed = Rotation.from_quat(tr[key][:-1]).magnitude() > 0.46
+    idx = held_intervals(closed, steps)
+    if not len(idx):
+        return None
+    d = sample_tracks(a, c, tr, steps)
+    if c.name == "StrikingSemiroundRightSword":
+        # Sweep the free glove around the hilt during the follow-through.
+        j = np.arange(5 * steps + 1, 6 * steps)
+        arc = Rotation.from_euler("y", -0.12 * np.sin(np.pi * (j[:, None] / steps - 5)))
+        q = d["LeftArm", "rotation"]
+        q[j] = (arc * Rotation.from_quat(q[j])).as_quat()
+    w = world_matrices(a, d)
+    if recovery:
+        B = w[idx, a.names["Bow"]]
+        center = w[idx, a.names["LeftGrasp"], :3, 3]
+        d["Bow", "translation"][idx] = center
+        rest = center - 0.129 * 1.78 * B[:, :3, 2]
+        for node, sign in (("Upper string", 1), ("Lower string", -1)):
+            for i, m, p in zip(idx, B, rest, strict=True):
+                delta = sign * 0.356 * 1.78 * m[:3, 1]
+                d[node, "translation"][i] = p + delta
+                d[node, "rotation"][i] = _axes(-delta, m[:3, 0])
+    else:
+        if c.name in ("DyingSword", "FallingBackSword"):
+            # Open the fingers before the dropped sword leaves the hand.
+            j = np.arange(steps + 1, steps * 2)
+            for name, kind in d:
+                if name.startswith("RightCurl"):
+                    d[name, kind][j] = tr[name, kind][2]
+        hilt = d["Sword", "translation"]
+        hilt[idx] = w[idx, a.names["RightGrasp"], :3, 3]
+        if c.name in ("TransitionRaisingSword", "TransitionLoweringSword"):
+            # Keep the glove open until it reaches the sheathed hilt.
+            raising = c.name == "TransitionRaisingSword"
+            for name, kind in d:
+                if name.startswith("RightCurl"):
+                    if raising:
+                        d[name, kind][:steps] = tr[name, kind][0]
+                    else:
+                        d[name, kind][6 * steps + 1 :] = tr[name, kind][7]
+            belt = d["Scabbard", "translation"]
+            for i in idx:
+                stage = i / steps
+                if c.name == "TransitionLoweringSword":
+                    stage = 7 - stage
+                if stage >= 5:
+                    continue
+                axis = w[i, a.names["Scabbard"], :3, 1]
+                delta = hilt[i] - belt[i]
+                if stage < 3:
+                    belt[i] = hilt[i] - axis * 0.1181
+                else:
+                    axis = delta / np.linalg.norm(delta)
+                for node, sign in (("Scabbard", 1), ("Sword", -1)):
+                    q = d[node, "rotation"]
+                    old = Rotation.from_quat(q[i])
+                    turn = Rotation.from_matrix(
+                        align(old.apply([0.0, 1.0, 0.0]), sign * axis)
+                    )
+                    q[i] = (turn * old).as_quat()
+    return d
+
+
 def export(src, dst, steps):
     if src.name != "RobinTown.glb" or src.resolve() == dst.resolve() or steps < 2:
         raise ValueError(
@@ -157,13 +233,16 @@ def export(src, dst, steps):
     docs = {c["name"]: c for c in d["animations"]}
 
     for c in a.a.animations:
-        if c.name not in CLIPS:
-            continue
         n = len(c.extras["frames"])
         if n == 1:
             continue
         tr = tracks_for(a, c)
-        work = dense(a, c, tr, px, steps)
+        if c.name in CLIPS:
+            work = dense(a, c, tr, px, steps)
+        else:
+            work = weapon_samples(a, c, tr, steps)
+            if work is None:
+                continue
         idx = np.r_[np.arange((n - 1) * steps + 1), n * steps]
         write_samples(a, d, binary, c, docs[c.name], work, idx, steps)
         # Pin hidden transforms so interpolation cannot drag a still-visible limb through the hood.
@@ -189,6 +268,7 @@ def collisions(src, samples):
     a, _ = subset(src, ("",))
     px = prop_scale(a, src.stem)
     use, faces = regions(a)
+    hands = HandSurfaces(a)
 
     def mesh(n):
         p = a.a.meshes[a.nodes[a.names[n]].mesh].primitives[0]
@@ -199,6 +279,28 @@ def collisions(src, samples):
     meshes = {n: mesh(n) for n in cloth + gear}
     for c in a.a.animations:
         if c.name not in CLIPS:
+            tr = tracks_for(a, c)
+            bow = c.name == "StandingUpBow"
+            side = "Left" if bow else "Right"
+            key = side + "Curl1", "rotation"
+            if key not in tr:
+                continue
+            closed = Rotation.from_quat(tr[key]).magnitude() > 0.46
+            if not closed.any():
+                continue
+            w = world_matrices(a, sample_tracks(a, c, tr, samples))
+            for k, count in hands.intersections(w, px):
+                yield c.name, k, "gloves", count
+            weapon = "Bow" if bow else "Sword"
+            idx = np.r_[
+                np.flatnonzero(closed) * samples, held_intervals(closed, samples)
+            ]
+            delta = (
+                w[idx, a.names[side + "Grasp"], :3, 3] - w[idx, a.names[weapon], :3, 3]
+            )
+            gap = np.linalg.norm(delta, axis=1) * px
+            if gap.max() > 0.5:
+                yield c.name, idx[gap.argmax()], weapon, gap.max()
             continue
         tr = tracks_for(a, c)
         w = world_matrices(a, sample_tracks(a, c, tr, samples))[:-1]

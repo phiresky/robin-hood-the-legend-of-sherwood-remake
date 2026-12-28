@@ -43,7 +43,7 @@ def _links(model, world, names, px):
     return links
 
 
-def town_sheathed(sword, scabbard, hips):
+def town_seated(sword, scabbard):
     """RobinTown's holstered blade points back down the sheath from the hilt."""
     axis = scabbard[:, :3, 1]
     belt = scabbard[:, :3, 3]
@@ -54,11 +54,37 @@ def town_sheathed(sword, scabbard, hips):
         (np.linalg.norm(axis, axis=1) > 0.99)
         & (np.linalg.norm(sword[:, :3, 1] + axis, axis=1) < 0.002)
         & (np.linalg.norm(hilt - belt - 0.1181 * axis, axis=1) < 0.002)
-        & (np.linalg.norm(belt - hips[:, :3, 3], axis=1) < 0.27)
     )
 
 
-def _snapshot(path, bank, bow_checks=None):
+def town_sheathed(sword, scabbard, hips):
+    return town_seated(sword, scabbard) & (
+        np.linalg.norm(scabbard[:, :3, 3] - hips[:, :3, 3], axis=1) < 0.27
+    )
+
+
+def town_reference(weapon, reference, trial, before, after):
+    """Distinguish a belt correction from sheathing a drawn blade."""
+    shown, gap, stored, ends = reference
+    if weapon == "Sword":
+        # A previously displaced sheath may return to the belt only with
+        # the same blade seated in it at both ends of the correction.
+        return shown, gap, stored | (before["seated"] & trial[2]), ends
+    if weapon == "Bow":
+        # The right hand passes the bow while swinging a sword. Only
+        # discount that proximity if the bow stayed put and the right
+        # hand is now closed on the drawn sword.
+        passing = (
+            after["sword_grip"]
+            & ~before["seated"]
+            & np.all(before["bow"] == after["bow"], axis=(1, 2))
+        )
+        gap = gap.copy()
+        gap[passing, 0] = trial[1][passing, 0]
+    return shown, gap, stored, ends
+
+
+def _snapshot(path, bank, bow_checks=None, town=None):
     rows = {r["action"]: r for r in temporal_audit.audit(path)}
     model = Model(path)
     actions = {
@@ -129,6 +155,22 @@ def _snapshot(path, bank, bow_checks=None):
                 world[:, i], world[:, names["Scabbard"]], world[:, names["Hips"]]
             )
         props[name] = (visible, gaps, stowed, points[:, :2])
+    if bank == "RobinTown" and town is not None:
+        sword = world[:, names["Sword"]]
+        town["seated"] = town_seated(sword, world[:, names["Scabbard"]])
+        town["bow"] = world[:, names["Bow"]]
+        town["sword_grip"] = np.zeros(len(world), bool)
+        if "RightCurl1" in names:
+            curl = np.linalg.solve(
+                world[:, names["RightHand"], :3, :3],
+                world[:, names["RightCurl1"], :3, :3],
+            )
+            town["sword_grip"] = (
+                props["Sword"][0]
+                & ~town["seated"]
+                & (np.trace(curl, axis1=1, axis2=2) < 2.8)
+                & (np.linalg.norm(xyz[:, names["RightGrasp"]] - xyz[:, names["Sword"]], axis=1) < 0.5)
+            )
     if "Handle" in names:
         # The mounted weapon and reins are skinned bones.
         for name, hand in (("Handle", 0), ("Rein1_5", 1)):
@@ -928,9 +970,10 @@ def vault_takeoff(hips, pole, family="Guard A"):
 def rejected(bank, src, dest):
     """Return a rejection reason for each unsafe candidate action."""
     prior_bow, bow = {}, {}
-    old, spans, metadata, xyz, props, links, hips = _snapshot(Path(src), bank, prior_bow)
+    town_old, town_new = {}, {}
+    old, spans, metadata, xyz, props, links, hips = _snapshot(Path(src), bank, prior_bow, town_old)
     new, ranges, details, points, equipment, attachments, pelvis = _snapshot(
-        Path(dest), bank, bow
+        Path(dest), bank, bow, town_new
     )
     if old.keys() != new.keys():
         raise ValueError(f"{bank}: changed action set")
@@ -1009,6 +1052,12 @@ def rejected(bank, src, dest):
                     if weapon in equipment
                     else None
                 )
+                if bank == "RobinTown" and weapon in ("Sword", "Bow") and trial is not None:
+                    reference = town_reference(
+                        weapon, reference, trial,
+                        {k:v[span] for k,v in town_old.items()},
+                        {k:v[other] for k,v in town_new.items()},
+                    )
                 reason = _contact(
                     bank, weapon, reference, trial, start, end, ticks, action=name, lookout=fitted and name in archer_contacts.LOOK_KEYS
                 )

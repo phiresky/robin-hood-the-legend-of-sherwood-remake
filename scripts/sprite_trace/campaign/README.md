@@ -839,11 +839,12 @@ refitting its texture. Run from `output/cast` with the campaign tools on
 
 ```sh
 t=../spatial/town
-mkdir -p "$t/balanced" "$t/shape" "$t/native" "$t/smooth"
+mkdir -p "$t/balanced" "$t/shape" "$t/archery" "$t/native" "$t/smooth"
 python "$tools/town_balance.py" "$work/passengers/RobinTown/RobinTown.glb" "$t/balanced/RobinTown.glb"
 python "$tools/contour_shape.py" "$t/balanced" "$t/shape" RobinTown --refine-rounds 4
 python "$tools/spatial_review.py" "$t/shape" --bank RobinTown --whole-bank --paired
-python "$tools/town_archery.py" "$t/shape/RobinTown.glb" "$t/native/RobinTown.glb" --retexture
+python "$tools/town_archery.py" "$t/shape/RobinTown.glb" "$t/archery/RobinTown.glb" --retexture
+python "$tools/town_recovery.py" "$t/archery/RobinTown.glb" "$t/native/RobinTown.glb" ../phase2/models/RobinTown.glb
 python "$tools/spatial_review.py" "$t/native" --bank RobinTown --whole-bank --paired
 python "$tools/town_playback.py" "$t/native/RobinTown.glb" "$t/smooth/RobinTown.glb" --steps 12 --samples 8
 ```
@@ -860,5 +861,18 @@ reach around the hood during both bow transitions. In the smooth file the
 cape opens between the first two keys so the hands can emerge through
 the slit. Playback checks the exported triangles for intersections
 between the cloth, hands and equipment, and checks the arrow against
-the bow and support hand. Only the hooded archery clips receive these
-extra samples. Keep using the native file for sprite baking.
+the bow and support hand. Keep using the native file for sprite baking.
+
+The recovery pass starts the bow roll from matching unarmed poses and
+uses the ready stance from bow loading to fit the landing. Inspect the
+overhead swing on key 6. The wall and jump fits preserve the animation
+timings and limit changes at the adjoining poses.
+
+For sword strikes, the solver scores the same 3D blade against thin edges
+and pale highlights in all 16 views. The action list in `town_blade.py`
+limits that search to motions where the blade is visible enough to help.
+The glove fit also covers the other drawn poses. Inspect the first reach
+and the reverse transfer in the lowering action. The glove closes while
+the hilt is still on the belt and the blade slides through the sheath.
+Smooth playback resamples the grip, checks for intersecting gloves, and
+rejects sustained gaps over half a sprite pixel.

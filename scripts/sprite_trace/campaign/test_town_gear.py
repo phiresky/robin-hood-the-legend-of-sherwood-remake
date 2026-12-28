@@ -4,11 +4,37 @@ import unittest
 
 import numpy as np
 
-from pixel_guard import _contact, town_sheathed
+from pixel_guard import _contact, town_reference, town_sheathed
 from town_contacts import REST, contacts
+from town_playback import held_intervals
 
 
 class TownSword(unittest.TestCase):
+    def test_interpolation_stops_on_release_and_keeps_native_keys(self):
+        closed = np.array([False, True, True, False, True, True])
+        np.testing.assert_array_equal(held_intervals(closed, 3), [4, 5, 13, 14])
+        self.assertEqual(len(held_intervals(closed, 1)), 0)
+
+    def test_only_discount_a_passing_sword_hand(self):
+        gap = np.ones((4, 2))
+        old = (None, gap, None, None)
+        new = (None, gap * 6, None, None)
+        bow = np.tile(np.eye(4), (4, 1, 1))
+        before = {"seated": np.array([False, True, False, False]), "bow": bow}
+        after = {"sword_grip": np.array([True, True, False, True]), "bow": bow.copy()}
+        after["bow"][3, 0, 3] += 0.1
+        _, adjusted, _, _ = town_reference("Bow", old, new, before, after)
+        np.testing.assert_array_equal(adjusted[:, 0], [6, 1, 1, 1])
+        np.testing.assert_array_equal(adjusted[:, 1], 1)
+        np.testing.assert_array_equal(gap, 1)
+
+    def test_belt_correction_requires_seated_blade_at_both_ends(self):
+        old = (None, None, np.zeros(3, bool), None)
+        new = (None, None, np.array([True, False, True]), None)
+        before = {"seated": np.array([True, True, False])}
+        _, _, stored, _ = town_reference("Sword", old, new, before, {})
+        np.testing.assert_array_equal(stored, [True, False, False])
+
     def test_only_exactly_seated_swords(self):
         hips = np.tile(np.eye(4), (5, 1, 1))
         sheath = hips.copy()
