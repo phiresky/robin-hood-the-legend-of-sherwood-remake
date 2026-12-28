@@ -11,10 +11,49 @@ from forest_balance import anchor_idle, balance
 from forest_finish import reshape
 from forest_playback import run, separation
 from forest_recovery import blend, limit
+from forest_sling import DEPTH, HALF, STRINGS, follow, surface
 from forest_staff import PALMS, contacts, offsets
 from halberd_hands import weights
 from halberd_playback import scale_bank, weapon
+from sling_clearance import intersects
 from town_color import fit_texture
+
+
+class ForestSling(unittest.TestCase):
+    def test_intersection_with_both_endpoints_outside(self):
+        blade = np.array([[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+        body = np.array([[0.0, 0.3, -1.0], [0.0, 0.3, 1.0], [0.0, 2.0, 0.0]])
+        faces = np.array([[0, 1, 2]])
+        self.assertTrue(intersects(blade, faces, np.eye(3), body, faces))
+        self.assertFalse(intersects(blade, faces, np.eye(3), body + 3, faces))
+
+    def test_follow_joins_string_and_preserves_native_endpoints(self):
+        tracks = {}
+        for node in ("Bow", "Top string", "Bottom string"):
+            tracks[node, "rotation"] = Rotation.identity(3).as_quat()
+            tracks[node, "translation"] = np.zeros((3, 3))
+            tracks[node, "scale"] = np.ones((3, 3))
+        tracks["Bow", "rotation"][1] = Rotation.from_euler("x", 0.3).as_quat()
+        original = {key: v.copy() for key, v in tracks.items()}
+        follow(tracks, "StrafingRightSword", 2, 1.0)
+        for key in tracks:
+            np.testing.assert_array_equal(tracks[key][::2], original[key][::2])
+        bow = Rotation.from_quat(tracks["Bow", "rotation"][1])
+        for sign, node in STRINGS:
+            tip = tracks[node, "translation"][1]
+            np.testing.assert_allclose(
+                tip,
+                tracks["Bow", "translation"][1] + bow.apply([0, sign * HALF, -DEPTH]),
+            )
+            delta = Rotation.from_quat(tracks[node, "rotation"][1]).apply(
+                [0, 63 * tracks[node, "scale"][1, 1], 0]
+            )
+            np.testing.assert_allclose(tip + delta, [0, 63, 0], atol=1.0e-10)
+
+    def test_sample_across_long_quiver_faces(self):
+        vertices = np.array([[0.0, 0.0, 0.0], [8.0, 0.0, 0.0], [0.0, 2.0, 0.0]])
+        samples = surface(vertices, np.array([[0, 1, 2]]))
+        self.assertLess(np.linalg.norm(samples - [4, 0.5, 0], axis=1).min(), 0.4)
 
 
 class ForestFinish(unittest.TestCase):

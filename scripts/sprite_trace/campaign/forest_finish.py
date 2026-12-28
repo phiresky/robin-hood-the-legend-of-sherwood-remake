@@ -34,6 +34,17 @@ def reshape(vertices, normals, px):
     return target, n / np.linalg.norm(n, axis=1, keepdims=True).clip(min=1e-8)
 
 
+def equipment_colors(actor):
+    """Keep drawn string thickness while reducing its bright, dotted edges."""
+    for name in ("Bow", "Top string", "Bottom string"):
+        mesh = actor.nodes[actor.names[name]].mesh
+        (primitive,) = actor.a.meshes[mesh].primitives
+        index = primitive.attributes.COLOR_0
+        colors = actor.get(index).copy()
+        colors[:, :3] *= np.array([0.63, 0.60, 0.55]) if name == "Bow" else 0.10
+        yield index, colors
+
+
 def resize(src, dst):
     a, d = subset(src, ("WaitingUpright",))
     (p,) = [
@@ -44,7 +55,7 @@ def resize(src, dst):
     data = bytearray(a.data)
     indices = p["POSITION"], p["NORMAL"]
     target = reshape(*(a.get(i) for i in indices), prop_scale(a, src.stem))
-    for i, values in zip(indices, target, strict=True):
+    for i, values in [*zip(indices, target, strict=True), *equipment_colors(a)]:
         acc = d["accessors"][i]
         view = d["bufferViews"][acc["bufferView"]]
         if (
@@ -53,7 +64,7 @@ def resize(src, dst):
             or view.get("byteStride", 12) != 12
             or "sparse" in acc
         ):
-            raise ValueError("Expected packed float quiver vectors")
+            raise ValueError("Expected packed float equipment vectors")
         start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
         v = values.astype("<f4")
         data[start : start + v.nbytes] = v.tobytes()

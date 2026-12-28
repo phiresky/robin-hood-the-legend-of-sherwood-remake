@@ -10,6 +10,7 @@ from scipy.spatial.transform import Rotation
 from archer_clearance import axes, detour
 from armfit import align
 from carryfit import subset
+from forest_sling import follow
 from forest_staff import ACTIONS, hold
 from halberd_hands import SIDES, frame, prop_scale
 from halberd_playback import check, export
@@ -57,6 +58,7 @@ def separate(src, dst, reference):
 
 def project(a, c, tr, steps, px):
     """Correct residual translation and angular errors after smoothing the arms."""
+    follow(tr, c.name, steps, px)
     w = world_matrices(a, tr)[:-1]
     staff = w[:, a.names["Staff"]]
     axis = staff[:, :3, 1].copy()

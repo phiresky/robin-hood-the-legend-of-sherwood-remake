@@ -984,7 +984,8 @@ the new poses have passed review.
 python "$tools/forest_recovery.py" "$f/native/RobinHood.glb" "$f/recovery/RobinHood.glb" ../phase2/models/RobinHood.glb
 python "$tools/spatial_review.py" "$f/recovery" --bank RobinHood --whole-bank --paired
 python "$tools/forest_finish.py" "$f/recovery/RobinHood.glb" "$f/finish/RobinHood.glb"
-python "$tools/forest_playback.py" "$f/finish/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
+python "$tools/forest_sling.py" "$f/finish/RobinHood.glb" "$f/sling/RobinHood.glb"
+python "$tools/forest_playback.py" "$f/sling/RobinHood.glb" "$f/final/RobinHood.glb" "$f/playback/RobinHood.glb" ../phase2/models/RobinHood.glb
 python "$tools/spatial_review.py" "$f/final" --bank RobinHood --whole-bank --paired
 ```
 
@@ -994,3 +995,19 @@ idle and right strike. Reserve the walking, running and parry clips listed
 in `town_color.EXCLUDE` for evaluation. The quiver scales along its own
 long axis to preserve its tilt and skin weights. Check the back view in
 `WalkingSword` and the side view in `WaitingUpright` for equipment alignment.
+
+The optional sling fit requires the Python `vtk` package for voxelizing
+the animated body. It fits the stowed bow in staff idle, forward and
+backward walks, both strafes, parry and both parry transitions. It samples
+thin brown pixels in all sixteen directions, excludes the projected staff
+and penalizes intersections with the body and quiver. Playback reconnects
+both string segments to the bow tips between keys. Check both strafes in
+slow motion where the left shoulder rises and the right thigh approaches
+the lower string. Other staff actions still lack a stowed bow. Skip the
+sling step and pass the finish model to playback to compare them without
+the change in equipment visibility.
+
+Run `python "$tools/sling_clearance.py" "$f/playback/RobinHood.glb" --samples 2`
+after including the sling. This checks every exported pose plus the midpoint
+between each pair, including string connectivity and triangle intersections
+against the body, staff and quiver.
