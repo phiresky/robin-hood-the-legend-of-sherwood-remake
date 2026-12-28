@@ -17,7 +17,7 @@ from armfit import align, unit
 from batches import height, reference_height
 from carryfit import subset
 from crossbow_recovery import _world
-from hand_intersections import HandSurfaces, count, regions
+from hand_intersections import HandSurfaces
 from passenger_gear import reach_arm
 from repair_cast import append_track, save, tracks_for
 
@@ -50,11 +50,20 @@ def sample_tracks(a, c, tr, steps):
     return result
 
 
+def sampled_distances(b, w, tr, axis, px):
+    pos = tr["Crossbow", "translation"]
+    hand = w[:, :, :3, 3][:, [b.names[s + "Grasp"] for s in ("Right", "Left")]]
+    local = (hand - pos[:, None]) @ axis * px
+    gap = distance(local.reshape(-1, 3)).reshape(-1, 2)
+    gap[~tr["Crossbow", "scale"].any(1)] = np.inf
+    return gap
+
+
 def inspect(src, steps):
     a, _ = subset(src, ("",))
     if a.a.asset.extras and "playbackSubdivisions" in a.a.asset.extras:
         raise ValueError("Use the native sprite bank as input")
-    region = regions(a)
+    hands = HandSurfaces(a)
     px = height("Crossbowman00") / reference_height(a.a.asset.extras, np.ptp(a.v[:, 1]))
     strings = []
     clashes = []
@@ -62,7 +71,6 @@ def inspect(src, steps):
     for c in a.a.animations:
         tr = sample_tracks(a, c, tracks_for(a, c), steps)
         n = len(c.extras["frames"])
-        gap = []
         if ("Crossbow", "rotation") in tr:
             axis = Rotation.from_quat(tr["Crossbow", "rotation"])
             for part in ("Left crossbow string", "Right crossbow string"):
@@ -82,22 +90,15 @@ def inspect(src, steps):
                 )
                 for k in np.flatnonzero(enabled[1:] & enabled[:-1] & (delta > 0.3)):
                     strings.append((c.name, int(k), float(delta[k])))
-        for i in range(n * steps + 1):
-            w = _world(a, tr, i)
+        w = world_matrices(a, tr)
+        for i, hit in hands.intersections(w, px):
             if i % steps:
-                hit = count(a, w, px, region)
-                if hit:
-                    clashes.append([hit, c.name, i / steps])
-            if ("Crossbow", "scale") not in tr or not tr["Crossbow", "scale"][i].any():
-                gap.append([np.inf, np.inf])
-                continue
-            gap.append(distance(grasp(a, w, tr, i, px)))
-        gap = np.array(gap)
-        for k in range(n):
-            for j in range(2):
-                segment = gap[k * steps : (k + 1) * steps + 1, j]
-                if max(segment[0], segment[-1]) <= 2 and segment.max() > 2:
-                    drift.append([float(segment.max()), c.name, k, j])
+                clashes.append([hit, c.name, i / steps])
+        if ("Crossbow", "rotation") in tr:
+            gap = sampled_distances(a, w, tr, axis.as_matrix(), px)
+            for k, side, maximum in grip_gaps(gap, np.arange(n + 1) * steps):
+                if maximum > 2:
+                    drift.append([maximum, c.name, k, side])
     return sorted(clashes, reverse=True), sorted(drift, reverse=True), strings
 
 
@@ -358,10 +359,7 @@ def check(src, dst, samples=8):
             continue
         axis = Rotation.from_quat(tr["Crossbow", "rotation"]).as_matrix()
         pos = tr["Crossbow", "translation"]
-        hand = w[:, :, :3, 3][:, [b.names[s + "Grasp"] for s in ("Right", "Left")]]
-        local = (hand - pos[:, None]) @ axis * px
-        gap = distance(local.reshape(-1, 3)).reshape(-1, 2)
-        gap[~tr["Crossbow", "scale"].any(1)] = np.inf
+        gap = sampled_distances(b, w, tr, axis, px)
         for k, side, d in grip_gaps(gap, idx * samples):
             report.append((d, c.name, k, side))
         # Measure drift from the string center in stock coordinates,

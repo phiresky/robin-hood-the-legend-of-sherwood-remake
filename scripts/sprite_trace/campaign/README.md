@@ -339,3 +339,53 @@ For a new shared bank try `uniform_review.py --shared-camera --paired
 --retexture`. The geometry, animation and projection come from the master.
 Each uniform has its own diffuse fit and color transform. This run also
 scores the master. Inspect every guard and score before using the packed GLB.
+
+### Crossbowman contact and footwork pass
+
+Start with a selected native bank after fitting the crossbow, gestures and
+passenger tracks. Run from the campaign workspace with the GPU solver enabled.
+Use fresh directories for each pass so the prior scores and textures remain
+available. The animation names are shared across classes, but the measured
+positions and even the actions can differ. For instance, the crossbowman
+kicks during `StrikingStraightStrongSword`.
+
+```sh
+src="$work/selected/Crossbowman00.glb"
+for stage in clearance rise punch extract lean ladder landing kick rungs stance
+do
+    python "$tools/stock_$stage.py" "$src" "$work/$stage" || exit 1
+    src="$work/$stage/Crossbowman00.glb"
+done
+python "$tools/spatial_review.py" "$work/stance" --whole-bank --paired
+python "$tools/hand_intersections.py" "$src" "$work/contacts.json"
+```
+
+In the enlarged views, check the lookout glove against the brow, the free
+hand against the ground through the fall and rise, and the supporting boot
+through the kick. Step through both ladder joins and the complete strafe
+loop. Check `guard.json` and the contact report before packing.
+
+To repeat the texture experiment, keep a previous scored review of the
+kick stage with each numbered GLB and its `scores.npz` in a separate
+subdirectory. Supply that directory as `base`. The fit uses the poses from
+that review, then transfers the images to the stance bank. The exclusions
+apply to this texture pass and include identical poses in other clips.
+
+```sh
+base="$work/kick-uniforms"
+python "$tools/uniform_review.py" "$src" "$work/stance-uniforms" \
+    --jobs 3 --paired --shared-camera --retexture \
+    --texture-source "$base" --texture-scores "$base" \
+    --hold-out WalkingUpright StandingUpSword ParryingSword \
+    StrikingStraightStrongSword TransitionWaitingAlertedLeaningOut \
+    DyingUpright DrinkingAle BeingTied TransitionLoadingBow StrafingRightSword \
+    WaitingAlerted TransitionEquipBow FallingBackBow RunningUpright
+python "$tools/stock_playback.py" "$work/stance-uniforms/Crossbowman.glb" \
+    "$work/playback/Crossbowman.glb"
+```
+
+Compare RGB error on the excluded actions with a control using the same
+motion and texture source without `--retexture`, `--texture-scores` or
+`--hold-out`. Use the native bank for sprite rendering. The playback
+export adds samples for glTF viewers and verifies native transforms,
+hand intersections, sustained grips and string drift before saving.

@@ -214,5 +214,6 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path("../phase2"))
     parser.add_argument("--prior", type=Path, default=Path("../inverse"))
     parser.add_argument("--whole-bank", action="store_true")
+    parser.add_argument("--paired", action="store_true", help="Depth-test lifts and drops")
     args = parser.parse_args()
-    review(args.root, args.prior, args.out, whole_bank=args.whole_bank)
+    review(args.root, args.prior, args.out, whole_bank=args.whole_bank, paired=args.paired)

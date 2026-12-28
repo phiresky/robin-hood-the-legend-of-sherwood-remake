@@ -12,6 +12,19 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_side_steps_alternate_support_without_sliding(self):
+        from stock_stance import LEFT, RIGHT, support
+        from scripts.sprite_trace.campaign.temporal_audit import travel
+
+        for action, distances in ((LEFT, [3, 3, 3, 3, 3, 0]), (RIGHT, [0, 3, 3, 3, 3, 3])):
+            toes = np.array([support(action, i) for i in range(6)])
+            for i, distance in enumerate(distances):
+                before, after = toes[i - 1], toes[i]
+                stance = (before[:, 1] == 1) & (after[:, 1] == 1)
+                self.assertEqual(stance.sum(), 1)
+                delta = (after - before)[stance][0, [0, 2]]
+                np.testing.assert_array_equal(delta + np.array(travel(action)) * distance, [0, 0])
+
     def test_palm_closure_preserves_releases_and_loading(self):
         from stock_kick import STRONG, close_grip
         from stock_ladder import LANDING

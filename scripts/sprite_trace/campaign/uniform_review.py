@@ -43,14 +43,26 @@ def uniform(src, donor, dest):
 
 def run(args):
     src, donor, opt = args
+    previous = (
+        opt.texture_source / donor.stem / donor.name if opt.texture_source else None
+    )
     folder = opt.out / donor.stem
     folder.mkdir(parents=True, exist_ok=True)
     dest = folder / donor.name
-    if dest.resolve() in (src.resolve(), donor.resolve()):
+    if dest.resolve() in (src.resolve(), donor.resolve()) or (
+        previous and previous.resolve() == dest.resolve()
+    ):
         raise ValueError("Use a fresh output directory")
     with TemporaryDirectory(dir=folder) as temp:
         trial = Path(temp) / donor.name
-        if donor.name == src.name:
+        if previous:
+            # Fit on the earlier rig to keep texture and motion experiments
+            # independent, then transfer just its images to the new master.
+            if opt.retexture:
+                fit_texture(previous, trial, opt)
+                previous = trial
+            uniform(src, previous, dest)
+        elif donor.name == src.name:
             copyfile(src, trial)
         else:
             if opt.halberd:
@@ -68,17 +80,11 @@ def run(args):
                     put(donor, equipped)
                     donor = equipped
             uniform(src, donor, trial)
-        if opt.retexture:
-            lighting = read(opt.prior, donor.stem, "light")
-            lighting["lut"] = read(opt.prior, donor.stem, "surface")["lighting"]["lut"]
-            scores = (
-                opt.texture_scores / donor.stem / "scores.npz"
-                if opt.texture_scores
-                else None
-            )
-            prepare(donor.stem, trial, dest, lighting=lighting, scores=scores)
-        else:
-            trial.replace(dest)
+        if not previous:
+            if opt.retexture:
+                fit_texture(trial, dest, opt)
+            else:
+                trial.replace(dest)
     review(
         opt.root,
         opt.prior,
@@ -90,6 +96,15 @@ def run(args):
         paired=opt.paired,
     )
     return donor.stem
+
+
+def fit_texture(src, dest, opt):
+    lighting = read(opt.prior, src.stem, "light")
+    lighting["lut"] = read(opt.prior, src.stem, "surface")["lighting"]["lut"]
+    scores = (
+        opt.texture_scores / src.stem / "scores.npz" if opt.texture_scores else None
+    )
+    prepare(src.stem, src, dest, lighting=lighting, scores=scores, exclude=opt.hold_out)
 
 
 if __name__ == "__main__":
@@ -123,7 +138,22 @@ if __name__ == "__main__":
         type=Path,
         help="Prior uniform review folder for wider, overlap-ranked texture sampling",
     )
+    p.add_argument(
+        "--texture-source",
+        type=Path,
+        help="Reuse a previous review's per-uniform GLBs, including the master",
+    )
+    p.add_argument(
+        "--hold-out",
+        nargs="+",
+        default=(),
+        help="Exclude these clips and matching poses from texture fitting",
+    )
     a = p.parse_args()
+    if a.hold_out and not a.texture_scores:
+        p.error("--hold-out requires --texture-scores")
+    if a.texture_source and a.halberd:
+        p.error("Use matching halberd meshes in the supplied texture source")
     if a.texture_scores and not a.retexture:
         p.error("--texture-scores requires --retexture")
     if a.meal and not a.halberd:
@@ -133,7 +163,7 @@ if __name__ == "__main__":
         p.error("--halberd requires a Guard A master")
     others = sorted((a.root / "models").glob(family + "[0-9][0-9].glb"))
     donors = [path for path in others if path.name != a.src.name]
-    include_master = a.retexture or a.paired
+    include_master = a.retexture or a.paired or bool(a.texture_source)
     targets = ([a.src] if include_master else []) + donors
     with ProcessPoolExecutor(a.jobs) as pool:
         for name in pool.map(run, [(a.src, d, a) for d in targets]):
