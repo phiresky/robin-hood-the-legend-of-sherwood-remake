@@ -15,7 +15,15 @@ from hand_intersections import HandSurfaces
 from precision_feet import world
 from reconstruct_bow import _axes, _put
 from repair_cast import refit, save, tracks_for
-from stock_playback import checked_samples, sample_tracks, world_matrices, write_samples
+from stock_playback import (
+    bottle_contact,
+    check_bottle,
+    checked_samples,
+    follow_bottle,
+    sample_tracks,
+    world_matrices,
+    write_samples,
+)
 from stock_swing import grip
 
 # Sample candidate separating planes with both normal directions.
@@ -95,6 +103,19 @@ def detour(candidates):
     return route
 
 
+def extraction_gap(a, w, px):
+    arrow = w[:, a.names["ExtractionArrow"]]
+    axis = arrow[:, :3, 1]
+    direction = axis / np.linalg.norm(axis, axis=1, keepdims=True).clip(1e-8)
+    return (arrow[:, :3, 3] - bottle_contact(a, w, "RightHand")) * px - 7 * direction
+
+
+def fitted_pull(c, a, w, px, keys):
+    if c.name not in {"ExtractingArrowSword", "ExtractingArrowUpright"}:
+        return False
+    return np.linalg.norm(extraction_gap(a, w[keys], px), axis=1).max() < 0.05
+
+
 def smooth(intermediate, dst):
     a, d = subset(intermediate, ("",))
     h = HandSurfaces(a)
@@ -133,6 +154,11 @@ def smooth(intermediate, dst):
                         > 0.18
                     ):
                         intervals.add(k)
+        if ("Ale bottle", "translation") in tr:
+            intervals.update(range(n))
+        pull = fitted_pull(c, a, w, px, np.arange(5, 8) * steps)
+        if pull:
+            intervals.update((5, 6))
         if not intervals:
             continue
         idx = np.array(
@@ -162,6 +188,14 @@ def smooth(intermediate, dst):
                     )
         for k in sorted({i // steps for i, _ in hits}):
             route(a, dense, w, k * steps, steps, px, h)
+        if ("Ale bottle", "translation") in tr:
+            follow_bottle(a, dense, "RightHand")
+        if pull:
+            # Follow the right hand until the shaft is released on the next key.
+            sl = np.arange(5 * steps, 7 * steps)
+            sl = sl[sl % steps != 0]
+            gap = extraction_gap(a, world_matrices(a, dense)[sl], px)
+            dense["ExtractionArrow", "translation"][sl] -= gap / px
         write_samples(a, d, binary, c, doc, dense, idx, steps)
     save(dst, d, binary)
 
@@ -179,7 +213,13 @@ def playback(src, dst):
     px = prop_scale(a, "Archer00")
     count = 0
     grips = []
-    for c, orig, idx, _, w in checked_samples(a, b, px, 8):
+    for c, orig, idx, dense, w in checked_samples(a, b, px, 8):
+        if c.name == "DrinkingAle" and "Ale bottle" in b.names:
+            check_bottle(b, c, idx, dense, w, 8, px, "RightHand")
+        if fitted_pull(c, b, w, px, idx[5:8] * 8):
+            held = w[8 * idx[5] : 8 * idx[7] + 1]
+            if np.linalg.norm(extraction_gap(b, held, px), axis=1).max() > 0.3:
+                raise ValueError(f"{c.name}: lost contact with arrow")
         if c.name not in CLIPS and ("Bow", "scale") in orig:
             for k, side, gap in check_grip(w, b.names, px, idx, 8):
                 grips.append((gap, c.name, k, side))

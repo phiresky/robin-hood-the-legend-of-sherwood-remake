@@ -38,10 +38,10 @@ def bottle(px):
 
 def put(src, dest):
     if src.resolve() == dest.resolve() or not src.stem.startswith(
-        ("Crossbowman", "Guard A", "Guard B", "Soldier A")
+        ("Crossbowman", "Guard A", "Guard B", "Soldier A", "Archer")
     ):
         raise ValueError(
-            "Use a crossbowman, guard or shield soldier and a separate output"
+            "Use an archer, crossbowman, guard or shield soldier and a separate output"
         )
     a, d = subset(src, ("DrinkingAle",))
     px = prop_scale(a, src.stem)
@@ -67,7 +67,12 @@ def put(src, dest):
     ).as_quat()
     size = np.zeros_like(pos)
     for k in range(c.extras["actionDone"], 10):
-        pos[k] = world(a, tr, k)[a.names[hand], :3, 3]
+        if src.stem.startswith("Archer"):
+            from archer_draw import palm
+
+            pos[k] = palm(a, tr, k, "Right")
+        else:
+            pos[k] = world(a, tr, k)[a.names[hand], :3, 3]
         size[k] = 1
     pos[:3] = pos[3]
     for kind, values in (("scale", size), ("translation", pos), ("rotation", rot)):

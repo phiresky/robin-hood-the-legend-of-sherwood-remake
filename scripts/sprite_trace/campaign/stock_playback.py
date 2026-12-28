@@ -282,10 +282,19 @@ def write_samples(a, d, binary, c, doc, dense, idx, steps):
         append_track(d, binary, doc, (node, kind), dense[key][idx].astype("<f4"))
 
 
+def bottle_contact(a, w, hand):
+    pos = w[:, a.names[hand], :3, 3]
+    if hand == "RightHand":
+        # The archer's grip is measured along the forearm past the wrist.
+        direction = pos - w[:, a.names["RightForeArm"], :3, 3]
+        pos = pos + 0.05 * direction / np.linalg.norm(direction, axis=1, keepdims=True)
+    return pos
+
+
 def follow_bottle(a, dense, hand):
     # Follow the corrected palm through the arc to the mouth.
     on = dense["Ale bottle", "scale"].any(1)
-    palm = world_matrices(a, dense)[:, a.names[hand], :3, 3]
+    palm = bottle_contact(a, world_matrices(a, dense), hand)
     dense["Ale bottle", "translation"][on] = palm[on]
 
 
@@ -294,7 +303,7 @@ def check_bottle(b, c, idx, tr, w, samples, px, hand):
     pickup = idx[c.extras["actionDone"]] * samples
     if on[:pickup].any() or not on[pickup:].all():
         raise ValueError("Bottle visibility changed outside the pickup event")
-    delta = tr["Ale bottle", "translation"] - w[:, b.names[hand], :3, 3]
+    delta = tr["Ale bottle", "translation"] - bottle_contact(b, w, hand)
     if np.linalg.norm(delta[on], axis=1).max() * px > 0.3:
         raise ValueError("Bottle left the palm")
 

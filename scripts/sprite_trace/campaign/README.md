@@ -774,3 +774,23 @@ the same held-out clips across trials. Use the refined playback arcs with
 this movement bank only. The bottle appears on the pickup event, follows
 the palm between keys and disappears at the end of the clip. Finger curl
 during that gesture has no effect on the sheathed sword.
+
+### Archer gestures and arrow removal
+
+Use the equipped Archer bank from the uniform pass above as the source.
+The glove positions are in native sprite pixels. During arrow extraction
+the left palm carries the bow and the right palm pulls the shaft on keys
+5 through 7. Check the repeated recoil on keys 0 through 4, then watch the
+shaft fall on key 8 at facing 4. In the drinking clip the bow moves to the
+back and the right palm takes the bottle at the pickup event.
+
+```sh
+python "$tools/archer_gestures.py" "$a/native/Archer00/Archer00.glb" "$a/gestures/Archer00.glb"
+python "$tools/uniform_review.py" "$a/gestures/Archer00.glb" "$a/equipped" --paired --shared-camera \
+  --texture-source "$a/native" --ale-bottle
+python "$tools/archer_clearance.py" --pack "$a/equipped" "$a/play-gestures/Archer.glb"
+```
+
+Check every uniform's `guard.json` and compare the three changed clips
+against the previous scores. The smooth export checks the shaft and bottle
+against the same palm positions between the original frames.

@@ -1,8 +1,9 @@
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 
-from archer_clearance import detour
+from archer_clearance import detour, extraction_gap, fitted_pull
 from archer_contacts import (
     LOAD,
     LOOK_BOW,
@@ -19,9 +20,47 @@ from archer_contacts import (
     running_contacts,
 )
 from archer_grip import check_grip
+from stock_playback import bottle_contact, check_bottle
 
 
 class ArcherContacts(unittest.TestCase):
+    def test_arrow_hold_uses_palm_and_normalized_shaft(self):
+        a = SimpleNamespace(
+            names={"ExtractionArrow": 0, "RightForeArm": 1, "RightHand": 2}
+        )
+        w = np.tile(np.eye(4), (3, 3, 1, 1))
+        w[:, 2, 0, 3] = 1
+        w[:, 0, 1, 1] = 1.25
+        w[:, 0, :3, 3] = [1.05, 0.25, 0]
+        c = SimpleNamespace(name="ExtractingArrowSword")
+        np.testing.assert_allclose(extraction_gap(a, w, 28), 0, atol=1e-8)
+        self.assertTrue(fitted_pull(c, a, w, 28, np.arange(3)))
+        w[1, 0, 0, 3] += 0.1
+        self.assertFalse(fitted_pull(c, a, w, 28, np.arange(3)))
+
+    def test_pickup_requires_visible_bottle_at_right_palm(self):
+        a = SimpleNamespace(names={"RightForeArm": 0, "RightHand": 1})
+        c = SimpleNamespace(extras={"actionDone": 3})
+        w = np.tile(np.eye(4), (10, 2, 1, 1))
+        w[:, 1, 2, 3] = 0.6
+        tr = {
+            ("Ale bottle", "scale"): np.zeros((10, 3)),
+            ("Ale bottle", "translation"): bottle_contact(a, w, "RightHand"),
+        }
+        tr["Ale bottle", "scale"][3:] = 1
+
+        def verify():
+            check_bottle(a, c, np.arange(10), tr, w, 1, 32, "RightHand")
+
+        verify()
+        tr["Ale bottle", "scale"][2] = 1
+        with self.assertRaisesRegex(ValueError, "visibility"):
+            verify()
+        tr["Ale bottle", "scale"][2] = 0
+        tr["Ale bottle", "translation"][7, 2] = 0.6
+        with self.assertRaisesRegex(ValueError, "palm"):
+            verify()
+
     def setUp(self):
         names = (
             "LeftHand",
