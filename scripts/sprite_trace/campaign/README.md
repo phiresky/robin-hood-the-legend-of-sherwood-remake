@@ -923,3 +923,23 @@ upper bow limb and slide down to the grip. During unloading the nock
 stays at the fingers until the arrow disappears. The unhooded shots
 have four keys and release on key 1. Check both the low and high shots
 in the smooth export, including the first moment of recoil.
+
+### Forest Robin
+
+Use the forest sprites for this bank. The shared action names can hide
+different body proportions, equipment and poses. In particular, Robin
+wields a staff in the forest actions named `Sword`. From `output/cast`,
+use the same Python environment and spatial renderer as for RobinTown.
+
+```sh
+f=../spatial/forest
+mkdir -p "$f/balanced" "$f/shape"
+python "$tools/forest_balance.py" ../phase2/models/RobinHood.glb "$f/balanced/RobinHood.glb"
+python "$tools/contour_shape.py" "$f/balanced" "$f/shape" RobinHood --refine-rounds 4
+python "$tools/spatial_review.py" "$f/shape" --bank RobinHood --whole-bank --paired
+```
+
+The second fit keeps the ends of the strides fixed and increases the
+penalty for moving planted toes. The idle pass also preserves both leg
+chains and the hips throughout the clip. Check the idle loop boundary,
+then compare foot height in the walk and run before adjusting the mesh.
