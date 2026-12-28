@@ -7,7 +7,9 @@ from scipy.spatial.transform import Rotation
 
 from guard_idle import apply_pose
 from guard_pickup import relax
+from guard_reach import seed
 from halberd_playback import bottle_hand
+from pixel_guard import GROUND_REACH, spear_reach
 from stock_playback import check_bottle
 
 
@@ -47,6 +49,35 @@ class PickupTests(unittest.TestCase):
         tr["Ale bottle", "scale"][5] = 1
         with self.assertRaisesRegex(ValueError, "visibility"):
             verify("Guard A")
+
+    def test_ground_reach_uses_right_grip_and_returns_on_cue(self):
+        for name, path in GROUND_REACH.items():
+            n = len(path)
+            visible = np.ones(n, dtype=bool)
+            gaps = np.column_stack(
+                [np.zeros(n), np.array([0, 18, 27, 23, 17])[list(path)]]
+            )
+            self.assertTrue(spear_reach(name, visible, gaps))
+            for k in range(n):
+                visible[k] = False
+                self.assertFalse(spear_reach(name, visible, gaps))
+                visible[k] = True
+                for j in (0, 1):
+                    moved = gaps.copy()
+                    moved[k, j] += 5
+                    self.assertFalse(spear_reach(name, visible, moved))
+
+    def test_ground_seed_switches_fingers(self):
+        right = ("RightCurl1", "rotation")
+        left = ("LeftCurl1", "rotation")
+        path = GROUND_REACH["TakingNet"]
+        tr = {left: np.ones((len(path) + 1, 4))}
+        source = np.arange(16).reshape(4, 4)
+        seed(tr, {right: source}, path)
+        np.testing.assert_array_equal(tr[right][:-1], source[[0, 1, 2, 2, 3, 1, 1]])
+        np.testing.assert_array_equal(
+            tr[left], np.tile([0, 0, 0, 1], (len(path) + 1, 1))
+        )
 
     def test_idle_only_resets_unused_fingers(self):
         finger = ("LeftCurl1", "rotation")

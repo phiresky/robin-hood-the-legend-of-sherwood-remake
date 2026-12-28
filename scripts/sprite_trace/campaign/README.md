@@ -509,7 +509,8 @@ for pass in first second; do
 done
 python "$tools/guard_idle.py" "$work/first/$bank/$bank.glb" "$work/idle"
 python "$tools/guard_pickup.py" "$work/idle/$bank.glb" "$work/reach"
-python "$tools/uniform_review.py" "$work/reach/$bank.glb" "$work/equipped" \
+python "$tools/guard_reach.py" "$work/reach/$bank.glb" "$work/ground"
+python "$tools/uniform_review.py" "$work/ground/$bank.glb" "$work/equipped" \
     --texture-source "$work/second" --ale-bottle --jobs 2 --paired --shared-camera
 python "$tools/halberd_playback.py" "$work/equipped/$family.glb" \
     "$work/playback/$family.glb"

@@ -458,6 +458,26 @@ def struggle_grips(active, gaps, ends):
     )
 
 
+# Distances in native pixels from the open palm to the spear. The three
+# interactions share the initial reach, but differ in their return timing.
+GROUND_REACH = {
+    "Searching": (0, 1, 2, 3, 3, 2, 1),
+    "WakingUp": (0, 1, 2, 3, 2, 3, 4, 0),
+    "TakingNet": (0, 1, 2, 2, 3, 4, 4),
+}
+
+
+def spear_reach(action, visible, gaps):
+    path = GROUND_REACH[action]
+    if len(visible) != len(path) or not np.all(visible):
+        return False
+    expected = np.array([0, 18, 27, 23, 17])[list(path)]
+    # The right grip stays on the shaft throughout. The left releases
+    # after the first key and closes again only at the end of waking.
+    tolerance = np.where(expected == 0, 1, 3)
+    return np.all(gaps[:, 0] <= 1) and np.all(abs(gaps[:, 1] - expected) <= tolerance)
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -490,6 +510,11 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    if name == "Pole" and bank.startswith("Guard B") and action in GROUND_REACH:
+        if spear_reach(action, shown, after):
+            failed[:, 1] = False
+        elif spear_reach(action, visible, gap):
+            return "Spear lost its right grip or the left hand missed the reach"
     if name == "Pole" and bank.startswith(("Guard A", "Guard B")) and action == "TransitionCharging":
         family = bank.rstrip("0123456789")
         if charge_release(shown, after, family):
