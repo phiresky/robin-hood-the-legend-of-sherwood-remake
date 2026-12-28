@@ -187,6 +187,43 @@ def alert_contacts(action, shown, gaps):
     return np.all(support) and np.all((minimum <= right) & (right <= maximum))
 
 
+# The alerted ladder entry pivots from a level two-handed hold to the
+# same upright spear seen in the crouched descent. Track the material
+# ends separately so swapping them cannot masquerade as a slower turn.
+LADDER_ENTRY = np.array([
+    [[-8, 28, -21], [-5, 30, 45]],
+    [[17, -2, 27], [0, 58, 4]],
+    [[44, 8, 21], [-19, 28, 23]],
+])
+
+
+HIT_SWING = np.array([
+    [[-6, 19, -29], [-17, 38, 34]],
+    [[-3, 25, -35], [-22, 32, 28]],
+    [[-8, 37, 41], [34, 31, -10]],
+    [[-8, 31, 33], [36, 42, -16]],
+    [[-8, 31, 33], [36, 42, -16]],
+    [[-23, 29, 8], [38, 46, 23]],
+    [[-19, 26, -3], [22, 42, 46]],
+])
+
+
+def spear_trace(action, active, gaps, ends):
+    if not active.all() or not np.all(gaps[:, 1] <= 2):
+        return False
+    if action == "TransitionWaitingUprightClimbingLadderDownAlerted" and len(active) == 9:
+        return (
+            gaps[0, 0] <= 2
+            and np.all(gaps[1:, 0] >= 6)
+            and np.all(np.linalg.norm(ends[:3] - LADDER_ENTRY, axis=2) <= 3)
+        )
+    if action == "Hitting" and len(active) == 7:
+        return np.all(gaps[:, 0] <= 2) and np.all(
+            np.linalg.norm(ends - HIT_SWING, axis=2) <= 3
+        )
+    return False
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -385,6 +422,20 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
             return np.linalg.norm(x[end] - x[start], axis=2).max(axis=1) / ticks
 
         a, b = speed(tips), speed(ends)
+        if name == "Pole" and bank.startswith("Guard B"):
+            if spear_trace(action, shown, after, ends):
+                # The earlier shaft is backwards during these turns. Compare
+                # the speed of the same physical end on both sides of the arc.
+                expected = HIT_SWING if action == "Hitting" else LADDER_ENTRY
+                count = len(expected)
+                prior_axis = tips[:count, 1] - tips[:count, 0]
+                axis = expected[:, 1] - expected[:, 0]
+                reverse = np.flatnonzero(np.sum(prior_axis * axis, axis=1) < 0)
+                aligned = tips.copy()
+                aligned[reverse] = tips[reverse, ::-1]
+                a = speed(aligned)
+            elif spear_trace(action, visible, gap, tips):
+                return "Guard reversed the spear or lost the traced grip"
         jump = live[start] & live[end] & (b > 17) & (b - a > 5)
         if jump.any():
             i = jump.argmax()

@@ -7,6 +7,37 @@ from pixel_guard import _contact
 
 
 class GuardBankTests(unittest.TestCase):
+    def test_spear_turn_compares_speed_at_the_same_end(self):
+        from pixel_guard import HIT_SWING, LADDER_ENTRY
+
+        for action, trace, count, reverse in (
+            ("Hitting", HIT_SWING, 7, slice(2, None)),
+            ("TransitionWaitingUprightClimbingLadderDownAlerted", LADDER_ENTRY, 9, slice(1, 3)),
+        ):
+            tips = np.zeros((count, 2, 3))
+            tips[:len(trace)] = trace
+            earlier = tips.copy()
+            earlier[reverse] = tips[reverse, ::-1]
+            live = np.ones(count, bool)
+            gap = np.ones((count, 2))
+            if count == 9:
+                gap[1:, 0] = 10
+            old = (live, gap, ~live, earlier)
+            new = (live, gap, ~live, tips)
+            start = np.arange(count - 1)
+
+            def check(before, after):
+                return _contact(
+                    "Guard B04", "Pole", before, after, start, start + 1,
+                    np.full(count - 1, 2), action=action,
+                )
+
+            self.assertIsNone(check(old, new))
+            self.assertTrue(check(new, old))
+            bad = tips.copy()
+            bad[2] += 60
+            self.assertTrue(check(old, (live, gap, ~live, bad)))
+
     def test_sweep_checks_the_material_end_of_the_shaft(self):
         from guard_sweep import verify_sweep
 
