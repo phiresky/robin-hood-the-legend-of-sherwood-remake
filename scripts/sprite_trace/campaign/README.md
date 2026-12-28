@@ -583,14 +583,24 @@ python "$tools/uniform_review.py" "$a/clear/Archer00.glb" "$a/second" --paired -
   LeaningOut DrinkingAle BeingTied ParryingLowSword StrafingRightSword WaitingAlerted \
   LookingRightAlerted FallingBackSword RunningUpright ShootingWithBow
 python "$tools/archer_refine.py" "$a/second/Archer00/Archer00.glb" "$a/refined/Archer00.glb"
+python "$tools/uniform_review.py" "$a/refined/Archer00.glb" "$a/poses" --paired --shared-camera --texture-source "$a/second"
 python "$tools/archer_swing.py" "$a/refined/Archer00.glb" "$a/swing/Archer00.glb"
-python "$tools/uniform_review.py" "$a/swing/Archer00.glb" "$a/native" --paired --shared-camera --texture-source "$a/second"
+python "$tools/contour_shape.py" "$a/swing" "$a/detail" Archer00 --refine-rounds 1 --reference "$a/screened" --first-round 3
+python "$tools/uniform_review.py" "$a/detail/Archer00.glb" "$a/native" --paired --shared-camera \
+  --retexture --fine-tune --interior-weighting --texture-source "$a/poses" --texture-scores "$a/poses" --archer-gear \
+  --hold-out WalkingUpright StandingUpSword ParryingSword StrikingStraightStrongSword \
+  LeaningOut DrinkingAle BeingTied ParryingLowSword StrafingRightSword WaitingAlerted \
+  LookingRightAlerted FallingBackSword RunningUpright ShootingWithBow
 python "$tools/archer_clearance.py" --pack "$a/native" "$a/play/Archer.glb"
 python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --paired --profile Archer00
 python "$tools/gear_gallery.py" "$a/native/Archer00" "$a/review" --compact --html "$a/review.html"
 ```
 
-The second texture pass keeps the same holdout set. The pose refinement
+All three texture passes keep the same holdout set. The last pass uses
+a finer UV grid after the fourth shape adjustment. Supply the original
+screened mesh to check cumulative triangle distortion. The equipment
+pass adjusts the quiver, bow grip and both halves of the string once.
+The pose refinement
 allows short transition endpoints to move, checks repeated poses against
 all 16 headings and tests the resulting joins against each uniform.
 In the lookout sequence check the raised palm near the brow and the bow

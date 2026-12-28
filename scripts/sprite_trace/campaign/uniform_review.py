@@ -61,10 +61,14 @@ def run(args):
             if opt.retexture:
                 fit_texture(previous, trial, opt)
                 previous = trial
-            if opt.finish_stock or opt.ale_bottle:
+            if opt.finish_stock or opt.ale_bottle or opt.archer_gear:
                 equipped = Path(temp) / "equipment" / donor.name
                 uniform(src, previous, equipped)
-                if opt.finish_stock:
+                if opt.archer_gear:
+                    from archer_finish import tint
+
+                    tint(equipped, dest)
+                elif opt.finish_stock:
                     from stock_finish import finish
 
                     finish(equipped, dest)
@@ -124,6 +128,7 @@ def fit_texture(src, dest, opt):
         scores=scores,
         exclude=opt.hold_out,
         interior_weighting=opt.interior_weighting,
+        fine_tune=opt.fine_tune,
     )
 
 
@@ -149,8 +154,18 @@ if __name__ == "__main__":
         action="store_true",
         help="During texture fitting, downweight silhouette edges and sample more poses",
     )
+    p.add_argument(
+        "--fine-tune",
+        action="store_true",
+        help="Refine an existing texture on a denser UV grid with lower contrast gain",
+    )
     p.add_argument("--paired", action="store_true", help="Depth-test lifts and drops")
     equipment = p.add_mutually_exclusive_group()
+    equipment.add_argument(
+        "--archer-gear",
+        action="store_true",
+        help="Calibrate the quiver, grip and string after transferring the uniform",
+    )
     equipment.add_argument(
         "--finish-stock",
         action="store_true",
@@ -184,6 +199,8 @@ if __name__ == "__main__":
         help="Exclude these clips and matching poses from texture fitting",
     )
     a = p.parse_args()
+    if a.fine_tune and not (a.interior_weighting and a.texture_scores):
+        p.error("--fine-tune requires --interior-weighting and --texture-scores")
     if a.interior_weighting and not a.retexture:
         p.error("--interior-weighting requires --retexture")
     if a.hold_out and not a.texture_scores:
@@ -199,6 +216,8 @@ if __name__ == "__main__":
         family not in ("Guard A", "Guard B", "Crossbowman") or not a.texture_source
     ):
         p.error("--ale-bottle requires a guard or crossbowman and --texture-source")
+    if a.archer_gear and (family != "Archer" or not a.texture_source):
+        p.error("--archer-gear requires an Archer master and --texture-source")
     if a.finish_stock and (family != "Crossbowman" or not a.texture_source):
         p.error("Crossbow equipment requires a Crossbowman master and --texture-source")
     if a.halberd and family != "Guard A":

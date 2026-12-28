@@ -253,21 +253,37 @@ def prepare(bank, src, dest, *, initial=None, refinement=None):
     }
 
 
-def refine(bank, src, dest, rounds):
+def refine(bank, src, dest, rounds, *, reference=None, first_round=0):
     if (
         rounds < 1
+        or first_round < 0
         or src.resolve() == dest.resolve()
         or (dest.exists() and dest.samefile(src))
     ):
         raise ValueError("Use positive rounds and a separate output")
+    if first_round and reference is None:
+        raise ValueError("A resumed fit needs the initial mesh for face checks")
     dest.parent.mkdir(exist_ok=True, parents=True)
     actor, _ = subset(src, ("",))
+    if reference is not None:
+        if dest.resolve() == reference.resolve() or (
+            dest.exists() and dest.samefile(reference)
+        ):
+            raise ValueError("Do not overwrite the initial mesh")
+        original, _ = subset(reference, ("",))
+        if actor.v.shape != original.v.shape or not np.array_equal(
+            actor.faces, original.faces
+        ):
+            raise ValueError("Initial and current mesh topology differ")
+        actor = original
     initial = actor.v.copy()
     results = []
     with TemporaryDirectory() as work:
         for i in range(rounds):
             path = Path(work) / str(i) / dest.name
-            result = prepare(bank, src, path, initial=initial, refinement=i)
+            result = prepare(
+                bank, src, path, initial=initial, refinement=first_round + i
+            )
             results.append(result)
             src = path
             if not result["accepted"]:
@@ -286,14 +302,32 @@ if __name__ == "__main__":
         type=int,
         help="Fit successive batches with fixed gloves and cumulative face checks",
     )
+    p.add_argument(
+        "--reference",
+        type=Path,
+        help="Initial models directory before the first shape pass",
+    )
+    p.add_argument(
+        "--first-round",
+        type=int,
+        default=0,
+        help="First training batch, starting at zero",
+    )
     args = p.parse_args()
+    if (args.reference or args.first_round) and args.refine_rounds is None:
+        p.error("Resuming a fit requires --refine-rounds")
     for bank in args.banks or sorted(_catalog()):
         name = bank + ".glb"
         if args.refine_rounds is None:
             result = prepare(bank, args.models / name, args.output / name)
         else:
             result = refine(
-                bank, args.models / name, args.output / name, args.refine_rounds
+                bank,
+                args.models / name,
+                args.output / name,
+                args.refine_rounds,
+                reference=args.reference / name if args.reference else None,
+                first_round=args.first_round,
             )
         (args.output / (bank + ".json")).write_text(json.dumps(result, indent=2))
         print(json.dumps(result), flush=True)

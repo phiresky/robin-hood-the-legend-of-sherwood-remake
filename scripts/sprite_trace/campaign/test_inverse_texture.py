@@ -9,6 +9,20 @@ from inverse_texture import aligned_training, diverse_samples
 
 
 class SamplingTests(unittest.TestCase):
+    def test_fine_tune_preserves_matched_contrast(self):
+        from inverse_texture import _samples
+
+        hit = np.zeros((8, 8, 5), "f")
+        hit[:, :, 0] = hit[:, :, 3] = 1
+        rgb = np.full((6, 6, 3), 80, "u1")
+        rgb[3:] = 160
+        ref = (rgb, np.ones((6, 6), bool), -3, -3)
+        first = _samples(hit, ref, ref, 1, 0, 1, interior_weighting=True)
+        last = _samples(hit, ref, ref, 1, 0, 1, interior_weighting=True, fine_tune=True)
+        self.assertGreater(np.abs(first[3]).max(), 0)
+        np.testing.assert_allclose(last[3], 0)
+        np.testing.assert_array_equal(first[4], last[4])
+
     def test_low_confidence_at_both_silhouette_boundaries(self):
         from inverse_texture import _samples
 

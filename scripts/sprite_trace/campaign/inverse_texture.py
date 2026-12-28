@@ -20,7 +20,9 @@ from reconstruct_light import grade
 from reconstruct_score import _catalog, _reference, _rendered
 
 
-def _samples(hit, ref, pred, exposure, offset, nf, interior_weighting=False):
+def _samples(
+    hit, ref, pred, exposure, offset, nf, interior_weighting=False, fine_tune=False
+):
     # Filter by projected area, occlusion and exact visibility. Keeping the
     # native pixel values avoids mixing adjacent materials at narrow belts.
     y, x = np.nonzero((hit[:, :, 0] > 0) & (hit[:, :, 0] <= nf) & (hit[:, :, 3] > 0.22))
@@ -56,7 +58,10 @@ def _samples(hit, ref, pred, exposure, offset, nf, interior_weighting=False):
     # Pooling reduces contrast. With fewer edge samples a smaller
     # adjustment keeps highlights from clipping on bright uniforms.
     boost = 5 if interior_weighting else 9
-    error = target - current + z[:, None] * (contrast + boost)
+    # A later pass has already recovered highlights. Avoid boosting them
+    # a second time when solving the smaller residuals.
+    correction = 0.1 * contrast if fine_tune else contrast + boost
+    error = target - current + z[:, None] * correction
     weight = cosine / (1 + shine / 40)
     if interior_weighting:
         weight = (
@@ -73,7 +78,7 @@ def _samples(hit, ref, pred, exposure, offset, nf, interior_weighting=False):
     )
 
 
-def _observe(bank, ras, training, lighting, interior_weighting=False):
+def _observe(bank, ras, training, lighting, interior_weighting=False, fine_tune=False):
     nf = len(ras.m.faces)
     if not np.array_equal(ras.faces[:nf], ras.m.faces):
         raise ValueError(f"{bank}: unexpected body mesh order")
@@ -110,7 +115,14 @@ def _observe(bank, ras, training, lighting, interior_weighting=False):
                 ref = _reference(bank, key, d, k)
                 pred = _rendered(transform(frame) if transform else frame)
                 obs = _samples(
-                    hits[d], ref, pred, exposure, offset, nf, interior_weighting
+                    hits[d],
+                    ref,
+                    pred,
+                    exposure,
+                    offset,
+                    nf,
+                    interior_weighting,
+                    fine_tune,
                 )
                 if obs is not None:
                     yield obs
@@ -131,7 +143,7 @@ def _grid(uv, w, h):
     )
 
 
-def _fit(actor, samples):
+def _fit(actor, samples, fine_tune=False):
     face, bary, light, error, weight = [np.concatenate(col) for col in zip(*samples)]
     points, index = np.unique(actor.v.round(5), axis=0, return_inverse=True)
     index = index.ravel()
@@ -148,21 +160,24 @@ def _fit(actor, samples):
     np.add.at(tint, index, tex[y, x, :3])
     tint /= np.bincount(index)[:, None]
     p, q = edges.nonzero()
-    edges.data[:] = 1.4 / (1 + np.mean((tint[p] - tint[q]) ** 2, 1) / 32**2)
+    edges.data[:] = (0.8 if fine_tune else 1.4) / (
+        1 + np.mean((tint[p] - tint[q]) ** 2, 1) / 32**2
+    )
     degree = np.asarray(edges.sum(axis=1))
     mesh = sparse.csr_matrix(
         (bary.ravel(), tri[face].ravel(), np.arange(len(face) + 1) * 3),
         shape=(len(face), len(points)),
     )
     uv = np.einsum("ij,ijk->ik", bary, actor.uv[actor.faces[face]])
-    size = tuple(max(1, s // 32) for s in actor.pic.size)
+    size = tuple(max(1, s // (20 if fine_tune else 32)) for s in actor.pic.size)
     grid = _grid(uv, *size)
     # Alternate updates of the broad response on the body and local UV
     # residuals. Coherent evidence across many observations can overcome the
     # stronger regularizer on the grid. A single glimpse cannot.
     body = np.zeros((len(points), 3), "f")
     atlas = np.zeros((grid.shape[1], 3), "f")
-    for scale in (0.50, 0.32, 0.22, 0.16):
+    scales = (0.40, 0.24, 0.135, 0.095) if fine_tune else (0.50, 0.32, 0.22, 0.16)
+    for scale in scales:
         fine = grid @ atlas
         residual = error - light * (mesh @ body + fine)
         confidence = weight[:, None] / np.sqrt(1 + (residual / scale) ** 2)
@@ -199,7 +214,7 @@ def diverse_samples(groups, limit=108):
     return result
 
 
-def aligned_training(bank, path, exclude=(), limit=108):
+def aligned_training(bank, path, exclude=(), limit=108, minimum=0.76):
     """Use prior native-view scores to avoid learning occluders and bad poses."""
     from pose_matches import embedded_frames, signature
     from repair_guards import VIEWER
@@ -224,7 +239,7 @@ def aligned_training(bank, path, exclude=(), limit=108):
             groups[name] = [
                 (int(k), signature(frames, k))
                 for k in np.argsort(-overlap, kind="stable")
-                if overlap[k] >= 0.76 and signature(frames, k) not in reserved
+                if overlap[k] >= minimum and signature(frames, k) not in reserved
             ]
     training = diverse_samples(groups, limit=limit)
     for name, keys in _training(actions, limit=48).items():
@@ -240,7 +255,15 @@ def aligned_training(bank, path, exclude=(), limit=108):
 
 
 def prepare(
-    bank, src, dest, *, lighting=None, scores=None, exclude=(), interior_weighting=False
+    bank,
+    src,
+    dest,
+    *,
+    lighting=None,
+    scores=None,
+    exclude=(),
+    interior_weighting=False,
+    fine_tune=False,
 ):
     """Write a new GLB with the main body albedo revised in bind space."""
     src, dest = Path(src), Path(dest)
@@ -252,17 +275,28 @@ def prepare(
         )
     if scores is None and exclude:
         raise ValueError("Held-out clips require prior scores")
+    if fine_tune and (scores is None or not interior_weighting):
+        raise ValueError(
+            "Texture fine tuning requires pose scores and interior weighting"
+        )
+    limit = 326 if fine_tune else (208 if interior_weighting else 108)
     training = (
         _training(_catalog()[bank]["actions"], limit=36)
         if scores is None
-        else aligned_training(bank, scores, exclude, 208 if interior_weighting else 108)
+        else aligned_training(
+            bank, scores, exclude, limit, minimum=0.72 if fine_tune else 0.76
+        )
     )
     actor, doc = subset(src, tuple(training))
     ras = Fast(bank, height(bank), 1, style=STYLES[lighting["style"]], model=actor)
     correction = _fit(
-        actor, _observe(bank, ras, training, lighting, interior_weighting)
+        actor,
+        _observe(bank, ras, training, lighting, interior_weighting, fine_tune),
+        fine_tune,
     )
     if scores is not None:
-        correction = (correction * 1.65).clip(-0.53, 0.525).astype("f")
+        correction = (
+            (correction * (1.85 if fine_tune else 1.65)).clip(-0.53, 0.525).astype("f")
+        )
     _replace(actor, doc, _recolor(actor, correction), dest)
     return dest
