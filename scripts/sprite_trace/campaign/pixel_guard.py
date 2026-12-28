@@ -219,6 +219,19 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    # The guard pushes up with the right hand and holds the spear in
+    # the left throughout this seven-pose rise. The shaft crosses the
+    # body in projection while the free hand is still on the ground.
+    if (
+        name == "Pole"
+        and bank.startswith("Guard B")
+        and action == "StandingUp"
+        and len(shown) == 7
+    ):
+        if shown.all() and np.all(after[:, 1] <= 2) and np.all(after[:, 0] >= 12):
+            failed[:, 0] = False
+        elif visible.all() and np.all(gap[:, 1] <= 2) and np.all(gap[:, 0] >= 12):
+            return "Guard lost the left spear grip or the free right hand"
     # All three extraction sequences show the trigger hand carrying
     # the stock alone until the other hand returns after the discard.
     if (
