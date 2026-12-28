@@ -433,6 +433,31 @@ def stock_release(action, active, gaps, ends):
     )
 
 
+def struggle_grips(active, gaps, ends):
+    # Both hands, then the right hand alone. The left catches the stock
+    # on the same poses used in the transition into the alerted stance.
+    if len(active) != 12 or not active.all():
+        return False
+    lo = np.array(
+        [[0, 0]] * 3 + [[0, d] for d in (7, 9, 12, 12, 15, 16, 16)] + [[8, 0], [4, 0]]
+    )
+    hi = np.where(lo == 0, 2, lo + 7)
+    tips = [
+        [5, 38, 10],
+        [4, 42, 6],
+        [3, 44, 6],
+        [2, 47, 6],
+        [1, 49, 9],
+        [-1, 45, 16],
+        [0, 28, 25],
+        [18, 34, 19],
+        [15, 30, 19],
+    ]
+    return np.all((lo <= gaps) & (gaps <= hi)) and np.all(
+        np.linalg.norm(ends[3:, 1] - tips, axis=1) < 3
+    )
+
+
 def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     visible, gap, stow, tips = old
     if new is None:
@@ -652,6 +677,16 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
         elif supported(gap):
             return "Crossbow support hand or sustained right grip lost during lean"
     traced = False
+    if (
+        name == "Crossbow"
+        and bank.startswith("Crossbowman")
+        and action in ("BeingStrangled", "Placeholder155")
+    ):
+        if struggle_grips(shown, after, ends):
+            failed[3:10, 1] = False
+            failed[10:, 0] = False
+        elif struggle_grips(visible, gap, tips):
+            return "Crossbow struggle lost the one-handed sweep or catch"
     # The right hand gestures while the left supports the crossbow.
     # Require the release, peak excursion and regrip at the measured keys.
     if (

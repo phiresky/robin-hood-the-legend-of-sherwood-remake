@@ -466,3 +466,21 @@ bottle at the action event on zero-based key 3. Visibility uses a step track.
 The playback export follows the palm between keys and checks its distance
 from the bottle. Searching and waking use the matching poses without the
 bottle, and the alerted glance retains its two-handed grip.
+
+### Combat reactions
+
+```sh
+base="$work/equipped"
+python "$tools/stock_reaction.py" "$base/Crossbowman00/Crossbowman00.glb" "$work/reactions"
+python "$tools/uniform_review.py" "$work/reactions/Crossbowman00.glb" \
+    "$work/combat" --texture-source "$base" --jobs 3 --paired --shared-camera
+python "$tools/stock_playback.py" "$work/combat/Crossbowman.glb" \
+    "$work/combat-playback/Crossbowman.glb"
+```
+
+In the low parry both boots leave the ground for the two peak frames and
+the left foot lands first. The weakness sequence rocks over two planted
+feet. The two struggle clips use identical sprite poses and keep separate
+event tracks. Between keys 9 and 10 the playback solver slides the right
+hand back while the left closes. Check the maximum gap to the nearer palm
+through this transfer as well as the usual sustained grips.

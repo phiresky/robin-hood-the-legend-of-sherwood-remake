@@ -138,6 +138,24 @@ def correct(a, tr, i, px, bind, size, w, side, delta):
     ).as_quat()
 
 
+def transfer(a, tr, i, px, w, f, g0, g1):
+    from stock_swing import grip
+
+    # Slide the right palm toward the butt as the free hand closes.
+    # Allow a brief two-handed hold before the right hand swings clear.
+    def ease(t):
+        t = np.clip(t, 0.0, 1.0)
+        return t * t * (3 - 2 * t)
+
+    pos = tr["Crossbow", "translation"][i] * px
+    forward = axes(tr, i)[:, 2]
+    targets = w[[a.names[s + "Grasp"] for s in ("Right", "Left")], :3, 3] * px
+    offsets = np.array([g0[0, 2] + (-6 - g0[0, 2]) * ease(f * 1.6), g1[1, 2]])
+    close = pos + offsets[:, None] * forward
+    weights = np.array([1 - ease((f - 0.7) / 0.3), ease(f / 0.6)])
+    grip(a, tr, i, px, palms=targets + (close - targets) * weights[:, None])
+
+
 def adjust(a, tr, i, n, px, bind, collision, name):
     start = i - i % n
     end = start + n
@@ -167,7 +185,15 @@ def adjust(a, tr, i, n, px, bind, collision, name):
         and name == "StrikingRightSmalltalk"
         and start in (0, 2 * n)
     )
-    if crossing:
+    if (
+        name in ("BeingStrangled", "Placeholder155")
+        and start == 9 * n
+        and distance(g0)[0] <= 2
+        and distance(g1)[1] <= 2
+        and not held.any()
+    ):
+        transfer(a, tr, i, px, w, f, g0, g1)
+    elif crossing:
         from stock_swing import grip
 
         spread = 4 * f * (1 - f)
@@ -268,6 +294,12 @@ def export(src, dst, steps, report):
         selected[name].add(int(k))
     for name, k, error in strings:
         selected[name].add(k)
+    for c in a.a.animations:
+        if (
+            c.name in ("BeingStrangled", "Placeholder155")
+            and len(c.extras["frames"]) == 12
+        ):
+            selected[c.name].add(9)
     if "Ale bottle" in a.names:
         drink = next(c for c in a.a.animations if c.name == "DrinkingAle")
         selected[drink.name].update(
@@ -399,6 +431,12 @@ def check(src, dst, samples=8):
         axis = Rotation.from_quat(tr["Crossbow", "rotation"]).as_matrix()
         pos = tr["Crossbow", "translation"]
         gap = sampled_distances(b, w, tr, axis, px)
+        if c.name in ("BeingStrangled", "Placeholder155") and len(idx) == 13:
+            transfer_gap = gap[idx[9] * samples : idx[10] * samples + 1]
+            if transfer_gap.min(1).max() > 2:
+                raise ValueError(
+                    f"{c.name}: no palm holding the crossbow during the catch"
+                )
         active = tr["Crossbow", "scale"][::samples].any(1)
         if active.all():
             turns = excess_turn(axis, idx * samples)
