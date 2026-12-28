@@ -219,6 +219,30 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None):
     )
     if "arrow" not in name.lower():
         failed |= worsening
+    # All three extraction sequences show the trigger hand carrying
+    # the stock alone until the other hand returns after the discard.
+    if (
+        name == "Crossbow"
+        and bank.startswith("Crossbowman")
+        and len(shown)
+        == {
+            "ExtractingArrowUpright": 10,
+            "ExtractingArrowBow": 12,
+            "ExtractingArrowSword": 12,
+        }.get(action)
+    ):
+        def extracting(active, distances):
+            return (
+                active.all()
+                and np.all(distances[:, 0] <= 2)
+                and np.all(distances[:9, 1] >= 7)
+                and np.all(distances[9:, 1] <= 2)
+            )
+
+        if extracting(shown, after):
+            failed[:9, 1] = False
+        elif extracting(visible, gap):
+            return "Crossbow lost the trigger grip or mistimed the extraction regrip"
     # During the rise the left hand pushes against the ground, then
     # travels towards the stock and catches it on the sixth pose.
     if (

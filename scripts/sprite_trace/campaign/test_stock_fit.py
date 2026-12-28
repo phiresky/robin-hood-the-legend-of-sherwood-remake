@@ -12,6 +12,37 @@ from stock_fit import lookup, rigid
 
 
 class StockTests(unittest.TestCase):
+    def test_arrow_extraction_needs_a_free_left_hand_until_discard(self):
+        from pixel_guard import _contact
+        from stock_extract import LENGTHS
+
+        for action, n in LENGTHS.items():
+            live = np.ones(n, bool)
+            tips = np.zeros((n, 2, 3))
+            start = np.arange(n - 1)
+
+            def check(before, after, name=action):
+                return _contact(
+                    "Crossbowman00",
+                    "Crossbow",
+                    (live, before, ~live, tips),
+                    (live, after, ~live, tips),
+                    start,
+                    start + 1,
+                    np.ones(len(start)),
+                    action=name,
+                )
+
+            old = np.ones((n, 2))
+            new = old.copy()
+            new[:9, 1] = 12
+            self.assertIsNone(check(old, new))
+            self.assertTrue(check(old, new, "WalkingUpright"))
+            for i, j, error in [(8, 1, 1), (9, 1, 5), (0, 0, 3)]:
+                gap = new.copy()
+                gap[i, j] = error
+                self.assertTrue(check(new, gap))
+
     def test_punch_keeps_the_stirrup_up_and_the_limb_axis_continuous(self):
         from stock_fall import pose
         from stock_punch import PATH
