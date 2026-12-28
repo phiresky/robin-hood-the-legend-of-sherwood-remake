@@ -510,7 +510,12 @@ done
 python "$tools/guard_idle.py" "$work/first/$bank/$bank.glb" "$work/idle"
 python "$tools/guard_pickup.py" "$work/idle/$bank.glb" "$work/reach"
 python "$tools/guard_reach.py" "$work/reach/$bank.glb" "$work/ground"
-python "$tools/uniform_review.py" "$work/ground/$bank.glb" "$work/equipped" \
+native="$work/ground/$bank.glb"
+if [ "$family" = "Guard B" ]; then
+    python "$tools/spear_extract.py" "$native" "$work/pull"
+    native="$work/pull/$bank.glb"
+fi
+python "$tools/uniform_review.py" "$native" "$work/equipped" \
     --texture-source "$work/second" --ale-bottle --jobs 2 --paired --shared-camera
 python "$tools/halberd_playback.py" "$work/equipped/$family.glb" \
     "$work/playback/$family.glb"
@@ -526,3 +531,9 @@ At the pickup event on key 3, the halberd guard takes the bottle in his left
 hand and the spearman uses his right. Inspect the front and both sides at
 enlarged pixel scale. Check the spearman's free hand between keys 0 and 1
 where it passes underneath the hand supporting the spear.
+
+For the spearman's combat injury, check the arrow against the left palm
+from key 3 through key 5. The tip starts in the wound, follows the hand
+during the pull, then drops in front of the boots. The right hand keeps
+the spear steady. The playback check measures the distance to the finite
+arrow shaft between native keys as well as the sustained spear grip.
