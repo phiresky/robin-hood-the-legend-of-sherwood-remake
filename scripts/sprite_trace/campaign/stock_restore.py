@@ -161,6 +161,10 @@ def aliases(table):
             if name in table:
                 result[name] = table[name].copy()
                 result[name][key] = table[idle][0]
+    if "TransitionRunningUprightWaitingUpright" in table:
+        # All sixteen facings repeat the first five braking poses. Stop
+        # before the recovery keys and keep the fall's own event clock.
+        result["FallingInHole"] = table["TransitionRunningUprightWaitingUpright"][:5]
     if "WaitingUpright" in table:
         standby = table["WaitingUpright"]
         result["WaitingUprightBored"] = result["Weeping"] = standby
@@ -504,6 +508,7 @@ def export(a, d, px, table, dst):
                 *ALERT,
                 *FIGHT,
                 *MATCHED,
+                "FallingInHole",
                 "TransitionUnloadBow",
                 "TransitionRaisingBowLeaningOut",
                 "ShootingWithBow",

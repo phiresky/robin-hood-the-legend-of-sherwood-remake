@@ -121,6 +121,7 @@ class TimingTests(unittest.TestCase):
             "WaitingUpright": np.array([3, 5, 8]),
             "TransitionWaitingUprightWalkingUpright": np.array([9, 7]),
             "TransitionRunningUprightWalkingUpright": np.array([7, 6, 9]),
+            "TransitionRunningUprightWaitingUpright": np.arange(10, 17),
             "TransitionWaitingUprightRunningUpright": np.array([8, 7]),
         }
         data = aliases(table)
@@ -136,6 +137,7 @@ class TimingTests(unittest.TestCase):
         np.testing.assert_array_equal(
             table["TransitionWaitingUprightWalkingUpright"], [9, 7]
         )
+        np.testing.assert_array_equal(data["FallingInHole"], np.arange(10, 15))
 
     def test_shared_hold_includes_release_event(self):
         table = {
@@ -290,6 +292,7 @@ class PlaybackTests(unittest.TestCase):
                 *ALERT,
                 *FIGHT,
                 *MATCHED,
+                "FallingInHole",
                 "AimingWithBow",
                 "ShootingWithBow",
                 "TransitionUnloadBow",
@@ -397,6 +400,7 @@ class PlaybackTests(unittest.TestCase):
                     *ALERT,
                     *FIGHT,
                     *MATCHED,
+                    "FallingInHole",
                     "TransitionUnloadBow",
                     "TransitionRaisingBowLeaningOut",
                     "ShootingWithBow",
