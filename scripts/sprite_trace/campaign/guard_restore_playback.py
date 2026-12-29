@@ -136,7 +136,7 @@ def gestures(actor, bank, px, tracks, interpolation, times, hands, loop):
     raise ValueError("Guard hand approach did not converge")
 
 
-def update(actor, doc, data, bank, px, clip, hands=None):
+def read_tracks(actor, clip):
     tracks = {}
     interpolation = {}
     times = actor.get(clip["samplers"][0]["input"]).ravel()
@@ -148,8 +148,12 @@ def update(actor, doc, data, bank, px, clip, hands=None):
         key = actor.nodes[target["node"]].name, target["path"]
         tracks[key] = actor.get(sampler["output"])
         interpolation[key] = sampler.get("interpolation", "LINEAR")
-    original = tracks
-    refined, tracks = refine(actor, bank, px, tracks, interpolation, times)
+    return times, tracks, interpolation
+
+
+def update(actor, doc, data, bank, px, clip, hands=None):
+    times, original, interpolation = read_tracks(actor, clip)
+    refined, tracks = refine(actor, bank, px, original, interpolation, times)
     if hands is not None:
         refined, tracks = gestures(
             actor,
@@ -161,6 +165,11 @@ def update(actor, doc, data, bank, px, clip, hands=None):
             hands,
             clip["extras"]["loop"],
         )
+    return write_tracks(actor, doc, data, clip, times, original, refined, tracks)
+
+
+def write_tracks(actor, doc, data, clip, times, original, refined, tracks):
+    """Keep the original shared clock unless a new sample was inserted."""
     if len(refined) == len(times):
         for (name, kind), values in tracks.items():
             if values is not original[name, kind]:
