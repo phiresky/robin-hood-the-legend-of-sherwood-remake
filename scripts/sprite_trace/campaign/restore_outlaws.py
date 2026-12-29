@@ -41,14 +41,14 @@ GRIPS = {
 WEAPON = {"WillScarlet": "Flail", "Stuteley": "Hatchet"}
 
 
-def geometry(a, bank, side):
-    scale, grasp, _ = GRIPS[bank, side]
+def geometry(a, bank, side, grips=GRIPS):
+    scale, grasp, _ = grips[bank, side]
     root = a.transforms()[a.names[side + "Hand"]]
     basis = unit(np.linalg.solve(root[:3, :3], palm_frame(side)).T).T
     return basis @ grasp * scale, basis[:, 2]
 
 
-def rig(a, d, data, px, bank):
+def rig(a, d, data, px, bank, grips=GRIPS):
     nodes = d["nodes"]
     skin = d["skins"][0]
     inverse = list(a.inv)
@@ -58,7 +58,7 @@ def rig(a, d, data, px, bank):
     bind = a.transforms()
     hands = {}
     for side in ("Right", "Left"):
-        if (bank, side) not in GRIPS:
+        if (bank, side) not in grips:
             continue
         hand = a.names[side + "Hand"]
         wrist = bind[hand, :3, 3]
@@ -67,7 +67,7 @@ def rig(a, d, data, px, bank):
         axis = unit(local[:, 2])
         ids = [a.ids.index(hand)]
         bones = []
-        size, grasp, angles = GRIPS[bank, side]
+        size, grasp, angles = grips[bank, side]
         scale = size / px
         hand_fit = layout(side)
         for i, (x, y, _) in enumerate(hand_fit.pivots):
