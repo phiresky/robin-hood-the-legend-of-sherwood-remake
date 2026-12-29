@@ -161,7 +161,7 @@ class Rig:
     axis: np.ndarray
 
 
-def rig(actor, doc, data, bank, px):
+def rig(actor, doc, data, bank, px, *, layouts=LAYOUTS):
     skin = doc["skins"][0]
     nodes = doc["nodes"]
     attributes = doc["meshes"][0]["primitives"][0]["attributes"]
@@ -179,7 +179,7 @@ def rig(actor, doc, data, bank, px):
     for side in ("Right", "Left"):
         if side + "CurlThumb1" in actor.names:
             raise ValueError("Guard hand has already been updated")
-        layout = LAYOUTS[bank, side]
+        layout = layouts[bank, side]
         hand = actor.names[side + "Hand"]
         first = actor.ids.index(hand)
         root = bind[hand]
