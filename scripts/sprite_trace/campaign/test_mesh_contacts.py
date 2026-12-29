@@ -1,0 +1,60 @@
+"""Cross-check accelerated contact pairs against independent edge tests."""
+
+import unittest
+
+import numpy as np
+from hand_intersections import crosses
+from mesh_contacts import first_pair, intersects
+from scipy.spatial.transform import Rotation
+
+
+class ContactTests(unittest.TestCase):
+    def setUp(self):
+        self.face = np.array([[0, 1, 2]])
+        self.first = np.array([[0.0, 0.0, 0.0], [1, 0, 0], [0, 1, 0]])
+        self.second = np.array([[0.2, 0.2, -1.0], [0.3, 0.3, 1.0], [2, 0.5, 0.5]])
+
+    def test_strict_contact_and_clearance(self):
+        def hit(mesh):
+            return intersects(self.first, self.face, np.eye(3), mesh, self.face)
+
+        self.assertTrue(hit(self.second))
+        self.assertFalse(hit(self.second + [2, 0, 0]))
+        self.assertFalse(hit(self.second + [0, 0, 1]))
+        self.assertFalse(hit(self.first))
+        self.assertFalse(hit(self.first * 0))
+
+    def test_wrong_indices_and_nonfinite_data_fail(self):
+        for faces in (
+            np.array([[0, 1, -1]]),
+            np.array([[0, 1, 3]]),
+            np.array([[0, 1, 2**32]]),
+        ):
+            with self.assertRaises(ValueError):
+                first_pair(self.first, self.face, np.eye(3), self.second, faces)
+        with self.assertRaises(ValueError):
+            first_pair(
+                self.first * np.nan, self.face, np.eye(3), self.second, self.face
+            )
+        with self.assertRaises(ValueError):
+            first_pair(self.first, self.face, np.eye(2), self.second, self.face)
+        with self.assertRaises(TypeError):
+            first_pair(
+                self.first, self.face.astype("f"), np.eye(3), self.second, self.face
+            )
+
+    def test_random_pairs_match_brute_force_in_oblique_frames(self):
+        rng = np.random.default_rng(42)
+        for k in range(160):
+            v = rng.normal(size=(11, 3)).astype(np.float32)
+            p = rng.normal(size=(17, 3)) + rng.normal(size=3) * (k % 5)
+            f = np.stack([rng.choice(len(v), 3, replace=False) for _ in range(7)])
+            t = np.stack([rng.choice(len(p), 3, replace=False) for _ in range(10)])
+            a = np.repeat(v[f].astype(float), len(t), axis=0)
+            b = np.tile(p[t], (len(f), 1, 1))
+            table = (crosses(a, b) | crosses(b, a)).reshape(len(f), len(t))
+            axes = Rotation.from_rotvec(rng.normal(size=3)).as_matrix()
+            got = first_pair(v, f, axes, p, t)
+            self.assertEqual(got is not None, table.any())
+            if got is not None:
+                self.assertTrue(table[got])

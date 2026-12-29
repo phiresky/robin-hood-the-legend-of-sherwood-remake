@@ -19,7 +19,8 @@ from forest_body import patch
 from forest_sling import quiver
 from leg_posture import leg_tracks, solve
 from repair_cast import append_track, save, validate
-from sling_clearance import intersects, prop
+from mesh_contacts import intersects
+from sling_clearance import prop
 from stock_playback import sample_tracks, world_matrices
 
 IDLE = "WaitingUpright"
