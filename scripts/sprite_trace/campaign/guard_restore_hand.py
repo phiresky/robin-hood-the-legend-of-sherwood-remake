@@ -20,6 +20,9 @@ class Layout:
     widths: tuple
     # Shaft center between the fingertips and opposing thumb.
     grasp: tuple
+    # Normalize wrist-to-tip distances for shorter hand meshes during
+    # thumb segmentation only. Pivots and blend widths use actual distances.
+    thumb_scale: float = 1.0
 
 
 # Fitted once per restored hand. The fit penalizes edge stretch at half and full
@@ -118,7 +121,10 @@ def thumb_weight(local, faces):
 
 
 def influences(layout, local, faces):
-    thumb = thumb_weight(local, faces)[:, None]
+    points = local
+    if layout.thumb_scale != 1.0:
+        points = local * [1.0, layout.thumb_scale, 1.0]
+    thumb = thumb_weight(points, faces)[:, None]
     cumulative = np.clip(
         (-local[:, 1, None] - layout.centers) / layout.widths + 0.5, 0, 1
     )
