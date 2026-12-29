@@ -199,7 +199,7 @@ def stash_hidden(w, tr, write, prop, R, T, hand):
             write(name, "translation", p)
 
 
-def clip(a, d, raw, rigs, binary, donors=None):
+def clip(a, d, raw, rigs, binary, donors=None, clear_bow=False):
     name = raw["name"]
     tr = {
         (a.nodes[channel["target"]["node"]].name, channel["target"]["path"]): a.get(
@@ -241,8 +241,10 @@ def clip(a, d, raw, rigs, binary, donors=None):
         )
 
     table = TRACES
-    if donors is not None and (name in donors or name in poses.SHIFTS):
-        poses.apply(a, name, tr, write, donors)
+    if donors is not None and (
+        name in donors or name in poses.SHIFTS or (clear_bow and name in poses.ROLL)
+    ):
+        poses.apply(a, name, tr, write, donors, clear_bow)
         w = world_matrices(a, tr)
         table = {**TRACES, **poses.TRACES}
     weapon(a, name, w, tr, write, table)
@@ -314,12 +316,12 @@ def publish(output, d, binary):
         staged.replace(output)
 
 
-def build(path, output, match_poses=False):
+def build(path, output, match_poses=False, clear_bow=False):
     a, d = native(path, output, equipped=False)
-    donors = poses.prepare(a, d) if match_poses else None
+    donors = poses.prepare(a, d) if (match_poses or clear_bow) else None
     rigs, binary = rig(a, d)
     for raw in d["animations"]:
-        clip(a, d, raw, rigs, binary, donors)
+        clip(a, d, raw, rigs, binary, donors, clear_bow)
     publish(output, d, binary)
 
 
@@ -331,5 +333,10 @@ if __name__ == "__main__":
         "--match-poses",
         action="store_true",
         help="Verify repeated frames against the installed sprites and correct sword and bow poses",
+    )
+    parser.add_argument(
+        "--clear-bow",
+        action="store_true",
+        help="Include --match-poses and turn the unloaded bow to clear the body during falls and handoffs",
     )
     build(**vars(parser.parse_args()))

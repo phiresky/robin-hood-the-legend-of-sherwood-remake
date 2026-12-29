@@ -96,6 +96,37 @@ SHIFTS = {
     RISE: {2: (2, 2, 0.3), 3: (1.7, 2.3, -1.9), 4: (0, 0, 2.5), 5: (0, 0, 2)},
 }
 
+# Degrees about the grip axis on unloaded bows. Test local y-lines against
+# the skinned mesh and choose a continuous series of angles that clears the
+# body. The mapped stances and their motion timing remain unchanged.
+ROLL = {
+    "TransitionEquipBow": [0, 0, 0, -10, -15, 10, -15, 25, 10, 0],
+    "TransitionUnequipBow": [10, 25, -15, 10, -15, -10, 0, 0],
+    "StandingUpBow": [-10, -15, -30, -35, -20, -10, -5, 30, 15, 0],
+    "DyingBow": [-25, -20, -15, -15, -20, -35, -55, -50],
+    "BeingDeadBow": [-50],
+    "FallingBackBow": [25, 60, 55, 50, 80, 115, 60],
+    "ExtractingArrowBow": [-75, -70, -70, -70, -80, -95, -110, -115, -110, -105],
+}
+
+
+def turn_bow(label, full, track):
+    """Move both string halves with the bow while preserving the wrist axis."""
+    values = ROLL[label]
+    if len(full["Bow", "rotation"]) != len(values) + 1:
+        raise ValueError(f"Unexpected bow timing in {label}")
+    idx = np.flatnonzero(values)
+    angle = np.deg2rad(np.array(values)[idx])
+    prev = Rotation.from_quat(full["Bow", "rotation"][idx])
+    turn = prev * Rotation.from_rotvec(angle[:, None] * [0, 1, 0]) * prev.inv()
+    center = full["Bow", "translation"][idx]
+    for part in ("Bow", "Top string", "Bottom string"):
+        key = (part, "rotation")
+        track(key)[idx] = (turn * Rotation.from_quat(full[key][idx])).as_quat()
+        if part != "Bow":
+            key = (part, "translation")
+            track(key)[idx] = center + turn.apply(full[key][idx] - center)
+
 
 def same(view_a, view_b):
     rgb, mask, x, y = view_a
@@ -241,7 +272,7 @@ def support(a, label, tr, changes, track):
             track(key)[ids] += d
 
 
-def apply(a, label, tr, write, donors):
+def apply(a, label, tr, write, donors, clear_bow=False):
     changes = {}
 
     def track(key):
@@ -293,6 +324,8 @@ def apply(a, label, tr, write, donors):
         support(a, label, tr, changes, track)
     if label == EXECUTE:
         plant(a, tr, changes, track)
+    if clear_bow and label in ROLL:
+        turn_bow(label, {**tr, **changes}, track)
     for key in sorted(changes):
         if np.array_equal(changes[key], tr[key]):
             continue

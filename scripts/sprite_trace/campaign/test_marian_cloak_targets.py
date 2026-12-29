@@ -84,6 +84,43 @@ class References(unittest.TestCase):
         np.testing.assert_array_equal(tr["Bow", "scale"][0], scale)
 
 
+class BowClearance(unittest.TestCase):
+    def test_roll_carries_the_string_and_preserves_the_grip(self):
+        for label, angles in poses.ROLL.items():
+            n = len(angles) + 1
+            q = Rotation.from_rotvec([0.25, -0.2, 0.35])
+            p = np.array([0.2, 0.6, 0.7])
+            original = {
+                ("Bow", "translation"): np.tile(p, (n, 1)),
+                ("Bow", "rotation"): np.tile(q.as_quat(), (n, 1)),
+            }
+            for part, side in [("Top string", 1), ("Bottom string", -1)]:
+                tip = p + q.apply([0, side * BOW_LIMB, BOW_BRACE])
+                original[part, "translation"] = np.tile(tip, (n, 1))
+                original[part, "rotation"] = np.tile(q.as_quat(), (n, 1))
+            output = {k: v.copy() for k, v in original.items()}
+            poses.turn_bow(label, original, output.__getitem__)
+            rot = Rotation.from_quat(output["Bow", "rotation"])
+            np.testing.assert_array_equal(
+                output["Bow", "translation"], original["Bow", "translation"]
+            )
+            np.testing.assert_allclose(
+                rot.apply([0, 1, 0]), np.tile(q.apply([0, 1, 0]), (n, 1))
+            )
+            for part, side in [("Top string", 1), ("Bottom string", -1)]:
+                expected = p + rot.apply([0, side * BOW_LIMB, BOW_BRACE])
+                np.testing.assert_allclose(output[part, "translation"], expected)
+            for i, angle in enumerate(angles):
+                if not angle:
+                    for key, v in output.items():
+                        np.testing.assert_array_equal(v[i], original[key][i])
+
+    def test_refuse_mismatched_timing(self):
+        values = {("Bow", "rotation"): np.array([[0, 0, 0, 1]])}
+        with self.assertRaises(ValueError):
+            poses.turn_bow("DyingBow", values, values.__getitem__)
+
+
 class Plant(unittest.TestCase):
     def test_reach_preserves_limb_lengths_and_orientation(self):
         start = np.array([0.0, 0.9, 0.0])
