@@ -7,18 +7,29 @@ from types import SimpleNamespace
 
 import numpy as np
 from archer_playback import arrow_collisions
+from archer_restore_wood import bow
 from carryfit import subset
 from guard_restore_ik import arm, norm
 from halberd import prop_scale
 from hand_intersections import HandSurfaces
 from john_restore_playback import read
-from merry_bow_restore import BANK, GRIPS, HEIGHT, build, goals
+from merry_bow_restore import BANK, GRIPS, HEIGHT, build, field_bow, goals
 from restore_outlaws import geometry
 from scipy.spatial.transform import Rotation
 from stock_playback import world_matrices
 
 
 class MerryBow(unittest.TestCase):
+    def test_taper_keeps_handle_and_string_seats(self):
+        source, _, _, faces = bow()
+        v, n, _, f = field_bow()
+        np.testing.assert_array_equal(faces, f)
+        handle = np.abs(source[:, 1]) < 0.1
+        np.testing.assert_array_equal(v[handle], source[handle])
+        center = source[:-2].reshape(-1, 16, 3).mean(1)
+        np.testing.assert_allclose(v[:-2].reshape(-1, 16, 3).mean(1), center, atol=1e-8)
+        np.testing.assert_allclose(np.linalg.norm(n, axis=1), 1.0, atol=1e-6)
+
     def test_carry_melee_draw_and_stow(self):
         actor = SimpleNamespace(
             names={"Bow": 0, "Arrow": 1, "LeftHand": 2, "RightHand": 3}

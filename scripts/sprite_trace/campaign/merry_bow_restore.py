@@ -22,6 +22,7 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 from stock_playback import world_matrices
 from town_restore_gear import quiver, scale_length
+from trimesh import Trimesh
 
 BANK = "MerryManBow"
 HEIGHT = 1.71
@@ -32,11 +33,25 @@ GRIPS = {
 }
 
 
+def field_bow():
+    """Broader outer limbs for the short bow, tapering into horn nocks."""
+    v, _, c, f = bow()
+    # Resize along the local cross sections so the arc, grip, and string
+    # loops stay in place. The two cap centers do not belong to rings.
+    rings = v[:-2].reshape(-1, 16, 3)
+    centers = rings.mean(axis=1, keepdims=True)
+    station = np.abs(centers[:, :, 1:2])
+    blend = np.clip((station - 0.26) / 0.30, 0, 1)
+    target = blend * blend * (3 - 2 * blend)
+    rings += (rings - centers) * target * np.array([1.13, 0.77, 0.77])
+    return v, Trimesh(v, f, process=False).vertex_normals, c, f
+
+
 def equipment(a, d, data):
     line = scale_length(cord(), HEIGHT / 1.78)
     parts = {
-        "Bow": (bow(), HEIGHT / 1.78),
-        "Quiver": (quiver(), HEIGHT / 1.79),
+        "Bow": (field_bow(), HEIGHT / 1.78),
+        "Quiver": (scale_length(quiver(), 0.91), HEIGHT / 1.79),
         "Upper string": (line, 1),
         "Lower string": (line, 1),
         "Arrow": (scale_length(arrow(), 1.90 / 1.991), 1),
