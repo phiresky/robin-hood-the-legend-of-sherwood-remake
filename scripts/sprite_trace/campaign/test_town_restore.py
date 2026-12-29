@@ -77,6 +77,7 @@ class TownRestoration(unittest.TestCase):
     def test_gear_and_hand_contacts(self):
         path = Path(os.environ["ROBIN_TOWN_RESTORED"])
         a, doc = subset(path, ())
+        np.testing.assert_array_equal(a.j[a.w == 0], 0)
         px = prop_scale(a, "RobinTown")
         hands = HandSurfaces(a)
         for clip in doc["animations"]:

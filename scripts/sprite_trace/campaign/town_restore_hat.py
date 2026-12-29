@@ -44,7 +44,7 @@ def tuck(actor, doc, data, px):
         buf[ids] = 0
         if name == "JOINTS_0":
             buf[ids, 0] = slot
-            buf[ids, 1] = actor.ids.index(head)
+            buf[ids[amount[ids] < 1], 1] = actor.ids.index(head)
         else:
             buf[ids, 0] = amount[ids]
             buf[ids, 1] = 1 - amount[ids]
