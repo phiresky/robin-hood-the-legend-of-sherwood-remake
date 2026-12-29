@@ -200,7 +200,46 @@ def insert(old, mid, sel):
     return combined[use]
 
 
-def update(a, d, binary, c):
+# Additional roll at one-quarter, one-half and three-quarters of the
+# indicated intervals. These corrections are calibrated on the matched
+# native bank with unloaded bow clearance. Never change a source key.
+ROLL_PATH = {
+    "TransitionEquipBow": {
+        2: (-20, -30, -15),
+        4: (0, 5, 10),
+        5: (-5, -20, -12),
+        6: (16, 10, 5),
+    },
+    "TransitionUnequipBow": {
+        1: (-5, -10, -15),
+        2: (-12, -20, -8),
+        3: (15, 8, 2),
+        5: (-15, -22, -20),
+    },
+    "ExtractingArrowBow": {7: (-8, -16, -7)},
+    "StandingUpBow": {3: (20, 16, 10), 5: (0, 5, 10), 6: (35, 25, 10)},
+}
+
+
+def turn_between(label, tr):
+    for k, angles in ROLL_PATH[label].items():
+        idx = slice(4 * k + 1, 4 * k + 4)
+        prev = Rotation.from_quat(tr["Bow", "rotation"][idx])
+        turn = (
+            prev
+            * Rotation.from_rotvec(np.deg2rad(angles)[:, None] * [0, 1, 0])
+            * prev.inv()
+        )
+        center = tr["Bow", "translation"][idx]
+        for part in ("Bow", "Top string", "Bottom string"):
+            key = (part, "rotation")
+            tr[key][idx] = (turn * Rotation.from_quat(tr[key][idx])).as_quat()
+            if part != "Bow":
+                key = (part, "translation")
+                tr[key][idx] = center + turn.apply(tr[key][idx] - center)
+
+
+def update(a, d, binary, c, clear_bow=False):
     tr = {}
     mode = {}
     for channel in c["channels"]:
@@ -220,6 +259,14 @@ def update(a, d, binary, c):
     if initial != len(game_keys(c["extras"], times)):
         raise ValueError(f"Expected native keys for {c['name']}")
     gates = conditions(tr)
+    if clear_bow and c["name"] in ROLL_PATH:
+        for i in range(2):
+            mid, _ = solve(a, tr, mode, gates)
+            select = np.ones(len(times) - 1, dtype=bool)
+            gates = {k: np.repeat(v, 2) for k, v in gates.items()}
+            times = insert(times, middle(times), select)
+            tr = {k: insert(v, mid[k], select) for k, v in tr.items()}
+        turn_between(c["name"], tr)
     for it in range(MAX_DEPTH + 1):
         mid, error = solve(a, tr, mode, gates)
         if not np.isfinite(error).all():
@@ -266,10 +313,10 @@ def update(a, d, binary, c):
     return len(times) - initial
 
 
-def build(path, output):
+def build(path, output, clear_bow=False):
     a, d = native(path, output, equipped=True)
     binary = bytearray(a.data)
-    total = sum(update(a, d, binary, c) for c in d["animations"])
+    total = sum(update(a, d, binary, c, clear_bow) for c in d["animations"])
     if total == 0:
         raise ValueError("No motion between grip poses was found")
     d["asset"].setdefault("extras", {})["playbackSubdivisions"] = "adaptive"
@@ -280,4 +327,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--clear-bow",
+        action="store_true",
+        help="Use after marian_cloak_grip --clear-bow to avoid string contact between poses",
+    )
     build(**vars(parser.parse_args()))

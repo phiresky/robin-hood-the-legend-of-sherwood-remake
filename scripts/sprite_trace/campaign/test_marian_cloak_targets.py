@@ -4,6 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import marian_cloak_playback as play
 import marian_cloak_targets as poses
 import numpy as np
 from marian_cloak_hands import BOW_BRACE, BOW_LIMB
@@ -114,6 +115,26 @@ class BowClearance(unittest.TestCase):
                 if not angle:
                     for key, v in output.items():
                         np.testing.assert_array_equal(v[i], original[key][i])
+
+    def test_intermediate_turns_keep_original_samples_exact(self):
+        for label in play.ROLL_PATH:
+            n = 4 * len(poses.ROLL[label]) + 1
+            q = np.tile([0.0, 0.0, 0.0, 1.0], (n, 1))
+            p = np.tile([0.2, 0.6, 0.7], (n, 1))
+            t = {("Bow", "translation"): p.copy(), ("Bow", "rotation"): q.copy()}
+            for part, side in [("Top string", 1), ("Bottom string", -1)]:
+                t[part, "translation"] = p + [0, side * BOW_LIMB, BOW_BRACE]
+                t[part, "rotation"] = q.copy()
+            original = {k: v[::4].copy() for k, v in t.items()}
+            play.turn_between(label, t)
+            for k, v in original.items():
+                np.testing.assert_array_equal(t[k][::4], v)
+            rot = Rotation.from_quat(t["Bow", "rotation"])
+            for part, side in [("Top string", 1), ("Bottom string", -1)]:
+                np.testing.assert_allclose(
+                    t[part, "translation"],
+                    p + rot.apply([0, side * BOW_LIMB, BOW_BRACE]),
+                )
 
     def test_refuse_mismatched_timing(self):
         values = {("Bow", "rotation"): np.array([[0, 0, 0, 1]])}
