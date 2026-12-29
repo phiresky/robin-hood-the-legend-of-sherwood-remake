@@ -1,15 +1,14 @@
 """Add sparse in-between samples where glTF interpolation breaks the guard's grip.
 
-Run after guard_restore. Preserve the exact bytes of all existing keys, including
-the weapon, and add common timestamps to the affected clips only.
+Run after guard_restore. By default preserve every existing key. Use --gestures
+to also clear free hands and guide partial curls. Both modes preserve the
+weapon and all original timestamps.
 """
 
 import argparse
 from pathlib import Path
 
 import numpy as np
-from scipy.spatial.transform import Rotation
-
 from carryfit import subset
 from guard_restore_hand import LAYOUTS, palm_frame
 from guard_restore_ik import (
@@ -22,8 +21,11 @@ from guard_restore_ik import (
     transpose,
     unit,
 )
+from guard_restore_release import guide, support_samples
 from halberd import prop_scale
+from hand_intersections import HandSurfaces
 from repair_cast import append_track, save
+from scipy.spatial.transform import Rotation
 from stock_playback import world_matrices
 
 
@@ -115,7 +117,26 @@ def refine(actor, bank, px, tracks, interpolation, times):
     raise ValueError("Guard grip refinement did not converge")
 
 
-def update(actor, doc, data, bank, px, clip):
+def gestures(actor, bank, px, tracks, interpolation, times, hands, loop):
+    for _ in range(7):
+        selected = support_samples(actor, bank, px, tracks)
+        if not selected.any():
+            return times, guide(actor, bank, px, tracks, hands, loop)
+        times = insert(times, (times[:-1] + times[1:]) * 0.5, selected)
+        if not (np.diff(times) > 0).all():
+            raise ValueError("Insufficient time resolution for guard gestures")
+        tracks = {
+            key: insert(
+                values,
+                midpoint(values, key[1] == "rotation", interpolation[key]),
+                selected,
+            )
+            for key, values in tracks.items()
+        }
+    raise ValueError("Guard hand approach did not converge")
+
+
+def update(actor, doc, data, bank, px, clip, hands=None):
     tracks = {}
     interpolation = {}
     times = actor.get(clip["samplers"][0]["input"]).ravel()
@@ -127,8 +148,23 @@ def update(actor, doc, data, bank, px, clip):
         key = actor.nodes[target["node"]].name, target["path"]
         tracks[key] = actor.get(sampler["output"])
         interpolation[key] = sampler.get("interpolation", "LINEAR")
+    original = tracks
     refined, tracks = refine(actor, bank, px, tracks, interpolation, times)
+    if hands is not None:
+        refined, tracks = gestures(
+            actor,
+            bank,
+            px,
+            tracks,
+            interpolation,
+            refined,
+            hands,
+            clip["extras"]["loop"],
+        )
     if len(refined) == len(times):
+        for (name, kind), values in tracks.items():
+            if values is not original[name, kind]:
+                append_track(doc, data, clip, (actor.names[name], kind), values)
         return 0
     index = len(doc["accessors"])
     doc["accessors"].append(
@@ -152,7 +188,7 @@ def update(actor, doc, data, bank, px, clip):
     return len(refined) - len(times)
 
 
-def build(path, output):
+def build(path, output, *, gestures=False):
     if path.resolve() == output.resolve():
         raise ValueError("Use a separate output file")
     actor, doc = subset(path, ())
@@ -160,11 +196,12 @@ def build(path, output):
     if bank not in ("Guard A", "Guard B") or "RightCurlThumb1" not in actor.names:
         raise ValueError("Run guard_restore on the restored guard first")
     px = prop_scale(actor, bank + "00")
+    hands = HandSurfaces(actor) if gestures else None
     data = bytearray(actor.data)
     total = 0
     for clip in doc["animations"]:
         try:
-            total += update(actor, doc, data, bank, px, clip)
+            total += update(actor, doc, data, bank, px, clip, hands)
         except ValueError as exc:
             raise ValueError(f"{bank} {clip['name']}: {exc}") from exc
     save(output, doc, data)
@@ -175,4 +212,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--gestures",
+        action="store_true",
+        help="Guide free hands and partial curls around the shaft",
+    )
     print(f"Added {build(**vars(parser.parse_args()))} playback samples")

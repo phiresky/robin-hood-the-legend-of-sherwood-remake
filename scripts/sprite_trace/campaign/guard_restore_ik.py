@@ -122,7 +122,7 @@ def clearance(blocks, rhs, pose, extents, offsets, error, directions):
         rhs[:, :9] += row * weight * penetration
 
 
-def regularize(blocks, rhs, pose, bases, extents, rest, along, coupling, weights):
+def preserve_motion(blocks, rhs, pose, bases, coupling, weights):
     # Compare local rotations. Penalizing world-space changes would damp out
     # a real swing or turn of the torso in the captured animation.
     reference = bases.copy()
@@ -133,6 +133,19 @@ def regularize(blocks, rhs, pose, bases, extents, rest, along, coupling, weights
         rhs.shape
     ) * weights
 
+    # Smooth corrections only within continuous contact intervals.
+    difference = log(transpose(correction[:-1]) @ correction[1:]).reshape(
+        coupling.shape
+    )
+    rhs[:-1] += difference * coupling
+    rhs[1:] -= difference * coupling
+    diag = np.arange(rhs.shape[1])
+    blocks[:-1, diag, diag] += coupling
+    blocks[1:, diag, diag] += coupling
+
+
+def regularize(blocks, rhs, pose, bases, extents, rest, along, coupling, weights):
+    preserve_motion(blocks, rhs, pose, bases, coupling, weights)
     upper = unit(extents[:, 1])
     fore = unit(extents[:, 2])
     palm = unit(extents[:, 3])
@@ -151,15 +164,34 @@ def regularize(blocks, rhs, pose, bases, extents, rest, along, coupling, weights
         125,
     )
 
-    # Smooth corrections only within continuous contact intervals.
-    difference = log(transpose(correction[:-1]) @ correction[1:]).reshape(
-        coupling.shape
-    )
-    rhs[:-1] += difference * coupling
-    rhs[1:] -= difference * coupling
-    diag = np.arange(rhs.shape[1])
-    blocks[:-1, diag, diag] += coupling
-    blocks[1:, diag, diag] += coupling
+
+def grip_system(
+    pose, segments, anchors, targets, directions, axis, plane, *, axial=1.0
+):
+    """Linearize palm position and alignment about the current arm pose."""
+    n = len(pose)
+    extents = apply(pose, segments)
+    offsets = np.cumsum(extents[:, ::-1], axis=1)[:, ::-1]
+    error = targets - (anchors[:, 0] + offsets[:, 0])
+    spin = turn(pose[:, 3] @ axis, directions)
+    translation = -(skew(offsets) @ pose).transpose(0, 2, 1, 3).reshape(n, 3, 12)
+    orientation = (plane[:, None] @ pose).transpose(0, 2, 1, 3).reshape(n, 3, 12)
+    if axial != 1.0:
+        # A closing palm can still slide along the shaft.
+        projection = plane + axial * (np.eye(3) - plane)
+        translation = projection @ translation
+        error = apply(projection, error)
+    jac = np.concatenate([translation, orientation * 3], axis=1)
+    goal = np.column_stack([error, spin * 3])
+
+    return extents, offsets, error, jac, goal
+
+
+def advance(pose, blocks, rhs, coupling, step_limit, rate):
+    delta = coupled_solve(blocks, rhs, coupling).reshape(len(pose), 4, 3)
+    scale = np.maximum(1, norm(delta).max(1) / step_limit)
+    update = np.cumsum(apply(pose, delta) * rate / scale[:, None], axis=1)
+    return exp(update) @ pose
 
 
 def fit(
@@ -173,7 +205,8 @@ def fit(
     frames,
     neutral=0,
     *,
-    lock_only=False
+    lock_only=False,
+    upper_weight=1.0,
 ):
     """Damped least squares over shoulder, upper arm, forearm and wrist.
 
@@ -193,20 +226,15 @@ def fit(
         )
     )
     weights = np.repeat([10.0, 1.4, 0.95, 1.0], 3)
+    weights[:6] *= upper_weight
     plane = np.eye(3) - directions[:, :, None] * directions[:, None, :]
     continuity = (np.diff(frames) == 1)[:, None] * np.repeat([2, 1, 1, 0.75], 3)
     along = unit(segments[:, 2])
 
     for step in range(54 if lock_only else 0, 60):
-        extents = apply(pose, segments)
-        offsets = np.cumsum(extents[:, ::-1], axis=1)[:, ::-1]
-        error = targets - (anchors[:, 0] + offsets[:, 0])
-        spin = turn(pose[:, 3] @ axis, directions)
-        translation = -(skew(offsets) @ pose).transpose(0, 2, 1, 3).reshape(n, 3, 12)
-        orientation = (plane[:, None] @ pose).transpose(0, 2, 1, 3).reshape(n, 3, 12)
-        jac = np.concatenate([translation, orientation * 3], axis=1)
-        goal = np.column_stack([error, spin * 3])
-
+        extents, offsets, error, jac, goal = grip_system(
+            pose, segments, anchors, targets, directions, axis, plane
+        )
         lock = step >= 54
         blocks = np.tile(np.diag(weights + (1.0 if lock else 1.5)), (n, 1, 1))
         rhs = np.zeros((n, 12))
@@ -223,11 +251,7 @@ def fit(
         jt = transpose(jac) * strength
         blocks += jt @ jac
         rhs += apply(jt, goal)
-        delta = coupled_solve(blocks, rhs, coupling).reshape(n, 4, 3)
-        scale = np.maximum(1, norm(delta).max(1) / 0.17)
-        rate = 0.95 if lock else 0.34
-        update = np.cumsum(apply(pose, delta) * rate / scale[:, None], axis=1)
-        pose = exp(update) @ pose
+        pose = advance(pose, blocks, rhs, coupling, 0.17, 0.95 if lock else 0.34)
 
     point = anchors[:, 0] + apply(pose, segments).sum(1)
     if (
@@ -287,7 +311,20 @@ def below_collar(pole, directions, targets, px):
     return targets - directions * (distance * scale)
 
 
-def align(actor, tracks, world, px, bank, side, rig, clip, amount):
+def align(
+    actor,
+    tracks,
+    world,
+    px,
+    bank,
+    side,
+    rig,
+    clip,
+    amount,
+    *,
+    support=None,
+    station=None,
+):
     """Match the traced grip station. Keep the free hand's original motion."""
     loop = clip["extras"]["loop"]
     n = len(world) - 1
@@ -301,8 +338,15 @@ def align(actor, tracks, world, px, bank, side, rig, clip, amount):
     active = world[keys]
 
     directions, _, targets = contact(actor, side, active, px)
+    if station is not None:
+        origin = active[:, actor.names["Pole"], :3, 3] * px
+        targets = origin + directions * station[keys, None]
     action = clip["name"]
     neutral = 0.4
+    upper_weight = 1.0
+    if support:
+        slide, upper_weight = support
+        targets += directions * slide
     # Here the elbow has to stay tucked as the guard covers his head.
     if bank == "Guard A" and side == "Right" and action == "GettingFreeFromWasp":
         neutral = 0.0
@@ -321,7 +365,16 @@ def align(actor, tracks, world, px, bank, side, rig, clip, amount):
         targets = below_collar(active[:, actor.names["Pole"]], directions, targets, px)
     nodes, anchors, bases, rest = arm(actor, side, active, px)
     pose = fit(
-        anchors, bases, rig.center, rig.axis, targets, directions, rest, frames, neutral
+        anchors,
+        bases,
+        rig.center,
+        rig.axis,
+        targets,
+        directions,
+        rest,
+        frames,
+        neutral,
+        upper_weight=upper_weight,
     )
 
     # A flat grip near the far shoulder can still land in the wrong roll.
