@@ -373,6 +373,43 @@ def playback(a, c, tr, px, steps=4):
     return dense, times
 
 
+def draw_string(a, c, tr, px, steps):
+    """Release the supporting glove, cock the bow and return to the stock."""
+    w = world_matrices(a, tr)
+    _, idx = clock(a, c)
+    knots = idx * steps
+    phase = np.interp(np.arange(len(w)), knots, np.arange(len(idx)))
+    # The nock travels on frames 4 through 9. Take two native poses on
+    # either side to open the fingers and swing the hand around the rail.
+    grip = np.interp(phase, [2, 4, 9, 11], [0.0, 1.0, 1.0, 0.0])
+    amount = 1 - 0.9 * np.sin(np.pi * grip) ** 0.83
+    weight = grip**2 * (3 - 2 * grip)
+    stock = Rotation.from_quat(tr[STOCK, "rotation"]).as_matrix()
+    cord, palm = a.names[PARTS[1]], a.names["LeftHand"]
+    for k in range(knots[2] + 1, knots[11]):
+        v = weight[k]
+        basis, origin = stock[k], tr[STOCK, "translation"][k]
+        tip = (w[k, cord, :3, 3] - origin) @ basis * px
+        nock = tip + w[k, cord, :3, 1] @ basis * px
+        # Seat the curl a third of the way along the left string half.
+        # Roll with the changing angle to keep the wrist behind the pull.
+        z = unit(tip - nock)
+        x = unit(np.cross([0, 1, 0], z))
+        angle = -0.8 * np.clip((phase[k] - 5) / 4, 0, 1)
+        frame = (
+            np.column_stack([x, np.cross(z, x), z])
+            @ Rotation.from_rotvec([0, 0, angle]).as_matrix()
+        )
+        hook = nock + (tip - nock) * 0.33 + frame @ [3.6, -2.2, 1.0]
+        wrist = (w[k, palm, :3, 3] - origin) @ basis * px
+        target = (1 - v) * wrist + v * hook + 4 * v * (1 - v) * np.array([2, -2, -1])
+        turn = Rotation.from_rotvec(Rotation.from_matrix(frame).as_rotvec() * v)
+        hand = basis @ turn.as_matrix() @ basis.T @ w[k, palm, :3, :3]
+        for key, q in reach(a, w[k], "Left", origin + basis @ target / px, hand, 0):
+            tr[key][k] = q
+    return amount
+
+
 def replace_clock(d, binary, clip, t):
     idx = len(d["accessors"])
     d["accessors"].append(
@@ -406,8 +443,10 @@ def export(a, d, px, table, dst):
             append_track(d, binary, doc, (i, path), v)
 
         fitted = c.name in table
+        draw = None
         if fitted:
             new = pose_tracks(a, c, tr, table[c.name])
+            steps = 1
             if "playbackSubdivisions" in (a.a.asset.extras or {}) and c.name in (
                 *GAIT,
                 *ALERT,
@@ -420,16 +459,19 @@ def export(a, d, px, table, dst):
                 "TransitionEquipBow",
                 "TransitionUnequipBow",
             ):
-                new, t = playback(
-                    a, c, new, px, steps=24 if c.name.startswith("Shooting") else 4
-                )
+                steps = 24 if c.name.startswith("Shooting") else 4
+                new, t = playback(a, c, new, px, steps)
                 replace_clock(d, binary, doc, t)
+            if c.name == "TransitionLoadingBow":
+                draw = draw_string(a, c, new, px, steps)
             for key, values in new.items():
                 if values is not tr[key]:
                     add(a.names[key[0]], key[1], values)
             tr = new
         w = world_matrices(a, tr)
         amount = closure(a, px, tr, w)
+        if draw is not None:
+            amount[:, 1] = draw
         if c.name in (
             "TransitionWaitingCrouchedClimbingLadderDown",
             "TransitionWaitingUprightClimbingLadderDownAlerted",

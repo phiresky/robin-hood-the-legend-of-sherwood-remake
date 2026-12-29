@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 from batches import height, reference_height
 from carryfit import subset
-from hand_intersections import HandSurfaces
+from hand_intersections import HandSurfaces, regions
 from repair_cast import tracks_for
 from scipy.spatial.transform import Rotation
 from stock_playback import grip_gaps, sample_tracks, sampled_distances, world_matrices
@@ -203,6 +203,9 @@ class PlaybackTests(unittest.TestCase):
         i, k = np.where(a.w > 0)
         h[i, a.j[i, k]] = a.coords[i] * a.w[i, k, None]
         h = h.reshape(len(a.v), -1)
+        use, hands = regions(a)
+        left = np.zeros(len(a.v), dtype=bool)
+        left[use[hands[0]]] = True
         for c in a.a.animations:
             if c.name not in (
                 *CARRY,
@@ -216,6 +219,7 @@ class PlaybackTests(unittest.TestCase):
             with self.subTest(clip=c.name):
                 samples = sample_tracks(a, c, tracks_for(a, c), 4)
                 w = world_matrices(a, samples)
+                _, idx = clock(a, c)
                 stock = np.linalg.inv(w[:, a.names[STOCK]])
                 local = stock[:, None] @ w[:, a.ids] @ a.inv
                 cords = stock[:, None] @ w[:, [a.names[s] for s in PARTS[1:]]]
@@ -233,10 +237,9 @@ class PlaybackTests(unittest.TestCase):
                                 (dx, dy, (dx + dy + cut) / np.sqrt(2), lo - z, z - hi)
                             )
                             self.assertGreater(gap.min(initial=1.0), -0.045, key)
-                        nearby = v[
-                            (abs(v[:, 1]) < 2.1) & (v[:, 2] > -6) & (v[:, 2] < 10)
-                        ]
-                        for cord in cords[start + j]:
+                        mask = (abs(v[:, 1]) < 2.1) & (v[:, 2] > -6) & (v[:, 2] < 10)
+                        nearby = v[mask]
+                        for side, cord in enumerate(cords[start + j]):
                             origin, delta = cord[:3, 3] * self.px, cord[:3, 1] * self.px
                             q = nearby - origin
                             f = np.clip((q @ delta) / (delta @ delta), 0, 1)
@@ -244,6 +247,15 @@ class PlaybackTests(unittest.TestCase):
                             self.assertGreater(
                                 radial.min(initial=1.0) - 0.0055 * self.px, -0.045, key
                             )
+                            if (
+                                c.name == "TransitionLoadingBow"
+                                and side == 0
+                                and idx[4] <= key[1] <= idx[9]
+                            ):
+                                # During the draw it is the moving string,
+                                # not the rail, which supports the fingers.
+                                grip = radial[left[mask]].min(initial=1.0)
+                                self.assertLess(grip - 0.0055 * self.px, 0.10, key)
 
     def test_native_keys_and_grips(self):
         a, b = self.before, self.after
@@ -275,7 +287,12 @@ class PlaybackTests(unittest.TestCase):
                     "AimingWithBow",
                     "AimingWithBowUp",
                 ):
-                    self.assertLess(distance.max(), 1.0)
+                    if c.name == "TransitionLoadingBow":
+                        self.assertLess(distance[:, 0].max(), 1.0)
+                        self.assertLess(distance[: idx[2] * 8 + 1, 1].max(), 1.0)
+                        self.assertLess(distance[idx[11] * 8 :, 1].max(), 1.0)
+                    else:
+                        self.assertLess(distance.max(), 1.0)
                     strings = world[:, [b.names[p] for p in PARTS[1:]]]
                     ends = strings[:, :, :3, 3] + strings[:, :, :3, 1]
                     drift = np.linalg.norm(ends[:, 0] - ends[:, 1], axis=1) * self.px
