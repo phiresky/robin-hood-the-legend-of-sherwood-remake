@@ -46,6 +46,11 @@ def supports(a, w, scale):
         joints = [
             a.ids.index(a.names[side + bone]) for bone in ("Arm", "ForeArm", "Hand")
         ]
+        joints.extend(
+            i
+            for i, node in enumerate(a.ids)
+            if (a.nodes[node].name or "").startswith(side + "Curl")
+        )
         arm |= (a.w * np.isin(a.j, joints)).sum(1) > 0.08
     v = a.skin(a.transforms()) * scale
     torso = (~arm) & (v[:, 1] > 7) & (v[:, 1] < 39.44)
@@ -95,6 +100,8 @@ def setup(a, w, spans, scale):
     gear = CENTER + BASIS[:, 2] * mace_line[:, None]
     links = []
     for clip in a.a.animations:
+        if clip.name not in spans:
+            continue
         sl = spans[clip.name]
         for k in range(sl.start + 1, sl.stop):
             links.append([k - 1, k])
@@ -182,7 +189,7 @@ def solve(arr, targets):
     sleeve2[:, 0] *= -1
     sleeve2[:, 2] -= 0.42
     sleeve = torch.cat([sleeve, t(np.stack([sleeve_extra, sleeve2]))], dim=1)
-    obs, dirs, support = map(t, targets)
+    obs, dirs, support = (t(x) if x is not None else None for x in targets)
 
     scale = t([0.075, 0.119, 0.205]).reshape(1, 1, 3, 1)
     handed = t(PIVOTS)
@@ -274,8 +281,11 @@ def solve(arr, targets):
         err = (diff * diff).sum(-1)
         # Saturate large color residuals caused by the crucifix, rope or face.
         cost += 0.98 * (obs[:, :, 3] * err / (1 + err / 53.0)).sum()
-        edge = (P.flatten(1, 2) @ dirs.T + radius.flatten(1)[:, :, None]).max(1).values
-        cost += 0.041 * sq(r(edge - support - 0.25))
+        if dirs is not None:
+            edge = (
+                (P.flatten(1, 2) @ dirs.T + radius.flatten(1)[:, :, None]).max(1).values
+            )
+            cost += 0.041 * sq(r(edge - support - 0.25))
         cost.backward()
         return cost.item(), x.grad.numpy().ravel()
 
