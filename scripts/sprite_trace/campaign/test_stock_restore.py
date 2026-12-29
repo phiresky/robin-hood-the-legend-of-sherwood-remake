@@ -149,6 +149,25 @@ class TimingTests(unittest.TestCase):
             np.testing.assert_array_equal(data["AimingWithBow" + suffix], [11])
         self.assertEqual(len(table), 2)
 
+    def test_downward_shot_reuses_both_aim_poses(self):
+        table = {
+            "WaitingAlerted": np.array([3]),
+            "ShootingWithBow": np.array([11, 12]),
+            "AimingWithBowLeaningOut": np.array([21]),
+            "ShootingWithBowLeaningOut": np.array([41, 42, 43, 44]),
+            "TransitionLoweringBowLeaningOut": np.array([51, 52, 53]),
+        }
+        data = aliases(table)
+        np.testing.assert_array_equal(
+            data["TransitionLoweringBowLeaningOut"], [11, 52, 21]
+        )
+        np.testing.assert_array_equal(
+            data["TransitionRaisingBowLeaningOut"], [21, 52, 11]
+        )
+        np.testing.assert_array_equal(
+            data["ShootingWithBowLeaningOut"], [21, 21, 43, 11]
+        )
+
     def test_irregular_clock_and_shortest_rotation(self):
         times = np.array([0.0, 0.04, 0.08, 0.10, 0.12])
         a = SimpleNamespace(get=lambda _: times)
@@ -218,6 +237,7 @@ class PlaybackTests(unittest.TestCase):
                 "AimingWithBow",
                 "ShootingWithBow",
                 "TransitionUnloadBow",
+                "TransitionRaisingBowLeaningOut",
             ):
                 continue
             with self.subTest(clip=c.name):
@@ -289,6 +309,10 @@ class PlaybackTests(unittest.TestCase):
                 if (STOCK, "rotation") not in data:
                     continue
                 basis = Rotation.from_quat(data[STOCK, "rotation"]).as_matrix()
+                if c.name in ("AimingWithBowLeaningOut", "ShootingWithBowLeaningOut"):
+                    self.assertLess(basis[0, 1, 2], -0.24)
+                if c.name == "TransitionLoweringBowLeaningOut":
+                    self.assertTrue((np.diff(basis[idx[:-1] * 8, 1, 2]) < -0.08).all())
                 distance = sampled_distances(b, world, data, basis, self.px)
                 for k, side, d in grip_gaps(distance, idx * 8):
                     self.assertLessEqual(d, 2.0, (c.name, k, side))
@@ -297,6 +321,7 @@ class PlaybackTests(unittest.TestCase):
                     *GAIT,
                     *ALERT,
                     "TransitionUnloadBow",
+                    "TransitionRaisingBowLeaningOut",
                     "ShootingWithBow",
                     "ShootingWithBowUp",
                     "AimingWithBow",

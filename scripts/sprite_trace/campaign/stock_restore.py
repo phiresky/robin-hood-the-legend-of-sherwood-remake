@@ -57,6 +57,7 @@ GAIT = (
 )
 ALERT = (
     "TransitionLoadingBow",
+    "TransitionLoweringBowLeaningOut",
     "TransitionRaisingSword",
     "TransitionLoweringSword",
     "WalkingSword",
@@ -108,9 +109,8 @@ def solve(a, px):
                 a, px, w, cases, backend, action=name, loop=c.extras["loop"]
             )
             short = (
-                name in (*GAIT, *ALERT)
-                and name != "TransitionRunningAlertedWalkingAlerted"
-            )
+                name in (*GAIT, *ALERT) or name.endswith("BowLeaningOut")
+            ) and name != "TransitionRunningAlertedWalkingAlerted"
             table[name] = solver.solve((44, 40, 44)) if short else solver.solve()
     finally:
         backend.close()
@@ -173,6 +173,16 @@ def aliases(table):
                 result["ShootingWithBow" + suffix] = shot
             for name in ("TransitionRaisingBow", "TransitionLoweringBow"):
                 result[name] = shot[:1]
+            if "TransitionLoweringBowLeaningOut" in table:
+                # The downward shot starts in the lowered hold, then
+                # returns to level. The raise retraces the same three keys.
+                low = table["AimingWithBowLeaningOut"][0]
+                mid = table["TransitionLoweringBowLeaningOut"][1]
+                transition = np.stack([aim, mid, low])
+                result["TransitionLoweringBowLeaningOut"] = transition
+                result["TransitionRaisingBowLeaningOut"] = transition[::-1]
+                fired = table["ShootingWithBowLeaningOut"][2]
+                result["ShootingWithBowLeaningOut"] = np.stack([low, low, fired, aim])
             if "TransitionLoadingBow" in table:
                 # The last loaded frame is the held shot. Unloading uses
                 # the same motions in reverse, skipping the cocking keys.
@@ -473,6 +483,7 @@ def export(a, d, px, table, dst):
                 *GAIT,
                 *ALERT,
                 "TransitionUnloadBow",
+                "TransitionRaisingBowLeaningOut",
                 "ShootingWithBow",
                 "ShootingWithBowUp",
                 "ShootingWithBowLeaningOut",

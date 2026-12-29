@@ -87,13 +87,13 @@ class HandSolve:
         self.n = n = len(w)
         self.backend = backend
         self.fields = cases
-        self.lean = action.endswith("LeaningOut")
+        self.lean = action.endswith("BowLeaningOut")
         self.running_turn = action == "TransitionRunningAlertedWalkingAlerted"
         self.look_left = action == "LookingLeft"
         self.loading = action == "TransitionLoadingBow"
         self.combat_stride = action in ("WalkingSword", "WalkingBackwardsSword")
         self.held = self.lean and len(w) == 1
-        self.aiming = action.startswith(("Aiming", "Shooting"))
+        self.aiming = action.startswith(("Aiming", "Shooting")) or self.lean
         self.anchor = action in ("WaitingUpright", "ShootingWithBow")
         self.loop = loop
         bind = a.transforms()
@@ -150,7 +150,19 @@ class HandSolve:
         look[:, 2] = np.clip(0.4 * look[:, 2], -6.0, 6.0)
         self.Rh = tt(Rotation.from_euler("yxz", look, degrees=True).as_matrix())
         self.Tn = tt(Rotation.from_euler("yxz", look * 0.8, degrees=True).as_matrix())
-        if self.aiming:
+        if self.lean:
+            gaze = np.rad2deg(np.arcsin(-self.axes[:, 1, 2].numpy())) + 8.0
+            self.Rh = tt(
+                Rotation.from_euler(
+                    "yxz", [[-2, g, 13] for g in gaze], degrees=True
+                ).as_matrix()
+            )
+            self.Tn = tt(
+                Rotation.from_euler(
+                    "yxz", [[-9, g * 0.8, 13] for g in gaze], degrees=True
+                ).as_matrix()
+            )
+        elif self.aiming:
             self.Rh = tt(
                 Rotation.from_euler("yxz", [[-2, 8, 13]] * n, degrees=True).as_matrix()
             )
@@ -550,6 +562,19 @@ class HandSolve:
                     + 3.0 * sq(dot(C, R[:, :, 0]) - 2.10)
                     + 6.0 * sq(dot(C, R[:, :, 2]) + 5.0)
                 )
+            elif self.lean:
+                # Follow the pitched bore on the way down and back up.
+                # A level sight line flattens the shot against lower targets.
+                rear = applyr(R.mT, st["bend"][:, 0, 2] - o)
+                cost = (
+                    cost
+                    + 14 * sq(o - self.origin)
+                    + 5.0 * sq(rear - tt([-4.9, -1.0, -12.1]))
+                    + 3300 * sq(muzzle - self.axes[:, :, 2])
+                    + 11.0 * sq(dot(C, R[:, :, 1]) - 5.1)
+                    + 5.0 * sq(dot(C, R[:, :, 0]) - 2.45)
+                    + 4.0 * sq(dot(C, R[:, :, 2]) + 4.4)
+                )
             else:
                 cost = (
                     cost
@@ -558,11 +583,6 @@ class HandSolve:
                     + 3.0 * sq(dot(C, R[:, :, 0]) - 2.10)
                     + 3.0 * sq(dot(C, R[:, :, 2]) + 3.0)
                 )
-                if self.held:
-                    # In the leaned pose the drawn string passes the left
-                    # shoulder. Keep the torso behind the nock.
-                    shoulder = applyr(self.axes.mT, self.origin - o)
-                    cost = cost + 16 * sq(shoulder - tt([0.90, 3.06, -0.95]))
         elif self.anchor:
             # Measured location and bore angle of the standing crossbow.
             cost = (
