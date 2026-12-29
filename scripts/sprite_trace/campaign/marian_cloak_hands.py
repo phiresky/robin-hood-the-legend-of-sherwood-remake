@@ -10,6 +10,10 @@ from scipy import sparse
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial.transform import Rotation
 
+# Tip positions on the unscaled bow in its own local frame, in metres.
+BOW_LIMB = 0.5712
+BOW_BRACE = -0.2184
+
 
 class Calibration(NamedTuple):
     # Local positions in millimetres. Revolute finger joints use degrees,

@@ -18,14 +18,12 @@ from marian_cloak_grip import (
     native,
     publish,
 )
+from marian_cloak_hands import BOW_BRACE, BOW_LIMB
 from marian_cloak_mesh import unit
 from repair_cast import append_track
 from scipy.spatial.transform import Rotation
 from stock_playback import world_matrices
 
-# Distances in metres along the undeformed bow's local y and z axes.
-LIMB = 0.5712
-BRACE = -0.2184
 MAX_ERROR = 0.0016
 MAX_DEPTH = 8
 
@@ -138,8 +136,8 @@ def solve(a, tr, mode, active):
         upper = "Top string"
         lower = "Bottom string"
         start = endpoint(tr, upper, STRING_LENGTH)
-        base = endpoint(tr, "Bow", 0, BRACE)
-        nock = endpoint(mid, "Bow", 0, BRACE) + middle(start - base)
+        base = endpoint(tr, "Bow", 0, BOW_BRACE)
+        nock = endpoint(mid, "Bow", 0, BOW_BRACE) + middle(start - base)
         grip = a.names["RightGrip"]
         if "loaded" in active:
             both = active["loaded"]
@@ -150,7 +148,7 @@ def solve(a, tr, mode, active):
             shown = active["loaded"] & (norm(mid[arrow, "scale"]) > 0.001) & visible
             flying = active["flight"] & (norm(mid[arrow, "scale"]) > 0.001) & visible
             if flying.any():
-                rest = endpoint(mid, "Bow", 0, BRACE)
+                rest = endpoint(mid, "Bow", 0, BOW_BRACE)
                 arrow_end = endpoint(mid, arrow, -ARROW_HALF)
                 back = np.sum((rest - arrow_end) * orient(mid, "Bow")[:, :, 2], axis=1)
                 t = np.clip(back / 0.075, 0, 1)
@@ -178,7 +176,7 @@ def solve(a, tr, mode, active):
         )
         err[visible] = np.maximum(err[visible], join[visible])
         for cord, sign in [(upper, 1), (lower, -1)]:
-            p = endpoint(mid, "Bow", sign * LIMB, BRACE)
+            p = endpoint(mid, "Bow", sign * BOW_LIMB, BOW_BRACE)
             segment = nock - p
             miss = np.maximum(
                 norm(p - mid[cord, "translation"]),

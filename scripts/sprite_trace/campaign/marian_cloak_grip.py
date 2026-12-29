@@ -2,12 +2,15 @@
 
 Keep this native output for sprite rendering. The optional marian_cloak_playback
 pass adds in-between samples for smooth standalone glTF playback.
+Use --match-poses from output/cast with the local sprite references to align
+repeated actions, the low parry and the return to standing with a bow.
 """
 
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import marian_cloak_targets as poses
 import numpy as np
 from carryfit import subset
 from marian_cloak_fit import PIXELS_PER_METRE
@@ -95,9 +98,9 @@ TRACES = {
 }
 
 
-def weapon(a, name, w, tr, write):
+def weapon(a, name, w, tr, write, table):
     action = name.replace("Semiround", "Round")
-    if action not in TRACES:
+    if action not in table:
         return
     keys = [
         ("Sword", "rotation"),
@@ -110,7 +113,7 @@ def weapon(a, name, w, tr, write):
     ids = [
         a.names[k] for k in ("RightShoulder", "RightArm", "RightForeArm", "RightHand")
     ]
-    for k, row in TRACES[action].items():
+    for k, row in table[action].items():
         old = w[k]
         shoulder, arm, fore, _ = old[ids]
         A, E, W = old[ids[1:], :3, 3]
@@ -196,7 +199,7 @@ def stash_hidden(w, tr, write, prop, R, T, hand):
             write(name, "translation", p)
 
 
-def clip(a, d, raw, rigs, binary):
+def clip(a, d, raw, rigs, binary, donors=None):
     name = raw["name"]
     tr = {
         (a.nodes[channel["target"]["node"]].name, channel["target"]["path"]): a.get(
@@ -237,7 +240,12 @@ def clip(a, d, raw, rigs, binary):
             validate(value, key, count, raw["extras"]["loop"]),
         )
 
-    weapon(a, name, w, tr, write)
+    table = TRACES
+    if donors is not None and (name in donors or name in poses.SHIFTS):
+        poses.apply(a, name, tr, write, donors)
+        w = world_matrices(a, tr)
+        table = {**TRACES, **poses.TRACES}
+    weapon(a, name, w, tr, write, table)
     nocks = bows(a, w, name, tr, write)
     for s, target in [("Left", "Bow"), ("Right", "Sword")]:
         hand = rigs[s]
@@ -306,11 +314,12 @@ def publish(output, d, binary):
         staged.replace(output)
 
 
-def build(path, output):
+def build(path, output, match_poses=False):
     a, d = native(path, output, equipped=False)
+    donors = poses.prepare(a, d) if match_poses else None
     rigs, binary = rig(a, d)
     for raw in d["animations"]:
-        clip(a, d, raw, rigs, binary)
+        clip(a, d, raw, rigs, binary, donors)
     publish(output, d, binary)
 
 
@@ -318,4 +327,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--match-poses",
+        action="store_true",
+        help="Verify repeated frames against the installed sprites and correct sword and bow poses",
+    )
     build(**vars(parser.parse_args()))
