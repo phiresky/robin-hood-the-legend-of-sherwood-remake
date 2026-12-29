@@ -12,6 +12,7 @@ from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 from sequence_fit import sample
 from stock_hands import SIDES
+from stock_restore_melee import BLOCK, FIGHT, REAR, SPIN
 from stock_restore_rig import RELIEF, curled, palm, sleeve_weights, weapon
 
 
@@ -87,6 +88,11 @@ class HandSolve:
         self.n = n = len(w)
         self.backend = backend
         self.fields = cases
+        self.combat = action in FIGHT
+        self.spin = action in SPIN
+        self.overhead = action == "ExecutingSword"
+        self.guard = action in BLOCK
+        self.rear = action in REAR
         self.lean = action.endswith("BowLeaningOut")
         self.running_turn = action == "TransitionRunningAlertedWalkingAlerted"
         self.look_left = action == "LookingLeft"
@@ -103,7 +109,15 @@ class HandSolve:
             raise ValueError(f"{action}: cannot fit hidden crossbow")
         self.sc = tt(sc)
         self.origin = tt(bench[:, :3, 3]) * px
-        self.axes = tt(bench[:, :3, :3] / sc[:, None, None])
+        self.original_axes = tt(bench[:, :3, :3] / sc[:, None, None])
+        self.axes = self.original_axes.clone()
+        if self.spin:
+            # The limb silhouette fixes the stock's roll only modulo 180°.
+            # At the end of the left swing, keep the wrist on the low side
+            # of the shaft instead of turning both hands upside down.
+            self.axes[-1] = self.axes[-1] @ tt(
+                Rotation.from_rotvec([0, 0, np.pi]).as_matrix()
+            )
         self.base = tt(bind[:, :3, 3]) * px
         self.init = tt(w[:, :, :3, 3]) * px
         self.initial = tt(w[:, :, :3, :3]) @ tt(np.linalg.pinv(bind[:, :3, :3]))
@@ -133,6 +147,11 @@ class HandSolve:
         self.wrists = tt(np.stack([t[1] for t in offset]))[None].repeat(n, 1, 1)
         self.wrists[:, :, 1] += 0.68 * (1 - self.sc[:, None])
         self.wrists[:, :, 0] -= tt([-0.37, 0.64]) * (1 - self.sc[:, None])
+        if self.rear or self.guard or self.spin:
+            shift = 2.60 if self.rear else 1.85
+            self.wrists[:, :, 2] -= 1.76 if self.spin else shift
+            self.wrists[:, 0, 0] -= 0.035
+            self.wrists[:, 0, 1] -= 0.085
         support = [10.0, -0.8, 3.8]
         if self.lean:
             support = [10.0, -2.0, 2.4] if self.held else [10.0, -3.4, 1.8]
@@ -182,6 +201,8 @@ class HandSolve:
             + [0.3] * 2
         )
         self.seed = tt(np.zeros((n, len(self.offset))))
+        if self.guard:
+            self.seed[:, 26] = 2.5
         if self.combat_stride:
             self.seed[:, 24] = -1.65
             self.seed[:, 26] = 3.5
@@ -212,8 +233,7 @@ class HandSolve:
         o = self.origin + applyr(self.axes, p[:, 24:27])
         wrists = self.wrists.clone()
         wrists[:, :, 2] += p[:, 27:29]
-        if self.loading:
-            # At the braced end, the left hand slides towards the trigger.
+        if self.loading or self.combat:
             # The two curled glove surfaces span 6.32 px along the bore.
             gap = wrists[:, 1, 2] - wrists[:, 0, 2]
             wrists[:, 1, 2] += torch.nn.functional.softplus(6.32 - gap, beta=8)
@@ -286,7 +306,7 @@ class HandSolve:
         w = self.w.copy()
         w[:, joints, :3, :3] = axes[:, joints] @ self.orig[joints, :3, :3]
         w[:, :, :3, 3][:, joints] = positions[:, joints] / self.px
-        Q = R @ self.axes.numpy().transpose(0, 2, 1)
+        Q = R @ self.original_axes.numpy().transpose(0, 2, 1)
         for k in (
             "Crossbow",
             "Crossbow bolt",
@@ -363,15 +383,18 @@ class HandSolve:
         self.prop = tt(np.einsum("ijk,ij->ik", obj[idx], bary))
         self.mass = np.r_[np.full(5500, 0.76), np.full(580, 0.54)].astype("f")
 
+    def roll(self, upper, forearm):
+        local = upper.mT @ forearm
+        u, v = self.roll_u, self.roll_v
+        tu, tv = applyr(local, u), applyr(local, v)
+        return torch.atan2(dot(tu, v) - dot(tv, u), dot(tu, u) + dot(tv, v))
+
     def stack(self, pos, rotations):
         # Remove most of the wrist roll near the elbow, then introduce it
         # along the radius. Use the same distribution as the exported skin.
         upper, forearm = self.arm_indices
         elbow = rotations[:, forearm]
-        local = rotations[:, upper].mT @ elbow
-        u, v = self.roll_u, self.roll_v
-        tu, tv = applyr(local, u), applyr(local, v)
-        angle = torch.atan2(dot(tu, v) - dot(tv, u), dot(tu, u) + dot(tv, v))
+        angle = self.roll(rotations[:, upper], elbow)
         relief = -angle[:, :, None] * tt(RELIEF)
         helpers = elbow[:, :, None] @ rot(
             relief[:, :, :, None] * self.roll_axis[None, :, None, :]
@@ -455,6 +478,8 @@ class HandSolve:
             inside = off.abs() - tt([0.91, 1.08, (15.48 + back) * 0.5])
             gap = inside.amax(-1)
             blocked = (0.38 - gap).clamp(min=0)
+            if self.guard:
+                cost = cost + 25 * sq((0.65 - gap).clamp(min=0))
             if self.loading:
                 ready = points[9:]
                 span = ready[..., 0].abs() / 15.23
@@ -492,6 +517,8 @@ class HandSolve:
                 scale = [0.0, 0.14, 0.37]
             if self.running_turn:
                 scale = [0.0, 0.18, 0.38]
+            if self.combat:
+                scale = [0.0, 0.21, 0.55]
             if self.lean:
                 scale = [0.0, 0.2, 0.58] if self.held else [0.0, 0.14, 0.33]
             cost = cost + val * scale[stage]
@@ -540,6 +567,18 @@ class HandSolve:
             + sq((0.30 - bend).clamp(min=0)) * 17.0
             + sq(reach) * [0.5, 5.0, 35.0][stage]
         )
+        if self.spin:
+            cost = (
+                cost
+                + 11 * sq(o - self.origin)
+                + 790 * sq(R[:, :, 2] - self.axes[:, :, 2])
+                + 180 * sq(R[:, :, 0] - self.axes[:, :, 0])
+            )
+        if self.overhead:
+            # Keep the loaded arm close to its normal pronation through
+            # the lift. Crossing half a turn reverses the sleeve twist.
+            angle = self.roll(st["rArm"], st["rFore"])
+            cost = cost + 260 * (1 - torch.cos(angle[:, 0] - 2.08)).sum()
         if self.aiming:
             C = A[:, self.spine[5]] - o
             muzzle = R[:, :, 2]
@@ -590,9 +629,14 @@ class HandSolve:
                 + 9.0 * sq(o - tt([-0.54, 29.3, 8.2]))
                 + 120.0 * sq(R[:, :, 2] - tt([0.71, -0.12, 0.70]))
             )
+        # A parry or strike can change direction within a single native
+        # interval. Strong smoothing shortens the swing above the helmet.
+        smooth = 0.35 if self.running_turn else 1.0
+        if self.combat:
+            smooth = 0.055 if self.guard or self.rear or self.spin else 0.10
         return (
             cost
-            + (0.35 if self.running_turn else 1.0) * self.smooth(A, r, R, o, st, x)
+            + smooth * self.smooth(A, r, R, o, st, x)
             + self.collision(A, r, R, o, st, stage)
         )
 

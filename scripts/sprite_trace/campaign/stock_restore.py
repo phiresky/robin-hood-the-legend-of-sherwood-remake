@@ -20,6 +20,16 @@ from repair_cast import append_track, save, tracks_for, validate
 from scipy.spatial.transform import Rotation, Slerp
 from stock_hands import SIDES
 from stock_playback import sample_tracks, sampled_distances, world_matrices
+from stock_restore_melee import (
+    FAST,
+    FIGHT,
+    MATCHED,
+    SWEEP,
+    WIDE,
+    elbow_offset,
+    join_poses,
+    swing,
+)
 from stock_restore_rig import replace_weapon, rig, sleeve_tracks
 
 BANK = "Crossbowman00"
@@ -96,7 +106,7 @@ def solve(a, px):
     backend = Renderer(directions=[i for i in range(16) if i % 4 != 3])
     table = {}
     try:
-        for name in (*CARRY, "ShootingWithBow", *GAIT, *ALERT):
+        for name in (*CARRY, "ShootingWithBow", *GAIT, *ALERT, *FIGHT):
             c = clips[name]
             _, indices = clock(a, c)
             w = world_matrices(a, tracks_for(a, c))[indices[:-1]]
@@ -109,7 +119,7 @@ def solve(a, px):
                 a, px, w, cases, backend, action=name, loop=c.extras["loop"]
             )
             short = (
-                name in (*GAIT, *ALERT) or name.endswith("BowLeaningOut")
+                name in (*GAIT, *ALERT, *FIGHT) or name.endswith("BowLeaningOut")
             ) and name != "TransitionRunningAlertedWalkingAlerted"
             table[name] = solver.solve((44, 40, 44)) if short else solver.solve()
     finally:
@@ -192,6 +202,7 @@ def aliases(table):
                 result["TransitionUnloadBow"] = loaded[
                     [15, 14, 13, 12, 11, 10, 2, 1, 0]
                 ]
+    result.update(join_poses(table))
     return result
 
 
@@ -263,7 +274,7 @@ def closure(a, px, tr, w):
     return x * x * (3 - 2 * x)
 
 
-def reach(a, w, side, target, hand, offset):
+def reach(a, w, side, target, hand, offset, follow=False):
     """Move a wrist while retaining the elbow plane and both segment lengths."""
     chain = [a.names[side + x] for x in ("Shoulder", "Arm", "ForeArm", "Hand")]
     shoulder, arm, fore, _ = chain
@@ -281,7 +292,13 @@ def reach(a, w, side, target, hand, offset):
     pole = upper + offset
     tip = start + along * axis + unit(pole - (pole @ axis) * axis) * np.sqrt(h2)
     u = align(upper, tip - start) @ w[arm, :3, :3]
-    f = align(lower, target - tip) @ w[fore, :3, :3]
+    if follow:
+        # Preserve the local wrist roll. Keeping the old forearm in world
+        # space here can twist the glove by a half turn in a wide sweep.
+        turn = hand @ np.linalg.inv(w[chain[-1], :3, :3])
+        f = align(turn @ lower, target - tip) @ turn @ w[fore, :3, :3]
+    else:
+        f = align(lower, target - tip) @ w[fore, :3, :3]
     for name, p, r in zip(
         ("Arm", "ForeArm", "Hand"),
         (w[shoulder, :3, :3], u, f),
@@ -333,6 +350,11 @@ def playback(a, c, tr, px, steps=4):
         if k == i:
             continue
         f = (times[k] - times[i]) / (times[end] - times[i])
+        if c.name in WIDE:
+            swing(a, c.name, w, origin, basis, k, i, end, f, px)
+        if c.name == "BeingStunnedSword" and i == knots[1]:
+            # Push forward as the arms drop so the cap clears the right cuff.
+            origin[k] += basis[k, :, 2] * (0.9 * 4 * f * (1 - f) / px)
 
         def carry(v, i=i, end=end, k=k, f=f):
             u = basis[i].T @ (v[i] - origin[i])
@@ -363,14 +385,12 @@ def playback(a, c, tr, px, steps=4):
             j = a.names[side + "Hand"]
             target = carry(w[:, j, :3, 3])
             orientation = basis[k] @ basis[i].T @ w[i, j, :3, :3]
-            for key, q in reach(
-                a,
-                w[k],
-                side,
-                target,
-                orientation,
-                (-basis[k, :, 0] * 1.8 * arc[k] / px if side == "Right" else 0),
-            ):
+            if c.name in WIDE:
+                pole = elbow_offset(a, c.name, side, w, carry, basis, k, i, end, f, px)
+            else:
+                pole = -basis[k, :, 0] * 1.8 * arc[k] / px if side == "Right" else 0
+            follow = side == "Left" and c.name in SWEEP
+            for key, q in reach(a, w[k], side, target, orientation, pole, follow):
                 dense[key][k] = q
     if c.name in ("TransitionLoadingBow", "TransitionUnloadBow"):
         # A hidden bolt still supplies the end of the last LINEAR segment.
@@ -482,6 +502,8 @@ def export(a, d, px, table, dst):
             if "playbackSubdivisions" in (a.a.asset.extras or {}) and c.name in (
                 *GAIT,
                 *ALERT,
+                *FIGHT,
+                *MATCHED,
                 "TransitionUnloadBow",
                 "TransitionRaisingBowLeaningOut",
                 "ShootingWithBow",
@@ -493,6 +515,8 @@ def export(a, d, px, table, dst):
                 "TransitionUnequipBow",
             ):
                 steps = 24 if c.name.startswith("Shooting") else 4
+                if c.name in FAST:
+                    steps = 8
                 new, t = playback(a, c, new, px, steps)
                 replace_clock(d, binary, doc, t)
             if c.name == "TransitionLoadingBow":

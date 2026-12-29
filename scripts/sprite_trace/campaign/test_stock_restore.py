@@ -24,6 +24,7 @@ from stock_restore import (
     interpolate,
     reach,
 )
+from stock_restore_melee import FIGHT, MATCHED, elbow_offset, join_poses
 from stock_restore_rig import (
     RELIEF,
     bevel,
@@ -168,6 +169,59 @@ class TimingTests(unittest.TestCase):
             data["ShootingWithBowLeaningOut"], [21, 21, 43, 11]
         )
 
+    def test_combat_poses_keep_distinct_threat_and_recovery_paths(self):
+        table = {
+            "WaitingAlerted": np.array([3]),
+            "WalkingSword": np.array([5]),
+            "StrikingLowRightSmalltalk": np.arange(10, 16),
+            "TransitionWaitingSwordParryingSword": np.arange(20, 23),
+            "ParryingLowSword": np.arange(30, 37),
+            "StrikingRoundRightSword": np.arange(40, 50),
+            "StrikingRoundLeftSword": np.arange(50, 60),
+        }
+        data = join_poses(table)
+        np.testing.assert_array_equal(
+            data["TransitionWaitingSwordMenacing"], [5, 12, 13]
+        )
+        np.testing.assert_array_equal(
+            data["TransitionMenacingWaitingSword"], [13, 15, 5]
+        )
+        np.testing.assert_array_equal(
+            data["TransitionParryingSwordWaitingSword"], [22, 21, 20]
+        )
+        np.testing.assert_array_equal(data["ParryingLowSword"][[0, -1]], [22, 3])
+        for side in ("Left", "Right"):
+            np.testing.assert_array_equal(
+                data[f"StrikingSemiround{side}Sword"],
+                table[f"StrikingRound{side}Sword"],
+            )
+        self.assertEqual(table["ParryingLowSword"][0], 30)
+
+    def test_support_arm_retains_a_bend_through_a_reversing_swing(self):
+        a = SimpleNamespace(names={"LeftArm": 0, "LeftForeArm": 1, "LeftHand": 2})
+        w = np.zeros((17, 3, 4, 4))
+        w[:, 2, 2, 3] = 1.8
+        w[:, 1, 2, 3] = 0.9
+        w[:, 1, 0, 3] = np.linspace(-0.4, 0.4, len(w))
+        poles = []
+        for k in range(len(w)):
+            offset = elbow_offset(
+                a,
+                "StrikingRightSmalltalk",
+                "Left",
+                w,
+                lambda v, k=k: v[k],
+                None,
+                k,
+                0,
+                16,
+                k / 16,
+                1,
+            )
+            poles.append(w[k, 1, :2, 3] + offset[:2])
+        np.testing.assert_allclose(np.linalg.norm(poles, axis=1), 1)
+        self.assertLess(np.linalg.norm(np.diff(poles, axis=0), axis=1).max(), 0.2)
+
     def test_irregular_clock_and_shortest_rotation(self):
         times = np.array([0.0, 0.04, 0.08, 0.10, 0.12])
         a = SimpleNamespace(get=lambda _: times)
@@ -234,6 +288,8 @@ class PlaybackTests(unittest.TestCase):
                 *CARRY,
                 *GAIT,
                 *ALERT,
+                *FIGHT,
+                *MATCHED,
                 "AimingWithBow",
                 "ShootingWithBow",
                 "TransitionUnloadBow",
@@ -299,6 +355,25 @@ class PlaybackTests(unittest.TestCase):
             with self.subTest(clip=c.name):
                 self.assertEqual(c.name, old["name"])
                 self.assertEqual(c.extras, old["extras"])
+                if c.name in (*FIGHT, *MATCHED):
+                    # Check all generated keys. Grip markers can hug the
+                    # wood even while a forearm or a sleeve flips halfway.
+                    motion = tracks_for(b, c)
+                    for side in ("Left", "Right"):
+                        fore, hand = (
+                            b.names[side + part] for part in ("ForeArm", "Hand")
+                        )
+                        bind = b.transforms()
+                        neutral = Rotation.from_matrix(
+                            np.linalg.solve(bind[fore, :3, :3], bind[hand, :3, :3])
+                        )
+                        wrist = Rotation.from_quat(motion[side + "Hand", "rotation"])
+                        angle = np.degrees((neutral.inv() * wrist).magnitude())
+                        self.assertLess(angle.max(), 75, (c.name, side))
+                        for part in ("Arm", "ForeArm", "Hand", "Sleeve1", "Sleeve2"):
+                            q = Rotation.from_quat(motion[side + part, "rotation"])
+                            turns = np.degrees((q[1:] * q[:-1].inv()).magnitude())
+                            self.assertLess(turns.max(), 35, (c.name, side, part))
                 t, idx = clock(b, c)
                 raw = a.get(old["samplers"][0]["input"]).ravel()
                 np.testing.assert_array_equal(t[np.searchsorted(t, raw)], raw)
@@ -320,6 +395,8 @@ class PlaybackTests(unittest.TestCase):
                     *CARRY,
                     *GAIT,
                     *ALERT,
+                    *FIGHT,
+                    *MATCHED,
                     "TransitionUnloadBow",
                     "TransitionRaisingBowLeaningOut",
                     "ShootingWithBow",
