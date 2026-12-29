@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from guard_restore_hand import LAYOUTS, influences, palm_frame
-from guard_restore_ik import coupled_solve, exp, fit, turn
+from guard_restore_hand import LAYOUTS, influences, palm_frame, smooth_sleeves
+from guard_restore_ik import below_collar, coupled_solve, exp, fit, turn
 from guard_restore_playback import midpoint, refine
 from stock_playback import world_matrices
 
@@ -47,6 +47,55 @@ class RestoredGrip(unittest.TestCase):
         local, faces = self.hand()
         with self.assertRaisesRegex(ValueError, "distinct thumb"):
             influences(LAYOUTS["Guard A", "Right"], local, faces[:48])
+
+    def test_sleeve_removes_hip_influence_and_preserves_unrelated_skin(self):
+        names = ["Hips", "Spine02"] + [
+            side + name
+            for side in ("Right", "Left")
+            for name in ("Shoulder", "Arm", "ForeArm", "Hand")
+        ]
+        actor = SimpleNamespace(
+            nodes=[SimpleNamespace(name=name) for name in names],
+            ids=list(range(len(names))),
+            faces=np.array([[0, 1, 2], [3, 4, 5]]),
+            j=np.asarray([[0, 3, 4, 0]] * 3 + [[0, 7, 8, 0]] * 3 + [[0, 0, 0, 0]]),
+            w=np.asarray([[0.15, 0.65, 0.2, 0]] * 6 + [[1.0, 0, 0, 0]]),
+        )
+        xyz = np.asarray(
+            [
+                [-3.0, 5, 0],
+                [-4, 6, 0],
+                [-3, 5, 1],
+                [3, 5, 0],
+                [4, 6, 0],
+                [3, 5, 1],
+                [0, 5, 0],
+            ]
+        )
+        bind = np.tile(np.eye(4), (len(names), 1, 1))
+        bind[[3, 7], 1, 3] = 10
+        joints, weights = actor.j.copy(), actor.w.copy()
+        smooth_sleeves(actor, bind, xyz, 1.0, joints, weights)
+        np.testing.assert_array_equal(joints[-1], actor.j[-1])
+        np.testing.assert_array_equal(weights[-1], actor.w[-1])
+        np.testing.assert_allclose(weights.sum(1), 1)
+        self.assertFalse(np.any((joints[:6] == 0) & (weights[:6] > 0)))
+        self.assertTrue(((joints[:6] == 1) & (weights[:6] > 0)).any(1).all())
+
+    def test_index_finger_stops_short_of_moving_spear_collar(self):
+        stations = np.array([-8.0, 12.0, 23.9, 24.25, 24.6, 26.8])
+        pole = np.tile(np.eye(4), (len(stations), 1, 1))
+        pole[:, :3, 3] = [1.0, 2.0, 3.0]
+        direction = np.tile([-1.0, 0.0, 0.0], (len(stations), 1))
+        pole[:, :3, 1] = direction * 0.922
+        origin = pole[:, :3, 3] * 32
+        targets = origin + direction * (stations[:, None] * 0.922)
+        result = below_collar(pole, direction, targets, 32)
+        new = ((result - origin) * direction).sum(1) / 0.922
+        np.testing.assert_allclose(new[:3], stations[:3])
+        self.assertTrue((np.diff(new) >= -1e-10).all())
+        self.assertLess(float(new.max()) + 2.33, 26.79)
+        np.testing.assert_array_equal(result[:, 1:], targets[:, 1:])
 
     def test_banded_solver_preserves_interrupted_grip(self):
         blocks = np.array([[[6.0, 1], [1, 7]], [[5, 2], [2, 6]], [[4, 1], [1, 8]]])

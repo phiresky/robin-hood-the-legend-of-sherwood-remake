@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, diags, eye
 from scipy.sparse.csgraph import connected_components, dijkstra
+from scipy.sparse.linalg import spsolve
 from scipy.spatial.transform import Rotation
 
 
@@ -81,14 +82,21 @@ def palm_frame(side):
     return Rotation.from_rotvec([0, sign * 0.37, 0]).as_matrix() @ np.diag([sign, 1, 1])
 
 
-def thumb_weight(local, faces):
-    """Distinguish the thumb from nearby fingers by distance along the surface."""
-    x, y, _ = local.T
+def surface_graph(local, faces, *, smoothing=False):
+    """Use edge lengths for geodesic distance or inverse squares for diffusion."""
     edges = np.column_stack([faces.ravel(), np.roll(faces, 1, axis=1).ravel()])
     edges = np.unique(np.sort(edges, axis=1), axis=0)
     lengths = np.linalg.norm(local[edges[:, 1]] - local[edges[:, 0]], axis=1)
+    if smoothing:
+        lengths = 1 / (lengths**2 + 0.005)
     graph = coo_matrix((lengths, edges.T), shape=(len(local), len(local))).tocsr()
-    graph = graph + graph.T
+    return graph + graph.T
+
+
+def thumb_weight(local, faces):
+    """Distinguish the thumb from nearby fingers by distance along the surface."""
+    x, y, _ = local.T
+    graph = surface_graph(local, faces)
 
     # Below the webbing, the thumb is the substantial connected component
     # furthest along positive X. Ignore tiny stray tips when choosing its seed.
@@ -161,6 +169,73 @@ class Rig:
     axis: np.ndarray
 
 
+def smooth_sleeves(actor, bind, xyz, px, joints, weights):
+    """Suppress isolated hip and back influences on the bent sleeves.
+
+    Smooth the rig weights along the mesh, joining UV seams first. The narrow
+    armpit separates the sleeve from the nearby waist in the surface graph.
+    A spatial blur would smear weights between those two layers.
+    """
+
+    points, first, mapping = np.unique(
+        (xyz * px).round(4), axis=0, return_index=True, return_inverse=True
+    )
+    mapping = mapping.ravel()
+    faces = mapping[actor.faces]
+    graph = surface_graph(points, faces, smoothing=True)
+    laplacian = diags(np.asarray(graph.sum(1)).ravel()) - graph
+
+    source = np.zeros((len(points), len(actor.ids)))
+    np.add.at(source, (np.arange(len(points))[:, None], actor.j[first]), actor.w[first])
+    result = source.copy()
+    affected = np.zeros(len(points), bool)
+    y = points[:, 1]
+    names = [actor.nodes[i].name for i in actor.ids]
+    spine = names.index("Spine02")
+    for side, sign in (("Right", -1), ("Left", 1)):
+        shoulder, upper, fore, hand = [
+            names.index(side + s) for s in ("Shoulder", "Arm", "ForeArm", "Hand")
+        ]
+        total = source[:, upper] + source[:, fore]
+        high = bind[actor.ids[upper], 1, 3] * px + 2
+        low = bind[actor.ids[hand], 1, 3] * px + 0.9
+        ids = np.flatnonzero(
+            (sign * points[:, 0] > 0)
+            & (total > 0.07)
+            & (source[:, hand] < 0.15)
+            & (y > low)
+            & (y < high)
+        )
+        if not len(ids):
+            raise ValueError(f"No {side} sleeve vertices")
+        # Solve the screened Laplacian with the surrounding weights fixed.
+        system = eye(len(ids)) + 0.8 * laplacian[ids][:, ids]
+        old = source[ids]
+        smoothed = old - 0.8 * spsolve(system, laplacian[ids] @ source)
+
+        # Combine torso influences through the armpit. Otherwise
+        # tiny changes in the fourth strongest influence create sharp seams.
+        compact = np.zeros_like(smoothed)
+        sleeve = (upper, fore, hand, shoulder)
+        compact[:, sleeve] = smoothed[:, sleeve]
+        compact[:, spine] = (1 - compact.sum(1)).clip(min=0)
+        t = np.clip((total[ids] - 0.14) / 0.41, 0, 1)
+        smoothed += (t * t * (3 - 2 * t))[:, None] * (compact - smoothed)
+        amount = (
+            np.clip((total[ids] - 0.07) / 0.32, 0, 1)
+            * np.clip((high - y[ids]) / 2, 0, 1)
+            * np.clip((y[ids] - low) / 1.8, 0, 1)
+        )
+        result[ids] = old + amount[:, None] * (smoothed - old)
+        affected[ids] = True
+    use = affected[mapping]
+    dense = result[mapping[use]]
+    top = np.argsort(-dense, axis=1)[:, :4]
+    new = np.take_along_axis(dense, top, axis=1).clip(min=0)
+    weights[use] = new / new.sum(1, keepdims=True)
+    joints[use] = np.where(new > 0, top, 0)
+
+
 def rig(actor, doc, data, bank, px, *, layouts=LAYOUTS):
     skin = doc["skins"][0]
     nodes = doc["nodes"]
@@ -175,6 +250,8 @@ def rig(actor, doc, data, bank, px, *, layouts=LAYOUTS):
     inverse = list(actor.inv)
     bind = actor.transforms()
     xyz = actor.skin(bind)
+    if bank in ("Guard A", "Guard B", "Archer"):
+        smooth_sleeves(actor, bind, xyz, px, joints, weights)
     rigs = {}
     for side in ("Right", "Left"):
         if side + "CurlThumb1" in actor.names:

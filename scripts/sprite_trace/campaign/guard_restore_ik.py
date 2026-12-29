@@ -147,8 +147,8 @@ def regularize(blocks, rhs, pose, bases, extents, rest, along, coupling, weights
         rhs,
         apply(transpose(pose[:, 2]), turn(fore, upper)),
         slice(6, 9),
-        2.40,
-        13,
+        2.28,
+        125,
     )
 
     # Smooth corrections only within continuous contact intervals.
@@ -273,6 +273,20 @@ def corrections(nodes, bases, pose):
         yield node, delta
 
 
+def below_collar(pole, directions, targets, px):
+    """Leave room above the index finger for the spear's thicker metal collar."""
+    origin = pole[:, :3, 3] * px
+    scale = norm(pole[:, :3, 1])
+    station = ((targets - origin) * directions).sum(1, keepdims=True) / scale
+    # The collar starts at 26.79 unscaled pixels. The farthest finger extends
+    # 2.33 past the marker. Ease into the stop over a 0.7 pixel interval.
+    overshoot = station - 24.25
+    distance = np.where(
+        overshoot < 0.35, (overshoot + 0.35).clip(min=0) ** 2 / 1.4, overshoot
+    )
+    return targets - directions * (distance * scale)
+
+
 def align(actor, tracks, world, px, bank, side, rig, clip, amount):
     """Match the traced grip station. Keep the free hand's original motion."""
     loop = clip["extras"]["loop"]
@@ -288,12 +302,13 @@ def align(actor, tracks, world, px, bank, side, rig, clip, amount):
 
     directions, _, targets = contact(actor, side, active, px)
     action = clip["name"]
-    neutral = 0.0
+    neutral = 0.4
+    # Here the elbow has to stay tucked as the guard covers his head.
+    if bank == "Guard A" and side == "Right" and action == "GettingFreeFromWasp":
+        neutral = 0.0
     if side == "Left":
         if action == "Hitting":
             neutral = 1.0
-        elif action == "StrikingLeftSword":
-            neutral = 0.4
         if bank == "Guard B" and action == "DrinkingAle":
             # Make room for the open right hand passing under the left fist
             # as the guard reaches for his drink. Slide along the spear only.
@@ -302,10 +317,24 @@ def align(actor, tracks, world, px, bank, side, rig, clip, amount):
                 3 * np.clip((11 - norm(free - targets)) / 3.5, 0, 1)
             )
 
+    if bank == "Guard B":
+        targets = below_collar(active[:, actor.names["Pole"]], directions, targets, px)
     nodes, anchors, bases, rest = arm(actor, side, active, px)
     pose = fit(
         anchors, bases, rig.center, rig.axis, targets, directions, rest, frames, neutral
     )
+
+    # A flat grip near the far shoulder can still land in the wrong roll.
+    # Retry that whole contact interval with a radial seed to avoid wrist flips.
+    def bend(p):
+        return norm(log(transpose(p[:, 3]) @ p[:, 2] @ rest)).max()
+
+    if neutral and bend(pose) > np.radians(78):
+        other = fit(
+            anchors, bases, rig.center, rig.axis, targets, directions, rest, frames
+        )
+        if bend(other) < bend(pose):
+            pose = other
 
     # Convert the solved world rotations to corrections in each joint's local frame.
     central = (frames >= pad) & (frames < n + pad)
