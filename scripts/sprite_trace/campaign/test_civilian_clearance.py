@@ -4,10 +4,36 @@ import unittest
 from types import SimpleNamespace
 import numpy as np
 from scipy.spatial.transform import Rotation
-from civilian_clearance import NORMALS, constraints, world_matrices
+from civilian_clearance import (
+    NORMALS,
+    constraints,
+    midpoints,
+    purse_center,
+    world_matrices,
+)
 
 
 class ClearanceTests(unittest.TestCase):
+    def test_midpoint_follows_shortest_arc_and_holds_terminal_key(self):
+        rotation = ("LeftHand", "rotation")
+        position = ("Purse", "translation")
+        q = Rotation.from_euler("x", [[0], [90]], degrees=True).as_quat()
+        q[1] *= -1
+        tr = {rotation: q, position: np.array([[2, 2, 0], [4, 2, 1]])}
+        out = midpoints(tr, np.array([1, 1]))
+        np.testing.assert_allclose(
+            Rotation.from_quat(out[rotation]).magnitude(), np.deg2rad([45, 90])
+        )
+        np.testing.assert_allclose(out[position], [[3, 2, 0.5], [4, 2, 1]])
+
+    def test_purse_rests_on_the_palm_and_withdraws_into_it(self):
+        points = np.array([[0, 1, 0], [1, 1, 0], [-1, 1, 0]], float)
+        visible = purse_center(points, False, False)
+        hidden = purse_center(points, True, True)
+        np.testing.assert_allclose(visible, [0, 1 + 1.55 - 0.12, 0])
+        self.assertLess(hidden[1], 1)
+        self.assertGreater(hidden[1], 0)
+
     def test_axes_are_unit_length_and_symmetric(self):
         np.testing.assert_allclose(np.linalg.norm(NORMALS, axis=1), 1)
         np.testing.assert_allclose(NORMALS, -NORMALS[::-1])

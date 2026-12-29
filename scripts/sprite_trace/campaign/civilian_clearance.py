@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from armfit import arm_pose
+from armfit import align, arm_pose
 from batches import height, reference_height
 from carryfit import subset
 from repair_cast import append_track, save, tracks_for, validate
@@ -45,6 +45,17 @@ BANKS = (
     "PrinceJohn",
     "MarianneWedding",
 )
+TOWNSPEOPLE = (
+    "Child",
+    "Mendicant",
+    "ManCivilianFriend",
+    "ManCivilianOld",
+    "ManCivilianPoor",
+    "ManCivilianRich",
+    "WomanCivilianFriend",
+    "WomanCivilianPoor",
+    "WomanCivilianRich",
+)
 SIDES = ("Left", "Right")
 BONES = [s + n for s in SIDES for n in ("Arm", "ForeArm", "Hand")]
 PARENTS = [s + n for s in SIDES for n in ("Shoulder", "Arm", "ForeArm")]
@@ -73,10 +84,8 @@ class Regions:
         self.spans = []
         chosen = []
         for group in groups:
-            ids = np.flatnonzero(
-                np.isin(labels, group)
-                & (a.w.max(1) > (0.70 if len(group) == 1 else 0.36))
-            )
+            threshold = 0.70 if len(group) == 1 else 0.36
+            ids = np.flatnonzero(np.isin(labels, group) & (a.w.max(1) > threshold))
             # Retain thin extremities as well as a sample of the interior.
             support = (a.v[ids] @ NORMALS.T).argmax(0)
             sel = np.unique(
@@ -179,6 +188,109 @@ def plant_hands(a, bank, clips, spans, tracks, px):
                     ).as_quat()
 
 
+def evaluate(a, region, tracks, px):
+    w = world_matrices(a, tracks)
+    pivots = w[:, :, :3, 3][:, [a.names[b] for b in BONES]] * px
+    axes = w[:, [a.names[b] for b in PARENTS], :3, :3]
+    axes /= np.linalg.norm(axes, axis=2, keepdims=True)
+    return constraints(region.skin(a, w, px), pivots, axes)
+
+
+def midpoints(tracks, nxt):
+    """Match shortest-arc glTF rotation interpolation at t = 0.5."""
+    out = {}
+    for key, v in tracks.items():
+        other = v[nxt]
+        if key[1] == "rotation":
+            same = (v * other).sum(1, keepdims=True) >= 0
+            value = v + np.where(same, other, -other)
+            out[key] = value / np.linalg.norm(value, axis=1, keepdims=True)
+        else:
+            out[key] = (v + other) * 0.5
+    return out
+
+
+def midpoint_step(a, region, tracks, nxt, px, step, weight):
+    # Both neighboring keys contribute to the interpolated wrist. Nudge
+    # them in the same direction, then let the key constraints take priority.
+    moving = np.flatnonzero(nxt != np.arange(len(nxt)))
+    if not len(moving):
+        return
+    mid = {k: v[moving] for k, v in midpoints(tracks, nxt).items()}
+    jac, gap = evaluate(a, region, mid, px)
+    dst = nxt[moving]
+    delta = (step[moving] + step[dst]) * 0.5
+    for row, g in zip(jac.transpose(1, 0, 2), gap.T):
+        error = np.maximum(0.06 - g - (row * delta).sum(1), 0)
+        grad = row * weight
+        shift = grad * (error / ((grad * row).sum(1) + 3))[:, None]
+        step[moving] += 0.46 * shift
+        step[dst] += 0.46 * shift
+        delta += shift
+
+
+def purse_center(surface, hidden, transitions):
+    """Support the bag on the palm, following the retracting hand as it shrinks."""
+    center = surface.mean(0)
+    # Match the ellipsoid at the foot of the pouch. Keep a little
+    # pressure on the leather even between native frames.
+    radii = np.array([1.62, 1.55, 1.36])
+    dist = (surface - center) / radii
+    cross = 1 - dist[:, 0] ** 2 - dist[:, 2] ** 2
+    ok = cross > 0
+    center[1] = np.max(surface[ok, 1] + radii[1] * np.sqrt(cross[ok])) - 0.12
+    if hidden:
+        center[1] -= radii[1] + (0.67 if transitions else 0)
+    return center
+
+
+def rest_purse(a, tracks, px, action):
+    """Cup the receiving hand and seat the purse against the skinned palm."""
+    if action not in (
+        "ReceivingPurse",
+        "WaitingWithPurse",
+        "TransitionWaitingWithPurseWaitingUpright",
+        "WaitingUprightBored",
+    ):
+        return
+    labels = np.array([a.nodes[i].name for i in a.ids])[
+        a.j[np.arange(len(a.j)), a.w.argmax(1)]
+    ]
+    active = labels == "LeftHand"
+    hand = a.names["LeftHand"]
+    fore = a.names["LeftForeArm"]
+    target = tracks["Purse", "translation"]
+    transitions = action.startswith("Transition")
+    for k in range(len(target)):
+        if transitions and k not in (0, 1, len(target) - 1):
+            continue
+        pose = {key: v[k] for key, v in tracks.items()}
+        world = a.transforms(pose)
+        if not (transitions and k == 1):
+            # Lower the elbow to put the palm just below the traced center.
+            parent = world[a.names["LeftShoulder"], :3, :3]
+            key = "LeftArm", "rotation"
+            tilt = Rotation.from_rotvec([0.128, 0, 0]).as_matrix()
+            tracks[key][k] = Rotation.from_matrix(
+                np.linalg.solve(parent, tilt @ parent)
+                @ Rotation.from_quat(pose[key]).as_matrix()
+            ).as_quat()
+            world = a.transforms(pose)
+            wrist = world[hand, :3, 3]
+            direction = a.skin(world)[active].mean(0) - wrist
+            leveled = align(direction, np.array([-0.23, 0.02, 1])) @ world[hand, :3, :3]
+            tracks["LeftHand", "rotation"][k] = Rotation.from_matrix(
+                np.linalg.solve(world[fore, :3, :3], leveled)
+            ).as_quat()
+            world = a.transforms(pose)
+        if action == "WaitingUprightBored" or transitions and k > 1:
+            continue
+        surface = a.skin(world)[active] * px
+        hidden = not tracks["Purse", "scale"][k, 0]
+        center = purse_center(surface, hidden, transitions)
+        target[k] = center / px
+
+
 def solve(a, bank, clips):
     px = height(bank) / reference_height(a.a.asset.extras, np.ptp(a.v[:, 1]))
     spans = []
@@ -200,6 +312,9 @@ def solve(a, bank, clips):
     }
     plant_hands(a, bank, clips, spans, tracks, px)
     rot = [(b, "rotation") for b in BONES]
+    if bank == "Mendicant":
+        for c, span in zip(clips, spans):
+            rest_purse(a, {k: v[span] for k, v in tracks.items()}, px, c.name)
     base = Rotation.from_quat(np.stack([tracks[k] for k in rot], 1).reshape(-1, 4))
     region = Regions(a)
     delta = np.zeros((n, 18))
@@ -221,11 +336,7 @@ def solve(a, bank, clips):
         )
         for key, val in zip(rot, values.transpose(1, 0, 2)):
             tracks[key] = val
-        w = world_matrices(a, tracks)
-        pivots = w[:, :, :3, 3][:, [a.names[b] for b in BONES]] * px
-        axes = w[:, [a.names[b] for b in PARENTS], :3, :3]
-        axes /= np.linalg.norm(axes, axis=2, keepdims=True)
-        jac, gap = constraints(region.skin(a, w, px), pivots, axes)
+        jac, gap = evaluate(a, region, tracks, px)
         if iteration == 0:
             initial = np.count_nonzero(gap < 0)
         if iteration == 12:
@@ -238,6 +349,8 @@ def solve(a, bank, clips):
         smooth = (delta[prev] + delta[nxt] + 2 * delta) * 0.25
         step = 0.84 * (smooth - delta) - 0.11 * delta
         weight = np.repeat([0.5, 1, 0.65] * 2, 3)
+        if bank in TOWNSPEOPLE and iteration >= 5:
+            midpoint_step(a, region, tracks, nxt, px, step, weight)
         grad = jac * weight
         gain = grad / ((grad * jac).sum(-1, keepdims=True) + 2)
         for _ in range(4):
@@ -248,6 +361,9 @@ def solve(a, bank, clips):
         step *= np.minimum(
             1, 0.17 / (np.linalg.norm(step, axis=2, keepdims=True) + 1e-8)
         )
+        if bank == "Mendicant":
+            # Preserve the left arm's grip on the coin purse.
+            step[:, :3] = 0
         delta += 0.82 * step.reshape(n, -1)
         d = delta.reshape(n, 6, 3)
         d *= np.minimum(
@@ -255,13 +371,16 @@ def solve(a, bank, clips):
             np.asarray(cap).reshape(-1, 1)
             / (np.linalg.norm(d, axis=2, keepdims=True) + 1e-8),
         )
-    return {c.name: {k: tracks[k][span] for k in rot} for c, span in zip(clips, spans)}
+    output = rot + ([("Purse", "translation")] if bank == "Mendicant" else [])
+    return {
+        c.name: {k: tracks[k][span] for k in output} for c, span in zip(clips, spans)
+    }
 
 
 def apply(src, out):
-    """Refit a native bank, preserving the mesh, legs and prop tracks."""
+    """Refit a native bank, preserving the mesh, legs and extraction action."""
     src, out = Path(src), Path(out)
-    if src.resolve() == out.resolve() or src.stem not in BANKS:
+    if src.resolve() == out.resolve() or src.stem not in BANKS + TOWNSPEOPLE:
         raise ValueError(src)
     a, doc = subset(src, ("",))
     binary = bytearray(a.data)
