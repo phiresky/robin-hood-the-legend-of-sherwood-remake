@@ -5,9 +5,51 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
+from duelist_grips import handle, roles, seat
 from scipy.spatial.transform import Rotation
 
-from duelist_grips import roles, seat
+
+class Buckler(unittest.TestCase):
+    def test_brackets_update_existing_index_and_color_ranges(self):
+        source = [
+            np.arange(3, dtype=np.uint16)[:, None],
+            np.eye(3, dtype=np.float32),
+            np.eye(3, dtype=np.float32),
+            np.ones((3, 3), dtype=np.float32),
+        ]
+        actor = SimpleNamespace(
+            names={"Shield": 0}, nodes=[SimpleNamespace(mesh=0)], get=source.__getitem__
+        )
+        doc = {
+            "meshes": [
+                {
+                    "primitives": [
+                        {
+                            "indices": 0,
+                            "attributes": {"POSITION": 1, "NORMAL": 2, "COLOR_0": 3},
+                        }
+                    ]
+                }
+            ],
+            "accessors": [
+                {"min": v.min(0).tolist(), "max": v.max(0).tolist()} for v in source
+            ],
+            "bufferViews": [],
+        }
+        data = bytearray()
+        handle(actor, doc, data, 32)
+        for src, acc in zip(source, doc["accessors"], strict=True):
+            view = doc["bufferViews"][acc["bufferView"]]
+            full = np.frombuffer(
+                data,
+                dtype=src.dtype,
+                offset=view["byteOffset"],
+                count=acc["count"] * src.shape[1],
+            ).reshape(-1, src.shape[1])
+            self.assertGreater(len(full), len(src))
+            np.testing.assert_array_equal(full[: len(src)], src)
+            self.assertEqual(full.min(0).tolist(), acc["min"])
+            self.assertEqual(full.max(0).tolist(), acc["max"])
 
 
 class GripTargets(unittest.TestCase):

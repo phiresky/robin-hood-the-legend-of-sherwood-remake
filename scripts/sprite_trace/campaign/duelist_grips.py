@@ -159,7 +159,7 @@ def handle(a, doc, data, px):
         data.extend(bytes(-len(data) % 4))
         acc = doc["accessors"][index]
         acc.update(bufferView=len(doc["bufferViews"]), count=len(joined), byteOffset=0)
-        if key == "POSITION":
+        if key == "POSITION" or "min" in acc or "max" in acc:
             acc.update(min=joined.min(0).tolist(), max=joined.max(0).tolist())
         doc["bufferViews"].append(
             dict(buffer=0, byteOffset=len(data), byteLength=joined.nbytes)
