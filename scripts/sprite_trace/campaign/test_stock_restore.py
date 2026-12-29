@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 from batches import height, reference_height
 from carryfit import subset
-from hand_intersections import HandSurfaces, regions
+from hand_intersections import HandSurfaces, contacts, regions
 from repair_cast import tracks_for
 from scipy.spatial.transform import Rotation
 from stock_playback import grip_gaps, sample_tracks, sampled_distances, world_matrices
@@ -206,6 +206,10 @@ class PlaybackTests(unittest.TestCase):
         use, hands = regions(a)
         left = np.zeros(len(a.v), dtype=bool)
         left[use[hands[0]]] = True
+        pr = a.a.meshes[a.nodes[a.names[STOCK]].mesh].primitives[0]
+        weapon = a.get(pr.attributes.POSITION) * self.px
+        triangles = weapon[a.get(pr.indices).reshape(-1, 3)]
+        bow = triangles[triangles[:, :, 2].min(1) > 8]
         for c in a.a.animations:
             if c.name not in (
                 *CARRY,
@@ -229,6 +233,17 @@ class PlaybackTests(unittest.TestCase):
                     vertices = (h @ batch.astype(np.float32)).reshape(len(a.v), -1, 3)
                     for j, v in enumerate(vertices.transpose(1, 0, 2)):
                         key = (c.name, (start + j) / 4)
+                        # The broad bow limbs and stirrup can clip a boot
+                        # even when all hands and sleeves clear the rail.
+                        near = (
+                            (abs(v[:, 0]) < 16)
+                            & (abs(v[:, 1]) < 2)
+                            & (v[:, 2] > 7.5)
+                            & (v[:, 2] < 20.2)
+                        )
+                        if near.any():
+                            faces = a.faces[near[a.faces].any(1)]
+                            self.assertEqual(contacts(v[faces], bow), 0, key)
                         # The shaft and its two rails fit in this narrow box.
                         x, y, z = v[(abs(v[:, 0]) < 1.1) & (abs(v[:, 1]) < 1.5)].T
                         for u, t, rx, ry, cut, lo, hi in stock_shapes():

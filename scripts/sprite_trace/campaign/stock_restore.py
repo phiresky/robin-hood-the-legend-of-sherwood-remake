@@ -410,6 +410,28 @@ def draw_string(a, c, tr, px, steps):
     return amount
 
 
+def brace_stirrup(a, c, tr, steps):
+    """Pitch the braced end forward just enough to clear the right boot."""
+    w = world_matrices(a, tr)
+    _, idx = clock(a, c)
+    knots = idx * steps
+    angle = np.interp(np.arange(len(w)), knots[[3, 4, 6, 7]], [0, -0.057, -0.057, 0])
+    basis = Rotation.from_quat(tr[STOCK, "rotation"])
+    for k in range(knots[3] + 1, knots[7]):
+        turn = basis[k] * Rotation.from_rotvec([angle[k], 0, 0]) * basis[k].inv()
+        pivot = w[k, a.names[STOCK], :3, 3]
+        for part in (STOCK, *PARTS):
+            pos, rot = tr[part, "translation"], tr[part, "rotation"]
+            pos[k] = pivot + turn.apply(pos[k] - pivot)
+            rot[k] = (turn * Rotation.from_quat(rot[k])).as_quat()
+        for side, _ in SIDES:
+            palm = w[k, a.names[side + "Hand"]]
+            wrist = pivot + turn.apply(palm[:3, 3] - pivot)
+            hand = turn.as_matrix() @ palm[:3, :3]
+            for key, q in reach(a, w[k], side, wrist, hand, 0):
+                tr[key][k] = q
+
+
 def replace_clock(d, binary, clip, t):
     idx = len(d["accessors"])
     d["accessors"].append(
@@ -464,6 +486,7 @@ def export(a, d, px, table, dst):
                 replace_clock(d, binary, doc, t)
             if c.name == "TransitionLoadingBow":
                 draw = draw_string(a, c, new, px, steps)
+                brace_stirrup(a, c, new, steps)
             for key, values in new.items():
                 if values is not tr[key]:
                     add(a.names[key[0]], key[1], values)
