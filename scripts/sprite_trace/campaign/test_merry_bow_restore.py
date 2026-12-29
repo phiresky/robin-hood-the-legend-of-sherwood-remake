@@ -97,12 +97,22 @@ class MerryBow(unittest.TestCase):
                     center, _ = geometry(a, BANK, side, GRIPS)
                     _, x, m, _ = arm(a, side, w, px)
                     palm = x[:, 3] + m[:, 3] @ center
-                    held = Rotation.from_quat(curl[:-1]).magnitude() > 0.1
+                    held = (
+                        Rotation.from_quat(curl[:-1]).magnitude()
+                        > GRIPS[BANK, side][2][0] * 0.999
+                    )
                     offset = palm - bow[:, :3, 3] * px
                     along = (offset * bow[:, :3, 1]).sum(1, keepdims=True)
                     depth = -0.129 * HEIGHT * px * (along / (0.356 * HEIGHT * px)) ** 2
                     error = offset - along * bow[:, :3, 1] - depth * bow[:, :3, 2]
                     if side == "Right":
+                        if name in ("TransitionLoadingBow", "TransitionUnloadBow"):
+                            k = 1 if name == "TransitionLoadingBow" else 3
+                            q = a.names["Quiver"]
+                            primitive = a.a.meshes[a.nodes[q].mesh].primitives[0]
+                            v = a.get(primitive.attributes.POSITION)
+                            quiver = (v @ w[k, q, :3, :3].T + w[k, q, :3, 3]) * px
+                            self.assertLess(norm(quiver - palm[k]).min(), 0.02)
                         self.assertTrue(held[shown].all())
                         error[shown] = palm[shown] - arrow[shown, :3, 3] * px
                     np.testing.assert_allclose(error[held], 0, atol=0.003)

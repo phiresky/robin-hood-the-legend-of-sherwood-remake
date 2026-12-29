@@ -13,7 +13,7 @@ from archer_restore_wood import arrow, bow, cord
 from carryfit import subset
 from guard_restore_ik import arm, corrections, norm, unit
 from halberd import prop_scale
-from john_restore_playback import balance, read
+from john_restore_playback import align, balance, read
 from merry_restore import solve
 from reconstruct_bow import _attribute, _axes
 from repair_cast import append_track, save, validate
@@ -47,11 +47,50 @@ def field_bow():
     return v, Trimesh(v, f, process=False).vertex_normals, c, f
 
 
+# Fit against the unoccupied part of each 16-view sprite silhouette.
+# Constrain tilt and translation to keep the sling on the shoulder.
+QUIVER_ROTATION = Rotation.from_rotvec([-0.1812, 0, -0.0988]).as_matrix()
+QUIVER_OFFSET = np.array([0.05, 0.016, -0.0083])
+QUIVER_SCALE = HEIGHT / 1.79 * np.array([1.0, 0.85, 1.0])
+
+
+def fitted_quiver():
+    """Tilt the sling into the gap between the shoulder and the hood."""
+    v, n, c, f = quiver()
+    v = (v * QUIVER_SCALE) @ QUIVER_ROTATION.T + QUIVER_OFFSET
+    n = (n / QUIVER_SCALE) @ QUIVER_ROTATION.T
+    return v, unit(n), c, f
+
+
+def draw_from_quiver(a, tr, px, hand, key):
+    # The outermost nock is within reach as the wrist passes the hood.
+    bones, center, axis = hand
+    w = world_matrices(a, tr)[key : key + 1]
+    nodes, x, m, _ = arm(a, "Right", w, px)
+    q = w[:, a.names["Quiver"]]
+    tip = Rotation.from_euler("z", -0.087).apply([0, 0.4421 - 0.24, 0]) + [
+        0.042,
+        0.24,
+        0,
+    ]
+    point = QUIVER_ROTATION @ (QUIVER_SCALE * tip) + QUIVER_OFFSET
+    target = (q[:, :3, 3] + q[:, :3, :3] @ point) * px
+    pose = align(x, m, center, axis, target, m[:, 3] @ axis)
+    for node, delta in corrections(nodes, m, pose):
+        r = a.nodes[node].name, "rotation"
+        tr[r] = tr[r].copy()
+        tr[r][key] = (
+            Rotation.from_quat(tr[r][key]) * Rotation.from_rotvec(delta[0])
+        ).as_quat()
+    for node, bend in bones:
+        tr[node, "rotation"][key] = Rotation.from_rotvec(0.72 * bend).as_quat()
+
+
 def equipment(a, d, data):
     line = scale_length(cord(), HEIGHT / 1.78)
     parts = {
         "Bow": (field_bow(), HEIGHT / 1.78),
-        "Quiver": (scale_length(quiver(), 0.91), HEIGHT / 1.79),
+        "Quiver": (fitted_quiver(), 1),
         "Upper string": (line, 1),
         "Lower string": (line, 1),
         "Arrow": (scale_length(arrow(), 1.90 / 1.991), 1),
@@ -307,6 +346,14 @@ def build(src, dst):
             "BeingDeadSword",
         ):
             separate(a, tr, px, hands)
+        if c["name"] in ("TransitionLoadingBow", "TransitionUnloadBow"):
+            draw_from_quiver(
+                a,
+                tr,
+                px,
+                hands["Right"],
+                1 if c["name"] == "TransitionLoadingBow" else 3,
+            )
         for side in hands:
             balance(a, tr, side, loop)
         if c["name"] == "ExecutingSword":
