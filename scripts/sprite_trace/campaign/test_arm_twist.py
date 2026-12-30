@@ -8,8 +8,10 @@ from scipy.optimize import approx_fprime
 from scipy.spatial.transform import Rotation
 
 from arm_twist import (
+    branch_cost,
     halfway,
     joints,
+    lift,
     matrix,
     objective,
     quat,
@@ -17,6 +19,7 @@ from arm_twist import (
     roll,
     solve,
     unit,
+    unsafe_peak,
     worsens,
 )
 from arm_twist_skin import ArmEdges
@@ -31,6 +34,35 @@ class ArmTwistTests(unittest.TestCase):
         )
         self.theta = self.rng.normal(size=(4, 2)) * 0.3
         self.rest = np.repeat(np.eye(3)[None], 3, axis=0)
+
+    def test_continuous_projection(self):
+        actual = quat(roll(self.source, self.axes, self.theta))
+        for joint in range(3):
+            branch = lift(self.source, self.axes, self.rest, joint)
+            coeff = branch[1]
+            c, s = np.cos(0.5 * self.theta), np.sin(0.5 * self.theta)
+            x, y = np.stack([c, s], axis=-1).transpose(1, 0, 2)
+            if joint == 0:
+                y[:] = [1, 0]
+            if joint == 2:
+                x[:] = [1, 0]
+            dot = np.einsum("ni,nij,nj->n", x, coeff, y)
+            np.testing.assert_allclose(abs(dot), abs(actual[:, joint, 3]), atol=1.0e-10)
+
+            def loss(x, branch=branch):
+                return branch_cost(x.reshape(-1, 2), branch)[0]
+
+            estimate = approx_fprime(self.theta.ravel(), loss, 1.0e-7)
+            np.testing.assert_allclose(
+                estimate, branch_cost(self.theta, branch)[1].ravel(), atol=1.0e-5
+            )
+
+    def test_peak_between_old_keys(self):
+        source = np.repeat(self.rest[None], 2, axis=0)
+        source[:, 0] = Rotation.from_rotvec([[2.6, 0, 0], [-2.6, 0, 0]]).as_matrix()
+        sampled = np.concatenate([source, matrix(halfway(quat(source)))])
+        self.assertTrue(unsafe_peak(source, sampled, self.rest))
+        self.assertFalse(unsafe_peak(source, source, self.rest))
 
     def test_exact_closure(self):
         src = joints(quat(self.source), self.axes)

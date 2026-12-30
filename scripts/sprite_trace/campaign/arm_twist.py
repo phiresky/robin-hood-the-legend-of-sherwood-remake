@@ -33,7 +33,7 @@ def angle_cost(r, rest):
     return 0.25 * np.sum((r - rest) ** 2, axis=(-2, -1))
 
 
-def objective(theta, src, axes, rest, temporal, loop, edges=None):
+def objective(theta, src, axes, rest, temporal, loop, edges=None, branch=None):
     theta = theta.reshape(-1, 2)
     r = roll(src, axes, theta)
     threshold = np.array([1.37, 1.16, 0.46])
@@ -42,6 +42,13 @@ def objective(theta, src, axes, rest, temporal, loop, edges=None):
     excess = np.maximum(gap - threshold, 0)
     value = np.sum(scale * (excess**2 + 0.03 * gap)) + 0.045 * np.sum(theta**2)
     grad = scale[:, None, None] * (excess + 0.015)[:, :, None, None] * (r - rest)
+    # The derivative of the cosine penalty vanishes near a half turn.
+    # Above 120 degrees use the scalar quaternion component too, with
+    # a small smooth region where the two directions of roll coincide.
+    scalar = np.sqrt(np.maximum(1.0 - 0.5 * gap, 0.0) + 1.0e-5)
+    severe = np.maximum(0.5 - scalar, 0.0)
+    value += 2.4 * np.sum(severe**2)
+    grad += (0.6 * severe / scalar)[:, :, None, None] * (r - rest)
     gt = 0.09 * theta
     # Smooth corrections on a continuous branch, and penalize sudden changes
     # to the local rotations themselves. Do not mix independent clips.
@@ -70,7 +77,59 @@ def objective(theta, src, axes, rest, temporal, loop, edges=None):
         cost, gradient = strain(theta, edges)
         value += 18 * cost.sum()
         gt += 18 * gradient
+    if branch is not None:
+        cost, gradient = branch_cost(theta, branch)
+        value += cost
+        gt += gradient
     return value, gt.ravel()
+
+
+def lift(source, axes, rest, joint):
+    """Continuous signed quaternion projections on a local bind pose.
+
+    Roll is right multiplication at the parent and inverse left
+    multiplication at its child. Each projection is bilinear in the
+    two half-angle sine/cosine pairs. Unwrap the source only once.
+    """
+    q = quat(source[:, joint])
+    flips = np.sum(q[1:] * q[:-1], axis=1) < 0
+    q[1:] *= np.cumprod(np.where(flips, -1.0, 1.0))[:, None]
+    R = Rotation.from_quat(q)
+    I = Rotation.identity()
+    U, V = (Rotation.from_quat(np.r_[a, 0.0]) for a in axes)
+    coefficients = np.zeros((len(q), 2, 2))
+    basis = quat(rest[joint])
+    for i, up in enumerate([I, U]):
+        for j, fore in enumerate([I, V]):
+            if joint == 0 and j or joint == 2 and i:
+                continue
+            product = (R * up, up.inv() * R * fore, fore.inv() * R)[joint]
+            coefficients[:, i, j] = product.as_quat() @ basis
+    if coefficients[:, 0, 0].sum() < 0:
+        coefficients *= -1
+    return joint, coefficients
+
+
+def branch_cost(theta, branch):
+    """Keep the corrected path on one side of a half turn."""
+    joint, coefficients = branch
+    c, s = np.cos(theta * 0.5), np.sin(theta * 0.5)
+    x, y = np.stack([c, s], axis=-1).transpose(1, 0, 2)
+    dx, dy = np.stack([-s, c], axis=-1).transpose(1, 0, 2) * 0.5
+    if joint == 0:
+        y[:] = [1, 0]
+        dy[:] = 0
+    elif joint == 2:
+        x[:] = [1, 0]
+        dx[:] = 0
+
+    def product(a, b):
+        return np.einsum("ni,nij,nj->n", a, coefficients, b)
+
+    delta = np.minimum(product(x, y) - 0.25, 0)
+    return 32.0 * np.sum(delta**2), 64.0 * delta[:, None] * np.column_stack(
+        [product(dx, y), product(x, dy)]
+    )
 
 
 def solve(source, axes, rest, times, loop, edges, upper_only=False):
@@ -114,15 +173,64 @@ def solve(source, axes, rest, times, loop, edges, upper_only=False):
     )
     if not np.isfinite(opt.fun):
         raise ValueError("Nonfinite roll fit")
-    if opt.fun >= objective(base, *args)[0]:
+    initial = objective(base, *args)[0]
+    budget = strain(base, edges)[0].mean()
+    best = None
+
+    def assess(candidate):
+        for factor in (1.0, 0.65, 0.35, 0.15):
+            theta = factor * candidate
+            full = np.vstack([theta, theta[0 if loop else -1]])
+            fitted = roll(source, axes, full)
+            if worsens(source, fitted, rest) or unsafe_peak(source, fitted, rest):
+                continue
+            energy = strain(theta, edges)[0].mean()
+            if energy > budget * 1.015:
+                continue
+            value = objective(theta, *args)[0]
+            if value < initial:
+                return full, energy, value
         return None
-    theta = opt.x.reshape(-1, 2)
-    if strain(theta, edges)[0].mean() > strain(base, edges)[0].mean() * 1.025:
-        return None
-    full = np.vstack([theta, theta[0 if loop else -1]])
-    if worsens(source, roll(source, axes, full), rest):
-        return None
-    return full
+
+    best = assess(opt.x.reshape(-1, 2))
+    fitted = source if best is None else roll(source, axes, best[0])
+    peak = angle_cost(fitted, rest).max(0)
+    # A sign-independent fit can settle on opposite sides of a half
+    # turn in adjacent poses. Try a continuous lift for the worst joint.
+    if peak.max() > 1.94:
+        index = int(peak.argmax())
+        branch = lift(src, axes, rest, index)
+        if branch[1][:, 0, 0].min() > -0.72:
+            alt = minimize(
+                objective,
+                base.ravel(),
+                args=(*args, branch),
+                method="L-BFGS-B",
+                jac=True,
+                bounds=[(-1.75, 1.75), (0.0, 0.0) if upper_only else (-1.75, 1.75)] * n,
+                options={"maxiter": 45, "ftol": 1.0e-8},
+            )
+            other = assess(alt.x.reshape(-1, 2))
+            if other is not None:
+                after = angle_cost(roll(source, axes, other[0]), rest).max(0)
+                if best is None or (
+                    after[index] < peak[index] - 0.015
+                    and other[1] <= min(budget, 1.03 * best[1])
+                ):
+                    best = other
+    return None if best is None else best[0]
+
+
+def unsafe_peak(before, after, rest):
+    # Check both arms. Inserting a synchronized key for the left arm
+    # also samples the right arm, including any previously hidden extremes.
+    def peak(r):
+        return np.arccos(np.clip(1.0 - angle_cost(r, rest).max(0), -1, 1))
+
+    return np.any(
+        peak(after)
+        > np.maximum(np.radians([155, 149, 91]), peak(before) + np.radians(1.0))
+    )
 
 
 def worsens(src, new, rest):
@@ -192,6 +300,7 @@ def update(m, doc, clip, data, surfaces):
     }
     times = m.get(clip["samplers"][0]["input"]).ravel()
     changes = {}
+    controls = {}
     world = None
     for side in SIDES:
         keys = tuple((side + name, "rotation") for name in BONES)
@@ -200,6 +309,7 @@ def update(m, doc, clip, data, surfaces):
             continue
         source = np.stack([m.get(refs[k]["output"]) for k in keys], axis=1)
         rest = np.array([node.rotation for node in nodes])
+        controls[keys] = (matrix(source), matrix(rest))
         worst = np.min(np.abs(np.sum(source * rest, axis=2)), axis=0)
         if np.all(worst > np.cos(np.deg2rad([150, 127, 99]) * 0.5)):
             continue
@@ -229,24 +339,34 @@ def update(m, doc, clip, data, surfaces):
         return 0
     tr = {k: m.get(s["output"]) for k, s in refs.items()}
     inter = {k: s.get("interpolation", "LINEAR") for k, s in refs.items()}
-    refined, fitted = refine(times, tr, inter, changes)
-    # Inserting samples can expose a peak between previously sparse
-    # keys. Preserve the prior arm entirely if that peak is severe.
-    for keys in changes:
-        rest = matrix(np.array([m.nodes[m.names[k[0]]].rotation for k in keys]))
-        before = matrix(np.stack([tr[k] for k in keys], axis=1))
-        after = matrix(np.stack([fitted[k] for k in keys], axis=1))
-        ceiling = angle_cost(before, rest).max(0)
-        limit = np.maximum(
-            np.radians([155, 149, 91]),
-            np.arccos(np.clip(1 - ceiling, -1, 1)) + np.radians(1.0),
-        )
-        if np.any(
-            angle_cost(after, rest).max(0) > 1 - np.cos(np.minimum(limit, np.pi))
-        ):
-            return 0
-    game_keys(clip["extras"], refined)
-    return write_tracks(m, doc, data, clip, times, tr, refined, fitted)
+    # Keep a safe individual result if fitting both arms would expose
+    # a severe peak. Prefer the larger relief when only one can be kept.
+    trials = [changes]
+    if len(changes) > 1:
+        trials.extend({k: v} for k, v in changes.items())
+    best = None
+    for attempt in trials:
+        refined, fitted = refine(times, tr, inter, attempt)
+        for keys, (before, rest) in controls.items():
+            after = matrix(np.stack([fitted[k] for k in keys], axis=1))
+            if unsafe_peak(before, after, rest):
+                break
+        else:
+            game_keys(clip["extras"], refined)
+            relief = sum(
+                np.sum(
+                    angle_cost(controls[k][0], controls[k][1])
+                    - angle_cost(roll(controls[k][0], axes, theta), controls[k][1])
+                )
+                for k, (axes, theta) in attempt.items()
+            )
+            if best is None or relief > best[0]:
+                best = (relief, refined, fitted)
+            if attempt is changes:
+                break
+    if best is None:
+        return 0
+    return write_tracks(m, doc, data, clip, times, tr, *best[1:])
 
 
 def build(path, output):
