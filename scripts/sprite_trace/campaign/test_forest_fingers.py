@@ -14,10 +14,11 @@ import forest_gestures as gestures
 import forest_purse as purse
 import wrist_atlas
 from carryfit import subset
+from forest_bow_restore import hand_surface
 from forest_wait import STUDS
 from guard_restore_playback import midpoint, read_tracks
 from halberd import prop_scale
-from hand_intersections import HandClearance
+from hand_intersections import HandClearance, hand_mask
 from mesh_contacts import first_pair, first_self_pair
 from skin import skin_batch, skin_rows
 from sprite_clock import game_keys
@@ -96,6 +97,20 @@ class ExportTests(unittest.TestCase):
                     bind[node] @ a.inv[slot], np.eye(4), atol=1.0e-6
                 )
                 slots.append(node)
+
+    def test_nock_measurement_includes_fingertips(self):
+        a = self.actor
+        mask = hand_mask(a, "Right")
+        for suffix in fingers.CHAINS:
+            slot = a.ids.index(a.names["RightCurl" + suffix])
+            self.assertTrue(np.any((a.j[mask] == slot) & (a.w[mask] > 0.25)))
+        clip = self.clips["TransitionLoadingBow"]
+        times, tr, _ = read_tracks(a, clip)
+        keys = game_keys(clip["extras"], times)[:-1]
+        world = world_matrices(a, {k: v[keys] for k, v in tr.items()})
+        actual = hand_surface(a, world, 1)
+        expected = np.stack([a.skin(m)[mask] for m in world])
+        np.testing.assert_allclose(actual, expected, atol=1e-6)
 
     def test_punch(self):
         a = self.actor

@@ -12,6 +12,7 @@ from forest_load import LOAD, ORDER, UNLOAD
 from forest_pull import ACTION as PULL
 from forest_sling import quiver
 from halberd import prop_scale
+from hand_intersections import hand_mask
 from pixel_guard import forest_limb
 from repair_cast import tracks_for
 from sling_clearance import intersects, prop
@@ -55,16 +56,7 @@ def check(src, samples=2, staff=False, extraction_only=False):
         (PULL,) if extraction_only else tuple(ACTIONS | set(ORDER) | set(EQUIP_ORDER)),
     )
     px = prop_scale(a, src.stem)
-    finger = np.isin(
-        a.j,
-        [
-            i
-            for i, j in enumerate(a.ids)
-            if (a.nodes[j].name or "").startswith("RightCurl")
-            or a.nodes[j].name == "RightHand"
-        ],
-    )
-    ids = (finger * a.w).sum(1) > 0.55
+    ids = hand_mask(a, "Right")
     clips = {c.name: c for c in a.a.animations}
     count = 0
     worst = np.zeros(6)

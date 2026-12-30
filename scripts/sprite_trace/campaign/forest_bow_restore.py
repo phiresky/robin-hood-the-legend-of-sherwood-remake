@@ -4,6 +4,10 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import CubicSpline
+from scipy.ndimage import gaussian_filter1d
+from scipy.spatial.transform import Rotation
+
 from archer_restore_reach import reach
 from carryfit import subset
 from cast_export import game_keys
@@ -14,11 +18,10 @@ from forest_load import LOAD, UNLOAD
 from forest_wait import IDLE, pin_mounts, pose
 from guard_restore_ik import arm, corrections, norm, unit
 from halberd import prop_scale
+from hand_intersections import hand_mask
 from john_restore_playback import read
 from repair_cast import append_track, save, validate
-from scipy.interpolate import CubicSpline
-from scipy.ndimage import gaussian_filter1d
-from scipy.spatial.transform import Rotation
+from skin import skin_batch, skin_rows
 from stock_playback import world_matrices
 
 
@@ -58,20 +61,9 @@ def shift_arm(a, t, w, px, side, shift):
 
 
 def hand_surface(a, w, px):
-    bones = [a.ids.index(a.names["RightCurl1"]), a.ids.index(a.names["RightHand"])]
-    ids = np.flatnonzero(np.where(np.isin(a.j, bones), a.w, 0).sum(1) > 0.55)
-    slots, indices = np.unique(a.j[ids], return_inverse=True)
-    basis = np.zeros((len(ids), len(slots), 4))
-    np.add.at(
-        basis,
-        (np.arange(len(ids))[:, None], indices.reshape(len(ids), 4)),
-        a.coords[ids, None, :] * a.w[ids, :, None],
-    )
-    B = (w[:, np.asarray(a.ids)[slots]] @ a.inv[slots])[:, :, :3]
-    xyz = basis.reshape(len(ids), -1) @ B.transpose(1, 3, 0, 2).reshape(
-        len(slots) * 4, -1
-    )
-    return xyz.reshape(len(ids), len(w), 3).transpose(1, 0, 2) * px
+    """Include the thumb and both finger chains when measuring the nock gap."""
+    ids = np.flatnonzero(hand_mask(a, "Right"))
+    return skin_batch(skin_rows(a, ids), w[:, a.ids] @ a.inv) * px
 
 
 def right_shift(a, w, px, name):
