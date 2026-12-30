@@ -10,6 +10,41 @@ from stock_playback import sample_tracks, world_matrices
 from tuck_restore_hand import BASIS, CENTER, PIVOTS, SIDES
 
 
+def matrix(q):
+    x, y, z, w = q.unbind(-1)
+    return torch.stack(
+        [
+            1 - 2 * (y * y + z * z),
+            2 * (x * y - z * w),
+            2 * (x * z + y * w),
+            2 * (x * y + z * w),
+            1 - 2 * (x * x + z * z),
+            2 * (y * z - w * x),
+            2 * (x * z - y * w),
+            2 * (y * z + w * x),
+            1 - 2 * (x * x + y * y),
+        ],
+        -1,
+    ).reshape(*q.shape[:-1], 3, 3)
+
+
+def update(q, v):
+    a, b = q[..., :3], q[..., 3:]
+    return torch.cat(
+        [a + b * v + torch.cross(a, v, dim=-1), b - (a * v).sum(-1, keepdim=True)],
+        -1,
+    ) / torch.sqrt(1 + (v * v).sum(-1, keepdim=True))
+
+
+def blend(q, first, last, s, sign):
+    a = q[first]
+    b = q[last] * sign
+    dot = (a * b).sum(-1, keepdim=True)
+    angle = torch.acos(dot.clamp(-0.999999, 0.999999))
+    out = (a * torch.sin(angle * (1 - s)) + b * torch.sin(angle * s)) / torch.sin(angle)
+    return out / torch.linalg.vector_norm(out, dim=-1)[..., None], dot
+
+
 def frames(a, scale, rate):
     """Keep the original shoulder arcs while polishing forearm and wrist rotations."""
     samples = []
@@ -55,40 +90,6 @@ def polish(a, scale, rotations, arr, rate=12):
 
     def rotate(Q, v):
         return (Q @ v[..., None])[..., 0]
-
-    def matrix(q):
-        x, y, z, w = q.unbind(-1)
-        return torch.stack(
-            [
-                1 - 2 * (y * y + z * z),
-                2 * (x * y - z * w),
-                2 * (x * z + y * w),
-                2 * (x * y + z * w),
-                1 - 2 * (x * x + z * z),
-                2 * (y * z - w * x),
-                2 * (x * z - y * w),
-                2 * (y * z + w * x),
-                1 - 2 * (x * x + y * y),
-            ],
-            -1,
-        ).reshape(*q.shape[:-1], 3, 3)
-
-    def update(q, v):
-        a, b = q[..., :3], q[..., 3:]
-        return torch.cat(
-            [a + b * v + torch.cross(a, v, dim=-1), b - (a * v).sum(-1, keepdim=True)],
-            -1,
-        ) / torch.sqrt(1 + (v * v).sum(-1, keepdim=True))
-
-    def blend(q, first, last, s, sign):
-        a = q[first]
-        b = q[last] * sign
-        dot = (a * b).sum(-1, keepdim=True)
-        angle = torch.acos(dot.clamp(-0.999999, 0.999999))
-        out = (a * torch.sin(angle * (1 - s)) + b * torch.sin(angle * s)) / torch.sin(
-            angle
-        )
-        return out / norm(out)[..., None], dot
 
     quat = t(quat)
     full = np.ones(len(links), bool)
