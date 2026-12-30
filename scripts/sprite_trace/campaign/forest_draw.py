@@ -178,7 +178,7 @@ def source(actor, clips):
     return {k: np.concatenate((v[:-1], last[k][1:-1])) for k, v in first.items()}
 
 
-def write(actor, doc, binary, clip, tr, equipment):
+def write(actor, doc, binary, clip, tr, equipment, *, visibility="LINEAR"):
     nodes = {**actor.names, **equipment}
     for (node, kind), values in tr.items():
         closed = np.concatenate((values, values[-1:]))
@@ -187,8 +187,8 @@ def write(actor, doc, binary, clip, tr, equipment):
     for channel in clip["channels"]:
         target = channel["target"]
         if target["node"] == nodes[arrow.ARROW] and target["path"] == "scale":
-            # The wood emerges gradually from the quiver.
-            clip["samplers"][channel["sampler"]]["interpolation"] = "LINEAR"
+            # Pickup reveals wood continuously. A flying arrow leaves on an event.
+            clip["samplers"][channel["sampler"]]["interpolation"] = visibility
 
 
 def fit(actor, doc, binary, px, data):
@@ -240,6 +240,10 @@ def build(src, dst):
         raise ValueError("Run forest_transfer before the draw")
     binary = bytearray(actor.data)
     fit(actor, doc, binary, prop_scale(actor, "RobinHood"), controls())
+    pack(doc, binary, dst)
+
+
+def pack(doc, binary, dst):
     dst.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dst.parent) as tmp:
         staged = Path(tmp) / "draw.glb"

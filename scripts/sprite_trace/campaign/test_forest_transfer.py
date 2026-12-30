@@ -11,13 +11,10 @@ import forest_bow_path as path
 import forest_contacts
 import forest_transfer as fit
 from carryfit import subset
-from forest_fingers import Surface
 from forest_grasp import project
 from guard_restore_playback import read_tracks
 from halberd import prop_scale
 from hand_intersections import HandClearance
-from mesh_contacts import first_self_pair
-from skin import skin_batch, skin_rows
 from sprite_clock import game_keys
 from stock_playback import sample_tracks, world_matrices
 
@@ -172,11 +169,7 @@ class ExportTests(unittest.TestCase):
         world = self.motion(fit.EQUIP)
         for side in path.SIDES:
             hand = HandClearance(actor, side)
-            patch = Surface.weld(actor.v[hand.vertices], hand.glove)
-            rows = skin_rows(actor, hand.vertices[patch.first])
-            skin = skin_batch(rows, world[:, actor.ids] @ actor.inv) * 100
-            for index, v in enumerate(skin):
-                self.assertIsNone(first_self_pair(v, patch.faces), (side, index))
+            self.assertIsNone(hand.first_self_crossing(actor, world), side)
 
     @unittest.skipUnless(
         os.getenv("FOREST_TRANSFER_DENSE"), "Enable the full triangle audit"

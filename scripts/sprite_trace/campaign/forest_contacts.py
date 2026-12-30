@@ -15,7 +15,7 @@ from forest_pull import ACTION as PULL
 from forest_sling import quiver
 from forest_wait import IDLE, fixed_quiver
 from halberd import prop_scale
-from hand_intersections import hand_mask
+from hand_intersections import HandClearance, hand_mask
 from mesh_contacts import intersects
 from pixel_guard import forest_limb
 from repair_cast import tracks_for
@@ -77,16 +77,19 @@ def check(
     extraction_only=False,
     transfer_only=False,
     draw_only=False,
+    release_only=False,
 ):
     if samples < 1:
         raise ValueError("Expected positive sample count")
-    if sum((extraction_only, transfer_only, draw_only)) > 1:
+    if sum((extraction_only, transfer_only, draw_only, release_only)) > 1:
         raise ValueError("Choose one audit")
     selected = ACTIONS | set(ORDER) | set(EQUIP_ORDER)
     if transfer_only:
         selected = set(EQUIP_ORDER) | {IDLE}
     elif draw_only:
         selected = {name for name in ACTIONS if not name.startswith(SHOT)} | set(ORDER)
+    elif release_only:
+        selected = {name for name in ACTIONS if name.startswith(SHOT)}
     a, _ = subset(src, (PULL,) if extraction_only else tuple(selected))
     px = prop_scale(a, src.stem)
     ids = hand_mask(a, "Right")
@@ -94,12 +97,15 @@ def check(
     count = 0
     worst = np.zeros(6)
     mounted = "Quiver mount" in a.names
+    arms = {}
     names = ACTIONS | set(ORDER) if mounted else ACTIONS
-    if draw_only:
+    if draw_only or release_only:
         names = selected
         staff = True
         if not mounted or arrow.POINT not in a.names or arrow.NOCK not in a.names:
             raise ValueError("Expected the mounted quiver and articulated arrow")
+        if release_only:
+            arms = {side: HandClearance(a, side, forearm=True) for side in path.SIDES}
     elif transfer_only:
         names = selected
         staff = True
@@ -147,6 +153,12 @@ def check(
                 raise ValueError("Missing stowed bow")
             contacts = np.zeros(len(w))
         for k, (m, skin) in enumerate(zip(w, skin_frames(a, w, px), strict=True)):
+            for side, arm in arms.items():
+                face = arm.first(skin, m)
+                if face is not None:
+                    raise ValueError(
+                        f"{name} sample {k} {side} arm crosses body face {face}"
+                    )
             errors = np.zeros(6)
             B = m[a.names["Bow"]]
             grip = B[:3, 3] * px
@@ -264,6 +276,7 @@ if __name__ == "__main__":
     p.add_argument("--extraction-only", action="store_true")
     p.add_argument("--transfer-only", action="store_true")
     p.add_argument("--draw-only", action="store_true")
+    p.add_argument("--release-only", action="store_true")
     count, worst = check(**vars(p.parse_args()))
     print(
         count,

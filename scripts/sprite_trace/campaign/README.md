@@ -222,6 +222,31 @@ to level and high aim at 15 and 17. The staff controls share this clock.
 Check the clearance from the left shin during the turn, the stationary
 soles during the draw and the staff behind the rear leg at high aim.
 
+#### Shooting and returning to the ready pose
+
+Use the draw export as input. The first frame may stay on screen while the
+archer turns, so check both joins even in a viewer that skips the turn.
+
+```sh
+export FOREST_LOOSE=../loose/RobinHood.glb
+python "$tools/forest_loose.py" "$FOREST_DRAW" "$FOREST_LOOSE"
+python -m unittest test_forest_loose
+FOREST_LOOSE_DENSE=1 python -m unittest test_forest_loose
+```
+
+In `forest_loose.json`, each shooting clip has two bow poses between
+the shared aim and ready poses. The arm rows start with a time in
+48ths of a pose, followed by world quaternions for the shoulder,
+upper arm, forearm and palm. Staff adjustments follow the shot clock
+while the boots remain planted.
+
+Inspect the first 40 ms in slow motion. Both halves of the string follow
+the nock as the fingers open. The arrow separates, flies forward at full
+length and disappears on the projectile event at pose 1. Its visibility
+track uses a step at the event. The final pose matches the start of
+`TransitionLoadingBow`, including the hidden arrow. The dense test
+checks the equipment and fingertips at every export key and midpoint.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

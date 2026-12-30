@@ -14,12 +14,10 @@ import forest_stance as stance
 from carryfit import subset
 from forest_archery import HIGH, LEVEL, LOWER, RAISE
 from forest_bow_path import EQUIP
-from forest_fingers import Surface
 from forest_load import LOAD, UNLOAD
 from guard_restore_playback import read_tracks
 from halberd import prop_scale
 from hand_intersections import HandClearance
-from mesh_contacts import first_self_pair
 from skin import skin_batch, skin_rows
 from sprite_clock import game_keys
 from stock_playback import sample_tracks, world_matrices
@@ -173,11 +171,7 @@ class ExportTests(unittest.TestCase):
         w = np.concatenate([self.motion(n) for n in (LOAD, UNLOAD, RAISE)])
         for side in stance.SOLES:
             hand = HandClearance(actor, side)
-            patch = Surface.weld(actor.v[hand.vertices], hand.glove)
-            rows = skin_rows(actor, hand.vertices[patch.first])
-            skin = skin_batch(rows, w[:, actor.ids] @ actor.inv) * 100
-            for k, v in enumerate(skin):
-                self.assertIsNone(first_self_pair(v, patch.faces), (side, k))
+            self.assertIsNone(hand.first_self_crossing(actor, w), side)
 
     @unittest.skipUnless(
         os.getenv("FOREST_DRAW_DENSE"), "Enable the full triangle audit"

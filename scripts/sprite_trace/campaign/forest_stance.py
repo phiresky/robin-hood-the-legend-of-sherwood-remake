@@ -214,7 +214,7 @@ def staff(tracks, px, phase, controls):
     tracks["Staff", "translation"] = tracks["Staff", "translation"] + adjust[:, :3] / px
 
 
-def align(actor, tracks, px, phase, controls):
+def align(actor, tracks, px, phase, controls, *, staff_clock=None):
     if (ORIGIN, "translation") in tracks or np.any((phase < 0) | (phase > 17)):
         raise ValueError("Expected unregistered archery tracks on the shared path")
     base = floor(phase)
@@ -222,7 +222,7 @@ def align(actor, tracks, px, phase, controls):
     world = world_matrices(actor, tracks)
     for side in SOLES:
         Boot(actor, bind, world, px, side, phase, base).plant(tracks, bind)
-    staff(tracks, px, phase, controls)
+    staff(tracks, px, phase if staff_clock is None else staff_clock, controls)
     shift = np.column_stack((0 * base, -base, 0 * base)) / px
     tracks[ORIGIN, "translation"] = shift
     tracks["Hips", "translation"] = tracks["Hips", "translation"] + shift * 100.0

@@ -10,8 +10,10 @@ from scipy.spatial import cKDTree
 from batches import height, reference_height
 from carryfit import subset
 from crossbow_recovery import _world
-from mesh_contacts import first_pair
+from mesh_contacts import first_pair, first_self_pair
 from repair_cast import tracks_for
+from skin import skin_frames, skin_rows
+from wrist_join import Surface
 
 
 def crosses(a, b):
@@ -99,6 +101,16 @@ class HandClearance:
             skin[self.vertices], self.glove, basis / lengths, skin, self.body
         )
         return None if pair is None else int(self.indices[pair[1]])
+
+    def first_self_crossing(self, actor, world):
+        """Return the first frame and glove faces that cross away from UV seams."""
+        patch = Surface.weld(actor.v[self.vertices], self.glove)
+        rows = skin_rows(actor, self.vertices[patch.first])
+        for index, v in enumerate(skin_frames(actor, world, 100, rows)):
+            pair = first_self_pair(v, patch.faces)
+            if pair is not None:
+                return index, pair
+        return None
 
 
 def regions(a):
