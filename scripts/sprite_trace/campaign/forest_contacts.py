@@ -118,6 +118,8 @@ def check(
             raise ValueError("Check extraction rig and timing")
         names = {PULL}
         staff = True
+        if arrow.NOCK in a.names:
+            arms = {side: HandClearance(a, side, forearm=True) for side in path.SIDES}
     elif mounted and any(
         ("Quiver mount", "translation") in tracks_for(a, clips[n]) for n in EQUIP_ORDER
     ):
@@ -241,6 +243,13 @@ def check(
                 axes = m[a.names[node], :3, :3]
                 crossing = intersects(*args, axes, skin, a.faces)
                 if name == PULL and node == "ExtractionArrow":
+                    # The point touching the sleeve can mask a second crossing
+                    # at the fingers until the shaft clears the shoulder.
+                    hand = arms.get("Right")
+                    if hand is not None and intersects(
+                        *args, axes, skin[hand.vertices], hand.glove
+                    ):
+                        raise ValueError(f"Arrow crossed the pulling hand at {k}")
                     if (crossing and (not embedded or k >= 6 * interval)) or (
                         not crossing and k <= 5 * interval
                     ):

@@ -5,6 +5,8 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+
+import forest_arrow
 from carryfit import subset
 from cast_export import game_keys
 from forest_bow_reaction import (
@@ -128,7 +130,11 @@ class BowReactions(unittest.TestCase):
                     axis = m[a.names[node], :3, :3]
                     if not axis.any():
                         continue
-                    p = prop(a, m, node, px)
+                    p = (
+                        forest_arrow.geometry(a, m, px)
+                        if node == forest_arrow.ARROW
+                        else prop(a, m, node, px)
+                    )
                     tag = (name, k, node)
                     self.assertGreaterEqual(p[0][:, 1].min(), 0.0, tag)
                     self.assertFalse(intersects(*p, axis, *q), tag)

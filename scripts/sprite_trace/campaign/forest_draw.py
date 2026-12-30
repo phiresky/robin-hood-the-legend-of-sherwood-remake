@@ -87,15 +87,20 @@ def shaft(tracks, px, phase, nock, direction, length, bow):
 
 
 def support(actor, world, px, tr, phase, data, hand, center, bow):
-    """Keep the bow handle at the same place in the left palm as at handoff."""
     chain = Arm(actor, world, "Left", px)
     seed = arm_pose(np.arange(9), data["left"], phase)
-    offset = np.tile(np.r_[hand["offset"], 0.0], (len(phase), 1))
+    hold_bow(chain, tr, seed, hand, center, bow)
+
+
+def hold_bow(chain, tr, seed, hand, center, bow):
+    """Keep the bow handle at the same place in the left palm as at handoff."""
+    count = len(seed)
+    offset = np.tile(np.r_[hand["offset"], 0.0], (count, 1))
     pose, marker = chain.fit(
-        seed, center, bow[:, :, 1], offset, np.zeros_like(offset), np.ones(len(phase))
+        seed, center, bow[:, :, 1], offset, np.zeros_like(offset), np.ones(count)
     )
-    signal = np.tile(hand["curl"], (len(phase), 1))
-    fingers = np.tile(hand["angles"][2], (len(phase), 1))
+    signal = np.tile(hand["curl"], (count, 1))
+    fingers = np.tile(hand["angles"][2], (count, 1))
     chain.write(tr, pose, marker, signal, fingers)
 
 

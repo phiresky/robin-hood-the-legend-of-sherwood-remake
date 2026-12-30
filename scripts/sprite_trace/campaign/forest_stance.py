@@ -223,6 +223,13 @@ def align(actor, tracks, px, phase, controls, *, staff_clock=None):
     for side in SOLES:
         Boot(actor, bind, world, px, side, phase, base).plant(tracks, bind)
     staff(tracks, px, phase if staff_clock is None else staff_clock, controls)
+    register(tracks, base, px)
+
+
+def register(tracks, base, px):
+    """Level the world floor without changing sprite-space projections."""
+    if (ORIGIN, "translation") in tracks:
+        raise ValueError("The clip already has a sprite origin")
     shift = np.column_stack((0 * base, -base, 0 * base)) / px
     tracks[ORIGIN, "translation"] = shift
     tracks["Hips", "translation"] = tracks["Hips", "translation"] + shift * 100.0

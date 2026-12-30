@@ -247,6 +247,30 @@ track uses a step at the event. The final pose matches the start of
 `TransitionLoadingBow`, including the hidden arrow. The dense test
 checks the equipment and fingertips at every export key and midpoint.
 
+#### Removing the arrow
+
+Use the release export to fit `ExtractingArrowBow`. The draw and both
+shots share its final ready pose.
+
+```sh
+export FOREST_WITHDRAW=../withdraw/RobinHood.glb
+python "$tools/forest_withdraw.py" "$FOREST_LOOSE" "$FOREST_WITHDRAW"
+python -m unittest test_forest_withdraw
+FOREST_WITHDRAW_DENSE=1 python -m unittest test_forest_withdraw
+```
+
+In `forest_withdraw.json` the arm, staff and shaft curves use 48 samples
+per pose interval. The bow corrections follow the existing sweep. Recoil
+turns the rear boot around the ball of the foot before Robin straightens
+up. Compare poses 0 and 4, then 1 and 3. Each pair should coincide.
+
+The point stays in the left sleeve until the fingers close at pose 5.
+The right hand draws the shaft away from the sleeve, opens and lets it
+slide out at pose 8. Visibility changes on the event at pose 9. Check
+the approach and release at eight samples per exported interval. A test
+of the entire shaft against the body alone can miss a finger crossing
+while the point is still in the sleeve.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

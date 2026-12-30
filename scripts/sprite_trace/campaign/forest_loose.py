@@ -90,21 +90,9 @@ def rig(tr, px, phase, rows, nock):
 
 def hands(actor, world, tr, px, phase, settings, postures, control, g, bow):
     left = Arm(actor, world, "Left", px)
-    grip = postures["Left"]
-    n = len(phase)
     keys = np.asarray(control["left"])
     seed = draw.arm_pose(keys[:, 0] / STEPS, keys[:, 1:], phase)
-    offset = np.tile(np.r_[grip["offset"], 0.0], (n, 1))
-    pose, marker = left.fit(
-        seed, g, bow[:, :, 1], offset, np.zeros_like(offset), np.ones(n)
-    )
-    left.write(
-        tr,
-        pose,
-        marker,
-        np.tile(grip["curl"], (n, 1)),
-        np.tile(grip["angles"][2], (n, 1)),
-    )
+    draw.hold_bow(left, tr, seed, postures["Left"], g, bow)
 
     right = Arm(actor, world, "Right", px)
     keys = np.asarray(control["right"])
