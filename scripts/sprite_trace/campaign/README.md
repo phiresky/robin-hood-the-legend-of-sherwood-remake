@@ -189,6 +189,39 @@ the equipment, and both string ends halfway between exported keys as well
 as at each key. The pass covers drawing and stowing the bow. Check the
 join to loading separately when changing the last equip pose.
 
+#### Loading an arrow and aiming
+
+Start with the transfer above. This step covers the equip and idle joins,
+loading and unloading, both aim poses and the two transitions between them.
+
+```sh
+export FOREST_DRAW=../draw/RobinHood.glb
+python "$tools/forest_draw.py" "$FOREST_TRANSFER" "$FOREST_DRAW"
+python -m unittest test_forest_draw
+FOREST_DRAW_DENSE=1 python -m unittest test_forest_draw
+FOREST_TRANSFER="$FOREST_DRAW" FOREST_TRANSFER_DENSE=1 python -m unittest test_forest_transfer
+```
+
+In `forest_draw.json`, the first column of `reach` and `flight` counts
+48 samples per pose. The latter records the nock in native pixels, a
+unit shaft direction and the exposed length in metres. The hand reaches
+the quiver on pose 1. The shaft emerges on the way to pose 2, the point
+clears the rim, and the shaft points behind the head on pose 3. Both
+halves of the cord reach the nock on pose 4. The reverse sequence visits
+poses 5, 3, 2, 1 and 0, passing through pose 4 between keys.
+
+Inspect the arrow at full size in a viewer that interpolates the GLB.
+The `Arrow nock` parent keeps the shaft turning around the fingers. The
+`Arrow point` child retracts as the shaft moves into the quiver. The
+pass splits the existing triangles at the joint. The complete arrow
+remains available to clips without those two animation channels.
+
+`forest_stance.py` times the two steps and turns the boots about their
+ground contacts. Its clock counts equip poses 0 through 9 and continues
+to level and high aim at 15 and 17. The staff controls share this clock.
+Check the clearance from the left shin during the turn, the stationary
+soles during the draw and the staff behind the rear leg at high aim.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

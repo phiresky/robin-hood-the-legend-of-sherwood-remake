@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+import forest_arrow as arrow
 import forest_bow_path as path
 from carryfit import subset
 from forest_archery import ACTIONS, REST, SHOT
@@ -31,12 +32,14 @@ def forward_motion(tip, axis, shown):
         raise ValueError("Arrow reversed or stalled during release")
 
 
-def loading_state(name, k, interval):
+def loading_state(name, k, interval, *, pickup=False):
     """Report arrow visibility and contact with the string at a playback sample."""
     if name == LOAD:
-        return k >= 2 * interval, k >= 4 * interval
+        visible = k > interval if pickup else k >= 2 * interval
+        return visible, k >= 4 * interval
     if name == UNLOAD:
-        return k < 3 * interval, k == 0
+        nocked = 2 * k <= interval if pickup else k == 0
+        return k < 3 * interval, nocked
     raise ValueError(name)
 
 
@@ -67,14 +70,23 @@ def transfer_gaps(w, names, order, interval, px, articulated):
     return np.where(phase >= 2, np.linalg.norm(center - glove, axis=1), 0)
 
 
-def check(src, samples=2, staff=False, extraction_only=False, transfer_only=False):
+def check(
+    src,
+    samples=2,
+    staff=False,
+    extraction_only=False,
+    transfer_only=False,
+    draw_only=False,
+):
     if samples < 1:
         raise ValueError("Expected positive sample count")
-    if extraction_only and transfer_only:
+    if sum((extraction_only, transfer_only, draw_only)) > 1:
         raise ValueError("Choose one audit")
     selected = ACTIONS | set(ORDER) | set(EQUIP_ORDER)
     if transfer_only:
         selected = set(EQUIP_ORDER) | {IDLE}
+    elif draw_only:
+        selected = {name for name in ACTIONS if not name.startswith(SHOT)} | set(ORDER)
     a, _ = subset(src, (PULL,) if extraction_only else tuple(selected))
     px = prop_scale(a, src.stem)
     ids = hand_mask(a, "Right")
@@ -83,7 +95,12 @@ def check(src, samples=2, staff=False, extraction_only=False, transfer_only=Fals
     worst = np.zeros(6)
     mounted = "Quiver mount" in a.names
     names = ACTIONS | set(ORDER) if mounted else ACTIONS
-    if transfer_only:
+    if draw_only:
+        names = selected
+        staff = True
+        if not mounted or arrow.POINT not in a.names or arrow.NOCK not in a.names:
+            raise ValueError("Expected the mounted quiver and articulated arrow")
+    elif transfer_only:
         names = selected
         staff = True
         if not mounted or not all(
@@ -121,6 +138,7 @@ def check(src, samples=2, staff=False, extraction_only=False, transfer_only=Fals
             if interval < samples:
                 raise ValueError("Missing transition keys")
         equip = name in EQUIP_ORDER or name == IDLE
+        pickup = (arrow.NOCK, "rotation") in tr
         legacy = name in EQUIP_ORDER and not path.articulated(tr)
         if name in EQUIP_ORDER:
             contacts = transfer_gaps(w, a.names, order, interval, px, not legacy)
@@ -148,7 +166,7 @@ def check(src, samples=2, staff=False, extraction_only=False, transfer_only=Fals
                 q, f = quiver(a, m, px)
                 axes = np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T
                 fixed = f
-                if equip and not legacy:
+                if (equip and not legacy) or pickup:
                     fixed, gap = fixed_quiver(q, f, skin)
                     if gap >= 0.0001:
                         raise ValueError(f"{name} sample {k} detached quiver stud")
@@ -163,13 +181,17 @@ def check(src, samples=2, staff=False, extraction_only=False, transfer_only=Fals
                 if m[a.names["ExtractionArrow"], :3, :3].any():
                     raise ValueError(f"{name} sample {k} exposed arrow before loading")
             if name in ORDER:
-                shown, nocked = loading_state(name, k, interval)
+                shown, nocked = loading_state(name, k, interval, pickup=pickup)
                 A = m[a.names["ExtractionArrow"]]
                 if bool(A[:3, :3].any()) != shown:
                     raise ValueError(f"{name} sample {k} arrow visibility")
                 if shown:
                     tail = (A[:3, 3] - 0.54 * A[:3, 1]) * px
                     errors[4] = np.linalg.norm(skin[ids] - tail, axis=1).min()
+                    if pickup:
+                        grasp = m[a.names["RightGrasp"], :3, 3] * px
+                        if np.linalg.norm(grasp - tail) > 0.03:
+                            raise ValueError(f"{name} sample {k} lost the arrow")
             if name == PULL:
                 nocked = False
                 errors[3] = withdrawal(m, a.names, px, k / interval)
@@ -199,7 +221,11 @@ def check(src, samples=2, staff=False, extraction_only=False, transfer_only=Fals
             for node in ("Bow", "Top string", "Bottom string", "ExtractionArrow"):
                 if not m[a.names[node], :3, :3].any():
                     continue
-                args = prop(a, m, node, px)
+                args = (
+                    arrow.geometry(a, m, px)
+                    if node == arrow.ARROW
+                    else prop(a, m, node, px)
+                )
                 axes = m[a.names[node], :3, :3]
                 crossing = intersects(*args, axes, skin, a.faces)
                 if name == PULL and node == "ExtractionArrow":
@@ -216,7 +242,7 @@ def check(src, samples=2, staff=False, extraction_only=False, transfer_only=Fals
                 if (equip or staff) and (
                     (
                         mounted
-                        and (node != "ExtractionArrow" or name not in ORDER)
+                        and (node != "ExtractionArrow" or name not in ORDER or pickup)
                         and intersects(*args, axes, q, f)
                     )
                     or intersects(*args, axes, *prop(a, m, "Staff", px))
@@ -237,6 +263,7 @@ if __name__ == "__main__":
     p.add_argument("--staff", action="store_true")
     p.add_argument("--extraction-only", action="store_true")
     p.add_argument("--transfer-only", action="store_true")
+    p.add_argument("--draw-only", action="store_true")
     count, worst = check(**vars(p.parse_args()))
     print(
         count,

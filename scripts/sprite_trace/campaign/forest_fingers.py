@@ -309,8 +309,12 @@ def build_rig(actor, doc, inverse, side):
     return chain
 
 
-def replace(actor, doc, binary, index, array):
-    """Replace one dense mesh array. The export pass drops superseded views."""
+def replace(actor, doc, binary, index, array, *, duplicate=False):
+    """Write a dense mesh array using the existing attribute format.
+
+    A new mesh part may retain a subset of a shared attribute. Give that
+    part its own accessor so splitting a prop cannot change other parts.
+    """
     original = actor.get(index)
     array = np.asarray(array)
     if (
@@ -327,6 +331,10 @@ def replace(actor, doc, binary, index, array):
         raise ValueError("Joint index or vertex index out of range")
     array = np.ascontiguousarray(array, dtype=original.dtype)
     accessor = doc["accessors"][index]
+    if duplicate:
+        accessor = accessor.copy()
+        index = len(doc["accessors"])
+        doc["accessors"].append(accessor)
     out = doc["bufferViews"][accessor["bufferView"]].copy()
     out.update(byteOffset=len(binary), byteLength=array.nbytes)
     accessor.update(bufferView=len(doc["bufferViews"]), count=len(array), byteOffset=0)
@@ -336,6 +344,7 @@ def replace(actor, doc, binary, index, array):
     doc["bufferViews"].append(out)
     binary.extend(array.tobytes())
     binary.extend(bytes(-len(binary) % 4))
+    return index
 
 
 def rebuild(actor, donor, doc, binary):

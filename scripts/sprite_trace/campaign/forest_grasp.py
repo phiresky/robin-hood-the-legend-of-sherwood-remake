@@ -71,6 +71,33 @@ class Arm:
         )
         return fitted, marker
 
+    def pin(self, pose, target, offset, active):
+        """Close a fingertip contact without changing the palm's orientation.
+
+        For an arrow the fingers must clear both halves of the string. A
+        free wrist adjustment would roll them back across the cord. Use
+        only the shoulder, upper arm and forearm to correct spline drift.
+        """
+        marker = (self.palm + offset) @ self.frame.T
+        result = pose.copy()
+        chain = result[active, :3].copy()
+        if not len(chain):
+            return result, marker
+        palm = apply(result[active, 3], marker[active]) * (self.px / 100)
+        aim = (target - self.base)[active] - palm
+        links = self.links[active, :3]
+        for _ in range(8):
+            segments = apply(chain, links)
+            delta = aim - segments.sum(1)
+            if np.max(np.abs(delta)) < 3e-6:
+                result[active, :3] = chain
+                return result, marker
+            jac = -skew(segments).transpose(0, 2, 1, 3).reshape(len(chain), 3, 9)
+            normal = jac @ transpose(jac) + 1e-5 * np.eye(3)
+            change = transpose(jac) @ np.linalg.solve(normal, delta[..., None])
+            chain = exp(change.reshape(-1, 3, 3)) @ chain
+        raise ValueError(f"{self.side} arm cannot reach the measured contact")
+
     def write(self, tracks, pose, marker, signal, bends):
         """Encode the grip and its inverse so closing fingers cannot move the wrist."""
         side = self.side
