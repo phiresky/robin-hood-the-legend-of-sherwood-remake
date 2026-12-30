@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
+from scipy.spatial.transform import Rotation
 
 import forest_fingers as fingers
 import forest_gestures as gestures
@@ -17,10 +18,24 @@ from forest_wait import STUDS
 from guard_restore_playback import midpoint, read_tracks
 from halberd import prop_scale
 from hand_intersections import HandClearance
-from mesh_contacts import first_pair
+from mesh_contacts import first_pair, first_self_pair
 from skin import skin_batch, skin_rows
 from sprite_clock import game_keys
 from stock_playback import world_matrices
+
+
+def subdivide(tracks, modes, levels):
+    """Sample the exported glTF curves between keys, including stepped props."""
+    for _ in range(levels):
+        refined = {}
+        for k, values in tracks.items():
+            extra = midpoint(values, k[1] == "rotation", modes[k])
+            out = np.empty((2 * len(values) - 1, values.shape[1]))
+            out[::2] = values
+            out[1::2] = extra
+            refined[k] = out
+        tracks = refined
+    return tracks
 
 
 class GestureTests(unittest.TestCase):
@@ -82,6 +97,29 @@ class ExportTests(unittest.TestCase):
                 )
                 slots.append(node)
 
+    def test_punch(self):
+        a = self.actor
+        clip = self.clips["Hitting"]
+        times, tracks, modes = read_tracks(a, clip)
+        keys = game_keys(clip["extras"], times)
+        fist = np.deg2rad(fingers.FIT["Right"]["fistDegrees"])
+        expected = fist @ fingers.bend_axes(a, "Right").T
+        for part, angle in zip(fingers.CHAINS, expected, strict=True):
+            curve = tracks["RightCurl" + part, "rotation"]
+            values = Rotation.from_quat(curve[keys]).as_rotvec()
+            np.testing.assert_allclose(values[0], values[-1], atol=1e-6)
+            for key in (3, 4, 5):
+                np.testing.assert_allclose(values[key], angle, atol=1e-6)
+
+        world = world_matrices(a, subdivide(tracks, modes, 2))
+        for side in fingers.FIT:
+            glove = HandClearance(a, side)
+            patch = fingers.Surface.weld(a.v[glove.vertices], glove.glove)
+            rows = skin_rows(a, glove.vertices[patch.first])
+            skin = skin_batch(rows, world[:, a.ids] @ a.inv) * 100
+            for index, v in enumerate(skin):
+                self.assertIsNone(first_self_pair(v, patch.faces), (side, index))
+
     def test_release(self):
         a = self.actor
         px = prop_scale(a, "RobinHood")
@@ -100,15 +138,7 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(
                 np.flatnonzero(tracks["Purse", "scale"][keys, 0]).tolist(), visible
             )
-            for _ in range(3):
-                refined = {}
-                for k, values in tracks.items():
-                    extra = midpoint(values, k[1] == "rotation", modes[k])
-                    out = np.empty((2 * len(values) - 1, values.shape[1]))
-                    out[::2] = values
-                    out[1::2] = extra
-                    refined[k] = out
-                tracks = refined
+            tracks = subdivide(tracks, modes, 3)
             shown = tracks["Purse", "scale"][:, 0] > 0
             world = world_matrices(a, {k: x[shown] for k, x in tracks.items()})
             skin = skin_batch(rows, world[:, a.ids] @ a.inv) * px

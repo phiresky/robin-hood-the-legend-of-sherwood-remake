@@ -127,7 +127,7 @@ body curves and equipment. Keep both inputs as controls for comparison.
 export FOREST_BASE=../review/RobinHood.glb
 export FOREST_FINGERS=../hands/RobinHood.glb
 python "$tools/forest_fingers.py" "$FOREST_BASE" ../clean/RobinTown.glb "$FOREST_FINGERS"
-python -m unittest test_wrist_join test_forest_fingers
+python -m unittest test_mesh_contacts test_wrist_join test_forest_fingers
 FOREST_STOW_GLB="$FOREST_FINGERS" python -m unittest test_forest_stow
 ```
 
@@ -146,6 +146,12 @@ the animated grip for weapons. `WalkingStairs` and `Turning` skip several
 intermediate walk poses. Their `swing` entries give the starting frame and
 outward angle in degrees for the arc that clears the thigh. This affects
 only the space between captured frames.
+
+For `Hitting` the right hand closes by frame 3 (zero-based), holds through
+the repeated impact pose on frames 4 and 5, then relaxes. The thumb swings
+around the index finger during the curl. Check both hands on the exported
+curves with `test_punch`. Its self-intersection check welds the UV seams in
+the bind pose and samples four times per interval.
 
 Check `ThrowingPurse` and `Paying` together. The same hand retrieves the
 pouch at the belt in both. The throw hands off to the game projectile.

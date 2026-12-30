@@ -92,14 +92,15 @@ def poses():
         (0.41, 0.37),
     )
     add(388, (0.40, 0.56), (0.22, 0.65))
+    # Right-hand values here blend from a loose curl to a punching fist.
     add(
         390,
-        (0.49, 0.51),
-        (0.77, 0.74),
-        (1.04, 0.89),
-        (1.21, 0.96),
-        (1.28, 1.0),
-        (0.92, 0.74),
+        (0.0, 0.51),
+        (0.42, 0.74),
+        (0.84, 0.89),
+        (1.0, 0.96),
+        (1.0, 1.0),
+        (0.51, 0.74),
     )
     add(
         396,
@@ -170,6 +171,14 @@ class Gestures:
             close = Rotation.from_quat(curve).magnitude() / fit["shut"]
             rest = self.pose[71][i] if name == "ExtractingArrowCrouched" else RELAX[i]
             amount = rest + (1 - rest) * close
+        if side == "Right" and name == "Hitting":
+            relaxed = 0.49 * reference
+            closed = np.deg2rad(fit["fistDegrees"])
+            pose = relaxed + amount[:, None, None] * (closed - relaxed)
+            # Sweep the thumb around the index finger as the knuckles fold.
+            # Linear interpolation here cuts through the side of the finger.
+            pose[:, 6, 2] += np.deg2rad(22) * 4 * amount * (1 - amount)
+            return pose
         pose = amount[:, None, None] * reference
         if side == "Right" and name in ("ThrowingPurse", "Paying"):
             pinch = np.deg2rad(fit["pouchDegrees"])
