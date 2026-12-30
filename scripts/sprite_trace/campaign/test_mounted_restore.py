@@ -20,7 +20,7 @@ from mounted_restore import restore
 from mounted_restore_mount import rear_targets
 from mounted_restore_playback import DISCS, POMMEL, points, release, transfer
 from mounted_restore_pose import evidence, segment_frame, table
-from mounted_restore_tack import CHAIN, SHAFT, Tack
+from mounted_restore_tack import CHAIN, SHAFT, Tack, oval_link, sweep
 from mounted_restore_weapon import chain_frames, joint_jacobian, palm
 from stock_playback import world_matrices
 
@@ -122,6 +122,18 @@ class MountedMotion(unittest.TestCase):
             slope = (center + offset - point) / epsilon
             np.testing.assert_allclose(jacobian[:, :, i], slope, atol=3e-6)
         np.testing.assert_array_equal(jacobian[:, :, 9:], 0)
+
+    def test_stirrup_and_link_triangle_winding_matches_normals(self):
+        arc = np.linspace(0, np.pi, 17)
+        path = np.column_stack([np.cos(arc), np.sin(arc), np.zeros_like(arc)])
+        phase = np.arange(12) * np.pi / 6.0
+        ring = path[:, None] * np.cos(phase)[:, None]
+        ring[:, :, 2] = np.sin(phase)
+        bracket = sweep(path[:, None] + 0.1 * ring, ring)
+        for v, n, f in (bracket, oval_link(np.pi / 2)):
+            i, j, k = v[f].transpose(1, 0, 2)
+            dot = (np.cross(j - i, k - i) * n[f].mean(axis=1)).sum(axis=1)
+            self.assertTrue((dot > 0).all())
 
     def test_ribbon_reins_are_weighted_to_their_own_joints(self):
         for side in (-1, 1):

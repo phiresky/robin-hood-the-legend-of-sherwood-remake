@@ -51,10 +51,11 @@ def sweep(v, normals, closed=False):
     faces = np.stack([base, c, b, c, d, b], axis=-1).reshape(-1, 3)
     v = v.reshape(-1, 3)
     normals = normals.reshape(-1, 3)
-    if closed:
-        i, j, k = v[faces[0]]
-        if np.cross(j - i, k - i) @ normals[0] < 0:
-            faces = faces[:, ::-1]
+    # A bent stirrup and a closed link can use opposite section frames.
+    # Rein rings coincide until skinned and use the forward winding by default.
+    i, j, k = v[faces[0]]
+    if np.cross(j - i, k - i) @ normals[0] < 0:
+        faces = faces[:, ::-1]
     return v, normals, faces
 
 
