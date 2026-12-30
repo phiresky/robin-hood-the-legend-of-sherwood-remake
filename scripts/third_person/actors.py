@@ -214,6 +214,15 @@ def animation(model, actions):
 
     for root in model.doc["scenes"][model.doc.get("scene", 0)]["nodes"]:
         visit(root)
+    # The simulation moves the actor to the other side of a ledge at a
+    # specific action event. The GLB plays continuously in a fixed scene.
+    # Rebase its poses at that event, keeping any sprite-only floor fit out
+    # of the camera-independent 3D bank.
+    anchors = [i for i, n in enumerate(model.nodes) if n.get("extras", {}).get("mapOrigin") is True]
+    if anchors:
+        if len(anchors) != 1 or "mesh" in model.nodes[anchors[0]]:
+            raise ValueError("Expected a single empty map origin")
+        world[:, :, :3, 3] -= world[:, anchors[0], None, :3, 3].copy()
     inverse = model.get(model.skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
     palette = world[:, model.bones].copy()
     palette[:, :len(inverse)] = palette[:, :len(inverse)] @ inverse

@@ -126,6 +126,12 @@ standing height. **Save PNG** exports the current cropped sprite at native
 resolution with transparency. The preview enlarges that image with nearest
 neighbor scaling.
 
+For a shared GLB with `KHR_materials_variants`, choose a uniform next to
+the filename. The 3D view and live sprite use the same material selection.
+For example, opening `Soldier B.glb` and selecting `Soldier B01` shows the
+yellow uniform. The file keeps all of its variants. Changing uniforms while
+paused preserves the pose, standing scale and camera angle.
+
 The renderer targets rigid meshes and skeletal animation. It uses base
 colors, UVs and vertex colors with campaign lighting. Morph targets and
 special material effects can differ from the 3D panel. Campaign files use
@@ -148,10 +154,16 @@ Distribute the whole viewer folder together. It embeds the models and
 extracted sprites, so keep it outside version control.
 
 Each clip needs its native action name and glTF animation extras containing
-`actionId` and a `frames` array with one entry per source pose. Use one
-key per pose plus an end key on the first track. The sprite preview uses
-the primary 16 directions. Drag to turn, scroll to zoom, and use **Game
-angle** to snap to a facing. The frame buttons pause playback for inspection.
+`actionId` and a `frames` array with one entry per source pose. The first
+track must include every native pose and a closing key. Each pose lasts
+`(wait + 1) / 25` seconds, using the first field of each frame. Intermediate
+samples animate the 3D view. The frame buttons and both sprite panels follow
+the native keys, so a walk with 22 poses still steps through 22 images. The
+sprite preview uses the primary 16 directions. Drag to turn, scroll to zoom,
+and use **Game angle** to snap to a facing.
+
+Run `node --test scripts/sprite_trace/viewer/campaign.test.mjs` to check
+the native clock and material selection.
 
 To include dialogue and HUD artwork, add `--portraits PATH`. In that directory
 provide `index.json` for dialogue and `hud.json` for HUD artwork. Each maps

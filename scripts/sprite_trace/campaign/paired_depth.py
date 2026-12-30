@@ -17,13 +17,14 @@ from pixel_cast import read, transform
 from reconstruct_color import _projector
 from reconstruct_score import _reference, _rendered
 from sequence_pair import LOWER, RAISE
+from sprite_origin import relative
 
 SIDE = 192
 
 
 def depth(fast, matrix):
     result = np.empty((16, SIDE, SIDE), "f")
-    matrices = np.ascontiguousarray(matrix, "f")
+    matrices = np.ascontiguousarray(relative(matrix, fast.origin), "f")
     _projector().project_depth(
         len(fast.v),
         len(fast.faces),

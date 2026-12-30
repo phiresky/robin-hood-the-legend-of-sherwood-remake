@@ -1,8 +1,10 @@
 import { makeSprite } from "./live.js";
+import { materials, spriteTimes } from "./campaign.mjs";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 const $ = (id) => document.getElementById(id),
   who = $("who"),
+  variant = $("variant"),
   clip = $("clip"),
   view = $("view"),
   pos = $("pos"),
@@ -19,6 +21,10 @@ const output = $("output"),
 src.getContext("2d", { willReadFrequently: true });
 const center = new T.Vector3();
 let sprite,
+  variants,
+  spriteBounds,
+  variantRequest = 0,
+  activeVariant = -1,
   nameNow = "",
   generation = 0,
   campaign = false;
@@ -104,10 +110,12 @@ let yaw = 22.5,
   pitch = 11,
   zoom = 1,
   H = 1.8,
+  standing = H,
   g,
   mixer,
   action,
   times,
+  needsFrame = true,
   playing = true,
   t = 0,
   images,
@@ -115,6 +123,7 @@ let yaw = 22.5,
   last = "",
   id;
 function resize() {
+  needsFrame = true;
   let { clientWidth: w, clientHeight: h } = view.parentNode;
   if (!w || !h) return;
   renderer.setSize(w, h);
@@ -209,7 +218,7 @@ $("png").onclick = () => {
   png.getContext("2d").drawImage(output, -l, -top);
   const a = document.createElement("a");
   a.download =
-    nameNow +
+    (variants?.names[activeVariant] ?? nameNow) +
     "-" +
     clip.selectedOptions[0].textContent +
     "-" +
@@ -225,13 +234,41 @@ function load(file) {
   s.onerror = () => (info.textContent = "Missing " + file);
   document.body.append(s);
 }
+function frameAction(c) {
+  if (!campaign) return;
+  H = standing;
+  center.set(0, 0, 0);
+  floor.visible = true;
+  // Find one fixed framing for a ledge transition or a boosted character.
+  // Preserve the usual size on level ground and keep camera motion out of playback.
+  const hips = g.scene.getObjectByName("Hips");
+  const track = c?.tracks.find((tr) => tr.name === "Hips.position");
+  if (hips && track) {
+    hips.parent.updateWorldMatrix(true, false);
+    const point = new T.Vector3();
+    let low = 0,
+      high = standing;
+    for (let j = 0; j < track.values.length; j += 3) {
+      point.fromArray(track.values, j).applyMatrix4(hips.parent.matrixWorld);
+      if (point.y < standing * 0.1)
+        low = Math.min(low, point.y - standing * 0.54);
+      if (point.y > standing * 0.78)
+        high = Math.max(high, point.y + standing * 0.54);
+    }
+    center.y = low;
+    H = high - low;
+    floor.visible = low === 0;
+  }
+  resize();
+}
 function change() {
   mixer.stopAllAction();
   let i = +clip.value,
     c = g.animations[i];
   action = c ? mixer.clipAction(c).reset().play() : null;
-  id = g.parser.json.animations?.[i]?.extras?.actionId;
-  if (c && campaign) times = c.tracks[0].times;
+  const extras = g.parser.json.animations?.[i]?.extras;
+  id = extras?.actionId;
+  if (c && campaign) times = spriteTimes(extras.frames, c.tracks[0].times);
   else if (c && c.duration > 0) {
     const count = Math.ceil(c.duration * 25);
     times = Array.from(
@@ -239,6 +276,7 @@ function change() {
       (_, j) => (j * c.duration) / count,
     );
   } else times = [0, 1];
+  frameAction(c);
   pos.max = times.length - 2;
   for (const el of [pos, $("back"), $("next"), $("play"), $("rate")])
     el.disabled = times.length <= 2;
@@ -250,7 +288,31 @@ function change() {
   clear(output);
   if (!local) load(id);
 }
-clip.onchange = change;
+clip.onchange = () => {
+  try {
+    change();
+  } catch (error) {
+    report(error);
+  }
+};
+async function selectVariant() {
+  const request = ++variantRequest,
+    index = +variant.value;
+  try {
+    const apply = await variants.prepare(index);
+    if (request !== variantRequest) return;
+    apply();
+    activeVariant = index;
+    sprite = makeSprite(g.scene, campaign, spriteBounds);
+    last = "";
+    $("status").textContent = "";
+  } catch (error) {
+    if (request !== variantRequest) return;
+    variant.value = activeVariant;
+    report(error);
+  }
+}
+variant.onchange = selectVariant;
 window.sprites = (name, key, data) => {
   if (name === who.value && key === id) {
     images = data;
@@ -269,10 +331,23 @@ function display(name, model, faces, bytes) {
   campaign =
     !!model.parser.json.animations?.length &&
     model.parser.json.animations.every((a) => Array.isArray(a.extras?.frames));
-  const template = name.replace(/\d\d$/, "03");
-  px.value = HEIGHTS[name] ?? HEIGHTS[template] ?? 60;
-  sprite = makeSprite(model.scene, campaign);
+  variants = materials(model);
+  activeVariant = variants?.initial ?? -1;
+  const initial = variants?.names.indexOf(name) ?? -1;
+  const heightName =
+    variants?.names[initial] ?? variants?.names[activeVariant] ?? name;
+  const template = heightName.replace(/\d\d$/, "03");
+  px.value = HEIGHTS[heightName] ?? HEIGHTS[template] ?? 60;
+  spriteBounds = new T.Box3();
+  sprite = makeSprite(model.scene, campaign, spriteBounds);
   g = model;
+  if (variants) {
+    if (activeVariant < 0) variant.append(new Option("Default", "-1"));
+    variants.names.forEach((v, i) => variant.append(new Option(v, i)));
+    variant.hidden = !local;
+    variant.value = initial >= 0 ? initial : activeVariant;
+    if (+variant.value !== activeVariant) selectVariant();
+  }
   $("status").textContent = "";
   for (const [label, files] of Object.entries(faces)) {
     if (!files.length) continue;
@@ -306,7 +381,8 @@ function display(name, model, faces, bytes) {
   });
   scene.add(g.scene);
   const box = new T.Box3().setFromObject(g.scene, true);
-  H = box.max.y - box.min.y;
+  standing = H = box.max.y - box.min.y;
+  floor.visible = true;
   center.set(0, 0, 0);
   if (!campaign) {
     box.getCenter(center);
@@ -315,7 +391,10 @@ function display(name, model, faces, bytes) {
   floor.position.y = center.y;
   resize();
   mixer = new T.AnimationMixer(g.scene);
-  let desired = review?.get("clip") || clip.selectedOptions[0]?.textContent || "WalkingUpright";
+  let desired =
+    review?.get("clip") ||
+    clip.selectedOptions[0]?.textContent ||
+    "WalkingUpright";
   clip.replaceChildren();
   for (let tr of [false, true]) {
     let group = document.createElement("optgroup");
@@ -349,21 +428,28 @@ function display(name, model, faces, bytes) {
   clip.disabled = !g.animations.length;
 }
 function reset() {
+  ++variantRequest;
+  variant.hidden = true;
+  variant.replaceChildren();
   if (g) {
     scene.remove(g.scene);
+    const used = variants?.used ?? new Set();
     g.scene.traverse((o) => {
       if (o.isMesh) {
         o.skeleton?.dispose();
         o.geometry.dispose();
-        o.material.map?.dispose();
-        o.material.dispose();
+        used.add(o.material);
       }
     });
+    for (const material of used) {
+      material.map?.dispose();
+      material.dispose();
+    }
     URL.revokeObjectURL(save.href);
     save.removeAttribute("href");
   }
   $("faces").replaceChildren();
-  g = mixer = action = images = null;
+  g = mixer = action = images = variants = null;
   clip.disabled = true;
   clear(src);
   clear(output);
@@ -384,6 +470,7 @@ function seek(i) {
   if (action) {
     play(false);
     t = times[(i + times.length - 1) % (times.length - 1)];
+    needsFrame = true;
   }
 }
 pos.oninput = () => seek(+pos.value);
@@ -401,6 +488,8 @@ function draw(now) {
   let d = (((8 - Math.round(yaw / 22.5)) % 16) + 16) % 16,
     token = d + ":" + frame;
   const changed = last !== token;
+  if (!changed && !needsFrame && (!playing || !action)) return;
+  needsFrame = false;
   if (changed) $("facing").value = d;
   if (changed && sprite && !document.body.classList.contains("solo")) {
     if (action) {

@@ -17,6 +17,8 @@ from PIL import Image
 from batches import height, reference_height
 from roster import source
 from skin import Actor
+from sprite_clock import game_keys
+from sprite_origin import origin_index, relative
 
 # Values 0–3 retain the original renderer flags. The calibrated preset uses
 # a separate entry point so callers of bake keep their original ABI.
@@ -100,6 +102,7 @@ class Fast:
         self.gain = _gain(who) if calibrated else None
         self.bake = renderer(calibrated)
         m = self.m = model or Actor("models/" + who + ".glb")
+        self.origin = origin_index(m)
         self.px = px
         self.threads = threads
         self.zoom = (
@@ -155,6 +158,8 @@ class Fast:
         if not all(np.isfinite(arr).all() for arr in (self.v, self.weights)):
             raise ValueError("invalid vertex data")
         self.used = np.unique(self.bones[self.weights != 0])
+        if self.origin is not None:
+            self.used = np.union1d(self.used, [self.origin])
         if self.used.min() < 0 or self.used.max() >= len(m.ids) + len(m.nodes):
             raise ValueError("invalid skin indices")
         im = atlas.convert("RGB")
@@ -172,15 +177,29 @@ class Fast:
         self.boxes = np.empty((16, 4), "i4")
 
     def matrices(self, action, n):
+        """Return the first n sprite poses, skipping smooth playback samples."""
         m = self.m
         clip = self.clips[action]
+        indices = range(n)
+        extras = getattr(clip, "extras", None)
+        if extras and "frames" in extras:
+            if not 0 <= n <= len(extras["frames"]):
+                raise ValueError(f"{action} has no such sprite frame count: {n}")
+            clock = clip.samplers[0].input
+            times = m.get(clock).ravel()
+            for sampler in clip.samplers[1:]:
+                if sampler.input != clock and not np.array_equal(
+                    m.get(sampler.input).ravel(), times
+                ):
+                    raise ValueError(f"{action} needs one shared sample clock")
+            indices = game_keys(extras, times)[:n]
         tracks = {
             (m.nodes[c.target.node].name, c.target.path): m.get(
                 clip.samplers[c.sampler].output
             )
             for c in clip.channels
         }
-        for k in range(n):
+        for k in indices:
             over = {key: val[k] for key, val in tracks.items()}
             M = m.transforms(over)
             skin = M[m.ids] @ m.inv
@@ -203,6 +222,7 @@ class Fast:
         """
         if not np.isfinite(M).all():
             raise ValueError("nonfinite joint transform")
+        M = relative(M, self.origin)
         bake = self.bake
         options = (self.gain if self.gain is not None else self.style,)
         if shadow is not None:

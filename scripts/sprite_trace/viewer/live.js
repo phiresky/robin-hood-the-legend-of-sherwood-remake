@@ -26,14 +26,20 @@ function uploadTexture(map) {
 
 // Each vertex carries position, normal, UV, tint, texture index, four
 // joint indices and four weights. Rigid props have a single unit weight.
-export function makeSprite(root, campaign) {
+export function makeSprite(root, campaign, bounds = new T.Box3()) {
   root.updateMatrixWorld(true);
   const meshes = [],
     maps = new Map(),
     bindings = [];
   let count = 0,
-    indices = 0;
+    indices = 0,
+    origin = null;
   root.traverseVisible((mesh) => {
+    if (campaign && mesh.userData.spriteOrigin === true) {
+      if (origin || mesh.isMesh)
+        throw Error("Expected a single empty sprite origin.");
+      origin = mesh;
+    }
     if (!mesh.isMesh) return;
     const geo = mesh.geometry;
     if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -59,7 +65,8 @@ export function makeSprite(root, campaign) {
     count * 20,
   );
   const faces = new Uint32Array(wasm.memory.buffer, wasm.triangles(), indices);
-  const bounds = new T.Box3();
+  // Changing a uniform while crouched must keep the original standing scale.
+  const measure = bounds.isEmpty();
   const body =
     meshes.find(({ mesh }) => mesh.isSkinnedMesh)?.mesh ?? meshes[0].mesh;
   let start = 0,
@@ -98,7 +105,7 @@ export function makeSprite(root, campaign) {
     for (let i = 0; i < size; i++)
       faces[offset++] = start + (index ? index.getX(i) : i);
     start += a.position.count;
-    if (!campaign || mesh === body) {
+    if (measure && (!campaign || mesh === body)) {
       if (mesh.isSkinnedMesh) mesh.computeBoundingBox();
       else mesh.geometry.computeBoundingBox();
       bounds.union(
@@ -114,6 +121,7 @@ export function makeSprite(root, campaign) {
   if (!campaign) center.y = bounds.min.y;
   return function render(ctx, d, pixels) {
     root.updateMatrixWorld(true);
+    if (origin) center.setFromMatrixPosition(origin.matrixWorld);
     const matrices = new Float32Array(
       wasm.memory.buffer,
       wasm.matrices(),
