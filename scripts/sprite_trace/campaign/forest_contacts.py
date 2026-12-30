@@ -1,4 +1,4 @@
-"""Check both forest shots and their aiming transitions after export."""
+"""Check forest bow, hand and equipment contacts after export."""
 
 import argparse
 from pathlib import Path
@@ -10,6 +10,7 @@ import forest_bow_path as path
 from carryfit import subset
 from forest_archery import ACTIONS, REST, SHOT
 from forest_bow_path import ORDER as EQUIP_ORDER
+from forest_bow_reaction import DEAD, DIE
 from forest_load import LOAD, ORDER, UNLOAD
 from forest_pull import ACTION as PULL
 from forest_sling import quiver
@@ -78,10 +79,14 @@ def check(
     transfer_only=False,
     draw_only=False,
     release_only=False,
+    collapse_only=False,
 ):
     if samples < 1:
         raise ValueError("Expected positive sample count")
-    if sum((extraction_only, transfer_only, draw_only, release_only)) > 1:
+    if (
+        sum((extraction_only, transfer_only, draw_only, release_only, collapse_only))
+        > 1
+    ):
         raise ValueError("Choose one audit")
     selected = ACTIONS | set(ORDER) | set(EQUIP_ORDER)
     if transfer_only:
@@ -90,7 +95,11 @@ def check(
         selected = {name for name in ACTIONS if not name.startswith(SHOT)} | set(ORDER)
     elif release_only:
         selected = {name for name in ACTIONS if name.startswith(SHOT)}
-    a, _ = subset(src, (PULL,) if extraction_only else tuple(selected))
+    elif collapse_only:
+        selected = {DIE, DEAD}
+    elif extraction_only:
+        selected = {PULL}
+    a, _ = subset(src, tuple(selected))
     px = prop_scale(a, src.stem)
     ids = hand_mask(a, "Right")
     clips = {c.name: c for c in a.a.animations}
@@ -99,7 +108,13 @@ def check(
     mounted = "Quiver mount" in a.names
     arms = {}
     names = ACTIONS | set(ORDER) if mounted else ACTIONS
-    if draw_only or release_only:
+    if collapse_only:
+        if not mounted or not selected.issubset(clips):
+            raise ValueError("Expected the mounted quiver and both bow fall clips")
+        names = selected
+        staff = True
+        arms = {side: HandClearance(a, side, forearm=True) for side in path.SIDES}
+    elif draw_only or release_only:
         names = selected
         staff = True
         if not mounted or arrow.POINT not in a.names or arrow.NOCK not in a.names:
@@ -180,7 +195,7 @@ def check(
                 q, f = quiver(a, m, px)
                 axes = np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T
                 fixed = f
-                if (equip and not legacy) or pickup:
+                if (equip and not legacy) or pickup or collapse_only:
                     fixed, gap = fixed_quiver(q, f, skin)
                     if gap >= 0.0001:
                         raise ValueError(f"{name} sample {k} detached quiver stud")
@@ -189,7 +204,11 @@ def check(
                 ):
                     raise ValueError(f"{name} sample {k} intersects quiver")
             nocked = not name.startswith(SHOT) or k == 0
-            if equip:
+            if collapse_only:
+                nocked = False
+                if m[a.names[arrow.ARROW], :3, :3].any():
+                    raise ValueError(f"{name} sample {k} exposed arrow during fall")
+            elif equip:
                 nocked = False
                 errors[0] = contacts[k]
                 if m[a.names["ExtractionArrow"], :3, :3].any():
@@ -286,6 +305,7 @@ if __name__ == "__main__":
     p.add_argument("--transfer-only", action="store_true")
     p.add_argument("--draw-only", action="store_true")
     p.add_argument("--release-only", action="store_true")
+    p.add_argument("--collapse-only", action="store_true")
     count, worst = check(**vars(p.parse_args()))
     print(
         count,

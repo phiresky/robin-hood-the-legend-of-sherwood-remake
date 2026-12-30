@@ -226,11 +226,19 @@ def align(actor, tracks, px, phase, controls, *, staff_clock=None):
     register(tracks, base, px)
 
 
-def register(tracks, base, px):
-    """Level the world floor without changing sprite-space projections."""
+def register(tracks, base, px, *, travel=None):
+    """Level the floor and apply optional XZ travel in native pixels.
+
+    The camera follows SpriteOrigin. The body and loose equipment move
+    together in world space while each sprite keeps its original anchor.
+    """
     if (ORIGIN, "translation") in tracks:
         raise ValueError("The clip already has a sprite origin")
     shift = np.column_stack((0 * base, -base, 0 * base)) / px
+    if travel is not None:
+        if np.shape(travel) != (len(base), 2) or not np.isfinite(travel).all():
+            raise ValueError("Expected one finite XZ displacement per pose")
+        shift[:, [0, 2]] = np.asarray(travel) / px
     tracks[ORIGIN, "translation"] = shift
     tracks["Hips", "translation"] = tracks["Hips", "translation"] + shift * 100.0
     for node in ("Bow", "Staff", "Top string", "Bottom string", "ExtractionArrow"):

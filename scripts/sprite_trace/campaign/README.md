@@ -271,6 +271,35 @@ the approach and release at eight samples per exported interval. A test
 of the entire shaft against the body alone can miss a finger crossing
 while the point is still in the sleeve.
 
+#### Falling with the bow
+
+Fit `DyingBow` and copy its final pose to `BeingDeadBow`. Both clips
+use the empty bow. Keep the left hand on the handle while the right
+hand passes inside the curve of the bow.
+
+```sh
+export FOREST_COLLAPSE=../collapse/RobinHood.glb
+python "$tools/forest_collapse.py" "$FOREST_WITHDRAW" "$FOREST_COLLAPSE"
+python -m unittest test_forest_collapse
+FOREST_COLLAPSE_DENSE=1 python -m unittest test_forest_collapse
+```
+
+In `forest_collapse.json` the eight native poses drive the pelvis,
+spine, head and quiver mount. The leg, arm, bow and staff rows use
+48 samples per interval. Leg rotations are local to the parent joint.
+Arm rotations describe the shoulder, upper arm, forearm and palm in
+world space. The equipment rows give the center in sprite pixels and
+the world quaternion, followed by the three scale factors for the bow.
+
+Check the fall from the side in a GLB viewer. The rear boot pivots
+before the right knee takes the weight. The boots rise briefly on
+impact, then settle. The `travel` rows give the horizontal displacement
+in sprite pixels at fractional poses. The skinned surface defines the
+floor. Subtracting `SpriteOrigin` at render time preserves the sprite
+anchors throughout the fall, including the action event at pose 7.
+The dense test checks both hands, the bow, strings, quiver and staff
+at every exported key and midpoint, including the resting clip.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.
