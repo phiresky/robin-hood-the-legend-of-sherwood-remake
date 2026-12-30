@@ -38,7 +38,9 @@ class GuardFallTests(unittest.TestCase):
             elbow(origin, origin + [0, 6, 0], 4, 6, [0, 3, 0])
 
     def test_axes_are_normalized_without_changing_pole_scale_or_roll(self):
-        rotation = Rotation.from_euler("y", [[17], [31], [43]], degrees=True)
+        rotation = Rotation.from_rotvec(
+            [[0, 17, 0], [0, 31, 0], [0, 43, 0]], degrees=True
+        )
         scale = np.full((3, 3), 0.91)
         tracks = {
             POSITION: np.zeros((3, 3)),
@@ -66,8 +68,8 @@ class GuardFallTests(unittest.TestCase):
         interpolate(v, times, keys, False)
         np.testing.assert_allclose(v[2], [1, 3, 5])
         np.testing.assert_allclose(v[[0, 4]], [[0, 2, 4], [0, 2, 4]])
-        q = Rotation.from_euler(
-            "x", [[0], [0], [0], [120], [0]], degrees=True
+        q = Rotation.from_rotvec(
+            [[0, 0, 0], [0, 0, 0], [0, 0, 0], [120, 0, 0], [0, 0, 0]], degrees=True
         ).as_quat()
         q[3] *= -1
         interpolate(q, times, keys, True)
