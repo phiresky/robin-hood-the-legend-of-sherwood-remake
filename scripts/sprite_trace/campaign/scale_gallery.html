@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Campaign characters · Full scale & sprites</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101513;--txt:#f0ede4;--dim:#b3bdb5;--green:#94ddae;--gold:#e7c188;--line:#354039}
+body{margin:0 auto;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,sans-serif;max-width:1990px;padding:0 clamp(16px,3vw,54px) 48px}
+h1,h2,p{margin:0}h1{font:500 clamp(31px,4vw,48px)/1.14 Georgia,serif;letter-spacing:-.7px}h2{font-size:17px}
+header{margin-top:30px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+p{color:var(--dim);margin-top:9px;max-width:960px}small,.tag{font-size:12px;color:var(--dim)}
+nav,section,.row,.modes{display:flex;align-items:center;flex-wrap:wrap;gap:9px}a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+section{position:sticky;top:0;z-index:2;padding:14px 0;background:#101513f7;box-shadow:0 6px 12px #10151350;border-bottom:1px solid var(--line);margin:7px 0 17px}
+button,input,select,.get{border:1px solid #43514a;padding:9px 13px;border-radius:8px;font:inherit;color:inherit;background:#1a231e;min-width:0}
+button,select{cursor:pointer}button:hover,select:hover,.get:hover{border-color:var(--green);text-decoration:none}
+button.active{background:#bacfbf;color:#14251c;border-color:#bacfbf}
+input[type=search]{width:min(284px,100%)}input[type=range]{accent-color:var(--green);width:100px;padding:0}
+label{color:var(--dim);display:flex;align-items:center;gap:7px;font-size:14px}
+#count{margin-left:auto;color:var(--dim)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(268px,100%),1fr));gap:16px}
+article{overflow:hidden;background:#1a1c21;border:1px solid var(--line);border-radius:11px}
+.row{justify-content:space-between;gap:6px;padding:12px 13px}.top{background:#202a25}
+.tag{color:var(--gold);font-variant-numeric:tabular-nums}
+.pair{padding:10px 0;background:#343e3b;touch-action:pan-y;cursor:ew-resize;user-select:none;position:relative}
+.pair:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+.legend{display:grid;grid-template-columns:1fr 1fr;text-align:center;color:#e5ebe8;font-size:12px}
+canvas{image-rendering:pixelated;width:100%;display:block}
+.show{background:#1a1c21;cursor:zoom-in;border:none;width:100%;display:block;padding:0;border-radius:0}
+.show:hover{background:#23272b;box-shadow:inset 0 0 0 2px var(--green)}
+.show img{width:100%;max-height:405px;aspect-ratio:2/3;object-fit:contain;display:block}
+.action{color:#c6d0c8;letter-spacing:.1px;font-size:12px;text-align:center;margin:0 8px;overflow-wrap:anywhere}
+.cardfoot{padding-top:8px}.get{font-size:13px;font-weight:600;color:var(--green);padding:6px 10px}
+dialog{background:#181e1c;max-width:min(1150px,96vw);width:100%;max-height:94dvh;padding:0;border:1px solid #53675b;border-radius:14px;color:inherit}
+dialog::backdrop{background:#040907db}
+.dialogtop{position:sticky;top:0;z-index:1;background:#202a25;padding:12px 20px}
+.detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.hero{display:block;width:100%;max-height:80vh;object-fit:contain;background:#1a1c21}
+.side{padding:17px;display:flex;flex-direction:column;gap:14px}.side .pair{border-radius:8px}
+.side .action{font-size:15px}
+#variants:empty{display:none}
+#variants{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#variants button{display:flex;flex-direction:column;align-items:center;font-size:13px;padding:3px}
+#variants img{width:100%;max-height:100px;object-fit:contain;aspect-ratio:2/3}
+#variants button.active{background:#304438;border-color:#94ddae;color:#dcf7dd}
+details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--green)}
+ul{max-height:175px;overflow:auto;list-style:none;padding-left:4px;overflow-wrap:anywhere}
+li{margin:3px 0;font-size:14px}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:720px){.detail{grid-template-columns:1fr}.side{padding:12px}.hero{max-height:54vh}section{position:relative}.modes{gap:4px}button,input,select{padding:8px 10px}#count{margin-left:0}header{margin-top:20px}}
+</style>
+<header><h1>Campaign characters</h1><nav>EXTRA_LINKS</nav></header>
+<p>Full-size model studies with the original sprites and matching game-scale renders above them. Drag the sprites to turn. Select a model to enlarge it and see its clip list.</p>
+<p id="progress"></p>
+<section><input type="search" id="query" placeholder="Find a character or clip" aria-label="Filter by character or clip"><select id="group" aria-label="Group"><option value="">All groups</option><option>Outlaws</option><option>Soldiers</option><option>Court &amp; story</option><option>Townspeople</option></select><div class="modes"></div><label>Sprite facing <input id="facing" type="range" min="0" max="15" value="7"><output id="deg">7</output></label><span id="count"></span></section>
+<main></main>
+<dialog id="modal"><div class="row dialogtop"><h2 id="title"></h2><nav><button id="prev" aria-label="Previous character">←</button><button id="next" aria-label="Next character">→</button><button id="close">Close</button></nav></div><div class="detail"><img class="hero" alt=""><div class="side"><div class="modes"></div><div id="pair"></div><div class="action"></div><div class="row" id="meta"></div><nav id="variants" aria-label="Uniform variants"></nav><small id="note"></small><details><summary>Animation clips</summary><ul></ul></details></div></div></dialog>
+<script>
+const data=DATA_JSON, el=s=>document.querySelector(s), els=s=>Array.from(document.querySelectorAll(s));
+const modal=el('dialog'),grid=el('main'),query=el('#query'),group=el('#group'),facing=el('#facing'),cache=new Map(),drawing=new Map();
+let view=0, angle=7, current, filtered=[];
+const byName=new Map(data.map(a=>[a.name,a]));
+const files=new Set(data.map(a=>a.file));
+const previews=data.filter(a=>a.kind==='preview');
+el('#progress').textContent=data.length+' appearances · '+files.size+' GLBs. '+
+  (data.some(a=>a.names.length>1)?'Numbered uniforms share a download. ':'')+
+  (previews.length?'Partial animation sets for '+previews.map(a=>a.name).join(', ')+'. ':'')+
+  'Some poses and equipment still need adjustment.';
+const title=a=>a.name==='sherif'?'sherif (lowercase)':a.name;
+const label=a=>a.views[view][0]+' · Frame '+(1+a.views[view][1]);
+const download=a=>'<a class="get" download href="'+a.file+'">'+(a.names.length>1?'Shared GLB':'GLB')+' ↓ '+a.mb+' MiB</a>';
+const count=a=>a.clips+' clips'+(a.kind==='preview'?' · preview':'');
+const pair='<div class="pair" tabindex="0" role="group" aria-label="Sprite comparison. Drag or use arrow keys to turn"><div class="legend"><span>Original</span><span>3D render</span></div><canvas></canvas></div>';
+function paint(canvas,a){
+  const image=cache.get(a);if(!image || !image.naturalWidth)return;
+  const [w,h]=a.wh,side=Math.max(68,w,h),mode=view===2?2:0;
+  canvas.width=side*2;canvas.height=side;
+  const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
+  for(let i=0;i<2;++i)c.drawImage(image,angle*w,(mode+i)*h,w,h,i*side+Math.floor((side-w)/2),Math.floor((side-h)/2),w,h);
+}
+function face(dir){
+  angle=(Number(dir)+1600)%16;facing.value=angle;el('#deg').value=angle;
+  for(const [canvas,a] of drawing)if(canvas.isConnected)paint(canvas,a);
+}
+function bind(p,a){
+  const canvas=p.querySelector('canvas');drawing.set(canvas,a);
+  if(!cache.has(a)){
+    const img=new Image();cache.set(a,img);
+    img.onload=()=>{for(const [c,x]of drawing)if(c.isConnected&&a===x)paint(c,a)};
+    img.onerror=()=>{p.querySelector('.legend').textContent='Sprite image unavailable'};
+    img.src=a.base+'pixels.png?v='+a.rev;
+  }
+  paint(canvas,a);
+  let drag;
+  p.onpointerdown=e=>{drag=[e.clientX,angle];p.setPointerCapture(e.pointerId)};
+  p.onpointermove=e=>{if(drag)face(drag[1]-Math.round((e.clientX-drag[0])/17))};
+  p.onlostpointercapture=()=>drag=null;
+  p.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();face(angle+(e.key==='ArrowRight'?1:-1))}};
+}
+function refresh(b,a){
+  const img=b.querySelector('img');img.src=a.base+view+'.webp?v='+a.rev;img.alt=title(a)+' full-size preview';
+  b.querySelector('.action').textContent=label(a);
+}
+function choose(v){
+  view=v;
+  els('.modes').forEach(p=>Array.from(p.children).forEach((b,i)=>{b.classList.toggle('active',i===v);b.setAttribute('aria-pressed',String(i===v))}));
+  els('article').forEach((b,i)=>refresh(b,filtered[i]));
+  if(modal.open)refresh(modal,current);
+  face([7,14,9][view]);
+}
+for(const parent of els('.modes'))['Front','Back','Second pose'].forEach((str,i)=>{let b=document.createElement('button');b.textContent=str;b.onclick=()=>choose(i);parent.append(b)});
+function show(a){
+ current=a;el('#title').textContent=title(a);
+ const old=el('#pair canvas');if(old)drawing.delete(old);
+ el('#pair').innerHTML=pair;bind(el('#pair .pair'),a);refresh(modal,a);
+ el('#meta').innerHTML='<span>'+count(a)+'</span>'+download(a);
+ const variants=el('#variants');
+ variants.replaceChildren();
+ if(a.names.length>1){
+   for(const name of a.names){
+     const variant=byName.get(name);
+     const button=document.createElement('button'), thumb=new Image();
+     button.title=name;
+     button.setAttribute('aria-label',name);
+     button.setAttribute('aria-pressed',String(variant===a));
+     button.classList.toggle('active',variant===a);
+     thumb.src=variant.base+'0.webp?v='+variant.rev;
+     thumb.alt='';
+     button.append(thumb,name.slice(-2));
+     button.onclick=()=>{show(variant);variants.children[a.names.indexOf(name)].focus({preventScroll:true})};
+     variants.append(button);
+   }
+ }
+ const fallback = a.default === undefined ? a.names[0] : a.default;
+ el('#note').textContent=a.names.length>1?
+   'Showing '+a.name+'. '+(fallback?'The shared download opens as '+fallback+'. ':'')+
+   (a.name===fallback?'Use the viewer’s material variants menu to change the uniform.':'Choose '+a.name+' in the viewer’s material variants menu to see this uniform.'):
+   a.kind==='preview'?'This preview contains a selection of the planned actions.':
+   'Check the clip list below for action names and transitions.';
+ el('ul').replaceChildren(...a.actions.map(s=>{let li=document.createElement('li');li.textContent=s;return li}));
+ el('details').open=false;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+function step(n){
+ const choices=filtered.includes(current)?filtered:data;
+ show(choices[(choices.indexOf(current)+n+choices.length)%choices.length]);
+}
+el('#next').onclick=()=>step(1);el('#prev').onclick=()=>step(-1);el('#close').onclick=()=>modal.close();
+modal.onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};
+modal.onclose=()=>drawing.delete(el('#pair canvas'));
+function filter(){
+ const q=query.value.toLowerCase().trim();
+ filtered=data.filter(a=>(!group.value||a.group===group.value)&&(!q||a.name.toLowerCase().includes(q)||a.actions.some(n=>n.toLowerCase().includes(q))));
+ grid.replaceChildren();drawing.clear();
+ for(const a of filtered){
+    const card=document.createElement('article');
+    card.innerHTML='<div class="row top"><h2></h2><span class="tag">'+count(a)+'</span></div>'+pair+'<button class="show"><img loading="lazy" decoding="async" alt=""></button><div class="action"></div><div class="row cardfoot"><small>'+(a.names.length>1?a.names.length+' uniforms':a.group)+'</small>'+download(a)+'</div>';
+    card.querySelector('h2').textContent=title(a);
+    card.querySelector('button').onclick=()=>show(a);
+    bind(card.querySelector('.pair'),a);refresh(card,a);grid.append(card);
+ }
+ if(!filtered.length)grid.textContent='No matching characters or animations.';
+ el('#count').textContent=filtered.length+' of '+data.length;
+}
+group.onchange=filter;query.oninput=filter;facing.oninput=()=>face(facing.value);
+query.value=new URLSearchParams(location.search).get('q')||'';filter();choose(0);
+</script></html>

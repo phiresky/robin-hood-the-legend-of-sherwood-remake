@@ -61,6 +61,32 @@ body triangles and weights as well. This disconnects any newer finger and
 cloth joints from the body. Inspect the result for grips, garment openings
 and equipment clearance before using it as a new baseline.
 
+### Compare full-size models and sprites
+
+Run `scale_gallery.py` from `output/cast` with the original sprites under
+`CastViewer/assets`, the light and surface results in `../inverse/results`,
+and the shadow and edge profiles under `../phase2`. Rendering uses ModernGL
+with EGL for close-ups and the campaign rasterizer for the small images.
+Use a separate directory for experiments. Each call replaces the listed
+models and their cards in the destination.
+
+```sh
+python "$tools/scale_gallery.py" ../review/gallery "models/Soldier B.glb"
+python "$tools/scale_gallery.py" ../review/gallery ../review/RobinHood.glb --preview
+python "$tools/scale_gallery.py" ../review/gallery
+```
+
+The last command rebuilds only the index and needs no graphics context.
+Open `index.html` locally. Drag a sprite pair to rotate through 16 facings.
+Each pair uses a common origin so a displaced boot or weapon stays visible.
+The large views show two poses, including the first from behind. Check the
+other poses in the animation viewer.
+
+Select a model to see all its uniforms. The close-up and native render both
+use that uniform's materials, including any independently mapped shield.
+The download is shared. In a viewer with `KHR_materials_variants` support,
+select the name shown on the card to inspect the same uniform.
+
 To package GLBs after the audit, run this from the repository root.
 The optional viewer check compares every embedded model byte for byte.
 

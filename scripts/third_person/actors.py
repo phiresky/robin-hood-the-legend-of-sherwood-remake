@@ -64,7 +64,7 @@ def variant_names(doc, family):
     return names
 
 
-def material_for(doc, primitive, variant=None):
+def material_index(doc, primitive, variant=None):
     """Resolve this primitive's mapping independently, falling back to its default."""
     index = primitive["material"]
     info = primitive.get("extensions", {}).get(VARIANTS)
@@ -81,6 +81,11 @@ def material_for(doc, primitive, variant=None):
                 seen.add(key)
                 if key == variant:
                     index = material
+    return index
+
+
+def material_for(doc, primitive, variant=None):
+    index = material_index(doc, primitive, variant)
     return doc["materials"][index]["pbrMetallicRoughness"]
 
 

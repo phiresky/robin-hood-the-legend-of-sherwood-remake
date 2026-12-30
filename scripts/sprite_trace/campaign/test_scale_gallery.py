@@ -1,0 +1,115 @@
+"""Lightweight campaign gallery checks, independent of the model collection and EGL."""
+
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+from scale_gallery import cards, index, publish
+from scale_render import default_name, select_materials, sheet, views_for
+from test_skin_atlas import uniform_actor
+
+from scripts.third_person.actors import VARIANTS
+
+
+class CardTests(unittest.TestCase):
+    def setUp(self):
+        work = TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        base = Path(work.name)
+        self.root = base / "display"
+        self.root.mkdir()
+        staging = base / "cards"
+        staging.mkdir()
+        bank = base / "Soldier B.glb"
+        bank.write_bytes(b"fixture")
+        names = ["Soldier B00", "Soldier B01"]
+        action = "WaitingUpright"
+        for name in names:
+            meta = {
+                "name": name,
+                "names": names,
+                "key": bank.stem,
+                "size": 7,
+                "kind": "work",
+                "views": [[action, 0, 22.5], [action, 0, -135], [action, 0, -22.5]],
+                "clips": 2,
+                "actions": [action, "</script>"],
+            }
+            (staging / (name + ".json")).write_text(json.dumps(meta))
+            (staging / (name + "-size.json")).write_text("[40,60]")
+            for image in ("0.webp", "1.webp", "2.webp", "pixels.png"):
+                (staging / (name + "-" + image)).write_bytes(b"fixture")
+        publish(self.root, bank, staging, names)
+
+    def test_one_bank_two_uniforms(self):
+        self.assertEqual(index(self.root), (2, 1))
+        first, second = cards(self.root)
+        self.assertEqual(first["file"], second["file"])
+        self.assertNotEqual(first["base"], second["base"])
+        html = (self.root / "index.html").read_text()
+        self.assertEqual(html.count("</script>"), 1)
+        self.assertIn("models/Soldier%20B.glb", html)
+        self.assertNotIn("DATA_JSON", html)
+
+    def test_incomplete_variant_list_cannot_replace_index(self):
+        index(self.root)
+        (self.root / "cards" / "Soldier B01.json").unlink()
+        saved = (self.root / "index.html").read_bytes()
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            index(self.root)
+        self.assertEqual((self.root / "index.html").read_bytes(), saved)
+
+    def test_stale_model(self):
+        (self.root / "models" / "Soldier B.glb").write_bytes(b"longer fixture")
+        with self.assertRaisesRegex(ValueError, "size changed"):
+            cards(self.root)
+
+
+class RenderingTests(unittest.TestCase):
+    def test_variant_and_fallback_in_both_renderers(self):
+        a, p = uniform_actor()
+        names = ["Soldier B01", "Soldier B00"]
+        source = {
+            "material": 0,
+            "extensions": {VARIANTS: {"mappings": [{"material": 1, "variants": [0]}]}},
+        }
+        doc = {
+            "extensions": {VARIANTS: {"variants": [{"name": n} for n in names]}},
+            "materials": [{}, {}],
+            "meshes": [{"primitives": [source]}],
+        }
+        self.assertEqual(default_name(doc, names), "Soldier B00")
+        for slot, color in [(0, (255, 255, 0)), (1, (0, 0, 255)), (0, (255, 255, 0))]:
+            select_materials(a, doc, slot)
+            idx = a.a.materials[p.material].pbrMetallicRoughness.baseColorTexture.index
+            high = a._texture(a.a.textures[idx].source)
+            small, _ = a.render_atlas()
+            self.assertEqual(high.getpixel((1, 1)), color)
+            self.assertEqual(small.getpixel((1, 1)), color)
+
+    def test_sheet_keeps_different_anchors(self):
+        mask = np.zeros((4, 4), bool)
+        mask[0, 2] = True
+        rgb = np.full((4, 4, 3), [32, 72, 151], "u1")
+        rows = [[(rgb, mask, -6 + i, -36 + j) for i in range(16)] for j in range(4)]
+        image, (w, h) = sheet(rows)
+        self.assertEqual(image.size, (w * 16, h * 4))
+        for i, j in [(0, 0), (0, 1), (15, 3)]:
+            x, y = i * w + 2 + i, j * h + 2 + j
+            self.assertEqual(image.getpixel((x, y)), (32, 72, 151, 255))
+            self.assertEqual(image.getpixel((x - 1, y))[3], 0)
+        with self.assertRaises(ValueError):
+            sheet(rows[:2])
+
+    def test_action_and_view_selection(self):
+        clip = {"extras": {"frames": [[1]] * 7}}
+        choices = views_for(
+            dict.fromkeys(["WaitingUpright", "WaitingSword", "AimingWithBow"], clip),
+            "Soldier B",
+        )
+        self.assertEqual(choices[0][:2], choices[1][:2])
+        self.assertEqual(choices[2][:2], ["WaitingSword", 2])
+        single = views_for({"WaitingUpright": clip}, "Guard A")
+        self.assertEqual(single[0][:2], single[2][:2])
