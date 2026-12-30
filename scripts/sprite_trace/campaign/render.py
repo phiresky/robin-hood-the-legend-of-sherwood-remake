@@ -4,6 +4,7 @@ import moderngl as gl
 import numpy as np
 from PIL import Image
 from scipy.spatial.transform import Rotation as Rot
+
 from skin import Actor
 
 ctx = gl.create_standalone_context(backend="egl")
@@ -97,12 +98,6 @@ class Model:
             sm = clip.samplers[c.sampler]
             over[m.nodes[c.target.node].name, c.target.path] = m.get(sm.output)[k]
         M = m.transforms(over)
-        for j, nd in enumerate(m.nodes):
-            if (nd.name, "scale") in over:
-                M[j, :3, :3] = (
-                    Rot.from_quat(over[nd.name, "rotation"]).as_matrix()
-                    * over[nd.name, "scale"]
-                )
         for j, at, v, n, vb, nb, vao in self.parts:
             if at.JOINTS_0 is None:
                 V = v @ M[j, :3, :3].T + M[j, :3, 3]

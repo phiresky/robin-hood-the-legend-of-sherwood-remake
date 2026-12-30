@@ -17,6 +17,7 @@ from pixel_pose import (
     MARKERS,
     SIDES,
     _attachments,
+    _follow_roots,
     _linearize,
     _surface,
     _world,
@@ -291,8 +292,4 @@ def hook(
     translation = np.linalg.solve(root, step[:, -1, :, None] / px)[:, :, 0]
     tr["Hips", "translation"][:n] = original["Hips", "translation"][:n] + translation
     updated = _world(actor, tr, n)
-    markers = [actor.names[k] for k in MARKERS]
-    delta = updated[:, markers][:, :, :3, 3] - world[:, markers][:, :, :3, 3]
-    for name, index in anchors.items():
-        k = np.flatnonzero(visible[name])
-        tr[name, "translation"][k] += delta[k, index[k]]
+    _follow_roots(actor, tr, world, updated, anchors, visible)

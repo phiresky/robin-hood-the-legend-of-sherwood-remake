@@ -5,9 +5,10 @@ key, linearizes skinning once, and applies the corrections to the local tracks.
 """
 
 import numpy as np
-from batches import height
 from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
+
+from batches import height
 from sequence_fit import descendants, masks, sample, silhouette_loss, smooth
 
 SIDES = ("Right", "Left")
@@ -25,10 +26,7 @@ COUNT = 2650
 
 def _world(actor, tr, n):
     return np.stack(
-        [
-            actor.transforms({key: v[i] for key, v in tr.items() if key[1] != "scale"})
-            for i in range(n)
-        ]
+        [actor.transforms({key: v[i] for key, v in tr.items()}) for i in range(n)]
     )
 
 
@@ -115,22 +113,12 @@ def _attachments(actor, world, tr, props, px, pos):
         key = name, "translation"
         if key not in tr or name in ("StrawMat", "Discarded cape"):
             continue
-        # Rigid weapons are scene roots. Their bind scale is zero when
-        # hidden, so the skeleton's world matrices lose the prop rotation.
-        node = actor.nodes[actor.names[name]]
-        scales = tr.get((name, "scale"))
-        if scales is None:
-            scales = np.broadcast_to(node.scale or [1, 1, 1], (n, 3))
-        shown = (np.abs(scales[:n]) > 1e-6).all(1)
+        pose = world[:, actor.names[name]]
+        axes = pose[:, :3, :3]
+        shown = (np.linalg.norm(axes, axis=1) > 1e-6).all(1)
         if not shown.any():
             continue
-        rotation = tr.get((name, "rotation"))
-        if rotation is None:
-            rotation = np.broadcast_to(node.rotation or [0, 0, 0, 1], (n, 4))
-        axes = Rotation.from_quat(rotation[:n]).as_matrix()
-        cloud = (
-            (v * scales[:n, None]) @ axes.transpose(0, 2, 1) + tr[key][:n, None]
-        ) * px
+        cloud = (v @ axes.transpose(0, 2, 1) + pose[:, None, :3, 3]) * px
         distances = np.linalg.norm(cloud[:, :, None] - palms[:, None], axis=-1).min(1)
         grip = distances.argmin(1)
         near = distances.min(1) < 4.0
@@ -160,7 +148,8 @@ def _attachments(actor, world, tr, props, px, pos):
     if "Sword" in anchors and "Scabbard" in anchors:
         distance = (
             np.linalg.norm(
-                tr["Sword", "translation"][:n] - tr["Scabbard", "translation"][:n],
+                world[:, actor.names["Sword"], :3, 3]
+                - world[:, actor.names["Scabbard"], :3, 3],
                 axis=1,
             )
             * px
@@ -168,6 +157,17 @@ def _attachments(actor, world, tr, props, px, pos):
         seated = (distance < 7) & visible["Scabbard"]
         anchors["Sword"][seated] = 6
     return points, anchors, holds, dual, visible
+
+
+def _follow_roots(actor, tr, before, after, anchors, visible):
+    """Move independent world props once. Parented props inherit the joint change."""
+    roots = set(actor.a.scenes[0].nodes)
+    markers = [actor.names[k] for k in MARKERS]
+    delta = after[:, markers][:, :, :3, 3] - before[:, markers][:, :, :3, 3]
+    for name, index in anchors.items():
+        if actor.names[name] in roots:
+            k = np.flatnonzero(visible[name])
+            tr[name, "translation"][k] += delta[k, index[k]]
 
 
 def _optimize(base, jac, contact, pos, holds, dual, images, loop, clip):
@@ -207,9 +207,10 @@ def _optimize(base, jac, contact, pos, holds, dual, images, loop, clip):
         energy, g = silhouette_loss(shifted, weights, images)
         grad = (mat @ g.reshape(n, -1, 1))[:, :, 0]
         penalty, deriv = smooth(v, loop)
-        return energy + 0.5 * np.sum(v * v) + 1.2 * penalty, (
-            (transform @ grad[:, :, None])[:, :, 0] + v + 1.2 * deriv
-        ).ravel()
+        return (
+            energy + 0.5 * np.sum(v * v) + 1.2 * penalty,
+            ((transform @ grad[:, :, None])[:, :, 0] + v + 1.2 * deriv).ravel(),
+        )
 
     result = minimize(
         objective,
@@ -288,8 +289,4 @@ def hook(bank, clip, actor, tr, original):
         ).as_quat()
     tr["Hips", "translation"][:n] = original["Hips", "translation"][:n] + translation
     updated = _world(actor, tr, n)
-    markers = [actor.names[k] for k in MARKERS]
-    delta = updated[:, markers][:, :, :3, 3] - world[:, markers][:, :, :3, 3]
-    for name, index in anchors.items():
-        k = np.flatnonzero(visible[name])
-        tr[name, "translation"][k] += delta[k, index[k]]
+    _follow_roots(actor, tr, world, updated, anchors, visible)

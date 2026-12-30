@@ -7,13 +7,13 @@ from functools import cache, lru_cache
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import minimize
+from scipy.spatial.transform import Rotation
+from scripts.sprite_trace.campaign.temporal_audit import travel
+
 from batches import height
 from fidelity import embedded_frames, load
 from repair_guards import VIEWER
-from scipy.optimize import minimize
-from scipy.spatial.transform import Rotation
-
-from scripts.sprite_trace.campaign.temporal_audit import travel
 
 
 @cache
@@ -130,6 +130,27 @@ def descendants(actor, j):
         yield from descendants(actor, child)
 
 
+def _rigid_props(actor, roots, poses, tracks, px, rng):
+    """Sample independently movable props, using the scale in each world matrix."""
+    for j in sorted(roots):
+        node = actor.nodes[j]
+        if node.mesh is None or node.mesh == 0 or (node.name, "scale") not in tracks:
+            continue
+        scales = tracks[node.name, "scale"][: len(poses)]
+        if not np.all(np.abs(scales) > 1e-6):
+            continue
+        for prim in actor.a.meshes[node.mesh].primitives:
+            v = actor.get(prim.attributes.POSITION)
+            faces = actor.get(prim.indices).reshape(-1, 3)
+            if not len(faces):
+                continue
+            inds, b = sample(v, faces, rng, 320)
+            rest = np.einsum("ij,ijk->ik", b, v[inds])
+            pos = poses[:, j, :3, 3] * px
+            transformed = np.einsum("nij,kj->nki", poses[:, j, :3, :3], rest) * px
+            yield node.name, pos, transformed
+
+
 def repair(bank, clip, actor, tracks, original):
     n = len(clip.extras["frames"])
     loop = clip.extras["loop"]
@@ -157,31 +178,11 @@ def repair(bank, clip, actor, tracks, original):
         [np.einsum("ij,ijk->ik", bc, actor.skin(m)[tri]) * px for m in poses]
     )
     weights = np.full(count, 0.40, "f")
-    # Props have independent world transforms. Keep their base fixed relative
-    # to the root, but allow a small angular correction about the grip.
-    props = []
-    for j, node in enumerate(actor.nodes):
-        if node.mesh is None or node.mesh == 0 or (node.name, "scale") not in tracks:
-            continue
-        scales = original[node.name, "scale"][:n]
-        if not np.all(np.abs(scales) > 1e-6):
-            continue
-        for prim in actor.a.meshes[node.mesh].primitives:
-            v = actor.get(prim.attributes.POSITION)
-            faces = actor.get(prim.indices).reshape(-1, 3)
-            if not len(faces):
-                continue
-            inds, b = sample(v, faces, rng, 320)
-            rest = np.einsum("ij,ijk->ik", b, v[inds])
-            pos = poses[:, j, :3, 3] * px
-            transformed = (
-                np.einsum(
-                    "nij,nkj->nki", poses[:, j, :3, :3], rest * scales[:, None, :]
-                )
-                * px
-            )
-            props.append((node.name, pos, transformed))
-            weights = np.r_[weights, np.full(320, 0.24, "f")]
+    # Only independently posed scene roots can receive a world-space correction.
+    # A hand-mounted item already follows its parent through the joint updates.
+    roots = set(actor.a.scenes[0].nodes)
+    props = list(_rigid_props(actor, roots, poses, original, px, rng))
+    weights = np.r_[weights, np.full(320 * len(props), 0.24, "f")]
     markers = [
         actor.names[s + j]
         for s in ("Left", "Right")
@@ -293,5 +294,10 @@ def repair(bank, clip, actor, tracks, original):
             * Rotation.from_quat(original[key][:n])
         ).as_quat()
     for (name, kind), v in tracks.items():
-        if kind == "translation" and name != "Hips" and (name, "scale") in tracks:
+        if (
+            kind == "translation"
+            and name != "Hips"
+            and (name, "scale") in tracks
+            and actor.names[name] in roots
+        ):
             v[:n] += delta[:, -1] / px

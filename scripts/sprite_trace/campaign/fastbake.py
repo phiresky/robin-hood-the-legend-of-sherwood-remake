@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.spatial.transform import Rotation as Rot
 
 from batches import height, reference_height
 from roster import source
@@ -184,19 +183,13 @@ class Fast:
         for k in range(n):
             over = {key: val[k] for key, val in tracks.items()}
             M = m.transforms(over)
-            for j, node in enumerate(m.nodes):
-                if (node.name, "scale") in over:
-                    M[j, :3, :3] = (
-                        Rot.from_quat(
-                            over.get(
-                                (node.name, "rotation"), node.rotation or [0, 0, 0, 1]
-                            )
-                        ).as_matrix()
-                        * over[node.name, "scale"]
-                    )
-                    if not np.any(over[node.name, "scale"]):
-                        M[j, :3, 3] = 0
-            yield np.concatenate([M[m.ids] @ m.inv, M]).astype("f")
+            skin = M[m.ids] @ m.inv
+            # The rasterizer bounds every vertex, including collapsed triangles.
+            # Ignore distant hidden attachments only after composing their children
+            # and recording the actual transforms of any skinned joints.
+            hidden = ~M[:, :3, :3].any(axis=(1, 2))
+            M[hidden, :3, 3] = 0
+            yield np.concatenate([skin, M]).astype("f")
 
     def render(self, M, *, shadow=None):
         """Render one pose with the same light in all views.

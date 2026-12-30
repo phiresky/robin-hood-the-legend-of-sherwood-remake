@@ -41,6 +41,7 @@ class File:
         return ar.reshape(a.count, n)
 
     def transforms(self, overrides=None):
+        """Compose local TRS, including animated visibility, down the hierarchy."""
         if overrides is None:
             overrides = {}
         M = np.zeros((len(self.nodes), 4, 4))
@@ -56,7 +57,7 @@ class File:
                 )
                 A[:3, :3] = Rot.from_quat(
                     overrides.get((n.name, "rotation"), n.rotation or [0, 0, 0, 1])
-                ).as_matrix() * (n.scale or [1] * 3)
+                ).as_matrix() * overrides.get((n.name, "scale"), n.scale or [1] * 3)
             M[i] = parent @ A
             for child in n.children:
                 visit(child, M[i])
