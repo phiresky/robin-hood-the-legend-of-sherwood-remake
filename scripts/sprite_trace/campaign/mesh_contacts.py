@@ -10,7 +10,7 @@ import numpy as np
 
 
 @cache
-def library():
+def _auditor():
     """Compile the standalone auditor once per process."""
     with TemporaryDirectory() as work:
         lib = Path(work) / "contacts.so"
@@ -27,14 +27,21 @@ def library():
             ],
             check=True,
         )
-        fn = ct.CDLL(str(lib)).contact_pair
+        auditor = ct.CDLL(str(lib))
+        fn = auditor.contact_pair
         fn.argtypes = (
             [ct.c_void_p, ct.c_size_t] * 2
             + [ct.c_void_p]
             + [ct.c_void_p, ct.c_size_t] * 2
         )
         fn.restype = ct.c_int64
-        return fn
+        auditor.self_contact.argtypes = [ct.c_void_p, ct.c_size_t] * 2
+        auditor.self_contact.restype = ct.c_int64
+        return auditor
+
+
+def library():
+    return _auditor().contact_pair
 
 
 def mesh_arrays(v, f):
@@ -79,6 +86,21 @@ def first_pair(vertices, faces, axes, points, candidates):
         t.ctypes.data,
         len(t),
     )
+    return _decode(pair)
+
+
+def first_self_pair(vertices, faces):
+    """Find a crossing between two facets with no common vertex index.
+
+    Weld duplicated UV seam indices in the bind pose before using this check.
+    """
+    v, f = mesh_arrays(vertices, faces)
+    return _decode(
+        _auditor().self_contact(v.ctypes.data, len(v), f.ctypes.data, len(f))
+    )
+
+
+def _decode(pair):
     if pair < -1:
         raise ValueError("Bad face index or excessive triangle count")
     return None if pair == -1 else (pair & 0xFFFFFFFF, pair >> 32)

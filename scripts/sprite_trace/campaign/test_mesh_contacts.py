@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from hand_intersections import crosses
-from mesh_contacts import first_pair, intersects
+from mesh_contacts import first_pair, first_self_pair, intersects
 
 
 class ContactTests(unittest.TestCase):
@@ -33,6 +33,11 @@ class ContactTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 first_pair(self.first, self.face, np.eye(3), self.second, faces)
+            with self.assertRaises(ValueError):
+                first_self_pair(self.first, faces)
+
+        with self.assertRaises(ValueError):
+            first_self_pair(self.first * np.nan, self.face)
         with self.assertRaises(ValueError):
             first_pair(
                 self.first * np.nan, self.face, np.eye(3), self.second, self.face
@@ -59,6 +64,28 @@ class ContactTests(unittest.TestCase):
             self.assertEqual(got is not None, table.any())
             if got is not None:
                 self.assertTrue(table[got])
+
+    def test_self_contact_excludes_neighbors(self):
+        points = np.vstack([self.first, self.second])
+        # The second face shares a corner and folds through the first.
+        joint = np.array([[0, 1, 2], [1, 3, 4]])
+        self.assertIsNone(first_self_pair(points, joint))
+        for n in (1, 63, 64, 65, 130):
+            faces = np.vstack((np.tile(joint[0], (n, 1)), [3, 4, 5]))
+            self.assertEqual(first_self_pair(points, faces), (0, n))
+        self.assertIsNone(first_self_pair(points, joint[:0]))
+
+    def test_self_contact_against_all_pairs(self):
+        rng = np.random.default_rng(8143)
+        for _ in range(24):
+            v = rng.normal(size=(62, 3))
+            f = np.stack([rng.choice(len(v), 3, replace=False) for _ in range(69)])
+            j, i = np.tril_indices(len(f), -1)
+            separate = ~(f[i, :, None] == f[j, None, :]).any((1, 2))
+            a, b = v[f[i]], v[f[j]]
+            hits = np.where(separate & (crosses(a, b) | crosses(b, a)))[0]
+            expected = (i[hits[0]], j[hits[0]]) if len(hits) else None
+            self.assertEqual(first_self_pair(v, f), expected)
 
     def test_slab_boundaries_and_original_face_order(self):
         # A flat surface exercises a zero span. Move the only intersecting

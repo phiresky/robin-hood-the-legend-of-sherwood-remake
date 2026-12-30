@@ -103,7 +103,13 @@ fn slabs(boxes: &[Bounds], origin: V, scale: V) -> Vec<Slab> {
         .collect()
 }
 
-fn first(v: &[V], f: &[Face], axes: &[V; 3], points: &[V], faces: &[Face]) -> i64 {
+fn first<const SAME_SURFACE: bool>(
+    v: &[V],
+    f: &[Face],
+    axes: &[V; 3],
+    points: &[V],
+    faces: &[Face],
+) -> i64 {
     // All indices are checked before reaching this function.
     let mut extent = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
     let projected: Vec<_> = v
@@ -151,13 +157,23 @@ fn first(v: &[V], f: &[Face], axes: &[V; 3], points: &[V], faces: &[Face]) -> i6
         // near bin on each axis. Confirm overlap with unrounded bounds.
         let [x0, y0, z0, x1, y1, z1] = bins(&box_b, extent[0], scale);
         for (base, mask) in blocks.iter().enumerate() {
+            if SAME_SURFACE && base * 64 >= j {
+                break;
+            }
             let mut ids =
                 mask[0][x1] & mask[1][y1] & mask[2][z1] & mask[3][x0] & mask[4][y0] & mask[5][z0];
             while ids != 0 {
                 let i = base * 64 + ids.trailing_zeros() as usize;
                 ids &= ids - 1;
+                if SAME_SURFACE && i >= j {
+                    break;
+                }
                 let box_a = &boxes[i];
                 if meet(box_a, &box_b) {
+                    // A shared corner or edge is an intentional contact.
+                    if SAME_SURFACE && f[i].iter().any(|k| face.contains(k)) {
+                        continue;
+                    }
                     let tri_a = f[i].map(|k| v[k as usize]);
                     if pierces(tri_a, tri_b) || pierces(tri_b, tri_a) {
                         return ((j as i64) << 32) | i as i64;
@@ -204,5 +220,29 @@ pub unsafe extern "C" fn contact_pair(
     {
         return -2;
     }
-    first(a, t, basis, b, u)
+    first::<false>(a, t, basis, b, u)
+}
+
+/// # Safety
+/// Supply initialized, aligned contiguous arrays with the given lengths.
+/// Adjacent triangles must share indices, including along texture seams.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn self_contact(v: *const V, nv: usize, f: *const Face, nf: usize) -> i64 {
+    if nf == 0 {
+        return -1;
+    }
+    if nv == 0 || nf > i32::MAX as usize {
+        return -2;
+    }
+    let (a, t) = unsafe {
+        (
+            std::slice::from_raw_parts(v, nv),
+            std::slice::from_raw_parts(f, nf),
+        )
+    };
+    if t.iter().flatten().any(|&i| i as usize >= nv) {
+        return -2;
+    }
+    let basis = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+    first::<true>(a, t, &basis, a, t)
 }
