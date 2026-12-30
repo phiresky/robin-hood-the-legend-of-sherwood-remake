@@ -87,6 +87,37 @@ use that uniform's materials, including any independently mapped shield.
 The download is shared. In a viewer with `KHR_materials_variants` support,
 select the name shown on the card to inspect the same uniform.
 
+### Build the forest Robin preview
+
+Start with the complete 142-clip forest bank after restoring the body and
+running `leg_posture.py`. Use a source without the extra quiver pins. The
+builder installs them once, then writes a separate review GLB containing
+only the fitted clips. Keep the complete bank for the remaining actions.
+
+```sh
+python "$tools/forest_review.py" ../clean/RobinHood.glb ../review/RobinHood.glb
+export FOREST_STOW_GLB=../review/RobinHood.glb
+FOREST_REACTION="$FOREST_STOW_GLB" FOREST_REVIEW="$FOREST_STOW_GLB" \
+  python -m unittest test_forest_stow test_forest_bow_reaction test_forest_recoil
+```
+
+Run these commands from `output/cast` with `$tools` and the repository root
+on `PYTHONPATH`. Set `FOREST_REACTION_DENSE` to the same GLB to include the
+slower bow contact check. The initial preview has 81 actions and 494 native
+frames. Shared poses in `forest_stow.json` include walking, climbing, lifts
+and gestures. The staff follows the spine between poses. The exporter
+keeps the existing event data and sample times, adding samples for bends
+and clearance where needed.
+
+The empty `SpriteOrigin` node records the projection origin in world metres.
+Its parent `MapOrigin` changes in a single step when the actor changes map
+anchors at a ledge. For sprites subtract the world position of `SpriteOrigin`
+once from the character and equipment before projecting the body and shadow.
+For a 3D actor positioned by the map, subtract just `MapOrigin`. Leave both
+markers alone when previewing the continuous motion in a GLB viewer.
+
+### Package the cast
+
 To package GLBs after the audit, run this from the repository root.
 The optional viewer check compares every embedded model byte for byte.
 

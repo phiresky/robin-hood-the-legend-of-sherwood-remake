@@ -13,11 +13,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+from scipy.spatial.transform import Rotation, Slerp
+
 from carryfit import subset
 from cast_export import export, game_keys
 from guard_restore_playback import read_tracks, write_tracks
 from repair_cast import append_track, save, validate
-from scipy.spatial.transform import Rotation, Slerp
 
 STEPS = 12
 STANDING = "ExtractingArrowUpright"
@@ -110,15 +111,12 @@ def apply(actor, doc, binary):
         clip["samplers"][channel["sampler"]]["interpolation"] = "STEP"
 
 
-def preview(src, dst):
-    """Export the idle, bow and recoil review set from the unpinned clean bank."""
+def prepare(a, d):
+    """Pin the case once and fit the connected idle, bow and recoil actions."""
     import forest_bow_restore as bow
     from forest_wait import IDLE, pin_mounts, pose
     from halberd import prop_scale
 
-    if src.resolve() == dst.resolve() or (dst.exists() and dst.samefile(src)):
-        raise ValueError("Use a separate review file")
-    a, d = subset(src, ())
     px = prop_scale(a, "RobinHood")
     if not 34.44 < px < 34.47:
         raise ValueError("Unexpected forest body scale")
@@ -134,7 +132,17 @@ def preview(src, dst):
         for (node, path), v in tr.items():
             append_track(d, binary, clips[name], (a.names[node], path), v)
     apply(a, d, binary)
-    d["animations"] = [clips[k] for k in (IDLE, *ACTIONS, *sorted(bow.ACTIONS))]
+    return binary, curves, (IDLE, *ACTIONS, *sorted(bow.ACTIONS))
+
+
+def preview(src, dst):
+    """Export the idle, bow and recoil review set from the unpinned clean bank."""
+    if src.resolve() == dst.resolve() or (dst.exists() and dst.samefile(src)):
+        raise ValueError("Use a separate review file")
+    a, d = subset(src, ())
+    binary, _, names = prepare(a, d)
+    clips = {c["name"]: c for c in d["animations"]}
+    d["animations"] = [clips[k] for k in names]
     d["asset"]["extras"].pop("playbackSubdivisions", None)
     dst.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=dst.parent) as tmp:
