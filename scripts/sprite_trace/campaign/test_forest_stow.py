@@ -6,14 +6,16 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation
 
 import forest_stow as stow
+import ledge_contact
 import sprite_surface as surface
 from carryfit import subset
 from cast_export import game_keys
 from forest_wait import check
-from guard_restore_playback import read_tracks
+from guard_restore_playback import midpoint, read_tracks
 from halberd import prop_scale
 from hand_intersections import HandClearance
 from skin import skin_frames, skin_rows
@@ -22,6 +24,25 @@ from stock_playback import world_matrices
 
 
 class ClockTests(unittest.TestCase):
+    def test_ledge_bend_preserves_lengths_and_stops_at_full_reach(self):
+        shoulder = np.zeros((2, 3))
+        elbow = np.array([[0, 3, 0], [0, 3, 0]], float)
+        palm = np.array([[4, 3, 0], [4, 3, 0]], float)
+        goal = np.array([[0, 4, 3], [0, 0, 20]], float)
+        upper, lower = ledge_contact.redirect(shoulder, elbow, palm, goal)
+        u = stow.transform(upper, elbow - shoulder)
+        v = stow.transform(lower, palm - elbow)
+        np.testing.assert_allclose(np.linalg.norm(u, axis=1), 3)
+        np.testing.assert_allclose(np.linalg.norm(v, axis=1), 4)
+        np.testing.assert_allclose((u + v)[0], goal[0], atol=1e-7)
+        self.assertTrue(6.9 < (u + v)[1, 2] < 7)
+        np.testing.assert_allclose((u + v)[1, :2], 0, atol=1e-7)
+
+    def test_ledge_span_rejects_bad_step_keys(self):
+        for bad in ([0, 1, 1], [1, 2, 1, 0], [0, 2, 0, 2], [0, 3, 1, 2]):
+            with self.assertRaises(ValueError):
+                ledge_contact.span(bad, 3)
+
     def test_floor_switches_at_native_times_and_holds_the_last_state(self):
         extras = {"frames": [[1], [1], [0]], "loop": False}
         times = np.array([0, 0.02, 0.08, 0.1, 0.16, 0.18, 0.2], "<f4")
@@ -138,6 +159,15 @@ class DataTests(unittest.TestCase):
         for name, c in data["clips"].items():
             self.assertEqual(len(c["wait"]), len(c["keys"]), name)
             used.update(c["keys"])
+            if "handhold" in c:
+                first, last, before, after = ledge_contact.span(
+                    c["handhold"], len(c["keys"])
+                )
+                self.assertEqual([c["keys"][i] for i in [before, after]], wall[4:6])
+                held = c["keys"][first : last + 1]
+                self.assertIn(
+                    held if before < after else held[::-1], [wall[:7], wall[4:7]]
+                )
         self.assertEqual(used, set(ids))
         self.assertEqual(
             data["clips"]["Turning"]["keys"][0],
@@ -154,6 +184,29 @@ class DataTests(unittest.TestCase):
     os.environ.get("FOREST_STOW_GLB"), "Set FOREST_STOW_GLB for the exported actor"
 )
 class PlaybackTests(unittest.TestCase):
+    def check_handhold(
+        self, actor, px, layout, keys, world, times, tracks, interpolation
+    ):
+        first, last, _, _ = layout["handhold"]
+        middle = {
+            key: midpoint(values, key[1] == "rotation", interpolation[key])
+            for key, values in tracks.items()
+        }
+        half = world_matrices(actor, middle)
+        half_times = (times[:-1] + times[1:]) * 0.5
+        for side in ("Left", "Right"):
+            marker = ledge_contact.palm_center(actor, side)
+
+            def centers(poses, side=side, marker=marker):
+                hand = poses[:, actor.names[side + "Hand"]]
+                return (hand[:, :3, 3] + hand[:, :3, :3] @ marker) * px
+
+            reference = PchipInterpolator(times[keys], centers(world[keys]))
+            for t, w in [(times, world), (half_times, half)]:
+                use = (t > times[keys[first]]) & (t < times[keys[last]])
+                error = np.linalg.norm(centers(w[use]) - reference(t[use]), axis=1)
+                self.assertLess(float(error.max()), 0.1, side)
+
     def test_mounts_and_staff_at_every_exported_sample(self):
         actor, doc = subset(Path(os.environ["FOREST_STOW_GLB"]), ())
         fits = stow.Stowed(actor)
@@ -168,6 +221,18 @@ class PlaybackTests(unittest.TestCase):
                 len(game_keys(c["extras"], times)), len(layout["keys"]) + 1
             )
             world = world_matrices(actor, tracks)
+            if "handhold" in layout:
+                with self.subTest(action=name):
+                    self.check_handhold(
+                        actor,
+                        px,
+                        layout,
+                        game_keys(c["extras"], times),
+                        world,
+                        times,
+                        tracks,
+                        interpolation,
+                    )
             expected = surface.channels(
                 c["extras"],
                 times,

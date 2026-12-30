@@ -109,6 +109,14 @@ and gestures. The staff follows the spine between poses. The exporter
 keeps the existing event data and sample times, adding samples for bends
 and clearance where needed.
 
+For the five transitions over the top of a wall or ladder, `handhold`
+lists the first and last supported frames followed by the two frames
+around the raised knee. The second pair runs backward during descent.
+Between native frames, `ledge_contact.py` follows a smooth path through
+each glove's measured positions, preserving the wrist pose and arm lengths.
+The left knee moves inside the planted hand. The playback test checks both
+palms at exported samples and halfway between them.
+
 The empty `SpriteOrigin` node records the projection origin in world metres.
 Its parent `MapOrigin` changes in a single step when the actor changes map
 anchors at a ledge. For sprites subtract the world position of `SpriteOrigin`

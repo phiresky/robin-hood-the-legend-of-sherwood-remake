@@ -15,6 +15,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation
 
 import kneel_contact
+import ledge_contact
 from cast_export import game_keys
 from guard_restore_ik import apply as transform
 from guard_restore_ik import exp, transpose, turn, unit
@@ -218,6 +219,10 @@ class Stowed:
         # extra samples only where the exported linear motion needs them.
         close = {int(row[0]) for row in self.offsets.get(name, ()) if any(row[1:])}
         close.update(fit.get("dense", ()))
+        hold = fit.get("handhold")
+        if hold is not None:
+            _, _, before, after = ledge_contact.span(hold, len(fit["keys"]))
+            close.add(min(before, after))
         native, refined, phase = clock(extras, times, steps, sorted(close))
         ids = [self.ids[i] for i in fit["keys"]]
         loop = fit["loop"]
@@ -230,6 +235,16 @@ class Stowed:
                 # the entire wall between the two adjacent sprite keys.
                 poses += 100 * anchor[:-1]
             tr[key] = interpolate(poses, key[1], native, refined, loop)
+        if hold is not None:
+            ledge_contact.refine(
+                self.actor,
+                tr,
+                self.px,
+                game_keys(extras, refined),
+                refined,
+                phase,
+                hold,
+            )
         if name in self.offsets:
             delta = offsets(self.offsets[name], phase)
             tr[STAFF_T] += delta[:, :3] / self.px
