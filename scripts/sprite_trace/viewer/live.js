@@ -30,15 +30,18 @@ export function makeSprite(root, campaign, bounds = new T.Box3()) {
   root.updateMatrixWorld(true);
   const meshes = [],
     maps = new Map(),
-    bindings = [];
+    bindings = [],
+    markers = new Map();
   let count = 0,
-    indices = 0,
-    origin = null;
+    indices = 0;
   root.traverseVisible((mesh) => {
-    if (campaign && mesh.userData.spriteOrigin === true) {
-      if (origin || mesh.isMesh)
-        throw Error("Expected a single empty sprite origin.");
-      origin = mesh;
+    if (campaign) {
+      for (const key of ["spriteOrigin", "spriteFloor", "spriteLedge"]) {
+        if (mesh.userData[key] !== true) continue;
+        if (markers.has(key) || mesh.isMesh)
+          throw Error("Expected a single empty " + key + " marker.");
+        markers.set(key, mesh);
+      }
     }
     if (!mesh.isMesh) return;
     const geo = mesh.geometry;
@@ -118,6 +121,10 @@ export function makeSprite(root, campaign, bounds = new T.Box3()) {
   const height = bounds.max.y - bounds.min.y;
   if (!(height > 0)) throw Error("Mesh has no vertical extent.");
   const center = campaign ? new T.Vector3() : bounds.getCenter(new T.Vector3());
+  const origin = markers.get("spriteOrigin"),
+    floor = markers.get("spriteFloor"),
+    ledge = markers.get("spriteLedge"),
+    edge = new T.Vector3();
   if (!campaign) center.y = bounds.min.y;
   return function render(ctx, d, pixels) {
     root.updateMatrixWorld(true);
@@ -137,7 +144,24 @@ export function makeSprite(root, campaign, bounds = new T.Box3()) {
       } else transform.copy(mesh.matrixWorld);
       transform.toArray(matrices, k * 16);
     });
-    const ptr = wasm.render(d, pixels / height, center.x, center.y, center.z);
+    // The marker scales switch discretely on the native animation clock.
+    // Ordinary GLBs always get the continuous ground plane.
+    let surface = floor && floor.scale.lengthSq() === 0 ? 1 : 0;
+    if (ledge && ledge.scale.lengthSq() > 0) {
+      if (surface === 1) throw Error("A ledge needs a visible floor.");
+      edge.setFromMatrixPosition(ledge.matrixWorld).sub(center);
+      surface = 2;
+    }
+    const ptr = wasm.render(
+      d,
+      pixels / height,
+      center.x,
+      center.y,
+      center.z,
+      surface,
+      edge.y,
+      edge.z,
+    );
     ctx.putImageData(
       new ImageData(
         new Uint8ClampedArray(wasm.memory.buffer, ptr, side * side * 4),

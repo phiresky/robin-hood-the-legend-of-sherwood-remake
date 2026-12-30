@@ -20,6 +20,11 @@ struct Sample {
   float z, u, v;
   int face;
 };
+struct Surface {
+  bool casts = true;
+  bool ledge = false;
+  float height = 0, depth = 0;
+};
 static inline float mix(float a, float b, float c, float u, float v) {
   return a + (b - a) * u + (c - a) * v;
 }
@@ -81,7 +86,11 @@ static int render(int nv, int nf, const V *src, const int *tri,
                   int threads, uint8_t *output, int *boxes, int style,
                   const float *gain, float dx = 0, float dz = .065f,
                   int dilation = Calibrated ? 3 : 0, const float *fit = nullptr,
-                  const float *profile = nullptr) {
+                  const float *profile = nullptr, Surface surface = {}) {
+  // There is no penumbra under a suspended actor. At a ledge the shadow
+  // must stop at the edge, including the last supersample.
+  if (!surface.casts || surface.ledge)
+    dilation = 0;
   std::vector<V> w(nv);
   // Skin once, then rasterize the same pose from all 16 directions.
   for (int i = 0; i < nv; ++i) {
@@ -171,6 +180,10 @@ static int render(int nv, int nf, const V *src, const int *tri,
       y += shiftY;
       sx += shiftX;
       s += shiftY;
+      if (!surface.casts) {
+        sx = x;
+        s = y;
+      }
       pos[i] = {x, y, st * q.y + ct * z};
       shadow[i] = {sx, s, 0};
       L = std::min(L, int(std::min(x, sx)));
@@ -213,8 +226,9 @@ static int render(int nv, int nf, const V *src, const int *tri,
         int a = tri[i], b = tri[i + 1], c = tri[i + 2];
         raster<false, rotate>(pos[a], pos[b], pos[c], i, S, buf.data(),
                               sh.data());
-        raster<true, rotate>(shadow[a], shadow[b], shadow[c], i, S, buf.data(),
-                             sh.data());
+        if (surface.casts)
+          raster<true, rotate>(shadow[a], shadow[b], shadow[c], i, S,
+                               buf.data(), sh.data());
       }
     };
     if (rotated)
@@ -230,8 +244,25 @@ static int render(int nv, int nf, const V *src, const int *tri,
         int h = 0, n = 0;
         for (int j : {0, 1, S, S + 1}) {
           int i = y * S + x + j;
-          h += sh[i];
           auto p = buf[i];
+          if (surface.ledge) {
+            // Invert the orthographic projection at the height of the
+            // landing. The walkable half-plane extends along local +Z.
+            int sx = i % S, sy = i / S;
+            float u = sx - mid - shiftX, v = sy - mid - shiftY;
+            if (rotated) {
+              u += (sy & 1) ? -.25f : .25f;
+              v += (sx & 1) ? .25f : -.25f;
+            }
+            float landingZ = D * u + C * (v + ct * surface.height) / st;
+            if (landingZ >= surface.depth) {
+              h += sh[i];
+              if (C > .001f && -ct * v + st * p.z < surface.height)
+                continue;
+            }
+          } else {
+            h += sh[i];
+          }
           if (p.face < 0)
             continue;
           int a0 = tri[p.face], a1 = tri[p.face + 1], a2 = tri[p.face + 2];
@@ -331,6 +362,10 @@ static int render(int nv, int nf, const V *src, const int *tri,
           ++n;
         }
         int coverage = fit ? int(fit[5]) : 2;
+        // The blue key also marks a partly covered contour when the
+        // reference pose has no ground plane under it.
+        if ((!surface.casts || surface.ledge) && n > 0 && n < coverage)
+          h = shadowCoverage;
         if (n >= coverage || h) {
           l = std::min(l, x);
           r = std::max(r, x);
@@ -467,7 +502,7 @@ extern "C" int bake_shadow(int nv, int nf, const V *src, const int *tri,
   return (gain ? render<true>
                : render<false>)(nv, nf, src, tri, bones, weights, matrices, img,
                                 tw, th, zoom, S, threads, output, boxes, style,
-                                gain, dx, dz, dilation, nullptr, nullptr);
+                                gain, dx, dz, dilation, nullptr, nullptr, {});
 }
 
 // Optional per-bank penumbra, key/fill, edge response and coverage.
@@ -481,7 +516,7 @@ extern "C" int bake_fitted(int nv, int nf, const V *src, const int *tri,
   return (gain ? render<true>
                : render<false>)(nv, nf, src, tri, bones, weights, matrices, img,
                                 tw, th, zoom, S, threads, output, boxes, style,
-                                gain, dx, dz, dilation, fit, nullptr);
+                                gain, dx, dz, dilation, fit, nullptr, {});
 }
 
 // The expanded profile adds camera, lighting and sampling parameters.
@@ -495,5 +530,23 @@ extern "C" int bake_profile(int nv, int nf, const V *src, const int *tri,
   return (gain ? render<true>
                : render<false>)(nv, nf, src, tri, bones, weights, matrices, img,
                                 tw, th, zoom, S, threads, output, boxes, style,
-                                gain, dx, dz, dilation, fit, fit + 6);
+                                gain, dx, dz, dilation, fit, fit + 6, {});
+}
+
+// Special poses either have no receiver or a ledge in model metres.
+extern "C" int bake_surface(int nv, int nf, const V *src, const int *tri,
+                            const int *bones, const float *weights,
+                            const float *matrices, const unsigned char *img,
+                            int tw, int th, float zoom, int S, int threads,
+                            uint8_t *output, int *boxes, int style,
+                            const float *gain, float dx, float dz, int dilation,
+                            const float *fit, int profiled, const float *edge) {
+  Surface surface{false};
+  if (edge)
+    surface = {true, true, edge[0] * zoom, edge[1] * zoom};
+  return (gain ? render<true>
+               : render<false>)(nv, nf, src, tri, bones, weights, matrices, img,
+                                tw, th, zoom, S, threads, output, boxes, style,
+                                gain, dx, dz, dilation, fit,
+                                profiled ? fit + 6 : nullptr, surface);
 }

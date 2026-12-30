@@ -22,6 +22,7 @@ from guard_restore_playback import read_tracks, write_tracks
 from halberd import prop_scale
 from repair_cast import append_track, validate
 from sprite_origin import add_map_origin, add_origin
+from sprite_surface import Surfaces
 from stock_playback import world_matrices
 
 STAFF_T = ("Staff", "translation")
@@ -168,6 +169,16 @@ class Stowed:
         self.clips = data["clips"]
         self.offsets = data["offsets"]
         self.ids, self.tracks = unpack(data)
+        self.suspended = set(data.get("suspended", ()))
+        self.landings = {
+            int(key): np.asarray(yz, float) / self.px
+            for key, yz in data.get("landings", {}).items()
+        }
+        if (
+            self.suspended & self.landings.keys()
+            or (self.suspended | self.landings.keys()) - self.ids.keys()
+        ):
+            raise ValueError("Invalid floor pose selection")
         base, axes = spine(a, self.tracks)
         local_staff(self.tracks, base, axes, self.ids[data["idle"]])
         # Pose measurements use the game's anchor. Put planted boots on the
@@ -259,6 +270,7 @@ class Stowed:
     def apply(self, doc, binary, steps=4):
         clips = {c["name"]: c for c in doc["animations"]}
         marker = map_marker = None
+        surfaces = Surfaces()
         for name in self.clips:
             clip = clips[name]
             times, old, _ = read_tracks(self.actor, clip)
@@ -272,8 +284,14 @@ class Stowed:
                 write_tracks(self.actor, doc, binary, clip, times, old, refined, tracks)
             origin = self.registration(name, clip["extras"], refined)
             anchor = ledge_origin(self.clips[name], clip["extras"], refined, self.px)
-            if marker is None and (origin is not None or anchor is not None):
+            keys = self.clips[name]["keys"]
+            floor = [k not in self.suspended for k in keys]
+            edges = [self.landings.get(k) for k in keys]
+            surface = not all(floor) or any(p is not None for p in edges)
+            if marker is None and (origin is not None or anchor is not None or surface):
                 marker = add_origin(doc)
+            if surface:
+                surfaces.add(doc, binary, marker, clip, refined, floor, edges)
             if origin is not None:
                 append_track(doc, binary, clip, (marker, "translation"), origin)
             if anchor is not None:

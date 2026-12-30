@@ -5,6 +5,8 @@ use std::cell::RefCell;
 const SIDE: usize = 256;
 const SS: usize = SIDE * 2;
 const MID: f32 = (SS as f32 - 1.) / 2.;
+const ST: f32 = 0.544639035;
+const CT: f32 = 0.838670568;
 type V3 = [f32; 3];
 type Pixel = [u8; 4];
 
@@ -97,14 +99,13 @@ fn project(
     };
     let [x, y, z] = rotate(0);
     // The game camera looks down 33 degrees. The shadow lands on the ground plane.
-    let (st, ct) = (0.544639035, 0.838670568);
     Vertex {
-        position: [MID + x, MID - ct * y + st * z, st * y + ct * z],
+        position: [MID + x, MID - CT * y + ST * z, ST * y + CT * z],
         normal: rotate(3),
         uv: [v[6], v[7]],
         color: [v[8], v[9], v[10]],
         texture: v[11] as usize,
-        shadow_y: MID + st * (z + 0.065 * y),
+        shadow_y: MID + ST * (z + 0.065 * y),
     }
 }
 
@@ -198,7 +199,28 @@ fn raster<const SHADOW: bool>(tri: [Vertex; 3], maps: &[Vec<Texture>], samples: 
     }
 }
 
-fn resolve(samples: &[Sample]) -> Vec<Pixel> {
+#[derive(Clone, Copy)]
+struct Ledge {
+    height: f32,
+    depth: f32,
+    sin: f32,
+    cos: f32,
+}
+
+impl Ledge {
+    // Intersect a camera ray with the landing. The platform extends away
+    // from the actor along local +Z, starting at the marked depth.
+    fn clip(self, sample: &mut Sample, x: f32, y: f32) {
+        let z = self.sin * x + self.cos * (y + CT * self.height) / ST;
+        if z < self.depth {
+            sample.shadow = false;
+        } else if self.cos > 0.001 && -CT * y + ST * sample.depth < self.height {
+            sample.depth = f32::NEG_INFINITY;
+        }
+    }
+}
+
+fn resolve(samples: &[Sample], contour: bool) -> Vec<Pixel> {
     let mut pixels = vec![[0; 4]; SIDE * SIDE];
     for (i, p) in pixels.iter_mut().enumerate() {
         let j = (i / SIDE) * 2 * SS + (i % SIDE) * 2;
@@ -220,7 +242,7 @@ fn resolve(samples: &[Sample]) -> Vec<Pixel> {
                 p[k] = (sum[k] / n as f32).round() as u8;
             }
             p[3] = 255;
-        } else if shadow >= 2 {
+        } else if shadow >= 2 || (contour && n != 0) {
             p[3] = 95;
         }
     }
@@ -330,7 +352,16 @@ pub extern "C" fn mipmaps() {
     });
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn render(direction: i32, scale: f32, x: f32, y: f32, z: f32) -> *const Pixel {
+pub extern "C" fn render(
+    direction: i32,
+    scale: f32,
+    x: f32,
+    y: f32,
+    z: f32,
+    surface: u32,
+    floor_y: f32,
+    floor_z: f32,
+) -> *const Pixel {
     MODEL.with_borrow_mut(|m| {
         let angle = ((8 - direction) as f64 * std::f64::consts::PI / 8.).sin_cos();
         let projected: Vec<_> = m
@@ -357,9 +388,24 @@ pub extern "C" fn render(direction: i32, scale: f32, x: f32, y: f32, z: f32) -> 
         for face in &m.triangles {
             let tri = face.map(|i| projected[i as usize]);
             raster::<false>(tri, &m.textures, &mut samples);
-            raster::<true>(tri, &m.textures, &mut samples);
+            if surface != 1 {
+                raster::<true>(tri, &m.textures, &mut samples);
+            }
         }
-        m.output = resolve(&samples);
+        if surface == 2 {
+            let edge = Ledge {
+                height: floor_y * 2. * scale,
+                depth: floor_z * 2. * scale,
+                sin: angle.0 as f32,
+                cos: angle.1 as f32,
+            };
+            for (i, sample) in samples.iter_mut().enumerate() {
+                if sample.shadow || sample.depth.is_finite() {
+                    edge.clip(sample, (i % SS) as f32 - MID, (i / SS) as f32 - MID);
+                }
+            }
+        }
+        m.output = resolve(&samples, surface != 0);
         m.output.as_ptr()
     })
 }
@@ -401,10 +447,48 @@ mod tests {
         samples[3].shadow = true;
         samples[4].depth = 0.;
         samples[5].depth = 0.;
-        let pixels = resolve(&samples);
+        let pixels = resolve(&samples, false);
         assert_eq!(pixels[0], [0; 4]);
         assert_eq!(pixels[1], [0, 0, 0, 95]);
         assert_eq!(pixels[2], [81, 81, 81, 255]);
+        samples[0].depth = 1.;
+        assert_eq!(resolve(&samples, false)[0], [0; 4]);
+        assert_eq!(resolve(&samples, true)[0], [0, 0, 0, 95]);
+    }
+
+    #[test]
+    fn the_ledge_clips_from_above_and_keeps_the_foot_visible_from_behind() {
+        let leg = Sample {
+            depth: -2.,
+            shadow: true,
+            rgb: [100.; 3],
+        };
+        let edge = Ledge {
+            height: 0.,
+            depth: 0.,
+            sin: 0.,
+            cos: 1.,
+        };
+        let mut front = leg;
+        edge.clip(&mut front, 0., 4.);
+        assert!(!front.depth.is_finite());
+        assert!(front.shadow);
+        let mut rear = leg;
+        Ledge { cos: -1., ..edge }.clip(&mut rear, 0., 4.);
+        assert_eq!(rear.depth, leg.depth);
+        assert!(!rear.shadow);
+        let mut above = Sample { depth: 20., ..leg };
+        edge.clip(&mut above, 0., 4.);
+        assert_eq!(above.depth, 20.);
+        let mut side = leg;
+        Ledge {
+            sin: 1.,
+            cos: 0.,
+            ..edge
+        }
+        .clip(&mut side, 2., 4.);
+        assert_eq!(side.depth, leg.depth);
+        assert!(side.shadow);
     }
 
     #[test]

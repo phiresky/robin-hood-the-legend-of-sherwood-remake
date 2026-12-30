@@ -34,18 +34,22 @@ def add_map_origin(doc, marker):
     return len(nodes) - 1
 
 
-def origin_index(actor):
+def marker_index(actor, flag):
     """Fast's matrix array contains the skin palette, then all world matrices."""
     indices = [
         i
         for i, node in enumerate(actor.nodes)
-        if (getattr(node, "extras", None) or {}).get("spriteOrigin") is True
+        if (getattr(node, "extras", None) or {}).get(flag) is True
     ]
     if not indices:
         return None
     if len(indices) != 1 or actor.nodes[indices[0]].mesh is not None:
-        raise ValueError("Expected a single empty sprite origin")
+        raise ValueError(f"Expected a single empty {flag} marker")
     return len(actor.ids) + indices[0]
+
+
+def origin_index(actor):
+    return marker_index(actor, "spriteOrigin")
 
 
 def relative(matrices, index):

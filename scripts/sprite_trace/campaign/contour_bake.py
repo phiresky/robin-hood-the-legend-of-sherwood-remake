@@ -51,13 +51,27 @@ def metrics(values):
 
 
 def detached(name, ref):
-    # Passenger and ladder frames often contain only a one-pixel blue fringe.
-    # Require evidence from every heading before suppressing a ground shadow.
-    if not name.startswith(
-        ("BeingLifted", "BeingCarried", "BeingDropped", "ClimbingLadder")
+    # A hanging or carried actor can have only the blue contour. A transition
+    # to the next floor can start receiving light halfway through the action.
+    if not any(
+        word in name
+        for word in (
+            "BeingLifted",
+            "BeingCarried",
+            "BeingDropped",
+            "ClimbingLadder",
+            "ClimbingWall",
+            "Jumping",
+            "OnShoulders",
+            "FromShoulders",
+        )
     ):
         return False
+    seen = False
     for rgb, mask, *_ in ref:
+        if not mask.any():
+            return False
+        seen = True
         b = _shadow(rgb)
         p = np.pad(mask, 1)
         close = np.logical_or.reduce(
@@ -69,7 +83,18 @@ def detached(name, ref):
         )
         if np.count_nonzero(b & ~close) > max(6, mask.sum() * 0.02):
             return False
-    return True
+    return seen
+
+
+def suspended_frames(name, refs, count):
+    """Require evidence from all 16 views at the same native time."""
+    result = set()
+    for k in range(count):
+        if not all((d, k) in refs for d in range(16)):
+            continue
+        if detached(name, (refs[d, k] for d in range(16))):
+            result.add(k)
+    return result
 
 
 def encode(rgb):
@@ -129,9 +154,10 @@ def bake(bank, prior, root, model, *, paired=False):
                 for r in rows
                 for k in range(len(r["frames"]))
             }
-            omit = detached(name, refs.values())
+            suspended = suspended_frames(name, refs, count)
             scores = []
             for k, matrix in enumerate(raster.matrices(name, count)):
+                omit = k in suspended
                 hidden = None
                 if paired:
                     from paired_depth import cut, occlusion
@@ -144,13 +170,14 @@ def bake(bank, prior, root, model, *, paired=False):
                 )
                 if key not in memo:
                     poses = []
-                    for d, frame in enumerate(raster.render(matrix, shadow=shadow)):
+                    for d, frame in enumerate(
+                        raster.render(
+                            matrix, shadow=shadow, grounded=False if omit else None
+                        )
+                    ):
                         rgb, mask, x, y = _rendered(apply(frame) if apply else frame)
                         if coeff is not None:
                             rgb = contour_grade.apply(rgb, mask, coeff)
-                        if omit:
-                            rgb = rgb.copy()
-                            rgb[_shadow(rgb)] = (0, 251, 0)
                         if hidden is not None:
                             rgb, mask = cut(rgb, mask, x, y, hidden[d])
                         filename = f"fit-{len(memo)}-{d}.png"
@@ -174,7 +201,8 @@ def bake(bank, prior, root, model, *, paired=False):
             records[name] = {
                 "before": metrics(baseline[name]),
                 "after": metrics(scores),
-                "omit": omit,
+                "omit": len(suspended) == count,
+                "suspended": sorted(suspended),
                 "totals": np.sum(scores, axis=0).tolist(),
             }
         memo.clear()

@@ -18,7 +18,7 @@ from batches import height, reference_height
 from roster import source
 from skin import Actor
 from sprite_clock import game_keys
-from sprite_origin import origin_index, relative
+from sprite_origin import marker_index, origin_index, relative
 
 # Values 0–3 retain the original renderer flags. The calibrated preset uses
 # a separate entry point so callers of bake keep their original ABI.
@@ -51,14 +51,16 @@ def _library():
 
 
 @cache
-def renderer(calibrated=False, projected=False, fitted=False, profiled=False):
+def renderer(
+    calibrated=False, projected=False, fitted=False, profiled=False, surface=False
+):
     lib = _library()
     bake = lib.bake_calibrated if calibrated else lib.bake
     I = ct.c_int
     P = ct.c_void_p
     profile = ct.POINTER(ct.c_float) if calibrated else I
     args = [I, I, P, P, P, P, P, P, I, I, ct.c_float, I, I, P, P]
-    if profiled:
+    if profiled or surface:
         fitted = True
     if projected or fitted:
         bake = lib.bake_fitted if fitted else lib.bake_shadow
@@ -69,6 +71,9 @@ def renderer(calibrated=False, projected=False, fitted=False, profiled=False):
         bake = lib.bake_profile
     if fitted:
         args.append(ct.POINTER(ct.c_float))
+    if surface:
+        bake = lib.bake_surface
+        args.extend([I, ct.POINTER(ct.c_float)])
     bake.argtypes = args
     bake.restype = I
     return bake
@@ -103,6 +108,8 @@ class Fast:
         self.bake = renderer(calibrated)
         m = self.m = model or Actor("models/" + who + ".glb")
         self.origin = origin_index(m)
+        self.floor = marker_index(m, "spriteFloor")
+        self.ledge = marker_index(m, "spriteLedge")
         self.px = px
         self.threads = threads
         self.zoom = (
@@ -158,8 +165,9 @@ class Fast:
         if not all(np.isfinite(arr).all() for arr in (self.v, self.weights)):
             raise ValueError("invalid vertex data")
         self.used = np.unique(self.bones[self.weights != 0])
-        if self.origin is not None:
-            self.used = np.union1d(self.used, [self.origin])
+        for marker in (self.origin, self.floor, self.ledge):
+            if marker is not None:
+                self.used = np.union1d(self.used, [marker])
         if self.used.min() < 0 or self.used.max() >= len(m.ids) + len(m.nodes):
             raise ValueError("invalid skin indices")
         im = atlas.convert("RGB")
@@ -210,7 +218,7 @@ class Fast:
             M[hidden, :3, 3] = 0
             yield np.concatenate([skin, M]).astype("f")
 
-    def render(self, M, *, shadow=None):
+    def render(self, M, *, shadow=None, grounded=None, edge=None):
         """Render one pose with the same light in all views.
 
         The legacy shadow tuple holds horizontal slope, depth slope and
@@ -218,13 +226,26 @@ class Fast:
         vertical spread, vertical bias, fill, edge response and coverage.
         A full profile also specifies camera elevation, horizontal and
         vertical pixel offsets, key light azimuth and elevation, minimum
-        shadow coverage, rotated sampling and texture level bias.
+        shadow coverage, rotated sampling and texture level bias. The
+        optional floor flag and ledge (Y, Z in metres) default to the
+        model's animated markers or an unbroken ground plane.
         """
         if not np.isfinite(M).all():
             raise ValueError("nonfinite joint transform")
         M = relative(M, self.origin)
+        if grounded is None:
+            grounded = self.floor is None or M[self.floor, :3, :3].any()
+        if edge is None and self.ledge is not None and M[self.ledge, :3, :3].any():
+            edge = M[self.ledge, 1:3, 3]
+        if edge is not None and (
+            not grounded or np.shape(edge) != (2,) or not np.isfinite(edge).all()
+        ):
+            raise ValueError(f"Invalid floor edge {edge!r}")
         bake = self.bake
         options = (self.gain if self.gain is not None else self.style,)
+        special = not grounded or edge is not None
+        if special and shadow is None:
+            shadow = (0, 0.065, 0)
         if shadow is not None:
             dx, dz, dilation, *fit = shadow
             if not (-1 <= dx <= 1 and -1 <= dz <= 1 and dilation in range(4)):
@@ -234,13 +255,13 @@ class Fast:
             if fit:
                 if len(fit) not in (6, 14):
                     raise ValueError(f"Invalid render fit {fit!r}")
-                width, depth, offset, fill, edge, coverage = fit[:6]
+                width, depth, offset, fill, edge_gain, coverage = fit[:6]
                 if not (
                     abs(width) <= 0.25
                     and abs(depth) <= 0.25
                     and abs(offset) <= 2
                     and -0.25 <= fill <= 0.5
-                    and -1 <= edge <= 1
+                    and -1 <= edge_gain <= 1
                     and coverage in (1, 2, 3)
                 ):
                     raise ValueError(f"Invalid render fit {fit!r}")
@@ -258,6 +279,14 @@ class Fast:
                     ):
                         raise ValueError(f"Invalid render profile {fit!r}")
                 options += ((ct.c_float * len(fit))(*fit),)
+            if special:
+                bake = renderer(surface=True)
+                if not fit:
+                    options += (None,)
+                options += (
+                    int(len(fit) == 14),
+                    None if edge is None else (ct.c_float * 2)(*edge),
+                )
         while bake(
             len(self.v),
             len(self.faces),

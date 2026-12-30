@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 import spatial_color as color
 from batches import height
 from carryfit import subset
-from contour_bake import _shadow, contour_grade, detached, metrics, packed
+from contour_bake import contour_grade, metrics, packed, suspended_frames
 from fastbake import STYLES, Fast
 from pixel_cast import read, transform
 from pixel_guard import rejected
@@ -71,20 +71,21 @@ def review(
             refs = {
                 (d, k): _reference(bank, key, d, k) for k in range(n) for d in range(16)
             }
-            omit = detached(a, refs.values())
+            suspended = suspended_frames(a, refs, n)
             for k, m in enumerate(f.matrices(a, n)):
                 hidden = None
                 if paired:
                     from paired_depth import cut, occlusion
 
                     hidden = occlusion(f, m, a, k, root, prior)
-                for d, frame in enumerate(f.render(m, shadow=shadow)):
+                for d, frame in enumerate(
+                    f.render(
+                        m, shadow=shadow, grounded=False if k in suspended else None
+                    )
+                ):
                     rgb, mask, x, y = _rendered(apply(frame) if apply else frame)
                     if coeff is not None:
                         rgb = contour_grade.apply(rgb, mask, coeff)
-                    if omit:
-                        rgb = rgb.copy()
-                        rgb[_shadow(rgb)] = (0, 251, 0)
                     if hidden is not None:
                         rgb, mask = cut(rgb, mask, x, y, hidden[d])
                     ref = refs[d, k]

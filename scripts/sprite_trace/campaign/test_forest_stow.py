@@ -9,6 +9,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 import forest_stow as stow
+import sprite_surface as surface
 from carryfit import subset
 from cast_export import game_keys
 from forest_wait import check
@@ -21,6 +22,29 @@ from stock_playback import world_matrices
 
 
 class ClockTests(unittest.TestCase):
+    def test_floor_switches_at_native_times_and_holds_the_last_state(self):
+        extras = {"frames": [[1], [1], [0]], "loop": False}
+        times = np.array([0, 0.02, 0.08, 0.1, 0.16, 0.18, 0.2], "<f4")
+        flags = [False, True, True]
+        points = [None, None, [-0.07, 0.2]]
+        tracks = surface.channels(extras, times, flags, points)
+        floor = tracks[surface.FLOOR, "scale"]
+        edge = tracks[surface.LEDGE, "scale"]
+        pos = tracks[surface.LEDGE, "translation"]
+        np.testing.assert_array_equal(floor[:, 1], [0, 0, 1, 1, 1, 1, 1])
+        np.testing.assert_array_equal(edge[:, 2], [0, 0, 0, 0, 1, 1, 1])
+        np.testing.assert_allclose(pos[-1], [0, -0.07, 0.2])
+        ring = surface.channels(dict(extras, loop=True), times, flags, points)
+        for arr in ring.values():
+            np.testing.assert_array_equal(arr[0], arr[-1])
+        self.assertFalse(surface.channels(extras, times, [True] * 3, [None] * 3))
+        with self.assertRaises(ValueError):
+            surface.channels(extras, times, flags, points[1:])
+        with self.assertRaises(ValueError):
+            surface.channels(extras, times, flags, points[::-1])
+        with self.assertRaises(ValueError):
+            surface.channels(extras, times, flags, [None, None, [np.nan, 0]])
+
     def test_ledge_origin_steps_at_the_event(self):
         extras = {"frames": [[0], [2], [1]], "loop": False, "actionDone": 2}
         fit = {"ledge": [2, [0, -72, 0], [0, 0, 0]]}
@@ -97,6 +121,11 @@ class ClockTests(unittest.TestCase):
 class DataTests(unittest.TestCase):
     def test_canonical_poses(self):
         data = json.loads(Path(stow.__file__).with_suffix(".json").read_bytes())
+        wall = data["clips"]["TransitionClimbingWallUpWaitingCrouched"]["keys"]
+        self.assertEqual(
+            [k in data["suspended"] for k in wall], [True] * 5 + [False] * 4
+        )
+        self.assertEqual(set(map(int, data["landings"])), set(wall[5:8]))
         ids, curves = stow.unpack(data)
         self.assertEqual(len(data["clips"]), 64)
         self.assertEqual(len(ids), 183)
@@ -139,6 +168,23 @@ class PlaybackTests(unittest.TestCase):
                 len(game_keys(c["extras"], times)), len(layout["keys"]) + 1
             )
             world = world_matrices(actor, tracks)
+            expected = surface.channels(
+                c["extras"],
+                times,
+                [k not in fits.suspended for k in layout["keys"]],
+                [fits.landings.get(k) for k in layout["keys"]],
+            )
+            markers = {
+                key for key in tracks if key[0] in (surface.FLOOR, surface.LEDGE)
+            }
+            self.assertEqual(set(expected), markers)
+            for key, values in expected.items():
+                self.assertEqual(interpolation[key], "STEP")
+                np.testing.assert_array_equal(tracks[key], values)
+                if key[1] == "translation":
+                    location = world[:, actor.names[key[0]], :3, 3]
+                    parent = world[:, actor.names[NAME], :3, 3]
+                    np.testing.assert_allclose(location - parent, values, atol=1e-6)
             origin = fits.registration(name, c["extras"], times)
             if origin is not None:
                 np.testing.assert_allclose(

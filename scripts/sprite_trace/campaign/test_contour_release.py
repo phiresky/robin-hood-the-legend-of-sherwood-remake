@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from contour_bake import detached, encode, metrics, packed
+from contour_bake import detached, encode, metrics, packed, suspended_frames
 from contour_grade import apply, samples, solve
 from contour_release import accept
 from reconstruct_pixels import compare, decode
@@ -45,6 +45,18 @@ class ContourTests(unittest.TestCase):
         self.assertFalse(
             detached("ClimbingLadderDown", [src, (other, self.mask, 0, 0)])
         )
+
+    def test_only_suppress_the_airborne_part_of_a_transition(self):
+        key = "TransitionClimbingWallUpWaitingCrouched"
+        ref = (self.rgb, self.mask, 0, 0)
+        floor = self.rgb.copy()
+        floor[10, :] = [0, 0, 255]
+        refs = {(d, k): ref for k in range(3) for d in range(16)}
+        refs[15, 1] = (floor, self.mask, 0, 0)
+        del refs[15, 2]
+        self.assertEqual(suspended_frames(key, refs, 3), {0})
+        self.assertFalse(suspended_frames("WalkingUpright", refs, 3))
+        self.assertFalse(detached(key, []))
 
     def test_whole_bank_gates(self):
         pixel = packed(self.rgb, self.mask)

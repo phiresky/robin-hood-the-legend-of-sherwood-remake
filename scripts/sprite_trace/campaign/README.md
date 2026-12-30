@@ -116,6 +116,18 @@ once from the character and equipment before projecting the body and shadow.
 For a 3D actor positioned by the map, subtract just `MapOrigin`. Leave both
 markers alone when previewing the continuous motion in a GLB viewer.
 
+Two optional children of `SpriteOrigin` describe the surface under the
+character. A zero scale on `SpriteFloor` removes the ground shadow during
+climbs, jumps and carries. A visible `SpriteLedge` marks the height and
+depth where the floor starts. The floor extends along local positive Z.
+Test the camera ray against that surface before resolving the sprite.
+This hides the dangling boot from above while keeping it visible from
+behind. Both nodes use stepped keys. The full-size mesh stays intact.
+
+For actors without these markers, `contour_bake.py` and `spatial_review.py`
+check each native frame of a possible airborne action. They suppress the
+ground cast only if all 16 headings show at most a thin shadow-key fringe.
+
 ### Package the cast
 
 To package GLBs after the audit, run this from the repository root.

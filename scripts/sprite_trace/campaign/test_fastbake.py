@@ -35,6 +35,62 @@ def triangle():
 
 
 class BakeTests(unittest.TestCase):
+    def test_detached_pose_keeps_body_and_partial_contour(self):
+        model = triangle()
+        model.nodes.append(SimpleNamespace(mesh=None, extras={"spriteFloor": True}))
+        matrices = np.stack([np.eye(4, dtype="f")] * 2)
+        actor = Fast("RobinHood", 24, 1, model=model)
+        np.testing.assert_array_equal(actor.used, [0, 1])
+
+        def image(frame):
+            raw, w, h, x, y = frame
+            rgb = np.frombuffer(raw, "u1").reshape(h, w, 3)
+            stage = np.zeros((96, 96, 3), "u1")
+            stage[48 + y : 48 + y + h, 48 + x : 48 + x + w] = rgb
+            return stage[:, :, 0] > 0, (stage == [0, 0, 255]).all(2)
+
+        for profile in (
+            None,
+            (0, 0.065, 3, 0, 0, 0, 0.18, 0.8, 2, 33.75, 0, 0, -45, 40, 2, 1, 1),
+        ):
+            matrices[1] = np.eye(4)
+            normal = list(actor.render(matrices, shadow=profile))
+            suspended = list(actor.render(matrices, shadow=profile, grounded=False))
+            matrices[1, :3, :3] = 0
+            self.assertEqual(list(actor.render(matrices, shadow=profile)), suspended)
+            body, ground = image(normal[8])
+            lifted, rim = image(suspended[8])
+            np.testing.assert_array_equal(body, lifted)
+            self.assertTrue(rim.any())
+            self.assertTrue(ground.any())
+            self.assertFalse((rim & ground).any())
+            self.assertLess(rim.sum(), ground.sum())
+        with self.assertRaises(ValueError):
+            list(actor.render(matrices, edge=(0, 0)))
+
+    def test_floor_hides_only_the_lower_triangle_from_the_front(self):
+        model = triangle()
+        p = model.a.meshes[0].primitives[0]
+        a = p.attributes
+        a.POSITION = np.vstack([a.POSITION, a.POSITION - np.array([0, 5, 0])])
+        a.NORMAL = np.tile(a.NORMAL, (2, 1))
+        a.COLOR_0 = np.tile(a.COLOR_0, (2, 1))
+        p.indices = np.arange(6)
+        model.nodes.append(SimpleNamespace(mesh=None, extras={"spriteLedge": True}))
+        actor = Fast("RobinHood", 24, 1, model=model)
+        matrices = np.stack([np.eye(4, dtype="f")] * 2)
+        ledge = list(actor.render(matrices))
+        matrices[1, :3, :3] = 0
+        self.assertEqual(ledge, list(actor.render(matrices, edge=(0, 0))))
+        flat = list(actor.render(matrices))
+
+        def count(frame):
+            return np.count_nonzero(np.frombuffer(frame[0], "u1")[::3])
+
+        self.assertLess(count(ledge[8]), 0.6 * count(flat[8]))
+        for direction in (0, 4, 12):
+            self.assertEqual(count(ledge[direction]), count(flat[direction]))
+
     def test_helmet_scale_override(self):
         model = triangle()
         self.assertEqual(Fast("RobinHood", 24, 1, model=model).zoom, 24)
