@@ -17,6 +17,7 @@ from scripts.sprite_trace.campaign import temporal_audit
 from scripts.third_person.actors import Model, animation
 
 import archer_contacts
+import forest_bow_path
 import town_contacts
 import weapon_audit
 
@@ -29,11 +30,9 @@ def forest_limb(pose):
 
 def forest_bow_grip(action, bow, hand, closed, px):
     """Follow the left hand along the curved limb during the overhand catch."""
-    poses = np.arange(10)
-    if action == "TransitionUnequipBow":
-        poses = poses[8:0:-1]
-    elif action != "TransitionEquipBow":
+    if action not in forest_bow_path.ORDER:
         raise ValueError(action)
+    poses = np.asarray(forest_bow_path.ORDER[action])
     if len(bow) != len(poses):
         raise ValueError("Unexpected bow equip timing")
     offset = forest_limb(poses)
@@ -172,10 +171,19 @@ def _snapshot(path, bank, bow_checks=None, town=None):
         )
         gaps = np.linalg.norm(lo + np.clip(along, 0, 1) * shaft - contact, axis=2)
         if bank == "RobinHood" and name == "Bow" and "Quiver mount" in names:
-            for action in ("TransitionEquipBow", "TransitionUnequipBow"):
+            for action, order in forest_bow_path.ORDER.items():
                 if action not in spans:
                     continue
                 span = spans[action]
+                clip = next(c for c in model.doc["animations"] if c["name"] == action)
+                channels = {
+                    (model.nodes[c["target"]["node"]]["name"], c["target"]["path"])
+                    for c in clip["channels"]
+                }
+                if forest_bow_path.articulated(channels):
+                    held, gap = forest_bow_path.contacts(world[span], names, order, px)
+                    gaps[span] = np.where(held, gap, gaps[span])
+                    continue
                 joint = world[span, names["LeftCurl1"], :3, :3]
                 hand = world[span, names["LeftHand"], :3, :3]
                 closed = np.trace(np.linalg.solve(hand, joint), axis1=1, axis2=2) < 2.8
@@ -692,11 +700,17 @@ def _contact(bank, name, old, new, start, end, ticks, *, action=None, lookout=Fa
     )
     if "arrow" not in name.lower():
         failed |= worsening
-    if bank == "RobinHood" and name == "Staff" and action == "ExtractingArrowBow":
+    if (
+        bank == "RobinHood"
+        and name == "Staff"
+        and action == "ExtractingArrowBow"
+        and len(stored) == 10
+        and shown.all()
+        and stored.all()
+    ):
         # The free hand brushes the back-mounted staff during recoil.
         # Require it to stay at the torso as the hand moves to the arrow.
-        if len(stored) == 10 and shown.all() and stored.all():
-            failed[:] = False
+        failed[:] = False
     if bank == "RobinTown" and name == "Sword":
         # A passing hand can be nearer than the grip threshold even when
         # the sword stays in its scabbard for the entire walk.

@@ -11,6 +11,7 @@ from scipy.spatial.transform import Rotation, Slerp
 from carryfit import subset
 from fidelity import embedded_frames
 from forest_archery import strings
+from forest_bow_path import EQUIP, ORDER, STOW
 from forest_load import LOAD
 from halberd_hands import prop_scale
 from pixel_guard import forest_limb, rejected
@@ -18,9 +19,6 @@ from pose_matches import signature
 from repair_cast import refit, tracks_for
 from stock_playback import world_matrices
 
-EQUIP = "TransitionEquipBow"
-STOW = "TransitionUnequipBow"
-ORDER = {EQUIP: range(10), STOW: range(8, 0, -1)}
 STEPS = 48
 
 
@@ -102,7 +100,7 @@ def playback(a, steps, px):
 def run(src, dst, reference):
     if src.name != "RobinHood.glb" or dst.resolve() == reference.resolve():
         raise ValueError("Expected forest Robin and separate output")
-    a, _ = subset(src, (*ORDER, LOAD))
+    a, _ = subset(src, (EQUIP, STOW, LOAD))
     clips = {c.name: c for c in a.a.animations}
     refs = {
         n: embedded_frames(

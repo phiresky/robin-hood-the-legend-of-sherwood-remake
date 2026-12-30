@@ -95,12 +95,21 @@ def pose(actor, clip, px):
     return tracks
 
 
+def fixed_quiver(q, faces, skin):
+    """Return rigid faces and the worst strap attachment gap in sprite pixels."""
+    if len(q) != 900:
+        raise ValueError("Expected forest quiver with two studs")
+    fixed = faces[np.all((faces < 798) | (faces >= 866), axis=1)]
+    gap = max(np.linalg.norm(skin[vertex] - q[start + 3]) for start, vertex, _ in STUDS)
+    return fixed, float(gap)
+
+
 def check(actor, m, px, skin=None):
     """Allow strap contacts only on the two flexible studs."""
     if skin is None:
         skin = actor.skin(m) * px
     q, faces = quiver(actor, m, px)
-    fixed = faces[np.all((faces < 798) | (faces >= 866), axis=1)]
+    fixed, gap = fixed_quiver(q, faces, skin)
     axis = np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T
     staff = prop(actor, m, "Staff", px)
     shaft = m[actor.names["Staff"], :3, :3]
@@ -112,8 +121,7 @@ def check(actor, m, px, skin=None):
     # A thin box around the staff rejects nearly all quiver faces at once.
     if intersects(*staff, shaft, q, faces):
         hits.append("quiver/staff")
-    gap = max(np.linalg.norm(skin[vertex] - q[start + 3]) for start, vertex, _ in STUDS)
-    return float(gap), hits
+    return gap, hits
 
 
 def verify(path, samples=12):

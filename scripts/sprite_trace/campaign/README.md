@@ -160,6 +160,35 @@ takes over. The release test checks triangle intersections eight times per
 exported sample interval. Also inspect the grip and the open palm close up
 and compare all facings with the sprite colors, silhouettes and shadows.
 
+#### Drawing the bow from the back
+
+The optional transfer pass starts with the articulated actor. Keep the
+input to compare the original clock and action events.
+
+```sh
+export FOREST_TRANSFER=../transfer/RobinHood.glb
+python "$tools/forest_transfer.py" "$FOREST_FINGERS" "$FOREST_TRANSFER"
+python -m unittest test_forest_transfer
+FOREST_TRANSFER_DENSE=1 python -m unittest test_forest_transfer
+```
+
+Inspect `WaitingUpright`, `TransitionEquipBow` and `TransitionUnequipBow`
+from the front and both sides. The left hand catches the upper limb on
+frame 2. Both hands touch the wood on frames 4 and 6. In between, the
+right hand supports the bow while the left turns over to take the handle.
+The return plays frames 8 through 1 of the same motion in reverse.
+Frame numbers start at zero.
+
+`forest_transfer.json` stores the bow path, world orientations of the
+clavicle, upper arm, forearm and palm, and three finger shapes per hand.
+The grip markers use centimetres in the palm frame. Bow coordinates use
+native sprite pixels. `forest_grasp.py` projects the interpolated wrist
+and arm rotations onto the grip without stretching the links. The dense
+test checks finger intersections, attachment to the strap, clearance of
+the equipment, and both string ends halfway between exported keys as well
+as at each key. The pass covers drawing and stowing the bow. Check the
+join to loading separately when changing the last equip pose.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

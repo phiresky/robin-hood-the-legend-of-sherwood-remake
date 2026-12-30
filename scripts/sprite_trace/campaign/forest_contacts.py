@@ -5,17 +5,21 @@ from pathlib import Path
 
 import numpy as np
 
+import forest_bow_path as path
 from carryfit import subset
 from forest_archery import ACTIONS, REST, SHOT
-from forest_equip import ORDER as EQUIP_ORDER
+from forest_bow_path import ORDER as EQUIP_ORDER
 from forest_load import LOAD, ORDER, UNLOAD
 from forest_pull import ACTION as PULL
 from forest_sling import quiver
+from forest_wait import IDLE, fixed_quiver
 from halberd import prop_scale
 from hand_intersections import hand_mask
+from mesh_contacts import intersects
 from pixel_guard import forest_limb
 from repair_cast import tracks_for
-from sling_clearance import intersects, prop
+from skin import skin_frames
+from sling_clearance import prop
 from stock_playback import sample_tracks, world_matrices
 
 
@@ -48,13 +52,30 @@ def withdrawal(m, names, px, pose):
     return 0.0
 
 
-def check(src, samples=2, staff=False, extraction_only=False):
+def transfer_gaps(w, names, order, interval, px, articulated):
+    """The earlier single-hand rig never lets go with the left hand."""
+    p = np.minimum(np.arange(len(w)) / interval, len(order) - 1)
+    phase = order.start + p * order.step
+    if articulated:
+        held, gaps = path.contacts(w, names, phase, px)
+        return np.where(held, gaps, 0).max(axis=1)
+    bow = w[:, names["Bow"]]
+    center = (
+        bow[:, :3, 3] * px + (bow[:, :3, :3] @ forest_limb(phase)[..., None])[..., 0]
+    )
+    glove = w[:, names["LeftGrasp"], :3, 3] * px
+    return np.where(phase >= 2, np.linalg.norm(center - glove, axis=1), 0)
+
+
+def check(src, samples=2, staff=False, extraction_only=False, transfer_only=False):
     if samples < 1:
         raise ValueError("Expected positive sample count")
-    a, _ = subset(
-        src,
-        (PULL,) if extraction_only else tuple(ACTIONS | set(ORDER) | set(EQUIP_ORDER)),
-    )
+    if extraction_only and transfer_only:
+        raise ValueError("Choose one audit")
+    selected = ACTIONS | set(ORDER) | set(EQUIP_ORDER)
+    if transfer_only:
+        selected = set(EQUIP_ORDER) | {IDLE}
+    a, _ = subset(src, (PULL,) if extraction_only else tuple(selected))
     px = prop_scale(a, src.stem)
     ids = hand_mask(a, "Right")
     clips = {c.name: c for c in a.a.animations}
@@ -62,7 +83,14 @@ def check(src, samples=2, staff=False, extraction_only=False):
     worst = np.zeros(6)
     mounted = "Quiver mount" in a.names
     names = ACTIONS | set(ORDER) if mounted else ACTIONS
-    if extraction_only:
+    if transfer_only:
+        names = selected
+        staff = True
+        if not mounted or not all(
+            path.articulated(tracks_for(a, clips[n])) for n in EQUIP_ORDER
+        ):
+            raise ValueError("Expected the two-handed transfer and mounted quiver")
+    elif extraction_only:
         if not mounted or clips[PULL].extras["actionDone"] != 9:
             raise ValueError("Check extraction rig and timing")
         names = {PULL}
@@ -92,9 +120,16 @@ def check(src, samples=2, staff=False, extraction_only=False):
             interval = samples * ((len(tr["Bow", "rotation"]) - 2) // (len(order) - 1))
             if interval < samples:
                 raise ValueError("Missing transition keys")
-        for k, m in enumerate(w):
+        equip = name in EQUIP_ORDER or name == IDLE
+        legacy = name in EQUIP_ORDER and not path.articulated(tr)
+        if name in EQUIP_ORDER:
+            contacts = transfer_gaps(w, a.names, order, interval, px, not legacy)
+        elif name == IDLE:
+            if np.any(~w[:, a.names["Bow"], :3, :3].any(axis=(1, 2))):
+                raise ValueError("Missing stowed bow")
+            contacts = np.zeros(len(w))
+        for k, (m, skin) in enumerate(zip(w, skin_frames(a, w, px), strict=True)):
             errors = np.zeros(6)
-            skin = a.skin(m) * px
             B = m[a.names["Bow"]]
             grip = B[:3, 3] * px
             errors[0] = np.linalg.norm(grip - m[a.names["LeftGrasp"], :3, 3] * px)
@@ -112,22 +147,19 @@ def check(src, samples=2, staff=False, extraction_only=False):
             if mounted:
                 q, f = quiver(a, m, px)
                 axes = np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T
-                if intersects(q, f, axes, skin, a.faces) or intersects(
+                fixed = f
+                if equip and not legacy:
+                    fixed, gap = fixed_quiver(q, f, skin)
+                    if gap >= 0.0001:
+                        raise ValueError(f"{name} sample {k} detached quiver stud")
+                if intersects(q, fixed, axes, skin, a.faces) or intersects(
                     q, f, axes, *prop(a, m, "Staff", px)
                 ):
                     raise ValueError(f"{name} sample {k} intersects quiver")
             nocked = not name.startswith(SHOT) or k == 0
-            equip = name in EQUIP_ORDER
             if equip:
                 nocked = False
-                pose = order.start + order.step * min(k / interval, len(order) - 1)
-                if pose >= 2:
-                    grip += B[:3, :3] @ forest_limb(pose)
-                    errors[0] = np.linalg.norm(
-                        grip - m[a.names["LeftGrasp"], :3, 3] * px
-                    )
-                else:
-                    errors[0] = 0
+                errors[0] = contacts[k]
                 if m[a.names["ExtractionArrow"], :3, :3].any():
                     raise ValueError(f"{name} sample {k} exposed arrow before loading")
             if name in ORDER:
@@ -154,9 +186,9 @@ def check(src, samples=2, staff=False, extraction_only=False):
             if not np.all(
                 errors
                 <= [
-                    0.09 if equip else 0.02,
-                    0.09 if equip else 0.02,
-                    0.20 if equip else 0.08,
+                    0.09 if legacy else 0.02,
+                    0.09 if legacy else 0.02,
+                    0.20 if legacy else 0.08,
                     0.02,
                     0.80 if name in ORDER else 0.65,
                     0.02,
@@ -204,6 +236,7 @@ if __name__ == "__main__":
     p.add_argument("--samples", type=int, default=2)
     p.add_argument("--staff", action="store_true")
     p.add_argument("--extraction-only", action="store_true")
+    p.add_argument("--transfer-only", action="store_true")
     count, worst = check(**vars(p.parse_args()))
     print(
         count,
