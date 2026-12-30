@@ -3,9 +3,10 @@
 import unittest
 
 import numpy as np
+from scipy.spatial.transform import Rotation
+
 from hand_intersections import crosses
 from mesh_contacts import first_pair, intersects
-from scipy.spatial.transform import Rotation
 
 
 class ContactTests(unittest.TestCase):
@@ -58,3 +59,22 @@ class ContactTests(unittest.TestCase):
             self.assertEqual(got is not None, table.any())
             if got is not None:
                 self.assertTrue(table[got])
+
+    def test_slab_boundaries_and_original_face_order(self):
+        # A flat surface exercises a zero span. Move the only intersecting
+        # triangle across both the machine word and the bin boundaries.
+        n = 193
+        centers = np.arange(n) * 2.0
+        v = (
+            self.first[None] + np.column_stack((centers, np.zeros((n, 2))))[:, None]
+        ).reshape(-1, 3)
+        f = np.arange(3 * n).reshape(-1, 3)
+        for i in [0, 15, 16, 63, 64, 65, 127, 128, 191, 192]:
+            pos = self.second + [centers[i], 0, 0]
+            q = np.vstack([pos + [0, 4, 0], pos, self.second])
+            other = np.arange(9).reshape(3, 3)
+            for axis in (np.eye(3), Rotation.from_euler("zy", [0.4, -0.5]).as_matrix()):
+                self.assertEqual(first_pair(v, f, axis, q, other), (i, 1))
+                self.assertEqual(
+                    first_pair(v, np.vstack([f, f[i]]), axis, q, other), (i, 1)
+                )

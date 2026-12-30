@@ -20,6 +20,7 @@ class SurfaceTests(unittest.TestCase):
             w=np.repeat([[0.2, 0.8], [1, 0], [1, 0]], 3, axis=0),
         )
         hand = HandClearance(mesh, "Left")
+        sleeve = HandClearance(mesh, "Left", forearm=True)
         world = np.tile(np.eye(4), (4, 1, 1))
         plane = [[-1, -1, 0], [1, -1, 0], [0, 1, 0]]
         cross = [[0, 0, -1], [0, 0, 1], [0, 2, 1]]
@@ -27,6 +28,10 @@ class SurfaceTests(unittest.TestCase):
         self.assertEqual(hand.first(skin, world), 2)
         skin[6:, 0] += 3
         self.assertIsNone(hand.first(skin, world))
+        skin[:3, 0] += 3
+        skin[6:] = plane
+        self.assertIsNone(hand.first(skin, world))
+        self.assertEqual(sleeve.first(skin, world), 2)
         world[0, :3, 1] = 0
         with self.assertRaises(ValueError):
             hand.first(skin, world)

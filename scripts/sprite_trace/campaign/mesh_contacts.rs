@@ -68,6 +68,41 @@ fn meet(a: &Bounds, b: &Bounds) -> bool {
         .all(|i| a[0][i] <= b[1][i] && b[0][i] <= a[1][i])
 }
 
+// Group faces in their original order. Each bit marks one face whose
+// projected interval starts or ends in a given bin. Prefixes and suffixes
+// reject groups of 64 faces without changing which crossing is returned.
+const BINS: usize = 16;
+type Slab = [[u64; BINS]; 6];
+
+fn bins(b: &Bounds, origin: V, scale: V) -> [usize; 6] {
+    std::array::from_fn(|i| {
+        let axis = i % 3;
+        let x = (b[i / 3][axis] - origin[axis]) * scale[axis];
+        (x as usize).min(BINS - 1)
+    })
+}
+
+fn slabs(boxes: &[Bounds], origin: V, scale: V) -> Vec<Slab> {
+    boxes
+        .chunks(64)
+        .map(|chunk| {
+            let mut mask = [[0u64; BINS]; 6];
+            for (i, b) in chunk.iter().enumerate() {
+                for (bound, bin) in bins(b, origin, scale).into_iter().enumerate() {
+                    mask[bound][bin] |= 1 << i;
+                }
+            }
+            for axis in 0..3 {
+                for k in 1..BINS {
+                    mask[axis][k] |= mask[axis][k - 1];
+                    mask[axis + 3][BINS - 1 - k] |= mask[axis + 3][BINS - k];
+                }
+            }
+            mask
+        })
+        .collect()
+}
+
 fn first(v: &[V], f: &[Face], axes: &[V; 3], points: &[V], faces: &[Face]) -> i64 {
     // All indices are checked before reaching this function.
     let mut extent = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
@@ -86,6 +121,8 @@ fn first(v: &[V], f: &[Face], axes: &[V; 3], points: &[V], faces: &[Face]) -> i6
         .iter()
         .map(|t| bounds(t.map(|i| projected[i as usize])))
         .collect();
+    let scale = std::array::from_fn(|i| BINS as f64 / (extent[1][i] - extent[0][i]).max(1e-10));
+    let blocks = slabs(&boxes, extent[0], scale);
     // Reject most body triangles with just two precomputed plane comparisons.
     let other: Vec<_> = points
         .iter()
@@ -110,11 +147,21 @@ fn first(v: &[V], f: &[Face], axes: &[V; 3], points: &[V], faces: &[Face]) -> i6
         }
         let box_b = bounds([a.0, b.0, c.0]);
         let tri_b = face.map(|k| points[k as usize]);
-        for (i, box_a) in boxes.iter().enumerate() {
-            if meet(box_a, &box_b) {
-                let tri_a = f[i].map(|k| v[k as usize]);
-                if pierces(tri_a, tri_b) || pierces(tri_b, tri_a) {
-                    return ((j as i64) << 32) | i as i64;
+        // Keep faces starting before the far bin and ending after the
+        // near bin on each axis. Confirm overlap with unrounded bounds.
+        let [x0, y0, z0, x1, y1, z1] = bins(&box_b, extent[0], scale);
+        for (base, mask) in blocks.iter().enumerate() {
+            let mut ids =
+                mask[0][x1] & mask[1][y1] & mask[2][z1] & mask[3][x0] & mask[4][y0] & mask[5][z0];
+            while ids != 0 {
+                let i = base * 64 + ids.trailing_zeros() as usize;
+                ids &= ids - 1;
+                let box_a = &boxes[i];
+                if meet(box_a, &box_b) {
+                    let tri_a = f[i].map(|k| v[k as usize]);
+                    if pierces(tri_a, tri_b) || pierces(tri_b, tri_a) {
+                        return ((j as i64) << 32) | i as i64;
+                    }
                 }
             }
         }

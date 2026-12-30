@@ -52,12 +52,12 @@ def contacts(a, b):
     return int(np.sum(crosses(l, r) | crosses(r, l)))
 
 
-def hand_mask(a, side):
+def hand_mask(a, side, *, forearm=False):
+    parts = (side + "Hand", side + "ForeArm") if forearm else (side + "Hand",)
     slots = [
         i
         for i, n in enumerate(a.ids)
-        if a.nodes[n].name == side + "Hand"
-        or (a.nodes[n].name or "").startswith(side + "Curl")
+        if a.nodes[n].name in parts or (a.nodes[n].name or "").startswith(side + "Curl")
     ]
     return np.where(np.isin(a.j, slots), a.w, 0).sum(1) > 0.55
 
@@ -65,14 +65,14 @@ def hand_mask(a, side):
 class HandClearance:
     """Find a crossing between a glove and another part of the same body.
 
-    Only use triangles inside the glove. Exclude the whole connected arm
-    on the other surface to avoid reporting the wrist seam as a collision.
+    Test the glove and optionally the forearm. Exclude the whole connected
+    arm on the other surface so its own seams cannot trigger a collision.
     """
 
-    def __init__(self, a, side):
+    def __init__(self, a, side, *, forearm=False):
         if side not in ("Left", "Right"):
             raise ValueError(f"Unknown hand side {side!r}")
-        hand = hand_mask(a, side)
+        hand = hand_mask(a, side, forearm=forearm)
         joints = tuple(
             side + name for name in ("Shoulder", "Arm", "ForeArm", "Hand", "Curl")
         )
@@ -84,7 +84,7 @@ class HandClearance:
         self.indices = np.flatnonzero(~arm[a.faces].any(1))
         if not len(glove) or not len(self.indices):
             raise ValueError(f"Missing hand or body faces for {side}")
-        self.node = a.names[side + "Hand"]
+        self.node = a.names[side + ("ForeArm" if forearm else "Hand")]
         self.vertices, faces = np.unique(glove, return_inverse=True)
         self.glove = faces.reshape(-1, 3).astype(np.uint32)
         self.body = a.faces[self.indices].astype(np.uint32)
