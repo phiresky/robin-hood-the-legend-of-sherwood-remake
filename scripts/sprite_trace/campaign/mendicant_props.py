@@ -87,7 +87,9 @@ def _purse():
         yield _rod([0, 1.39, 0.8], [x, 0.25, 1.4], 0.11), [0.91, 0.54, 0.11]
 
 
-def _mesh(doc, binary, name, parts, zoom):
+def append_mesh(doc, binary, name, parts, zoom):
+    """Append a rigid prop with a single tint or vertex colors for each part."""
+
     def acc(values, indices=False, position=False):
         data = np.ascontiguousarray(values, dtype="<u4" if indices else "<f4")
         binary.extend(bytes(-len(binary) % 4))
@@ -113,7 +115,12 @@ def _mesh(doc, binary, name, parts, zoom):
 
     meshes, colors = zip(*parts)
     combined = trimesh.util.concatenate(meshes)
-    rgb = np.vstack([np.tile(c, (len(m.vertices), 1)) for m, c in zip(meshes, colors)])
+    rgb = np.vstack(
+        [
+            np.broadcast_to(c, (len(m.vertices), 3))
+            for m, c in zip(meshes, colors, strict=True)
+        ]
+    )
     attributes = {
         "POSITION": acc(combined.vertices / zoom, position=True),
         "COLOR_0": acc(rgb),
@@ -151,8 +158,8 @@ def add_props(src, out):
     h = np.ptp(actor.skin(bind)[:, 1])
     zoom = height("Mendicant") / h
     binary = bytearray(actor.data)
-    _mesh(doc, binary, "StrawMat", _mat(), zoom)
-    purse = _mesh(doc, binary, "Purse", _purse(), zoom)
+    append_mesh(doc, binary, "StrawMat", _mat(), zoom)
+    purse = append_mesh(doc, binary, "Purse", _purse(), zoom)
     doc["nodes"][purse]["scale"] = [0.0, 0.0, 0.0]
     for clip, raw in zip(actor.a.animations, doc["animations"], strict=True):
         n = len(clip.extras["frames"])

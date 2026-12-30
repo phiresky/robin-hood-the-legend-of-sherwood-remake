@@ -117,6 +117,45 @@ each glove's measured positions, preserving the wrist pose and arm lengths.
 The left knee moves inside the planted hand. The playback test checks both
 palms at exported samples and halfway between them.
 
+#### Articulated hands and the purse
+
+The optional hand pass takes the forest preview above and the restored
+town actor. It writes a new GLB with the same clip names, event timing,
+body curves and equipment. Keep both inputs as controls for comparison.
+
+```sh
+export FOREST_BASE=../review/RobinHood.glb
+export FOREST_FINGERS=../hands/RobinHood.glb
+python "$tools/forest_fingers.py" "$FOREST_BASE" ../clean/RobinTown.glb "$FOREST_FINGERS"
+python -m unittest test_wrist_join test_forest_fingers
+FOREST_STOW_GLB="$FOREST_FINGERS" python -m unittest test_forest_stow
+```
+
+`forest_hand_fit.json` contains the cuff and donor transforms in centimetres
+relative to each wrist. The fit depends on both meshes' triangle order. The
+pass checks their identities, samples the two cut edges at common positions
+and reshapes the wrist up to the palm. Both halves of each join share
+positions, normals and skin weights. `wrist_atlas.py` puts the new patches
+into unused areas of the 4K base color, normal and roughness maps. A version
+of `jpegtran` with `-drop` support keeps the packed roughness map small.
+Otherwise the pass stores the decoded map as a larger lossless PNG.
+
+Each hand has two chains of three finger joints and a two-joint thumb.
+`forest_gestures.py` assigns finger poses by shared frame number and uses
+the animated grip for weapons. `WalkingStairs` and `Turning` skip several
+intermediate walk poses. Their `swing` entries give the starting frame and
+outward angle in degrees for the arc that clears the thigh. This affects
+only the space between captured frames.
+
+Check `ThrowingPurse` and `Paying` together. The same hand retrieves the
+pouch at the belt in both. The throw hands off to the game projectile.
+Payment shows one further frame of the falling pouch before the recipient
+takes over. The release test checks triangle intersections eight times per
+exported sample interval. Also inspect the grip and the open palm close up
+and compare all facings with the sprite colors, silhouettes and shadows.
+
+#### Sprite and world placement
+
 The empty `SpriteOrigin` node records the projection origin in world metres.
 Its parent `MapOrigin` changes in a single step when the actor changes map
 anchors at a ledge. For sprites subtract the world position of `SpriteOrigin`

@@ -93,6 +93,21 @@ def interpolate(values, path, native, times, loop):
     return curve
 
 
+def swing_clear(a, tracks, phase, interval, degrees):
+    """Bow the arm outward when a short stride skips the middle swing poses."""
+    root = world_matrices(a, tracks)[:, a.names["RightShoulder"], :3, :3]
+    middle = (phase > interval) & (phase < interval + 1)
+    if not middle.any() or not 0 < degrees < 5:
+        raise ValueError("Invalid right arm swing interval or angle")
+    # Rotate about the forward axis, expressed in the shoulder frame. The
+    # offset and its derivative vanish at both measured endpoints.
+    angles = -np.deg2rad(degrees) * np.sin(np.pi * (phase[middle] - interval)) ** 2
+    direction = unit(root[middle, 2])
+    turn = Rotation.from_rotvec(direction * angles[:, None])
+    arm = tracks["RightArm", "rotation"]
+    arm[middle] = (turn * Rotation.from_quat(arm[middle])).as_quat()
+
+
 def spine(a, tracks):
     w = world_matrices(a, tracks)[:, a.names["Spine"]]
     return w[:, :3, 3], transpose(unit(transpose(w[:, :3, :3])))
@@ -235,6 +250,8 @@ class Stowed:
                 # the entire wall between the two adjacent sprite keys.
                 poses += 100 * anchor[:-1]
             tr[key] = interpolate(poses, key[1], native, refined, loop)
+        if "swing" in fit:
+            swing_clear(self.actor, tr, phase, *fit["swing"])
         if hold is not None:
             ledge_contact.refine(
                 self.actor,
