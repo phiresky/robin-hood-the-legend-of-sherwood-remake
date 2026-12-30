@@ -5,7 +5,36 @@ from io import BytesIO
 import numpy as np
 import pygltflib as g
 from PIL import Image
+from scipy.sparse import csr_matrix
 from scipy.spatial.transform import Rotation as Rot
+
+
+def skin_rows(actor, vertices):
+    """Precompute the weighted positions for repeated projections of a fixed mesh."""
+    slots = actor.j[vertices].astype(int) * 4
+    columns = (slots[..., None] + np.arange(4)).ravel()
+    data = (actor.w[vertices, :, None] * actor.coords[vertices, None, :]).ravel()
+    rows = np.arange(len(vertices) + 1) * slots.shape[1] * 4
+    weights = csr_matrix(
+        (data, columns, rows), shape=(len(vertices), len(actor.ids) * 4)
+    )
+    weights.eliminate_zeros()
+    return weights
+
+
+def skin_batch(rows, matrices):
+    """Evaluate precomputed rows at several poses with inverse binds applied."""
+    columns = matrices[:, :, :3, :].transpose(1, 3, 0, 2).reshape(rows.shape[1], -1)
+    return (rows @ columns).reshape(rows.shape[0], len(matrices), 3).transpose(1, 0, 2)
+
+
+def skin_frames(actor, world, scale, rows=None):
+    """Stream full body positions for contact tests in bounded batches."""
+    if rows is None:
+        rows = skin_rows(actor, np.arange(len(actor.v)))
+    for start in range(0, len(world), 8):
+        palette = world[start : start + 8, actor.ids] @ actor.inv
+        yield from np.ascontiguousarray(skin_batch(rows, palette) * scale)
 
 
 class File:

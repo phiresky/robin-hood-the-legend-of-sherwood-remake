@@ -13,16 +13,19 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
-import foot_heading
 import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.spatial.transform import Rotation
+
+import foot_heading
 from batches import height, reference_height
 from carryfit import subset
 from cast_export import export, game_keys
 from guard_restore_playback import insert, midpoint, write_tracks
 from leg_posture import SIDES, degrees, ease, leg_tracks, orientation, transpose
 from repair_cast import append_track, save, validate
-from scipy.sparse import csr_matrix
-from scipy.spatial.transform import Rotation
+from skin import skin_batch as skin
+from skin import skin_rows
 from stock_playback import world_matrices
 
 
@@ -36,20 +39,6 @@ def resting(name):
         "TakingCrouched",
         "SearchingCrouched",
     }
-
-
-def skin_rows(a, vertices):
-    """Fold skin weights into homogeneous vertex positions for repeated projections."""
-    slots = a.j[vertices].astype(int) * 4
-    cols = (slots[..., None] + np.arange(4)).ravel()
-    data = (a.w[vertices, :, None] * a.coords[vertices, None, :]).ravel()
-    rows = np.arange(len(vertices) + 1) * slots.shape[1] * 4
-    return csr_matrix((data, cols, rows), shape=(len(vertices), len(a.ids) * 4))
-
-
-def skin(rows, matrices):
-    columns = matrices[:, :, :3, :].transpose(1, 3, 0, 2).reshape(rows.shape[1], -1)
-    return (rows @ columns).reshape(rows.shape[0], len(matrices), 3).transpose(1, 0, 2)
 
 
 class Leg(NamedTuple):

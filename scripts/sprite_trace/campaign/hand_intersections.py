@@ -1,4 +1,4 @@
-"""Detect intersections between the skinned hand surfaces at every animation key."""
+"""Test hand-to-hand and hand-to-body contacts on skinned animation frames."""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ from scipy.spatial import cKDTree
 from batches import height, reference_height
 from carryfit import subset
 from crossbow_recovery import _world
+from mesh_contacts import first_pair
 from repair_cast import tracks_for
 
 
@@ -51,25 +52,58 @@ def contacts(a, b):
     return int(np.sum(crosses(l, r) | crosses(r, l)))
 
 
+def hand_mask(a, side):
+    slots = [
+        i
+        for i, n in enumerate(a.ids)
+        if a.nodes[n].name == side + "Hand"
+        or (a.nodes[n].name or "").startswith(side + "Curl")
+    ]
+    return np.where(np.isin(a.j, slots), a.w, 0).sum(1) > 0.55
+
+
+class HandClearance:
+    """Find a crossing between a glove and another part of the same body.
+
+    Only use triangles inside the glove. Exclude the whole connected arm
+    on the other surface to avoid reporting the wrist seam as a collision.
+    """
+
+    def __init__(self, a, side):
+        if side not in ("Left", "Right"):
+            raise ValueError(f"Unknown hand side {side!r}")
+        hand = hand_mask(a, side)
+        joints = tuple(
+            side + name for name in ("Shoulder", "Arm", "ForeArm", "Hand", "Curl")
+        )
+        slots = [
+            i for i, n in enumerate(a.ids) if (a.nodes[n].name or "").startswith(joints)
+        ]
+        arm = np.where(np.isin(a.j, slots), a.w, 0).sum(1) > 0.45
+        glove = a.faces[hand[a.faces].all(1)]
+        self.indices = np.flatnonzero(~arm[a.faces].any(1))
+        if not len(glove) or not len(self.indices):
+            raise ValueError(f"Missing hand or body faces for {side}")
+        self.node = a.names[side + "Hand"]
+        self.vertices, faces = np.unique(glove, return_inverse=True)
+        self.glove = faces.reshape(-1, 3).astype(np.uint32)
+        self.body = a.faces[self.indices].astype(np.uint32)
+
+    def first(self, skin, world):
+        """Return the index of the crossed body face in the original mesh."""
+        basis = world[self.node, :3, :3]
+        lengths = np.linalg.norm(basis, axis=0)
+        if np.any(lengths < 1e-8):
+            raise ValueError("Degenerate hand frame")
+        pair = first_pair(
+            skin[self.vertices], self.glove, basis / lengths, skin, self.body
+        )
+        return None if pair is None else int(self.indices[pair[1]])
+
+
 def regions(a):
     # Include the boundaries of triangles that cross the wrist weights.
-    masks = [
-        np.where(
-            np.isin(
-                a.j,
-                [
-                    i
-                    for i, n in enumerate(a.ids)
-                    if a.nodes[n].name == s + "Hand"
-                    or (a.nodes[n].name or "").startswith(s + "Curl")
-                ],
-            ),
-            a.w,
-            0,
-        ).sum(1)
-        > 0.55
-        for s in ("Left", "Right")
-    ]
+    masks = [hand_mask(a, s) for s in ("Left", "Right")]
     use = np.unique(a.faces[(masks[0] | masks[1])[a.faces].any(1)])
     faces = [np.searchsorted(use, a.faces[m[a.faces].any(1)]) for m in masks]
     return use, faces

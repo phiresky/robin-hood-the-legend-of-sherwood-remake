@@ -12,14 +12,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+
 from batches import height, reference_height
 from carryfit import subset
 from cast_export import export, game_keys
 from forest_body import patch
 from forest_sling import quiver
 from leg_posture import leg_tracks, solve
-from repair_cast import append_track, save, validate
 from mesh_contacts import intersects
+from repair_cast import append_track, save, validate
+from skin import skin_frames
 from sling_clearance import prop
 from stock_playback import sample_tracks, world_matrices
 
@@ -93,19 +95,22 @@ def pose(actor, clip, px):
     return tracks
 
 
-def check(actor, m, px):
+def check(actor, m, px, skin=None):
     """Allow strap contacts only on the two flexible studs."""
-    skin = actor.skin(m) * px
+    if skin is None:
+        skin = actor.skin(m) * px
     q, faces = quiver(actor, m, px)
     fixed = faces[np.all((faces < 798) | (faces >= 866), axis=1)]
     axis = np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T
     staff = prop(actor, m, "Staff", px)
+    shaft = m[actor.names["Staff"], :3, :3]
     hits = []
-    if intersects(*staff, m[actor.names["Staff"], :3, :3], skin, actor.faces):
+    if intersects(*staff, shaft, skin, actor.faces):
         hits.append("staff/body")
     if intersects(q, fixed, axis, skin, actor.faces):
         hits.append("quiver/body")
-    if intersects(q, faces, axis, *staff):
+    # A thin box around the staff rejects nearly all quiver faces at once.
+    if intersects(*staff, shaft, q, faces):
         hits.append("quiver/staff")
     gap = max(np.linalg.norm(skin[vertex] - q[start + 3]) for start, vertex, _ in STUDS)
     return float(gap), hits
@@ -120,8 +125,8 @@ def verify(path, samples=12):
     t = sample_tracks(a, clip, tracks_for(a, clip), samples)
     w = world_matrices(a, t)
     gaps = []
-    for i, m in enumerate(w):
-        gap, hits = check(a, m, px)
+    for i, skin in enumerate(skin_frames(a, w, px)):
+        gap, hits = check(a, w[i], px, skin)
         if hits or gap > 0.0001:
             raise ValueError((i, gap, hits))
         gaps.append(gap)
