@@ -86,6 +86,76 @@ class StowTests(unittest.TestCase):
             fit.project([], spans, np.ones(3, bool), 0.81), np.zeros((3, 3))
         )
 
+    @patch.object(fit, "px", return_value=1.0)
+    def test_swept_head_clears_a_skinned_panel_before_the_weapon_is_hidden(self, _):
+        # A six-vertex head breaks the front plane by 0.3 pixels. The next
+        # key hides it, so the first interpolated span must still be checked.
+        head = np.vstack([np.eye(3), -np.eye(3)]) * 1.2 + [0, fit.HEAD, 0]
+        prim = SimpleNamespace(attributes=SimpleNamespace(POSITION=head))
+        panel = np.mgrid[-3:4, -15:1].reshape(2, -1).T
+        v = np.column_stack([panel, np.full(len(panel), 10)])
+        channel = SimpleNamespace(
+            sampler=0, target=SimpleNamespace(node=0, path="translation")
+        )
+        sampler = SimpleNamespace(
+            output=np.tile([0.0, 20.0, 0.0], (3, 1)), interpolation="LINEAR"
+        )
+        clip = SimpleNamespace(
+            name="test", extras={"loop": False}, channels=[channel], samplers=[sampler]
+        )
+        actor = SimpleNamespace(
+            a=SimpleNamespace(
+                scenes=[SimpleNamespace(nodes=[0, 1])],
+                meshes=[SimpleNamespace(primitives=[prim])],
+                animations=[clip],
+            ),
+            nodes=[
+                SimpleNamespace(
+                    name=name,
+                    scale=None,
+                    translation=None,
+                    rotation=None,
+                    children=[],
+                    mesh=0,
+                )
+                for name in ("Hips", "Mace")
+            ],
+            names={"Hips": 0, "Mace": 1},
+            get=lambda data: data,
+            transforms=lambda: np.tile(np.eye(4), (2, 1, 1)),
+            v=v,
+            coords=np.column_stack([v, np.ones(len(v))]),
+            inv=np.eye(4)[None],
+            ids=[0],
+            j=np.zeros((len(v), 1), int),
+            w=np.ones((len(v), 1)),
+        )
+        spans = {"test": slice(0, 2)}
+        active = np.array([True, False])
+        origin = np.tile([0.0, 17.0 - fit.HEAD, 10.9], (2, 1))
+        basis = np.tile(np.eye(3), (2, 1, 1))
+        skin = fit.weights(actor)
+
+        def contacts():
+            return fit.constraints(
+                actor,
+                spans,
+                active,
+                origin,
+                basis,
+                np.ones(len(v), bool),
+                skin,
+                2,
+                False,
+            )
+
+        rows = contacts()
+        self.assertEqual(set(rows[:, 2]), {0.0, 0.5})
+        self.assertTrue((rows[:, 0] == 0).all())
+        self.assertAlmostEqual(rows[:, 6].max(), 0.346)
+        origin += fit.project(rows, spans, active, 0.81)
+        self.assertLess(contacts()[:, 6].max(), 0.01)
+
     def test_belt_anchor_follows_the_actual_skin_weights(self):
         a = SimpleNamespace(
             ids=[1, 0],
