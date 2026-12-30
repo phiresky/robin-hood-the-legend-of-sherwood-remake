@@ -114,17 +114,24 @@ class AttachmentTests(unittest.TestCase):
     def test_pixel_fit_uses_world_points_without_moving_an_attached_item_twice(self):
         actor, tr, _ = fixture()
         world = _world(actor, tr, 2)
-        props = {"Mace": np.array([[0, 1, 1.0]]), "Staff": np.array([[1.0, 0, 0]])}
+        props = {
+            "Mace": np.array([[0, 1, 1.0]]),
+            "Staff": np.array([[1.0, 0, 0]]),
+            "Ring": np.array([[0.0, 0, 0]]),
+        }
         markers = np.zeros((2, len(MARKERS), 3))
         points, anchors, _, _, visible = _attachments(
             actor, world, tr, props, 1.0, markers
         )
         np.testing.assert_array_equal(visible["Mace"], [True, False])
+        np.testing.assert_array_equal(visible["Ring"], [True, False])
+        np.testing.assert_array_equal(points["Ring"], points["Mace"])
         np.testing.assert_allclose(points["Mace"][0, 0], [12, 2, 9])
         np.testing.assert_allclose(points["Staff"][0, 0], [4, 2, 2])
         moved = world.copy()
         moved[:, :, 0, 3] += 1.0
         _follow_roots(actor, tr, world, moved, anchors, visible)
+        self.assertNotIn(("Ring", "translation"), tr)
         np.testing.assert_allclose(tr["Mace", "translation"], [[1, 0, 0], [1, 0, 0]])
         np.testing.assert_allclose(
             tr["Staff", "translation"], [[3, 2, 2], [800, -900, 700]]

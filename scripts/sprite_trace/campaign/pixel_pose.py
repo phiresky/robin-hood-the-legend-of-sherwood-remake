@@ -109,11 +109,15 @@ def _attachments(actor, world, tr, props, px, pos):
     holds = np.zeros((n, 2), bool)
     dual = np.zeros(n, bool)
     visible = {}
+    roots = set(actor.a.scenes[0].nodes)
     for name, v in props.items():
-        key = name, "translation"
-        if key not in tr or name in ("StrawMat", "Discarded cape"):
+        node = actor.names[name]
+        # Fixed offsets such as a weapon's guard can still move with their parent.
+        if node in roots and (name, "translation") not in tr:
             continue
-        pose = world[:, actor.names[name]]
+        if name in ("StrawMat", "Discarded cape"):
+            continue
+        pose = world[:, node]
         axes = pose[:, :3, :3]
         shown = (np.linalg.norm(axes, axis=1) > 1e-6).all(1)
         if not shown.any():
