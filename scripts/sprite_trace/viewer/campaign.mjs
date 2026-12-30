@@ -1,3 +1,28 @@
+import profiles from "./fitted.json" with { type: "json" };
+
+// Decode straight to bytes instead of allocating one JS value per character
+// in the base64 payload of a large GLB.
+export function decodeBytes(data) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(data);
+  const raw = atob(data);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+export function spriteProfile(name) {
+  return Object.hasOwn(profiles, name) ? profiles[name] : null;
+}
+
+export function spriteHeight(extras, measured) {
+  if (!extras || !Object.hasOwn(extras, "spriteReferenceHeight"))
+    return measured;
+  const value = extras.spriteReferenceHeight;
+  if (!Number.isFinite(value) || value <= 0)
+    throw Error("Invalid sprite reference height.");
+  return value;
+}
+
 // The model can have extra samples for smooth playback. The reference sheets
 // and the sprite renderer use the native 25 Hz clock, including frame holds.
 export function spriteTimes(frames, samples) {

@@ -1,5 +1,7 @@
 //! Live single-facing counterpart of the campaign sprite baker.
 //! The caller writes geometry once, then updates only column-major joint matrices.
+mod fit;
+use fit::{Camera, Fit, Light, Shadow, rim_color};
 use std::cell::RefCell;
 
 const SIDE: usize = 256;
@@ -66,7 +68,7 @@ struct Vertex {
     uv: [f32; 2],
     color: V3,
     texture: usize,
-    shadow_y: f32,
+    shadow: [f32; 2],
 }
 
 fn project(
@@ -75,6 +77,7 @@ fn project(
     (s, c): (f32, f32),
     scale: f32,
     center: V3,
+    fit: &Fit,
 ) -> Vertex {
     let mut m = [0.; 16];
     for j in 0..4 {
@@ -98,29 +101,20 @@ fn project(
         [c * x + s * z, y, c * z - s * x]
     };
     let [x, y, z] = rotate(0);
-    // The game camera looks down 33 degrees. The shadow lands on the ground plane.
+    let Camera { st, ct, sx, sy, .. } = fit.camera;
+    let q = &fit.shadow;
+    let lift = (y / 32.).clamp(0., 1.);
     Vertex {
-        position: [MID + x, MID - CT * y + ST * z, ST * y + CT * z],
+        position: [MID + x + sx, MID - ct * y + st * z + sy, st * y + ct * z],
         normal: rotate(3),
         uv: [v[6], v[7]],
         color: [v[8], v[9], v[10]],
         texture: v[11] as usize,
-        shadow_y: MID + ST * (z + 0.065 * y),
+        shadow: [
+            MID + x + q.dx * y + lift * q.width * x + sx,
+            MID + st * (z + q.dz * y) + lift * (q.depth * st * z + 2. * q.offset) + sy,
+        ],
     }
-}
-
-fn shade([x, y, z]: V3, base: V3) -> V3 {
-    let len = (x * x + y * y + z * z + 1e-20).sqrt();
-    let (x, y, z) = (x / len, y / len, z / len);
-    let key = (-0.46 * x + 0.79 * y + 0.40 * z).max(0.);
-    let spec = (-0.26 * x + 0.72 * y + 0.64 * z).max(0.).powi(16);
-    let rim = (1. - z.abs()).powi(2) * (x + 0.4 * y - 0.6 * z).max(0.) * 45.505 * 0.42 + 44. * spec;
-    let light = [
-        0.31 + 0.1 * y + 1.12 * key,
-        0.29 + 0.1 * y + 1.05 * key,
-        0.28 + 0.1 * y + 0.9 * key,
-    ];
-    std::array::from_fn(|k| (base[k] * light[k] + rim).min(255.))
 }
 
 #[derive(Clone, Copy)]
@@ -130,19 +124,25 @@ struct Sample {
     shadow: bool,
 }
 
-fn raster<const SHADOW: bool>(tri: [Vertex; 3], maps: &[Vec<Texture>], samples: &mut [Sample]) {
+fn raster<const SHADOW: bool>(
+    tri: [Vertex; 3],
+    maps: &[Vec<Texture>],
+    samples: &mut [Sample],
+    fit: &Fit,
+) {
     let [a, b, c] = tri;
-    let [ay, by, cy] = tri.map(|v| if SHADOW { v.shadow_y } else { v.position[1] });
-    let [ax, bx, cx] = tri.map(|v| v.position[0]);
+    let [ay, by, cy] = tri.map(|v| if SHADOW { v.shadow[1] } else { v.position[1] });
+    let [ax, bx, cx] = tri.map(|v| if SHADOW { v.shadow[0] } else { v.position[0] });
     let (dx, dy, ex, ey) = (bx - ax, by - ay, cx - ax, cy - ay);
     let det = dx * ey - dy * ex;
     if det.abs() < 1e-8 {
         return;
     }
     let inv = det.recip();
+    let pad = if fit.camera.rotate { 0.25 } else { 0. };
     let bounds = |a: f32, b: f32, c: f32| {
-        let low = a.min(b).min(c).ceil().max(0.) as usize;
-        let high = (a.max(b).max(c).floor() + 1.).clamp(0., SS as f32) as usize;
+        let low = (a.min(b).min(c) - pad).ceil().max(0.) as usize;
+        let high = ((a.max(b).max(c) + pad).floor() + 1.).clamp(0., SS as f32) as usize;
         low..high
     };
     let cols = bounds(ax, bx, cx);
@@ -150,7 +150,7 @@ fn raster<const SHADOW: bool>(tri: [Vertex; 3], maps: &[Vec<Texture>], samples: 
     if cols.is_empty() || rows.is_empty() {
         return;
     }
-    let texture = if a.texture == 0 {
+    let texture = if a.texture == 0 || (SHADOW && fit.fitted) {
         None
     } else {
         let levels = &maps[a.texture - 1];
@@ -162,7 +162,9 @@ fn raster<const SHADOW: bool>(tri: [Vertex; 3], maps: &[Vec<Texture>], samples: 
             .max(size(dx * eu - ex * du, dx * ev - ex * dv))
             / (det * det);
         let level = (0.5 + 0.5 * footprint.log2()) as usize;
-        Some(&levels[level.min(levels.len() - 1).saturating_sub(1)])
+        let sharp = level.min(levels.len() - 1).saturating_sub(1);
+        let lod = (sharp as i32 + fit.camera.mip_bias).clamp(0, levels.len() as i32 - 1);
+        Some(&levels[lod as usize])
     };
     for row in rows {
         for col in cols.clone() {
@@ -170,7 +172,8 @@ fn raster<const SHADOW: bool>(tri: [Vertex; 3], maps: &[Vec<Texture>], samples: 
             if SHADOW && sample.shadow {
                 continue;
             }
-            let (px, py) = (col as f32 - ax, row as f32 - ay);
+            let (x, y) = fit.camera.sample(col, row);
+            let (px, py) = (x - ax, y - ay);
             let u = (px * ey - py * ex) * inv;
             let v = (py * dx - px * dy) * inv;
             if u < 0. || v < 0. || u + v > 1. {
@@ -194,7 +197,7 @@ fn raster<const SHADOW: bool>(tri: [Vertex; 3], maps: &[Vec<Texture>], samples: 
             sample.depth = depth;
             let normal = std::array::from_fn(|k| mix(a.normal[k], b.normal[k], c.normal[k]));
             let base = std::array::from_fn(|k| texel[k] * mix(a.color[k], b.color[k], c.color[k]));
-            sample.rgb = shade(normal, base);
+            sample.rgb = fit.light.shade(normal, base);
         }
     }
 }
@@ -210,17 +213,28 @@ struct Ledge {
 impl Ledge {
     // Intersect a camera ray with the landing. The platform extends away
     // from the actor along local +Z, starting at the marked depth.
-    fn clip(self, sample: &mut Sample, x: f32, y: f32) {
-        let z = self.sin * x + self.cos * (y + CT * self.height) / ST;
+    fn clip(self, sample: &mut Sample, x: f32, y: f32, camera: Camera) {
+        let Camera { st, ct, .. } = camera;
+        let z = self.sin * x + self.cos * (y + ct * self.height) / st;
         if z < self.depth {
             sample.shadow = false;
-        } else if self.cos > 0.001 && -CT * y + ST * sample.depth < self.height {
+        } else if self.cos > 0.001 && -ct * y + st * sample.depth < self.height {
             sample.depth = f32::NEG_INFINITY;
         }
     }
 }
 
-fn resolve(samples: &[Sample], contour: bool) -> Vec<Pixel> {
+fn neighbors(i: usize) -> [usize; 4] {
+    let c = i % SIDE;
+    [
+        i.wrapping_sub(SIDE),
+        i + SIDE,
+        if c == 0 { usize::MAX } else { i - 1 },
+        if c == SIDE - 1 { usize::MAX } else { i + 1 },
+    ]
+}
+
+fn resolve(samples: &[Sample], contour: bool, fit: &Fit) -> Vec<Pixel> {
     let mut pixels = vec![[0; 4]; SIDE * SIDE];
     for (i, p) in pixels.iter_mut().enumerate() {
         let j = (i / SIDE) * 2 * SS + (i % SIDE) * 2;
@@ -237,27 +251,37 @@ fn resolve(samples: &[Sample], contour: bool) -> Vec<Pixel> {
                 }
             }
         }
-        if n >= 2 {
+        if n >= fit.camera.coverage {
             for k in 0..3 {
                 p[k] = (sum[k] / n as f32).round() as u8;
             }
             p[3] = 255;
-        } else if shadow >= 2 || (contour && n != 0) {
+        } else if shadow >= fit.shadow.coverage || (contour && n != 0) {
             p[3] = 95;
         }
     }
-    // Sharpen opaque neighbors, darken exposed edges, then lift midtones.
+    // Keep shadow and transparent pixels out of the color pass.
     let mut result = pixels.clone();
     for (i, p) in pixels.iter().enumerate() {
+        if p[3] == 95 && !contour && fit.shadow.dilation != 0 {
+            for (direction, j) in neighbors(i).into_iter().enumerate() {
+                let bit = if direction < 2 { 2 } else { 1 };
+                if fit.shadow.dilation & bit != 0
+                    && let Some(pixel) = result.get_mut(j)
+                    && pixel[3] == 0
+                {
+                    pixel[3] = 95;
+                }
+            }
+        }
         if p[3] != 255 {
             continue;
         }
         let mut n = 0;
         let mut sum = [0i32; 3];
-        for j in [i.wrapping_sub(SIDE), i + SIDE, i.wrapping_sub(1), i + 1] {
+        for j in neighbors(i) {
             if let Some(q) = pixels.get(j)
                 && q[3] == 255
-                && (i % SIDE).abs_diff(j % SIDE) <= 1
             {
                 n += 1;
                 for k in 0..3 {
@@ -265,27 +289,37 @@ fn resolve(samples: &[Sample], contour: bool) -> Vec<Pixel> {
                 }
             }
         }
-        let edge = match n {
-            4 => 1.,
-            3 => 0.78,
-            _ => 0.64,
-        };
         for k in 0..3 {
-            let high = ((n * p[k] as i32 - sum[k]) as f32 * 0.21).clamp(-40., 40.);
-            let val = ((p[k] as f32 + high) * edge)
-                .round()
-                .clamp(if k == 0 { 1. } else { 0. }, 255.);
-            let lifted = (val + 0.36 * val * (1. - val / 255.)).round();
-            result[i][k] = if k == 1 && val == 251. {
-                251
-            } else if k == 1 && lifted == 251. {
-                250
-            } else if val < 255. {
-                lifted.min(254.) as u8
-            } else {
-                255
-            };
+            result[i][k] = fit.color(k, p[k], n as i32 * p[k] as i32 - sum[k], n);
         }
+    }
+    if let Some(coeff) = &fit.rim {
+        // The contour response measures the fully graded interior. Use
+        // the first buffer as the destination to avoid scan-order bias.
+        pixels.copy_from_slice(&result);
+        for (i, p) in result.iter().enumerate() {
+            if p[3] != 255 {
+                continue;
+            }
+            let adjacent = neighbors(i).map(|j| result.get(j).filter(|q| q[3] == 255));
+            let valid = adjacent.map(|q| u8::from(q.is_some()) as f32);
+            let n = valid.iter().sum::<f32>();
+            if n == 4. {
+                continue;
+            }
+            let dy = valid[1] - valid[0];
+            let dx = valid[3] - valid[2];
+            for k in 0..3 {
+                let gradient = adjacent
+                    .iter()
+                    .flatten()
+                    .map(|q| q[k] as f32 - p[k] as f32)
+                    .sum::<f32>()
+                    / n.max(1.);
+                pixels[i][k] = rim_color(&coeff[k], k, p[k], gradient, n, dy, dx);
+            }
+        }
+        return pixels;
     }
     result
 }
@@ -296,6 +330,7 @@ struct Model {
     triangles: Vec<[u32; 3]>,
     matrices: Vec<[f32; 16]>,
     textures: Vec<Vec<Texture>>,
+    fit: Fit,
     output: Vec<Pixel>,
 }
 thread_local! { static MODEL: RefCell<Model>=RefCell::default(); }
@@ -352,6 +387,59 @@ pub extern "C" fn mipmaps() {
     });
 }
 #[unsafe(no_mangle)]
+pub extern "C" fn camera(pitch: f32, x: f32, y: f32, rotated: u32, bias: i32, coverage: usize) {
+    MODEL.with_borrow_mut(|m| {
+        m.fit.camera = Camera::new(pitch, x, y, rotated != 0, bias, coverage);
+        m.fit.fitted = true;
+    });
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn lighting(
+    azimuth: f32,
+    elevation: f32,
+    fill: f32,
+    edge: f32,
+    calibrated: u32,
+    r: f32,
+    g: f32,
+    b: f32,
+) {
+    MODEL.with_borrow_mut(|m| {
+        let gain = (calibrated != 0).then_some([r, g, b]);
+        m.fit.light = Light::new(m.fit.camera, azimuth, elevation, fill, edge, gain);
+    });
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn shadow(
+    dx: f32,
+    dz: f32,
+    dilation: u32,
+    width: f32,
+    depth: f32,
+    offset: f32,
+    coverage: usize,
+) {
+    MODEL.with_borrow_mut(|m| {
+        m.fit.shadow = Shadow {
+            dx,
+            dz,
+            dilation,
+            width,
+            depth,
+            offset,
+            coverage,
+        };
+    });
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn color_table() -> *mut [u8; 3] {
+    MODEL.with_borrow_mut(|m| m.fit.table.insert(Box::new([[0; 3]; 256])).as_mut_ptr())
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn contour() -> *mut [f32; 6] {
+    MODEL.with_borrow_mut(|m| m.fit.rim.insert([[0.; 6]; 3]).as_mut_ptr())
+}
+#[unsafe(no_mangle)]
 pub extern "C" fn render(
     direction: i32,
     scale: f32,
@@ -374,6 +462,7 @@ pub extern "C" fn render(
                     (angle.0 as f32, angle.1 as f32),
                     scale * 2.,
                     [x, y, z],
+                    &m.fit,
                 )
             })
             .collect();
@@ -387,9 +476,9 @@ pub extern "C" fn render(
         ];
         for face in &m.triangles {
             let tri = face.map(|i| projected[i as usize]);
-            raster::<false>(tri, &m.textures, &mut samples);
+            raster::<false>(tri, &m.textures, &mut samples, &m.fit);
             if surface != 1 {
-                raster::<true>(tri, &m.textures, &mut samples);
+                raster::<true>(tri, &m.textures, &mut samples, &m.fit);
             }
         }
         if surface == 2 {
@@ -401,11 +490,13 @@ pub extern "C" fn render(
             };
             for (i, sample) in samples.iter_mut().enumerate() {
                 if sample.shadow || sample.depth.is_finite() {
-                    edge.clip(sample, (i % SS) as f32 - MID, (i / SS) as f32 - MID);
+                    let camera = m.fit.camera;
+                    let (u, v) = camera.sample(i % SS, i / SS);
+                    edge.clip(sample, u - MID - camera.sx, v - MID - camera.sy, camera);
                 }
             }
         }
-        m.output = resolve(&samples, surface != 0);
+        m.output = resolve(&samples, surface != 0, &m.fit);
         m.output.as_ptr()
     })
 }
@@ -424,12 +515,13 @@ mod tests {
         for i in [0, 5, 10, 15] {
             m[i] = 1.;
         }
-        let front = project(&v, &[m], (0., 1.), 10., [0.; 3]);
+        let fit = Fit::default();
+        let front = project(&v, &[m], (0., 1.), 10., [0.; 3], &fit);
         assert_eq!(front.position[0], MID + 10.);
-        assert!((front.shadow_y - MID - 0.544639 * 1.3).abs() < 0.0001);
-        let side = project(&v, &[m], (1., 0.), 10., [0.; 3]);
+        assert!((front.shadow[1] - MID - 0.544639 * 1.3).abs() < 0.0001);
+        let side = project(&v, &[m], (1., 0.), 10., [0.; 3], &fit);
         assert_eq!(side.position[0], MID);
-        assert!(side.shadow_y < MID);
+        assert!(side.shadow[1] < MID);
     }
 
     #[test]
@@ -447,13 +539,14 @@ mod tests {
         samples[3].shadow = true;
         samples[4].depth = 0.;
         samples[5].depth = 0.;
-        let pixels = resolve(&samples, false);
+        let fit = Fit::default();
+        let pixels = resolve(&samples, false, &fit);
         assert_eq!(pixels[0], [0; 4]);
         assert_eq!(pixels[1], [0, 0, 0, 95]);
         assert_eq!(pixels[2], [81, 81, 81, 255]);
         samples[0].depth = 1.;
-        assert_eq!(resolve(&samples, false)[0], [0; 4]);
-        assert_eq!(resolve(&samples, true)[0], [0, 0, 0, 95]);
+        assert_eq!(resolve(&samples, false, &fit)[0], [0; 4]);
+        assert_eq!(resolve(&samples, true, &fit)[0], [0, 0, 0, 95]);
     }
 
     #[test]
@@ -470,15 +563,15 @@ mod tests {
             cos: 1.,
         };
         let mut front = leg;
-        edge.clip(&mut front, 0., 4.);
+        edge.clip(&mut front, 0., 4., Camera::default());
         assert!(!front.depth.is_finite());
         assert!(front.shadow);
         let mut rear = leg;
-        Ledge { cos: -1., ..edge }.clip(&mut rear, 0., 4.);
+        Ledge { cos: -1., ..edge }.clip(&mut rear, 0., 4., Camera::default());
         assert_eq!(rear.depth, leg.depth);
         assert!(!rear.shadow);
         let mut above = Sample { depth: 20., ..leg };
-        edge.clip(&mut above, 0., 4.);
+        edge.clip(&mut above, 0., 4., Camera::default());
         assert_eq!(above.depth, 20.);
         let mut side = leg;
         Ledge {
@@ -486,9 +579,70 @@ mod tests {
             cos: 0.,
             ..edge
         }
-        .clip(&mut side, 2., 4.);
+        .clip(&mut side, 2., 4., Camera::default());
         assert_eq!(side.depth, leg.depth);
         assert!(side.shadow);
+    }
+
+    #[test]
+    fn coverage_and_dilation_use_separate_planes() {
+        let mut samples = vec![
+            Sample {
+                depth: f32::NEG_INFINITY,
+                rgb: [100.; 3],
+                shadow: false
+            };
+            SS * SS
+        ];
+        let j = 4 * SS + 4;
+        samples[j].shadow = true;
+        samples[j + 2].depth = 1.;
+        let mut profile = Fit::default();
+        profile.camera.coverage = 1;
+        profile.shadow.coverage = 1;
+        profile.shadow.dilation = 1;
+        let out = resolve(&samples, false, &profile);
+        let i = 2 * SIDE + 2;
+        assert_eq!(out[i - 1][3], 95);
+        assert_eq!(out[i][3], 95);
+        assert_eq!(out[i + 1][3], 255);
+        assert_eq!(out[i - 2][3], 0);
+        assert_eq!(out[i - SIDE][3], 0);
+        assert_eq!(resolve(&samples, true, &profile)[i - 1][3], 0);
+    }
+
+    #[test]
+    fn fitted_color_uses_the_bank_table_before_the_contour_response() {
+        let mut fit = Fit {
+            fitted: true,
+            ..Fit::default()
+        };
+        assert_eq!(fit.color(2, 60, 0, 4), 60);
+        let mut table = Box::new([[0; 3]; 256]);
+        table[60] = [230, 130, 206];
+        fit.table = Some(table);
+        assert_eq!(fit.color(1, 60, 0, 4), 130);
+        assert_eq!(rim_color(&[0.; 6], 0, 0, 0., 0., 0., 0.), 8);
+        assert_eq!(rim_color(&[0.; 6], 1, 130, 0., 0., 0., 0.), 130);
+        assert_eq!(rim_color(&[0.; 6], 2, 206, 0., 0., 0., 0.), 206);
+        let mut weights = [0.; 6];
+        weights[5] = 0.5;
+        assert!(rim_color(&weights, 1, 100, 0., 3., 0., 1.) > 100);
+        assert!(rim_color(&weights, 1, 100, 0., 3., 0., -1.) < 100);
+    }
+
+    #[test]
+    fn the_rotated_grid_is_centered_on_the_same_native_pixel() {
+        let cam = Camera::new(33.75, 0., 0., true, 1, 2);
+        let mut total = (0., 0.);
+        for i in 0..4 {
+            let (x, y) = cam.sample(i % 2, i / 2);
+            total.0 += x;
+            total.1 += y;
+        }
+        assert_eq!(total, (2., 2.));
+        assert_eq!(cam.sample(0, 0), (0.25, -0.25));
+        assert_eq!(cam.sample(1, 1), (0.75, 1.25));
     }
 
     #[test]

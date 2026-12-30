@@ -1,10 +1,9 @@
 import * as T from "three";
+import { decodeBytes, spriteHeight, spriteProfile } from "./campaign.mjs";
 
 // Embed the module so dropping the HTML into a browser works under file://.
 const { exports: wasm } = new WebAssembly.Instance(
-  new WebAssembly.Module(
-    Uint8Array.from(atob(SPRITE_WASM), (c) => c.charCodeAt(0)),
-  ),
+  new WebAssembly.Module(decodeBytes(SPRITE_WASM)),
 );
 const side = 256;
 const point = new T.Vector3(),
@@ -24,9 +23,33 @@ function uploadTexture(map) {
   new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
 }
 
+function uploadProfile(profile) {
+  wasm.camera(...profile.camera);
+  wasm.lighting(
+    ...profile.light,
+    +!!profile.gain,
+    ...(profile.gain ?? [1, 1, 1]),
+  );
+  wasm.shadow(...profile.shadow);
+  if (profile.table) {
+    const table = decodeBytes(profile.table);
+    if (table.length !== 768) throw Error("Invalid sprite lighting table.");
+    const ptr = wasm.color_table();
+    new Uint8Array(wasm.memory.buffer, ptr, table.length).set(table);
+  }
+  if (profile.rim) {
+    const weights = profile.rim.flat();
+    if (weights.length !== 18) throw Error("Invalid sprite edge correction.");
+    const ptr = wasm.contour();
+    new Float32Array(wasm.memory.buffer, ptr, weights.length).set(weights);
+  }
+}
+
 // Each vertex carries position, normal, UV, tint, texture index, four
 // joint indices and four weights. Rigid props have a single unit weight.
-export function makeSprite(root, campaign, bounds = new T.Box3()) {
+export function makeSprite(model, campaign, bounds, name) {
+  const root = model.scene;
+  const fit = campaign ? spriteProfile(name) : null;
   root.updateMatrixWorld(true);
   const meshes = [],
     maps = new Map(),
@@ -60,6 +83,7 @@ export function makeSprite(root, campaign, bounds = new T.Box3()) {
   if (!count || indices % 3)
     throw Error("Expected a triangle mesh in this GLB.");
   wasm.init(count, indices / 3, bindings.length);
+  if (fit) uploadProfile(fit);
   for (const map of maps.keys()) uploadTexture(map);
   wasm.mipmaps();
   const vertices = new Float32Array(
@@ -118,7 +142,10 @@ export function makeSprite(root, campaign, bounds = new T.Box3()) {
       );
     }
   }
-  const height = bounds.max.y - bounds.min.y;
+  const measured = bounds.max.y - bounds.min.y;
+  const height = campaign
+    ? spriteHeight(model.parser.json.asset.extras, measured)
+    : measured;
   if (!(height > 0)) throw Error("Mesh has no vertical extent.");
   const center = campaign ? new T.Vector3() : bounds.getCenter(new T.Vector3());
   const origin = markers.get("spriteOrigin"),

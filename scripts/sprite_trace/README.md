@@ -135,8 +135,24 @@ paused preserves the pose, standing scale and camera angle.
 The renderer targets rigid meshes and skeletal animation. It uses base
 colors, UVs and vertex colors with campaign lighting. Morph targets and
 special material effects can differ from the 3D panel. Campaign files use
-their embedded pose timing and filenames to pick the default height. Other
-clips are sampled at 25 frames per second.
+their embedded pose timing and filenames to pick the default height.
+A model's `spriteReferenceHeight` keeps a new hat or helmet from changing
+the scale of every frame. Other clips are sampled at 25 frames per second.
+
+The browser uses `viewer/fitted.json` for recognized campaign appearances.
+It selects the camera, light, shadow and color corrections for the active
+uniform. These apply only to the sprite panel and its PNG export. The
+3D panel shows the GLB with its own materials. For a renamed standalone
+GLB without named variants, restore the campaign filename to select its
+settings. Other GLBs use the default lighting.
+
+To update the settings after fitting a campaign snapshot, run the following
+from `output/cast` with the campaign scripts on `PYTHONPATH`, then rebuild
+the viewer. The settings file contains no model or sprite images.
+
+```sh
+python -m viewer_profile ../inverse ../phase2 ../../scripts/sprite_trace/viewer/fitted.json
+```
 
 For original sprites alongside the live output, build the campaign viewer.
 Pass `--refresh` to update its interface while reusing already packed assets.

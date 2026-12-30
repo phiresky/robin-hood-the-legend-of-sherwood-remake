@@ -1,6 +1,51 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { materials, spriteTimes } from "./campaign.mjs";
+import {
+  decodeBytes,
+  materials,
+  spriteHeight,
+  spriteProfile,
+  spriteTimes,
+} from "./campaign.mjs";
+import profiles from "./fitted.json" with { type: "json" };
+
+test("the viewer preserves binary bytes above 127 and embedded zeros", () => {
+  assert.deepEqual(decodeBytes("AGf+/wA="), Uint8Array.of(0, 103, 254, 255, 0));
+  assert.throws(() => decodeBytes("not*base64"));
+});
+
+test("headgear changes keep the reference scale", () => {
+  assert.equal(spriteHeight(undefined, 1.8), 1.8);
+  assert.equal(spriteHeight({}, 1.8), 1.8);
+  assert.equal(spriteHeight({ spriteReferenceHeight: 1.7 }, 1.8), 1.7);
+  for (const bad of [null, 0, "1.7", NaN, -1, Infinity])
+    assert.throws(() => spriteHeight({ spriteReferenceHeight: bad }, 1.8));
+});
+
+test("each appearance has a complete sprite profile", () => {
+  assert.equal(Object.keys(profiles).length, 83);
+  assert.equal(spriteProfile("Unknown"), null);
+  assert.equal(spriteProfile("toString"), null);
+  assert.notDeepEqual(
+    spriteProfile("Soldier B00"),
+    spriteProfile("Soldier B01"),
+  );
+  for (const p of Object.values(profiles)) {
+    assert.equal(p.camera.length, 6);
+    assert.equal(p.light.length, 4);
+    assert.equal(p.shadow.length, 7);
+    if (p.gain) assert.equal(p.gain.length, 3);
+    if (p.table) assert.equal(atob(p.table).length, 768);
+    if (p.rim)
+      assert.deepEqual(
+        p.rim.map((r) => r.length),
+        [6, 6, 6],
+      );
+    assert.ok([1, 2, 3].includes(p.camera[5]));
+    assert.ok([1, 2, 3, 4].includes(p.shadow[6]));
+    assert.ok([...p.camera, ...p.light, ...p.shadow].every(Number.isFinite));
+  }
+});
 
 test("sprite stepping skips interpolated samples and follows native holds", () => {
   const frames = [[0], [2], [1]];

@@ -1,5 +1,10 @@
 import { makeSprite } from "./live.js";
-import { materials, spriteTimes } from "./campaign.mjs";
+import {
+  decodeBytes,
+  materials,
+  spriteProfile,
+  spriteTimes,
+} from "./campaign.mjs";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 const $ = (id) => document.getElementById(id),
@@ -178,7 +183,8 @@ view.onwheel = (e) => {
 };
 $("match").onclick = () => {
   yaw = Math.round(yaw / 22.5) * 22.5;
-  pitch = 33;
+  const name = variants?.names[activeVariant] ?? nameNow;
+  pitch = (campaign && spriteProfile(name)?.camera[0]) || 33;
   zoom = 1;
   resize();
 };
@@ -303,7 +309,12 @@ async function selectVariant() {
     if (request !== variantRequest) return;
     apply();
     activeVariant = index;
-    sprite = makeSprite(g.scene, campaign, spriteBounds);
+    sprite = makeSprite(
+      g,
+      campaign,
+      spriteBounds,
+      variants.names[index] ?? nameNow,
+    );
     last = "";
     $("status").textContent = "";
   } catch (error) {
@@ -321,7 +332,7 @@ window.sprites = (name, key, data) => {
 };
 window.receive = async (name, data, faces) => {
   if (name !== who.value || g) return;
-  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
+  const bytes = decodeBytes(data),
     model = await new GLTFLoader().parseAsync(bytes.buffer, "");
   if (name !== who.value || g) return;
   display(name, model, faces, bytes);
@@ -339,7 +350,12 @@ function display(name, model, faces, bytes) {
   const template = heightName.replace(/\d\d$/, "03");
   px.value = HEIGHTS[heightName] ?? HEIGHTS[template] ?? 60;
   spriteBounds = new T.Box3();
-  sprite = makeSprite(model.scene, campaign, spriteBounds);
+  sprite = makeSprite(
+    model,
+    campaign,
+    spriteBounds,
+    variants?.names[activeVariant] ?? name,
+  );
   g = model;
   if (variants) {
     if (activeVariant < 0) variant.append(new Option("Default", "-1"));
@@ -482,13 +498,14 @@ function draw(now) {
   let dt = Math.min(0.1, (now - prev) / 1000);
   prev = now;
   if (!g) return;
-  if (playing) t = (t + dt * Number($("rate").value)) % times.at(-1);
+  const moving = playing && action && times.length > 2;
+  if (moving) t = (t + dt * Number($("rate").value)) % times.at(-1);
 
   frame = times.findIndex((v) => v > t) - 1;
   let d = (((8 - Math.round(yaw / 22.5)) % 16) + 16) % 16,
     token = d + ":" + frame;
   const changed = last !== token;
-  if (!changed && !needsFrame && (!playing || !action)) return;
+  if (!changed && !needsFrame && !moving) return;
   needsFrame = false;
   if (changed) $("facing").value = d;
   if (changed && sprite && !document.body.classList.contains("solo")) {
