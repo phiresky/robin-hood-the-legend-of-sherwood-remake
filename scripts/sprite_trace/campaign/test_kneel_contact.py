@@ -197,6 +197,64 @@ class KneelContact(unittest.TestCase):
         self.assertEqual(len(tr), 1)
         np.testing.assert_allclose(report["boot_min_px"], [2, 2])
 
+    def test_playback_repair_locks_game_poses_and_respects_step_tracks(self):
+        # Both endpoints have a flat, planted shoe. Interpolating the hip
+        # height and leg rotations independently sinks it about one pixel.
+        finish = 4 + 10 * np.cos(0.68) + 10 * np.cos(0.62)
+        for count in (2, 3, 5):
+            with self.subTest(count=count):
+                times = np.linspace(0.0, 0.12, count, dtype="f")
+                u = times / 0.12
+                game = np.array([0, count - 1])
+                tracks = {
+                    ("Hips", "translation"): np.column_stack(
+                        [u * 0, 24 + (finish - 24) * u, u * 0]
+                    ),
+                    ("LeftHand", "translation"): np.tile([15.0, 0.0, 0.0], (count, 1)),
+                }
+                tracks["LeftHand", "translation"][-1, 0] = 20.0
+                for part, angle in zip(
+                    ("UpLeg", "Leg", "Foot", "ToeBase"),
+                    (-0.68, 1.30, -0.62, 0.0),
+                    strict=True,
+                ):
+                    tracks["Left" + part, "rotation"] = (
+                        Rotation.from_euler("x", (u * angle)[:, None])
+                        .as_quat()
+                        .astype("f")
+                    )
+                interpolation = {
+                    key: "STEP" if key[0] == "LeftHand" else "LINEAR" for key in tracks
+                }
+                original = {key: value.copy() for key, value in tracks.items()}
+                limbs = {"Left": self.limb}
+                clock, result = kc.refine(
+                    self.a,
+                    self.bind,
+                    limbs,
+                    self.patches,
+                    tracks,
+                    1.0,
+                    interpolation,
+                    times,
+                    game,
+                )
+                self.assertEqual(len(clock), 5 if count == 2 else count)
+                np.testing.assert_array_equal(
+                    clock[np.searchsorted(clock, times)], times
+                )
+                for key, value in original.items():
+                    np.testing.assert_array_equal(tracks[key], value)
+                    np.testing.assert_array_equal(result[key][[0, -1]], value[game])
+                np.testing.assert_array_equal(
+                    result["LeftHand", "translation"][:-1, 0],
+                    np.full(len(clock) - 1, 15.0),
+                )
+                world = kc.world_matrices(self.a, result)
+                self.assertGreater(
+                    kc.contacts(self.a, world, limbs, 1.0)[:, 0, 0].min(), -0.4
+                )
+
     def test_filter_and_source_safety(self):
         for name in (
             "WaitingCrouched",

@@ -2,7 +2,8 @@
 
 Fit the boot and shin surfaces together in game pixels. Only rotations on the
 existing leg chains change. Solve once at the native poses, then apply those
-corrections to the existing playback samples. Independent hems need a cloth pass.
+corrections to the existing playback samples. Use --playback to repair interpolation dips too.
+Independent hems need a cloth pass.
 """
 
 import argparse
@@ -17,6 +18,7 @@ import numpy as np
 from batches import height, reference_height
 from carryfit import subset
 from cast_export import export, game_keys
+from guard_restore_playback import insert, midpoint, write_tracks
 from leg_posture import SIDES, degrees, ease, leg_tracks, orientation, transpose
 from repair_cast import append_track, save, validate
 from scipy.sparse import csr_matrix
@@ -271,22 +273,38 @@ def next_contacts(a, doc, active, px):
     return result
 
 
-def fit(bind, world, matrices, limb, patches, px, times, loop, rest, limits):
+def fit(
+    bind,
+    world,
+    matrices,
+    limb,
+    patches,
+    px,
+    times=None,
+    loop=False,
+    rest=False,
+    limits=(),
+    *,
+    motion=None,
+):
     segments, arms, y, points = levers(world, matrices, limb, px)
     joints = limb.joints[:3]
     pose = orientation(world[:, joints]) @ transpose(orientation(bind[joints]))
     count = len(world)
     start = lowest(y, limb.boot)
-    target = np.maximum(start, -0.19)
+    floor = -0.19 if motion is None else -0.26
+    target = np.maximum(start, floor)
     if rest:
         # Only pull a hovering foot to the ground during a stationary kneel.
         above = np.maximum(target[:, 0], 0)
         target[:, 0] -= above * (1 - ease((above - 2.9) / 1.2))
-    if np.max(abs(start - target)) < 0.32:
+    if np.max(abs(start - target)) < (0.32 if motion is None else 0.22):
         return None
 
     gap, normals, protect = clearance(patches, matrices, points, arms)
-    smooth, prior = temporal_prior(pose, times, loop, rest)
+    smooth, prior = (
+        temporal_prior(pose, times, loop, rest) if motion is None else motion
+    )
     upper = np.radians(np.maximum(angles(pose), [150, 59.7]))
     planted = (
         ease((-segments[:, 1, 1] - 2) / 4)
@@ -418,7 +436,124 @@ def solve(a, bind, limbs, patches, tracks, name, px, times, keys, loop, limits=N
     }
 
 
-def build(src, dst, only=None):
+def motion_prior(times, rows, points):
+    """Limit added acceleration and avoid a new knee snap between fixed poses."""
+    rate = np.clip(0.014 / np.diff(times), 0.45, 2)
+    diff = np.diff(np.eye(len(times)), axis=0) * rate[:, None]
+    speed = diff[:, rows]
+    accel = np.diff(speed, axis=0)
+    smooth = np.kron(
+        speed.T @ speed, np.diag(np.square([10, 14, 9, 10, 7, 10]))
+    ) + np.kron(accel.T @ accel, np.eye(6) * 120)
+    # First-order displacement of each downstream joint in response to a
+    # small tilt about the world X or Z axis through the preceding pivot.
+    segments = np.diff(points[rows], axis=1)
+    linear = np.cross(np.eye(3)[[0, 2]], segments[:, :, None, :])
+    derivative = np.einsum("ab,tbki->taibk", np.tri(3), linear).reshape(len(rows), 9, 6)
+    weight = np.repeat([2.8, 1.3, 1.1], 3)
+    jacobian = np.einsum("st,tkm,k->sktm", speed, derivative, weight).reshape(
+        -1, 6 * len(rows)
+    )
+    velocity = ((diff @ points[:, 1:].reshape(len(times), 9)) * weight).ravel()
+    return smooth + jacobian.T @ jacobian, jacobian.T @ velocity
+
+
+def refine(a, bind, limbs, patches, tracks, px, interpolation, times, game):
+    """Raise dipping soles between game poses, locking all native samples."""
+    game_times = times[game]
+
+    def midpoints(tr):
+        return {
+            k: midpoint(v, k[1] == "rotation", interpolation[k]) for k, v in tr.items()
+        }
+
+    def interleave(tr, mid, selected):
+        return {k: insert(v, mid[k], selected) for k, v in tr.items()}
+
+    def floor(tr):
+        return contacts(a, world_matrices(a, tr), limbs, px).min(axis=2)
+
+    # A heel can catch the ground well before mid-stride. Test both quarter
+    # points too. Ignore small dips next to an already low locked endpoint.
+    orig = floor(tracks)
+    middle = midpoints(tracks)
+    low = floor(middle)
+    check = interleave(tracks, middle, np.ones(len(low), dtype=bool))
+    quarter = floor(midpoints(check))
+    trough = np.minimum(low, np.minimum(quarter[::2], quarter[1::2]))
+    needs = (trough < -0.61) & (trough < np.minimum(orig[:-1], orig[1:]) - 0.10)
+    selected = needs.any(1) & (np.diff(times) > 0.012)
+
+    # A dense input may already contain the lowest sample between two game
+    # poses. Adjust those samples on their existing clock whenever possible.
+    active = orig < -0.61
+    active[game] = False
+    active[:-1] |= needs
+    if not active.any():
+        return times, tracks
+    interval = np.searchsorted(game_times, times, side="right") - 1
+    tr = tracks.copy()
+    if selected.any():
+        tr = interleave(tr, middle, selected)
+        times = insert(times, 0.5 * (times[:-1] + times[1:]), selected)
+        # One game tick is too short to fit three independent changes.
+        second = np.repeat(selected, 1 + selected) & (np.diff(times) > 0.026)
+        if second.any():
+            tr = interleave(tr, midpoints(tr), second)
+            times = insert(times, 0.5 * (times[:-1] + times[1:]), second)
+    free = ~np.isin(times, game_times)
+    spans = np.searchsorted(game_times, times, side="right") - 1
+    world = world_matrices(a, tr)
+    for i, limb in enumerate(limbs.values()):
+        rows = np.flatnonzero(free & np.isin(spans, interval[active[:, i]]))
+        if not len(rows):
+            continue
+        w = world[rows]
+        joints = limb.joints[:3]
+        matrices = (w[:, a.ids] @ a.inv) * px
+        prior = motion_prior(times, rows, world[:, limb.joints][:, :, :3, 3] * px)
+        values = fit(bind, w, matrices, limb, patches, px, motion=prior)
+        if values is None:
+            continue
+        pose = rotations(values) @ orientation(w[:, joints])
+        parent = orientation(w[:, a.names["Hips"]])
+        for j, bone in enumerate(joints):
+            key = a.nodes[bone].name, "rotation"
+            if key not in tr or interpolation[key] != "LINEAR":
+                raise ValueError(f"Unsupported interpolated leg {key[0]}")
+            target = Rotation.from_matrix(transpose(parent) @ pose[:, j]).as_quat()
+            values = tr[key].copy()
+            target[np.sum(target * values[rows], axis=1) < 0] *= -1
+            values[rows] = target
+            tr[key] = values
+            parent = pose[:, j]
+    return times, tr
+
+
+def write_playback(a, doc, data, clip, times, original, clock, tracks):
+    def references():
+        indices = [clip["samplers"][0]["input"]]
+        indices.extend(s["output"] for s in clip["samplers"])
+        return [doc["accessors"][i] for i in indices]
+
+    before = references()
+    count = write_tracks(a, doc, data, clip, times, original, clock, tracks)
+    # Keep explicit normalization flags and field order. Native repacking
+    # should deduplicate the same tracks with and without the added poses.
+    for source, dest in zip(before, references(), strict=True):
+        if source is dest:
+            continue
+        merged = source.copy()
+        for key in ("byteOffset", "min", "max"):
+            if key not in dest:
+                merged.pop(key, None)
+        merged.update(dest)
+        dest.clear()
+        dest.update(merged)
+    return count
+
+
+def build(src, dst, only=None, *, playback=False):
     if src.resolve() == dst.resolve() or (dst.exists() and dst.samefile(src)):
         raise ValueError("Keep the motion source intact")
     a, doc = subset(src, ())
@@ -471,10 +606,26 @@ def build(src, dst, only=None):
             neighbors if name == "WaitingCrouched" else None,
         )
         for key, values in tracks.items():
-            if values is original.get(key):
-                continue
-            values = validate(values, "rotation", len(times) - 1, loop)
-            append_track(doc, data, clip, (a.names[key[0]], "rotation"), values)
+            if values is not original.get(key):
+                tracks[key] = validate(values, "rotation", len(times) - 1, loop)
+                append_track(
+                    doc, data, clip, (a.names[key[0]], "rotation"), tracks[key]
+                )
+        if playback:
+            interpolation = {
+                (
+                    a.nodes[channel["target"]["node"]].name,
+                    channel["target"]["path"],
+                ): clip["samplers"][channel["sampler"]].get("interpolation", "LINEAR")
+                for channel in clip["channels"]
+            }
+            clock, refined = refine(
+                a, bind, limbs, patches, tracks, px, interpolation, times, keys
+            )
+            game_keys(clip["extras"], clock)
+            report[name]["playback_insertions"] = write_playback(
+                a, doc, data, clip, times, tracks, clock, refined
+            )
     with TemporaryDirectory(dir=dst.parent) as tmp:
         staged = Path(tmp) / dst.name
         save(staged, doc, data)
@@ -487,4 +638,9 @@ if __name__ == "__main__":
     parser.add_argument("src", type=Path)
     parser.add_argument("dst", type=Path)
     parser.add_argument("--only", action="append")
+    parser.add_argument(
+        "--playback",
+        action="store_true",
+        help="Correct interpolated contacts while retaining all game poses.",
+    )
     print(json.dumps(build(**vars(parser.parse_args()))))
