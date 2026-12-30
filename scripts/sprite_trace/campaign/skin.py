@@ -85,9 +85,13 @@ class Actor(File):
         self.faces = self.get(p.indices).reshape(-1, 3)
         m = a.materials[p.material]
         tex = a.textures[m.pbrMetallicRoughness.baseColorTexture.index]
-        self.pic = Image.open(
-            BytesIO(self.view(a.images[tex.source].bufferView))
-        ).convert("RGB")
+        self._pic_source = tex.source
+        self.pic = self._texture(self._pic_source)
+
+    def _texture(self, source):
+        image = self.a.images[source]
+        with Image.open(BytesIO(self.view(image.bufferView))) as im:
+            return im.convert("RGB")
 
     def skin(self, M):
         B = (M[self.ids] @ self.inv).astype("f")[:, :3]
@@ -105,7 +109,11 @@ class Actor(File):
                 images[pr.material] = source
         sources = list(dict.fromkeys(images.values()))
         if len(sources) == 1:
-            return self.pic, lambda pr: self.get(pr.attributes.TEXCOORD_0)
+            # A uniform variant can change after the actor was opened. Only
+            # reuse the default body image if its texture is still selected.
+            source = sources[0]
+            image = self.pic if source == self._pic_source else self._texture(source)
+            return image, lambda pr: self.get(pr.attributes.TEXCOORD_0)
         w, h = self.pic.size
         atlas = Image.new("RGB", (w * len(sources), h))
         for i, source in enumerate(sources):
