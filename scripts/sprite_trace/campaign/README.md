@@ -1059,6 +1059,29 @@ python "$tools/prop_normals.py" "$PROP_INPUT" "$PROP_OUTPUT"
 python -m unittest test_prop_normals
 ```
 
+#### Finish the articulated crossbow
+
+Run this on the shared, restored Crossbowman GLB after fitting the
+hands, strings, bolt and uniform variants. It includes the round rim
+pass. Keep the unmodified source to compare all six colors.
+
+```sh
+export STOCK_SURFACE_INPUT=../uniforms/Crossbowman.glb
+export STOCK_SURFACE_OUTPUT=../finished/Crossbowman.glb
+python "$tools/stock_surface.py" "$STOCK_SURFACE_INPUT" "$STOCK_SURFACE_OUTPUT"
+python -m unittest test_stock_surface
+```
+
+The atlas follows the beveled stock, rails, stirrup and eighteen bow
+segments. A fixed seed keeps the grain, bindings and rivets consistent
+across exports. The moving bolt and strings retain their materials.
+Each surface has a single color balance across every facing and tunic.
+Check the full-size grip and the front attachment in `WaitingUpright`
+and `AimingWithBow`. Then compare additional walking, reloading and
+shooting poses at sprite size. Check the original game anchor for
+each direction. The tests compare the triangle corners, uniform
+selection, original images, event data and every animation sampler.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

@@ -143,42 +143,52 @@ def append(doc, binary, src, data):
     return len(doc["accessors"]) - 1
 
 
+def apply_split(model, binary, name, part, result):
+    """Update all corner attributes together, keeping the index width."""
+    doc = model.doc
+    gather, normal, faces, _ = result
+    attrs = part["attributes"]
+    for key, index in attrs.items():
+        data = normal if key == "NORMAL" else model.get(index)[gather]
+        attrs[key] = append(doc, binary, index, data)
+    source = part["indices"]
+    dtype = model.get(source).dtype
+    if faces.max() >= np.iinfo(dtype).max:
+        raise ValueError(f"{name} needs a wider index type")
+    part["indices"] = append(doc, binary, source, faces.reshape(-1, 1).astype(dtype))
+
+
+def save(model, binary, dst):
+    """Repack referenced accessors before replacing the destination."""
+    model.data = memoryview(binary)
+    doc, data = pack(model)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=dst.parent) as tmp:
+        candidate = Path(tmp) / dst.name
+        write_glb(candidate, doc, data)
+        candidate.replace(dst)
+
+
 def build(src, dst=None):
     if dst is not None and (
         dst.resolve() == src.resolve() or (dst.exists() and dst.samefile(src))
     ):
         raise ValueError("Keep the input rig intact")
     model = Model(src)
-    doc = model.doc
     binary = None
     counts = {}
-    for name, part, (gather, normal, faces, count) in rigid(model):
+    for name, part, result in rigid(model):
+        count = result[-1]
         counts[name] = counts.get(name, 0) + count
         if dst is None:
             continue
         if binary is None:
             binary = bytearray(model.data)
-        attrs = part["attributes"]
-        for key, index in attrs.items():
-            data = normal if key == "NORMAL" else model.get(index)[gather]
-            attrs[key] = append(doc, binary, index, data)
-        source = part["indices"]
-        dtype = model.get(source).dtype
-        if faces.max() >= np.iinfo(dtype).max:
-            raise ValueError(f"{name} needs a wider index type")
-        part["indices"] = append(
-            doc, binary, source, faces.reshape(-1, 1).astype(dtype)
-        )
+        apply_split(model, binary, name, part, result)
     if dst is not None:
         if binary is None:
             raise ValueError("No matching equipment on this rig")
-        model.data = memoryview(binary)
-        doc, data = pack(model)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(dir=dst.parent) as tmp:
-            candidate = Path(tmp) / dst.name
-            write_glb(candidate, doc, data)
-            candidate.replace(dst)
+        save(model, binary, dst)
     return counts
 
 
