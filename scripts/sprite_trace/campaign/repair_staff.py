@@ -6,10 +6,11 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from batches import height
-from fidelity import embedded_frames, load
 from scipy import ndimage as ndi
 from scipy.spatial.transform import Rotation
+
+from batches import height
+from fidelity import embedded_frames, load
 
 
 def camera(direction):
@@ -77,7 +78,7 @@ def line_pixels(mask, origin, rng):
     )
 
 
-def shaft(views, length):
+def shaft(views, length, *, projection=P):
     """Intersect camera planes robustly, then locate the ends along their line."""
     found = []
     rng = np.random.default_rng(16)
@@ -87,7 +88,7 @@ def shaft(views, length):
         line = line_pixels(mask, origin, rng)
         if line is not None:
             n, offset, count, ends = line
-            found.append((d, n @ P[d], offset, count, ends))
+            found.append((d, n @ projection[d], offset, count, ends))
     if len(found) < 5:
         return None
     ds, normals, distances, weights, ends = map(np.array, zip(*found))
@@ -116,8 +117,8 @@ def shaft(views, length):
         )[0]
     if (err < 3).sum() < 5:
         return None
-    slopes = P[ds] @ u
-    t = ((ends - (P[ds] @ p)[:, None, :]) * slopes[:, None, :]).sum(2)
+    slopes = projection[ds] @ u
+    t = ((ends - (projection[ds] @ p)[:, None, :]) * slopes[:, None, :]).sum(2)
     t /= np.maximum((slopes**2).sum(1)[:, None], 0.01)
     good = (err < 3) & (np.linalg.norm(slopes, axis=1) > 0.6)
     if good.sum() < 4:
@@ -130,7 +131,7 @@ def shaft(views, length):
     segment = center + np.linspace(-0.46, 0.46, 31)[:, None] * (hi - lo) * u
     visible = []
     for d, (origin, mask) in enumerate(masks):
-        x, y = np.rint(segment @ P[d].T - origin).astype(int).T
+        x, y = np.rint(segment @ projection[d].T - origin).astype(int).T
         valid = (x >= 0) & (x < mask.shape[1]) & (y >= 0) & (y < mask.shape[0])
         visible.append(mask[y[valid], x[valid]].sum() / len(segment))
     if np.mean(visible) < 0.77:
