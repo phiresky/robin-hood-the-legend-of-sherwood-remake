@@ -973,6 +973,67 @@ orientation and string contact in chest space at quarter-tick intervals,
 using the same units as the upright bow pass. Check both cord segments
 against the sleeves, thighs and staff between keys.
 
+### Block with Robin's staff
+
+Start with the practice strike export. Run from `output/cast` with the
+same complete bank for the six frame durations and contact cue.
+
+```sh
+export FOREST_BEFORE_EXCHANGE="$FOREST_TARGET"
+export FOREST_EXCHANGE=../exchange/RobinHood.glb
+python "$tools/forest_exchange.py" "$FOREST_BEFORE_EXCHANGE" ../clean/RobinHood.glb "$FOREST_EXCHANGE"
+python -m unittest test_forest_exchange
+```
+
+In the viewer try
+`?bank=RobinHood&clip=ParryingLowLeftSmalltalk&direction=3&frame=3`.
+Turn to direction 12 for a side view of the forward hand and the
+bottom end of the staff. Check the string behind the thigh on the way
+back to guard.
+
+The four parries share the grip at the start of `WaitingSword`. The
+game turns Robin towards his opponent. Keep the action in that local
+frame. Ticks 7 and 10 show the same block, with the event on the second
+copy. Both low parries revisit the tick 5 pose at tick 12. The two
+standing parries have distinct return poses. The closing key at tick
+14 meets the waiting pose, including the twist of the leg joints.
+
+Run the grip trace independently of the model to see where each hand
+slides. It reads `work/roster.json` and the sixteen embedded views in
+`CastViewer/assets` from the cast directory.
+
+```sh
+export CAST_STAFF_SOURCE="$PWD"
+python "$tools/staff_grip_trace.py" RobinHood ParryingLeftSmalltalk StrikingRightSmalltalk
+python "$tools/staff_grip_trace.py" LittleJohn StrikingLowLeftSmalltalk --length 81
+python -m unittest test_staff_grip_trace
+```
+
+The CSV gives the center in game pixels relative to the frame anchor
+and a unit shaft axis pointing toward the grip farther from the center.
+The signed positions `near` and `far` locate the two peaks along that
+axis. The signs can flip if the hands exchange roles. Use `gap` to
+compare spacing across poses. The two scores measure width and warm
+colors beside the wood across views. Review rows with missing or
+ambiguous peaks against enlarged sprites before choosing controls.
+
+On Robin's short blocks, the right palm stays near the center. The
+left slides out from about 18 pixels to 26 on the high blocks and 21
+on the low blocks. Keep both palms closed on the moving shaft.
+
+The rows in `forest_exchange.json` follow the practice strike units.
+The first four controls cover the opening and three distinct poses.
+A fifth control supplies a separate return where needed. A short
+`bow` table follows these same poses. For moves that bring the
+string close to a leg or sleeve, use 57 quarter-tick controls for
+the bow and string. Keep the handle on the back as Robin bends.
+
+The tests compare both ends of the staff with lines reconstructed
+from the sixteen facings. They also sample the exported tracks between
+keys for hand contact, equipment clearance and boot placement. Check
+the enlarged silhouettes separately, especially the depth of the
+crouch. A correctly aligned staff can hide a misplaced elbow or knee.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

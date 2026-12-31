@@ -10,14 +10,77 @@ from scipy.spatial.transform import Rotation
 
 from forest_flight import center_of_mass
 from forest_grasp import project
-from forest_pack import BOW
+from forest_pack import BOW, attach
 from forest_stance import Leg, knee_direction
 from guard_restore_ik import apply, arm, corrections, transpose
+from john_combat import blend
 from john_gait import JOINTS, SIDES, rotations
 from leg_posture import orientation
 from skin import skin_batch, skin_rows
 from sprite_origin import NAME as ORIGIN
 from stock_playback import world_matrices
+
+MOVEMENT = np.array([0, 2, 5, 7, 10, 12, 14])
+STEPS = 12
+
+
+def checked(data, shape):
+    values = np.asarray(data, dtype=float)
+    if values.shape != shape or not np.isfinite(values).all():
+        raise ValueError(f"Expected finite staff controls of shape {shape}")
+    return values
+
+
+def swing(data, ticks, staff, angles):
+    """Adjust the arc between native poses, preserving every measured key."""
+    time, pole, left, right = zip(*data, strict=True)
+    time = checked(time, (len(time),))
+    if time[0] != 0 or time[-1] != MOVEMENT[-1] or np.any(np.diff(time) <= 0):
+        raise ValueError("The swing controls must span the moving interval")
+
+    def offset(values, width):
+        spline = CubicSpline(
+            time, checked(values, (len(time), width)), bc_type="clamped"
+        )
+        # Solving both hands can leave sub-hundredth-degree corrections
+        # at the native arm knots. The measured shaft stays fixed.
+        tolerance = 1e-5 if width == 6 else 0.01
+        if np.max(np.abs(spline(MOVEMENT))) > tolerance:
+            raise ValueError("The swing changes a measured pose")
+        return spline(ticks)
+
+    staff += offset(pole, 6)
+    for side, offsets in zip(SIDES, (left, right), strict=True):
+        delta = offset(offsets, 12)
+        for j, part in enumerate(("Shoulder", "Arm", "ForeArm", "Hand")):
+            angles[side + part] += delta[:, j * 3 : j * 3 + 3]
+
+
+def channel(values, order, ticks, *size):
+    rows = checked(values, (max(order) + 1, *size))
+    sample = blend(MOVEMENT, rows[order], 0.116, ticks)
+    # Evaluating the last cubic at its right edge can turn a flat heel
+    # into a small negative angle outside the sole calibration.
+    sample[ticks == MOVEMENT[-1]] = rows[order[-1]]
+    return sample
+
+
+def curves(data, order, ticks):
+    def curve(values, *size):
+        return channel(values, order, ticks, *size)
+
+    angles = {name: curve(data["joints"][name], 3) for name in ("Hips", *JOINTS)}
+    staff = curve(data["staff"], 6)
+    if "swing" in data:
+        swing(data["swing"], ticks, staff, angles)
+    return (
+        curve(data["origin"], 3),
+        curve(data["hips"], 3),
+        staff,
+        angles,
+        curve(data["knees"], 2),
+        curve(data["heel"]),
+    )
 
 
 def repeat(first, count):
@@ -79,6 +142,10 @@ class Stance:
     """Hold the leading foot flat and roll the rear boot on its skinned sole."""
 
     def __init__(self, actor, first, px):
+        if not 34.44 < px < 34.47 or any(
+            (s + "Curl1", "rotation") not in first for s in SIDES
+        ):
+            raise ValueError("Use the articulated forest model with the staff guard")
         self.actor = actor
         self.first = first
         self.px = px
@@ -86,12 +153,19 @@ class Stance:
         self.guard = world_matrices(actor, repeat(first, 1))
         self.foot = {}
         self.ankle = {}
+        self.sole = {}
+        dominant = np.asarray(actor.ids)[
+            actor.j[np.arange(len(actor.v)), np.argmax(actor.w, axis=1)]
+        ]
         for side in SIDES:
             node = actor.names[side + "Foot"]
             self.foot[side] = (
                 orientation(self.guard[0, node]) @ orientation(self.bind[node]).T
             )
             self.ankle[side] = self.guard[0, node, :3, 3] * px
+            toe = actor.names[side + "ToeBase"]
+            vertices = np.flatnonzero(np.isin(dominant, [node, toe]))
+            self.sole[side] = skin_rows(actor, vertices)
         self.roll = self.calibrate()
 
     def rear(self, tr, world, ankle, pitch, pole):
@@ -119,9 +193,7 @@ class Stance:
         hip, knee, foot = self.guard[0, ids, :3, 3]
         pole = knee - foot - (hip - foot) * ((knee[1] - foot[1]) / (hip[1] - foot[1]))
         pole = np.tile(pole, (len(pitch), 1))
-        dominant = np.asarray(a.ids)[a.j[np.arange(len(a.v)), np.argmax(a.w, axis=1)]]
-        vertices = np.flatnonzero(np.isin(dominant, [ids[-1], a.names["LeftToeBase"]]))
-        rows = skin_rows(a, vertices)
+        rows = self.sole["Left"]
         world = world_matrices(a, tr)
         for _ in range(4):
             self.rear(tr, world, ankle, pitch, pole)
@@ -139,25 +211,63 @@ class Stance:
             ankle[:, 1] -= height
         return CubicSpline(pitch, ankle, extrapolate=False)
 
-    def plant(self, tr, world, knees, pitch):
+    def plant(self, tr, world, knees, pitch, shift):
         if not np.all((0 <= pitch) & (pitch <= 47)):
             raise ValueError("Rear heel angle is outside the calibrated range")
-        self.rear(tr, world, self.roll(pitch), pitch, knee_direction(knees[:, 0]))
+        left = self.roll(pitch)
+        right = np.tile(self.ankle["Right"], (len(pitch), 1))
+        left[:, 1] += shift["Left"]
+        right[:, 1] += shift["Right"]
+        self.rear(tr, world, left, pitch, knee_direction(knees[:, 0]))
         leg = Leg(self.actor, self.bind, world, self.px, "Right")
-        leg.place(
-            tr, self.ankle["Right"], self.foot["Right"], knee_direction(knees[:, 1])
-        )
+        leg.place(tr, right, self.foot["Right"], knee_direction(knees[:, 1]))
 
-    def balance(self, tr, knees, pitch, route):
+    def balance(self, tr, knees, pitch, route, *, settle=False):
         """Translate the loose roots together and replant after each correction."""
+        shift = {side: np.zeros(len(pitch)) for side in SIDES}
         for _ in range(11):
-            self.plant(tr, world_matrices(self.actor, tr), knees, pitch)
+            self.plant(tr, world_matrices(self.actor, tr), knees, pitch, shift)
             world = world_matrices(self.actor, tr)
             residual = route - center_of_mass(self.actor, world) * self.px
-            if np.max(np.abs(residual)) < 1e-6:
+            gap = 0.0
+            if settle:
+                # The shin influences some heel vertices. Even at fixed ankle
+                # height a deep block can move the sole through the floor.
+                pose = world[:, self.actor.ids] @ self.actor.inv
+                for side in SIDES:
+                    vertices = skin_batch(self.sole[side], pose)
+                    height = vertices[:, :, 1].min(1) * self.px
+                    shift[side] -= height
+                    gap = max(gap, np.max(np.abs(height)))
+            if max(np.max(np.abs(residual)), gap) < 1e-6:
                 return
             # The legs take part of each shift back as the feet replant.
             delta = residual * (1.155 / self.px)
             for name in ("Hips", ORIGIN, "Staff", *BOW):
                 tr[name, "translation"] += delta * (100 if name == "Hips" else 1)
         raise ValueError("Cannot balance the staff action with both boots planted")
+
+    def motion(self, data, order, ticks, *, phase=None, settle=False):
+        """Keep the bow on the torso and the body over its planted boots."""
+        if phase is None:
+            phase = ticks
+        actor, first, px = self.actor, self.first, self.px
+        origin, hip, staff, angles, knees, pitch = curves(data, order, phase)
+        tr = upper(actor, first, px, origin, hip, staff, angles)
+        grip = channel(data["grip"], order, phase, 2)
+        lock(actor, self.guard, tr, px, grip)
+        # Ordinary blocks carry the bow with the torso. Deeper turns
+        # can require a separate cord path between the measured poses.
+        if len(data["bow"]) == max(order) + 1:
+            bow = channel(data["bow"], order, phase, 9)
+        else:
+            bow = CubicSpline(
+                np.arange(57) / 4, checked(data["bow"], (57, 9)), bc_type="clamped"
+            )(ticks)
+        spine = world_matrices(actor, tr)[:, actor.names["Spine"]]
+        attach(tr, spine, px, first["Bow", "scale"][0], bow)
+        route = CubicSpline(
+            np.arange(15), checked(data["mass"], (15, 3)), bc_type="clamped"
+        )(ticks)
+        self.balance(tr, knees, pitch, route, settle=settle)
+        return tr
