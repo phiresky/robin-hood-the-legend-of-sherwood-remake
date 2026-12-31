@@ -504,6 +504,49 @@ where both sprites have body pixels and check the masks separately. A color
 change must preserve the rendered body and shadow masks exactly. Review the
 full-size model at the same pose and zoom before publishing the new gallery.
 
+#### Fit the bow harness
+
+Run this pass once on the smooth preview. Use `$FOREST_STRIDE` for the
+input if you skipped the sprite palette. Keep the two GLBs for comparison.
+
+```sh
+export FOREST_HARNESS=../harness/RobinHood.glb
+python "$tools/forest_harness.py" "$FOREST_PALETTE" "$FOREST_HARNESS"
+python -m unittest test_forest_harness
+(
+  for stage in TRANSFER DRAW LOOSE WITHDRAW COLLAPSE
+  do
+    export "FOREST_$stage=$FOREST_HARNESS" "FOREST_${stage}_DENSE=1"
+  done
+  FOREST_FINGERS="$FOREST_PALETTE" python -m unittest test_forest_transfer \
+    test_forest_draw test_forest_loose test_forest_withdraw test_forest_collapse
+)
+```
+
+The last command uses the input preview as the clock reference. The pass
+refits thirteen existing clips. It redistributes opposing turns around the
+spine while retaining the position and orientation of the upper chest.
+Check the belt, diagonal strap and shoulder from the back at pose 2 of
+`TransitionEquipBow` and pose 7 of `ExtractingArrowBow`. During extraction
+the arrow follows a point on the moving sleeve until the hand closes.
+During release the nock travels in a straight line in world space.
+
+The seven forward paths in `forest_harness.json` share poses with the
+reverse and stationary clips. There are 48 samples per pose interval.
+The `motion` rows give a translation followed by a rotation vector in
+radians for the staff, then the same pair for the quiver mount. Both
+use their parent's axes. Staff translations are in metres and mount
+translations are in centimetres. Rows are 12 samples apart, or six
+during arrow extraction. The shaft follows `staffSamples` on the clip's
+actual clock. Keep all game poses when changing those samples.
+
+The `reach` pairs record sample number and shoulder travel in game pixels.
+Each `elbow` row gives the start, peak, end and a local rotation vector.
+The `offsets` rows adjust the projection in three axes, in game pixels,
+once per pose. Compare all 16 directions after a change. Check the joined
+poses in the viewer as well. Loading, aiming and starting a level shot
+should produce identical sprites at their shared pose.
+
 Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.
