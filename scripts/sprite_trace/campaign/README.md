@@ -504,6 +504,23 @@ where both sprites have body pixels and check the masks separately. A color
 change must preserve the rendered body and shadow masks exactly. Review the
 full-size model at the same pose and zoom before publishing the new gallery.
 
+Little John has a separate palette for the articulated model. Use the
+same bank before and after the color pass to isolate its effect.
+
+```sh
+export JOHN_BODY=../clean/models/LittleJohn.glb
+export JOHN_PALETTE=../palette/LittleJohn.glb
+mkdir -p "$(dirname "$JOHN_PALETTE")"
+python "$tools/john_palette.py" "$JOHN_BODY" "$JOHN_PALETTE"
+python -m unittest test_forest_palette
+```
+
+The pass shades the leather cape, sleeves, tunic, belt, hands, hose,
+boots and staff. It leaves John's head and neck alone. Check the back of
+the cape in `WaitingUpright` and the boot cuffs as the legs cross in
+`WalkingCarryingOnShoulders`. Include combat and crouching in the review
+to catch color changes that only work in the standing pose.
+
 #### Fit the bow harness
 
 Run this pass once on the smooth preview. Use `$FOREST_STRIDE` for the

@@ -72,16 +72,23 @@ def palette(parts, xyz, rgb):
     return gain
 
 
-def costume(actor):
-    if actor.v.shape != (34284, 3) or "Quiver clasp" not in actor.names:
-        raise ValueError("Expected the articulated Robin preview")
+def samples(actor, bank):
+    """Classify clothing once, using the unposed body and its own UV map."""
     slot = actor.j[np.arange(len(actor.j)), actor.w.argmax(axis=1)]
-    unique, index = np.unique(slot, return_inverse=True)
-    parts = np.array([garment(actor.nodes[actor.ids[i]].name) for i in unique])
-    xyz = actor.skin(actor.transforms()) * prop_scale(actor, "RobinHood")
+    names = np.array([actor.nodes[i].name for i in actor.ids])
+    xyz = actor.skin(actor.transforms()) * prop_scale(actor, bank)
     image = np.asarray(actor.pic)
     u, v = (actor.uv * actor.pic.size).astype(int).T
     rgb = image[v % image.shape[0], u % image.shape[1]].astype(float)
+    return names[slot], xyz, rgb
+
+
+def costume(actor):
+    if actor.v.shape != (34284, 3) or "Quiver clasp" not in actor.names:
+        raise ValueError("Expected the articulated Robin preview")
+    names, xyz, rgb = samples(actor, "RobinHood")
+    unique, index = np.unique(names, return_inverse=True)
+    parts = np.array([garment(name) for name in unique])
     return palette(parts[index], xyz, rgb)
 
 
@@ -117,23 +124,27 @@ def append(doc, binary, primitive, gain):
     binary.extend(data.tobytes())
 
 
-def build(src, dst):
+def paint(src, dst, clothing, equipment):
     if src.resolve() == dst.resolve() or (dst.exists() and dst.samefile(src)):
         raise ValueError("Keep the full-size input intact")
     actor, doc = subset(src, ())
     binary = bytearray(actor.data)
-    append(doc, binary, doc["meshes"][0]["primitives"][0], costume(actor))
-    pending = dict(EQUIPMENT)
+    append(doc, binary, doc["meshes"][0]["primitives"][0], clothing(actor))
+    pending = dict(equipment)
     for mesh in doc["meshes"]:
         for primitive in mesh["primitives"]:
             name = doc["materials"][primitive["material"]].get("name")
-            if name in EQUIPMENT:
+            if name in equipment:
                 if name not in pending:
                     raise ValueError(f"Ambiguous material {name!r}")
                 append(doc, binary, primitive, pending.pop(name))
     if pending:
-        raise ValueError(f"Missing Robin equipment {sorted(pending)}")
+        raise ValueError(f"Missing equipment {sorted(pending)}")
     save(dst, doc, binary)
+
+
+def build(src, dst):
+    paint(src, dst, costume, EQUIPMENT)
 
 
 if __name__ == "__main__":
