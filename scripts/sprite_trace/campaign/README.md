@@ -483,6 +483,27 @@ viewer subtracts that marker before converting the joint transforms to
 single precision. Compare frame 2 of `WalkingSword` with frame 3 of
 `WalkingBackwardsSword` at the same facing, using zero-based indices.
 
+Apply the optional costume palette once to the finished preview.
+
+```sh
+export FOREST_PALETTE=../palette/RobinHood.glb
+python "$tools/forest_palette.py" "$FOREST_STRIDE" "$FOREST_PALETTE"
+python -m unittest test_forest_palette test_fastbake
+```
+
+The sprite renderer reads `_SPRITE_TINT` on the body, staff, bow and
+quiver. Each vertex receives four unsigned bytes. Divide RGB by 128 and
+multiply the display-space texel or vertex color before lighting. The fourth
+byte must be 255. Missing attributes give a unit multiplier. The browser
+applies this only to the live sprite. Ordinary 3D views use the original
+materials and vertex colors. The GLB comparison test checks every existing
+buffer byte, animation and material against the input.
+
+Check matched frames at all 16 facings. Compare the foreground colors only
+where both sprites have body pixels and check the masks separately. A color
+change must preserve the rendered body and shadow masks exactly. Review the
+full-size model at the same pose and zoom before publishing the new gallery.
+
 Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.
