@@ -1154,6 +1154,28 @@ python "$tools/prop_normals.py" "$PROP_INPUT" "$PROP_OUTPUT"
 python -m unittest test_prop_normals
 ```
 
+#### Restore Soldier A's uniform colors
+
+Use the shared six-uniform GLB with the restored body and fitted
+shield. The red uniform supplies a mask for the white fabric and
+the painted lion. Keep that uniform intact. Check directions 0, 4,
+8 and 11 of `WaitingUpright` in the sprites before painting.
+
+```sh
+export SHIELD_SOURCE="../uniforms/Soldier A.glb"
+export SHIELD_LIVERY="../livery/Soldier A.glb"
+python "$tools/shield_livery.py" "$SHIELD_SOURCE" "$SHIELD_LIVERY"
+python -m unittest test_shield_livery
+```
+
+In the full-size view, 00 through 03 retain the white bands. Check
+the flat black coat and muted silver lion on 04, then the green coat,
+blue lining and warmer metal on 05. Inspect the hem above both knees.
+The lining and thigh plates occupy the same range of heights, so
+the dye follows their separate UV islands. Only the two coat maps
+and the black shield map change. The tests compare the remaining
+buffer views byte for byte, including geometry and all clip samples.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the
