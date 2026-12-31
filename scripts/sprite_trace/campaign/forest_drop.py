@@ -105,7 +105,7 @@ def trajectory(ticks, px):
 
 def curve(data):
     ticks = np.arange(4 * END + 1) / 4
-    y = fall.rows(data, len(ticks), released=True)
+    y = fall.rows(data, len(ticks), external_staff=True)
     start = (y[1] - y[0]) * 4
     start[-2:] = 0
     return CubicSpline(

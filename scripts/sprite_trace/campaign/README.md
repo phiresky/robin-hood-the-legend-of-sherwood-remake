@@ -1368,6 +1368,25 @@ playback test compares the full staff with the measured center and axis.
 It also measures the height of the bow, both strings and the quiver
 against the ground while the actor is on his back.
 
+For the armed backward fall, keep the center of the staff in Robin's
+right palm. The game calls these three actions "Sword" even though forest
+Robin carries a quarterstaff. The exporter derives the staff rotation from
+the wrist after grounding each pose. The bent-knee unconscious pose shares
+the final fall sample exactly. The straight-legged rest has its own grip
+and body controls.
+
+```sh
+export FOREST_BEFORE_KNOCKBACK="$FOREST_BACK"
+export FOREST_KNOCKBACK=../knockback/RobinHood.glb
+python "$tools/forest_knockback.py" "$FOREST_BEFORE_KNOCKBACK" ../clean/RobinHood.glb "$FOREST_KNOCKBACK"
+python -m unittest test_forest_knockback
+python "$tools/staff_tip_trace.py" "$FOREST_KNOCKBACK" FallingBackSword BeingUnconsciousSword BeingDeadFallenBackSword
+```
+
+In the last pose the staff crosses the chest and right thigh in projection.
+Check the side view as well as the tip measurements. The hand must stay
+closed around the wood and the quiver must clear the hip at all times.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

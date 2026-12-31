@@ -72,7 +72,7 @@ def controls():
     return json.loads(Path(__file__).with_suffix(".json").read_bytes())
 
 
-def rows(data, n, *, released=False):
+def rows(data, n, *, external_staff=False):
     """Translations in pixels, local joint and staff rotations in degrees.
 
     Bow center, rotation vector in radians and string contact use the same
@@ -81,6 +81,8 @@ def rows(data, n, *, released=False):
     """
     if set(data["joints"]) != set(BONES):
         raise ValueError("Missing or unknown fall joint")
+    if external_staff and "staff" in data:
+        raise ValueError("The staff path already comes from another constraint")
 
     def channel(key, width):
         return combat.checked(data[key], (n, width))
@@ -89,8 +91,8 @@ def rows(data, n, *, released=False):
         (
             channel("travel", 2),
             channel("hips", 3),
-            # A dropped staff gets a world-space path after grounding the body.
-            np.zeros((n, 6)) if released else channel("staff", 6),
+            # Both free flight and a fixed grip use the grounded world frame.
+            np.zeros((n, 6)) if external_staff else channel("staff", 6),
             *(combat.checked(data["joints"][name], (n, 3)) for name in BONES),
             channel("bow", 9),
             channel("curl", 2),
@@ -98,17 +100,18 @@ def rows(data, n, *, released=False):
     )
 
 
-def curve(data, end, landing=None):
+def curve(data, end, landing=None, *, external_staff=False):
     """Interpolate the measured poses with a matching velocity at the join."""
     times = np.arange(end * 2 + 1) / 2
     if landing is None:
-        y = rows(data, len(times))
+        y = rows(data, len(times), external_staff=external_staff)
         finish = np.zeros(y.shape[1])
     else:
         # Let the leading knee fold before swinging the thigh back.
         # Only the in-between controls move. The next sprite is at tick 2.
         times[1:4] = [0.63, 1.12, 1.56]
-        y = np.vstack([rows(data, len(times) - 1), landing(JOIN)])
+        prefix = rows(data, len(times) - 1, external_staff=external_staff)
+        y = np.vstack([prefix, landing(JOIN)])
         finish = landing(JOIN, 1)
     # The standing fall starts in motion. In the crouch both supports
     # carry weight until the leading boot comes off the floor.
