@@ -208,7 +208,18 @@ fn resolve_pending_speech(
                 identifier,
                 pending.variant,
             )
-            .unwrap_or_else(|error| panic!("{error}"));
+            .unwrap_or_else(|error| {
+                // Custom missions can assign an actor a voice without this
+                // remark. An unavailable sample finishes at this boundary.
+                // Keep its FIFO entry so the actor receives the completion.
+                tracing::warn!(
+                    actor_id = pending.actor_id,
+                    variant = pending.variant,
+                    %error,
+                    "Completing unavailable speech immediately"
+                );
+                0
+            });
             robin_engine::sound::ResolvedExclamation {
                 actor_id: pending.actor_id,
                 identifier,
@@ -1542,6 +1553,46 @@ mod tests {
         reconstruct_live_sound_boundary(&manager.engine, &assets, &mut frame);
         assert!(frame.external_facts.sound_boundary.is_none());
         assert_eq!(serde_json::to_value(&frame.commands).unwrap(), commands);
+    }
+
+    #[test]
+    fn missing_soldier_remark_completes_in_order_without_delaying_other_speech() {
+        use robin_engine::sound::{ExclamationGroup, PendingExclamation};
+        let catalog = engine_api::SpeechTimingCatalog {
+            groups: [(
+                0x4e53_000d,
+                engine_api::SpeechTimingGroup {
+                    gaps: 0,
+                    variants: vec![engine_api::SpeechTimingVariant {
+                        sample_identity: "fixture.wav".into(),
+                        duration_frames: Some(19),
+                    }],
+                },
+            )]
+            .into(),
+        };
+        let pending = [(1, 0x1d, -1), (4, 0x0d, 0), (5, 0x0d, 2)].map(
+            |(actor_id, exclamation_id, variant)| PendingExclamation {
+                actor_id,
+                exclamation_id,
+                profile_id: 0x4e53_0000,
+                group: ExclamationGroup::Soldier,
+                variant,
+            },
+        );
+        let boundary = resolve_pending_speech(&pending, &catalog).unwrap();
+        assert_eq!(
+            boundary
+                .resolutions
+                .iter()
+                .map(|r| (r.actor_id, r.identifier, r.duration_frames))
+                .collect::<Vec<_>>(),
+            [
+                (1, 0x4e53_001d, 0),
+                (4, 0x4e53_000d, 19),
+                (5, 0x4e53_000d, 0)
+            ]
+        );
     }
 
     #[test]
