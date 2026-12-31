@@ -1225,6 +1225,30 @@ The tip tracer finds a consistent end in at least three facings.
 Check both tips separately. In a single view a sleeve, bow or boot
 can continue the shaft's silhouette beyond its end.
 
+### Hiding under foliage
+
+`WaitingHidden` loops one frame. The game uses a leaf cover for that
+frame. Keep the existing foliage in the sprite pack. The GLB shows the
+folded pose underneath, shared with the start of
+`TransitionWaitingHiddenWaitingUpright`. The latter clip already
+exists in the preview and needs its bow and ground contacts restored.
+
+```sh
+export FOREST_BEFORE_HIDE="$FOREST_CIRCLE"
+export FOREST_HIDE=../hide/RobinHood.glb
+python "$tools/forest_hide.py" "$FOREST_BEFORE_HIDE" ../clean/RobinHood.glb "$FOREST_HIDE"
+python -m unittest test_forest_hide
+python "$tools/staff_tip_trace.py" "$FOREST_HIDE" TransitionWaitingHiddenWaitingUpright
+```
+
+The game gives the first movement only 40 ms. The rise curve redistributes
+motion within that interval while keeping the five sprite poses at ticks
+0, 1, 3, 5 and 7. Check the left sleeve against the raised knee and the
+staff between the bow and quiver throughout the turn. The left foot stays
+planted until the trailing boot lands. Measure the lowest skinned boot
+vertex as the shin changes angle. The last two samples must agree with
+the start of `WaitingUpright` in every track, including the sprite anchor.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

@@ -12,9 +12,11 @@ from leg_posture import orientation
 from test_forest_relax import CombatMotion, check_clearance, winding
 
 
-class StaffMotion(CombatMotion):
-    boot_height_tolerance = 0.002
-    gripping_sides = ("Left", "Right")
+class EquippedMotion:
+    """Common checks for carried and wielded equipment on a sampled motion."""
+
+    replaced = ()
+    gripping_sides = ()
 
     def test_previous_actions_and_mesh(self):
         if not os.getenv(self.previous):
@@ -22,14 +24,21 @@ class StaffMotion(CombatMotion):
         old, doc = subset(Path(os.environ[self.previous]), ())
         for name in ("v", "j", "w", "faces", "inv"):
             np.testing.assert_array_equal(getattr(old, name), getattr(self.actor, name))
+        self.assertTrue(set(self.replaced).issubset(self.actions))
+        self.assertTrue(
+            set(self.replaced).issubset(c["name"] for c in doc["animations"])
+        )
         self.assertEqual(
             list(self.clips),
-            [c["name"] for c in doc["animations"]] + list(self.actions),
+            [c["name"] for c in doc["animations"]]
+            + [k for k in self.actions if k not in self.replaced],
         )
         for before in doc["animations"]:
             name = before["name"]
             after = self.clips[name]
             self.assertEqual(before["extras"], after["extras"], name)
+            if name in self.replaced:
+                continue
             times, src, mode = read_tracks(old, before)
             t, tr, m = read_tracks(self.actor, after)
             np.testing.assert_array_equal(t, times)
@@ -81,6 +90,14 @@ class StaffMotion(CombatMotion):
         self.assertLess(np.linalg.norm(knots[0] - knots[1], axis=1).max(), 0.035)
         np.testing.assert_array_equal(winding(a, w, self.px), 0)
 
+    def test_clearance(self):
+        check_clearance(self, self.actor, self.px, self.poses)
+
+
+class StaffMotion(EquippedMotion, CombatMotion):
+    boot_height_tolerance = 0.002
+    gripping_sides = ("Left", "Right")
+
     def test_balance(self):
         for name in self.actions:
             with self.subTest(name):
@@ -104,6 +121,3 @@ class StaffMotion(CombatMotion):
         drift = np.ptp(boot, axis=0) * self.px
         self.assertLess(max(drift[0], drift[2]), 0.002)
         self.assertLess(drift[1], self.boot_height_tolerance)
-
-    def test_clearance(self):
-        check_clearance(self, self.actor, self.px, self.poses)

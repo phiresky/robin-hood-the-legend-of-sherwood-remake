@@ -39,8 +39,8 @@ def winding(a, w, px):
     return np.rint(angle.sum(1) / (2 * np.pi)).astype(int)
 
 
-class CombatMotion:
-    """Check sample times and ankle angles in continuous guard actions."""
+class SampledMotion:
+    """Interpolate exported tracks using the viewer's playback intervals."""
 
     @classmethod
     def setUpClass(cls):
@@ -60,6 +60,10 @@ class CombatMotion:
             cls.clock[name] = np.interp(
                 np.arange(len(w)) / cls.samples, np.arange(len(times)), times
             )
+
+
+class CombatMotion(SampledMotion):
+    """Check ankle angles relative to the starting guard."""
 
     def test_ankles(self):
         _, ref, _ = read_tracks(self.actor, self.clips[staff.DRAW])
