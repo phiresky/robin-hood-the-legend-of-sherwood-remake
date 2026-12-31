@@ -597,9 +597,13 @@ export JOHN_GAIT_SOURCE="$JOHN_GESTURES" JOHN_GAIT=../john-gait/LittleJohn.glb
 python "$tools/john_gait.py" "$JOHN_GAIT_SOURCE" "$JOHN_GAIT"
 python -m unittest test_john_gait
 
+export JOHN_PROVOKE=../john-provoke/LittleJohn.glb
+python "$tools/john_provoke.py" "$JOHN_GAIT" "$JOHN_PROVOKE"
+python -m unittest test_john_provoke
+
 export SHOULDER_JUMP=../shoulder-jump
 python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
-cp "$JOHN_GAIT" "$SHOULDER_JUMP/LittleJohn.glb"
+cp "$JOHN_PROVOKE" "$SHOULDER_JUMP/LittleJohn.glb"
 python -m unittest test_shoulder_jump
 ```
 
@@ -687,6 +691,21 @@ of each boot along the direction of travel. John brings the trailing
 foot forward at different times when slowing to a walk and stopping.
 The playback tests check this depth and the shin angle relative to the
 sole. A close silhouette can still hide an ankle bent too far back.
+
+John's taunt uses seven distinct poses in eleven frames. Trace the shaft
+and skin-colored clusters separately across all 16 directions. His right
+hand plants the staff at tick 5 and keeps it still through tick 24. His
+left hand rests at his hip, reaches forward palm up and curls inward.
+On the return it skips the hip pose. Check the fingers against the belt
+between ticks 5 and 8, especially in the side view.
+
+In `john_provoke.json`, each stance row gives hip XYZ in native pixels,
+left and right knee headings in degrees and the finger curl fraction.
+The boots stay fixed in world space. Boot and staff controls give XYZ
+and a rotation vector in degrees. The staff has three controls for the
+opening pose, high swing and plant. The two swings use different timing.
+The grip solver keeps the right palm at the same point on the staff
+through both arcs. The export tests also sample between the GLB keys.
 
 The two jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.
