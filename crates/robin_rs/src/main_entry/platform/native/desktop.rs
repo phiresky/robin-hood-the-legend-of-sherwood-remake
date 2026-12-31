@@ -105,6 +105,7 @@ fn invalid_explicit_datadir_reports_the_selected_path_and_recovery() {
     let files = SbFileSystem::new(std::sync::Arc::new(robin_util::asset_fs::AssetVfs::new()));
     let missing = root.path().join("moved-demo");
     let error = setup_data_dir(Some(&missing), Some(root.path()), &files).unwrap_err();
+    assert!(error.is_missing_installation());
     let message = error.to_string();
     assert!(message.contains(&missing.display().to_string()));
     assert!(message.contains("ROBINHOOD_DATA_DIR"));
@@ -112,6 +113,7 @@ fn invalid_explicit_datadir_reports_the_selected_path_and_recovery() {
     let empty = root.path().join("empty-install");
     std::fs::create_dir(&empty).unwrap();
     let error = setup_data_dir(Some(&empty), Some(root.path()), &files).unwrap_err();
+    assert!(error.is_missing_installation());
     assert!(
         matches!(&error, InitError::DataDirectoryMissing { cwd, .. } if cwd == &empty.display().to_string())
     );

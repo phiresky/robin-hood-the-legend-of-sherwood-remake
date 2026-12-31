@@ -133,6 +133,21 @@ pub enum InitError {
 }
 
 impl InitError {
+    /// Missing installation paths are recoverable by changing the launch options.
+    /// Keep reporting unexpected VFS errors such as corrupt archives.
+    pub fn is_missing_installation(&self) -> bool {
+        matches!(
+            self,
+            Self::DataDirectoryMissing { .. }
+                | Self::DataDirectoryIncomplete { .. }
+                | Self::DataDirectoryInstall {
+                    status: robin_engine::sbfile::SbFileError::NotFound
+                        | robin_engine::sbfile::SbFileError::NoFile,
+                    ..
+                }
+        )
+    }
+
     pub const fn category(&self) -> InitErrorCategory {
         match self {
             Self::DataDirectoryInstall { .. }
@@ -939,6 +954,13 @@ mod tests {
 
     #[test]
     fn initialization_errors_retain_their_startup_category() {
+        assert!(
+            !InitError::DataDirectoryInstall {
+                path: "/game".into(),
+                status: robin_engine::sbfile::SbFileError::BadArchive,
+            }
+            .is_missing_installation()
+        );
         let cases = [
             (
                 InitError::DataDirectoryInstall {

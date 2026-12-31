@@ -107,7 +107,7 @@ fn run_native(args: robin_rs::main_entry::CliArgs) -> i32 {
             tracing::info!("Game data selection cancelled; exiting.");
             return 0;
         }
-        Err(e @ robin_rs::main_entry::InitError::DataDirectoryIncomplete { .. }) => {
+        Err(e) if e.is_missing_installation() => {
             tracing::error!("{e}");
             return 2;
         }
