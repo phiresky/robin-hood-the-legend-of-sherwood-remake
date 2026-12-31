@@ -730,6 +730,35 @@ subdivides every interval four ways and checks the skinned sleeves,
 equipment and string. It also checks whether the staff passes through
 the loop formed by the bow and string.
 
+### Plant Robin's running steps
+
+Start with the upright bow pass. The run takes 640 ms. It keeps all sixteen
+game poses, their seven-pixel advances and their four smooth samples per
+interval. During each step the load moves from heel to toe, then both boots
+leave the ground. The two flights follow gravity, including the one across
+the loop seam. The run-to-walk transition starts in that same flight and
+ends on the first walking pose.
+
+```sh
+export FOREST_GAIT=../gait/RobinHood.glb
+python "$tools/forest_gait.py" "$FOREST_PACK" "$FOREST_GAIT"
+FOREST_PACK="$FOREST_GAIT" FOREST_PACK_DENSE=1 python -m unittest test_forest_gait test_forest_pack
+```
+
+In `forest_gait.json` each row contains the smooth sample index, hip offset,
+extra sprite registration, left boot and right boot. A boot has an ankle
+position, a rotation vector relative to its level sole, a knee heading
+and a toe bend. Positions are in native pixels and angles in degrees.
+The offset moves the skeleton and loose gear together. The registration
+only changes sprite placement.
+
+The run was fitted to all sixteen views with a fixed heel-to-toe path
+during support. When editing it, check the skinned soles with forward
+travel added back in. The lowest vertex can change each sample as the
+boot rolls. Test its motion against the same vertex in the adjacent
+sample. The playback tests also check airborne acceleration, equipment
+clearance and the two clip boundaries at four subdivisions per interval.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.
