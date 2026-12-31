@@ -19,7 +19,7 @@ from guard_restore_playback import read_tracks, write_tracks
 from halberd import prop_scale
 from repair_cast import save
 from shoulder_climb import BOOST, pivot, plant_carrier
-from shoulder_reach import curve
+from shoulder_reach import arc, curve
 from shoulder_support import ANCHOR
 from sprite_clock import game_keys
 from stock_playback import world_matrices
@@ -59,7 +59,14 @@ def transition(actor, top, data, px, release):
         tracks[key] = curve(rows, u, key[1] == "rotation")
     world = world_matrices(actor, tracks)
     plant_carrier(actor, tracks, actor.transforms(), world, px)
-    if not release:
+    if release:
+        # Open the supporting hands before the passenger drops into a
+        # crouch. Both jumps start in the same supported position.
+        open_hands = arc(u, 0, -0.8) * (1 - np.minimum(u, 1)) ** 8
+        for side, angle in (("Left", -6.1), ("Right", 3.5)):
+            swing = exp(np.outer(np.deg2rad(angle * open_hands), [0, 0, 1]))
+            pivot(actor, tracks, world, side + "ForeArm", side + "Arm", swing)
+    else:
         # Keep the left hand just above the right as the palms overlap.
         t = np.clip((3 - u) / 0.85, 0, 1)
         split = 24 * t * (t - 1) * (1.7 - t)
@@ -126,12 +133,17 @@ def motion(actor, entry, release, name, native):
     return traverse(tracks, native, route, STEPS)
 
 
+def phase(steps):
+    """Fractions of a native interval at which the carrier changes pose."""
+    u = np.arange(steps, dtype=float) / steps
+    return u + 0.42 * (np.arccos(1 - 2 * u) / np.pi - u)
+
+
 def traverse(tracks, native, route, steps):
     """Ease forward and reverse intervals. Keep both keys of a pause."""
     if len(route) != len(native) or not np.isin(np.diff(route), [-1, 0, 1]).all():
         raise ValueError("Invalid pose sequence")
-    u = np.arange(steps, dtype=float) / steps
-    u += 0.42 * (np.arccos(1 - 2 * u) / np.pi - u)
+    u = phase(steps)
     times, order = [], []
     for i, d in enumerate(np.diff(route)):
         times.append(native[i] + (native[i + 1] - native[i]) * (u if d else u[:1]))

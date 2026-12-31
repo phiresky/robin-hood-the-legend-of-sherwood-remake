@@ -7,42 +7,10 @@ import numpy as np
 
 import forest_guard as guard
 import forest_parry as parry
+from forest_flight import center_of_mass
 from guard_restore_playback import read_tracks
 from sprite_clock import game_keys
 from test_forest_relax import CombatMotion, check_clearance, winding
-
-
-def center_of_mass(a, w):
-    """Approximate the moving mass with the body segments and equipment."""
-    center = np.zeros((len(w), 3))
-    total = 0
-
-    def add(part, weight, other=None):
-        nonlocal center, total
-        p = w[:, a.names[part], :3, 3]
-        if other is not None:
-            p = (p + w[:, a.names[other], :3, 3]) / 2
-        center += weight * p
-        total += weight
-
-    add("Hips", 14)
-    add("Hips", 24, "Spine")
-    add("Spine", 9, "neck")
-    add("Head", 8)
-    for side in ("Right", "Left"):
-        for start, end, weight in (
-            ("UpLeg", "Leg", 10),
-            ("Leg", "Foot", 4.4),
-            ("Foot", "ToeBase", 1.45),
-            ("Arm", "ForeArm", 2.8),
-            ("ForeArm", "Hand", 1.65),
-            ("Hand", "Grasp", 0.64),
-        ):
-            add(side + start, weight, side + end)
-    add("Staff", 1.8)
-    add("Bow", 1.1)
-    add("Quiver mount", 1)
-    return center / total
 
 
 class BlockPath(unittest.TestCase):

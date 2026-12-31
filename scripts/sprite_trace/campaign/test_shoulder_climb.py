@@ -87,10 +87,25 @@ def selected(actor, mask):
     return actor.faces[mask[actor.faces].all(axis=1)]
 
 
+class EquipmentChecks:
+    def equipment(self, a, b, body, carrier):
+        r, j = self.r, self.j
+        gap, hits = check(r, a, self.px, body)
+        self.assertLess(gap, 0.0001)
+        self.assertFalse(hits)
+        pole = prop(j, b, "Staff", self.unit)
+        axis = orientation(b[j.names["Staff"]])
+        self.assertFalse(intersects(*pole, axis, carrier, j.faces))
+        self.assertFalse(intersects(*pole, axis, body, r.faces))
+        for mesh in (prop(r, a, "Staff", self.px), quiver(r, a, self.px)):
+            self.assertFalse(intersects(*pole, axis, *mesh))
+            self.assertFalse(intersects(*mesh, np.eye(3), carrier, j.faces))
+
+
 @unittest.skipUnless(
     os.getenv("SHOULDER_CLIMB"), "set SHOULDER_CLIMB to the fitted GLB directory"
 )
-class Export(unittest.TestCase):
+class Export(EquipmentChecks, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         root = Path(os.environ["SHOULDER_CLIMB"])
@@ -160,16 +175,3 @@ class Export(unittest.TestCase):
                             )
                         )
                 self.equipment(a, b, body, carrier)
-
-    def equipment(self, a, b, body, carrier):
-        r, j = self.r, self.j
-        gap, hits = check(r, a, self.px, body)
-        self.assertLess(gap, 0.0001)
-        self.assertFalse(hits)
-        pole = prop(j, b, "Staff", self.unit)
-        axis = orientation(b[j.names["Staff"]])
-        self.assertFalse(intersects(*pole, axis, carrier, j.faces))
-        self.assertFalse(intersects(*pole, axis, body, r.faces))
-        for mesh in (prop(r, a, "Staff", self.px), quiver(r, a, self.px)):
-            self.assertFalse(intersects(*pole, axis, *mesh))
-            self.assertFalse(intersects(*mesh, np.eye(3), carrier, j.faces))

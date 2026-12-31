@@ -568,7 +568,7 @@ Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.
 
-#### Fit the shoulder lift, balance, walk and descent
+#### Fit the shoulder lift, balance, walk, descent and jumps
 
 Start with the articulated Robin preview and Little John's smooth bank.
 Both inputs should still have their character filenames. Keep the output
@@ -592,6 +592,11 @@ python -m unittest test_shoulder_ready
 export JOHN_GESTURES=../john-gestures/LittleJohn.glb
 python "$tools/john_gestures.py" "$SHOULDER_READY" "$JOHN_GESTURES"
 python -m unittest test_john_gestures
+
+export SHOULDER_JUMP=../shoulder-jump
+python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
+cp "$JOHN_GESTURES" "$SHOULDER_JUMP/LittleJohn.glb"
+python -m unittest test_shoulder_jump
 ```
 
 Little John and Robin share the same world position. Rotate Robin eight
@@ -651,11 +656,32 @@ view as well as the front. During the idle variation the right hand
 leaves the opposite sleeve, reaches the chin and settles back across
 the other arm. At the closing key the stance matches the idle loop.
 
+The two jumps start on the first balance pose. John starts to release
+Robin on the same tick and takes eight ticks to return to standing.
+Robin takes seven ticks to spring forward or eleven to reach up. Keep
+the two clocks separate. The contact tests use opposite facings and a
+shared map position during takeoff. At a jump line the game can change
+Robin's facing and move him to a new position independently of John.
+
+In `shoulder_jump.json`, each launch has three more poses after balance.
+The leg rows give ankle XYZ in native pixels, yaw, pitch, roll and knee
+heading in degrees. Each surface row gives a sample index and the left
+and right height corrections in pixels for the moving cape. The short
+`rightHeel` track moves the boot sideways along the collar at the start
+of each crouch. Recheck both boot
+contacts whenever the carrier, knee direction or foot angle changes.
+Inspect the path between the repeated crouch frames and the next order.
+The flight rows hold the upward reach followed by the five poses of
+the long jump. Interpolate the stowed staff relative to the chest.
+The long jump follows an in-place gravity arc for inspection. Register
+each native pose separately so the engine still supplies travel between
+the actual jump lines.
+
 Build an offline comparison with the same dependencies as the carrying
 viewer. Put it beside the scale gallery, then refresh the gallery index.
 
 ```sh
-python "$tools/../carry_viewer.py" "$CAST_DATA" "$SHOULDER_CLIMB" tools ../shoulders --shoulders
+python "$tools/../carry_viewer.py" "$CAST_DATA" "$SHOULDER_JUMP" tools ../shoulders --shoulders
 ```
 
 Open `../shoulders/index.html`. The two sprite panes step through the
