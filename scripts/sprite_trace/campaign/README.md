@@ -1138,6 +1138,35 @@ The last game frame carries the event. The closing key at tick 19
 restores the guard and the grip. Check wrist speed with the hand and
 first curl rotations composed so finger movement stays separate.
 
+### Fit the strong straight strike
+
+```sh
+export FOREST_BEFORE_LUNGE="$FOREST_STUN"
+export FOREST_LUNGE=../lunge/RobinHood.glb
+python "$tools/forest_lunge.py" "$FOREST_BEFORE_LUNGE" ../clean/RobinHood.glb "$FOREST_LUNGE"
+python -m unittest test_forest_lunge
+python "$tools/staff_tip_trace.py" "$FOREST_LUNGE" StrikingStraightStrongSword
+```
+
+In `StrikingStraightStrongSword`, watch the boots in directions 8 and
+12. The right boot supports the windup. The left foot passes it and
+lands in front. Robin pushes the middle of the staff forward with both
+hands. At ticks 12 and 14 the poses match exactly. Sound 95 plays on
+the first of those two frames and the action event falls on the second.
+
+Each row of `feet` in `forest_lunge.json` holds the tick, ankle XYZ in
+world pixels, pitch and yaw in degrees, and the sole height. The ankle
+height starts the leg solve. Measure the lowest skinned vertex again
+after balancing. The two `roll` intervals use the left boot's calibrated
+forefoot pivot. During the hop between ticks 10.14 and 11.77 both
+soles rise and the center of mass follows a gravity arc. The sprite
+anchor stays independent of that path.
+
+Inspect the bowstring and both palms between ticks 2 and 5. The staff
+arcs around the cord during the windup. Its extra swing controls leave
+every measured shaft pose unchanged. Run the playback test at four
+samples per stored interval to catch contact errors between keys.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

@@ -79,7 +79,7 @@ def curves(data, order, ticks, movement=MOVEMENT):
         staff,
         angles,
         curve(data["knees"], 2),
-        curve(data["heel"]),
+        None if "feet" in data else curve(data["heel"]),
     )
 
 
@@ -245,21 +245,27 @@ class Stance:
         leg = Leg(self.actor, self.bind, world, self.px, "Right")
         leg.place(tr, right, self.foot["Right"], knee_direction(knees[:, 1]))
 
-    def balance(self, tr, knees, pitch, route, *, settle=False):
+    def balance(self, tr, knees, pitch, route, *, settle=False, steps=None):
         """Translate the loose roots together and replant after each correction."""
-        shift = {side: np.zeros(len(pitch)) for side in SIDES}
+        shift = {side: np.zeros(len(route)) for side in SIDES}
         for _ in range(11):
-            self.plant(tr, world_matrices(self.actor, tr), knees, pitch, shift)
+            world = world_matrices(self.actor, tr)
+            if steps is None:
+                self.plant(tr, world, knees, pitch, shift)
+            else:
+                steps.place(self, tr, world, knees, shift)
             world = world_matrices(self.actor, tr)
             residual = route - center_of_mass(self.actor, world) * self.px
             gap = 0.0
-            if settle:
+            if settle or steps is not None:
                 # The shin influences some heel vertices. Even at fixed ankle
                 # height a deep block can move the sole through the floor.
                 pose = world[:, self.actor.ids] @ self.actor.inv
                 for side in SIDES:
                     vertices = skin_batch(self.sole[side], pose)
                     height = vertices[:, :, 1].min(1) * self.px
+                    if steps is not None:
+                        height -= steps.lift[side]
                     shift[side] -= height
                     gap = max(gap, np.max(np.abs(height)))
             if max(np.max(np.abs(residual)), gap) < 1e-6:
@@ -268,7 +274,7 @@ class Stance:
             delta = residual * (1.155 / self.px)
             for name in ("Hips", ORIGIN, "Staff", *BOW):
                 tr[name, "translation"] += delta * (100 if name == "Hips" else 1)
-        raise ValueError("Cannot balance the staff action with both boots planted")
+        raise ValueError("Cannot balance the staff action on its boot path")
 
     def motion(
         self,
@@ -280,10 +286,13 @@ class Stance:
         settle=False,
         movement=MOVEMENT,
         hands=lock,
+        steps=None,
     ):
-        """Keep the bow on the torso and the body over its planted boots."""
+        """Keep the bow on the torso and follow the specified foot contacts."""
         if phase is None:
             phase = ticks
+        if ("feet" in data) != (steps is not None):
+            raise ValueError("The staff action and its stepping controls disagree")
         actor, first, px = self.actor, self.first, self.px
         origin, hip, staff, angles, knees, pitch = curves(data, order, phase, movement)
         tr = upper(actor, first, px, origin, hip, staff, angles)
@@ -304,9 +313,18 @@ class Stance:
             )(ticks)
         spine = world_matrices(actor, tr)[:, actor.names["Spine"]]
         attach(tr, spine, px, first["Bow", "scale"][0], bow)
-        duration = movement[-1] + 1
+        # A takeoff or landing can occur between two integer ticks.
+        times = np.asarray(data.get("mass_ticks", np.arange(movement[-1] + 1)))
+        if (
+            times.ndim != 1
+            or len(times) < 2
+            or times[0] != 0
+            or times[-1] != movement[-1]
+            or not np.all(np.diff(times) > 0)
+        ):
+            raise ValueError("Mass controls must span the staff action in order")
         route = CubicSpline(
-            np.arange(duration), checked(data["mass"], (duration, 3)), bc_type="clamped"
+            times, checked(data["mass"], (len(times), 3)), bc_type="clamped"
         )(ticks)
-        self.balance(tr, knees, pitch, route, settle=settle)
+        self.balance(tr, knees, pitch, route, settle=settle, steps=steps)
         return tr
