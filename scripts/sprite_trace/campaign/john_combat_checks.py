@@ -94,9 +94,9 @@ def check_clearance(case, w, support, planted=None):
                 case.assertIsNone(hand.first(body, w[k]))
 
 
-def check_stance(case, w, planted=None):
+def check_stance(case, w, planted=None, *, stationary=True):
     """Check the soles, estimated balance and actual triangles between keys."""
-    check_ankles(case, w, stationary=True)
+    check_ankles(case, w, stationary=stationary)
     mass = center(case.actor, w, case.px)
 
     def support(k, body):

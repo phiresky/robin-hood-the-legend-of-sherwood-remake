@@ -617,9 +617,13 @@ export JOHN_FOOTWORK=../john-footwork/LittleJohn.glb
 python "$tools/john_footwork.py" "$JOHN_DRAW" "$JOHN_FOOTWORK"
 python -m unittest test_john_footwork
 
+export JOHN_EXCHANGE=../john-exchange/LittleJohn.glb
+python "$tools/john_exchange.py" "$JOHN_FOOTWORK" "$JOHN_EXCHANGE"
+python -m unittest test_john_exchange
+
 export SHOULDER_JUMP=../shoulder-jump
 python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
-cp "$JOHN_FOOTWORK" "$SHOULDER_JUMP/LittleJohn.glb"
+cp "$JOHN_EXCHANGE" "$SHOULDER_JUMP/LittleJohn.glb"
 python -m unittest test_shoulder_jump
 ```
 
@@ -791,6 +795,24 @@ runs from guard in increasing pose order. When fitting new keys, hold
 the paired sprite projections together and limit acceleration on the
 actual playback clocks, including the loop seams. Check the right
 forearm against the tunic as the staff descends.
+
+The four short parries use the `Smalltalk` action names. They share
+the first guard pose and a 14-tick clock. Keep all six sprite keys.
+The two impact frames match at every facing. In both low parries the
+recovery also repeats the first windup. In `john_exchange.json` store
+each distinct pose after guard once, in order of first appearance.
+Positions use native pixels. The two grip distances run from the center
+of the oriented pole toward its positive end. Fit their signs by
+following the hands across the entire action. The last three staff
+values are a rotation vector in degrees relative to the guard pose.
+Joint rotations are relative to bind. The 13 interior balance samples
+give the center of mass relative to guard, with zero speed at each end.
+
+Inspect the low left windup face on. At ticks 2 and 12 the left hand
+leaves the staff while the right hand guides it. Trace the fingers as
+the shaft clears the thumb, then check the catch at tick 5 and the
+return to guard. The playback tests sample the exported tracks and
+their midpoints to catch intersections during the release and the hold.
 
 The two assisted jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.

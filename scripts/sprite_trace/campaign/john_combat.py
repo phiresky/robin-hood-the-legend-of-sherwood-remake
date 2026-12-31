@@ -73,13 +73,17 @@ def plant(actor, tracks, world, px, knees):
         place(actor, bind, world, px, side, values, tracks, level=level)
 
 
-def lock_hand(actor, tracks, world, px, side, station, *, rows=slice(None)):
+def lock_hand(
+    actor, tracks, world, px, side, station, *, rows=slice(None), palm_offset=None
+):
     """Keep the thumb along the shaft and follow the grip measured along it."""
     staff = world[:, actor.names["Staff"]]
     direction = unit(staff[:, :3, 1])
     point = staff[:, :3, 3] * px + np.asarray(station)[..., None] * direction
     nodes, anchors, bases, _ = arm(actor, side, world, px)
-    center, axis = geometry(actor, side)
+    center, axis = geometry(actor, side, palm_offset=palm_offset)
+    if center.ndim == 2:
+        center = center[rows]
     pose = align(anchors[rows], bases[rows], center, axis, point[rows], direction[rows])
     for node, change in corrections(nodes, bases[rows], pose):
         key = (actor.nodes[node].name, "rotation")

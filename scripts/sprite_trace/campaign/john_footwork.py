@@ -196,10 +196,23 @@ def upper(a, first, data, px):
     return tr
 
 
+def follow_mass(a, px, tr, feet, route):
+    """Move the upper body and staff together while keeping each boot planted."""
+    bind = a.transforms()
+    for _ in range(10):
+        world = world_matrices(a, tr)
+        for side in SIDES:
+            solve_leg(a, bind, world, px, side, feet[side], tr)
+        residual = route - combat.center(a, world_matrices(a, tr), px)
+        if np.max(np.abs(residual)) < 0.00001:
+            return
+        shift(tr, 1.16 * residual / px)
+    raise ValueError("Combat balance did not converge")
+
+
 def balanced(a, first, px, tr, feet, axis, mass, reverse):
     """Follow a separate, periodic center of mass curve on each clock."""
     ticks, order, time = clock(reverse)
-    bind = a.transforms()
     base = combat.center(a, world_matrices(a, {k: r[:1] for k, r in first.items()}), px)
     route = base + CubicSpline(
         np.arange(15), np.vstack([np.zeros(3), mass, np.zeros(3)]), bc_type="periodic"
@@ -207,17 +220,7 @@ def balanced(a, first, px, tr, feet, axis, mass, reverse):
     # The boot targets use the mean clock. Solve in those coordinates
     # first so retiming the stride cannot add a second acceleration.
     correction = np.outer((U - ticks) / 14, TRAVEL * axis)
-    route -= correction
-    for _ in range(10):
-        world = world_matrices(a, tr)
-        for side in SIDES:
-            solve_leg(a, bind, world, px, side, feet[side], tr)
-        residual = route - combat.center(a, world_matrices(a, tr), px)
-        if np.max(np.abs(residual)) < 0.00001:
-            break
-        shift(tr, 1.16 * residual / px)
-    else:
-        raise ValueError("Combat step balance did not converge")
+    follow_mass(a, px, tr, feet, route - correction)
     # Keep a planted boot still under uniform root travel in a GLB
     # viewer. Registration removes this offset for the sprite renderer.
     shift(tr, correction / px)

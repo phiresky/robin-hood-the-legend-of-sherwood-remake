@@ -101,12 +101,16 @@ def balance(actor, tr, side, loop):
         tr[k] = np.vstack([q, q[0 if loop else -1]]).astype("f")
 
 
-def geometry(actor, side):
+def geometry(actor, side, *, palm_offset=None):
+    """Shaft contact in wrist space, optionally displaced as the hand opens."""
     wrist = actor.names[side + "Hand"]
     frame = unit(
         np.linalg.solve(actor.transforms()[wrist, :3, :3], palm_frame(side)).T
     ).T
-    return frame @ layout(side).grasp * 1.22, frame[:, 2]
+    center = frame @ layout(side).grasp * 1.22
+    if palm_offset is not None:
+        center = center + np.asarray(palm_offset) @ frame.T
+    return center, frame[:, 2]
 
 
 def sample(tr, interpolation):
