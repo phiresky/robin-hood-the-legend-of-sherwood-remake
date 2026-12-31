@@ -6,12 +6,30 @@ import {
   spriteHeight,
   spriteProfile,
   spriteTimes,
+  writeSpriteMatrix,
 } from "./campaign.mjs";
 import profiles from "./fitted.json" with { type: "json" };
 
 test("the viewer preserves binary bytes above 127 and embedded zeros", () => {
   assert.deepEqual(decodeBytes("AGf+/wA="), Uint8Array.of(0, 103, 254, 255, 0));
   assert.throws(() => decodeBytes("not*base64"));
+});
+
+test("world travel keeps the exact registered joint translation", () => {
+  const matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.1, 0.2, -0.3, 1];
+  const out = new Float32Array(32);
+  writeSpriteMatrix(out, 0, matrix, { x: 0, y: 0, z: 0 });
+  const x = 1 / 32,
+    y = 3 / 4,
+    z = -1 / 16;
+  const moved = matrix.slice();
+  moved[12] += x;
+  moved[13] += y;
+  moved[14] += z;
+  writeSpriteMatrix(out, 16, moved, { x, y, z });
+  assert.deepEqual(out.slice(16), new Float32Array(matrix));
+  assert.deepEqual(out.slice(0, 16), out.slice(16));
+  assert.notEqual(Math.fround(moved[13]) - y, out[13]);
 });
 
 test("headgear changes keep the reference scale", () => {

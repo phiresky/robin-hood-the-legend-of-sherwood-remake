@@ -1,5 +1,10 @@
 import * as T from "three";
-import { decodeBytes, spriteHeight, spriteProfile } from "./campaign.mjs";
+import {
+  decodeBytes,
+  spriteHeight,
+  spriteProfile,
+  writeSpriteMatrix,
+} from "./campaign.mjs";
 
 // Embed the module so dropping the HTML into a browser works under file://.
 const spriteModule = new WebAssembly.Module(decodeBytes(SPRITE_WASM));
@@ -169,7 +174,7 @@ export function makeSprite(model, campaign, bounds, name) {
           .multiply(bone)
           .multiply(mesh.bindMatrix);
       } else transform.copy(mesh.matrixWorld);
-      transform.toArray(matrices, k * 16);
+      writeSpriteMatrix(matrices, k * 16, transform.elements, center);
     });
     // The marker scales switch discretely on the native animation clock.
     // Ordinary GLBs always get the continuous ground plane.
@@ -182,16 +187,7 @@ export function makeSprite(model, campaign, bounds, name) {
     // The pair inspector reads both outputs before rendering the next pose.
     // A single actor can draw directly without storing a second surface.
     const depth = ctx ? null : wasm.depth();
-    const ptr = wasm.render(
-      d,
-      pixels / height,
-      center.x,
-      center.y,
-      center.z,
-      surface,
-      edge.y,
-      edge.z,
-    );
+    const ptr = wasm.render(d, pixels / height, surface, edge.y, edge.z);
     const color = new Uint8ClampedArray(
       wasm.memory.buffer,
       ptr,

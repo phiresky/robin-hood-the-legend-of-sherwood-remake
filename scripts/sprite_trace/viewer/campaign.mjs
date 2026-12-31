@@ -36,6 +36,15 @@ export function spriteHeight(extras, measured) {
   return value;
 }
 
+// Register each joint before reducing its translation to float32. A change
+// in world position must not change the shading of a repeated sprite pose.
+export function writeSpriteMatrix(out, offset, elements, origin) {
+  out.set(elements, offset);
+  out[offset + 12] = elements[12] - origin.x;
+  out[offset + 13] = elements[13] - origin.y;
+  out[offset + 14] = elements[14] - origin.z;
+}
+
 // At an exact key a constant rotation track can retain its float32 length,
 // while a moving track normalizes the same quaternion during interpolation.
 // Make a shared pose project identically at the end and start of two clips.

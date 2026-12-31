@@ -76,7 +76,6 @@ fn project(
     matrices: &[[f32; 16]],
     (s, c): (f32, f32),
     scale: f32,
-    center: V3,
     fit: &Fit,
 ) -> Vertex {
     let mut m = [0.; 16];
@@ -93,7 +92,7 @@ fn project(
         let [x, y, z]: V3 = std::array::from_fn(|k| {
             let a = m[k] * v[offset] + m[k + 4] * v[offset + 1] + m[k + 8] * v[offset + 2];
             if offset == 0 {
-                (a + m[k + 12] - center[k]) * scale
+                (a + m[k + 12]) * scale
             } else {
                 a
             }
@@ -465,9 +464,6 @@ pub extern "C" fn contour() -> *mut [f32; 6] {
 pub extern "C" fn render(
     direction: i32,
     scale: f32,
-    x: f32,
-    y: f32,
-    z: f32,
     surface: u32,
     floor_y: f32,
     floor_z: f32,
@@ -483,7 +479,6 @@ pub extern "C" fn render(
                     &m.matrices,
                     (angle.0 as f32, angle.1 as f32),
                     scale * 2.,
-                    [x, y, z],
                     &m.fit,
                 )
             })
@@ -563,10 +558,10 @@ mod tests {
             m[i] = 1.;
         }
         let fit = Fit::default();
-        let front = project(&v, &[m], (0., 1.), 10., [0.; 3], &fit);
+        let front = project(&v, &[m], (0., 1.), 10., &fit);
         assert_eq!(front.position[0], MID + 10.);
         assert!((front.shadow[1] - MID - 0.544639 * 1.3).abs() < 0.0001);
-        let side = project(&v, &[m], (1., 0.), 10., [0.; 3], &fit);
+        let side = project(&v, &[m], (1., 0.), 10., &fit);
         assert_eq!(side.position[0], MID);
         assert!(side.shadow[1] < MID);
     }
