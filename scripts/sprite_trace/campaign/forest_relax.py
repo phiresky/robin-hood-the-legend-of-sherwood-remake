@@ -87,59 +87,61 @@ def rows(data, count, width):
     return x
 
 
-def arms(actor, tracks, px, data, phase):
+def articulate(chain, tracks, hand, curve, pose, reach, grip, spread=1.0):
     """Drive the finger chains independently of the physical wrist rotation."""
+    basis = (
+        Rotation.from_quat(pose.reshape(-1, 4)).as_matrix().reshape(len(pose), 4, 3, 3)
+    )
+    weight = np.column_stack([1 - reach, reach - grip, grip])
+    bends = weight @ rows([hand["angles"][0], curve["open"], curve["grasp"]], 3, 12)
+    offset = np.r_[curve["offset"], 0.0]
+    marker = (chain.palm + reach[:, None] * offset) @ chain.frame.T
+    chain.write(tracks, basis, marker, grip[:, None] * hand["curl"], bends * spread)
+
+
+def arms(actor, tracks, px, data, phase):
     world = world_matrices(actor, tracks)
     hands = transfer.controls()
     for side in ("Right", "Left"):
         curve = data[side]
         chain = Arm(actor, world, side, px)
         pose = rows(curve["arm"], COUNT, 16)
-        basis = (
-            Rotation.from_quat(pose.reshape(-1, 4)).as_matrix().reshape(COUNT, 4, 3, 3)
-        )
+        spread = 1.0
         if side == "Right":
             reach = smooth(phase, 0.23, 0.62) * (1 - smooth(phase, 4.48, 4.88))
             grip = smooth(phase, 0.87, 1.04) * (1 - smooth(phase, 4.04, 4.19))
         else:
             reach = smooth(phase, 3.21, 3.54)
             grip = smooth(phase, 3.87, 4)
-        weight = np.column_stack([1 - reach, reach - grip, grip])
-        bends = weight @ rows(
-            [hands[side]["angles"][0], curve["open"], curve["grasp"]], 3, 12
-        )
         if side == "Right":
             # Relax the fingertips as the heel of the hand settles on the hip.
             spread = np.repeat(
                 [0.84, 1.3, 0.84, 0.84, 1.3, 0.84, 1.0, 1.0], [1] * 6 + [3, 3]
             )
-            bends *= 1 - 0.52 * smooth(phase, 5, 6)[:, None] * spread
-        offset = np.r_[curve["offset"], 0.0]
-        marker = (chain.palm + reach[:, None] * offset) @ chain.frame.T
-        chain.write(tracks, basis, marker, grip[:, None] * hands[side]["curl"], bends)
+            spread = 1 - 0.52 * smooth(phase, 5, 6)[:, None] * spread
+        articulate(chain, tracks, hands[side], curve, pose, reach, grip, spread)
 
 
-def master(actor, clips, px, data):
-    if not 34.44 < px < 34.47 or "Arrow nock" not in actor.names:
-        raise ValueError("Use the articulated forest model after the bow pass")
-    _, idle, _ = read_tracks(actor, clips[transfer.IDLE])
-    take = np.minimum(np.arange(COUNT), END)
-    tracks = {k: np.repeat(v[:1], COUNT, axis=0).astype(float) for k, v in idle.items()}
+def equipment(idle, px, data, count, take):
+    """Hold the equipment on the last calibrated key during extra body poses."""
+    tracks = {
+        k: np.repeat(v[:1], len(take), axis=0).astype(float) for k, v in idle.items()
+    }
     for name, q in data["body"].items():
-        if len(q) == END + 1:
-            rotation = rows(q, END + 1, 4)[take]
+        if len(q) == count:
+            rotation = rows(q, count, 4)[take]
         else:
-            rotation = rows(q, COUNT, 4)
+            rotation = rows(q, len(take), 4)
         tracks[name, "rotation"] = rotation
-    tracks["Hips", "translation"] = rows(data["hips"], END + 1, 3)[take]
-    tracks["SpriteOrigin", "translation"] = rows(data["origin"], END + 1, 3)[take] / px
-    staff = rows(data["staff"], END + 1, 7)[take]
+    tracks["Hips", "translation"] = rows(data["hips"], count, 3)[take]
+    tracks["SpriteOrigin", "translation"] = rows(data["origin"], count, 3)[take] / px
+    staff = rows(data["staff"], count, 7)[take]
     tracks["Staff", "translation"] = staff[:, :3] / px
     tracks["Staff", "rotation"] = staff[:, 3:]
-    case = rows(data["quiver"], END + 1, 10)[take]
+    case = rows(data["quiver"], count, 10)[take]
     tracks["Quiver mount", "translation"] = case[:, :3]
     tracks["Quiver mount", "rotation"] = case[:, 3:7]
-    bow = rows(data["bow"], END + 1, 10)[take]
+    bow = rows(data["bow"], count, 10)[take]
     transfer.rig_bow(
         tracks,
         px,
@@ -150,6 +152,15 @@ def master(actor, clips, px, data):
     )
     for name in ("Top string", "Bottom string"):
         tracks[name, "scale"][:, [0, 2]] *= 0.45
+    return tracks, case[:, 7:]
+
+
+def master(actor, clips, px, data):
+    if not 34.44 < px < 34.47 or "Arrow nock" not in actor.names:
+        raise ValueError("Use the articulated forest model after the bow pass")
+    _, idle, _ = read_tracks(actor, clips[transfer.IDLE])
+    take = np.minimum(np.arange(COUNT), END)
+    tracks, latch = equipment(idle, px, data, END + 1, take)
     arms(actor, tracks, px, data, take / STEPS)
     for k, v in idle.items():
         first = tracks[k][0]
@@ -157,13 +168,13 @@ def master(actor, clips, px, data):
             first = -first
         if not np.allclose(v[0], first, atol=2e-5, rtol=0):
             raise ValueError(f"Staff draw breaks the standing pose at {k}")
-    tracks[CLASP, "translation"] = case[:, 7:]
+    tracks[CLASP, "translation"] = latch
     return tracks
 
 
-def motion(actor, tracks):
+def motion(actor, tracks, count=CENTER):
     """Measure hand and tip travel to pace the rapid pickup between native keys."""
-    plain = {k: x[:CENTER] for k, x in tracks.items() if k[0] != CLASP}
+    plain = {k: x[:count] for k, x in tracks.items() if k[0] != CLASP}
     w = world_matrices(actor, plain)
     joints = [actor.names[s + n] for s in ("Right", "Left") for n in ("Hand", "Grasp")]
     p = w[:, joints][:, :, :3, 3]

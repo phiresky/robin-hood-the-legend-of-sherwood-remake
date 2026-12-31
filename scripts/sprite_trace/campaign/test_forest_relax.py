@@ -66,6 +66,8 @@ class StaffClock(unittest.TestCase):
         np.testing.assert_allclose(result[-1], q[-1])
         with self.assertRaises(ValueError):
             forest_stage.samples(2 * q, "rotation", 3)
+        with self.assertRaises(ValueError):
+            forest_stage.samples(q * 1.0001, "rotation", 3, copied=slice(1))
 
 
 @unittest.skipUnless(
@@ -150,39 +152,43 @@ class StaffPlayback(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("FOREST_RELAX_DENSE"), "Enable triangle contacts")
     def test_triangles(self):
-        a = self.actor
-        arms = [HandClearance(a, s, forearm=True) for s in ("Left", "Right")]
         # Return is exactly the same sampled curve in reverse.
-        for name in (staff.DRAW, staff.LOOK, staff.REST):
-            w = self.poses[name]
-            for side in ("Left", "Right"):
-                hit = HandClearance(a, side).first_self_crossing(a, w)
-                self.assertIsNone(hit, (name, side, hit))
-            for i, (m, v) in enumerate(zip(w, skin_frames(a, w, self.px), strict=True)):
-                here = (name, i)
-                self.assertLess(abs(v[:, 1].min()), 0.002, here)
-                for arm in arms:
-                    self.assertIsNone(arm.first(v, m), here)
-                q, f = quiver(a, m, self.px)
-                body, gap = fixed_quiver(q, f, v)
-                self.assertLess(gap, 0.0001, here)
-                self.assertFalse(intersects(q, body, np.eye(3), v, a.faces), here)
-                shaft = prop(a, m, "Staff", self.px)
-                self.assertGreater(shaft[0][:, 1].min(), -0.001, here)
-                for node in ("Bow", "Top string", "Bottom string", "Staff"):
-                    geom = prop(a, m, node, self.px)
-                    axes = m[a.names[node], :3, :3]
-                    frame = axes / np.linalg.norm(axes, axis=0)
-                    self.assertFalse(
-                        intersects(*geom, frame, v, a.faces), (here, node, "body")
+        poses = {
+            name: self.poses[name] for name in (staff.DRAW, staff.LOOK, staff.REST)
+        }
+        check_clearance(self, self.actor, self.px, poses)
+
+
+def check_clearance(test, a, px, poses):
+    """Check all moving equipment against the final skinned triangles."""
+    arms = [HandClearance(a, s, forearm=True) for s in ("Left", "Right")]
+    for name, w in poses.items():
+        for side in ("Left", "Right"):
+            hit = HandClearance(a, side).first_self_crossing(a, w)
+            test.assertIsNone(hit, (name, side, hit))
+        for i, (m, v) in enumerate(zip(w, skin_frames(a, w, px), strict=True)):
+            here = (name, i)
+            test.assertLess(abs(v[:, 1].min()), 0.002, here)
+            for arm in arms:
+                test.assertIsNone(arm.first(v, m), here)
+            q, f = quiver(a, m, px)
+            body, gap = fixed_quiver(q, f, v)
+            test.assertLess(gap, 0.0001, here)
+            test.assertFalse(intersects(q, body, np.eye(3), v, a.faces), here)
+            shaft = prop(a, m, "Staff", px)
+            test.assertGreater(shaft[0][:, 1].min(), -0.001, here)
+            for node in ("Bow", "Top string", "Bottom string", "Staff"):
+                geom = prop(a, m, node, px)
+                axes = m[a.names[node], :3, :3]
+                frame = axes / np.linalg.norm(axes, axis=0)
+                test.assertFalse(
+                    intersects(*geom, frame, v, a.faces), (here, node, "body")
+                )
+                test.assertFalse(intersects(*geom, frame, q, f), (here, node, "case"))
+                if node != "Staff":
+                    test.assertFalse(
+                        intersects(*geom, frame, *shaft), (here, node, "staff")
                     )
-                    self.assertFalse(
-                        intersects(*geom, frame, q, f), (here, node, "case")
-                    )
-                    if node != "Staff":
-                        self.assertFalse(
-                            intersects(*geom, frame, *shaft), (here, node, "staff")
-                        )
 
 
 if __name__ == "__main__":

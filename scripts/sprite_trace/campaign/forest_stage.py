@@ -31,7 +31,7 @@ def actions(path, names):
     return found
 
 
-def samples(values, kind, n):
+def samples(values, kind, n, copied=slice(0)):
     """Preserve the join to the next action at the closing timestamp."""
     size = {"rotation": 4, "translation": 3, "scale": 3}[kind]
     x = np.asarray(values, dtype="<f4").copy()
@@ -41,13 +41,18 @@ def samples(values, kind, n):
         lengths = np.linalg.norm(x, axis=1)
         if not np.allclose(lengths, 1, atol=0.0005):
             raise ValueError("Non-unit joint rotation")
+        # A second normalization of an exported joint can change a pixel
+        # at a shared action boundary. Preserve the source float32 values.
+        if np.any(np.abs(lengths[copied] - 1) > 2 * np.finfo(x.dtype).eps):
+            raise ValueError("Copied joint rotation is not normalized")
+        lengths[copied] = 1
         x /= lengths[:, None]
         flip = (x[:-1] * x[1:]).sum(1) < 0
         x[1:] *= np.where(np.cumsum(flip) % 2, -1, 1)[:, None]
     return x
 
 
-def append(doc, binary, name, source, times, tracks):
+def append(doc, binary, name, source, times, tracks, *, copied=slice(0)):
     extras, native = source
     times = np.asarray(times, dtype="<f4")
     if (
@@ -88,7 +93,7 @@ def append(doc, binary, name, source, times, tracks):
         "channels": [{"sampler": 0, "target": {"node": nodes[first], "path": kind}}],
     }
     for (node, kind), values in tracks.items():
-        v = samples(values, kind, len(times))
+        v = samples(values, kind, len(times), copied)
         if extras["loop"]:
             end = -v[-1] if kind == "rotation" and v[0] @ v[-1] < 0 else v[-1]
             if not np.allclose(v[0], end, rtol=0, atol=1e-6):

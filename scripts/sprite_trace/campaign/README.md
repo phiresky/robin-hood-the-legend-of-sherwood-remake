@@ -388,6 +388,35 @@ The dense check samples four times per exported interval and compares
 the return to the same samples in reverse. It checks fingers, forearms,
 quiver, staff, bow, both strings and floor contact.
 
+#### Raising the staff for combat
+
+The action names use `Sword` for several weapons. Robin carries his
+quarterstaff into `WaitingSword`. Keep the preceding draw in the input GLB
+so both actions share the exact pickup.
+
+```sh
+export FOREST_GUARD=../guard/RobinHood.glb
+python "$tools/forest_guard.py" "$FOREST_RELAX" ../clean/RobinHood.glb "$FOREST_GUARD"
+FOREST_GUARD_DENSE=1 python -m unittest test_forest_guard
+```
+
+In `forest_guard.json`, the first 48 poses finish the raise after the
+shared pickup. The next 32 turn the staff, 48 guide it over the shoulder
+and 31 release the hands before the existing upright pose. The last three
+poses control the breathing cycle. Each arm row starts with the approach
+and grip weights, then the four world rotations used for the idle draw.
+The lower action retraces the last part of the raise and passes the
+weight to the left hand while the right reaches behind the back. The
+staff stays outside the loop formed by the bow and string. The quiver
+swings clear on its upper stud and the lower clasp closes as the hands
+release.
+
+Check the handoff in the viewer with
+`?bank=RobinHood&clip=TransitionLoweringSword&direction=11&frame=3`.
+The tests check the shared poses, the planted ankle in world space,
+the hand contacts and whether the string wraps around the staff between
+keys. The dense test also checks the final skinned triangles.
+
 Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.
