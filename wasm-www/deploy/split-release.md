@@ -1,8 +1,9 @@
 # Publishing without an archive checkout
 
-## Live layout on December 23, 2026
+## Live layout on January 1, 2027
 
-The site and default demo runtime use `462ec3af6bab`. The demo still uses
+The site and default demo runtime use `d7863fd732f6`. The previous site and
+runtime remain available under the versioned `462ec3af6bab` paths. The demo uses
 the v24 files served by `robinhood-datadir-bf903f5822e1`. Full-game
 mission links select `2a5b8370efb1` from the `full-web-561` branch, based
 on the v18 engine. Keep its `/wasm/2a5b8370efb1/*` route and the exact

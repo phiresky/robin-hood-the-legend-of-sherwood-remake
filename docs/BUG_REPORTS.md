@@ -1,6 +1,6 @@
 # Bug reports
 
-Reviewed 2026-12-23 through row 561 (received 2026-12-22 00:27:31 UTC).
+Reviewed 2027-01-01 through row 569 (received 2026-12-30 14:23:31 UTC).
 Use the full report ID for deduplication. Row numbers below refer to this snapshot.
 For the next pass, compare IDs across the database and backups, including reports
 from older builds. Check the build before attributing a regression to this branch.
@@ -11,6 +11,19 @@ automatic expiry or aggregate quota. Monitor free space for the database and
 backups. The 100 MiB per-report limit and hourly rate limits remain in force.
 The operator list shows only the latest 100.
 Recovered historical uploads stay in the private archive.
+
+## January 1 follow-up
+
+The private archive contains 486 uploads (345 native, 139 browser and two
+unreadable). Eight were new. The December backups added no missing IDs.
+
+| Rows | Findings and verification |
+| --- | --- |
+| 562 | A missing Linux installation path now exits with setup guidance and code 2. Checked that no crash upload was queued. |
+| 563, 567–568 | Interrupted manifest and mission file reads retry once. Reproduced the animation failure on the December demo. Leicester started on both staged and live builds (`d7863fd732f6`) after interrupting all three reported URLs once each. |
+| 564 | Archers with visible enemies but no primary target recheck eligible shots and observe if none qualify. Regression passed. Schema 64 has no migration for exact replay. |
+| 565–566 | An unavailable voice line in RanulphSword now completes immediately while queued callbacks retain their order. Tested the reported line ID. The custom mission was unavailable. |
+| 569 | Open. The browser reported only “Script error.” before engine startup. Future reports include startup phase, line and column, document readiness and connectivity when available. |
 
 ## December 23 follow-up
 
