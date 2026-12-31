@@ -204,7 +204,12 @@ impl EngineInner {
                     0,
                 );
             }
-            if self.live_archer_is_too_near(tcx.assets, owner, ai.base.primary_target) {
+            // Visible enemies can all be ineligible for a direct attack. Recheck
+            // the combined enemy list for a legal shot, then observe if none.
+            let Some(target) = ai.base.primary_target else {
+                return (Decision::Shoot, 0);
+            };
+            if self.live_archer_is_too_near(tcx.assets, owner, target) {
                 return (Decision::ArcherStepBack, 0);
             }
             let ai = self.enemy_ai(owner, "archer cover decision");

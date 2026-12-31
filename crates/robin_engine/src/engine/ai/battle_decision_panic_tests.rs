@@ -159,20 +159,44 @@ fn help_decision_finishes_real_officer_route_before_fallback_and_logs_once() {
     }
 }
 
-#[test]
-fn archer_step_back_without_target_completes_shoot_to_observation_fallback() {
-    let (mut engine, mut assets, owner, _) = fixture(false);
+fn archer_fixture() -> (EngineInner, LevelAssets, EntityId, EntityId) {
+    let (mut engine, mut assets, owner, target) = fixture(false);
     let profiles = std::sync::Arc::make_mut(&mut assets.profile_manager);
     profiles.bows.push(crate::profiles::BowProfile::default());
     for profile in &mut profiles.soldiers {
         profile.shooting_weapon_id = 1;
+        profile.courage = 100;
     }
-    engine.enemy_mut(owner).list_them.clear();
+    engine.enemy_mut(owner).is_archer_unit = true;
     engine
         .ent_mut(owner)
         .ai_actor_data_mut()
         .unwrap()
         .number_of_arrows = 1;
+    (engine, assets, owner, target)
+}
+
+#[test]
+fn archer_observes_when_only_visible_enemy_is_ineligible_for_attack() {
+    let (mut engine, assets, owner, target) = archer_fixture();
+    engine.enemy_mut(owner).is_vip = true;
+    let Entity::Pc(pc) = engine.ent_mut(target) else {
+        unreachable!()
+    };
+    pc.pc.robin = false;
+    assert!(!engine.sleeping_enemy_attack_allowed(owner, target));
+    engine
+        .ai_ctx(&crate::sim_rng::test_context(), &assets, owner)
+        .execute_battle_decisions();
+    let ai = &engine.enemy(owner).base;
+    assert_eq!(ai.current_substate, Substate::AttackingBowObservingLoading);
+    assert_eq!(ai.primary_target, Some(AiEntityHandle::new(target.index())));
+}
+
+#[test]
+fn archer_step_back_without_target_completes_shoot_to_observation_fallback() {
+    let (mut engine, assets, owner, _) = archer_fixture();
+    engine.enemy_mut(owner).list_them.clear();
     let result = engine
         .ai_ctx(&crate::sim_rng::test_context(), &assets, owner)
         .execute_live_battle_decision(

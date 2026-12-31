@@ -50,7 +50,7 @@ impl EngineInner {
         &self,
         assets: &LevelAssets,
         owner: EntityId,
-        target: Option<AiEntityHandle>,
+        target: AiEntityHandle,
     ) -> bool {
         let entity = self.expect_entity(owner, "archer proximity owner");
         let ai = entity
@@ -63,10 +63,7 @@ impl EngineInner {
         {
             return false;
         }
-        let target = self.expect_human_id_for_ai_handle(
-            target.expect("archer proximity requires target").get(),
-            "archer proximity target",
-        );
+        let target = self.expect_human_id_for_ai_handle(target.get(), "archer proximity target");
         self.ai_archer_is_too_near_to_enemy(assets, owner, self.live_ai_position(owner), target)
     }
 
