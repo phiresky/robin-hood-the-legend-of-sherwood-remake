@@ -759,6 +759,22 @@ boot rolls. Test its motion against the same vertex in the adjacent
 sample. The playback tests also check airborne acceleration, equipment
 clearance and the two clip boundaries at four subdivisions per interval.
 
+### Shade round equipment
+
+Run this pass once after attaching equipment. With one argument it lists
+the number of round sections on each prop. With a destination it splits
+the rim between the flat cap and the curved side. This removes long
+lighting streaks from staffs and segmented bows in both the GLB and the
+sprite renderer. The pass touches only rigid, vertex-colored rods. Triangle
+positions, corner colors, skinning and motion stay unchanged.
+
+```sh
+python "$tools/prop_normals.py" "$FOREST_GAIT"
+export PROP_INPUT="$FOREST_GAIT" PROP_OUTPUT=../round/RobinHood.glb
+python "$tools/prop_normals.py" "$PROP_INPUT" "$PROP_OUTPUT"
+python -m unittest test_prop_normals
+```
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.
