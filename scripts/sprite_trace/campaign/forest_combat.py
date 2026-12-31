@@ -8,8 +8,10 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation
 
+import forest_relax as staff
+import forest_transfer as transfer
 from forest_flight import center_of_mass
-from forest_grasp import project
+from forest_grasp import Arm, project
 from forest_pack import BOW, attach
 from forest_stance import Leg, knee_direction
 from guard_restore_ik import apply, arm, corrections, transpose
@@ -161,6 +163,31 @@ def lock(actor, guard, tr, px, station, *, sides=SIDES):
             ).as_quat()
 
 
+def one_handed(actor, guard, tr, px, grip, *, curl):
+    """Hold the shaft in the right hand and animate the free fingers."""
+    lock(actor, guard, tr, px, grip, sides=("Right",))
+    # Recover the physical wrist rotation before changing the grip signal.
+    # Otherwise uncurling the fingers would twist the palm as well.
+    side = "Left"
+    world = world_matrices(actor, tr)
+    chain = Arm(actor, world, side, px)
+    _, _, basis, _ = arm(actor, side, world, px)
+    turn = Rotation.from_quat(tr["LeftCurl1", "rotation"])
+    basis[:, -1] = basis[:, -1] @ turn.as_matrix()
+    pose = (
+        Rotation.from_matrix(basis.reshape(-1, 3, 3)).as_quat().reshape(len(curl), 16)
+    )
+    staff.articulate(
+        chain,
+        tr,
+        transfer.controls()[side],
+        staff.controls()[side],
+        pose,
+        np.ones(len(curl)),
+        curl,
+    )
+
+
 def palm_roll(world, names):
     """Match the staff's roll to the mean of the palms since the opening guard."""
     shaft = Rotation.from_matrix(orientation(world[:, names["Staff"]]))
@@ -252,35 +279,37 @@ class Stance:
             self.sole[side] = skin_rows(actor, vertices)
         self.roll = self.calibrate()
 
-    def rear(self, tr, world, ankle, pitch, pole):
+    def tilt_boot(self, tr, world, ankle, pitch, pole, side):
         """Bend the toes opposite the heel to keep the forefoot in contact."""
         tilt = Rotation.from_euler("x", pitch[:, None], degrees=True).as_matrix()
-        leg = Leg(self.actor, self.bind, world, self.px, "Left")
-        leg.place(tr, ankle, self.foot["Left"] @ tilt, pole)
-        foot = orientation(self.bind[self.actor.names["LeftFoot"]])
-        key = "LeftToeBase", "rotation"
+        leg = Leg(self.actor, self.bind, world, self.px, side)
+        leg.place(tr, ankle, self.foot[side] @ tilt, pole)
+        foot = orientation(self.bind[self.actor.names[side + "Foot"]])
+        key = side + "ToeBase", "rotation"
         toe = Rotation.from_quat(self.first[key][0])
         bend = Rotation.from_euler(
-            "x", -0.91 * np.minimum(26, pitch[:, None]), degrees=True
+            "x", -0.91 * np.clip(pitch[:, None], 0, 26), degrees=True
         )
         tr[key] = (
             Rotation.from_matrix(foot.T @ bend.as_matrix() @ foot) * toe
         ).as_quat()
 
-    def calibrate(self):
+    def calibrate(self, side="Left"):
         """Integrate contact patch travel at half-degree heel intervals."""
         a = self.actor
-        pitch = np.arange(0, 47.5, 0.5)
+        pitch = {"Left": np.arange(0, 47.5, 0.5), "Right": np.arange(0, -34.5, -0.5)}[
+            side
+        ]
         tr = repeat(self.first, len(pitch))
-        ankle = np.tile(self.ankle["Left"], (len(pitch), 1))
-        ids = [a.names["Left" + part] for part in ("UpLeg", "Leg", "Foot")]
+        ankle = np.tile(self.ankle[side], (len(pitch), 1))
+        ids = [a.names[side + part] for part in ("UpLeg", "Leg", "Foot")]
         hip, knee, foot = self.guard[0, ids, :3, 3]
         pole = knee - foot - (hip - foot) * ((knee[1] - foot[1]) / (hip[1] - foot[1]))
         pole = np.tile(pole, (len(pitch), 1))
-        rows = self.sole["Left"]
+        rows = self.sole[side]
         world = world_matrices(a, tr)
         for _ in range(4):
-            self.rear(tr, world, ankle, pitch, pole)
+            self.tilt_boot(tr, world, ankle, pitch, pole, side)
             world = world_matrices(a, tr)
             v = skin_batch(rows, world[:, a.ids] @ a.inv) * self.px
             height = v[:, :, 1].min(1)
@@ -293,6 +322,8 @@ class Stance:
             drift[:, 1] = 0
             ankle[1:] -= np.cumsum(drift, axis=0)
             ankle[:, 1] -= height
+        if side == "Right":
+            return CubicSpline(pitch[::-1], ankle[::-1], extrapolate=False)
         return CubicSpline(pitch, ankle, extrapolate=False)
 
     def plant(self, tr, world, knees, pitch, shift):
@@ -302,7 +333,7 @@ class Stance:
         right = np.tile(self.ankle["Right"], (len(pitch), 1))
         left[:, 1] += shift["Left"]
         right[:, 1] += shift["Right"]
-        self.rear(tr, world, left, pitch, knee_direction(knees[:, 0]))
+        self.tilt_boot(tr, world, left, pitch, knee_direction(knees[:, 0]), "Left")
         leg = Leg(self.actor, self.bind, world, self.px, "Right")
         leg.place(tr, right, self.foot["Right"], knee_direction(knees[:, 1]))
 
@@ -384,8 +415,12 @@ class Stance:
             or not np.all(np.diff(times) > 0)
         ):
             raise ValueError("Mass controls must span the staff action in order")
+        # A transition can begin midway through a step or a crouch.
+        start = checked(data.get("entry_velocity", [0, 0, 0]), (3,))
         route = CubicSpline(
-            times, checked(data["mass"], (len(times), 3)), bc_type="clamped"
+            times,
+            checked(data["mass"], (len(times), 3)),
+            bc_type=((1, start), (1, np.zeros(3))),
         )(ticks)
         self.balance(tr, knees, pitch, route, settle=settle, steps=steps)
         return tr

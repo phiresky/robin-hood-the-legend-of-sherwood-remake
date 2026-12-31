@@ -7,21 +7,15 @@ from pathlib import Path
 
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline, PchipInterpolator
-from scipy.spatial.transform import Rotation
 
 import forest_combat as combat
-import forest_relax as staff
 import forest_stage
-import forest_transfer as transfer
 from forest_draw import pack
 from forest_exchange import join
-from forest_grasp import Arm
 from forest_guard import GUARD
 from forest_staff_length import HALF
-from guard_restore_ik import arm
 from guard_restore_playback import read_tracks
 from halberd import prop_scale
-from stock_playback import world_matrices
 
 NAME = "BeingStunnedSword"
 TICKS = np.array([0, 1, 2, 3, 14, 17, 19])
@@ -56,30 +50,6 @@ def curl(ticks):
     return CubicHermiteSpline(t, bend, slopes)(ticks).clip(0, 1)
 
 
-def release(actor, guard, tr, px, grip, *, ticks):
-    combat.lock(actor, guard, tr, px, grip, sides=("Right",))
-    # Recover the physical wrist rotation before changing the grip signal.
-    # Otherwise uncurling the fingers would twist the palm as well.
-    side = "Left"
-    world = world_matrices(actor, tr)
-    chain = Arm(actor, world, side, px)
-    _, _, basis, _ = arm(actor, side, world, px)
-    turn = Rotation.from_quat(tr["LeftCurl1", "rotation"])
-    basis[:, -1] = basis[:, -1] @ turn.as_matrix()
-    pose = (
-        Rotation.from_matrix(basis.reshape(-1, 3, 3)).as_quat().reshape(len(ticks), 16)
-    )
-    staff.articulate(
-        chain,
-        tr,
-        transfer.controls()[side],
-        staff.controls()[side],
-        pose,
-        np.ones(len(ticks)),
-        curl(ticks),
-    )
-
-
 def motion(stance, data):
     ticks = np.arange(TICKS[-1] * combat.STEPS + 1) / combat.STEPS
     tr = stance.motion(
@@ -88,7 +58,7 @@ def motion(stance, data):
         ticks,
         settle=True,
         movement=MOVEMENT,
-        hands=partial(release, ticks=ticks),
+        hands=partial(combat.one_handed, curl=curl(ticks)),
     )
     join(stance, tr, ticks, width=1)
     for key, values in tr.items():

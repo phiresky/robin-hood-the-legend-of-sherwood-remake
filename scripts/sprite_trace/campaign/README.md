@@ -1249,6 +1249,36 @@ planted until the trailing boot lands. Measure the lowest skinned boot
 vertex as the shin changes angle. The last two samples must agree with
 the start of `WaitingUpright` in every track, including the sprite anchor.
 
+### Jump with the staff
+
+The three armed jump actions share a single takeoff and landing path.
+At 25 ticks per second the four takeoff sprites start at ticks 0, 2, 4
+and 6. The game samples one flight pose at tick 8 and can hold it while
+crossing the gap. The landing sprites start at ticks 10, 12, 14, 16 and
+19 on this reference timeline. Continuous playback reaches the next
+clip at each closing key. Keep all three action IDs and their separate
+distance and sound fields.
+
+```sh
+export FOREST_BEFORE_LEAP="$FOREST_HIDE"
+export FOREST_LEAP=../leap/RobinHood.glb
+python "$tools/forest_leap.py" "$FOREST_BEFORE_LEAP" ../clean/RobinHood.glb "$FOREST_LEAP"
+python -m unittest test_forest_leap
+python "$tools/staff_tip_trace.py" "$FOREST_LEAP" TransitionWaitingSwordJumpingLongSword JumpingLongSword TransitionJumpingLongSwordWaitingSword
+```
+
+In `forest_leap.json` the entry velocity is in game pixels per tick.
+The center of mass follows gravity between ticks 4 and 12. The jump
+line supplies forward movement in the game. Add the approach travel
+back when checking the left toe at takeoff. Follow the right heel at
+touchdown, then check the change of support as that boot rolls flat.
+
+The right palm carries the staff through the whole jump. The left arm
+swings for balance and catches the shaft only after landing. Inspect
+the lower bow tip at takeoff, the staff passing the right boot on
+landing, and the final handoff to `WaitingSword`. Check these between
+the measured poses as well as at the native frame times.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

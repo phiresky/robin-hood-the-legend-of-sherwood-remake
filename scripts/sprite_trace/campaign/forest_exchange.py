@@ -54,23 +54,25 @@ def sequence(name):
     return [0, 1, 2, 3, 3, fifth, 0]
 
 
-def join(stance, tr, ticks, width=TICKS[1]):
+def join(stance, tr, ticks, width=TICKS[1], *, exit_only=False):
     """Carry the guard's distribution of thigh and shin twist into the turn.
 
     The knee solver and the guard agree on the joint positions. Their roll
     about each leg segment differs. Cancel each correction at the next
     joint so the ankle keeps its orientation throughout the transition.
     """
-    t = np.minimum(ticks, ticks[-1] - ticks) / width
+    distance = ticks[-1] - ticks
+    t = (distance if exit_only else np.minimum(ticks, distance)) / width
     u = np.clip(t, 0, 1)
     strength = 1 - u**2 * (3 - 2 * u)
-    first = world_matrices(stance.actor, {key: v[:1] for key, v in tr.items()})
+    endpoint = slice(-1, None) if exit_only else slice(0, 1)
+    sample = world_matrices(stance.actor, {key: v[endpoint] for key, v in tr.items()})
     for side in SIDES:
         previous = Rotation.identity(len(ticks))
         for part in ("UpLeg", "Leg", "Foot"):
             name = side + part
             node = stance.actor.names[name]
-            start = Rotation.from_matrix(orientation(first[0, node]))
+            start = Rotation.from_matrix(orientation(sample[0, node]))
             guard = Rotation.from_matrix(orientation(stance.guard[0, node]))
             correction = (start.inv() * guard).as_rotvec()
             change = Rotation.from_rotvec(strength[:, None] * correction)
