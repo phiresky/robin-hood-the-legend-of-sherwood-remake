@@ -14,12 +14,71 @@ from scale_render import default_name, frame_world, select_materials, sprite_row
 from staff_grip_trace import PROJECTION
 
 
+def consensus(samples):
+    """Estimate a tip along the shaft from views with a common visible end."""
+    if len(samples) < 3:
+        return None
+    distance, slope, weight = np.asarray(samples).T
+
+    # Compare distances in screen pixels. Almost end-on measurements have
+    # a wider uncertainty interval on the shaft than side views.
+    def support(delta):
+        return weight * np.maximum(0, 1 - (delta * slope / 1.28) ** 2) ** 2
+
+    votes = support(distance[:, None] - distance)
+    tip = distance[votes.sum(axis=1).argmax()]
+    for _ in range(5):
+        w = support(distance - tip)
+        if np.count_nonzero(w) < 3:
+            return None
+        tip = w @ distance / w.sum()
+    return tip
+
+
+def endpoint(views, center, axis):
+    samples = []
+    for camera, (origin, _, mask) in zip(PROJECTION, views, strict=True):
+        ray = camera @ axis
+        slope = np.linalg.norm(ray)
+        if slope < 0.61:
+            continue
+        along = ray / slope
+        normal = np.array([along[1], -along[0]])
+        points = np.argwhere(mask)[:, ::-1] + origin - camera @ center
+        height = np.abs(points @ normal)
+        t = points @ along
+        strip = t[height <= 1.2]
+        if len(strip) < 9:
+            continue
+        end = strip.max()
+        edge = t - end
+        # A boot, sleeve or bow can extend past the shaft in silhouette.
+        # Prefer narrow ends with a continuous visible run behind them.
+        behind = -edge[(edge >= -5) & (height < 1.2) & (edge <= 0)]
+        gap = np.diff(np.sort(np.r_[behind, 5.0])).max(initial=0)
+        wide = np.count_nonzero(
+            (np.abs(edge + 1.5) <= 2.65) & (height < 3.51) & (height > 1.8)
+        )
+        ahead = np.count_nonzero((edge > 0.1) & (edge < 2) & (height < 2.1))
+        cost = 1 + 0.44 * wide + 0.6 * ahead + 3 * max(0, gap - 1.55) ** 2
+        samples.append((end / slope, slope, slope**2 / cost))
+    return consensus(samples)
+
+
 def line(row, length):
     """Anchor a ray at each pixel center, including for negative sheet offsets."""
     if len(row) != 16:
         raise ValueError("Expected sixteen facings")
     views = [(np.array([x + 0.5, y + 0.5]), rgb, mask) for rgb, mask, x, y in row]
-    return shaft(views, length, projection=PROJECTION)
+    estimate = shaft(views, length, projection=PROJECTION)
+    if estimate is None:
+        return None
+    center, axis, _ = estimate
+    left = endpoint(views, center, -axis)
+    right = endpoint(views, center, axis)
+    if left is None or right is None or not 0.65 * length < left + right < 1.3 * length:
+        return None
+    return center + (right - left) * 0.5 * axis, axis, left + right
 
 
 def errors(reference, rendered):
