@@ -234,15 +234,28 @@ fn neighbors(i: usize) -> [usize; 4] {
     ]
 }
 
+fn block(i: usize) -> [usize; 4] {
+    let j = (i / SIDE) * 2 * SS + (i % SIDE) * 2;
+    [j, j + 1, j + SS, j + SS + 1]
+}
+
+fn front_depth(samples: &[Sample], i: usize) -> f32 {
+    // The projected depth uses the same doubled scale as the raster grid.
+    block(i)
+        .into_iter()
+        .map(|j| samples[j].depth)
+        .fold(f32::NEG_INFINITY, f32::max)
+        * 0.5
+}
+
 fn resolve(samples: &[Sample], contour: bool, fit: &Fit) -> Vec<Pixel> {
     let mut pixels = vec![[0; 4]; SIDE * SIDE];
     for (i, p) in pixels.iter_mut().enumerate() {
-        let j = (i / SIDE) * 2 * SS + (i % SIDE) * 2;
         let mut sum = [0.; 3];
         let mut n = 0;
         let mut shadow = 0;
-        for offset in [0, 1, SS, SS + 1] {
-            let s = samples[j + offset];
+        for j in block(i) {
+            let s = samples[j];
             shadow += s.shadow as usize;
             if s.depth.is_finite() {
                 n += 1;
@@ -332,6 +345,7 @@ struct Model {
     textures: Vec<Vec<Texture>>,
     fit: Fit,
     output: Vec<Pixel>,
+    depth: Vec<f32>,
 }
 thread_local! { static MODEL: RefCell<Model>=RefCell::default(); }
 
@@ -358,6 +372,14 @@ pub extern "C" fn triangles() -> *mut [u32; 3] {
 #[unsafe(no_mangle)]
 pub extern "C" fn matrices() -> *mut [f32; 16] {
     MODEL.with_borrow_mut(|m| m.matrices.as_mut_ptr())
+}
+/// Request per-pixel foreground depth for paired sprites until the next init.
+#[unsafe(no_mangle)]
+pub extern "C" fn depth() -> *const f32 {
+    MODEL.with_borrow_mut(|m| {
+        m.depth.resize(SIDE * SIDE, f32::NEG_INFINITY);
+        m.depth.as_ptr()
+    })
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn texture(width: usize, height: usize) -> *mut Pixel {
@@ -497,6 +519,13 @@ pub extern "C" fn render(
             }
         }
         m.output = resolve(&samples, surface != 0, &m.fit);
+        for (i, z) in m.depth.iter_mut().enumerate() {
+            *z = if m.output[i][3] == 255 {
+                front_depth(&samples, i)
+            } else {
+                f32::NEG_INFINITY
+            };
+        }
         m.output.as_ptr()
     })
 }
@@ -504,6 +533,24 @@ pub extern "C" fn render(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paired_depth_uses_the_nearest_sample_in_native_pixels() {
+        let empty = Sample {
+            depth: f32::NEG_INFINITY,
+            rgb: [0.; 3],
+            shadow: true,
+        };
+        let mut s = vec![empty; SS * 4];
+        let i = SIDE + 4;
+        assert_eq!(front_depth(&s, i), f32::NEG_INFINITY);
+        s[2 * SS + 8].depth = -8.;
+        s[2 * SS + 9].depth = 4.;
+        s[3 * SS + 9].depth = 7.;
+        s[3 * SS + 10].depth = 91.;
+        assert_eq!(front_depth(&s, i), 3.5);
+        assert_eq!(front_depth(&s, i + 1), 45.5);
+    }
 
     #[test]
     fn facing_and_shadow_follow_ground_plane() {

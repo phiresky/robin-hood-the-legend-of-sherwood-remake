@@ -6,11 +6,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+from scripts.third_person.actors import VARIANTS
+
 from scale_gallery import cards, index, publish
 from scale_render import default_name, select_materials, sheet, views_for
 from test_skin_atlas import uniform_actor
-
-from scripts.third_person.actors import VARIANTS
 
 
 class CardTests(unittest.TestCase):
@@ -42,6 +42,16 @@ class CardTests(unittest.TestCase):
             for image in ("0.webp", "1.webp", "2.webp", "pixels.png"):
                 (staging / (name + "-" + image)).write_bytes(b"fixture")
         publish(self.root, bank, staging, names)
+
+    def test_carry_viewer_link_requires_the_packaged_page(self):
+        page = self.root / "index.html"
+        index(self.root)
+        self.assertNotIn("Carrying Robin", page.read_text())
+        pair = self.root.parent / "carry"
+        pair.mkdir()
+        (pair / "index.html").write_text("paired inspection")
+        index(self.root)
+        self.assertIn('href="../carry/index.html"', page.read_text())
 
     def test_one_bank_two_uniforms(self):
         self.assertEqual(index(self.root), (2, 1))

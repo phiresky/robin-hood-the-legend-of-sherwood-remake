@@ -1,7 +1,9 @@
 import { makeSprite } from "./live.js";
 import {
   decodeBytes,
+  decodeSprite,
   materials,
+  setPose,
   spriteProfile,
   spriteTimes,
 } from "./campaign.mjs";
@@ -510,8 +512,7 @@ function draw(now) {
   if (changed) $("facing").value = d;
   if (changed && sprite && !document.body.classList.contains("solo")) {
     if (action) {
-      action.time = times[frame];
-      mixer.update(0);
+      setPose(mixer, action, times[frame]);
     }
     const hidden = campaign && action?.getClip().name === "WaitingHidden";
     $("label").textContent = hidden ? "OUTPUT · LEAF COVER" : "LIVE SPRITE";
@@ -532,8 +533,7 @@ function draw(now) {
     }
   }
   if (action) {
-    action.time = t;
-    mixer.update(0);
+    setPose(mixer, action, t);
   }
   renderer.render(scene, camera);
   if (!changed) return;
@@ -552,14 +552,8 @@ function draw(now) {
       let ctx = src.getContext("2d", { willReadFrequently: true });
       clear(src);
       ctx.drawImage(im, 128 + x, 128 + y);
-      let a = ctx.getImageData(0, 0, 256, 256),
-        p = a.data;
-      for (let i = 0; i < p.length; i += 4)
-        if (!p[i] && p[i + 1] === 251) p[i + 3] = 0;
-        else if (!p[i] && !p[i + 1] && p[i + 2] === 255) {
-          p[i + 2] = 0;
-          p[i + 3] = 95;
-        }
+      const a = ctx.getImageData(0, 0, 256, 256);
+      decodeSprite(a.data);
       ctx.putImageData(a, 0, 0);
       if (action?.getClip().name === "WaitingHidden") {
         output.getContext("2d").putImageData(a, 0, 0);

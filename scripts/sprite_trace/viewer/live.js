@@ -2,16 +2,14 @@ import * as T from "three";
 import { decodeBytes, spriteHeight, spriteProfile } from "./campaign.mjs";
 
 // Embed the module so dropping the HTML into a browser works under file://.
-const { exports: wasm } = new WebAssembly.Instance(
-  new WebAssembly.Module(decodeBytes(SPRITE_WASM)),
-);
+const spriteModule = new WebAssembly.Module(decodeBytes(SPRITE_WASM));
 const side = 256;
 const point = new T.Vector3(),
   uv = new T.Vector2();
 const transform = new T.Matrix4(),
   bone = new T.Matrix4();
 
-function uploadTexture(map) {
+function uploadTexture(wasm, map) {
   const img = map.image;
   const canvas = document.createElement("canvas");
   const w = (canvas.width = img.width),
@@ -23,7 +21,7 @@ function uploadTexture(map) {
   new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
 }
 
-function uploadProfile(profile) {
+function uploadProfile(wasm, profile) {
   wasm.camera(...profile.camera);
   wasm.lighting(
     ...profile.light,
@@ -48,6 +46,8 @@ function uploadProfile(profile) {
 // Each vertex carries position, normal, UV, tint, texture index, four
 // joint indices and four weights. Rigid props have a single unit weight.
 export function makeSprite(model, campaign, bounds, name) {
+  // Paired motions need two sets of geometry, textures and lighting state.
+  const { exports: wasm } = new WebAssembly.Instance(spriteModule);
   const root = model.scene;
   const fit = campaign ? spriteProfile(name) : null;
   root.updateMatrixWorld(true);
@@ -83,8 +83,8 @@ export function makeSprite(model, campaign, bounds, name) {
   if (!count || indices % 3)
     throw Error("Expected a triangle mesh in this GLB.");
   wasm.init(count, indices / 3, bindings.length);
-  if (fit) uploadProfile(fit);
-  for (const map of maps.keys()) uploadTexture(map);
+  if (fit) uploadProfile(wasm, fit);
+  for (const map of maps.keys()) uploadTexture(wasm, map);
   wasm.mipmaps();
   const vertices = new Float32Array(
     wasm.memory.buffer,
@@ -179,6 +179,9 @@ export function makeSprite(model, campaign, bounds, name) {
       edge.setFromMatrixPosition(ledge.matrixWorld).sub(center);
       surface = 2;
     }
+    // The pair inspector reads both outputs before rendering the next pose.
+    // A single actor can draw directly without storing a second surface.
+    const depth = ctx ? null : wasm.depth();
     const ptr = wasm.render(
       d,
       pixels / height,
@@ -189,14 +192,18 @@ export function makeSprite(model, campaign, bounds, name) {
       edge.y,
       edge.z,
     );
-    ctx.putImageData(
-      new ImageData(
-        new Uint8ClampedArray(wasm.memory.buffer, ptr, side * side * 4),
-        side,
-        side,
-      ),
-      0,
-      0,
+    const color = new Uint8ClampedArray(
+      wasm.memory.buffer,
+      ptr,
+      side * side * 4,
     );
+    if (ctx) {
+      ctx.putImageData(new ImageData(color, side, side), 0, 0);
+    } else {
+      return {
+        color,
+        depth: new Float32Array(wasm.memory.buffer, depth, side * side),
+      };
+    }
   };
 }

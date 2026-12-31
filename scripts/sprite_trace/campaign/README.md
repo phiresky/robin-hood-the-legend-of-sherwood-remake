@@ -300,6 +300,60 @@ anchors throughout the fall, including the action event at pose 7.
 The dense test checks both hands, the bow, strings, quiver and staff
 at every exported key and midpoint, including the resting clip.
 
+#### Pick up, carry and set down Robin
+
+Use the forest preview with the articulated hands and the two restored
+carriers after foot placement. The carriers need the native carry clocks
+and Merry Man C needs his standing club grip. Keep the sources separate
+from the output. The passenger controls are part of `forest_stow.json`.
+
+```sh
+export CARRIER_GLB_DIR=../paired
+mkdir -p "$CARRIER_GLB_DIR"
+cp "$FOREST_COLLAPSE" "$CARRIER_GLB_DIR/RobinHood.glb"
+for actor in LittleJohn MerryManC
+do
+  python "$tools/carrier_hoist.py" "../clean/$actor.glb" "$CARRIER_GLB_DIR/$actor.glb"
+  python "$tools/carrier_contacts.py" "$CARRIER_GLB_DIR/$actor.glb" "$CARRIER_GLB_DIR/RobinHood.glb"
+done
+FOREST_STOW_GLB="$CARRIER_GLB_DIR/RobinHood.glb" python -m unittest test_carrier_hoist test_forest_stow
+```
+
+In the 3D preview, put both actors at the same map point. Use direction
+`(carrier - 4) & 15` for Robin. Use the `LittleJohn` passenger actions
+for John and the `PeasantC` actions for Merry Man C. During pickup and
+release, align each pair by its native frame boundaries. Both actors hold
+the last pose through its wait. During the standing and walking loops,
+keep Robin in the single `BeingCarried` pose. The shoulders stay level
+while the carrier shifts his weight and plants each foot.
+
+The `support` rows in `carrier_hoist.json` contain local arm rotations at
+16 intervals per pose change. John uses both arms and carries his staff
+on his back. Merry Man C supports Robin with his left arm and keeps his
+club in his right hand. The `origins` rows are projection offsets for
+sprite rendering in native pixels. Leave them out of the 3D contact check.
+The paired check tests the bodies, equipment, club grip and planted boot
+at the combined keys and midpoints. At native poses it also checks that
+the supporting hand or forearm of each active arm reaches Robin.
+
+To inspect both actors together, use the same frontend dependencies and
+unpacked data as the campaign viewer. Run from `output/cast` with
+`CAST_DATA` pointing to the unpacked Data directory. The output folder
+contains a local copy of each body with only the relevant clips.
+
+```sh
+python "$tools/../carry_viewer.py" "$CAST_DATA" "$CARRIER_GLB_DIR" tools ../carry
+```
+
+Open `../carry/index.html` in a browser. Use the arrow keys to step and turn.
+Append `?carrier=MerryManC&facing=11` to open the other pair at a specific
+angle. The viewer accepts `LittleJohn` or `MerryManC` and facings 0 to 15.
+Compare the end of the lift with the start of the release, then check the
+supporting arm from the side in the walk. The depth test compares the front
+surfaces where both rendered sprites have body pixels. Disable it to inspect
+the two unmasked sprite layers in draw order. The original sprites already
+contain cutouts. Both scores use native pixels before zoom and omit shadows.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

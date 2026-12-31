@@ -14,6 +14,19 @@ export function spriteProfile(name) {
   return Object.hasOwn(profiles, name) ? profiles[name] : null;
 }
 
+// The unpacked images use exact RGB keys for transparency and the ground cast.
+export function decodeSprite(pixels) {
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i] || !pixels[i + 3]) continue;
+    if (pixels[i + 1] === 251 && !pixels[i + 2]) pixels[i + 3] = 0;
+    else if (!pixels[i + 1] && pixels[i + 2] === 255) {
+      pixels[i + 2] = 0;
+      pixels[i + 3] = 95;
+    }
+  }
+  return pixels;
+}
+
 export function spriteHeight(extras, measured) {
   if (!extras || !Object.hasOwn(extras, "spriteReferenceHeight"))
     return measured;
@@ -21,6 +34,15 @@ export function spriteHeight(extras, measured) {
   if (!Number.isFinite(value) || value <= 0)
     throw Error("Invalid sprite reference height.");
   return value;
+}
+
+// At an exact key a constant rotation track can retain its float32 length,
+// while a moving track normalizes the same quaternion during interpolation.
+// Make a shared pose project identically at the end and start of two clips.
+export function setPose(mixer, action, time) {
+  action.time = time;
+  mixer.update(0);
+  mixer.getRoot().traverse((node) => node.quaternion.normalize());
 }
 
 // The model can have extra samples for smooth playback. The reference sheets

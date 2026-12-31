@@ -78,7 +78,7 @@ def pack(model, data, output, portraits):
     )
 
 
-def bundle(deps):
+def bundle(deps, entry="app.js"):
     with TemporaryDirectory() as temp:
         wasm = Path(temp) / "sprite.wasm"
         subprocess.run(
@@ -99,7 +99,7 @@ def bundle(deps):
         script = subprocess.check_output(
             [
                 deps / ".bin/esbuild",
-                TEMPLATE / "app.js",
+                TEMPLATE / entry,
                 "--bundle",
                 "--minify",
                 "--legal-comments=none",
