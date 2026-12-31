@@ -57,8 +57,8 @@ PREFIX = 7
 END = 19
 
 
-def check_clock(name, extra):
-    number, frames = ACTIONS[name]
+def check_clock(name, extra, definitions=ACTIONS):
+    number, frames = definitions[name]
     if (extra["actionId"], extra["actionDone"], extra["loop"], extra["frames"]) != (
         number,
         len(frames) - 1,
@@ -72,7 +72,7 @@ def controls():
     return json.loads(Path(__file__).with_suffix(".json").read_bytes())
 
 
-def rows(data, n):
+def rows(data, n, *, released=False):
     """Translations in pixels, local joint and staff rotations in degrees.
 
     Bow center, rotation vector in radians and string contact use the same
@@ -89,7 +89,8 @@ def rows(data, n):
         (
             channel("travel", 2),
             channel("hips", 3),
-            channel("staff", 6),
+            # A dropped staff gets a world-space path after grounding the body.
+            np.zeros((n, 6)) if released else channel("staff", 6),
             *(combat.checked(data["joints"][name], (n, 3)) for name in BONES),
             channel("bow", 9),
             channel("curl", 2),
@@ -209,18 +210,26 @@ def motions(actor, first, px, data):
     return {UPRIGHT: (t, tr), CROUCHED: (times, shared), REST: (np.zeros(1), resting)}
 
 
-def build(src, bank, dst):
-    actor, doc, clips, actions = forest_stage.prepare(src, bank, dst, tuple(ACTIONS))
-    for name in ACTIONS:
-        check_clock(name, actions[name][0])
+def append_falls(src, bank, dst, definitions, generate, data):
+    actor, doc, clips, actions = forest_stage.prepare(
+        src, bank, dst, tuple(definitions)
+    )
+    for name in definitions:
+        check_clock(name, actions[name][0], definitions)
     _, first, _ = read_tracks(actor, clips[GUARD])
-    paths = motions(actor, first, prop_scale(actor, "RobinHood"), controls())
+    paths = generate(actor, first, prop_scale(actor, "RobinHood"), data)
+    if list(paths) != list(definitions):
+        raise ValueError("Unexpected fall action list")
     binary = bytearray(actor.data)
     for name, (ticks, tracks) in paths.items():
         times = np.r_[ticks / 25, actions[name][1][-1]]
         closed = {k: np.concatenate((v, v[-1:])) for k, v in tracks.items()}
         forest_stage.append(doc, binary, name, actions[name], times, closed)
     pack(doc, binary, dst)
+
+
+def build(src, bank, dst):
+    append_falls(src, bank, dst, ACTIONS, motions, controls())
 
 
 if __name__ == "__main__":

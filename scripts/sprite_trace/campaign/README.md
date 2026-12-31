@@ -1325,6 +1325,28 @@ contact, the bowstring by the trailing thigh, and the staff passing the
 boot on the way down. The exporter inserts extra keys around support
 changes, independently of the timestamps used to draw the game sprites.
 
+For the melee fall, forest Robin releases his staff as he goes down.
+The action names still end in `Sword`. The two weapons behave differently
+during the fall. The bow stays attached to the sling. The staff drops
+between the knees, touches down at tick 3, tips flat at tick 8 and slides
+to rest at tick 20. Both endpoints stop in world space even as Robin
+settles. The resting clip takes its entire pose from the last moving key.
+
+```sh
+export FOREST_BEFORE_DROP="$FOREST_FALL"
+export FOREST_DROP=../drop/RobinHood.glb
+python "$tools/forest_drop.py" "$FOREST_BEFORE_DROP" ../clean/RobinHood.glb "$FOREST_DROP"
+python -m unittest test_forest_drop
+python "$tools/staff_tip_trace.py" "$FOREST_DROP" DyingSword BeingDeadSword
+```
+
+`forest_drop.json` uses quarter ticks for the body, hands and bow.
+The shaft follows a separate trajectory in `forest_drop.py`. Check the
+unobscured tip in side views as well as the gap between the legs. At
+the landing the body hides the middle of the pole and the line detector
+can pick up a boot or the bow. The playback tests check both ends against
+the measured axis, plus ground and triangle contacts between export keys.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
