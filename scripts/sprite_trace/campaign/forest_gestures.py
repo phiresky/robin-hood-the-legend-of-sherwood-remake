@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+import forest_hoist
 from forest_stow import interpolate
 from sprite_clock import game_keys
 from wrist_join import smoothstep
@@ -136,9 +137,9 @@ def poses():
 class Gestures:
     def __init__(self, calibration):
         self.fit = calibration
-        self.clips = json.loads(
-            Path(__file__).with_name("forest_stow.json").read_bytes()
-        )["clips"]
+        data = json.loads(Path(__file__).with_name("forest_stow.json").read_bytes())
+        self.clips = data["clips"]
+        self.lifts, _ = forest_hoist.paths(data)
         self.pose = poses()
 
     def __call__(self, a, clip, side, times):
@@ -147,12 +148,14 @@ class Gestures:
         i = ("Right", "Left").index(side)
         reference = np.deg2rad(fit["bendDegrees"])
         if name in self.clips:
-            keys = self.clips[name]["keys"]
-            values = np.array([self.pose[k][i] for k in keys])
             extras = clip["extras"]
             native = times[game_keys(extras, times)]
+            keys, grid, t, _ = forest_hoist.samples(
+                self.clips, self.lifts, name, native, times
+            )
+            values = np.array([self.pose[k][i] for k in keys])
             amount = interpolate(
-                values[:, None], "translation", native, times, extras["loop"]
+                values[:, None], "translation", grid, t, extras["loop"]
             ).ravel()
         elif name == "WaitingUpright":
             amount = np.full(len(times), RELAX[i])

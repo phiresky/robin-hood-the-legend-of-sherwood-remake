@@ -14,6 +14,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation
 
+import forest_hoist
 import kneel_contact
 import ledge_contact
 from cast_export import game_keys
@@ -186,6 +187,7 @@ class Stowed:
         self.offsets = data["offsets"]
         self.ids, self.tracks = unpack(data)
         self.suspended = set(data.get("suspended", ()))
+        self.lifts, paired = forest_hoist.paths(data)
         self.landings = {
             int(key): np.asarray(yz, float) / self.px
             for key, yz in data.get("landings", {}).items()
@@ -200,10 +202,23 @@ class Stowed:
         # Pose measurements use the game's anchor. Put planted boots on the
         # floor for 3D playback and retain the anchor for sprite projection.
         self.origin = np.zeros((len(self.ids), 3))
-        for key, y in data.get("origin", {}).items():
-            if not np.isfinite(y) or abs(y) > 4:
-                raise ValueError(f"Unexpected floor offset for {key}")
-            self.origin[self.ids[int(key)], 1] = y / self.px
+        for key, value in data.get("origin", {}).items():
+            index = self.ids[int(key)]
+            if int(key) in paired:
+                # The carrier and passenger share one map position. Their
+                # bodies also need room along the other two axes in 3D.
+                delta = np.asarray(value, float)
+                if (
+                    delta.shape != (3,)
+                    or not np.isfinite(delta).all()
+                    or np.linalg.norm(delta) > 12
+                ):
+                    raise ValueError(f"Unexpected passenger offset for {key}")
+                self.origin[index] = delta / self.px
+            else:
+                if not np.isscalar(value) or not np.isfinite(value) or abs(value) > 4:
+                    raise ValueError(f"Unexpected floor offset for {key}")
+                self.origin[index, 1] = value / self.px
         self.tracks["Hips", "translation"] += self.origin * 100
 
     @cached_property
@@ -213,13 +228,22 @@ class Stowed:
         limbs = {s: kneel_contact.leg(a, bind, s) for s in kneel_contact.SIDES}
         return bind, limbs, list(kneel_contact.hand_patches(a))
 
+    def samples(self, name, native, refined):
+        keys, grid, t, frame = forest_hoist.samples(
+            self.clips, self.lifts, name, native, refined
+        )
+        return [self.ids[i] for i in keys], grid, t, frame
+
     def registration(self, name, extras, times):
         fit = self.clips[name]
-        origins = self.origin[[self.ids[i] for i in fit["keys"]]]
-        if not origins.any():
-            return None
         native = times[game_keys(extras, times)]
-        curve = interpolate(origins, "translation", native, times, fit["loop"])
+        ids, grid, t, frame = self.samples(name, native, times)
+        origins = self.origin[ids]
+        if not origins.any() and frame is None:
+            return None
+        curve = interpolate(origins, "translation", grid, t, fit["loop"])
+        if frame is not None:
+            curve += self.lifts[name].arc(frame) / self.px
         return validate(curve, "translation", len(times) - 1, fit["loop"])
 
     def solve(self, name, extras, times, steps=4):
@@ -239,7 +263,7 @@ class Stowed:
             _, _, before, after = ledge_contact.span(hold, len(fit["keys"]))
             close.add(min(before, after))
         native, refined, phase = clock(extras, times, steps, sorted(close))
-        ids = [self.ids[i] for i in fit["keys"]]
+        ids, grid, t, frame = self.samples(name, native, refined)
         loop = fit["loop"]
         anchor = ledge_origin(fit, extras, native, self.px)
         tr = {}
@@ -249,7 +273,9 @@ class Stowed:
                 # Interpolate in a common space or the root shoots through
                 # the entire wall between the two adjacent sprite keys.
                 poses += 100 * anchor[:-1]
-            tr[key] = interpolate(poses, key[1], native, refined, loop)
+            tr[key] = interpolate(poses, key[1], grid, t, loop)
+        if frame is not None:
+            self.lifts[name].adjust(self.actor, tr, frame, self.px)
         if "swing" in fit:
             swing_clear(self.actor, tr, phase, *fit["swing"])
         if hold is not None:

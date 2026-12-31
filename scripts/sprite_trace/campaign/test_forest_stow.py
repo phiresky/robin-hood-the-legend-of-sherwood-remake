@@ -3,6 +3,7 @@
 import json
 import os
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,7 @@ import ledge_contact
 import sprite_surface as surface
 from carryfit import subset
 from cast_export import game_keys
+from forest_hoist import Lift
 from forest_wait import check
 from guard_restore_playback import midpoint, read_tracks
 from halberd import prop_scale
@@ -21,6 +23,58 @@ from hand_intersections import HandClearance
 from skin import skin_frames, skin_rows
 from sprite_origin import MAP, NAME
 from stock_playback import world_matrices
+
+
+class LiftTests(unittest.TestCase):
+    def setUp(self):
+        data = json.loads(Path(stow.__file__).with_suffix(".json").read_bytes())
+        self.clips = data["clips"]
+        self.paths = data["lifts"]
+
+    def test_set_down_retraces_pickup_and_holds_its_last_sample(self):
+        self.assertEqual(set(self.paths), {"LittleJohn", "PeasantC"})
+        for who, controls in self.paths.items():
+            path = Lift(who, controls, self.clips)
+            end = path.end
+            phase = np.arange(32 * end + 1) / 32
+            positions, up = path.sample(path.up, phase)
+            reverse, down = path.sample(path.down, phase[::-1])
+            np.testing.assert_array_equal(positions, reverse)
+            np.testing.assert_array_equal(up, down)
+            np.testing.assert_allclose(path.arc(positions[::32]), 0, atol=1e-10)
+            np.testing.assert_array_equal(up[::32], path.ticks[:-1])
+            for name, tick in ((path.hold, up[-1]), (path.up, up[-1]), (path.down, 0)):
+                offset = 0 if name == path.hold else end
+                _, t = path.sample(name, offset + np.linspace(0, 1, 17))
+                np.testing.assert_equal(t, tick)
+
+    def test_rejects_bad_clearance_curves(self):
+        who = "LittleJohn"
+        data = self.paths[who]
+        for key, invalid in [
+            ("arc", data["arc"][1:]),
+            ("arc", np.ones_like(data["arc"])),
+            ("arc", [[0, 0, 0], [1, np.nan, 0]]),
+            ("gear", [[0, 0, 0], [0, 0.1, 0], [1, 0, 0]]),
+            ("gear", [[0, 0, 0], [1, 1, 1]]),
+            ("knee", [0, 8, 2]),
+            ("knee", [0, 95, 0]),
+        ]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                Lift(who, {**data, key: invalid}, self.clips)
+
+    def test_rejects_mismatched_clips(self):
+        who = "PeasantC"
+        for name, field, value in [
+            ("BeingDropped", "keys", self.clips["BeingLifted" + who]["keys"]),
+            ("BeingDropped", "wait", [3, 2, 1]),
+            ("BeingCarried", "keys", [0]),
+            ("BeingLifted", "loop", True),
+        ]:
+            clips = deepcopy(self.clips)
+            clips[name + who][field] = value
+            with self.assertRaises(ValueError):
+                Lift(who, self.paths[who], clips)
 
 
 class ClockTests(unittest.TestCase):
@@ -126,6 +180,7 @@ class ClockTests(unittest.TestCase):
 
     def test_interpolated_registration_on_irregular_transition(self):
         sys = stow.Stowed.__new__(stow.Stowed)
+        sys.lifts = {}
         sys.clips = {"stop": {"keys": [4, 7, 9], "loop": False}}
         sys.ids = {4: 0, 7: 1, 9: 2}
         sys.origin = np.zeros((3, 3))
@@ -184,6 +239,45 @@ class DataTests(unittest.TestCase):
     os.environ.get("FOREST_STOW_GLB"), "Set FOREST_STOW_GLB for the exported actor"
 )
 class PlaybackTests(unittest.TestCase):
+    def test_paired_poses_and_equipment_on_the_return_path(self):
+        actor, doc = subset(Path(os.environ["FOREST_STOW_GLB"]), ())
+        fits = stow.Stowed(actor)
+        clips = {c["name"]: c for c in doc["animations"]}
+        rows = skin_rows(actor, np.arange(len(actor.v)))
+        sleeves = [HandClearance(actor, s, forearm=True) for s in ("Left", "Right")]
+        for lift in dict.fromkeys(fits.lifts.values()):
+            paths = {}
+            native = {}
+            for name in lift.names:
+                clip = clips[name]
+                times, tr, modes = read_tracks(actor, clip)
+                self.assertIn((NAME, "translation"), tr)
+                keys = game_keys(clip["extras"], times)
+                world = world_matrices(actor, tr)
+                paths[name] = world[: keys[-2] + 1]
+                native[name] = world[keys[:-1]]
+                middle = world_matrices(
+                    actor,
+                    {
+                        key: midpoint(values, key[1] == "rotation", modes[key])
+                        for key, values in tr.items()
+                    },
+                )
+                sequence = np.concatenate((world, middle))
+                for j, skin in enumerate(skin_frames(actor, sequence, fits.px, rows)):
+                    with self.subTest(action=name, sample=j):
+                        self.assertGreaterEqual(float(skin[:, 1].min()), -0.01)
+                        gap, hits = check(actor, sequence[j], fits.px, skin)
+                        self.assertLess(gap, 0.001)
+                        self.assertFalse(hits)
+                        for sleeve in sleeves:
+                            self.assertIsNone(sleeve.first(skin, sequence[j]))
+            np.testing.assert_allclose(
+                paths[lift.up], paths[lift.down][::-1], atol=2e-5
+            )
+            np.testing.assert_array_equal(native[lift.up], native[lift.down][::-1])
+            np.testing.assert_array_equal(native[lift.up][-1:], native[lift.hold])
+
     def check_handhold(
         self, actor, px, layout, keys, world, times, tracks, interpolation
     ):
