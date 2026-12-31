@@ -1,0 +1,231 @@
+"""Fit forest Robin's upright and crouching falls and common resting pose.
+
+The first part of the crouching fall has its own support, reach and timing.
+The last three original poses agree in all views. Evaluate the shared
+landing once, including the motion between those poses and the weapons.
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.interpolate import CubicSpline
+from scipy.spatial.transform import Rotation
+
+import forest_combat as combat
+import forest_stage
+from forest_draw import pack
+from forest_guard import GUARD
+from forest_pack import attach
+from forest_stance import register
+from guard_restore_playback import read_tracks
+from halberd import prop_scale
+from john_gait import JOINTS, SIDES, rotations
+from skin import skin_frames, skin_rows
+from sprite_origin import NAME as ORIGIN
+from stock_playback import world_matrices
+
+UPRIGHT = "DyingUpright"
+CROUCHED = "DyingCrouched"
+REST = "BeingDead"
+ACTIONS = {
+    UPRIGHT: (
+        41,
+        [
+            [2, 0, 0],
+            [1, 6, 0],
+            [3, 6, 0],
+            [2, 6, 0],
+            [1, 6, 0],
+            [1, 6, 0],
+            [2, 6, 0],
+            [1, 0, 0],
+        ],
+    ),
+    CROUCHED: (43, [[1, 0, 0], [1, 0, 0], [2, 3, 0], [1, 6, 0], [2, 6, 0], [1, 0, 0]]),
+    REST: (47, [[1, 0, 0]]),
+}
+LEGS = tuple(
+    side + part for side in SIDES for part in ("UpLeg", "Leg", "Foot", "ToeBase")
+)
+BONES = ("Hips", *JOINTS, *LEGS)
+# The staff tilts from the forward axis, with no free spin about the shaft.
+FORWARD = Rotation.from_euler("x", 90, degrees=True).as_quat()
+JOIN = 14
+PREFIX = 7
+END = 19
+
+
+def check_clock(name, extra):
+    number, frames = ACTIONS[name]
+    if (extra["actionId"], extra["actionDone"], extra["loop"], extra["frames"]) != (
+        number,
+        len(frames) - 1,
+        False,
+        frames,
+    ):
+        raise ValueError(f"Unexpected fall clock, travel or cue for {name}")
+
+
+def controls():
+    return json.loads(Path(__file__).with_suffix(".json").read_bytes())
+
+
+def rows(data, n):
+    """Translations in pixels, local joint and staff rotations in degrees.
+
+    Bow center, rotation vector in radians and string contact use the same
+    spine coordinates as the standing combat clips. The two final columns
+    control the fingers independently of the physical wrist angles.
+    """
+    if set(data["joints"]) != set(BONES):
+        raise ValueError("Missing or unknown fall joint")
+
+    def channel(key, width):
+        return combat.checked(data[key], (n, width))
+
+    return np.column_stack(
+        (
+            channel("travel", 2),
+            channel("hips", 3),
+            channel("staff", 6),
+            *(combat.checked(data["joints"][name], (n, 3)) for name in BONES),
+            channel("bow", 9),
+            channel("curl", 2),
+        )
+    )
+
+
+def curve(data, end, landing=None):
+    """Interpolate the measured poses with a matching velocity at the join."""
+    times = np.arange(end * 2 + 1) / 2
+    if landing is None:
+        y = rows(data, len(times))
+        finish = np.zeros(y.shape[1])
+    else:
+        # Let the leading knee fold before swinging the thigh back.
+        # Only the in-between controls move. The next sprite is at tick 2.
+        times[1:4] = [0.63, 1.12, 1.56]
+        y = np.vstack([rows(data, len(times) - 1), landing(JOIN)])
+        finish = landing(JOIN, 1)
+    # The standing fall starts in motion. In the crouch both supports
+    # carry weight until the leading boot comes off the floor.
+    start = (y[1] - y[0]) * 2 if landing is None else np.zeros(y.shape[1])
+    start[-2:] = 0
+    return CubicSpline(times, y, bc_type=((1, start), (1, finish)), extrapolate=False)
+
+
+def pose(actor, first, px, v):
+    travel, hips, staff, angles, bow, curl = np.split(
+        v, [2, 5, 11, 11 + 3 * len(BONES), v.shape[1] - 2], axis=1
+    )
+    if np.any((curl < 0) | (curl > 1)):
+        raise ValueError("Finger controls outside the open to closed range")
+    joints = dict(zip(BONES, angles.reshape(len(v), -1, 3).swapaxes(0, 1), strict=True))
+    ref = {**first, ("Staff", "rotation"): FORWARD[None]}
+    tr = combat.upper(actor, ref, px, np.zeros_like(hips), hips, staff, joints)
+    del tr[ORIGIN, "translation"]
+    for name in LEGS:
+        tr[name, "rotation"] = rotations(actor, name, joints[name])
+    for side, amount in zip(SIDES, curl.T, strict=True):
+        combat.free_hand(actor, tr, px, side, amount)
+    w = world_matrices(actor, tr)
+    attach(tr, w[:, actor.names["Spine"]], px, first["Bow", "scale"][0], bow)
+    return tr, travel, w
+
+
+def floor(actor, world, px, skin):
+    return np.fromiter(
+        (p[:, 1].min() for p in skin_frames(actor, world, px, skin)),
+        dtype=float,
+        count=len(world),
+    )
+
+
+def midpoints(left, right):
+    """The shortest quaternion arc has a normalized midpoint at half time."""
+    mid = {}
+    for key, a in left.items():
+        b = right[key]
+        if key[1] == "rotation":
+            d = a + np.where((a * b).sum(1, keepdims=True) < 0, -b, b)
+            mid[key] = d / np.linalg.norm(d, axis=1, keepdims=True)
+        else:
+            mid[key] = (a + b) * 0.5
+    return mid
+
+
+def sample(actor, first, px, skin, curve_fn, end):
+    """Resolve support changes between boots, knees, hands and torso.
+
+    A ground contact may switch in the middle of a GLB interval. Subdivide
+    locally until linear playback also follows the skinned support surface.
+    """
+
+    def evaluate(ticks):
+        tr, travel, w = pose(actor, first, px, curve_fn(ticks))
+        register(tr, floor(actor, w, px, skin), px, travel=travel)
+        return tr
+
+    t = np.arange(12 * end + 1) / 12
+    tracks = evaluate(t)
+    check = np.arange(len(t) - 1)
+    for _ in range(8):
+        left = {k: v[check] for k, v in tracks.items()}
+        right = {k: v[check + 1] for k, v in tracks.items()}
+        mid = midpoints(left, right)
+        # A change in the supporting foot can peak off center.
+        error = np.zeros(len(check))
+        for sample_at in (mid, midpoints(left, mid), midpoints(mid, right)):
+            world = world_matrices(actor, sample_at)
+            error = np.maximum(error, abs(floor(actor, world, px, skin)))
+        split = check[error > 0.0016]
+        if not len(split):
+            return t, tracks
+        ticks = (t[split] + t[split + 1]) * 0.5
+        extra = evaluate(ticks)
+        combined = np.r_[t, ticks]
+        order = np.argsort(combined)
+        t = combined[order]
+        tracks = {k: np.concatenate((v, extra[k]))[order] for k, v in tracks.items()}
+        inserted = np.searchsorted(t, ticks)
+        check = np.union1d(inserted - 1, inserted)
+    raise ValueError("Unable to resolve fall contacts")
+
+
+def motions(actor, first, px, data):
+    if (ORIGIN, "translation") not in first or ("LeftCurl1", "rotation") not in first:
+        raise ValueError("Expected the fitted, articulated staff guard")
+    skin = skin_rows(actor, np.arange(len(actor.v)))
+    upright = curve(data[UPRIGHT], END)
+    crouched = curve(data[CROUCHED], PREFIX, upright)
+    t, tr = sample(actor, first, px, skin, upright, END)
+    p, pre = sample(actor, first, px, skin, crouched, PREFIX)
+    cut = np.flatnonzero(t == JOIN).item()
+    times = np.r_[p[:-1], t[cut:] - JOIN + PREFIX]
+    shared = {k: np.concatenate((pre[k][:-1], v[cut:])) for k, v in tr.items()}
+    resting = {k: v[-1:] for k, v in tr.items()}
+    return {UPRIGHT: (t, tr), CROUCHED: (times, shared), REST: (np.zeros(1), resting)}
+
+
+def build(src, bank, dst):
+    actor, doc, clips, actions = forest_stage.prepare(src, bank, dst, tuple(ACTIONS))
+    for name in ACTIONS:
+        check_clock(name, actions[name][0])
+    _, first, _ = read_tracks(actor, clips[GUARD])
+    paths = motions(actor, first, prop_scale(actor, "RobinHood"), controls())
+    binary = bytearray(actor.data)
+    for name, (ticks, tracks) in paths.items():
+        times = np.r_[ticks / 25, actions[name][1][-1]]
+        closed = {k: np.concatenate((v, v[-1:])) for k, v in tracks.items()}
+        forest_stage.append(doc, binary, name, actions[name], times, closed)
+    pack(doc, binary, dst)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("src", type=Path)
+    parser.add_argument("bank", type=Path)
+    parser.add_argument("dst", type=Path)
+    build(**vars(parser.parse_args()))

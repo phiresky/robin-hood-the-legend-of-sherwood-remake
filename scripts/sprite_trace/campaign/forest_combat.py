@@ -166,13 +166,17 @@ def lock(actor, guard, tr, px, station, *, sides=SIDES):
 def one_handed(actor, guard, tr, px, grip, *, curl):
     """Hold the shaft in the right hand and animate the free fingers."""
     lock(actor, guard, tr, px, grip, sides=("Right",))
+    free_hand(actor, tr, px, "Left", curl)
+
+
+def free_hand(actor, tr, px, side, curl):
+    """Keep the supplied wrist orientation as the fingers open or close."""
     # Recover the physical wrist rotation before changing the grip signal.
     # Otherwise uncurling the fingers would twist the palm as well.
-    side = "Left"
     world = world_matrices(actor, tr)
     chain = Arm(actor, world, side, px)
     _, _, basis, _ = arm(actor, side, world, px)
-    turn = Rotation.from_quat(tr["LeftCurl1", "rotation"])
+    turn = Rotation.from_quat(tr[side + "Curl1", "rotation"])
     basis[:, -1] = basis[:, -1] @ turn.as_matrix()
     pose = (
         Rotation.from_matrix(basis.reshape(-1, 3, 3)).as_quat().reshape(len(curl), 16)

@@ -1301,6 +1301,30 @@ the lower bow tip at takeoff, the staff passing the right boot on
 landing, and the final handoff to `WaitingSword`. Check these between
 the measured poses as well as at the native frame times.
 
+### Fit the forward falls with the staff on Robin's back
+
+The upright and crouching falls use different footwork. Both reach the
+same landing when the original frames coincide. The crouching clip joins
+at tick 7, corresponding to tick 14 of the upright fall. The last three
+poses and their in-betweens come from one curve. The resting action holds
+the final pose with the same fingers, bow, string, staff and quiver.
+
+```sh
+export FOREST_BEFORE_FALL="$FOREST_LEAP"
+export FOREST_FALL=../fall/RobinHood.glb
+python "$tools/forest_fall.py" "$FOREST_BEFORE_FALL" ../clean/RobinHood.glb "$FOREST_FALL"
+python -m unittest test_forest_fall
+python "$tools/staff_tip_trace.py" "$FOREST_FALL" DyingUpright DyingCrouched BeingDead
+```
+
+In `forest_fall.json`, hips and staff positions are relative to the sprite
+anchor in game pixels. Travel moves that anchor and the whole body in the
+ground plane. Local joint angles use degrees from the bind pose. The bow
+uses the same spine coordinates as `forest_pack.py`. Check the first knee
+contact, the bowstring by the trailing thigh, and the staff passing the
+boot on the way down. The exporter inserts extra keys around support
+changes, independently of the timestamps used to draw the game sprites.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
