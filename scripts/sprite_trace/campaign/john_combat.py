@@ -7,6 +7,7 @@ import numpy as np
 from scipy.interpolate import CubicHermiteSpline, CubicSpline, PchipInterpolator
 from scipy.spatial.transform import Rotation
 
+from forest_flight import center_of_mass
 from forest_gait import place
 from guard_restore_ik import arm, corrections, unit
 from john_gait import JOINTS, SIDES, SOLES
@@ -18,6 +19,10 @@ BOOTS = (
     (3.72, 7.106626, -8.39, 14.654481, 9.780102, 0.0174022, 20.36),
     (-4.43, 6.18032, 7.0, 0.0, -12.7, 0.0, 0.0),
 )
+
+
+def center(actor, world, px):
+    return center_of_mass(actor, world, bow=False, quiver=False, hand="Curl2") * px
 
 
 def boot_roll(side):

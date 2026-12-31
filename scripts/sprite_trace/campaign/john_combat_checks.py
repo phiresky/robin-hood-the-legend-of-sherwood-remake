@@ -5,9 +5,9 @@ from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
 from carryfit import subset
-from forest_flight import center_of_mass
 from guard_restore_playback import read_tracks
 from hand_intersections import HandClearance
+from john_combat import center
 from john_gait import SIDES, SOLES
 from john_restore_playback import geometry
 from leg_posture import orientation
@@ -97,14 +97,12 @@ def check_clearance(case, w, support, planted=None):
 def check_stance(case, w, planted=None):
     """Check the soles, estimated balance and actual triangles between keys."""
     check_ankles(case, w, stationary=True)
-    center = (
-        center_of_mass(case.actor, w, bow=False, quiver=False, hand="Curl2") * case.px
-    )
+    mass = center(case.actor, w, case.px)
 
     def support(k, body):
         case.assertAlmostEqual(body[:, 1].min(), 0, delta=0.01)
         ground = body[body[:, 1] < 0.35][:, [0, 2]]
         edges = ConvexHull(ground).equations
-        case.assertLess((edges[:, :2] @ center[k, [0, 2]] + edges[:, 2]).max(), 0)
+        case.assertLess((edges[:, :2] @ mass[k, [0, 2]] + edges[:, 2]).max(), 0)
 
     check_clearance(case, w, support, planted)

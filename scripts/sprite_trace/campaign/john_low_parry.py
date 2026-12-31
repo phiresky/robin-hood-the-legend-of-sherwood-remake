@@ -15,10 +15,10 @@ import john_combat as combat
 import john_guard as guard
 from carryfit import subset
 from forest_draw import pack
-from forest_flight import center_of_mass
 from forest_gait import place
 from guard_restore_playback import read_tracks
 from halberd import prop_scale
+from john_combat import center
 from john_gait import SIDES, SOLES, rotations
 from shoulder_ready import replace_actions
 from sprite_origin import NAME as ORIGIN
@@ -110,7 +110,7 @@ def controls(route):
         foot = np.tile(boot, (2, 1))
         values = np.insert(foot, 6, stance[ends, 3 + i], axis=1)
         poses = join(values, data[side.lower()], move=True)
-        legs[side] = poses
+        legs[side] = poses, combat.boot_roll(side)
     return body, anchor, staff, grip, angles, legs
 
 
@@ -131,10 +131,9 @@ def smooth(values, fixed, weight):
     return out
 
 
-def foot_path(side, rows):
+def foot_path(side, rows, support):
     # Pitch controls the whole boot around the ball of the foot. The
     # table stores ankle XYZ, rotation vector and toe bend for that sole.
-    support = combat.boot_roll(side)
 
     def contact(angle):
         # Knee heading is interpolated separately across all seven poses.
@@ -159,10 +158,6 @@ def foot_path(side, rows):
     path[:, 3:] = smooth(path[:, 3:], fixed, 0.085)
     path[:, 6] = smooth(blend(KEYS, rows[:, 6], 0.74), native, 0.032)
     return path
-
-
-def center(actor, world, px):
-    return center_of_mass(actor, world, bow=False, quiver=False, hand="Curl2") * px
 
 
 def motion(actor, px, first, last):
@@ -191,7 +186,7 @@ def motion(actor, px, first, last):
     feet = {}
     for i, side in enumerate(SIDES):
         combat.lock_hand(actor, tr, world, px, side, hands[:, i])
-        feet[side] = foot_path(side, legs[side])
+        feet[side] = foot_path(side, *legs[side])
     # Moving the pelvis changes the knees, which also contribute mass.
     # Solve again until the body follows the arc with both ankles fixed.
     for _ in range(10):

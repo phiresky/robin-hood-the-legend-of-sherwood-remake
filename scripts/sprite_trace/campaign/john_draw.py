@@ -20,9 +20,9 @@ from forest_gait import place
 from guard_restore_ik import turn, unit
 from guard_restore_playback import read_tracks
 from halberd import prop_scale
+from john_combat import center
 from john_gait import SIDES, SOLES, rotations
 from john_guard import WAIT
-from john_low_parry import center
 from shoulder_ready import STAND, replace_actions
 from sprite_origin import NAME as ORIGIN
 from stock_playback import world_matrices

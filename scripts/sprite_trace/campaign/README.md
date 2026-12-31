@@ -613,9 +613,13 @@ export JOHN_DRAW=../john-draw/LittleJohn.glb
 python "$tools/john_draw.py" "$JOHN_LOW_PARRY" "$JOHN_DRAW"
 python -m unittest test_john_draw
 
+export JOHN_FOOTWORK=../john-footwork/LittleJohn.glb
+python "$tools/john_footwork.py" "$JOHN_DRAW" "$JOHN_FOOTWORK"
+python -m unittest test_john_footwork
+
 export SHOULDER_JUMP=../shoulder-jump
 python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
-cp "$JOHN_DRAW" "$SHOULDER_JUMP/LittleJohn.glb"
+cp "$JOHN_FOOTWORK" "$SHOULDER_JUMP/LittleJohn.glb"
 python -m unittest test_shoulder_jump
 ```
 
@@ -764,6 +768,29 @@ rows give phase, finger closure and thumb opposition relative to guard.
 The upright staff has interchangeable ends. The draw uses the opposite
 end labels at rest to keep the near hand on the same piece of wood
 through the swing. Recheck that symmetry if the mesh or tint changes.
+
+John keeps facing his opponent during combat movement. His four loops
+each last 14 ticks and cover 15 map units. The right boot leads the
+forward walk. The left boot leads `StrafingRightSword`, which moves
+toward screen right at facing 8. Both start in guard. The two opposite
+actions start one pose earlier in the cycle and reach guard at tick 11.
+Match the six registered poses in reverse order across all 16 views.
+Keep the original waits, advances and sounds for each direction.
+
+The two records in `john_footwork.json` contain the shared pose controls
+in native pixels and degrees. The staff rows hold XYZ and rotation.
+The `heel` values set the rear boot pitch. Each foot has two airborne
+positions. The right foot also gives rotation and toe bend. Follow the
+lowest patch of the sole as the rear heel rolls up and the toe bends.
+Test planted feet with uniform travel over a complete cycle in the GLB.
+The engine applies its own map distances on entry to each native frame.
+
+The two `balance` tables per record give the estimated center of mass
+relative to guard at ticks 1 through 13 on the two clocks. Each table
+runs from guard in increasing pose order. When fitting new keys, hold
+the paired sprite projections together and limit acceleration on the
+actual playback clocks, including the loop seams. Check the right
+forearm against the tunic as the staff descends.
 
 The two assisted jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.
