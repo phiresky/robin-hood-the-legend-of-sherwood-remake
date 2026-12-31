@@ -14,24 +14,7 @@ from guard_restore_playback import read_tracks
 from halberd import prop_scale
 from sprite_clock import game_keys
 from stock_playback import sample_tracks, world_matrices
-from test_forest_relax import check_clearance
-
-
-def winding(a, w, px):
-    """Count turns of the strung bow around the staff's longitudinal axis."""
-    bow = w[:, a.names["Bow"]]
-    knot = w[:, a.names["Top string"]]
-    staff = w[:, a.names["Staff"]]
-    axis = staff[:, :3, 1]
-    y = np.linspace(-21.42, 21.42, 66)
-    arc = np.column_stack([np.zeros_like(y), y, -8.19 * (y / 21.42) ** 2])
-    points = arc @ bow[:, :3, :3].transpose(0, 2, 1) + px * bow[:, None, :3, 3]
-    tie = px * knot[:, :3, 3] + 63 * knot[:, :3, 1]
-    ring = np.concatenate([points, tie[:, None], points[:, :1]], axis=1)
-    radial = np.cross(ring - px * staff[:, None, :3, 3], axis[:, None])
-    lo, hi = radial[:, :-1], radial[:, 1:]
-    angle = np.arctan2((np.cross(lo, hi) * axis[:, None]).sum(2), (lo * hi).sum(2))
-    return np.rint(angle.sum(1) / (2 * np.pi)).astype(int)
+from test_forest_relax import check_clearance, winding
 
 
 class GuardPaths(unittest.TestCase):
