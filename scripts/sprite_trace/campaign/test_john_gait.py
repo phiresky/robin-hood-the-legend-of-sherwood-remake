@@ -172,6 +172,26 @@ class Playback(unittest.TestCase):
                 turn = (q[1:] * q[:-1].inv()).magnitude()
                 self.assertLess(np.rad2deg(turn.max()), 11, (name, node))
 
+    def test_ankles_through_swing_and_push_off(self):
+        # Measure the shin in the boot's level frame. A good outline can
+        # still hide a severely bent ankle when the toe points upward.
+        a = self.actor
+        bind = a.transforms()
+        for side in gait.SIDES:
+            foot = a.names[side + "Foot"]
+            knee = a.names[side + "Leg"]
+            level = Rotation.from_rotvec(gait.SOLES[side]).as_matrix()
+            rest = level @ orientation(bind[foot])
+            for name in gait.controls():
+                w = self.world[name]
+                sole = orientation(w[:, foot]) @ rest.T
+                shin = w[:, knee, :3, 3] - w[:, foot, :3, 3]
+                local = np.einsum("nji,nj->ni", sole, shin)
+                pitch = np.arctan2(local[:, 2], local[:, 1])
+                roll = np.arctan2(local[:, 0], np.linalg.norm(local[:, 1:], axis=1))
+                self.assertLess(np.rad2deg(np.abs(pitch).max()), 35, (name, side))
+                self.assertLess(np.rad2deg(np.abs(roll).max()), 15, (name, side))
+
     def test_flight_and_braking(self):
         for name, until in ((RUN, 17), (SLOWER, 18), (STOP_RUN, 12)):
             w = self.world[name][:: self.step]
@@ -214,6 +234,23 @@ class Playback(unittest.TestCase):
                 self.assertLess(np.abs(drift[:, [0, 2]]).max(), 0.003, (name, side))
                 low = points[:: self.step][:-1, :, 1].min(1)
                 self.assertGreater(low[phase > span].min(), 0.03, (name, side))
+
+    def test_trailing_boot_during_braking(self):
+        # Track the low part of the brown boot in the 16-view sprite hull.
+        # The two braking actions have different swing times. Compare at the
+        # actual sprite keys, including the holds, in registered pixel space.
+        for name, keys, depth in (
+            (SLOWER, [1, 2, 3], [-21.3, -4.7, 4.0]),
+            (STOP_RUN, [2, 3, 4], [-9.1, -5.5, -2.6]),
+        ):
+            indices = self.native[name][keys] * self.step
+            origin = self.world[name][indices, self.actor.names[gait.ORIGIN], :3, 3]
+            boot = self.sole(name, "Left")[indices] - origin[:, None] * self.px
+            observed = []
+            for vertices in boot:
+                low = np.quantile(vertices[:, 1], 0.03) + 3.1
+                observed.append(vertices[vertices[:, 1] < low, 2].mean())
+            np.testing.assert_allclose(observed, depth, atol=3.0, err_msg=name)
 
     def test_skin_at_exported_keys_and_subframes(self):
         a = self.actor

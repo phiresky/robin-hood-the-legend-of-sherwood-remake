@@ -681,7 +681,12 @@ moves back about 2.4 pixels per pose. The game advances four map units
 at each walking pose. The export keeps that distance, the waits and all
 sound cues. In the run, both the fitted foot motion and map advance
 are seven units per pose. Check the hands and staff at full size and
-the projected silhouette at native size, especially during braking.
+the projected silhouette at native size. During braking, isolate the
+brown boots below the knees in the 16-view hull. Track the low part
+of each boot along the direction of travel. John brings the trailing
+foot forward at different times when slowing to a walk and stopping.
+The playback tests check this depth and the shin angle relative to the
+sole. A close silhouette can still hide an ankle bent too far back.
 
 The two jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.
