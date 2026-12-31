@@ -35,6 +35,35 @@ def triangle():
 
 
 class BakeTests(unittest.TestCase):
+    def test_selected_material_can_switch_sprite_colors_on_one_mesh(self):
+        model = triangle()
+        pr = model.a.meshes[0].primitives[0]
+        pr.attributes._SPRITE_TINT = 0
+        pr.attributes._SPRITE_TINT_3 = 1
+        model.a.materials = [
+            SimpleNamespace(extras={}),
+            SimpleNamespace(extras={"spriteTintSlot": 3}),
+        ]
+        meta = SimpleNamespace(
+            type="VEC4", componentType=5121, normalized=False, count=3
+        )
+        model.a.accessors = [meta, meta]
+        model.get = lambda k: (
+            np.tile([128 + 64 * k, 128, 128, 255], (3, 1)).astype("u1")
+            if type(k) is int
+            else k
+        )
+
+        def red(material):
+            pr.material = material
+            return Fast("RobinHood", 24, 1, model=model).v[:, 8].copy()
+
+        np.testing.assert_allclose(red(1), red(0) * 1.5)
+        for bad in (-1, True, "3", 1.5, 6):
+            model.a.materials[1].extras["spriteTintSlot"] = bad
+            with self.assertRaises(ValueError):
+                red(1)
+
     def test_sprite_tint_matches_on_texels_and_vertex_colors(self):
         def draw(textured, tint=None):
             model = triangle()

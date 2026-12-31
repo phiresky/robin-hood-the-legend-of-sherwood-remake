@@ -6,10 +6,11 @@ from pathlib import Path
 import numpy as np
 
 from carryfit import subset
+from fastbake import tint_attribute
 from halberd import prop_scale
 from repair_cast import save
 
-ATTRIBUTE = "_SPRITE_TINT"
+ATTRIBUTE = tint_attribute()
 EQUIPMENT = {
     "Quiver and arrows": (0.83, 1.02, 1.03),
     "Staff": (1.0, 1.12, 1.23),
@@ -92,9 +93,10 @@ def costume(actor):
     return palette(parts[index], xyz, rgb)
 
 
-def append(doc, binary, primitive, gain):
+def append(doc, binary, primitive, gain, *, slot=None):
     attrs = primitive["attributes"]
-    if ATTRIBUTE in attrs:
+    key = tint_attribute(slot)
+    if key in attrs:
         raise ValueError("This primitive already has a sprite tint")
     count = doc["accessors"][attrs["POSITION"]]["count"]
     rgb = np.broadcast_to(gain, (count, 3))
@@ -104,7 +106,7 @@ def append(doc, binary, primitive, gain):
     # channel is opaque. Only surface color can change.
     data = np.full((count, 4), 255, dtype="u1")
     data[:, :3] = np.rint(128 * rgb)
-    attrs[ATTRIBUTE] = len(doc["accessors"])
+    attrs[key] = len(doc["accessors"])
     doc["accessors"].append(
         {
             "bufferView": len(doc["bufferViews"]),

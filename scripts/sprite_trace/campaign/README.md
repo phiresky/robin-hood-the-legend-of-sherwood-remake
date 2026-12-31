@@ -1176,6 +1176,29 @@ the dye follows their separate UV islands. Only the two coat maps
 and the black shield map change. The tests compare the remaining
 buffer views byte for byte, including geometry and all clip samples.
 
+For the game-scale pass, start from that file and keep its materials.
+
+```sh
+export SHIELD_SPRITE="../finished/Soldier A.glb"
+python "$tools/shield_palette.py" "$SHIELD_LIVERY" "$SHIELD_SPRITE"
+python -m unittest test_shield_palette test_fastbake
+```
+
+The sprite renderer reads `_SPRITE_TINT` by default. A selected
+material with `extras.spriteTintSlot` equal to 3 reads
+`_SPRITE_TINT_3` on that primitive. All streams use the same opaque
+byte format. This keeps the red uniform's dark leg armor distinct
+from the lighter three variants without duplicating a mesh or clip.
+The shield has its own mapping. Check the paint and the back of the
+shield as you turn, including after switching uniforms several times
+in the [offline viewer](../README.md#package-an-offline-3d-viewer).
+
+Compare all directions of both idle poses, then inspect other actions
+such as `ClimbingLadderUp`, `TransitionRaisingSword`, `ParryingShield`
+and `FallingBackUpright`. Tally color errors on shared pixels, keep
+foreground and shadow masks identical and check how much of the
+original contrast remains in creases and along the edges.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

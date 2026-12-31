@@ -108,7 +108,7 @@ export function makeSprite(model, campaign, bounds, name) {
     const { attributes: a, index } = mesh.geometry;
     const { map, color } = mesh.material;
     const tintColor = color.toArray();
-    const gain = spriteTint(a);
+    const gain = spriteTint(a, mesh.material.userData.spriteTintSlot);
     const coords = a[map?.channel ? "uv" + map.channel : "uv"];
     map?.updateMatrix();
     for (let i = 0; i < a.position.count; i++) {

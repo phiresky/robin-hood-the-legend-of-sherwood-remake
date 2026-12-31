@@ -16,7 +16,14 @@ export function spriteProfile(name) {
 
 // GLTFLoader lowercases custom attribute names. Use this only when uploading
 // the sprite mesh. The normal scene keeps its original material and texture.
-export function spriteTint({ _sprite_tint: tint, position }) {
+export function spriteTint(attributes, slot) {
+  const { position } = attributes;
+  const custom = slot != null;
+  if (custom && (!Number.isSafeInteger(slot) || slot < 0))
+    throw Error("Invalid spriteTintSlot on GLB material.");
+  const key = custom ? "_sprite_tint_" + slot : "_sprite_tint";
+  const tint = attributes[key];
+  if (custom && !tint) throw Error("Material requests missing " + key);
   if (!tint) return () => 1;
   if (
     tint.itemSize !== 4 ||

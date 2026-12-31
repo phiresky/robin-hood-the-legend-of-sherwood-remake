@@ -100,10 +100,23 @@ def _gain(who):
     return (ct.c_float * 3)(*rgb)
 
 
-def sprite_tint(model, attributes, count):
+def tint_attribute(slot=None):
+    if slot is None:
+        return "_SPRITE_TINT"
+    if type(slot) is not int or slot < 0:
+        raise ValueError(f"Invalid spriteTintSlot {slot!r}")
+    return f"_SPRITE_TINT_{slot}"
+
+
+def sprite_tint(model, attributes, count, *, material=None):
     """Optional sprite RGB factors in display space. Byte 128 is neutral."""
-    index = getattr(attributes, "_SPRITE_TINT", None)
+    extras = model.a.materials[material].extras if material is not None else None
+    slot = (extras or {}).get("spriteTintSlot")
+    key = tint_attribute(slot)
+    index = getattr(attributes, key, None)
     if index is None:
+        if slot is not None:
+            raise ValueError(f"Material requests missing {key}")
         return None
     meta = model.a.accessors[index]
     if (
@@ -158,7 +171,7 @@ class Fast:
                 else:
                     uv = -np.ones((len(v), 2))
                     rgb = m.get(t.COLOR_0)[:, :3] ** (1 / 2.2)
-                gain = sprite_tint(m, t, len(v))
+                gain = sprite_tint(m, t, len(v), material=getattr(pr, "material", None))
                 if gain is not None:
                     rgb = rgb * gain
                 if t.JOINTS_0 is None:

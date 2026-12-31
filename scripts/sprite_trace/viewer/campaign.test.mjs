@@ -31,6 +31,16 @@ test("sprite tint is an optional opaque display-space multiplier", () => {
   const read = (updates) =>
     spriteTint({ position, _sprite_tint: { ...attr, ...updates } });
   const gain = read();
+  const other = {
+    ...attr,
+    array: Uint8Array.of(64, 128, 128, 255, 64, 128, 128, 255),
+  };
+  const variants = { position, _sprite_tint: attr, _sprite_tint_3: other };
+  assert.equal(spriteTint(variants, 3)(1, 0), 0.5);
+  assert.equal(spriteTint(variants)(1, 0), 0.75);
+  assert.throws(() => spriteTint(variants, 4), /missing/);
+  for (const slot of [true, -1, "3", 1.5])
+    assert.throws(() => spriteTint(variants, slot), /spriteTintSlot/);
   assert.deepEqual(
     [0, 1, 2].map((k) => gain(1, k)),
     [0.75, 1, 1.5],
