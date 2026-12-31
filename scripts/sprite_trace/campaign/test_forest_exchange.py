@@ -1,4 +1,4 @@
-"""Check both sizes of Robin's short staff parries and the guard joins."""
+"""Check Robin's short staff strikes, parries and the guard joins."""
 
 import os
 import unittest
@@ -16,15 +16,43 @@ from test_forest_combat import StaffMotion
 
 # Centers in pixels and signed shaft axes from the sixteen game views.
 OPENING = [0.646, 37.08774, 19.48884, 0.61801, -0.61677, -0.4875]
-# Separation of the two peaks beside the shaft in the sprite views.
+# Locations of the far and near hand peaks on the shaft in game pixels.
 # Includes the guard. Use distinct poses in control order.
-SPACING = {
-    61: [17.5, 21, 23.5, 26, 23.75],
-    62: [17.5, 19.75, 22.75, 26.5, 20.75],
-    65: [17.5, 21, 19.75, 21],
-    66: [17.5, 20.25, 20.75, 21],
+GRIPS = {
+    59: [[18.25, 0.75], [14.25, 0.75], [11, 0.5], [10.25, 0.5], [19.25, 0.75]],
+    60: [[18.25, 0.75], [19.5, 0.25], [20.25, 0.75], [11.75, 0], [15.75, 1]],
+    61: [[18.25, 0.75], [21.5, 0.5], [23.5, 0], [26, 0], [23.75, 0]],
+    62: [[18.25, 0.75], [20.5, 0.75], [23, 0.25], [26.75, 0.25], [21.25, 0.5]],
+    63: [[18.25, 0.75], [14.5, 1], [11.5, 0], [10.75, 0.5], [18.75, 0.25]],
+    64: [[18.25, 0.75], [19.75, 0.75], [20.5, 0.75], [12.5, 0.25], [16.5, 0.25]],
+    65: [[18.25, 0.75], [21.25, 0.25], [19.5, -0.25], [21.5, 0.5]],
+    66: [[18.25, 0.75], [20.75, 0.5], [21.25, 0.5], [21.5, 0.5]],
 }
 LINES = {
+    59: [
+        [-10.3195, 47.03755, 9.07381, 0.51383, -0.53594, 0.66988],
+        [-4.29698, 37.97619, 22.07145, 0.73587, -0.63171, -0.24379],
+        [7.62338, 27.12654, 24.982, 0.21416, -0.30515, -0.92791],
+        [-1.57261, 33.22922, 20.5654, 0.7213, -0.43075, -0.54239],
+    ],
+    60: [
+        [2.27847, 37.7815, 20.9582, 0.51692, -0.43844, -0.73524],
+        [-10.69468, 36.02172, 21.0687, 0.98843, -0.15062, 0.018],
+        [-18.94694, 32.54776, 13.51462, 0.52405, 0.01124, 0.85161],
+        [-10.63661, 35.97428, 19.16264, 0.92624, -0.32259, 0.195],
+    ],
+    63: [
+        [-8.7124, 46.10431, 11.92192, 0.46217, -0.66372, 0.58811],
+        [-2.74865, 32.31817, 25.08667, 0.62742, -0.65593, -0.41963],
+        [7.01796, 16.02203, 24.38317, 0.18741, 0.03428, -0.98168],
+        [-0.85006, 29.17573, 21.69903, 0.67324, -0.39642, -0.62418],
+    ],
+    64: [
+        [3.20405, 35.338, 22.06974, 0.4755, -0.39052, -0.78828],
+        [-8.97209, 33.65956, 23.16298, 0.93754, -0.34564, -0.03935],
+        [-16.66469, 33.87981, 16.78753, 0.44468, -0.49333, 0.74758],
+        [-9.21241, 34.8172, 20.37245, 0.85598, -0.50339, 0.11786],
+    ],
     61: [
         [-3.37372, 39.36212, 18.92531, 0.68516, -0.67771, -0.26694],
         [-5.56667, 41.9105, 17.12192, 0.66719, -0.74263, -0.05788],
@@ -58,11 +86,40 @@ class ExchangeControls(unittest.TestCase):
                 self.assertEqual(tuple(SIDES), ("Left", "Right"))
                 self.assertLess(np.ptp(grip[:, 1]), 0.01)
                 self.assertLess(abs(grip[0, 1]), 0.2)
-                # The bright center of a gloved palm can be offset from
-                # the wood by most of a game pixel.
-                np.testing.assert_allclose(
-                    grip[:, 0] - grip[:, 1], SPACING[exchange.ACTIONS[name]], atol=1.0
-                )
+                # The right hand pivots in place at the center band. Its
+                # bright thumb can move a pixel either way around the band.
+                # The sliding left palm follows the other measured peak.
+                target = np.array(GRIPS[exchange.ACTIONS[name]])
+                np.testing.assert_allclose(grip[:, 0], target[:, 0], atol=1.0)
+                # The band center is itself sampled at quarter-pixel steps.
+                np.testing.assert_allclose(grip[:, 1], target[:, 1], atol=1.25)
+                if name.startswith("Parrying"):
+                    np.testing.assert_allclose(
+                        grip[:, 0] - grip[:, 1], target[:, 0] - target[:, 1], atol=1.0
+                    )
+
+    def test_sling_rotates_about_the_studs_in_spine_space(self):
+        motion = np.zeros((15, 6))
+        motion[[7, 10], 0] = 0.5
+        motion[[7, 10], 5] = 90
+        data = {"pivot": [1.0, 0.0, 0.0], "motion": motion}
+        pos = "Quiver mount", "translation"
+        rot = "Quiver mount", "rotation"
+        first = {
+            pos: np.array([[8.0, 0.0, 0.0]]),
+            rot: Rotation.from_euler("x", 45, degrees=True).as_quat()[None],
+        }
+        tr = {}
+        combat.sling(first, tr, 25, data, exchange.TICKS)
+        np.testing.assert_allclose(tr[pos][[3, 4]], [[6, 4, 0]] * 2, atol=1e-8)
+        np.testing.assert_allclose(tr[pos][[0, -1]], [[8, 0, 0]] * 2, atol=1e-8)
+        turn = Rotation.from_quat(tr[rot][3])
+        np.testing.assert_allclose(turn.apply([1.0, 0.0, 0.0]), [0, 1, 0], atol=1e-8)
+        for k in (0, 7, 10, 14):
+            changed = motion.copy()
+            changed[k, 1] = 0.01
+            with self.assertRaises(ValueError):
+                combat.sling(first, tr, 25, {**data, "motion": changed}, exchange.TICKS)
 
     def test_six_frame_clock_with_contact_on_the_repeat(self):
         for name, action_id in exchange.ACTIONS.items():

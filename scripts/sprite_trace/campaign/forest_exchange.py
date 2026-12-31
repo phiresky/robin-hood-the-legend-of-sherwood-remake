@@ -22,6 +22,10 @@ ACTIONS = {
     "ParryingLeftSmalltalk": 62,
     "ParryingLowRightSmalltalk": 65,
     "ParryingLowLeftSmalltalk": 66,
+    "StrikingRightSmalltalk": 59,
+    "StrikingLeftSmalltalk": 60,
+    "StrikingLowRightSmalltalk": 63,
+    "StrikingLowLeftSmalltalk": 64,
 }
 TICKS = combat.MOVEMENT
 STEPS = combat.STEPS
@@ -33,7 +37,7 @@ def controls():
 
 
 def check_clock(name, extra):
-    """The fourth frame index carries the event on the repeated block."""
+    """Frame four carries the event on the repeated contact pose."""
     if (
         extra["actionId"] != ACTIONS[name]
         or extra["actionDone"] != 4
@@ -44,8 +48,8 @@ def check_clock(name, extra):
 
 
 def sequence(name):
-    # The low parries revisit frame two. The high parries have a separate
-    # recovery pose. All four finish at the waiting grip.
+    # Only the low parries revisit frame two. All strikes have a separate
+    # recovery pose. Each exchange finishes at the waiting grip.
     fifth = 2 if ACTIONS[name] in (65, 66) else 4
     return [0, 1, 2, 3, 3, fifth, 0]
 

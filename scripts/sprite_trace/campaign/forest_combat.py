@@ -111,6 +111,25 @@ def upper(actor, first, px, origin, hips, staff, angles):
     return tr
 
 
+def sling(first, tr, px, data, ticks):
+    """Swing the rigid case about the midpoint of the two strap studs.
+
+    The belt ends of the studs are already bound to the torso. Offset
+    the other ends in spine space as the leading hip turns past the case.
+    """
+    pivot = checked(data["pivot"], (3,))
+    motion = checked(data["motion"], (MOVEMENT[-1] + 1, 6))
+    if np.any(motion[[0, -1]]) or np.any(motion[7] != motion[10]):
+        raise ValueError("The sling must return to guard and repeat the contact pose")
+    values = CubicSpline(np.arange(len(motion)), motion, bc_type="clamped")(ticks)
+    turn = Rotation.from_rotvec(values[:, 3:], degrees=True)
+    key = "Quiver mount", "translation"
+    offset = first[key][0] * (px / 100) - pivot
+    tr[key] = (turn.apply(offset) + pivot + values[:, :3]) * (100 / px)
+    key = "Quiver mount", "rotation"
+    tr[key] = (turn * Rotation.from_quat(first[key][0])).as_quat()
+
+
 def lock(actor, guard, tr, px, station):
     """Recover the contact axis of each closed palm from the standing guard."""
     world = world_matrices(actor, tr)
@@ -254,6 +273,8 @@ class Stance:
         actor, first, px = self.actor, self.first, self.px
         origin, hip, staff, angles, knees, pitch = curves(data, order, phase)
         tr = upper(actor, first, px, origin, hip, staff, angles)
+        if "mount" in data:
+            sling(first, tr, px, data["mount"], ticks)
         grip = channel(data["grip"], order, phase, 2)
         lock(actor, self.guard, tr, px, grip)
         # Ordinary blocks carry the bow with the torso. Deeper turns

@@ -973,7 +973,7 @@ orientation and string contact in chest space at quarter-tick intervals,
 using the same units as the upright bow pass. Check both cord segments
 against the sleeves, thighs and staff between keys.
 
-### Block with Robin's staff
+### Block and strike with Robin's staff
 
 Start with the practice strike export. Run from `output/cast` with the
 same complete bank for the six frame durations and contact cue.
@@ -991,11 +991,11 @@ Turn to direction 12 for a side view of the forward hand and the
 bottom end of the staff. Check the string behind the thigh on the way
 back to guard.
 
-The four parries share the grip at the start of `WaitingSword`. The
+The four parries and four strikes start with the `WaitingSword` grip. The
 game turns Robin towards his opponent. Keep the action in that local
-frame. Ticks 7 and 10 show the same block, with the event on the second
-copy. Both low parries revisit the tick 5 pose at tick 12. The two
-standing parries have distinct return poses. The closing key at tick
+frame. Ticks 7 and 10 show the same contact pose, with the event on
+the second copy. Both low parries revisit the tick 5 pose at tick 12.
+The other six actions have distinct return poses. The closing key at tick
 14 meets the waiting pose, including the twist of the leg joints.
 
 Run the grip trace independently of the model to see where each hand
@@ -1017,9 +1017,10 @@ compare spacing across poses. The two scores measure width and warm
 colors beside the wood across views. Review rows with missing or
 ambiguous peaks against enlarged sprites before choosing controls.
 
-On Robin's short blocks, the right palm stays near the center. The
-left slides out from about 18 pixels to 26 on the high blocks and 21
-on the low blocks. Keep both palms closed on the moving shaft.
+The right palm turns at the center band. The left slides from about
+18 pixels to 26 on the high blocks and 21 on the low blocks. At contact
+in the short strikes it slides inward to about 10 pixels on the right
+strike or 12 on the left. Keep both palms closed on the moving shaft.
 
 The rows in `forest_exchange.json` follow the practice strike units.
 The first four controls cover the opening and three distinct poses.
@@ -1027,6 +1028,14 @@ A fifth control supplies a separate return where needed. A short
 `bow` table follows these same poses. For moves that bring the
 string close to a leg or sleeve, use 57 quarter-tick controls for
 the bow and string. Keep the handle on the back as Robin bends.
+
+On the left strikes the hip passes close to the quiver. The optional
+`mount` table swings the case around a pivot midway between its two
+studs. Each of the 15 rows contains a translation in game pixels and
+a rotation vector in degrees, both relative to the spine. Leave the
+cloth ends of the studs attached to the strap. Inspect the bottom rim
+against the thigh, the grip of the bow against the case and the string
+against the right forearm at ticks 5 through 7 and again on recovery.
 
 The tests compare both ends of the staff with lines reconstructed
 from the sixteen facings. They also sample the exported tracks between
