@@ -22,6 +22,15 @@ article{overflow:hidden;background:#1a1c21;border:1px solid var(--line);border-r
 .pair{padding:10px 0;background:#343e3b;touch-action:pan-y;cursor:ew-resize;user-select:none;position:relative}
 .pair:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
 .legend{display:grid;grid-template-columns:1fr 1fr;text-align:center;color:#e5ebe8;font-size:12px}
+.audit label{cursor:pointer}
+input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0}
+.missing{color:#ff9978}.extra{color:#74dbff}
+.audit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.audit button{font-size:13px;padding:6px 10px}
+.stats{text-align:center;display:block;font-variant-numeric:tabular-nums;font-size:12px;color:#e5ebe8}
+.stats[hidden],.audit[hidden]{display:none}
+.side .stats{font-size:14px}
+#key{margin:0 0 15px;font-size:14px}
 canvas{image-rendering:pixelated;width:100%;display:block}
 .show{background:#1a1c21;cursor:zoom-in;border:none;width:100%;display:block;padding:0;border-radius:0}
 .show:hover{background:#23272b;box-shadow:inset 0 0 0 2px var(--green)}
@@ -49,12 +58,15 @@ li{margin:3px 0;font-size:14px}
 <header><h1>Campaign characters</h1><nav>EXTRA_LINKS</nav></header>
 <p>Full-size model studies with the original sprites and matching game-scale renders above them. Drag the sprites to turn. Select a model to enlarge it and see its clip list.</p>
 <p id="progress"></p>
-<section><input type="search" id="query" placeholder="Find a character or clip" aria-label="Filter by character or clip"><select id="group" aria-label="Group"><option value="">All groups</option><option>Outlaws</option><option>Soldiers</option><option>Court &amp; story</option><option>Townspeople</option></select><div class="modes"></div><label>Sprite facing <input id="facing" type="range" min="0" max="15" value="7"><output id="deg">7</output></label><span id="count"></span></section>
+<section><input type="search" id="query" placeholder="Find a character or clip" aria-label="Filter by character or clip"><select id="group" aria-label="Group"><option value="">All groups</option><option>Outlaws</option><option>Soldiers</option><option>Court &amp; story</option><option>Townspeople</option></select><div class="modes"></div><label>Sprite facing <input id="facing" type="range" min="0" max="15" value="7"><output id="deg">7</output></label><select id="sort" aria-label="Sort characters"><option value="">Roster order</option><option value="overlap">Lowest overlap</option><option value="rgb">Highest color error</option></select><label><input id="errors" type="checkbox">Pixel errors</label><span id="count"></span></section>
+<p id="key" hidden>The render highlights <b class="missing">missing</b> and <b class="extra">extra</b> pixels. Overlap measures the share of the combined silhouette covered by both sprites. Color error averages the absolute RGB differences on shared pixels, from 0 to 255. Each card shows the current direction. Sorting uses the mean of all 16 directions for the displayed pose.</p>
 <main></main>
-<dialog id="modal"><div class="row dialogtop"><h2 id="title"></h2><nav><button id="prev" aria-label="Previous character">←</button><button id="next" aria-label="Next character">→</button><button id="close">Close</button></nav></div><div class="detail"><img class="hero" alt=""><div class="side"><div class="modes"></div><div id="pair"></div><div class="action"></div><div class="row" id="meta"></div><nav id="variants" aria-label="Uniform variants"></nav><small id="note"></small><details><summary>Animation clips</summary><ul></ul></details></div></div></dialog>
+<dialog id="modal"><div class="row dialogtop"><h2 id="title"></h2><nav><button id="prev" aria-label="Previous character">←</button><button id="next" aria-label="Next character">→</button><button id="close">Close</button></nav></div><div class="detail"><img class="hero" alt=""><div class="side"><div class="modes"></div><div id="pair"></div><div class="audit"><label><input id="detailErrors" type="checkbox">Pixel errors</label><button id="low" title="Go to the direction with the lowest silhouette overlap">Lowest overlap</button><button id="high" title="Go to the direction with the highest mean RGB error">Highest color error</button></div><div class="action"></div><div class="row" id="meta"></div><nav id="variants" aria-label="Uniform variants"></nav><small id="note"></small><details><summary>Animation clips</summary><ul></ul></details></div></div></dialog>
 <script>
 const data=DATA_JSON, el=s=>document.querySelector(s), els=s=>Array.from(document.querySelectorAll(s));
 const modal=el('dialog'),grid=el('main'),query=el('#query'),group=el('#group'),facing=el('#facing'),cache=new Map(),drawing=new Map();
+const sort=el('#sort'),errors=el('#errors'),detailErrors=el('#detailErrors');
+const ink=document.createElement('canvas'),layer=ink.getContext('2d');
 let view=0, angle=7, current, filtered=[];
 const byName=new Map(data.map(a=>[a.name,a]));
 const files=new Set(data.map(a=>a.file));
@@ -67,13 +79,63 @@ const title=a=>a.name==='sherif'?'sherif (lowercase)':a.name;
 const label=a=>a.views[view][0]+' · Frame '+(1+a.views[view][1]);
 const download=a=>'<a class="get" download href="'+a.file+'">'+(a.names.length>1?'Shared GLB':'GLB')+' ↓ '+a.mb+' MiB</a>';
 const count=a=>a.clips+' clips'+(a.kind==='preview'?' · preview':'');
-const pair='<div class="pair" tabindex="0" role="group" aria-label="Sprite comparison. Drag or use arrow keys to turn"><div class="legend"><span>Original</span><span>3D render</span></div><canvas></canvas></div>';
+const pair='<div class="pair" tabindex="0" role="group" aria-label="Sprite comparison. Drag or use arrow keys to turn"><div class="legend"><span>Original</span><span>3D render</span></div><canvas></canvas><small class="stats" hidden></small></div>';
+function values([both,miss,extra,total]){
+  const union=both+miss+extra;
+  return {overlap:union?both/union:null, rgb:both?total/(3*both):null};
+}
+function readings(a){return a.counts[view===2?1:0]}
+function mean(a,key){
+  const valid=readings(a).map(v=>values(v)[key]).filter(v=>v!==null);
+  return valid.length?valid.reduce((x,y)=>x+y)/valid.length:null;
+}
+function worst(key){
+  let index,best;
+  readings(current).forEach((counts,i)=>{
+    const x=values(counts)[key];
+    if(x!==null && (index===undefined || (key==='rgb'?x>best:x<best))){index=i;best=x}
+  });
+  if(index!==undefined){toggle(true);face(index)}
+}
+function toggle(active){
+  errors.checked=detailErrors.checked=active;
+  el('#key').hidden=!active;
+  face(angle);
+}
+function report(canvas,a){
+  const node=canvas.nextElementSibling;
+  node.hidden=!errors.checked;
+  if(node.hidden)return;
+  const counts=readings(a)[angle],s=values(counts);
+  const overlap=s.overlap===null?'—':(100*s.overlap).toFixed(1)+'%';
+  node.textContent=overlap+' overlap · '+(s.rgb===null?'—':s.rgb.toFixed(1))+' color error';
+  if(modal.contains(canvas)){
+    const missing=document.createElement('b'),extra=document.createElement('b');
+    missing.className='missing';missing.textContent=counts[1]+' missing';
+    extra.className='extra';extra.textContent=counts[2]+' extra';
+    node.append(document.createElement('br'),'Facing '+angle+' · ',missing,' · ',extra);
+  }
+}
 function paint(canvas,a){
   const image=cache.get(a);if(!image || !image.naturalWidth)return;
   const [w,h]=a.wh,side=Math.max(68,w,h),mode=view===2?2:0;
   canvas.width=side*2;canvas.height=side;
   const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
-  for(let i=0;i<2;++i)c.drawImage(image,angle*w,(mode+i)*h,w,h,i*side+Math.floor((side-w)/2),Math.floor((side-h)/2),w,h);
+  const x=Math.floor((side-w)/2),y=Math.floor((side-h)/2);
+  for(let i=0;i<2;++i)c.drawImage(image,angle*w,(mode+i)*h,w,h,i*side+x,y,w,h);
+  report(canvas,a);
+  if(!errors.checked)return;
+  // Compose binary masks without reading canvas pixels. This also works under file://.
+  if(ink.width!==w||ink.height!==h){ink.width=w;ink.height=h}
+  for(let i=0;i<2;++i){
+    layer.globalCompositeOperation='copy';
+    layer.drawImage(image,angle*w,(mode+i)*h,w,h,0,0,w,h);
+    layer.globalCompositeOperation='source-in';layer.fillStyle=i?'#74dbff':'#ff9978';
+    layer.fillRect(0,0,w,h);
+    layer.globalCompositeOperation='destination-out';
+    layer.drawImage(image,angle*w,(mode+1-i)*h,w,h,0,0,w,h);
+    c.drawImage(ink,side+x,y);
+  }
 }
 function face(dir){
   angle=(Number(dir)+1600)%16;facing.value=angle;el('#deg').value=angle;
@@ -99,9 +161,10 @@ function refresh(b,a){
   b.querySelector('.action').textContent=label(a);
 }
 function choose(v){
-  view=v;
+  const changed=(view===2)!==(v===2);view=v;
   els('.modes').forEach(p=>Array.from(p.children).forEach((b,i)=>{b.classList.toggle('active',i===v);b.setAttribute('aria-pressed',String(i===v))}));
-  els('article').forEach((b,i)=>refresh(b,filtered[i]));
+  if(changed && sort.value)filter();
+  else els('article').forEach((b,i)=>refresh(b,filtered[i]));
   if(modal.open)refresh(modal,current);
   face([7,14,9][view]);
 }
@@ -149,7 +212,17 @@ modal.onclose=()=>drawing.delete(el('#pair canvas'));
 function filter(){
  const q=query.value.toLowerCase().trim();
  filtered=data.filter(a=>(!group.value||a.group===group.value)&&(!q||a.name.toLowerCase().includes(q)||a.actions.some(n=>n.toLowerCase().includes(q))));
- grid.replaceChildren();drawing.clear();
+ if(sort.value){
+   const key=sort.value;
+   const scores=new Map(filtered.map(a=>[a,mean(a,key)]));
+   filtered.sort((a,b)=>{
+     const x=scores.get(a),y=scores.get(b);
+     if(x===null||y===null)return Number(x===null)-Number(y===null);
+     return key==='rgb'?y-x:x-y;
+   });
+ }
+ for(const canvas of grid.querySelectorAll('canvas'))drawing.delete(canvas);
+ grid.replaceChildren();
  for(const a of filtered){
     const card=document.createElement('article');
     card.innerHTML='<div class="row top"><h2></h2><span class="tag">'+count(a)+'</span></div>'+pair+'<button class="show"><img loading="lazy" decoding="async" alt=""></button><div class="action"></div><div class="row cardfoot"><small>'+(a.names.length>1?a.names.length+' uniforms':a.group)+'</small>'+download(a)+'</div>';
@@ -161,5 +234,13 @@ function filter(){
  el('#count').textContent=filtered.length+' of '+data.length;
 }
 group.onchange=filter;query.oninput=filter;facing.oninput=()=>face(facing.value);
-query.value=new URLSearchParams(location.search).get('q')||'';filter();choose(0);
+el('#low').onclick=()=>worst('overlap');el('#high').onclick=()=>worst('rgb');
+errors.onchange=()=>toggle(errors.checked);detailErrors.onchange=()=>toggle(detailErrors.checked);
+sort.onchange=()=>{if(sort.value)toggle(true);filter()};
+const params=new URLSearchParams(location.search);
+query.value=params.get('q')||'';
+sort.value=params.get('sort')||'';
+view=['1','2'].includes(params.get('view'))?Number(params.get('view')):0;
+toggle(params.get('errors')==='1'||!!sort.value);filter();choose(view);
+if(/^(?:[0-9]|1[0-5])$/.test(params.get('facing')))face(params.get('facing'));
 </script></html>

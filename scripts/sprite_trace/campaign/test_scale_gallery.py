@@ -8,10 +8,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+from PIL import Image
 from scripts.third_person.actors import VARIANTS
 
 from scale_coverage import build as inventory
-from scale_gallery import cards, index, publish
+from scale_gallery import cards, index, pixel_counts, publish
 from scale_render import default_name, select_materials, sheet, views_for
 from test_skin_atlas import uniform_actor
 
@@ -42,7 +43,8 @@ class CardTests(unittest.TestCase):
             }
             (staging / (name + ".json")).write_text(json.dumps(meta))
             (staging / (name + "-size.json")).write_text("[40,60]")
-            for image in ("0.webp", "1.webp", "2.webp", "pixels.png"):
+            Image.new("RGBA", (16 * 40, 4 * 60)).save(staging / (name + "-pixels.png"))
+            for image in ("0.webp", "1.webp", "2.webp"):
                 (staging / (name + "-" + image)).write_bytes(b"fixture")
         publish(self.root, bank, staging, names)
 
@@ -156,6 +158,26 @@ class CardTests(unittest.TestCase):
 
 
 class RenderingTests(unittest.TestCase):
+    def test_pixel_counts_keep_game_anchors_and_ignore_transparent_color(self):
+        image = Image.new("RGBA", (16 * 4, 4 * 3), (170, 90, 25, 0))
+        # Pose 0, facing 1 has one overlap and one missing pixel.
+        image.putpixel((4, 1), (255, 1, 86, 255))
+        image.putpixel((4, 4), (0, 6, 40, 255))
+        image.putpixel((5, 1), (255, 255, 255, 255))
+        # The second pose has a one-pixel shift at facing 15.
+        image.putpixel((62, 8), (255, 10, 30, 255))
+        image.putpixel((63, 11), (255, 10, 30, 255))
+        x = np.array(pixel_counts(image, (4, 3)))
+        self.assertEqual(x.shape, (2, 16, 4))
+        np.testing.assert_array_equal(x[0, 1], [1, 1, 0, 306])
+        np.testing.assert_array_equal(x[1, 15], [0, 1, 1, 0])
+        np.testing.assert_array_equal(x.sum(axis=(0, 1)), [1, 2, 1, 306])
+        with self.assertRaises(ValueError):
+            pixel_counts(image, (3, 4))
+        image.putpixel((10, 6), (0, 0, 0, 74))
+        with self.assertRaisesRegex(ValueError, "binary"):
+            pixel_counts(image, (4, 3))
+
     def test_variant_and_fallback_in_both_renderers(self):
         a, p = uniform_actor()
         names = ["Soldier B01", "Soldier B00"]

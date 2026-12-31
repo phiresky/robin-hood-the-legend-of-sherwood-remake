@@ -76,11 +76,22 @@ python "$tools/scale_gallery.py" ../review/gallery ../review/RobinHood.glb --pre
 python "$tools/scale_gallery.py" ../review/gallery
 ```
 
-The last command rebuilds only the index and needs no graphics context.
+The last command rebuilds only the index with Pillow and NumPy. It needs no
+graphics context.
 Open `index.html` locally. Drag a sprite pair to rotate through 16 facings.
 Each pair uses a common origin so a displaced boot or weapon stays visible.
 The large views show two poses, including the first from behind. Check the
 other poses in the animation viewer.
+
+Enable **Pixel errors** to highlight missing foreground pixels in coral
+and extra pixels in blue. Overlap is the intersection of the two foreground
+masks divided by their union. Color error averages the absolute difference
+per RGB channel on shared pixels (0–255). These scores exclude shadows.
+Cards report one direction. Sorting uses the mean over the 16 directions
+for the selected pose. In a close-up, **Lowest overlap** and **Highest
+color error** jump to the worst direction for that character and pose.
+For example, open `index.html?sort=overlap&view=2` for the second pose or
+`index.html?q=Knight01&errors=1&view=2&facing=13` for one comparison.
 
 Select a model to see all its uniforms. The close-up and native render both
 use that uniform's materials, including any independently mapped shield.

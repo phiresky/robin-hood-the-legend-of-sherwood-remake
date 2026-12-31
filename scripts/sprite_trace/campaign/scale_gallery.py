@@ -136,8 +136,32 @@ def cards(root):
     return sorted(rows, key=rank)
 
 
+def pixel_counts(image, size):
+    """Keep the original pixel origin and count each pair at native resolution."""
+    import numpy as np
+
+    w, h = size
+    if image.size != (16 * w, 4 * h) or image.mode != "RGBA":
+        raise ValueError("Expected two rows of sprite pairs with sixteen facings")
+    pixels = np.asarray(image).reshape(2, 2, h, 16, w, 4)
+    if np.any((pixels[..., 3] != 0) & (pixels[..., 3] != 255)):
+        raise ValueError("Sprite comparisons require binary foreground masks")
+    a, b = pixels[:, 0], pixels[:, 1]
+    original, rendered = a[..., 3] != 0, b[..., 3] != 0
+    both = original & rendered
+    distance = np.abs(a[..., :3].astype(np.int16) - b[..., :3]).sum(-1)
+    counts = [both, original & ~rendered, rendered & ~original, distance * both]
+    return np.stack([x.sum(axis=(1, 3)) for x in counts], axis=-1).tolist()
+
+
 def index(root):
+    from PIL import Image
+
     rows = cards(root)
+    for row in rows:
+        path = root / "cards" / (row["name"] + "-pixels.png")
+        with Image.open(path) as image:
+            row["counts"] = pixel_counts(image, row["wh"])
     template = Path(__file__).with_suffix(".html").read_text()
     links = []
     for path, title in (
