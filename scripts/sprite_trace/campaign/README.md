@@ -588,6 +588,10 @@ python -m unittest test_shoulder_climb
 export SHOULDER_READY=../shoulder-ready/LittleJohn.glb
 python "$tools/shoulder_ready.py" "$SHOULDER_CLIMB/LittleJohn.glb" "$SHOULDER_READY"
 python -m unittest test_shoulder_ready
+
+export JOHN_GESTURES=../john-gestures/LittleJohn.glb
+python "$tools/john_gestures.py" "$SHOULDER_READY" "$JOHN_GESTURES"
+python -m unittest test_john_gestures
 ```
 
 Little John and Robin share the same world position. Rotate Robin eight
@@ -632,6 +636,15 @@ uses local XYZW quaternions. The upright loop breathes twice in 78 ticks.
 Check the wrists and the planted soles at the joins as well as inside
 each action. The return from helping plays the approach in reverse with
 its own timing. The jump release follows a separate arc.
+
+The gesture pass uses the same upright key to start folding the arms and
+whistling. `john_gestures.json` contains the two poses to fold the arms,
+four to cup the hands at the mouth, then four for the idle variation.
+The whistle lasts 41 ticks. Check the hands at ticks 12 and 15 and
+through tick 28, when the three-tick release starts. Inspect the side
+view as well as the front. During the idle variation the right hand
+leaves the opposite sleeve, reaches the chin and settles back across
+the other arm. At the closing key the stance matches the idle loop.
 
 Build an offline comparison with the same dependencies as the carrying
 viewer. Put it beside the scale gallery, then refresh the gallery index.

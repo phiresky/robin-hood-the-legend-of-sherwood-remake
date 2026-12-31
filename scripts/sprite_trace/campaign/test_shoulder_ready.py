@@ -99,31 +99,42 @@ class Export(unittest.TestCase):
         np.testing.assert_array_equal(w[ready.RELEASE][1], w[BOOST][4])
 
     def test_boot_plant_and_clearance(self):
-        actor = self.actor
-        hands = [HandClearance(actor, s, forearm=True) for s in ("Left", "Right")]
-        for name in (ready.STAND, ready.ENTER, ready.RELEASE):
-            clock = self.source[name][0]
-            world = evaluate(actor, self.source[name], common_clock(name, clock, clock))
-            for side in ("Left", "Right"):
-                foot = actor.names[side + "Foot"]
-                drift = world[:, foot] - self.world[BOOST][0, foot]
-                self.assertLess(np.max(abs(drift)) * self.px, 0.02)
-            for k, body in enumerate(skin_frames(actor, world, self.px)):
-                with self.subTest(clip=name, sample=k):
-                    m = world[k]
-                    self.assertLess(abs(body[:, 1].min()), 0.012)
-                    for hand in hands:
-                        self.assertIsNone(hand.first(body, m))
-                    shaft, faces = prop(actor, m, "Staff", self.px)
-                    self.assertFalse(
-                        intersects(
-                            shaft,
-                            faces,
-                            orientation(m[actor.names["Staff"]]),
-                            body,
-                            actor.faces,
-                        )
+        check_stance(
+            self,
+            self.actor,
+            self.px,
+            self.world[BOOST][0],
+            self.source,
+            (ready.STAND, ready.ENTER, ready.RELEASE),
+        )
+
+
+def check_stance(case, actor, px, stance, source, names):
+    """Check all exported keys and midpoints of a stationary action."""
+    hands = [HandClearance(actor, s, forearm=True) for s in ("Left", "Right")]
+    for name in names:
+        clock = source[name][0]
+        world = evaluate(actor, source[name], common_clock(name, clock, clock))
+        for side in ("Left", "Right"):
+            foot = actor.names[side + "Foot"]
+            drift = world[:, foot] - stance[foot]
+            case.assertLess(np.max(abs(drift)) * px, 0.02)
+        for k, body in enumerate(skin_frames(actor, world, px)):
+            with case.subTest(clip=name, sample=k):
+                m = world[k]
+                case.assertLess(abs(body[:, 1].min()), 0.012)
+                for hand in hands:
+                    case.assertIsNone(hand.first(body, m))
+                shaft, faces = prop(actor, m, "Staff", px)
+                case.assertFalse(
+                    intersects(
+                        shaft,
+                        faces,
+                        orientation(m[actor.names["Staff"]]),
+                        body,
+                        actor.faces,
                     )
+                )
 
 
 if __name__ == "__main__":

@@ -34,11 +34,11 @@ STEPS = 20
 BREATH_STEPS = 5
 
 
-def controls():
+def controls(path=__file__):
     return {
         (node, kind): np.asarray(rows, dtype=float)
         for kind, group in json.loads(
-            Path(__file__).with_suffix(".json").read_bytes()
+            Path(path).with_suffix(".json").read_bytes()
         ).items()
         for node, rows in group.items()
     }
@@ -74,28 +74,33 @@ def transition(actor, top, data, px, release):
     return tracks
 
 
-def inhale(actor, entry, native):
-    """Two breaths in twelve frames. Match the first and last velocities."""
+def inhale(actor, entry, native, *, folded=False):
+    """Match the first and last velocities of each six-frame breath."""
+    if len(native) != (7 if folded else 13):
+        raise ValueError("Incomplete breathing cycle")
     now = np.r_[
         np.linspace(
             native[:-1], native[1:], BREATH_STEPS, endpoint=False, axis=1
         ).ravel(),
         native[-1],
     ]
-    phase = np.array([0, 1, 2, 3, 2, 1] * 2 + [0], dtype=float) / 3
+    phase = np.array([0, 1, 2, 3, 2, 1] * (len(native) // 6) + [0], dtype=float) / 3
     x = np.r_[native[-2] - native[-1], native, native[-1] + native[1]]
     amount = PchipInterpolator(x, np.r_[phase[-2], phase, phase[1]])(now)
     tracks = {key: np.tile(v[0], (len(now), 1)) for key, v in entry.items()}
     world = world_matrices(actor, tracks)
-    change = np.array([-1.2, 0.3, 0.25])
+    change = np.array([-0.95, 0.12, 0.16] if folded else [-1.2, 0.3, 0.25])
     for name, parent, angles in (
         ("Spine02", "Hips", 0.3 * change),
         ("Spine01", "Spine02", 0.3 * change),
         ("Spine", "Spine01", 0.4 * change),
-        ("Head", "neck", [-0.26, 0, 0]),
+        ("Head", "neck", [-0.32 if folded else -0.26, 0, 0]),
         ("LeftShoulder", "Spine", [0, 0.08, 0.22]),
         ("RightShoulder", "Spine", [0, -0.28, -0.11]),
     ):
+        if folded and parent == "Spine":
+            # Keep the hands resting on the opposite sleeves.
+            continue
         pivot(
             actor,
             tracks,
@@ -117,17 +122,52 @@ def motion(actor, entry, release, name, native):
     if name == READY:
         return native, {k: v[[-1, -1]] for k, v in entry.items()}
     tracks = release if name == RELEASE else entry
-    order = np.arange(3 * STEPS + 1)
-    if name == LEAVE:
-        order = order[::-1]
-    order = np.r_[order, order[-1]]
-    # Ease the ends of each interval while preserving the original
-    # asymmetric pause lengths in the reverse motion.
-    u = np.arange(STEPS, dtype=float) / STEPS
+    route = [3, 2, 1, 0, 0] if name == LEAVE else [0, 1, 2, 3, 3]
+    return traverse(tracks, native, route, STEPS)
+
+
+def traverse(tracks, native, route, steps):
+    """Ease forward and reverse intervals. Keep both keys of a pause."""
+    if len(route) != len(native) or not np.isin(np.diff(route), [-1, 0, 1]).all():
+        raise ValueError("Invalid pose sequence")
+    u = np.arange(steps, dtype=float) / steps
     u += 0.42 * (np.arccos(1 - 2 * u) / np.pi - u)
-    ticks = native[:3, None] + np.outer(np.diff(native[:4]), u)
-    now = np.r_[ticks.ravel(), native[3:]]
-    return now, {key: values[order] for key, values in tracks.items()}
+    times, order = [], []
+    for i, d in enumerate(np.diff(route)):
+        times.append(native[i] + (native[i + 1] - native[i]) * (u if d else u[:1]))
+        order.append(route[i] * steps + d * np.arange(steps if d else 1))
+    indices = np.r_[np.concatenate(order), route[-1] * steps]
+    now = np.r_[np.concatenate(times), native[-1]]
+    return now, {key: values[indices] for key, values in tracks.items()}
+
+
+def replace_actions(actor, doc, dst, actions, make, *, loops, breathing=()):
+    """Preserve each clip's clock, metadata and shared pose transforms."""
+    clips = {c["name"]: c for c in doc["animations"]}
+    binary = bytearray(actor.data)
+    for name in actions:
+        clip = clips[name]
+        old, source, modes = read_tracks(actor, clip)
+        extra = clip["extras"]
+        if (
+            extra["loop"] != (name in loops)
+            or ANCHOR in source
+            or set(modes.values()) != {"LINEAR"}
+        ):
+            raise ValueError(f"Unexpected input tracks for {name}")
+        native = old[game_keys(extra, old)]
+        now, tracks = make(name, native)
+        if source.keys() - tracks.keys():
+            raise ValueError(f"Lost a track in {name}")
+        now = np.asarray(now, dtype="<f4")
+        indices = game_keys(extra, now)
+        if not np.array_equal(now[indices], native):
+            raise ValueError(f"Changed a native time in {name}")
+        copied = np.zeros(len(now), dtype=bool)
+        copied[indices[::6] if name in breathing else indices] = True
+        rows = {k: samples(v, k[1], len(now), copied=copied) for k, v in tracks.items()}
+        write_tracks(actor, doc, binary, clip, old, source, now, rows)
+    save(dst, doc, binary)
 
 
 def build(src, dst):
@@ -148,29 +188,13 @@ def build(src, dst):
     release = transition(actor, top, data, px, True)
     for key, values in release.items():
         values[-1] = entry[key][0]
-    binary = bytearray(actor.data)
-    for name in ACTIONS:
-        clip = clips[name]
-        old, source, modes = read_tracks(actor, clip)
-        extra = clip["extras"]
-        if (
-            extra["loop"] != (name in (STAND, READY))
-            or ANCHOR in source
-            or source.keys() - top.keys()
-            or set(modes.values()) != {"LINEAR"}
-        ):
-            raise ValueError(f"Unexpected input tracks for {name}")
-        native = old[game_keys(extra, old)]
-        now, tracks = motion(actor, entry, release, name, native)
-        now = np.asarray(now, dtype="<f4")
-        indices = game_keys(extra, now)
-        if not np.array_equal(now[indices], native):
-            raise ValueError(f"Changed a native time in {name}")
-        copied = np.zeros(len(now), dtype=bool)
-        copied[indices[::6] if name == STAND else indices] = True
-        rows = {k: samples(v, k[1], len(now), copied=copied) for k, v in tracks.items()}
-        write_tracks(actor, doc, binary, clip, old, source, now, rows)
-    save(dst, doc, binary)
+
+    def make(name, native):
+        return motion(actor, entry, release, name, native)
+
+    replace_actions(
+        actor, doc, dst, ACTIONS, make, loops=(STAND, READY), breathing=(STAND,)
+    )
 
 
 if __name__ == "__main__":
