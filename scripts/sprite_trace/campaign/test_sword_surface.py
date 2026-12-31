@@ -71,6 +71,15 @@ def audit(src, dst):
         if x != y:
             raise AssertionError(f"{src.name} changed {what}")
 
+    def unchanged(first, last, what):
+        # Repacking can renumber views. Preserve the encoding as well as
+        # the bytes, including normalized signed tangents on town outfits.
+        old = a.doc["accessors"][first].copy()
+        new = b.doc["accessors"][last].copy()
+        left, right = old.pop("bufferView"), new.pop("bufferView")
+        identical(old, new, what + " encoding")
+        identical(a.view(left), b.view(right), what)
+
     identical(a.nodes, b.nodes, "hierarchy")
     for x, y in zip(
         a.doc["images"], b.doc["images"][: len(a.doc["images"])], strict=True
@@ -78,15 +87,14 @@ def audit(src, dst):
         identical(a.view(x["bufferView"]), b.view(y["bufferView"]), "existing texture")
     identical(a.doc.get("extensions"), b.doc.get("extensions"), "variant table")
     identical(a.doc.get("skins"), b.doc.get("skins"), "skin")
+    unchanged(a.skin["inverseBindMatrices"], b.skin["inverseBindMatrices"], "bind pose")
     for x, y in zip(a.doc["animations"], b.doc["animations"], strict=True):
         for k in ("name", "extras", "channels"):
             identical(x[k], y[k], x["name"] + " " + k)
         for t, u in zip(x["samplers"], y["samplers"], strict=True):
             identical(t.get("interpolation"), u.get("interpolation"), "timing")
             for key in ("input", "output"):
-                identical(
-                    a.get(t[key]).tobytes(), b.get(u[key]).tobytes(), "animation data"
-                )
+                unchanged(t[key], u[key], "animation data")
     marked = set()
     for node in b.nodes:
         if "mesh" not in node:
@@ -96,19 +104,11 @@ def audit(src, dst):
         old, new = [m.doc["meshes"][node["mesh"]]["primitives"] for m in (a, b)]
         for x, y in zip(old, new, strict=True):
             identical(x.get("extensions"), y.get("extensions"), name + " variants")
-            identical(
-                a.get(x["indices"]).tobytes(),
-                b.get(y["indices"]).tobytes(),
-                "triangles",
-            )
+            unchanged(x["indices"], y["indices"], "triangles")
             for key, source in x["attributes"].items():
                 if target and key in ("NORMAL", "COLOR_0"):
                     continue
-                identical(
-                    a.get(source).tobytes(),
-                    b.get(y["attributes"][key]).tobytes(),
-                    name + " " + key,
-                )
+                unchanged(source, y["attributes"][key], name + " " + key)
             mat = b.doc["materials"][y["material"]]
             if not target:
                 identical(a.doc["materials"][x["material"]], mat, name + " material")
