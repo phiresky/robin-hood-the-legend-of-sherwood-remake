@@ -28,11 +28,27 @@ from stock_playback import world_matrices
 
 RIGHT, LEFT = "ParryingRightSmalltalk", "ParryingLeftSmalltalk"
 LOW_RIGHT, LOW_LEFT = "ParryingLowRightSmalltalk", "ParryingLowLeftSmalltalk"
-ACTIONS = (RIGHT, LEFT, LOW_RIGHT, LOW_LEFT)
+PARRIES = (RIGHT, LEFT, LOW_RIGHT, LOW_LEFT)
+SWING_RIGHT, SWING_LEFT = "StrikingRightSmalltalk", "StrikingLeftSmalltalk"
+LOW_SWING_RIGHT, LOW_SWING_LEFT = (
+    "StrikingLowRightSmalltalk",
+    "StrikingLowLeftSmalltalk",
+)
+STRIKES = (SWING_RIGHT, SWING_LEFT, LOW_SWING_RIGHT, LOW_SWING_LEFT)
+ACTIONS = PARRIES + STRIKES
 TICKS = np.array([0, 2, 5, 7, 10, 12, 14])
 # In the two low parries the recovery sprite repeats the first windup.
 LOW = (LOW_RIGHT, LOW_LEFT)
-SUBDIVISIONS = {RIGHT: 6, LEFT: 8, LOW_RIGHT: 8, LOW_LEFT: 12}
+SUBDIVISIONS = {
+    RIGHT: 6,
+    LEFT: 8,
+    LOW_RIGHT: 8,
+    LOW_LEFT: 12,
+    SWING_RIGHT: 10,
+    SWING_LEFT: 10,
+    LOW_SWING_RIGHT: 12,
+    LOW_SWING_LEFT: 12,
+}
 
 
 def check_clock(name, extra):
@@ -77,18 +93,43 @@ def fingers(name, tr, ticks):
     # Ease the thumbs away from the raised bands as the grips slide.
     t = np.minimum(np.minimum(ticks, ticks[-1] - ticks) / 1.7, 1)
     thumb = 1 + 0.037 * t**2 * (3 - 2 * t)
+    curl = np.ones_like(thumb)
+    if name in STRIKES:
+        # Both grips slide over the bands as the striking end extends.
+        u = np.minimum(np.minimum(ticks, ticks[-1] - ticks) / 1.62, 1)
+        curl -= 0.058 * u**2 * (3 - 2 * u)
     offset = None
     if name == LOW_LEFT:
         offset, opened, opposed = release(ticks)
     for (node, kind), values in tr.items():
         if kind != "rotation" or "Curl" not in node:
             continue
-        ratio = thumb if "Thumb" in node else np.ones_like(thumb)
+        ratio = thumb if "Thumb" in node else curl
         if name == LOW_LEFT and node.startswith("Left"):
             ratio = ratio * (opposed if "Thumb" in node else opened)
         angle = Rotation.from_quat(values[0]).as_rotvec()
         values[:] = Rotation.from_rotvec(np.outer(ratio, angle)).as_quat()
     return offset
+
+
+def arc(ticks, start, end):
+    """Zero displacement and velocity at each end of a clearance move."""
+    u = np.clip((ticks - start) / (end - start), 0, 1)
+    return (4 * u * (1 - u)) ** 2
+
+
+def clear_body(name, ticks, center):
+    if name == LOW_LEFT:
+        # A small lift between the two equal keys clears the leading thigh.
+        center += np.outer(arc(ticks, 7, 10), [0.0, 0.39, 0.51])
+    if name in (SWING_RIGHT, LOW_SWING_RIGHT):
+        # Swing around the chest on the way up to the right shoulder.
+        center += np.outer(arc(ticks, 0, 2), [-1.3, -0.25, 2.52])
+    if name == LOW_SWING_RIGHT:
+        # Lead with the left forearm through the low sweep and recovery.
+        center += np.outer(arc(ticks, 10, 12), [0.83, 0.13, 0.86])
+        turn = arc(ticks, 5.46, 7) + arc(ticks, 10, 11.4)
+        center += np.outer(turn, [0.49, 0.1, 0.76])
 
 
 def motion(a, px, first, heel, name, data):
@@ -115,10 +156,7 @@ def motion(a, px, first, heel, name, data):
         path = curve(joints[joint][0], data["joints"][joint])
         tr[joint, "rotation"] = rotations(a, joint, path)
     rod = curve(np.r_[staff[0, :3], 0.0, 0.0, 0.0], data["staff"])
-    if name == LOW_LEFT:
-        # A small lift between the two equal keys clears the leading thigh.
-        u = np.clip((ticks - 7) / 3, 0, 1)
-        rod[:, :3] += np.outer((4 * u * (1 - u)) ** 2, [0.0, 0.39, 0.51])
+    clear_body(name, ticks, rod[:, :3])
     tr["Staff", "translation"] = rod[:, :3] / px
     rot = ("Staff", "rotation")
     tr[rot] = (
@@ -141,17 +179,21 @@ def motion(a, px, first, heel, name, data):
         )
 
     rear, lead = combat.BOOTS
-    pitch = curve(rear[3], data["heel"])
+    pitch = np.maximum(curve(rear[3], data["heel"]), rear[3])
+    if name == LOW_SWING_RIGHT:
+        pitch += 1.7 * arc(ticks, 7, 10)
     knees = curve(opening[3:5], data["knees"])
     feet = {
-        "Left": heel(np.maximum(pitch, rear[3])),
+        "Left": heel(pitch),
         "Right": np.tile(np.insert(lead, 6, 0.0), (len(ticks), 1)),
     }
     for j, side in enumerate(SIDES):
         feet[side][:, 6] = knees[:, j]
     base = combat.center(a, world_matrices(a, {k: r[:1] for k, r in first.items()}), px)
     mass = np.vstack([np.zeros(3), data["balance"], np.zeros(3)])
-    route = base + CubicSpline(np.arange(TICKS[-1] + 1), mass, bc_type="clamped")(ticks)
+    # Parries settle. Strikes carry momentum through the return to guard.
+    boundary = "periodic" if name in STRIKES else "clamped"
+    route = base + CubicSpline(np.arange(TICKS[-1] + 1), mass, bc_type=boundary)(ticks)
     follow_mass(a, px, tr, feet, route)
     for key, values in tr.items():
         values[[0, -1]] = first[key][0]

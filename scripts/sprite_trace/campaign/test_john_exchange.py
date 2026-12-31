@@ -41,6 +41,12 @@ class Timing(unittest.TestCase):
         np.testing.assert_allclose(fingers[[1, 5]], 0.21)
         np.testing.assert_allclose(thumb[[1, 5]], 1.17)
 
+    def test_staff_arcs_do_not_move_any_sprite_key(self):
+        for name in exchange.ACTIONS:
+            center = np.zeros((len(exchange.TICKS), 3))
+            exchange.clear_body(name, exchange.TICKS, center)
+            np.testing.assert_array_equal(center, 0)
+
 
 @unittest.skipUnless(
     os.getenv("JOHN_EXCHANGE"), "Set JOHN_EXCHANGE to the fitted LittleJohn.glb"
@@ -97,11 +103,12 @@ class Playback(unittest.TestCase):
         for name, w in self.world.items():
             with self.subTest(clip=name):
                 right = check_grip(self, w, "Right")
-                self.assertLess(np.abs(right).max(), 13)
+                strike = name in exchange.STRIKES
+                self.assertLess(np.abs(right).max(), 23 if strike else 13)
                 if name != exchange.LOW_LEFT:
                     left = check_grip(self, w, "Left")
                     self.assertGreater((right - left).min(), 11)
-                    self.assertLess(np.abs(left).max(), 19)
+                    self.assertLess(np.abs(left).max(), 30 if strike else 19)
                     continue
                 keys = self.native[name] * 2
                 held = np.r_[0, keys[2] : keys[4] + 1, keys[6]]
@@ -123,6 +130,34 @@ class Playback(unittest.TestCase):
                     np.linalg.norm(orientation(hand) @ axis - direction, axis=1).max(),
                     0.003,
                 )
+
+    def test_striking_end_and_sliding_grip(self):
+        for name in exchange.STRIKES:
+            with self.subTest(clip=name):
+                w = self.world[name]
+                contact = self.native[name][3] * 2
+                forward = (
+                    1
+                    if name in (exchange.SWING_RIGHT, exchange.LOW_SWING_RIGHT)
+                    else -1
+                )
+                pole = w[:, self.actor.names["Staff"]]
+                axis = orientation(pole)[contact, :, 1]
+                self.assertGreater(forward * axis[2], 0.7)
+                tip = pole[contact, :3, 3] * self.px + forward * 39.5 * axis
+                self.assertGreater(tip[2], 51)
+                self.assertGreater(tip[1], 0)
+                if name in (exchange.LOW_SWING_RIGHT, exchange.LOW_SWING_LEFT):
+                    self.assertLess(tip[1], 17)
+                else:
+                    self.assertGreater(tip[1], 22)
+                for side in ("Left", "Right"):
+                    station = check_grip(self, w, side)
+                    self.assertLess(station[contact] * forward, -1.5)
+                    self.assertGreater((station[0] - station[contact]) * forward, 11)
+                    elapsed = np.diff(self.times[name])
+                    rate = np.abs(np.diff(station[::2])) / elapsed / self.px
+                    self.assertLess(rate.max(), 6.1)
 
     def test_pole_and_joint_turns(self):
         limits = {"Shoulder": 25, "Arm": 105, "ForeArm": 125, "Hand": 40}
@@ -151,6 +186,10 @@ class Playback(unittest.TestCase):
                 p = center(self.actor, w[::2], self.px) / self.px
                 dt = np.diff(self.times[name])
                 v = np.diff(p, axis=0) / dt[:, None]
+                if name in exchange.STRIKES:
+                    # Check the join as well as the frame before guard.
+                    v = np.vstack([v[-1], v])
+                    dt = np.r_[dt[-1], dt]
                 acc = 2 * np.diff(v, axis=0) / (dt[1:] + dt[:-1])[:, None]
                 vertical = 9.81 + acc[:, 1]
                 self.assertGreater(vertical.min(), 0)

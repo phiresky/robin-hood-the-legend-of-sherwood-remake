@@ -809,8 +809,8 @@ the paired sprite projections together and limit acceleration on the
 actual playback clocks, including the loop seams. Check the right
 forearm against the tunic as the staff descends.
 
-The four short parries use the `Smalltalk` action names. They share
-the first guard pose and a 14-tick clock. Keep all six sprite keys.
+The four short parries and four strikes use the `Smalltalk` action names.
+They share the first guard pose and a 14-tick clock. Keep all six sprite keys.
 The two impact frames match at every facing. In both low parries the
 recovery also repeats the first windup. In `john_exchange.json` store
 each distinct pose after guard once, in order of first appearance.
@@ -819,7 +819,15 @@ of the oriented pole toward its positive end. Fit their signs by
 following the hands across the entire action. The last three staff
 values are a rotation vector in degrees relative to the guard pose.
 Joint rotations are relative to bind. The 13 interior balance samples
-give the center of mass relative to guard, with zero speed at each end.
+give the center of mass relative to guard. The parries settle at both ends.
+The strikes return through guard with matching entry and exit velocity.
+
+On the right strikes both hands slide toward the negative end. The
+positive tip travels forward. Both signs reverse for the left strikes.
+Check the tip against the enlarged front and side views at ticks 7 and
+10. The low attacks reach shin height and the high attacks pass above
+the waist. Check both recovery arcs between frames. The left forearm
+passes close to the tunic on the low right sweep.
 
 Inspect the low left windup face on. At ticks 2 and 12 the left hand
 leaves the staff while the right hand guides it. Trace the fingers as
