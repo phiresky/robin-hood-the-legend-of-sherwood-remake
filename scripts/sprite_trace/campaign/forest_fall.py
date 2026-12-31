@@ -195,19 +195,25 @@ def sample(actor, first, px, skin, curve_fn, end):
     raise ValueError("Unable to resolve fall contacts")
 
 
+def joined(actor, first, px, skin, upright, crouched, join):
+    """Reuse the complete landing, even at sub-frame support changes."""
+    end = int(upright.x[-1])
+    prefix = int(crouched.x[-1])
+    t, tr = sample(actor, first, px, skin, upright, end)
+    p, pre = sample(actor, first, px, skin, crouched, prefix)
+    cut = np.flatnonzero(t == join).item()
+    times = np.r_[p[:-1], t[cut:] - join + prefix]
+    shared = {k: np.concatenate((pre[k][:-1], v[cut:])) for k, v in tr.items()}
+    resting = {k: v[-1:] for k, v in tr.items()}
+    return (t, tr), (times, shared), (np.zeros(1), resting)
+
+
 def motions(actor, first, px, data):
-    if (ORIGIN, "translation") not in first or ("LeftCurl1", "rotation") not in first:
-        raise ValueError("Expected the fitted, articulated staff guard")
     skin = skin_rows(actor, np.arange(len(actor.v)))
     upright = curve(data[UPRIGHT], END)
     crouched = curve(data[CROUCHED], PREFIX, upright)
-    t, tr = sample(actor, first, px, skin, upright, END)
-    p, pre = sample(actor, first, px, skin, crouched, PREFIX)
-    cut = np.flatnonzero(t == JOIN).item()
-    times = np.r_[p[:-1], t[cut:] - JOIN + PREFIX]
-    shared = {k: np.concatenate((pre[k][:-1], v[cut:])) for k, v in tr.items()}
-    resting = {k: v[-1:] for k, v in tr.items()}
-    return {UPRIGHT: (t, tr), CROUCHED: (times, shared), REST: (np.zeros(1), resting)}
+    pair = joined(actor, first, px, skin, upright, crouched, JOIN)
+    return dict(zip((UPRIGHT, CROUCHED, REST), pair, strict=True))
 
 
 def append_falls(src, bank, dst, definitions, generate, data):
@@ -217,6 +223,8 @@ def append_falls(src, bank, dst, definitions, generate, data):
     for name in definitions:
         check_clock(name, actions[name][0], definitions)
     _, first, _ = read_tracks(actor, clips[GUARD])
+    if (ORIGIN, "translation") not in first or ("LeftCurl1", "rotation") not in first:
+        raise ValueError("Expected the fitted, articulated staff guard")
     paths = generate(actor, first, prop_scale(actor, "RobinHood"), data)
     if list(paths) != list(definitions):
         raise ValueError("Unexpected fall action list")

@@ -1347,6 +1347,27 @@ the landing the body hides the middle of the pole and the line detector
 can pick up a boot or the bow. The playback tests check both ends against
 the measured axis, plus ground and triangle contacts between export keys.
 
+For the backward falls with the weapons stowed, check the right knee
+lifting from the crouch and the hand passing the bowstring. The two
+launches meet at tick 10 of `FallingBackUpright` and tick 8 of
+`FallingBackCrouched`. The last three sprite poses agree in all views.
+The exporter reuses the landing, including every extra support key.
+`BeingUnconscious` continues that pose. `BeingDeadFallenBack` has its own
+controls because the legs are straighter and the head turns to the side.
+
+```sh
+export FOREST_BEFORE_BACK="$FOREST_DROP"
+export FOREST_BACK=../back/RobinHood.glb
+python "$tools/forest_back.py" "$FOREST_BEFORE_BACK" ../clean/RobinHood.glb "$FOREST_BACK"
+python -m unittest test_forest_back
+python "$tools/staff_tip_trace.py" "$FOREST_BACK" FallingBackUpright FallingBackCrouched BeingUnconscious BeingDeadFallenBack
+```
+
+In the crouch, the lower tip briefly disappears against the boot. The
+playback test compares the full staff with the measured center and axis.
+It also measures the height of the bow, both strings and the quiver
+against the ground while the actor is on his back.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
