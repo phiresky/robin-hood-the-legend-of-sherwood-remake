@@ -437,6 +437,29 @@ gesture against the sprite. Check the return from the opposite side too.
 The tests cover the opening and closing poses, the seven sprite frames,
 the hand release, staff contact and foot placement.
 
+Append the high and low parries to the staff model.
+
+```sh
+export FOREST_PARRY=../parry/RobinHood.glb
+python "$tools/forest_parry.py" "$FOREST_PROVOKE" ../clean/RobinHood.glb "$FOREST_PARRY"
+FOREST_PARRY_DENSE=1 python -m unittest test_forest_parry
+```
+
+In `forest_parry.json`, the first 32 poses raise the block. The reverse
+transition retraces the same path. `ParryingLowSword` starts in that block
+and clears a low strike with a jump. The toes flex under the rear boot as
+the heel lifts. The right hand keeps one grip while the left changes
+spacing. The left foot touches down first and the knees absorb the landing.
+The last pose matches frame 1 of `WaitingSword` (zero based).
+
+The two tucked sprites use the same pose. The `travel` vector stores the
+world displacement in metres between them. The builder inserts a short
+ballistic arc between the two frame times and moves the sprite origin
+with it. Use `?bank=RobinHood&clip=ParryingLowSword&direction=3&frame=3`
+to check that the 3D character travels through the apex while the registered
+sprite holds still. The playback tests check the motion of the estimated
+center of mass, hand contact, ankle rotation and floor clearance.
+
 Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.

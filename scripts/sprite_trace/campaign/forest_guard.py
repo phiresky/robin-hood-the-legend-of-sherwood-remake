@@ -76,14 +76,15 @@ def master(actor, clips, px, data):
     return {k: np.vstack([v[:prefix], fitted[k]]) for k, v in base.items()}
 
 
-def from_guard(actor, clips, data, count):
+def from_guard(actor, clips, data, count, *, tail=()):
     """Share the exact guard pose across subsequent combat actions."""
     px = prop_scale(actor, "RobinHood")
     if GUARD not in clips or not 34.44 < px < 34.47:
         raise ValueError("Use the articulated forest model after the combat guard")
-    _, base, _ = read_tracks(actor, clips[GUARD])
+    times, base, _ = read_tracks(actor, clips[GUARD])
     fitted = fit(actor, base, px, data, count)
-    return {k: np.vstack([v[:1], fitted[k]]) for k, v in base.items()}
+    ix = game_keys(clips[GUARD]["extras"], times)[list(tail)]
+    return {k: np.vstack([v[:1], fitted[k], v[ix]]) for k, v in base.items()}
 
 
 def intervals(order):
@@ -98,13 +99,21 @@ def intervals(order):
     return result
 
 
-def paced(actor, tracks, intervals, native, *, finger=None):
-    """Pace a sequence of paths by hand and tip travel on the original clock."""
+def sequence(intervals):
+    return np.concatenate([ix[:-1] for ix in intervals] + [intervals[-1][-1:]])
+
+
+def paced(actor, tracks, intervals, native, *, finger=None, uniform=False):
+    """Keep the original clock and optionally pace paths by hand and tip travel."""
     if len(native) != len(intervals) + 1 or not np.all(np.diff(native) > 0):
         raise ValueError("Each interval needs its own positive duration")
-    path = np.concatenate([ix[:-1] for ix in intervals] + [intervals[-1][-1:]])
+    path = sequence(intervals)
     motion = {k: v[path] for k, v in tracks.items()}
-    distance = staff.motion(actor, motion, len(path))
+    if uniform and finger is not None:
+        raise ValueError("Choose either measured finger travel or uniform timing")
+    distance = (
+        np.zeros(len(path) - 1) if uniform else staff.motion(actor, motion, len(path))
+    )
     if finger is not None:
         # A palm can stay on the shaft while its fingers open. Include
         # fingertip travel in metres so the release gets time to happen.

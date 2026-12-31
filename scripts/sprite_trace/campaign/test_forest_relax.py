@@ -178,7 +178,7 @@ class StaffPlayback(unittest.TestCase):
         check_clearance(self, self.actor, self.px, poses)
 
 
-def check_clearance(test, a, px, poses):
+def check_clearance(test, a, px, poses, *, airborne=None):
     """Check all moving equipment against the final skinned triangles."""
     arms = [HandClearance(a, s, forearm=True) for s in ("Left", "Right")]
     for name, w in poses.items():
@@ -187,7 +187,10 @@ def check_clearance(test, a, px, poses):
             test.assertIsNone(hit, (name, side, hit))
         for i, (m, v) in enumerate(zip(w, skin_frames(a, w, px), strict=True)):
             here = (name, i)
-            test.assertLess(abs(v[:, 1].min()), 0.002, here)
+            height = v[:, 1].min()
+            test.assertGreater(height, -0.002, here)
+            if airborne is None or not airborne(name, i):
+                test.assertLess(height, 0.002, here)
             for arm in arms:
                 test.assertIsNone(arm.first(v, m), here)
             q, f = quiver(a, m, px)
