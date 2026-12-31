@@ -1,6 +1,8 @@
 """Lightweight campaign gallery checks, independent of the model collection and EGL."""
 
+import csv
 import json
+import struct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,6 +10,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from scripts.third_person.actors import VARIANTS
 
+from scale_coverage import build as inventory
 from scale_gallery import cards, index, publish
 from scale_render import default_name, select_materials, sheet, views_for
 from test_skin_atlas import uniform_actor
@@ -42,6 +45,67 @@ class CardTests(unittest.TestCase):
             for image in ("0.webp", "1.webp", "2.webp", "pixels.png"):
                 (staging / (name + "-" + image)).write_bytes(b"fixture")
         publish(self.root, bank, staging, names)
+
+    def test_inventory_counts_shared_clips_once_and_checks_each_bank(self):
+        data = self.root.parent / "data"
+        config = data / "Configuration"
+        config.mkdir(parents=True)
+        bank = self.root / "models" / "Soldier B.glb"
+        items = cards(self.root)
+        names = [item["name"] for item in items]
+        profile = {
+            "characters": {},
+            "soldiers": {name: {"filename": name} for name in names},
+            "civilians": {},
+        }
+        (config / "profile.cpf.json").write_text(json.dumps(profile))
+        actions = items[0]["actions"]
+        clips = [
+            {
+                "name": name,
+                "channels": [{}],
+                "extras": {"actionId": i, "frames": [[1, 0, 0]], "actionDone": 0},
+            }
+            for i, name in enumerate(actions)
+        ]
+        body = json.dumps(
+            {"skins": [{}], "nodes": [{"skin": 0}], "animations": clips}
+        ).encode()
+        body += b" " * (-len(body) % 4)
+        header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(body), len(body), b"JSON")
+        bank.write_bytes(header + body)
+        rows = [
+            {
+                "action": name,
+                "action_id": i,
+                "action_done": 0,
+                "direction": d,
+                "frames": [{"delay": 1, "distance": 0, "sound_id": 0}],
+            }
+            for i, name in enumerate([*actions, "<Attack>"])
+            for d in range(16)
+        ]
+        for name in names:
+            card = self.root / "cards" / f"{name}.json"
+            meta = json.loads(card.read_text())
+            meta.update(size=bank.stat().st_size, native=2)
+            card.write_text(json.dumps(meta))
+            manifest = data / "Characters" / f"{name}.rhs.d" / "manifest.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({"profiles": [{"rows": rows}]}))
+        self.assertEqual(inventory(data, self.root), "4 / 6")
+        self.assertIn('href="coverage.html"', (self.root / "index.html").read_text())
+        report = (self.root / "coverage.html").read_text()
+        self.assertIn("2 named clips", report)
+        self.assertEqual(report.count("&lt;Attack&gt;"), 2)
+        self.assertIn("64 of 96 directional frames", report)
+        with (self.root / "coverage.csv").open(newline="") as stream:
+            self.assertEqual(len(list(csv.DictReader(stream))), 6)
+        rows[0]["frames"][0]["delay"] += 1
+        manifest.write_text(json.dumps({"profiles": [{"rows": rows}]}))
+        with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+            inventory(data, self.root)
+        self.assertEqual((self.root / "coverage.html").read_text(), report)
 
     def test_viewer_links_require_the_packaged_pages(self):
         page = self.root / "index.html"

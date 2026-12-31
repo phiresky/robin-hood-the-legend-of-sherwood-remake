@@ -141,6 +141,7 @@ def index(root):
     template = Path(__file__).with_suffix(".html").read_text()
     links = []
     for path, title in (
+        ("coverage.html", "Animation inventory"),
         ("../robin/index.html", "Robin animations"),
         ("../john/index.html", "Little John animations"),
         ("../shoulders/index.html", "Shoulder climb"),

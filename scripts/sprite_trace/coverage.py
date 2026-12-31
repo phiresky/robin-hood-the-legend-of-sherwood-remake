@@ -4,6 +4,7 @@ import csv
 import json
 import struct
 from collections import defaultdict
+from collections.abc import Mapping
 from pathlib import Path
 
 
@@ -29,18 +30,22 @@ def animations(path):
 
 
 def audit(data, models, clip_index=None):
+    """Audit a GLB directory or an explicit bank-to-file map for shared rigs."""
     config = json.loads((data / "Configuration/profile.cpf.json").read_text())
     banks = defaultdict(list)
     for family in ("characters", "soldiers", "civilians"):
         for key, entry in config[family].items():
             banks[entry["filename"]].append(f"{family}/{key}")
+    if isinstance(models, Mapping) and models.keys() != banks.keys():
+        raise ValueError(f"Model map differs from roster: {sorted(models.keys() ^ banks.keys())}")
     for bank, profiles in sorted(banks.items()):
         source = data / "Characters" / (bank + ".rhs.d") / "manifest.json"
         profile, = json.loads(source.read_text())["profiles"]
         rows = defaultdict(list)
         for row in profile["rows"]:
             rows[row["action"]].append(row)
-        clips = animations(models / (bank + ".glb"))
+        path = models[bank] if isinstance(models, Mapping) else models / (bank + ".glb")
+        clips = animations(path)
         if clip_index is not None:
             for index, (name, clip) in enumerate(clips.items()):
                 clip_index.append((bank, index, index + 1, name, clip.get("extras", {}).get("actionId")))

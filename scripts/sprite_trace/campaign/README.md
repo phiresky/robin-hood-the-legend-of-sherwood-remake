@@ -87,6 +87,19 @@ use that uniform's materials, including any independently mapped shield.
 The download is shared. In a viewer with `KHR_materials_variants` support,
 select the name shown on the card to inspect the same uniform.
 
+For a complete gallery, compare the GLBs with the unpacked manifests.
+Run this again after changing the gallery to refresh the dated inventory.
+
+```sh
+python "$tools/scale_coverage.py" "$CAST_DATA" ../review/gallery
+```
+
+Open `coverage.html` for sprite sets, profiles, missing actions and model
+links. The summary counts clips once per file. The tables and
+`coverage.csv` count them once per sprite set so every uniform is checked
+against its own action names, events, travel and frame delays. A shared
+model can pass that check while still needing pose or material work.
+
 ### Build the forest Robin preview
 
 Start with the complete 142-clip forest bank after restoring the body and
