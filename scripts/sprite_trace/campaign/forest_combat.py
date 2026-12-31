@@ -187,6 +187,41 @@ def roll_with_hands(actor, tr):
     tr[key] = (Rotation.from_quat(tr[key]) * correction).as_quat()
 
 
+class Steps:
+    """Hold each sole in world space as the sprite anchor moves."""
+
+    def __init__(self, stance, paths):
+        self.ankle, self.frame, self.toe, self.lift = {}, {}, {}, {}
+        for side in SIDES:
+            path = np.asarray(paths[side])
+            pitch, yaw, lift = path[:, 3:].T
+            ankle = path[:, :3].copy()
+            turn = Rotation.from_euler("y", yaw[:, None], degrees=True).as_matrix()
+            tilt = Rotation.from_euler("x", pitch[:, None], degrees=True).as_matrix()
+            self.frame[side] = turn @ stance.foot[side] @ tilt
+            self.ankle[side] = ankle
+            self.lift[side] = lift
+            # A raised heel bends the toes in the opposite direction. Keep
+            # this rotation in foot space as the boot turns on the way down.
+            foot = orientation(stance.bind[stance.actor.names[side + "Foot"]])
+            key = side + "ToeBase", "rotation"
+            toe = Rotation.from_quat(stance.first[key][0])
+            bend = Rotation.from_euler(
+                "x", -0.91 * np.clip(pitch[:, None], 0, 26), degrees=True
+            )
+            self.toe[key] = (
+                Rotation.from_matrix(foot.T @ bend.as_matrix() @ foot) * toe
+            ).as_quat()
+
+    def place(self, stance, tr, world, knees, shift):
+        tr.update(self.toe)
+        for j, side in enumerate(SIDES):
+            leg = Leg(stance.actor, stance.bind, world, stance.px, side)
+            ankle = self.ankle[side].copy()
+            ankle[:, 1] += shift[side]
+            leg.place(tr, ankle, self.frame[side], knee_direction(knees[:, j]))
+
+
 class Stance:
     """Hold the leading foot flat and roll the rear boot on its skinned sole."""
 

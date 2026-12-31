@@ -97,6 +97,9 @@ class StaffMotion(CombatMotion):
         self.assertLess(accel[:, 1].max(), 20)
         normal = 9.81 + accel[:, 1]
         self.assertLess((np.linalg.norm(accel[:, [0, 2]], axis=1) / normal).max(), 1.08)
+        self.check_support(name, w)
+
+    def check_support(self, name, w):
         boot = w[:, self.actor.names["RightFoot"], :3, 3]
         drift = np.ptp(boot, axis=0) * self.px
         self.assertLess(max(drift[0], drift[2]), 0.002)

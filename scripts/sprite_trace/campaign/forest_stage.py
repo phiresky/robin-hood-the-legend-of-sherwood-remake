@@ -77,6 +77,29 @@ def samples(values, kind, n, copied=slice(0)):
     return x
 
 
+def require_new(doc, name, extras):
+    if any(
+        c["name"] == name or c["extras"]["actionId"] == extras["actionId"]
+        for c in doc["animations"]
+    ):
+        raise ValueError(f"{name} conflicts with an existing action")
+
+
+def share(doc, name, source, clip, original):
+    """Reuse the accessors of a verified duplicate while retaining its action ID."""
+    extras, native = source
+    other, times = original
+    require_new(doc, name, extras)
+    if (
+        not any(c is clip for c in doc["animations"])
+        or clip["extras"] != other
+        or extras != {**other, "actionId": extras["actionId"]}
+        or not np.array_equal(native, times)
+    ):
+        raise ValueError(f"{name} cannot share these tracks")
+    doc["animations"].append({**clip, "name": name, "extras": extras})
+
+
 def append(doc, binary, name, source, times, tracks, *, copied=slice(0)):
     extras, native = source
     times = np.asarray(times, dtype="<f4")
@@ -88,11 +111,7 @@ def append(doc, binary, name, source, times, tracks, *, copied=slice(0)):
         raise ValueError(f"{name} lost a native timestamp")
     if not tracks:
         raise ValueError(f"No tracks for {name}")
-    if any(
-        c["name"] == name or c["extras"]["actionId"] == extras["actionId"]
-        for c in doc["animations"]
-    ):
-        raise ValueError(f"{name} conflicts with an existing action")
+    require_new(doc, name, extras)
     nodes = {v["name"]: i for i, v in enumerate(doc["nodes"]) if "name" in v}
     clock = len(doc["accessors"])
     doc["accessors"].append(

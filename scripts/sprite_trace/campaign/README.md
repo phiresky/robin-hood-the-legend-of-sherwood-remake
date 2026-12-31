@@ -1196,6 +1196,35 @@ the leading arm returns. The `swing` offsets vanish at measured poses.
 Run the clearance tests between keys, since a shaft can clear the body
 in both adjacent sprites and cross a boot in between.
 
+### Circular staff strikes
+
+The right and left sweeps each have ten measured poses. A half sweep
+uses the same poses and timing as the full sweep on that side. Keep all
+four action IDs and names. The game holds frame 5 at tick 9 while it
+changes the actor's heading. Baking an extra turn into the clip would
+rotate Robin twice. The action sound plays on frame 3.
+
+```sh
+export FOREST_BEFORE_CIRCLE="$FOREST_LATERAL"
+export FOREST_CIRCLE=../circle/RobinHood.glb
+python "$tools/forest_circle.py" "$FOREST_BEFORE_CIRCLE" ../clean/RobinHood.glb "$FOREST_CIRCLE"
+python -m unittest test_forest_circle test_staff_tip_trace
+python "$tools/staff_tip_trace.py" "$FOREST_CIRCLE" StrikingRoundRightSword StrikingRoundLeftSword
+```
+
+In `forest_circle.json` each boot row gives the tick, pitch and yaw
+in degrees, sole clearance and forward travel in game pixels. The
+left boot advances on both attacks. In the right swing it also turns
+out. In the left swing Robin instead pivots on the right heel. Check
+the lowest skinned vertex at touchdown because the ankle height changes
+with the bend of the shin.
+
+Review the lower bowstring beside the right thigh on the right sweep,
+then the staff returning past the bow and shin on the left sweep.
+The tip tracer finds a consistent end in at least three facings.
+Check both tips separately. In a single view a sleeve, bow or boot
+can continue the shaft's silhouette beyond its end.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
