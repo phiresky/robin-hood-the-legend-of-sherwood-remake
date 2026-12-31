@@ -114,6 +114,10 @@ def clearance(u, side):
         # Roll on the toe, swing past John's elbow and settle on the cape.
         offset[:, 1] = 0.392 * arc(u, 0, -0.071) - 0.185 * arc(u, 4, -0.085)
         offset[:, :3] += np.outer(arc(u, 3, -0.16), [1.35, 4.8, -1.7])
+        # Follow the slope of the cape as John's right hand closes around
+        # the ankle. The sole stays on the cloth throughout the last step.
+        close = np.clip(u - 4, 0, 1) ** 8 * arc(u, 4)
+        offset[:, :2] += np.outer(close, [-0.92, 0.6256])
     else:
         # Lift the toe over the palms before advancing. Poses 2 and 3
         # share a fixed contact while the knee extends under load.

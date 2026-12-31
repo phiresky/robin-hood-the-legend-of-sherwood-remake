@@ -11,7 +11,7 @@ from scipy.spatial.transform import Rotation
 import shoulder_stride as stride
 from carryfit import subset
 from forest_stance import SOLES, Leg, knee_direction
-from guard_restore_ik import exp, turn, unit
+from guard_restore_ik import unit
 from guard_restore_playback import insert, midpoint, read_tracks, write_tracks
 from halberd import prop_scale
 from repair_cast import append_track, save, validate
@@ -43,50 +43,45 @@ def hold(data, px, n):
     return tracks
 
 
-def repeat_spline(native, data):
+def repeat_spline(times, native, data, *, rotation=False):
+    """Fit one periodic curve on the original, unequal pose intervals."""
     values = np.asarray(data, dtype=float)
+    if len(values) != len(native) - 1:
+        raise ValueError("Expected one control per native balance pose")
+    if rotation:
+        # Keep the short arc across the seam as well as within each cycle.
+        values = values * np.where((values @ values[0])[:, None] < 0, -1, 1)
     closed = np.concatenate((values, values[:1]))
-    curve = CubicSpline(native, closed, bc_type="periodic")
-    return curve(np.arange(native[-1] + 1))
+    curve = CubicSpline(times[native], closed, bc_type="periodic")
+    return unit(curve(times)) if rotation else curve(times)
 
 
-def shaft(tracks, data, px, native):
-    """Follow the shaft visible across facings and keep it outside the hips."""
-    line = repeat_spline(native, data["shaft"])
-    depth = repeat_spline(native, data["shaftClearance"])
-    key = "Staff", "translation"
-    center = tracks[key].astype(float) * px
-    center[:, :2] += 0.32 * (line[:, :2] - center[:, :2])
-    center[:, 2] -= 0.065 + depth
-    tracks[key] = center / px
-    key = "Staff", "rotation"
-    rotation = Rotation.from_quat(tracks[key]).as_matrix()
-    direction = rotation[:, :, 1]
-    goal = unit(direction + 0.32 * (line[:, 3:] - direction))
-    tracks[key] = Rotation.from_matrix(exp(turn(direction, goal)) @ rotation).as_quat()
-
-
-def balance(actor, original, px, native, data):
-    """Preserve the upper-body balance motion with both soles on the cape."""
-    chosen = np.ones(native[-1], dtype=bool)
+def balance(actor, original, px, times, native, data):
+    """Let the trunk and knees counterbalance each other over fixed soles."""
+    chosen = np.ones(len(times) // 2, dtype=bool)
     tracks = {}
     for key, x in original.items():
-        values = x.astype(float)
-        mid = midpoint(values, key[1] == "rotation", "LINEAR")
-        tracks[key] = insert(values, mid, chosen)
-    shaft(tracks, data, px, 2 * native)
-    n = 2 * native[-1] + 1
+        name, kind = key
+        controls = data["balance"].get(kind, {}).get(name)
+        if controls is not None:
+            tracks[key] = repeat_spline(
+                times, native, controls, rotation=kind == "rotation"
+            )
+        else:
+            values = x.astype(float)
+            mid = midpoint(values, kind == "rotation", "LINEAR")
+            tracks[key] = insert(values, mid, chosen)
+    n = len(times)
     tracks[ANCHOR] = constant(data["origin"], n) / px
-    tracks["Hips", "translation"] += 100 * tracks[ANCHOR]
-    tracks["Staff", "translation"] += tracks[ANCHOR]
     bind = actor.transforms()
     world = world_matrices(actor, tracks)
     for side, row in data["soles"].items():
         tilt, _ = SOLES[side]
         level = Rotation.from_rotvec(tilt).as_matrix()
         yaw = Rotation.from_euler("y", row["yaw"], degrees=True).as_matrix()
+        knee = repeat_spline(times, native, row["knee"])
         leg = Leg(actor, bind, world, px, side)
-        leg.place(tracks, row["ankle"], yaw @ level, knee_direction(row["knee"]))
+        leg.place(tracks, row["ankle"], yaw @ level, knee_direction(knee))
         toe = side + "ToeBase"
         node = actor.nodes[actor.names[toe]]
         tracks[toe, "rotation"] = constant(node.rotation or [0, 0, 0, 1], n)
@@ -113,7 +108,7 @@ def solve(actor, name, extra, times, original, data, px):
     elif name == RIDE:
         if not np.array_equal(native, np.arange(0, 33, 4)):
             raise ValueError("Expected eight balance poses with four samples each")
-        tracks = balance(actor, original, px, native, data)
+        tracks = balance(actor, original, px, refined, 2 * native, data)
     else:
         raise ValueError(f"Unknown shoulder loop {name}")
     if not np.array_equal(refined[game_keys(extra, refined)], times[native]):

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation
 
 import shoulder_stride as stride
 from carrier_contacts import common_clock, evaluate
@@ -16,7 +17,7 @@ from halberd import prop_scale
 from hand_intersections import hand_mask
 from leg_posture import orientation
 from mesh_contacts import intersects
-from shoulder_support import HOLD, RIDE, controls, hold, solve
+from shoulder_support import HOLD, RIDE, controls, hold, repeat_spline, solve
 from skin import skin_frames
 from sling_clearance import prop
 from sprite_clock import game_keys
@@ -25,6 +26,19 @@ from stock_playback import world_matrices
 
 
 class Timing(unittest.TestCase):
+    def test_balance_curves_preserve_the_clock_and_short_arc(self):
+        times = np.arange(12) * 0.04
+        native = np.array([0, 3, 5, 9, 11])
+        values = Rotation.from_euler("x", [[3], [4], [1], [-2]], degrees=True).as_quat()
+        signed = values.copy()
+        signed[1::2] *= -1
+        q = repeat_spline(times, native, signed, rotation=True)
+        np.testing.assert_allclose(q[native], values[[0, 1, 2, 3, 0]], atol=1e-10)
+        np.testing.assert_allclose(np.linalg.norm(q, axis=1), 1.0, atol=1e-10)
+        self.assertLess(Rotation.from_quat(q).magnitude().max(), np.deg2rad(6))
+        with self.assertRaisesRegex(ValueError, "one control"):
+            repeat_spline(times, native, values[:-1], rotation=True)
+
     def test_support_overlap_and_closure(self):
         ticks = np.linspace(0, 28, 561)
         planted = []
@@ -131,6 +145,17 @@ class Export(unittest.TestCase):
             self.assertLess(
                 np.linalg.norm(drift[planted][:, [0, 2]], axis=1).max(), 0.04
             )
+
+    def test_balance_does_not_fold_at_the_waist_or_neck(self):
+        # A small head motion can otherwise conceal large opposing turns at
+        # neighboring joints. Measure each link against its bind orientation.
+        chain = ["Hips", "Spine02", "Spine01", "Spine", "neck", "Head"]
+        nodes = [self.r.names[n] for n in chain]
+        bind = orientation(self.r.transforms()[nodes])
+        frame = orientation(self.ride[:, nodes]) @ bind.transpose(0, 2, 1)
+        adjacent = frame[:, :-1].swapaxes(-2, -1) @ frame[:, 1:]
+        angles = Rotation.from_matrix(adjacent.reshape(-1, 3, 3)).magnitude()
+        self.assertLess(np.degrees(angles).max(), 10)
 
     def test_balance_contacts_and_equipment(self):
         np.testing.assert_array_equal(self.wait, np.arange(0, 65, 8))

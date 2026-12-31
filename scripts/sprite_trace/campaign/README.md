@@ -601,8 +601,13 @@ Compare all 224 combinations of their native frames in all 16 directions.
 The combined cycle repeats after 700 ticks at normal speed.
 
 The support file gives John's braced joint transforms, both characters'
-shared origin in game pixels, Robin's ankle targets and the staff line
-at each balance pose. Each line contains its center and unit direction.
+shared origin in game pixels and Robin's fixed ankle targets. The eight
+balance poses carry local joint rotations, hip and equipment translations,
+and knee headings in degrees. Fit the arms and spine against the silhouettes
+from all facings, keeping the staff clear of the quiver and the ankles clear
+of John's fingers. Check neighboring spine joints separately at full size.
+Opposing bends can hide in a good silhouette. Interpolate the controls on
+the uneven game clock and solve both legs again at each sample.
 The walking pass keeps the cape and hands in place while the boots roll
 from heel to toe. The tests add two pixels of forward travel per tick,
 then measure planted foot slip and check contact between keyframes.
