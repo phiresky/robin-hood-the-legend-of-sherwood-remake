@@ -697,6 +697,39 @@ scores follow Robin alone after release. The 3D view continues with
 both models and applies example travel of eight game units per tick
 forward or fifteen upward. Check the ends of the staves as they pass.
 
+### Fit Robin's bow during upright travel
+
+Start with the smooth forest preview after the two shoulder jumps.
+This pass adds the bow and both halves of the string to ten actions.
+It preserves the staff, quiver, leg poses, sprite origins and clocks.
+
+```sh
+export FOREST_PACK=../packed/RobinHood.glb
+python "$tools/forest_pack.py" "$SHOULDER_JUMP/RobinHood.glb" "$FOREST_PACK"
+FOREST_PACK_DENSE=1 python -m unittest test_forest_pack
+```
+
+In `forest_pack.json` each row starts with a smooth sample index.
+The next three arrays adjust the head, left arm and right arm. Use
+local rotation vectors in radians, in upper arm, forearm and hand order.
+The last nine values give the bow handle position, rotation vector from
+the backward-facing mount and string contact point. Positions use native
+pixels in the upper torso frame. The string can slide over the tunic.
+Both ends stay tied to the tips.
+
+Fit the two visible limbs of the bow in side views, then check the
+diagonal from behind. In the 16 original facings, look for the narrow
+warm pixels beside the straight staff. Follow the lower tip past the
+right glove and thigh through the entire stride. A bow rigidly fixed
+to the quiver can pass through the hand between frames.
+
+The stairs and turn reuse the walking poses. The turn has extra samples
+before its second pose to clear the quiver. The run-to-walk transition
+shares its first and last poses with the two loops. The dense test
+subdivides every interval four ways and checks the skinned sleeves,
+equipment and string. It also checks whether the staff passes through
+the loop formed by the bow and string.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

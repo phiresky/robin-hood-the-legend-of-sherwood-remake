@@ -227,24 +227,26 @@ def check_clearance(test, a, px, poses, *, airborne=None):
                 test.assertLess(height, 0.002, here)
             for arm in arms:
                 test.assertIsNone(arm.first(v, m), here)
-            q, f = quiver(a, m, px)
-            body, gap = fixed_quiver(q, f, v)
-            test.assertLess(gap, 0.0001, here)
-            test.assertFalse(intersects(q, body, np.eye(3), v, a.faces), here)
-            shaft = prop(a, m, "Staff", px)
+            shaft = check_equipment(test, a, m, px, v, here)
             test.assertGreater(shaft[0][:, 1].min(), -0.001, here)
-            for node in ("Bow", "Top string", "Bottom string", "Staff"):
-                geom = prop(a, m, node, px)
-                axes = m[a.names[node], :3, :3]
-                frame = axes / np.linalg.norm(axes, axis=0)
-                test.assertFalse(
-                    intersects(*geom, frame, v, a.faces), (here, node, "body")
-                )
-                test.assertFalse(intersects(*geom, frame, q, f), (here, node, "case"))
-                if node != "Staff":
-                    test.assertFalse(
-                        intersects(*geom, frame, *shaft), (here, node, "staff")
-                    )
+
+
+def check_equipment(test, a, m, px, v, here):
+    """Test equipment on a single skinned sample, including suspended poses."""
+    q, f = quiver(a, m, px)
+    body, gap = fixed_quiver(q, f, v)
+    test.assertLess(gap, 0.0001, here)
+    test.assertFalse(intersects(q, body, np.eye(3), v, a.faces), here)
+    shaft = prop(a, m, "Staff", px)
+    for node in ("Bow", "Top string", "Bottom string", "Staff"):
+        geom = prop(a, m, node, px)
+        axes = m[a.names[node], :3, :3]
+        frame = axes / np.linalg.norm(axes, axis=0)
+        test.assertFalse(intersects(*geom, frame, v, a.faces), (here, node, "body"))
+        test.assertFalse(intersects(*geom, frame, q, f), (here, node, "case"))
+        if node != "Staff":
+            test.assertFalse(intersects(*geom, frame, *shaft), (here, node, "staff"))
+    return shaft
 
 
 if __name__ == "__main__":
