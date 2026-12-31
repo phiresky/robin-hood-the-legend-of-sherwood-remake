@@ -11,12 +11,8 @@ import john_provoke as provoke
 from carryfit import subset
 from guard_restore_playback import read_tracks
 from halberd import prop_scale
-from hand_intersections import HandClearance
-from john_restore_playback import geometry
-from leg_posture import orientation
-from mesh_contacts import intersects
-from skin import skin_frames
-from sling_clearance import prop
+from john_combat_checks import check_grip, check_source, check_stance
+from john_gait import SIDES
 from sprite_clock import game_keys
 from stock_playback import sample_tracks, world_matrices
 
@@ -37,7 +33,7 @@ class Timing(unittest.TestCase):
             provoke.clock(invalid)
 
     def test_staff_is_fixed_while_the_other_hand_moves(self):
-        _, _, staff, stance, _ = provoke.controls()
+        _, staff, stance, _ = provoke.controls()
         swing = provoke.swing(self.native, self.times, staff)
         np.testing.assert_allclose(
             swing[self.rows], staff[[0, 1, 2, 2, 2, 2, 2, 2, 2, 1, 0, 0]]
@@ -74,28 +70,7 @@ class Export(unittest.TestCase):
         os.getenv("JOHN_GAIT"), "Set JOHN_GAIT to check the source rig"
     )
     def test_source_geometry_events_and_other_actions(self):
-        old, doc = subset(Path(os.environ["JOHN_GAIT"]), ())
-        self.assertEqual([c["name"] for c in doc["animations"]], list(self.clips))
-        for key in ("v", "faces", "j", "w", "inv"):
-            np.testing.assert_array_equal(getattr(old, key), getattr(self.actor, key))
-        for before in doc["animations"]:
-            name = before["name"]
-            after = self.clips[name]
-            self.assertEqual(before["extras"], after["extras"], name)
-            times, src, mode = read_tracks(old, before)
-            if name == provoke.ACTION:
-                np.testing.assert_array_equal(
-                    times[game_keys(before["extras"], times)], self.times[self.native]
-                )
-                continue
-            t, tr, m = read_tracks(self.actor, after)
-            np.testing.assert_array_equal(times, t)
-            self.assertEqual(m, mode)
-            self.assertEqual(src.keys(), tr.keys())
-            for key in tr:
-                np.testing.assert_array_equal(
-                    src[key], tr[key], err_msg=f"{name} {key}"
-                )
+        check_source(self, Path(os.environ["JOHN_GAIT"]), (provoke.ACTION,))
 
     def test_repeated_poses_and_palm(self):
         a = self.actor
@@ -118,17 +93,9 @@ class Export(unittest.TestCase):
     def test_no_sliding_or_twisted_wrist(self):
         a = self.actor
         w = self.world
-        hand = w[:, a.names["RightHand"]]
-        shaft = w[:, a.names["Staff"]]
-        center, axis = geometry(a, "Right")
-        actual = hand[:, :3, 3] * self.px + orientation(hand) @ center
-        direction = orientation(shaft)[:, :, 1]
-        target = shaft[:, :3, 3] * self.px + provoke.GRIP * direction
-        self.assertLess(np.linalg.norm(actual - target, axis=-1).max(), 0.025)
-        self.assertLess(
-            np.linalg.norm(orientation(hand) @ axis - direction, axis=-1).max(), 0.002
-        )
-        for side in provoke.SIDES:
+        station = check_grip(self, w, "Right")
+        np.testing.assert_allclose(station, provoke.GRIP, atol=0.025)
+        for side in SIDES:
             name = side + "Hand"
             rest = Rotation.from_quat(a.nodes[a.names[name]].rotation)
             q = Rotation.from_quat(self.tracks[name, "rotation"])
@@ -143,26 +110,10 @@ class Export(unittest.TestCase):
     def test_footing_staff_tip_and_clipping(self):
         a = self.actor
         w = self.world
-        hands = [HandClearance(a, side, forearm=True) for side in provoke.SIDES]
         first, last = self.native[[2, 8]] * self.step
         shaft = w[:, a.names["Staff"]]
         self.assertLess(np.ptp(shaft[first : last + 1], axis=0).max(), 1e-6)
-        for side in provoke.SIDES:
-            foot = w[:, a.names[side + "Foot"]]
-            self.assertLess(np.ptp(foot[:, :3, 3], axis=0).max() * self.px, 0.01)
-        for k, body in enumerate(skin_frames(a, w, self.px)):
-            with self.subTest(sample=k):
-                self.assertAlmostEqual(body[:, 1].min(), 0, delta=0.01)
-                staff, faces = prop(a, w[k], "Staff", self.px)
-                low = staff[:, 1].min()
-                self.assertGreaterEqual(low, -0.001)
-                if first <= k <= last:
-                    self.assertLess(low, 0.001)
-                self.assertFalse(
-                    intersects(staff, faces, orientation(shaft[k]), body, a.faces)
-                )
-                for hand in hands:
-                    self.assertIsNone(hand.first(body, w[k]))
+        check_stance(self, w, (first, last))
 
 
 if __name__ == "__main__":

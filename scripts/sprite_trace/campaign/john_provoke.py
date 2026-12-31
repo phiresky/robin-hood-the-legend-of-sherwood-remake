@@ -1,21 +1,18 @@
 """Plant Little John's staff and beckon with the free hand in Provoking."""
 
 import argparse
-import json
 from pathlib import Path
 
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline, CubicSpline, PchipInterpolator
 from scipy.spatial.transform import Rotation
 
+import john_combat as combat
 from carryfit import subset
 from forest_draw import pack
-from forest_gait import place
-from guard_restore_ik import arm, corrections, unit
 from guard_restore_playback import read_tracks
 from halberd import prop_scale
-from john_gait import JOINTS, SIDES, SOLES, rotations
-from john_restore_playback import align, geometry
+from john_gait import rotations
 from shoulder_ready import replace_actions
 from sprite_origin import NAME as ORIGIN
 from stock_playback import world_matrices
@@ -28,21 +25,7 @@ GRIP = 5.73
 
 
 def controls():
-    data = json.loads(Path(__file__).with_suffix(".json").read_bytes())
-
-    def checked(values, shape):
-        x = np.asarray(values, dtype=float)
-        if x.shape != shape or not np.isfinite(x).all():
-            raise ValueError(f"Expected finite control data of shape {shape}")
-        return x
-
-    return (
-        checked(data["origin"], (3,)),
-        checked(data["boots"], (2, 6)),
-        checked(data["staff"], (3, 6)),
-        checked(data["stance"], (7, 6)),
-        {name: checked(data["rotations"][name], (7, 3)) for name in ("Hips", *JOINTS)},
-    )
+    return combat.controls(__file__, count=7, columns=6, staff=3)
 
 
 def clock(native):
@@ -77,29 +60,15 @@ def swing(native, times, staff):
     path = np.tile(staff[2], (len(times), 1))
     for ids in ([0, 1, 2], [8, 9, 10]):
         keys = native[ids]
-        controls = staff[np.minimum(np.asarray(POSES)[ids], 2)]
+        arc = staff[np.minimum(np.asarray(POSES)[ids], 2)]
         moving = (times > keys[0]) & (times < keys[-1])
-        path[moving] = CubicSpline(keys, controls, bc_type="clamped")(times[moving])
+        path[moving] = CubicSpline(keys, arc, bc_type="clamped")(times[moving])
     path[times == native[0]] = path[times >= native[-2]] = staff[0]
     return path
 
 
-def lock_hand(actor, tracks, world, px):
-    """Keep the thumb along the shaft and the palm at a constant station."""
-    staff = world[:, actor.names["Staff"]]
-    direction = unit(staff[:, :3, 1])
-    point = staff[:, :3, 3] * px + GRIP * direction
-    nodes, anchors, bases, _ = arm(actor, "Right", world, px)
-    center, axis = geometry(actor, "Right")
-    pose = align(anchors, bases, center, axis, point, direction)
-    for node, change in corrections(nodes, bases, pose):
-        key = (actor.nodes[node].name, "rotation")
-        q = Rotation.from_quat(tracks[key])
-        tracks[key] = (q * Rotation.from_rotvec(change)).as_quat()
-
-
 def pose_path(actor, px, source, grip, native):
-    origin, boots, staff, stance, joints = controls()
+    origin, staff, stance, joints = controls()
     native = np.asarray(native, dtype=float)
     times = clock(native)
     tr = {key: np.tile(row[0], (len(times), 1)) for key, row in source.items()}
@@ -124,13 +93,8 @@ def pose_path(actor, px, source, grip, native):
         tr[name, kind] = Rotation.from_rotvec(amount * bend).as_quat()
 
     world = world_matrices(actor, tr)
-    bind = actor.transforms()
-    for i, side in enumerate(SIDES):
-        foot = np.tile(boots[i], (len(times), 1))
-        values = np.column_stack((foot, body[:, 3 + i], np.zeros(len(times))))
-        level = Rotation.from_rotvec(SOLES[side]).as_matrix()
-        place(actor, bind, world, px, side, values, tr, level=level)
-    lock_hand(actor, tr, world, px)
+    combat.plant(actor, tr, world, px, body[:, 3:5])
+    combat.lock_hand(actor, tr, world, px, "Right", GRIP)
     return times, tr
 
 

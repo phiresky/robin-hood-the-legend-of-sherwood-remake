@@ -601,9 +601,13 @@ export JOHN_PROVOKE=../john-provoke/LittleJohn.glb
 python "$tools/john_provoke.py" "$JOHN_GAIT" "$JOHN_PROVOKE"
 python -m unittest test_john_provoke
 
+export JOHN_GUARD=../john-guard/LittleJohn.glb
+python "$tools/john_guard.py" "$JOHN_PROVOKE" "$JOHN_GUARD"
+python -m unittest test_john_guard
+
 export SHOULDER_JUMP=../shoulder-jump
 python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
-cp "$JOHN_PROVOKE" "$SHOULDER_JUMP/LittleJohn.glb"
+cp "$JOHN_GUARD" "$SHOULDER_JUMP/LittleJohn.glb"
 python -m unittest test_shoulder_jump
 ```
 
@@ -701,11 +705,24 @@ between ticks 5 and 8, especially in the side view.
 
 In `john_provoke.json`, each stance row gives hip XYZ in native pixels,
 left and right knee headings in degrees and the finger curl fraction.
-The boots stay fixed in world space. Boot and staff controls give XYZ
-and a rotation vector in degrees. The staff has three controls for the
+The staff controls give XYZ and a rotation vector in degrees for the
 opening pose, high swing and plant. The two swings use different timing.
 The grip solver keeps the right palm at the same point on the staff
 through both arcs. The export tests also sample between the GLB keys.
+
+John's guard and taunt share the same footing in `john_combat.BOOTS`.
+Each boot uses ankle XYZ, a rotation vector from level in degrees and
+toe flexion. The ball of the rear foot carries weight with the heel up.
+Check the estimated center of mass against both soles and the ankle
+angles throughout each movement.
+
+The six rows of `john_guard.json` cover four breathing poses, the middle
+of the block and the full parry. Each stance row ends with the positions
+of both palms along the shaft, left first. The right hand stays put and
+the left widens the grip as the staff comes up. Check that the full parry
+matches the end of the entry. The first recovery frame is already the
+middle pose. Returning from there takes twice as long as raising the
+staff through that part of the arc.
 
 The two jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.
