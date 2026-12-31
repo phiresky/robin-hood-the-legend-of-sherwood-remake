@@ -417,6 +417,26 @@ The tests check the shared poses, the planted ankle in world space,
 the hand contacts and whether the string wraps around the staff between
 keys. The dense test also checks the final skinned triangles.
 
+Append the taunt to the guard model and check the exported gesture.
+
+```sh
+export FOREST_PROVOKE=../provoke/RobinHood.glb
+python "$tools/forest_provoke.py" "$FOREST_GUARD" ../clean/RobinHood.glb "$FOREST_PROVOKE"
+FOREST_PROVOKE_DENSE=1 python -m unittest test_forest_provoke
+```
+
+In `forest_provoke.json`, poses 1 through 24 release the left hand, 25
+through 40 plant the staff and present an open palm, and 41 through 56
+curl the fingers towards the face. The right hand keeps one grip. The
+staff stays planted during the beckon. The return reverses the path with
+its own frame waits. Finger travel contributes to the timing so that the
+hand can open before it leaves the shaft.
+
+Use `?bank=RobinHood&clip=Provoking&direction=5&frame=2` to compare the
+gesture against the sprite. Check the return from the opposite side too.
+The tests cover the opening and closing poses, the seven sprite frames,
+the hand release, staff contact and foot placement.
+
 Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.

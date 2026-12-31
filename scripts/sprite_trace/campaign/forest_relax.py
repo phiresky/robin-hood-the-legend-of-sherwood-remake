@@ -16,7 +16,6 @@ from scipy.spatial.transform import Rotation
 import forest_fingers
 import forest_stage
 import forest_transfer as transfer
-from carryfit import subset
 from forest_draw import pack
 from forest_grasp import Arm
 from forest_transfer import smooth
@@ -238,14 +237,7 @@ def sample(tracks, lo, hi, u):
 
 
 def build(src, bank, dst):
-    if any(
-        dst.resolve() == p.resolve() or (dst.exists() and dst.samefile(p))
-        for p in (src, bank)
-    ):
-        raise ValueError("Keep the preview and full motion bank intact")
-    actions = forest_stage.actions(bank, ORDER)
-    actor, doc = subset(src, ())
-    clips = {c["name"]: c for c in doc["animations"]}
+    actor, doc, clips, actions = forest_stage.prepare(src, bank, dst, ORDER)
     tracks = master(actor, clips, prop_scale(actor, "RobinHood"), controls())
     distance = motion(actor, tracks)
     binary = bytearray(actor.data)

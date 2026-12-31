@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from scripts.third_person.actors import Model
 
+from carryfit import subset
 from repair_cast import append_track
 from sprite_clock import game_keys
 
@@ -29,6 +30,18 @@ def actions(path, names):
     if missing:
         raise ValueError(f"Missing action metadata for {sorted(missing)}")
     return found
+
+
+def prepare(src, bank, dst, names):
+    """Load the articulated preview and its additional native action clocks."""
+    if any(
+        dst.resolve() == p.resolve() or (dst.exists() and dst.samefile(p))
+        for p in (src, bank)
+    ):
+        raise ValueError("Keep the preview and full motion bank intact")
+    sources = actions(bank, names)
+    actor, doc = subset(src, ())
+    return actor, doc, {c["name"]: c for c in doc["animations"]}, sources
 
 
 def samples(values, kind, n, copied=slice(0)):

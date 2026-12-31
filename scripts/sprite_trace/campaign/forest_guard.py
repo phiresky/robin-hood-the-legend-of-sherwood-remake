@@ -11,7 +11,6 @@ from scipy.interpolate import PchipInterpolator
 import forest_relax as staff
 import forest_stage
 import forest_transfer as transfer
-from carryfit import subset
 from forest_draw import pack
 from forest_grasp import Arm
 from guard_restore_playback import read_tracks
@@ -77,13 +76,40 @@ def master(actor, clips, px, data):
     return {k: np.vstack([v[:prefix], fitted[k]]) for k, v in base.items()}
 
 
-def paced(actor, tracks, intervals, native):
+def from_guard(actor, clips, data, count):
+    """Share the exact guard pose across subsequent combat actions."""
+    px = prop_scale(actor, "RobinHood")
+    if GUARD not in clips or not 34.44 < px < 34.47:
+        raise ValueError("Use the articulated forest model after the combat guard")
+    _, base, _ = read_tracks(actor, clips[GUARD])
+    fitted = fit(actor, base, px, data, count)
+    return {k: np.vstack([v[:1], fitted[k]]) for k, v in base.items()}
+
+
+def intervals(order):
+    """Replay a contiguous path in either direction, including timed holds."""
+    result = []
+    for start, end in pairwise(order):
+        if start == end:
+            result.append(np.array([start, end]))
+        else:
+            step = 1 if end > start else -1
+            result.append(np.arange(start, end + step, step))
+    return result
+
+
+def paced(actor, tracks, intervals, native, *, finger=None):
     """Pace a sequence of paths by hand and tip travel on the original clock."""
     if len(native) != len(intervals) + 1 or not np.all(np.diff(native) > 0):
         raise ValueError("Each interval needs its own positive duration")
     path = np.concatenate([ix[:-1] for ix in intervals] + [intervals[-1][-1:]])
     motion = {k: v[path] for k, v in tracks.items()}
     distance = staff.motion(actor, motion, len(path))
+    if finger is not None:
+        # A palm can stay on the shaft while its fingers open. Include
+        # fingertip travel in metres so the release gets time to happen.
+        distance = np.hypot(distance, np.diff(finger[path]))
+    weight = 0.68 if finger is None else 0.86
     times = []
     offset = 0
     for i, ix in enumerate(intervals):
@@ -93,7 +119,7 @@ def paced(actor, tracks, intervals, native):
             raise ValueError("Broken staff path")
         dt = np.full(n, 1 / n)
         if travel.sum() > 0:
-            dt = 0.32 * dt + 0.68 * travel / travel.sum()
+            dt = (1 - weight) * dt + weight * travel / travel.sum()
         u = np.r_[0, np.cumsum(dt[:-1])]
         times.extend(native[i] + u * (native[i + 1] - native[i]))
         offset += n
@@ -145,14 +171,7 @@ def action(actor, tracks, name, native):
 
 
 def build(src, bank, dst):
-    if any(
-        dst.resolve() == p.resolve() or (dst.exists() and dst.samefile(p))
-        for p in (src, bank)
-    ):
-        raise ValueError("Keep the preview and full motion bank intact")
-    actions = forest_stage.actions(bank, ORDER)
-    actor, doc = subset(src, ())
-    clips = {c["name"]: c for c in doc["animations"]}
+    actor, doc, clips, actions = forest_stage.prepare(src, bank, dst, ORDER)
     tracks = master(actor, clips, prop_scale(actor, "RobinHood"), controls())
     binary = bytearray(actor.data)
     copied = {RAISE: slice(PICKUP + 1), LOWER: slice(-2, None), GUARD: slice(0)}
