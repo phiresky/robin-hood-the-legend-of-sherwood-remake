@@ -593,9 +593,13 @@ export JOHN_GESTURES=../john-gestures/LittleJohn.glb
 python "$tools/john_gestures.py" "$SHOULDER_READY" "$JOHN_GESTURES"
 python -m unittest test_john_gestures
 
+export JOHN_GAIT_SOURCE="$JOHN_GESTURES" JOHN_GAIT=../john-gait/LittleJohn.glb
+python "$tools/john_gait.py" "$JOHN_GAIT_SOURCE" "$JOHN_GAIT"
+python -m unittest test_john_gait
+
 export SHOULDER_JUMP=../shoulder-jump
 python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
-cp "$JOHN_GESTURES" "$SHOULDER_JUMP/LittleJohn.glb"
+cp "$JOHN_GAIT" "$SHOULDER_JUMP/LittleJohn.glb"
 python -m unittest test_shoulder_jump
 ```
 
@@ -655,6 +659,29 @@ through tick 28, when the three-tick release starts. Inspect the side
 view as well as the front. During the idle variation the right hand
 leaves the opposite sleeve, reaches the chin and settles back across
 the other arm. At the closing key the stance matches the idle loop.
+
+John's upright walk, run and six start, stop and speed changes have
+separate motion curves. All 16 facings of each stair and turning pose
+match specific frames of his walk. Check the index lists in
+`john_gait.WALK_POSES` before using another character's bank. The stair
+cycle closes on the first step. Turning holds its last pose.
+
+In `john_gait.json` each `steps` row starts with a 10 ms sample number,
+then hip position, sprite origin, hip rotation, staff position, staff
+rotation and the two boots, left first. Each boot has an ankle position,
+rotation from a level sole, knee heading and toe flexion. Positions use
+native pixels. Rotations use rotation vectors in degrees relative to the
+rest joints. Each `upper` row is spaced four samples apart and gives the
+spine and head, left arm and right arm in `john_gait.JOINTS` order.
+The final held pose or loop closure is added during export.
+
+When checking ground contact, follow the patch of leather touching the
+floor as the heel rolls onto the toe. In the walk artwork that patch
+moves back about 2.4 pixels per pose. The game advances four map units
+at each walking pose. The export keeps that distance, the waits and all
+sound cues. In the run, both the fitted foot motion and map advance
+are seven units per pose. Check the hands and staff at full size and
+the projected silhouette at native size, especially during braking.
 
 The two jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.

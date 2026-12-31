@@ -68,9 +68,10 @@ def rows(name, data):
     return np.vstack([x, x[0 if name == RUN else -1]])
 
 
-def place(actor, bind, world, px, side, values, out):
+def place(actor, bind, world, px, side, values, out, *, level=None):
     """Solve both links with a knee pole and flex the ball of the foot."""
-    level = Rotation.from_rotvec(SOLES[side][0]).as_matrix()
+    if level is None:
+        level = Rotation.from_rotvec(SOLES[side][0]).as_matrix()
     boot = Rotation.from_rotvec(values[:, 3:6], degrees=True).as_matrix() @ level
     leg = Leg(actor, bind, world, px, side)
     leg.place(out, values[:, :3], boot, knee_direction(values[:, 6]))

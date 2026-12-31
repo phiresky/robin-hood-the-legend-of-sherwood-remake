@@ -153,7 +153,9 @@ def traverse(tracks, native, route, steps):
     return now, {key: values[indices] for key, values in tracks.items()}
 
 
-def replace_actions(actor, doc, dst, actions, make, *, loops, breathing=()):
+def replace_actions(
+    actor, doc, dst, actions, make, *, loops, breathing=(), finish=save
+):
     """Preserve each clip's clock, metadata and shared pose transforms."""
     clips = {c["name"]: c for c in doc["animations"]}
     binary = bytearray(actor.data)
@@ -179,7 +181,7 @@ def replace_actions(actor, doc, dst, actions, make, *, loops, breathing=()):
         copied[indices[::6] if name in breathing else indices] = True
         rows = {k: samples(v, k[1], len(now), copied=copied) for k, v in tracks.items()}
         write_tracks(actor, doc, binary, clip, old, source, now, rows)
-    save(dst, doc, binary)
+    finish(dst, doc, binary)
 
 
 def build(src, dst):

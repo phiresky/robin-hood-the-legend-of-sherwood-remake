@@ -48,6 +48,7 @@ class CardTests(unittest.TestCase):
         index(self.root)
         self.assertNotIn("Carrying Robin", page.read_text())
         self.assertNotIn("Robin animations", page.read_text())
+        self.assertNotIn("Little John animations", page.read_text())
         pair = self.root.parent / "carry"
         pair.mkdir()
         (pair / "index.html").write_text("paired inspection")
@@ -59,6 +60,12 @@ class CardTests(unittest.TestCase):
         (robin / "index.html").write_text("Robin animation inspection")
         index(self.root)
         self.assertIn('href="../robin/index.html"', page.read_text())
+        self.assertNotIn("Little John animations", page.read_text())
+        john = self.root.parent / "john"
+        john.mkdir()
+        (john / "index.html").write_text("Little John animation inspection")
+        index(self.root)
+        self.assertIn('href="../john/index.html"', page.read_text())
 
     def test_one_bank_two_uniforms(self):
         self.assertEqual(index(self.root), (2, 1))

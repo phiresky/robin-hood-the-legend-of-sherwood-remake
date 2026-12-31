@@ -19,7 +19,7 @@ LONG = "JumpingLong"
 STEPS = 10
 
 
-def center_of_mass(a, w, *, bow=True):
+def center_of_mass(a, w, *, bow=True, quiver=True, hand="Grasp"):
     """Approximate the moving mass with the body segments and equipment."""
     center = np.zeros((len(w), 3))
     total = 0
@@ -43,13 +43,14 @@ def center_of_mass(a, w, *, bow=True):
             ("Foot", "ToeBase", 1.45),
             ("Arm", "ForeArm", 2.8),
             ("ForeArm", "Hand", 1.65),
-            ("Hand", "Grasp", 0.64),
+            ("Hand", hand, 0.64),
         ):
             add(side + start, weight, side + end)
     add("Staff", 1.8)
     if bow:
         add("Bow", 1.1)
-    add("Quiver mount", 1)
+    if quiver:
+        add("Quiver mount", 1)
     return center / total
 
 
