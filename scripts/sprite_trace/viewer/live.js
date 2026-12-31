@@ -3,6 +3,7 @@ import {
   decodeBytes,
   spriteHeight,
   spriteProfile,
+  spriteTint,
   writeSpriteMatrix,
 } from "./campaign.mjs";
 
@@ -107,6 +108,7 @@ export function makeSprite(model, campaign, bounds, name) {
     const { attributes: a, index } = mesh.geometry;
     const { map, color } = mesh.material;
     const tintColor = color.toArray();
+    const gain = spriteTint(a);
     const coords = a[map?.channel ? "uv" + map.channel : "uv"];
     map?.updateMatrix();
     for (let i = 0; i < a.position.count; i++) {
@@ -121,7 +123,7 @@ export function makeSprite(model, campaign, bounds, name) {
       }
       for (let k = 0; k < 3; k++) {
         const tint = (a.color?.getComponent(i, k) ?? 1) * tintColor[k];
-        vertices[n + 8 + k] = Math.max(0, tint) ** (1 / 2.2);
+        vertices[n + 8 + k] = Math.max(0, tint) ** (1 / 2.2) * gain(i, k);
       }
       if (mesh.isSkinnedMesh) {
         for (let k = 0; k < 4; k++) {

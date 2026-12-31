@@ -100,6 +100,27 @@ def _gain(who):
     return (ct.c_float * 3)(*rgb)
 
 
+def sprite_tint(model, attributes, count):
+    """Optional sprite RGB factors in display space. Byte 128 is neutral."""
+    index = getattr(attributes, "_SPRITE_TINT", None)
+    if index is None:
+        return None
+    meta = model.a.accessors[index]
+    if (
+        meta.type != "VEC4"
+        or meta.componentType != 5121
+        or meta.normalized
+        or meta.count != count
+    ):
+        raise ValueError(
+            "Expected one unnormalized _SPRITE_TINT byte vector per vertex"
+        )
+    values = model.get(index)
+    if np.any(values[:, 3] != 255):
+        raise ValueError("_SPRITE_TINT cannot change coverage")
+    return values[:, :3].astype("f") / 128
+
+
 class Fast:
     def __init__(self, who, px, threads, style=STYLES["sharp"], model=None):
         self.style = style
@@ -133,10 +154,13 @@ class Fast:
                 n = m.get(t.NORMAL)
                 if t.TEXCOORD_0 is not None:
                     uv = coordinates(pr)
-                    rgb = np.zeros_like(v)
+                    rgb = np.ones_like(v)
                 else:
                     uv = -np.ones((len(v), 2))
                     rgb = m.get(t.COLOR_0)[:, :3] ** (1 / 2.2)
+                gain = sprite_tint(m, t, len(v))
+                if gain is not None:
+                    rgb = rgb * gain
                 if t.JOINTS_0 is None:
                     joints = np.full((len(v), 4), i + len(m.ids))
                     weights = np.zeros_like(joints)

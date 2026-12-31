@@ -14,6 +14,25 @@ export function spriteProfile(name) {
   return Object.hasOwn(profiles, name) ? profiles[name] : null;
 }
 
+// GLTFLoader lowercases custom attribute names. Use this only when uploading
+// the sprite mesh. The normal scene keeps its original material and texture.
+export function spriteTint({ _sprite_tint: tint, position }) {
+  if (!tint) return () => 1;
+  if (
+    tint.itemSize !== 4 ||
+    !(tint.array instanceof Uint8Array) ||
+    tint.normalized ||
+    tint.count !== position.count
+  )
+    throw Error(
+      "Expected one unnormalized _SPRITE_TINT byte vector per vertex.",
+    );
+  for (let i = 0; i < tint.count; i++)
+    if (tint.getComponent(i, 3) !== 255)
+      throw Error("_SPRITE_TINT cannot change coverage.");
+  return (i, k) => tint.getComponent(i, k) / 128;
+}
+
 // The unpacked images use exact RGB keys for transparency and the ground cast.
 export function decodeSprite(pixels) {
   for (let i = 0; i < pixels.length; i += 4) {

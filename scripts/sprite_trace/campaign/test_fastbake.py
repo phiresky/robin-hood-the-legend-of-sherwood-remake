@@ -35,6 +35,45 @@ def triangle():
 
 
 class BakeTests(unittest.TestCase):
+    def test_sprite_tint_matches_on_texels_and_vertex_colors(self):
+        def draw(textured, tint=None):
+            model = triangle()
+            attrs = model.a.meshes[0].primitives[0].attributes
+            attrs.COLOR_0 = np.full((3, 3), (96 / 255) ** 2.2)
+            if textured:
+                attrs.TEXCOORD_0 = np.zeros((3, 2))
+                model.render_atlas = lambda: (
+                    Image.new("RGB", (1, 1), (96, 96, 96)),
+                    lambda _: attrs.TEXCOORD_0,
+                )
+            if tint is not None:
+                attrs._SPRITE_TINT = 0
+                model.get = lambda k: np.tile(tint, (3, 1)) if isinstance(k, int) else k
+                model.a.accessors = [
+                    SimpleNamespace(
+                        type="VEC4", componentType=5121, count=3, normalized=False
+                    )
+                ]
+            actor = Fast("RobinHood", 24, 1, model=model)
+            return list(actor.render(np.eye(4, dtype="f")))
+
+        before = draw(True)
+        self.assertEqual(before, draw(True, [128, 128, 128, 255]))
+        after = draw(True, [64, 128, 160, 255])
+        self.assertEqual(after, draw(False, [64, 128, 160, 255]))
+        for old, new in zip(before, after, strict=True):
+            self.assertEqual(old[1:], new[1:])
+            a, b = [
+                np.frombuffer(frame[0], "u1").reshape(-1, 3) for frame in (old, new)
+            ]
+            foreground = a[:, 0] > 0
+            np.testing.assert_array_equal(a[~foreground], b[~foreground])
+            self.assertTrue(np.all(b[foreground, 0] < a[foreground, 0]))
+            self.assertTrue(np.all(b[foreground, 1] == a[foreground, 1]))
+            self.assertTrue(np.all(b[foreground, 2] > a[foreground, 2]))
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            draw(True, [128, 128, 128, 0])
+
     def test_tall_pose_does_not_move_the_next_sampling_grid(self):
         actor = Fast("RobinHood", 24, 1, model=triangle())
         grid = actor.side

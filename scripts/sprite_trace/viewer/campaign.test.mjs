@@ -6,6 +6,7 @@ import {
   spriteHeight,
   spriteProfile,
   spriteTimes,
+  spriteTint,
   writeSpriteMatrix,
 } from "./campaign.mjs";
 import profiles from "./fitted.json" with { type: "json" };
@@ -13,6 +14,33 @@ import profiles from "./fitted.json" with { type: "json" };
 test("the viewer preserves binary bytes above 127 and embedded zeros", () => {
   assert.deepEqual(decodeBytes("AGf+/wA="), Uint8Array.of(0, 103, 254, 255, 0));
   assert.throws(() => decodeBytes("not*base64"));
+});
+
+test("sprite tint is an optional opaque display-space multiplier", () => {
+  const position = { count: 2 };
+  assert.equal(spriteTint({ position })(0, 0), 1);
+  const attr = {
+    itemSize: 4,
+    count: 2,
+    normalized: false,
+    array: Uint8Array.of(128, 128, 128, 255, 96, 128, 192, 255),
+    getComponent(i, k) {
+      return this.array[4 * i + k];
+    },
+  };
+  const read = (updates) =>
+    spriteTint({ position, _sprite_tint: { ...attr, ...updates } });
+  const gain = read();
+  assert.deepEqual(
+    [0, 1, 2].map((k) => gain(1, k)),
+    [0.75, 1, 1.5],
+  );
+  assert.throws(() => read({ normalized: true }), /unnormalized/);
+  assert.throws(() => read({ count: 1 }), /per vertex/);
+  assert.throws(() => read({ itemSize: 3 }), /byte vector/);
+  assert.throws(() => read({ array: new Float32Array(8) }), /byte vector/);
+  attr.array[3] = 0;
+  assert.throws(() => read(), /coverage/);
 });
 
 test("world travel keeps the exact registered joint translation", () => {

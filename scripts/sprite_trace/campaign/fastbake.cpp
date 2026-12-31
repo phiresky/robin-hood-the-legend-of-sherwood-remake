@@ -322,6 +322,11 @@ static int render(int nv, int nf, const V *src, const int *tri,
                          tex[3 * (x1 + y1 * m.w)] * U) *
                             W;
             }
+            // Textured vertices carry a unit multiplier unless the asset
+            // specifies a separate color for the native sprite renderer.
+            base[0] *= IP(r);
+            base[1] *= IP(g);
+            base[2] *= IP(b);
           }
 #undef IP
           float light[3] = {.62f + .14f * Y + .74f * sun,
