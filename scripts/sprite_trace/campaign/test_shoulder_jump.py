@@ -182,6 +182,39 @@ class Export(EquipmentChecks, unittest.TestCase):
                             )
                     self.equipment(a, b, body, carrier)
 
+    def test_first_stride_past_the_carrier(self):
+        # A horizontal jump line and a vertical reach in the paired viewer.
+        # Neither staff should sweep through the other once the boots are clear.
+        a = self.r.names[ORIGIN]
+        for name, air in jump.ACTIONS.items():
+            end = self.poses[name][-1, a, :3, 3]
+            start = self.poses[air][0, a, :3, 3]
+            velocity = [0, 375, 0] if air == flight.UP else [0, 0, 200]
+            clock = self.clips[air][0]
+            t = np.linspace(0, clock[-1], round(clock[-1] * 250) + 1)
+            rider = evaluate(self.r, self.clips[air], t)
+            shift = end - start + np.outer(t, velocity) / self.px
+            rider[:, :, :3, 3] += shift[:, None, :]
+            helper = np.diag([-1, 1, -1, 1]) @ evaluate(
+                self.j,
+                self.john,
+                np.minimum(t + self.clips[name][0][-1], self.john[0][-1]),
+            )
+            rows = zip(
+                t,
+                rider,
+                helper,
+                skin_frames(self.r, rider, self.px),
+                skin_frames(self.j, helper, self.unit),
+                strict=True,
+            )
+            for time, w, v, body, carrier in rows:
+                with self.subTest(name=name, time=float(time)):
+                    self.assertFalse(
+                        intersects(body, self.r.faces, np.eye(3), carrier, self.j.faces)
+                    )
+                    self.equipment(w, v, body, carrier)
+
     def test_airborne(self):
         r = self.r
         gloves = [HandClearance(r, s, forearm=True) for s in ("Left", "Right")]

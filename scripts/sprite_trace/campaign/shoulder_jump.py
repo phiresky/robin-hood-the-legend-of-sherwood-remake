@@ -126,10 +126,18 @@ def plant(actor, tracks, data, px, u, long):
 
 def extend(actor, tail, goal, px, long):
     """Raise the trailing boot clear of the head and the opposing staff."""
-    u = np.arange(STEPS + 1) / STEPS
+    phase = np.arange(STEPS + 1) / STEPS
+    # Accelerate upward out of the upright spring. The forward launch
+    # starts in a held crouch and eases into a running stride.
+    if long:
+        u = 0.3 * phase + 0.7 * phase**2 * (3 - 2 * phase)
+    else:
+        u = phase * (0.45 + 0.55 * phase)
     # These are distances from John's origin to the first free pose. The
     # sprite origin travels with Robin when the game changes jump orders.
-    offset = np.array([0, 62.5, 18] if long else [0, 70, 6]) / px
+    # Leave space for the ends of the staves to pass one another during
+    # the first stride after the order change.
+    offset = np.array([0, 69.25, 10] if long else [0, 70, 6]) / px
     tracks = {}
     for key, v in tail.items():
         end = translated(key, goal[key][:1], offset)

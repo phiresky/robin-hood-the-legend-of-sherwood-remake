@@ -82,6 +82,57 @@ test("a stationary carrier lets the rider advance and restarts at walk onset", (
   assert.throws(() => timeline([{ ...hold, carrier: [0, 0.005] }]), /25 Hz/);
 });
 
+test("the upward spring keeps rising while John settles", () => {
+  const stage = {
+    carrier: [0, 0.08, 0.2, 0.28, 0.32],
+    passenger: [0, 0.08, 0.2, 0.36, 0.44],
+    flight: { b: "JumpingUp", passenger: [0, 0.08] },
+  };
+  const { keys, duration } = timeline([stage]);
+  assert.deepEqual(
+    keys.map((k) => [k.start, k.carrier, k.passenger]),
+    [
+      [0, 0, 0],
+      [0.08, 1, 1],
+      [0.2, 2, 2],
+      [0.28, 3, 2],
+      [0.36, 3, 3],
+      [0.44, 3, 0],
+    ],
+  );
+  assert.equal(duration, 0.52);
+  const at = (t) => sample({ keys, duration }, t);
+  assert.equal(at(0.35).carrierTime, 0.32);
+  assert.ok(Math.abs(at(0.35).passengerTime - 0.35) < 1e-6);
+  assert.equal(at(0.44).key.stage.b, "JumpingUp");
+  assert.equal(at(0.44).key.stage.airborne, true);
+  assert.ok(Math.abs(at(0.48).passengerTime - 0.04) < 1e-6);
+});
+
+test("the running jump leaves on tick seven and keeps both crouch ticks", () => {
+  const times = (ticks) => ticks.map((t) => Math.fround(t / 25));
+  const stage = {
+    carrier: times([0, 2, 5, 7, 8]),
+    passenger: times([0, 2, 5, 6, 7]),
+    flight: { b: "JumpingLong", passenger: times([0, 2, 4, 6, 8, 10]) },
+  };
+  const seq = timeline([stage]);
+  assert.deepEqual(
+    seq.keys.map((k) => k.start),
+    [0, 0.08, 0.2, 0.24, 0.28, 0.36, 0.44, 0.52, 0.6],
+  );
+  assert.equal(seq.duration, 0.68);
+  const last = sample(seq, 0.245);
+  assert.equal(last.key.passenger, 3);
+  assert.ok(Math.abs(last.carrierTime - 0.245) < 1e-6);
+  const leap = sample(seq, 0.3);
+  assert.equal(leap.key.stage.b, "JumpingLong");
+  assert.equal(leap.key.carrier, 3);
+  assert.ok(Math.abs(leap.carrierTime - 0.3) < 1e-6);
+  assert.equal(sample(seq, 0.48).carrierTime, stage.carrier.at(-1));
+  assert.equal(sample(seq, 0.6).key.passenger, 4);
+});
+
 test("the reference palette distinguishes shadows, transparency and clothing", () => {
   const pixels = new Uint8ClampedArray([
     0, 251, 0, 255, 0, 0, 255, 255, 0, 0, 240, 255, 0, 0, 255, 0, 0, 251, 16,

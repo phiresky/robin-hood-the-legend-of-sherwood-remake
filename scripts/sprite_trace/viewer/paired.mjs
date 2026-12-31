@@ -1,6 +1,6 @@
 // The shoulder walk and Robin's balance are independent 25 Hz clocks.
 // Track their integer waits so Float32 timestamps cannot split a shared key.
-function loopClock(times) {
+function clockTicks(times) {
   const ticks = times.map((x) => Math.round(x * 25));
   if (
     ticks.length < 2 ||
@@ -12,7 +12,12 @@ function loopClock(times) {
         (i && t <= ticks[i - 1]),
     )
   )
-    throw Error("Invalid 25 Hz loop clock.");
+    throw Error("Invalid 25 Hz action clock.");
+  return ticks;
+}
+
+function loopClock(times) {
+  const ticks = clockTicks(times);
   if (ticks.length === 2)
     return { period: 1, at: () => ({ frame: 0, time: 0 }) };
   const period = ticks.at(-1);
@@ -51,12 +56,52 @@ function loops(keys, stage, start) {
   return ticks / 25;
 }
 
+// John's eight-tick release continues independently of Robin's launch.
+// When Robin starts flying, show his own sprite in the inspection panes.
+// In 3D the carrier finishes his release and holds the last upright pose.
+function jump(keys, stage, start) {
+  const a = clockTicks(stage.carrier);
+  const b = clockTicks(stage.passenger);
+  const c = clockTicks(stage.flight.passenger);
+  const last = b.at(-1);
+  const floating = { ...stage, ...stage.flight, airborne: true };
+  const ticks = new Set([
+    ...a.slice(0, -1).filter((t) => t < last),
+    ...b.slice(0, -1),
+    ...c.slice(0, -1).map((t) => t + last),
+  ]);
+  for (const t of Array.from(ticks).sort((x, y) => x - y)) {
+    const active = t >= last ? floating : stage;
+    const local = t >= last ? t - last : t;
+    const phases = t >= last ? c : b;
+    const carrier = Math.min(
+      a.length - 2,
+      a.findLastIndex((i) => i <= t),
+    );
+    const passenger = phases.findLastIndex((i) => i <= local);
+    keys.push({
+      stage: active,
+      start: start + t / 25,
+      carrier,
+      passenger,
+      carrierTime: stage.carrier[carrier] + (t - a[carrier]) / 25,
+      passengerTime:
+        active.passenger[passenger] + (local - phases[passenger]) / 25,
+    });
+  }
+  return (last + c.at(-1)) / 25;
+}
+
 // The lift and descent are synchronized. For the over-the-shoulder carry
 // the passenger has a single pose throughout the carrier's stride.
 export function timeline(stages) {
   const keys = [];
   let duration = 0;
   for (const stage of stages) {
+    if (stage.flight) {
+      duration += jump(keys, stage, duration);
+      continue;
+    }
     if (stage.independent) {
       duration += loops(keys, stage, duration);
       continue;
@@ -96,11 +141,17 @@ export function sample(sequence, time) {
     carrierTime:
       carrier.length === 2
         ? 0
-        : (key.carrierTime ?? carrier[key.carrier]) + offset,
+        : Math.min(
+            carrier.at(-1),
+            (key.carrierTime ?? carrier[key.carrier]) + offset,
+          ),
     passengerTime:
-      passenger.length === 2
+      passenger.length === 2 && !key.stage.airborne
         ? 0
-        : (key.passengerTime ?? passenger[key.passenger]) + offset,
+        : Math.min(
+            passenger.at(-1),
+            (key.passengerTime ?? passenger[key.passenger]) + offset,
+          ),
   };
 }
 

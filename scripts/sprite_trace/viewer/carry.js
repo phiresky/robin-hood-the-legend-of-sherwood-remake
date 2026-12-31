@@ -21,6 +21,7 @@ const $ = (id) => document.getElementById(id);
 const turn = SHOULDERS ? 8 : 4;
 const center = SHOULDERS ? 61 : 34;
 const initialYaw = SHOULDERS ? 67.5 : 22.5;
+const guide = $("note").textContent;
 if (SHOULDERS) {
   document.title = "Shoulder climb · Robin and Little John";
   document.querySelector("h1").textContent = "Robin on John’s shoulders";
@@ -149,6 +150,7 @@ async function load(name, actions) {
     setPose(mixer, current, t);
   }
   function pixels(key, index, direction) {
+    root.position.set(0, 0, 0);
     root.scale.setScalar(1);
     root.rotation.y = 0;
     pose(key, clips[key].times[index]);
@@ -156,11 +158,27 @@ async function load(name, actions) {
     return sprite(null, direction, HEIGHTS[name]);
   }
   function world(key, t, angle) {
+    root.position.set(0, 0, 0);
     root.rotation.y = angle;
     root.scale.setScalar(scale);
     pose(key, t);
   }
-  return { clips, root, pixels, world };
+  function release(launch, airborne) {
+    function marker(key, last) {
+      const track = clips[key].clip.tracks.find(
+        (x) => x.name === "SpriteOrigin.position",
+      );
+      if (!track) throw Error("Missing takeoff marker in " + key + ".");
+      return new T.Vector3().fromArray(
+        track.values,
+        last ? track.values.length - 3 : 0,
+      );
+    }
+    return marker(launch, true)
+      .sub(marker(airborne, false))
+      .multiplyScalar(scale);
+  }
+  return { clips, root, pixels, world, release };
 }
 function actor(name, actions) {
   if (!actors.has(name)) actors.set(name, load(name, actions));
@@ -184,14 +202,16 @@ function display(id, pixels) {
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   const dest = canvas.getContext("2d", { willReadFrequently: true });
-  const base = h / 2 + (SHOULDERS ? 44 : 28);
+  const base = h / 2 + (SHOULDERS && currentPixels.lower ? 44 : 28);
   dest.putImageData(new ImageData(pixels, 256, 256), w / 2 - 128, base - 128);
 }
 let currentPixels;
 function refresh() {
   if (!currentPixels) return;
   const { before, lower, upper } = currentPixels;
-  const after = layered(lower, upper, $("depth").checked ? 0 : Infinity);
+  const after = lower
+    ? layered(lower, upper, $("depth").checked ? 0 : Infinity)
+    : upper.color;
   const stats = compare(before, after, $("errors").checked);
   display("source", before);
   display("render", stats.output);
@@ -217,21 +237,30 @@ let yaw = initialYaw,
 function renderPair() {
   const s = sample(sequence, time);
   const { key, index } = s;
-  const { a, b, label } = key.stage;
+  const { a, b, label, flight, airborne } = key.stage;
+  $("depth").disabled = Boolean(airborne);
   const [d, p] = directions(yaw, turn);
   const marker =
     [$("who").value, a, key.carrier, d].join(":") +
-    (key.stage.independent ? ":" + key.passenger : "");
+    (flight
+      ? ":" + b + ":" + key.passenger
+      : key.stage.independent
+        ? ":" + key.passenger
+        : "");
   $("frame").textContent = index + 1 + " / " + sequence.keys.length;
   const frameCount = (i, times) => i + 1 + " / " + (times.length - 1);
   const lead = frameCount(key.carrier, key.stage.carrier);
-  $("phase").textContent = key.stage.independent
+  $("phase").textContent = airborne
     ? label +
-      " · John " +
-      lead +
-      " · Robin " +
+      " · Robin in flight " +
       frameCount(key.passenger, key.stage.passenger)
-    : label + " · " + lead;
+    : key.stage.independent || flight
+      ? label +
+        " · John " +
+        lead +
+        " · Robin " +
+        frameCount(key.passenger, key.stage.passenger)
+      : label + " · " + lead;
   $("facing").value = d;
   $("time").value = time / sequence.duration;
   if (marker !== lastKey) {
@@ -241,12 +270,12 @@ function renderPair() {
     const generation = ++request;
     const left = carrier.clips[a].sprites[d][key.carrier];
     const right = passenger.clips[b].sprites[p][key.passenger];
-    const lower = carrier.pixels(a, key.carrier, d);
+    const lower = airborne ? null : carrier.pixels(a, key.carrier, d);
     const upper = passenger.pixels(b, key.passenger, p);
-    Promise.all([frame(left), frame(right)])
+    Promise.all([airborne ? null : frame(left), frame(right)])
       .then(([u, v]) => {
         if (generation !== request) return;
-        currentPixels = { before: combine(u, v), lower, upper };
+        currentPixels = { before: airborne ? v : combine(u, v), lower, upper };
         refresh();
         $("render").dataset.pose = marker;
       })
@@ -254,24 +283,32 @@ function renderPair() {
   }
   const snap = $("native").checked;
   carrier.world(a, snap ? key.stage.carrier[key.carrier] : s.carrierTime, 0);
-  passenger.world(
-    b,
-    snap ? key.stage.passenger[key.passenger] : s.passengerTime,
-    (turn * Math.PI) / 8,
-  );
+  const seconds = snap ? key.stage.passenger[key.passenger] : s.passengerTime;
+  passenger.world(b, seconds, (turn * Math.PI) / 8);
+  if (airborne) {
+    // The map supplies the actual jump line. This inspection path starts
+    // at the exact takeoff pose and advances along a straight segment.
+    const root = passenger.root;
+    root.position.copy(flight.start);
+    if (flight.b === "JumpingUp") root.position.y += seconds * 25 * 15;
+    else root.position.z += seconds * 25 * 8;
+    root.position.applyQuaternion(root.quaternion);
+  }
   const w = view.clientWidth,
     h = view.clientHeight;
-  const sY = ((SHOULDERS ? 74 : 54) * Math.max(1, h / w)) / zoom,
+  const aimY = flight ? (flight.b === "JumpingUp" ? 87 : 69) : center;
+  const aimZ = flight?.b === "JumpingLong" ? -43 : 0;
+  const sY = ((flight ? 103 : SHOULDERS ? 74 : 54) * Math.max(1, h / w)) / zoom,
     sX = (sY * w) / h;
   Object.assign(camera, { top: sY, bottom: -sY, left: -sX, right: sX });
   const u = (yaw * Math.PI) / 180,
     v = (pitch * Math.PI) / 180;
   camera.position.set(
     -Math.sin(u) * Math.cos(v) * 300,
-    center + Math.sin(v) * 300,
-    Math.cos(u) * Math.cos(v) * 300,
+    aimY + Math.sin(v) * 300,
+    aimZ + Math.cos(u) * Math.cos(v) * 300,
   );
-  camera.lookAt(0, center, 0);
+  camera.lookAt(0, aimY, aimZ);
   camera.updateProjectionMatrix();
   renderer.render(scene, camera);
 }
@@ -311,7 +348,12 @@ function select(i) {
   if (!stages) return;
   ++request;
   lastKey = null;
-  sequence = timeline(i === 0 ? stages : [stages[i - 1]]);
+  sequence = timeline(
+    i === 0 ? stages.filter((s) => !s.flight) : [stages[i - 1]],
+  );
+  $("note").textContent = sequence.keys[0].stage.flight
+    ? "At release the sprite panes and scores switch to Robin alone. The 3D view keeps John in place and shows an example jump path. Use ← → to step and ↑ ↓ to turn."
+    : guide;
   time = 0;
   for (const [j, btn] of Array.from($("chapters").children).entries())
     btn.setAttribute("aria-pressed", j === i);
@@ -337,23 +379,33 @@ async function change() {
     const steps = PAIRS[name];
     const passengerClips = Object.values(PAIRS)
       .flat()
-      .map((x) => x[2]);
+      .flatMap((x) => (x[4] ? [x[2], x[4]] : [x[2]]));
     passenger = await actor("RobinHood", passengerClips);
     carrier = await actor(
       name,
       steps.map((x) => x[1]),
     );
     carrier.root.visible = true;
-    stages = steps.map(([label, a, b, independent = false]) => ({
+    stages = steps.map(([label, a, b, independent = false, after]) => ({
       label,
       a,
       b,
       independent,
       carrier: carrier.clips[a].times,
       passenger: passenger.clips[b].times,
+      flight: after
+        ? {
+            b: after,
+            passenger: passenger.clips[after].times,
+            start: passenger.release(b, after),
+          }
+        : null,
     }));
     $("chapters").replaceChildren(
-      ...["Full sequence", ...steps.map((x) => x[0])].map((label, i) => {
+      ...[
+        SHOULDERS ? "Full climb" : "Full sequence",
+        ...steps.map((x) => x[0]),
+      ].map((label, i) => {
         const btn = document.createElement("button");
         btn.textContent = label;
         btn.onclick = () => select(i);

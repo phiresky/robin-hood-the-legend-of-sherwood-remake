@@ -689,8 +689,13 @@ original frames while the 3D view plays the interpolated motion. By
 default Robin draws last. Turn on the depth test to inspect how the two
 surfaces overlap. The Walk chapter spans the full 700-tick cycle. Open
 `?phase=walk&pose=61&facing=11` to jump to the 61st pose at facing 11.
-The other phase names are `climb-up`, `balance` and `climb-down`. Pose
-numbers start at 1 within each chapter.
+The other climb chapters are `climb-up`, `balance` and `climb-down`. Pose
+numbers start at 1 within each chapter. The fitted jumps add two alternate
+endings. Try `?phase=long-jump&pose=3&facing=5` for the crouch or
+`?phase=jump-up&pose=5&facing=5` for the reach. The sprite panels and
+scores follow Robin alone after release. The 3D view continues with
+both models and applies example travel of eight game units per tick
+forward or fifteen upward. Check the ends of the staves as they pass.
 
 #### Sprite and world placement
 
