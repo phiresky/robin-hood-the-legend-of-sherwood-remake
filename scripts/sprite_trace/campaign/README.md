@@ -605,9 +605,13 @@ export JOHN_GUARD=../john-guard/LittleJohn.glb
 python "$tools/john_guard.py" "$JOHN_PROVOKE" "$JOHN_GUARD"
 python -m unittest test_john_guard
 
+export JOHN_LOW_PARRY=../john-low-parry/LittleJohn.glb
+python "$tools/john_low_parry.py" "$JOHN_GUARD" "$JOHN_LOW_PARRY"
+python -m unittest test_john_low_parry
+
 export SHOULDER_JUMP=../shoulder-jump
 python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
-cp "$JOHN_GUARD" "$SHOULDER_JUMP/LittleJohn.glb"
+cp "$JOHN_LOW_PARRY" "$SHOULDER_JUMP/LittleJohn.glb"
 python -m unittest test_shoulder_jump
 ```
 
@@ -724,7 +728,21 @@ matches the end of the entry. The first recovery frame is already the
 middle pose. Returning from there takes twice as long as raising the
 staff through that part of the arc.
 
-The two jumps start on the first balance pose. John starts to release
+John jumps over a low cut in `ParryingLowSword`. The right boot pushes
+off last and the left lands first. The action starts at the full block
+and returns directly to `WaitingSword`. Keep both copies of the tucked
+pose at the apex. Their projections agree while the center of mass
+continues along a parabola. The final landing sound belongs to the first
+frame back in guard.
+
+The four middle poses in `john_low_parry.json` cover loading the legs,
+takeoff, the tuck and descent. The staff position is relative to the
+hips. Boot rows give ankle XYZ in native pixels, a rotation vector from
+a level sole, knee heading and toe flexion in degrees. The roll tables
+give the same values without knee heading at measured points as each
+heel rises. Check the contacts between keys in the exported GLB.
+
+The two assisted jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.
 Robin takes seven ticks to spring forward or eleven to reach up. Keep
 the two clocks separate. The contact tests use opposite facings and a

@@ -57,16 +57,14 @@ def check_grip(case, w, side):
     return station
 
 
-def check_stance(case, w, planted=None):
-    """Check the soles, estimated balance and actual triangles between keys."""
+def check_ankles(case, w, *, stationary):
     a = case.actor
-    hands = [HandClearance(a, side, forearm=True) for side in SIDES]
-    shaft = w[:, a.names["Staff"]]
     bind = a.transforms()
     for side in SIDES:
         f = a.names[side + "Foot"]
         foot = w[:, f]
-        case.assertLess(np.ptp(foot[:, :3, 3], axis=0).max() * case.px, 0.01)
+        if stationary:
+            case.assertLess(np.ptp(foot[:, :3, 3], axis=0).max() * case.px, 0.01)
         level = Rotation.from_rotvec(SOLES[side]).as_matrix()
         sole = orientation(foot) @ (level @ orientation(bind[f])).T
         shin = w[:, a.names[side + "Leg"], :3, 3] - foot[:, :3, 3]
@@ -76,13 +74,14 @@ def check_stance(case, w, planted=None):
         case.assertLess(np.rad2deg(np.abs(pitch).max()), 35, side)
         case.assertLess(np.rad2deg(np.abs(roll).max()), 15, side)
 
-    center = center_of_mass(a, w, bow=False, quiver=False, hand="Curl2") * case.px
+
+def check_clearance(case, w, support, planted=None):
+    a = case.actor
+    hands = [HandClearance(a, side, forearm=True) for side in SIDES]
+    shaft = w[:, a.names["Staff"]]
     for k, body in enumerate(skin_frames(a, w, case.px)):
         with case.subTest(sample=k):
-            case.assertAlmostEqual(body[:, 1].min(), 0, delta=0.01)
-            ground = body[body[:, 1] < 0.35][:, [0, 2]]
-            edges = ConvexHull(ground).equations
-            case.assertLess((edges[:, :2] @ center[k, [0, 2]] + edges[:, 2]).max(), 0)
+            support(k, body)
             staff, faces = prop(a, w[k], "Staff", case.px)
             low = staff[:, 1].min()
             case.assertGreaterEqual(low, -0.001)
@@ -93,3 +92,19 @@ def check_stance(case, w, planted=None):
             )
             for hand in hands:
                 case.assertIsNone(hand.first(body, w[k]))
+
+
+def check_stance(case, w, planted=None):
+    """Check the soles, estimated balance and actual triangles between keys."""
+    check_ankles(case, w, stationary=True)
+    center = (
+        center_of_mass(case.actor, w, bow=False, quiver=False, hand="Curl2") * case.px
+    )
+
+    def support(k, body):
+        case.assertAlmostEqual(body[:, 1].min(), 0, delta=0.01)
+        ground = body[body[:, 1] < 0.35][:, [0, 2]]
+        edges = ConvexHull(ground).equations
+        case.assertLess((edges[:, :2] @ center[k, [0, 2]] + edges[:, 2]).max(), 0)
+
+    check_clearance(case, w, support, planted)
