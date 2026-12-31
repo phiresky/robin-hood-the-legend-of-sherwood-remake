@@ -111,6 +111,28 @@ links. The summary counts clips once per file. The tables and
 against its own action names, events, travel and frame delays. A shared
 model can pass that check while still needing pose or material work.
 
+### Check fall and recovery transitions
+
+Run this check on the gallery after changing a fall, resting pose or
+stand-up clip. Add `--bank "Soldier B00"` to check a single uniform.
+
+```sh
+python "$tools/fall_joins.py" ../review/gallery CastViewer/assets ../review/joins.csv
+python -m unittest test_fall_joins
+```
+
+Filter the CSV to `same=True` for pairs whose original frames have the
+same PNG and anchor in every direction. Start with `disappears` and
+`appears`, then sort by `prop_px` and `joint_px`. These measure the largest
+3D displacements of a visible prop vertex and a joint in game pixels
+relative to the sprite origin. `world_joint_px` includes the actor's travel.
+The main columns use the last displayed sprite time. The `closing_`
+columns check the separate key at the end of continuous playback.
+
+Count shared fixes once per `model`, `start` and `end`. Check the pictures
+before choosing a common pose. For example, a fatal backward fall can
+end with straight legs while the unconscious character keeps a knee bent.
+
 ### Build the forest Robin preview
 
 Start with the complete 142-clip forest bank after restoring the body and
