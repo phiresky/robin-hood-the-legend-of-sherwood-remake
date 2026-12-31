@@ -938,6 +938,41 @@ boot rolls. Test its motion against the same vertex in the adjacent
 sample. The playback tests also check airborne acceleration, equipment
 clearance and the two clip boundaries at four subdivisions per interval.
 
+### Strike a practice target with Robin's staff
+
+Use the articulated forest preview after the running pass and the full
+animation bank that supplied its clocks. The bank provides the event and
+seven frame durations. The preview supplies Robin's body, guard grip,
+boots, bow and quiver.
+
+```sh
+export FOREST_BEFORE_TARGET="$FOREST_GAIT"
+export FOREST_TARGET=../practice/RobinHood.glb
+python "$tools/forest_target.py" "$FOREST_BEFORE_TARGET" ../clean/RobinHood.glb "$FOREST_TARGET"
+python -m unittest test_forest_target
+```
+
+In the viewer, open `?bank=RobinHood&clip=HittingTarget&direction=12&frame=3`.
+Check the impact from the side and watch the return from behind. The
+actor turns on frame 0, strikes on frames 3 and 4, and activates the
+target on frame 4. The wind-up takes five ticks to reach the impact
+from frame 1. The return to that same pose takes two ticks.
+
+The four distinct poses in `forest_target.json` come from all sixteen
+facings. The staff center uses game pixels relative to the sprite anchor.
+The signed positions of the palms run along the shaft from its center.
+The left hand anchors the rear grip while the right hand slides along
+the wood. The `swing` rows adjust the staff and both arms between poses.
+They contain a tick, translation and rotation for the shaft, then four
+rotation vectors per arm from shoulder to wrist. Angles use degrees.
+
+The `mass` rows describe the center of mass in game pixels at each tick
+of movement. Keep the leading foot fixed and roll the rear heel on the
+skinned toe while solving the knees. The `bow` rows contain the handle,
+orientation and string contact in chest space at quarter-tick intervals,
+using the same units as the upright bow pass. Check both cord segments
+against the sleeves, thighs and staff between keys.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
