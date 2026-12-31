@@ -460,6 +460,29 @@ to check that the 3D character travels through the apex while the registered
 sprite holds still. The playback tests check the motion of the estimated
 center of mass, hand contact, ankle rotation and floor clearance.
 
+Append the four combat steps to the same model.
+
+```sh
+export FOREST_STRIDE=../stride/RobinHood.glb
+python "$tools/forest_stride.py" "$FOREST_PARRY" ../clean/RobinHood.glb "$FOREST_STRIDE"
+FOREST_STRIDE_DENSE=1 python -m unittest test_forest_stride
+```
+
+`WalkingSword` and `StrafingRightSword` each use six poses. Both loops
+start in the guard, travel 15 game pixels in 14 ticks and change supporting
+feet on the second footstep. Robin leads with the front boot when advancing
+and steps sideways with the rear boot first. The heel rotates about the
+ball of the foot. The tests follow a fixed patch of the boot sole with
+uniform travel added to the in-place motion.
+
+`WalkingBackwardsSword` and `StrafingLeftSword` use the same poses in
+reverse order. The frame holds belong to the pose being displayed, so
+reversing the key times would shift both footsteps. The exporter adjusts
+the whole pose and `SpriteOrigin` together for the reverse clock. The
+viewer subtracts that marker before converting the joint transforms to
+single precision. Compare frame 2 of `WalkingSword` with frame 3 of
+`WalkingBackwardsSword` at the same facing, using zero-based indices.
+
 Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.

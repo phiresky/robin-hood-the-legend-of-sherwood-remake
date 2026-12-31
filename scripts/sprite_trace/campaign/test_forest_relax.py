@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 import forest_relax as staff
 import forest_stage
@@ -36,6 +37,39 @@ def winding(a, w, px):
     lo, hi = radial[:, :-1], radial[:, 1:]
     angle = np.arctan2((np.cross(lo, hi) * axis[:, None]).sum(2), (lo * hi).sum(2))
     return np.rint(angle.sum(1) / (2 * np.pi)).astype(int)
+
+
+class CombatMotion:
+    """Check sample times and ankle angles in continuous guard actions."""
+
+    @classmethod
+    def setUpClass(cls):
+        a, doc = subset(Path(os.environ[cls.variable]), tuple(cls.actions))
+        cls.actor = a
+        cls.px = prop_scale(a, "RobinHood")
+        cls.clips = {c["name"]: c for c in doc["animations"]}
+        by_name = {c.name: c for c in a.a.animations}
+        cls.poses = {}
+        cls.clock = {}
+        cls.samples = 4
+        for name in cls.actions:
+            times, tracks, _ = read_tracks(a, cls.clips[name])
+            values = sample_tracks(a, by_name[name], tracks, cls.samples)
+            w = world_matrices(a, values)
+            cls.poses[name] = w
+            cls.clock[name] = np.interp(
+                np.arange(len(w)) / cls.samples, np.arange(len(times)), times
+            )
+
+    def test_ankles(self):
+        _, ref, _ = read_tracks(self.actor, self.clips[staff.DRAW])
+        for side in ("Right", "Left"):
+            key = (side + "Foot", "rotation")
+            base = Rotation.from_quat(ref[key][0])
+            for name in self.actions:
+                _, tr, _ = read_tracks(self.actor, self.clips[name])
+                angles = (Rotation.from_quat(tr[key]) * base.inv()).magnitude()
+                self.assertLess(np.degrees(angles).max(), 44, (name, side))
 
 
 class StaffClock(unittest.TestCase):

@@ -2,20 +2,14 @@
 
 import os
 import unittest
-from pathlib import Path
 
 import numpy as np
-from scipy.spatial.transform import Rotation
 
 import forest_guard as guard
 import forest_parry as parry
-import forest_relax as staff
-from carryfit import subset
 from guard_restore_playback import read_tracks
-from halberd import prop_scale
 from sprite_clock import game_keys
-from stock_playback import sample_tracks, world_matrices
-from test_forest_relax import check_clearance, winding
+from test_forest_relax import CombatMotion, check_clearance, winding
 
 
 def center_of_mass(a, w):
@@ -94,25 +88,9 @@ class BlockPath(unittest.TestCase):
 
 
 @unittest.skipUnless(os.getenv("FOREST_PARRY"), "Set FOREST_PARRY to the parry GLB")
-class ParryPlayback(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        a, doc = subset(Path(os.environ["FOREST_PARRY"]), tuple(parry.ORDER))
-        cls.actor = a
-        cls.px = prop_scale(a, "RobinHood")
-        cls.clips = {c["name"]: c for c in doc["animations"]}
-        by_name = {c.name: c for c in a.a.animations}
-        cls.poses = {}
-        cls.clock = {}
-        cls.samples = 4
-        for name in parry.ORDER:
-            times, tracks, _ = read_tracks(a, cls.clips[name])
-            values = sample_tracks(a, by_name[name], tracks, cls.samples)
-            w = world_matrices(a, values)
-            cls.poses[name] = w
-            cls.clock[name] = np.interp(
-                np.arange(len(w)) / cls.samples, np.arange(len(times)), times
-            )
+class ParryPlayback(CombatMotion, unittest.TestCase):
+    variable = "FOREST_PARRY"
+    actions = parry.ORDER
 
     def test_joins(self):
         shared = {}
@@ -186,16 +164,6 @@ class ParryPlayback(unittest.TestCase):
         for side in ("Right", "Left"):
             foot = w[:, self.actor.names[side + "Foot"], :3, 3]
             self.assertGreater((foot[86, 1] - foot[0, 1]) * self.px, 16)
-
-    def test_ankles(self):
-        _, ref, _ = read_tracks(self.actor, self.clips[staff.DRAW])
-        for side in ("Right", "Left"):
-            key = (side + "Foot", "rotation")
-            base = Rotation.from_quat(ref[key][0])
-            for name in parry.ORDER:
-                _, tr, _ = read_tracks(self.actor, self.clips[name])
-                angles = (Rotation.from_quat(tr[key]) * base.inv()).magnitude()
-                self.assertLess(np.degrees(angles).max(), 44, (name, side))
 
     @unittest.skipUnless(os.getenv("FOREST_PARRY_DENSE"), "Enable triangle contacts")
     def test_triangles(self):

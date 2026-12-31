@@ -43,17 +43,11 @@ def coast(tracks, travel, duration):
     ):
         raise ValueError("The parry needs a 3D displacement and positive flight time")
     step[:, 1] += 0.5 * 9.81 * duration**2 * u * (1 - u)
-    # Use one binary grid for the marker, loose equipment and hip root.
-    # It survives float32 storage in both metres and rig centimetres.
-    step = np.rint(step * 2**18) / 2**18
-    world = {"SpriteOrigin", "Staff", "Bow", "Top string", "Bottom string"}
-    for (node, kind), values in tracks.items():
-        pose = values[TUCK]
-        k = TUCK + 1
-        arc = np.tile(pose, (FLIGHT, 1))
-        if kind == "translation" and (node in world or node == "Hips"):
-            arc = pose.astype("<f4") + step * (100 if node == "Hips" else 1)
-        tracks[node, kind] = np.vstack([values[:k], arc, values[k:]])
+    k = TUCK + 1
+    for key, values in tracks.items():
+        repeat = np.tile(values[TUCK], (FLIGHT, 1))
+        arc = forest_stage.translated(key, repeat, step)
+        tracks[key] = np.vstack([values[:k], arc, values[k:]])
 
 
 def build(src, bank, dst):

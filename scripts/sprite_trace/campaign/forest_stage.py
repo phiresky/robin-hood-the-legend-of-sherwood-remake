@@ -44,6 +44,18 @@ def prepare(src, bank, dst, names):
     return actor, doc, {c["name"]: c for c in doc["animations"]}, sources
 
 
+def translated(key, values, offset):
+    """Move a whole pose without changing registered pixel coordinates."""
+    node, kind = key
+    loose = {"SpriteOrigin", "Staff", "Bow", "Top string", "Bottom string"}
+    if kind != "translation" or node not in loose | {"Hips"}:
+        return values
+    # Keep one binary grid for the marker, loose equipment and hip root.
+    # It survives float32 storage in both metres and rig centimetres.
+    step = np.rint(offset * 2**18) / 2**18
+    return values.astype("<f4") + step * (100 if node == "Hips" else 1)
+
+
 def samples(values, kind, n, copied=slice(0)):
     """Preserve the join to the next action at the closing timestamp."""
     size = {"rotation": 4, "translation": 3, "scale": 3}[kind]
