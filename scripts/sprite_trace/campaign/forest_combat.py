@@ -161,6 +161,32 @@ def lock(actor, guard, tr, px, station, *, sides=SIDES):
             ).as_quat()
 
 
+def palm_roll(world, names):
+    """Match the staff's roll to the mean of the palms since the opening guard."""
+    shaft = Rotation.from_matrix(orientation(world[:, names["Staff"]]))
+    turns = []
+    for side in SIDES:
+        hand = Rotation.from_matrix(orientation(world[:, names[side + "Hand"]]))
+        local = shaft.inv() * hand
+        # The grip solve aligns each palm to the shaft's Y axis. Differences
+        # in this frame must be pure twists about that same axis.
+        q = (local * local[0].inv()).as_quat()
+        if np.max(np.abs(q[:, [0, 2]])) > 1e-4:
+            raise ValueError(f"{side} palm rotates away from the pole")
+        turns.append(np.unwrap(2 * np.arctan2(q[:, 1], q[:, 3])))
+    return np.mean(turns, axis=0)
+
+
+def roll_with_hands(actor, tr):
+    """Remove roll introduced by interpolating the weapon's aim from guard."""
+    key = "Staff", "rotation"
+    angle = palm_roll(world_matrices(actor, tr), actor.names)
+    if np.abs(np.sin(angle[-1] / 2)) > 1e-5:
+        raise ValueError("Palms disagree on the return to guard")
+    correction = Rotation.from_euler("y", angle[:, None])
+    tr[key] = (Rotation.from_quat(tr[key]) * correction).as_quat()
+
+
 class Stance:
     """Hold the leading foot flat and roll the rear boot on its skinned sole."""
 

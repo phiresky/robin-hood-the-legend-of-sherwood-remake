@@ -1167,6 +1167,35 @@ arcs around the cord during the windup. Its extra swing controls leave
 every measured shaft pose unchanged. Run the playback test at four
 samples per stored interval to catch contact errors between keys.
 
+### Lateral staff strikes
+
+Start with the model that has the strong straight strike. The two
+six-frame actions have separate poses for the windup, contact and
+recovery. The first interval lasts a single tick. Keep the event on
+frame 3 at tick 6 and return to the exact guard at tick 13.
+
+```sh
+export FOREST_BEFORE_LATERAL="$FOREST_LUNGE"
+export FOREST_LATERAL=../lateral/RobinHood.glb
+python "$tools/forest_lateral.py" "$FOREST_BEFORE_LATERAL" ../clean/RobinHood.glb "$FOREST_LATERAL"
+python -m unittest test_forest_lateral
+python "$tools/staff_tip_trace.py" "$FOREST_LATERAL" StrikingRightSword StrikingLeftSword
+```
+
+In `forest_lateral.json`, the first row is the guard. Rows 1 through
+5 use the same units as the other staff exchanges. The two grip
+stations slide independently. The palms determine the roll about the
+staff axis. This keeps the wood from spinning as the aim crosses
+behind Robin. Trace the visible ends in all sixteen views to check the
+weapon independently of its joint coordinates.
+
+Review the left strike between ticks 9 and 12 in particular. The near
+hand passes in front of the face and the other hand passes close to
+the bowstring. The butt must swing out in front of the right shin as
+the leading arm returns. The `swing` offsets vanish at measured poses.
+Run the clearance tests between keys, since a shaft can clear the body
+in both adjacent sprites and cross a boot in between.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
