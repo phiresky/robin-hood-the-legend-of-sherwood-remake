@@ -1228,8 +1228,34 @@ blade with the case and roll the guard behind the left arm. Smooth
 by elapsed time, especially around the walk loop where the final two
 intervals contain extra keys. The leather hanger follows a patch of
 belt vertices as the upper leg flexes. The tests check contact at both
-ends, clearance from the player’s body and shield, and preservation
+ends, clearance from the soldier’s body and shield, and preservation
 of all unrelated tracks, event times and uniform mappings.
+
+#### Finish a forged sword and its case
+
+Use the fitted GLB for this character. Both the one-handed sword
+and the greatsword use the lofts from `reconstruct_sheath_mesh.py`.
+The case can have a separate leather tab or a folded officer’s hanger.
+
+```sh
+export SWORD_SOURCE="$SHIELD_BELT"
+export SWORD_FINISH="../finish/Soldier A.glb"
+python "$tools/sword_surface.py" "$SWORD_SOURCE" "$SWORD_FINISH"
+python -m unittest test_sword_surface
+```
+
+The pass unwraps the grip, pommel, guard, blade bevels, leather
+and metal fittings into a shared color map and a smaller roughness
+and metal map. It smooths only the sides of the round sections.
+Keep the source for any other sword layout. Marian and the trainer
+have different weapons. The tests check for collapsed UV triangles,
+charts crossing a seam, and changes to the rig, timing, vertices,
+indices or sprite color attributes.
+
+Inspect the blade edge in guard and during the draw. Turn to the
+back to check the hilt, stitched leather, tip and belt attachment.
+At sprite scale, compare the same poses before and after the
+material change. Silhouette and shadow coverage should stay fixed.
 
 #### Finish the articulated crossbow
 
