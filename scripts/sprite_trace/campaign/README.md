@@ -1116,6 +1116,28 @@ pixels in 3D. Missing measurements carry a review note. Inspect unusual
 spans in enlarged views, especially if a tip overlaps a foot, the bow
 or a sleeve. The line estimator can mistake nearby pixels for a tip.
 
+### Fit the stunned reaction
+
+```sh
+export FOREST_BEFORE_STUN="$FOREST_STAFF_LENGTH"
+export FOREST_STUN=../stunned/RobinHood.glb
+python "$tools/forest_stun.py" "$FOREST_BEFORE_STUN" ../clean/RobinHood.glb "$FOREST_STUN"
+python -m unittest test_forest_stun
+```
+
+In `BeingStunnedSword` the right hand keeps the staff at the center
+band. The other hand lets go in the first tick. Follow the left glove
+in directions 7, 9 and 12. The second peak along the shaft is unreliable
+here because the sleeve can cross the wood after the fingers let go.
+The glove targets come from the warm cluster seen across the sixteen
+views. Keep the glove clear of the hat brim as the elbow comes down.
+
+The six frame starts fall at ticks 0, 1, 2, 3, 14 and 17. Two extra
+control points keep the arm raised during the long fourth frame.
+The last game frame carries the event. The closing key at tick 19
+restores the guard and the grip. Check wrist speed with the hand and
+first curl rotations composed so finger movement stays separate.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

@@ -14,6 +14,7 @@ from test_forest_relax import CombatMotion, check_clearance, winding
 
 class StaffMotion(CombatMotion):
     boot_height_tolerance = 0.002
+    gripping_sides = ("Left", "Right")
 
     def test_previous_actions_and_mesh(self):
         if not os.getenv(self.previous):
@@ -49,7 +50,7 @@ class StaffMotion(CombatMotion):
             gap = center - expected[:, :3] + distance * (axis - expected[:, 3:])
             self.assertLess(np.linalg.norm(gap, axis=1).max(), tolerance)
 
-    def test_two_handed_contact_and_bow(self):
+    def test_staff_contact_and_bow(self):
         for name in self.actions:
             with self.subTest(name):
                 self.check_contact(name)
@@ -64,7 +65,7 @@ class StaffMotion(CombatMotion):
         w = self.poses[name]
         staff = w[:, a.names["Staff"]]
         axis = orientation(staff)[:, :, 1]
-        for side in ("Left", "Right"):
+        for side in self.gripping_sides:
             grip = w[:, a.names[side + "Grasp"], :3, 3]
             d = (grip - staff[:, :3, 3]) * self.px
             self.assertLess(np.linalg.norm(np.cross(d, axis), axis=1).max(), 0.03, side)

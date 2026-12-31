@@ -132,7 +132,7 @@ def sling(first, tr, px, data, ticks, movement=MOVEMENT, order=(0, 1, 2, 3, 3, 4
     tr[key] = (turn * Rotation.from_quat(first[key][0])).as_quat()
 
 
-def lock(actor, guard, tr, px, station):
+def lock(actor, guard, tr, px, station, *, sides=SIDES):
     """Recover the contact axis of each closed palm from the standing guard."""
     world = world_matrices(actor, tr)
     pole = actor.names["Staff"]
@@ -140,6 +140,8 @@ def lock(actor, guard, tr, px, station):
     direction = orientation(world[:, pole])[:, :, 1]
     ref = orientation(guard[0, pole])[:, 1]
     for j, side in enumerate(SIDES):
+        if side not in sides:
+            continue
         _, joint, basis, _ = arm(actor, side, guard, px)
         links = apply(transpose(basis[:, :3]), np.diff(joint, axis=1))
         palm = tr[side + "Grasp", "translation"] * (px / 100)
@@ -269,7 +271,15 @@ class Stance:
         raise ValueError("Cannot balance the staff action with both boots planted")
 
     def motion(
-        self, data, order, ticks, *, phase=None, settle=False, movement=MOVEMENT
+        self,
+        data,
+        order,
+        ticks,
+        *,
+        phase=None,
+        settle=False,
+        movement=MOVEMENT,
+        hands=lock,
     ):
         """Keep the bow on the torso and the body over its planted boots."""
         if phase is None:
@@ -280,7 +290,7 @@ class Stance:
         if "mount" in data:
             sling(first, tr, px, data["mount"], ticks, movement, order)
         grip = channel(data["grip"], order, phase, 2, movement=movement)
-        lock(actor, self.guard, tr, px, grip)
+        hands(actor, self.guard, tr, px, grip)
         # Ordinary blocks carry the bow with the torso. Deeper turns
         # can require a separate cord path between the measured poses.
         if len(data["bow"]) == max(order) + 1:
