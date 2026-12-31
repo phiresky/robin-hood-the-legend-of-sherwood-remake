@@ -1,4 +1,4 @@
-"""Pack the two carriers and Robin for offline, synchronized inspection."""
+"""Pack either carrying study for offline, synchronized inspection."""
 
 import argparse
 import json
@@ -6,12 +6,15 @@ import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from cast_viewer import TEMPLATE, bundle, pack
-from coverage import animations
-from scripts.third_person.actors import Model
-
 from cast_export import pack as pack_glb
 from merge_poses import write_glb
+from scripts.third_person.actors import Model
+from shoulder_climb import BOOST, DOWN, LOWER, UP
+from shoulder_stride import WALK
+from shoulder_support import HOLD, RIDE
+
+from cast_viewer import TEMPLATE, bundle, pack
+from coverage import animations
 
 CARRIERS = {"LittleJohn": "LittleJohn", "MerryManC": "PeasantC"}
 PHASES = (
@@ -19,6 +22,12 @@ PHASES = (
     ("Hold", "WaitingWithCorpse", "BeingCarried"),
     ("Walk", "WalkingWithCorpse", "BeingCarried"),
     ("Set down", "TransitionCarryingCorpseWaitingUpright", "BeingDropped"),
+)
+SHOULDERS = (
+    ("Climb up", BOOST, UP, False),
+    ("Balance", HOLD, RIDE, True),
+    ("Walk", WALK, RIDE, True),
+    ("Climb down", LOWER, DOWN, False),
 )
 
 
@@ -41,6 +50,16 @@ def sequence(carrier, passenger, suffix):
     return stages
 
 
+def shoulder_sequence(carrier, passenger):
+    for label, a, b, independent in SHOULDERS:
+        if independent:
+            if not all(c["extras"]["loop"] for c in (carrier[a], passenger[b])):
+                raise ValueError(f"Both actors must loop during {label}")
+        elif clock(carrier[a]) != clock(passenger[b]):
+            raise ValueError(f"John and Robin have different frame times for {label}")
+    return SHOULDERS
+
+
 def include(src, data, root, actions):
     """Keep the original skinned surfaces and just the clips used in the scene."""
     model = Model(src)
@@ -58,6 +77,11 @@ def main():
     parser.add_argument("models", type=Path)
     parser.add_argument("dependencies", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--shoulders",
+        action="store_true",
+        help="Show Robin climbing onto Little John's shoulders",
+    )
     args = parser.parse_args()
     deps = args.dependencies.resolve() / "node_modules"
     root = args.output.resolve()
@@ -66,14 +90,22 @@ def main():
     passenger = animations(robin)
     pairs = {}
     for name, suffix in CARRIERS.items():
+        if args.shoulders and name != "LittleJohn":
+            continue
         actor = args.models / (name + ".glb")
-        stages = sequence(animations(actor), passenger, suffix)
+        clips = animations(actor)
+        stages = (
+            shoulder_sequence(clips, passenger)
+            if args.shoulders
+            else sequence(clips, passenger, suffix)
+        )
         pairs[name] = stages
-        include(actor, args.data, root, [a for _, a, _ in stages])
-    actions = sorted({b for stages in pairs.values() for _, _, b in stages})
+        include(actor, args.data, root, [s[1] for s in stages])
+    actions = sorted({s[2] for stages in pairs.values() for s in stages})
     include(robin, args.data, root, actions)
     script = bundle(deps, "carry.js")
-    (root / "app.js").write_text(f"const PAIRS={json.dumps(pairs)};\n{script}")
+    config = f"const PAIRS={json.dumps(pairs)}, SHOULDERS={json.dumps(args.shoulders)};"
+    (root / "app.js").write_text(f"{config}\n{script}")
     shutil.copyfile(deps / "three/LICENSE", root / "three-license.txt")
     shutil.copyfile(TEMPLATE / "carry.html", root / "index.html")
 

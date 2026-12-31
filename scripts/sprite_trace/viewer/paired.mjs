@@ -1,9 +1,66 @@
-// The carrier selects the passenger's native frame. Robin remains stationary
-// during the walk, including the extra samples between the carrier's strides.
+// The shoulder walk and Robin's balance are independent 25 Hz clocks.
+// Track their integer waits so Float32 timestamps cannot split a shared key.
+function loopClock(times) {
+  const ticks = times.map((x) => Math.round(x * 25));
+  if (
+    ticks.length < 2 ||
+    ticks[0] !== 0 ||
+    ticks.some(
+      (t, i) =>
+        !Number.isSafeInteger(t) ||
+        Math.abs(t / 25 - times[i]) > 0.0001 ||
+        (i && t <= ticks[i - 1]),
+    )
+  )
+    throw Error("Invalid 25 Hz loop clock.");
+  if (ticks.length === 2)
+    return { period: 1, at: () => ({ frame: 0, time: 0 }) };
+  const period = ticks.at(-1);
+  return {
+    period,
+    at(tick) {
+      const local = tick % period;
+      const frame = ticks.findLastIndex((start) => start <= local);
+      return { frame, time: times[frame] + (local - ticks[frame]) / 25 };
+    },
+  };
+}
+
+function gcd(a, b) {
+  return b ? gcd(b, a % b) : a;
+}
+
+function loops(keys, stage, start) {
+  const a = loopClock(stage.carrier);
+  const b = loopClock(stage.passenger);
+  const ticks = (a.period / gcd(a.period, b.period)) * b.period;
+  for (let t = 0; t < ticks; ++t) {
+    const x = a.at(t);
+    const y = b.at(t);
+    const prev = keys.at(-1);
+    if (t && prev.carrier === x.frame && prev.passenger === y.frame) continue;
+    keys.push({
+      stage,
+      start: start + t / 25,
+      carrier: x.frame,
+      passenger: y.frame,
+      carrierTime: x.time,
+      passengerTime: y.time,
+    });
+  }
+  return ticks / 25;
+}
+
+// The lift and descent are synchronized. For the over-the-shoulder carry
+// the passenger has a single pose throughout the carrier's stride.
 export function timeline(stages) {
   const keys = [];
   let duration = 0;
   for (const stage of stages) {
+    if (stage.independent) {
+      duration += loops(keys, stage, duration);
+      continue;
+    }
     const { carrier: a, passenger: b } = stage;
     if (
       b.length !== 2 &&
@@ -36,15 +93,20 @@ export function sample(sequence, time) {
   return {
     key,
     index,
-    carrierTime: carrier[key.carrier] + offset,
+    carrierTime:
+      carrier.length === 2
+        ? 0
+        : (key.carrierTime ?? carrier[key.carrier]) + offset,
     passengerTime:
-      passenger.length === 2 ? 0 : passenger[key.passenger] + offset,
+      passenger.length === 2
+        ? 0
+        : (key.passengerTime ?? passenger[key.passenger]) + offset,
   };
 }
 
-export function directions(yaw) {
+export function directions(yaw, turn = 4) {
   const first = (8 - Math.round(yaw / 22.5)) & 15;
-  return [first, (first - 4) & 15];
+  return [first, (first - turn) & 15];
 }
 
 // Simulate the two sprite layers. A shadow never covers either character.

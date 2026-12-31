@@ -619,6 +619,21 @@ pose 4 onward. The export tests check contacts at every key and midpoint.
 Compare the actors together as well as separately. The passenger sprites
 have cutouts where the other actor's hands or head show through.
 
+Build an offline comparison with the same dependencies as the carrying
+viewer. Put it beside the scale gallery, then refresh the gallery index.
+
+```sh
+python "$tools/../carry_viewer.py" "$CAST_DATA" "$SHOULDER_CLIMB" tools ../shoulders --shoulders
+```
+
+Open `../shoulders/index.html`. The two sprite panes step through the
+original frames while the 3D view plays the interpolated motion. By
+default Robin draws last. Turn on the depth test to inspect how the two
+surfaces overlap. The Walk chapter spans the full 700-tick cycle. Open
+`?phase=walk&pose=61&facing=11` to jump to the 61st pose at facing 11.
+The other phase names are `climb-up`, `balance` and `climb-down`. Pose
+numbers start at 1 within each chapter.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

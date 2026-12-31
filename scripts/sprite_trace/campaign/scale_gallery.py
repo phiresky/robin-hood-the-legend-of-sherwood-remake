@@ -142,6 +142,7 @@ def index(root):
     links = []
     for path, title in (
         ("../robin/index.html", "Robin animations"),
+        ("../shoulders/index.html", "Shoulder climb"),
         ("../carry/index.html", "Carrying Robin"),
         ("uniforms.png", "Uniforms"),
         ("../comparison.html", "Earlier versions"),

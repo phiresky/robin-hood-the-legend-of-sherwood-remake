@@ -18,6 +18,20 @@ import {
 } from "./paired.mjs";
 
 const $ = (id) => document.getElementById(id);
+const turn = SHOULDERS ? 8 : 4;
+const center = SHOULDERS ? 61 : 34;
+const initialYaw = SHOULDERS ? 67.5 : 22.5;
+if (SHOULDERS) {
+  document.title = "Shoulder climb · Robin and Little John";
+  document.querySelector("h1").textContent = "Robin on John’s shoulders";
+  document.querySelector("header p").textContent =
+    "John’s 28-tick walk and Robin’s 50-tick balance repeat together after 700 ticks.";
+  $("who").replaceChildren(new Option("Little John", "LittleJohn"));
+  $("who").closest("label").style.display = "none";
+  $("speed").value = "1";
+  $("zoom").value = "1";
+  $("depth").checked = false;
+}
 const view = $("view");
 const scene = new T.Scene();
 const camera = new T.OrthographicCamera(-60, 60, 60, -60, 1, 800);
@@ -37,7 +51,7 @@ sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, {
   left: -105,
   right: 105,
-  top: 118,
+  top: SHOULDERS ? 154 : 118,
   bottom: -78,
   near: 1,
   far: 430,
@@ -165,12 +179,13 @@ function display(id, pixels) {
   // different nearest pixel after the browser switches its rendering backend.
   const canvas = $(id);
   const z = +$("zoom").value;
-  const w = 2 * Math.round(72 / z);
-  const h = 2 * Math.round(66 / z);
+  const w = 2 * Math.round((SHOULDERS ? 84 : 72) / z);
+  const h = 2 * Math.round((SHOULDERS ? 77 : 66) / z);
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   const dest = canvas.getContext("2d", { willReadFrequently: true });
-  dest.putImageData(new ImageData(pixels, 256, 256), w / 2 - 128, h / 2 - 100);
+  const base = h / 2 + (SHOULDERS ? 44 : 28);
+  dest.putImageData(new ImageData(pixels, 256, 256), w / 2 - 128, base - 128);
 }
 let currentPixels;
 function refresh() {
@@ -192,7 +207,7 @@ let carrier,
   sequence,
   lastKey,
   request = 0;
-let yaw = 22.5,
+let yaw = initialYaw,
   pitch = 13,
   zoom = 1,
   playing = false,
@@ -203,11 +218,20 @@ function renderPair() {
   const s = sample(sequence, time);
   const { key, index } = s;
   const { a, b, label } = key.stage;
-  const [d, p] = directions(yaw);
-  const marker = [$("who").value, a, key.carrier, d].join(":");
+  const [d, p] = directions(yaw, turn);
+  const marker =
+    [$("who").value, a, key.carrier, d].join(":") +
+    (key.stage.independent ? ":" + key.passenger : "");
   $("frame").textContent = index + 1 + " / " + sequence.keys.length;
-  $("phase").textContent =
-    label + " · " + (key.carrier + 1) + " / " + (key.stage.carrier.length - 1);
+  const frameCount = (i, times) => i + 1 + " / " + (times.length - 1);
+  const lead = frameCount(key.carrier, key.stage.carrier);
+  $("phase").textContent = key.stage.independent
+    ? label +
+      " · John " +
+      lead +
+      " · Robin " +
+      frameCount(key.passenger, key.stage.passenger)
+    : label + " · " + lead;
   $("facing").value = d;
   $("time").value = time / sequence.duration;
   if (marker !== lastKey) {
@@ -233,21 +257,21 @@ function renderPair() {
   passenger.world(
     b,
     snap ? key.stage.passenger[key.passenger] : s.passengerTime,
-    Math.PI / 2,
+    (turn * Math.PI) / 8,
   );
   const w = view.clientWidth,
     h = view.clientHeight;
-  const sY = (54 * Math.max(1, h / w)) / zoom,
+  const sY = ((SHOULDERS ? 74 : 54) * Math.max(1, h / w)) / zoom,
     sX = (sY * w) / h;
   Object.assign(camera, { top: sY, bottom: -sY, left: -sX, right: sX });
   const u = (yaw * Math.PI) / 180,
     v = (pitch * Math.PI) / 180;
   camera.position.set(
     -Math.sin(u) * Math.cos(v) * 300,
-    34 + Math.sin(v) * 300,
+    center + Math.sin(v) * 300,
     Math.cos(u) * Math.cos(v) * 300,
   );
-  camera.lookAt(0, 34, 0);
+  camera.lookAt(0, center, 0);
   camera.updateProjectionMatrix();
   renderer.render(scene, camera);
 }
@@ -320,10 +344,11 @@ async function change() {
       steps.map((x) => x[1]),
     );
     carrier.root.visible = true;
-    stages = steps.map(([label, a, b]) => ({
+    stages = steps.map(([label, a, b, independent = false]) => ({
       label,
       a,
       b,
+      independent,
       carrier: carrier.clips[a].times,
       passenger: passenger.clips[b].times,
     }));
@@ -335,8 +360,17 @@ async function change() {
         return btn;
       }),
     );
-    select(0);
-    time = sequence.keys[stages[0].carrier.length - 2].start;
+    const phase = query.get("phase");
+    const chapter =
+      stages.findIndex(
+        (s) => s.label.toLowerCase().replaceAll(" ", "-") === phase,
+      ) + 1;
+    select(chapter);
+    const pose = Number(query.get("pose"));
+    if (Number.isInteger(pose) && pose >= 1 && pose <= sequence.keys.length)
+      time = sequence.keys[pose - 1].start;
+    else if (!SHOULDERS && !chapter)
+      time = sequence.keys[stages[0].carrier.length - 2].start;
     $("status").textContent = "";
   } catch (e) {
     report(e);
@@ -362,7 +396,7 @@ $("time").oninput = () => {
   );
 };
 $("home").onclick = () => {
-  yaw = 22.5;
+  yaw = initialYaw;
   pitch = 13;
   zoom = 1;
   schedule();

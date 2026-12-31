@@ -39,6 +39,49 @@ test("orbit preserves the quarter turn when crossing direction zero", () => {
   assert.deepEqual(directions(-360), [8, 4]);
 });
 
+test("the two shoulder loops meet again after 700 ticks", () => {
+  const seconds = (x) => Math.fround(x / 25);
+  const carrier = Array.from({ length: 29 }, (_, i) => seconds(i));
+  const passenger = [0, 7, 13, 19, 25, 32, 38, 44, 50].map(seconds);
+  const walk = { independent: true, carrier, passenger };
+  const seq = timeline([walk]);
+  assert.equal(seq.duration, 28);
+  assert.equal(seq.keys.length, 700);
+  const pairs = new Set();
+  for (const [t, key] of seq.keys.entries()) {
+    assert.equal(key.start, t / 25);
+    assert.equal(key.carrier, t % 28);
+    const b = (t % 50) / 25;
+    const s = sample(seq, key.start + 0.01);
+    assert.ok(Math.abs(s.carrierTime - ((t % 28) / 25 + 0.01)) < 1e-6);
+    assert.ok(Math.abs(s.passengerTime - (b + 0.01)) < 1e-6);
+    assert.equal(
+      key.passenger,
+      passenger.findLastIndex((x) => x <= b + 1e-6),
+    );
+    pairs.add(key.carrier + "/" + key.passenger);
+  }
+  assert.equal(pairs.size, 28 * 8);
+  for (let d = 0; d < 16; ++d)
+    assert.deepEqual(directions((8 - d) * 22.5, 8), [d, (d + 8) & 15]);
+});
+
+test("a stationary carrier lets the rider advance and restarts at walk onset", () => {
+  const passenger = [0, 0.28, 0.52, 0.76, 1, 1.28, 1.52, 1.76, 2];
+  const hold = { independent: true, carrier: [0, 0.08], passenger };
+  const walk = { ...hold, carrier: [0, 0.04, 0.08, 0.12] };
+  const seq = timeline([hold, walk]);
+  assert.equal(seq.keys[8].start, 2);
+  const idle = sample(seq, 1.53);
+  assert.equal(idle.carrierTime, 0);
+  assert.equal(idle.key.passenger, 6);
+  assert.equal(idle.passengerTime, 1.53);
+  const first = sample(seq, 2);
+  assert.equal(first.key.stage, walk);
+  assert.equal(first.passengerTime, 0);
+  assert.throws(() => timeline([{ ...hold, carrier: [0, 0.005] }]), /25 Hz/);
+});
+
 test("the reference palette distinguishes shadows, transparency and clothing", () => {
   const pixels = new Uint8ClampedArray([
     0, 251, 0, 255, 0, 0, 255, 255, 0, 0, 240, 255, 0, 0, 255, 0, 0, 251, 16,
