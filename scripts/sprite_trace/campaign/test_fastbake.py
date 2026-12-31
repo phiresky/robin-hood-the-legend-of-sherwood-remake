@@ -35,6 +35,18 @@ def triangle():
 
 
 class BakeTests(unittest.TestCase):
+    def test_tall_pose_does_not_move_the_next_sampling_grid(self):
+        actor = Fast("RobinHood", 24, 1, model=triangle())
+        grid = actor.side
+        normal = np.eye(4, dtype="f")
+        before = list(actor.render(normal))
+        raised = normal.copy()
+        raised[1, 3] = 12
+        poses = list(actor.render(raised))
+        self.assertTrue(all(y < -grid // 2 for _, _, _, _, y in poses))
+        self.assertEqual(actor.side, grid)
+        self.assertEqual(list(actor.render(normal)), before)
+
     def test_detached_pose_keeps_body_and_partial_contour(self):
         model = triangle()
         model.nodes.append(SimpleNamespace(mesh=None, extras={"spriteFloor": True}))

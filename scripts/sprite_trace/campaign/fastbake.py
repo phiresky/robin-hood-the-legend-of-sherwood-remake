@@ -287,6 +287,10 @@ class Fast:
                     int(len(fit) == 14),
                     None if edge is None else (ct.c_float * 2)(*edge),
                 )
+        # A different canvas center can round a sample across a triangle edge.
+        # Keep the larger buffer local to the pose that needs it so a tall
+        # carry or ladder frame cannot change later renders.
+        side, out = self.side, self.out
         while bake(
             len(self.v),
             len(self.faces),
@@ -298,24 +302,25 @@ class Fast:
             self.img,
             *self.dims,
             self.zoom,
-            self.side * 2,
+            side * 2,
             self.threads,
-            self.out.ctypes.data,
+            out.ctypes.data,
             self.boxes.ctypes.data,
             *options,
         ):
-            if self.side >= 1024:
+            if side >= 1024:
                 raise ValueError("geometry out of bounds")
-            self.alloc(self.side + 64)
+            side += 64
+            out = np.empty((16, side, side, 3), "u1")
         for d, (l, t, r, b) in enumerate(self.boxes.tolist()):
             if r <= l or b <= t:
                 raise ValueError("empty pose")
             yield (
-                self.out[d, t:b, l:r].tobytes(),
+                out[d, t:b, l:r].tobytes(),
                 r - l,
                 b - t,
-                l - self.side // 2,
-                t - self.side // 2,
+                l - side // 2,
+                t - side // 2,
             )
 
 
