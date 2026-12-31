@@ -2,6 +2,8 @@
 //! the normal loader, and the single-threaded fetch path.
 
 use std::sync::Arc;
+use wasm_bindgen::JsCast as _;
+use wasm_bindgen_futures::JsFuture;
 
 use anyhow::{Result, anyhow};
 use robin_assets::shipping_datadir::ShippingDatadir;
@@ -9,6 +11,57 @@ use robin_assets::shipping_datadir::ShippingDatadir;
 use super::{
     early_download_keys, early_download_prefix, remove_early_owner, required_dependencies,
 };
+
+pub(super) fn transport_error(
+    url: &str,
+    stage: &str,
+    error: wasm_bindgen::JsValue,
+) -> anyhow::Error {
+    let message = format!("fetch {url}: {stage}: {error:?}");
+    if error.is_instance_of::<js_sys::TypeError>() {
+        super::InterruptedDownload(message).into()
+    } else {
+        anyhow::Error::msg(message)
+    }
+}
+
+pub(super) async fn response(
+    url: &str,
+    signal: Option<&web_sys::AbortSignal>,
+) -> Result<web_sys::Response> {
+    let window = web_sys::window().ok_or_else(|| anyhow!("browser window is unavailable"))?;
+    let request = web_sys::RequestInit::new();
+    if let Some(signal) = signal {
+        // A replay can be abandoned during the retry delay.
+        anyhow::ensure!(!signal.aborted(), "fetch {url}: aborted");
+        request.set_signal(Some(signal));
+    }
+    let response = JsFuture::from(window.fetch_with_str_and_init(url, &request))
+        .await
+        .map_err(|error| transport_error(url, "request", error))?
+        .dyn_into::<web_sys::Response>()
+        .map_err(|_| anyhow!("fetch {url}: result is not a Response"))?;
+    anyhow::ensure!(response.ok(), "fetch {url}: HTTP {}", response.status());
+    Ok(response)
+}
+
+pub(super) async fn read_buffer(url: &str, response: &web_sys::Response) -> Result<Vec<u8>> {
+    let buffer = response
+        .array_buffer()
+        .map_err(|error| anyhow!("fetch {url}: arrayBuffer: {error:?}"))?;
+    let buffer = JsFuture::from(buffer)
+        .await
+        .map_err(|error| transport_error(url, "read body", error))?;
+    Ok(js_sys::Uint8Array::new(&buffer).to_vec())
+}
+
+async fn download(url: &str, signal: Option<&web_sys::AbortSignal>) -> Result<Vec<u8>> {
+    super::retry_download(url, async || {
+        let response = response(url, signal).await?;
+        read_buffer(url, &response).await
+    })
+    .await
+}
 
 type EarlyDownload = futures::future::Shared<
     futures::future::LocalBoxFuture<'static, std::result::Result<Arc<Vec<u8>>, String>>,
@@ -78,27 +131,10 @@ pub(crate) fn start_early_downloads(
         let url = format!("{base}/{file}");
         let signal = owner.abort.signal();
         let pending = async move {
-            use wasm_bindgen::JsCast as _;
-            use wasm_bindgen_futures::JsFuture;
-            let request = web_sys::RequestInit::new();
-            request.set_signal(Some(&signal));
-            let window =
-                web_sys::window().ok_or_else(|| "browser window is unavailable".to_string())?;
-            let response = JsFuture::from(window.fetch_with_str_and_init(&url, &request))
+            download(&url, Some(&signal))
                 .await
-                .map_err(|error| format!("early fetch {url}: {error:?}"))?
-                .dyn_into::<web_sys::Response>()
-                .map_err(|_| format!("early fetch {url}: not a Response"))?;
-            if !response.ok() {
-                return Err(format!("early fetch {url}: HTTP {}", response.status()));
-            }
-            let buffer = response
-                .array_buffer()
-                .map_err(|error| format!("early fetch {url}: arrayBuffer: {error:?}"))?;
-            let buffer = JsFuture::from(buffer)
-                .await
-                .map_err(|error| format!("early fetch {url}: body: {error:?}"))?;
-            Ok(Arc::new(js_sys::Uint8Array::new(&buffer).to_vec()))
+                .map(Arc::new)
+                .map_err(|error| format!("early {error}"))
         }
         .boxed_local()
         .shared();
@@ -135,8 +171,6 @@ pub(super) async fn fetch(
     relative: &str,
 ) -> Result<super::CompressedPayload> {
     use super::{CompressedPayload, canonical_relative_file_key};
-    use wasm_bindgen::JsCast as _;
-    use wasm_bindgen_futures::JsFuture;
 
     let key = canonical_relative_file_key(relative)?;
     if let Some(bytes) = datadir.preloaded_file(&key) {
@@ -151,22 +185,23 @@ pub(super) async fn fetch(
         .remote_base_url()
         .ok_or_else(|| anyhow!("browser shipping manifest has no remote base URL"))?;
     let url = format!("{base}/{}", relative.trim_start_matches('/'));
-    let window = web_sys::window().ok_or_else(|| anyhow!("browser window is unavailable"))?;
-    let response = JsFuture::from(window.fetch_with_str(&url))
-        .await
-        .map_err(|error| anyhow!("fetch {url}: {error:?}"))?
-        .dyn_into::<web_sys::Response>()
-        .map_err(|_| anyhow!("fetch {url}: result is not a Response"))?;
-    if !response.ok() {
-        return Err(anyhow!("fetch {url}: HTTP {}", response.status()));
-    }
-    let buffer = response
-        .array_buffer()
-        .map_err(|error| anyhow!("fetch {url}: arrayBuffer: {error:?}"))?;
-    let buffer = JsFuture::from(buffer)
-        .await
-        .map_err(|error| anyhow!("fetch {url}: read body: {error:?}"))?;
-    Ok(CompressedPayload::Owned(
-        js_sys::Uint8Array::new(&buffer).to_vec(),
-    ))
+    Ok(CompressedPayload::Owned(download(&url, None).await?))
+}
+
+#[cfg(test)]
+#[wasm_bindgen_test::wasm_bindgen_test]
+async fn retry_only_network_rejections_and_honor_replay_cancellation() {
+    let url = "data:application/octet-stream,mission";
+    let controller = web_sys::AbortController::new().unwrap();
+    let signal = controller.signal();
+    controller.abort();
+    let error = download(url, Some(&signal)).await.unwrap_err();
+    assert!(error.to_string().contains("aborted"));
+    assert!(!error.is::<super::InterruptedDownload>());
+
+    let interrupted = js_sys::TypeError::new("Failed to fetch");
+    let error = transport_error(url, "request", interrupted.into());
+    assert!(error.is::<super::InterruptedDownload>());
+    let other = js_sys::Error::new("Failed to fetch");
+    assert!(!transport_error(url, "request", other.into()).is::<super::InterruptedDownload>());
 }

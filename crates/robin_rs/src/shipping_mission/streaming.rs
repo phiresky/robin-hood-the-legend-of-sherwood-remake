@@ -884,8 +884,6 @@ async fn fetch_counted(
     progress: &FetchByteProgress,
 ) -> Result<CompressedPayload> {
     use std::sync::atomic::Ordering;
-    use wasm_bindgen::JsCast as _;
-    use wasm_bindgen_futures::JsFuture;
 
     let key = canonical_relative_file_key(relative)?;
     if let Some(bytes) = datadir.preloaded_file(&key) {
@@ -906,35 +904,46 @@ async fn fetch_counted(
         .remote_base_url()
         .ok_or_else(|| anyhow!("browser shipping manifest has no remote base URL"))?;
     let url = format!("{base}/{}", relative.trim_start_matches('/'));
-    let window = web_sys::window().ok_or_else(|| anyhow!("browser window is unavailable"))?;
-    let response = JsFuture::from(window.fetch_with_str(&url))
-        .await
-        .map_err(|error| anyhow!("fetch {url}: {error:?}"))?
-        .dyn_into::<web_sys::Response>()
-        .map_err(|_| anyhow!("fetch {url}: result is not a Response"))?;
-    if !response.ok() {
-        return Err(anyhow!("fetch {url}: HTTP {}", response.status()));
-    }
+    super::retry_download(&url, async || fetch_part(&url, progress).await).await
+}
+
+async fn fetch_part(url: &str, progress: &FetchByteProgress) -> Result<CompressedPayload> {
+    use std::sync::atomic::Ordering;
+    use wasm_bindgen::JsCast as _;
+    use wasm_bindgen_futures::JsFuture;
+
+    let response = super::browser::response(url, None).await?;
+    let stream = response.body();
     let claimed: Option<u64> = response
         .headers()
         .get("content-length")
         .ok()
         .flatten()
-        .and_then(|value| value.parse().ok());
+        .and_then(|value| value.parse().ok())
+        .filter(|_| stream.is_some());
     if let Some(claimed) = claimed {
         progress.add_known(claimed);
     }
     let mut bytes: Vec<u8> = Vec::with_capacity(claimed.unwrap_or(0) as usize);
-    match response.body() {
+    match stream {
         Some(stream) => {
             let reader: web_sys::ReadableStreamDefaultReader = stream
                 .get_reader()
                 .dyn_into()
                 .map_err(|_| anyhow!("fetch {url}: body reader is not a default reader"))?;
             loop {
-                let result = JsFuture::from(reader.read())
-                    .await
-                    .map_err(|error| anyhow!("fetch {url}: read body: {error:?}"))?;
+                let result = JsFuture::from(reader.read()).await.map_err(|error| {
+                    // A fresh GET starts at byte zero. Undo the interrupted
+                    // attempt's contribution before another response arrives.
+                    progress
+                        .received
+                        .fetch_sub(bytes.len() as u64, Ordering::Relaxed);
+                    if let Some(claimed) = claimed {
+                        progress.known_files.fetch_sub(1, Ordering::Relaxed);
+                        progress.known_total.fetch_sub(claimed, Ordering::Relaxed);
+                    }
+                    super::browser::transport_error(url, "read body", error)
+                })?;
                 let done = js_sys::Reflect::get(&result, &"done".into())
                     .map_err(|error| anyhow!("fetch {url}: read result: {error:?}"))?
                     .as_bool()
@@ -955,13 +964,7 @@ async fn fetch_counted(
         }
         None => {
             // No streamable body (unusual); fall back to one opaque read.
-            let buffer = response
-                .array_buffer()
-                .map_err(|error| anyhow!("fetch {url}: arrayBuffer: {error:?}"))?;
-            let buffer = JsFuture::from(buffer)
-                .await
-                .map_err(|error| anyhow!("fetch {url}: read body: {error:?}"))?;
-            bytes = js_sys::Uint8Array::new(&buffer).to_vec();
+            bytes = super::browser::read_buffer(url, &response).await?;
             progress
                 .received
                 .fetch_add(bytes.len() as u64, Ordering::Relaxed);

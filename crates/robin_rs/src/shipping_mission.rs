@@ -49,6 +49,27 @@ impl std::ops::Deref for CompressedPayload {
 
 const MISSION_FETCH_CONCURRENCY: usize = 8;
 
+// Fetch rejects both dropped GETs and interrupted body reads with TypeError.
+// Tag only errors from those promises, so aborts, bad responses and decoding
+// never start another transfer.
+#[cfg(any(target_arch = "wasm32", test))]
+#[derive(Debug, thiserror::Error, serde::Serialize, serde::Deserialize)]
+#[error("{0}")]
+struct InterruptedDownload(String);
+
+#[cfg(any(target_arch = "wasm32", test))]
+async fn retry_download<T>(url: &str, mut download: impl AsyncFnMut() -> Result<T>) -> Result<T> {
+    match download().await {
+        Err(error) if error.is::<InterruptedDownload>() => {
+            tracing::warn!(url, %error, "retrying interrupted mission download");
+            #[cfg(all(target_arch = "wasm32", not(test)))]
+            gloo_timers::future::TimeoutFuture::new(300).await;
+            download().await
+        }
+        result => result,
+    }
+}
+
 /// Keep the speculative prefix identical to the normal authoritative order.
 #[cfg(any(target_arch = "wasm32", test))]
 fn early_download_prefix(mut files: Vec<String>) -> Vec<String> {
@@ -575,6 +596,44 @@ mod tests {
         ShippingDatadir, ShippingMission, ShippingMissionRef, encode_mission_native,
         zstd_max_compress,
     };
+
+    #[test]
+    fn interrupted_mission_download_restarts_once_and_returns_only_complete_bytes() {
+        let mut calls = 0;
+        let bytes = futures::executor::block_on(super::retry_download("rhs/duck", async || {
+            calls += 1;
+            if calls == 1 {
+                return Err(super::InterruptedDownload("body interrupted".into()).into());
+            }
+            Ok(vec![3, 5, 7])
+        }))
+        .unwrap();
+        assert_eq!(calls, 2);
+        assert_eq!(bytes, [3, 5, 7]);
+    }
+
+    #[test]
+    fn mission_download_preserves_final_failure_and_skips_permanent_errors() {
+        for transient in [true, false] {
+            let mut calls = 0;
+            let error = futures::executor::block_on(super::retry_download::<()>(
+                "rhs/moneybag",
+                async || {
+                    calls += 1;
+                    if transient {
+                        return Err(super::InterruptedDownload(format!("fetch {calls}")).into());
+                    }
+                    Err(anyhow::anyhow!("HTTP 404"))
+                },
+            ))
+            .unwrap_err();
+            assert_eq!(calls, if transient { 2 } else { 1 });
+            assert_eq!(
+                error.to_string(),
+                if transient { "fetch 2" } else { "HTTP 404" }
+            );
+        }
+    }
 
     fn compressed_empty_payload() -> Vec<u8> {
         zstd_max_compress(&encode_mission_native(&ShippingMission::default())).unwrap()
