@@ -568,7 +568,7 @@ Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.
 
-#### Fit the shoulder balance and walk
+#### Fit the shoulder lift, balance, walk and descent
 
 Start with the articulated Robin preview and Little John's smooth bank.
 Both inputs should still have their character filenames. Keep the output
@@ -579,6 +579,11 @@ export SHOULDER_LOOPS=../shoulder-loops
 python "$tools/shoulder_support.py" "$FOREST_HARNESS" "$SHOULDER_LOOPS/RobinHood.glb"
 python "$tools/shoulder_support.py" "$JOHN_PALETTE" "$SHOULDER_LOOPS/LittleJohn.glb"
 python -m unittest test_shoulder_support
+
+export SHOULDER_CLIMB=../shoulder-climb
+python "$tools/shoulder_climb.py" "$SHOULDER_LOOPS/RobinHood.glb" "$SHOULDER_CLIMB/RobinHood.glb"
+python "$tools/shoulder_climb.py" "$SHOULDER_LOOPS/LittleJohn.glb" "$SHOULDER_CLIMB/LittleJohn.glb"
+python -m unittest test_shoulder_climb
 ```
 
 Little John and Robin share the same world position. Rotate Robin eight
@@ -593,6 +598,26 @@ at each balance pose. Each line contains its center and unit direction.
 The walking pass keeps the cape and hands in place while the boots roll
 from heel to toe. The tests add two pixels of forward travel per tick,
 then measure planted foot slip and check contact between keyframes.
+
+The lift and descent each last 20 ticks. The six pose starts on the way up
+are ticks 0, 5, 9, 12, 15 and 18. The descent reverses the poses on its own
+clock and repeats the final pose. Keep both actors on the same timeline
+during these two clips. The last lift pose comes directly from the first
+balance pose on each character.
+
+In `shoulder_climb.json`, the climber has five authored poses before the
+join. The carrier holds the first of his two authored poses for four frames.
+The step rows contain the ankle position in game pixels, sole yaw, pitch
+and roll, then knee direction in degrees. The palm controls define the
+local hand axes, elbow swivel in degrees and the share of axial rotation
+assigned to the forearm. Gear rows start with a fractional pose index
+followed by staff and quiver offsets in the same units as the bow harness.
+
+Inspect the open hands on the cape in poses 1 through 3, the right boot on
+John's cupped hands in poses 2 and 3, and both soles on his shoulders from
+pose 4 onward. The export tests check contacts at every key and midpoint.
+Compare the actors together as well as separately. The passenger sprites
+have cutouts where the other actor's hands or head show through.
 
 #### Sprite and world placement
 
