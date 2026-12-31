@@ -609,9 +609,13 @@ export JOHN_LOW_PARRY=../john-low-parry/LittleJohn.glb
 python "$tools/john_low_parry.py" "$JOHN_GUARD" "$JOHN_LOW_PARRY"
 python -m unittest test_john_low_parry
 
+export JOHN_DRAW=../john-draw/LittleJohn.glb
+python "$tools/john_draw.py" "$JOHN_LOW_PARRY" "$JOHN_DRAW"
+python -m unittest test_john_draw
+
 export SHOULDER_JUMP=../shoulder-jump
 python "$tools/shoulder_jump.py" "$SHOULDER_CLIMB/RobinHood.glb" "$SHOULDER_JUMP/RobinHood.glb"
-cp "$JOHN_LOW_PARRY" "$SHOULDER_JUMP/LittleJohn.glb"
+cp "$JOHN_DRAW" "$SHOULDER_JUMP/LittleJohn.glb"
 python -m unittest test_shoulder_jump
 ```
 
@@ -738,9 +742,28 @@ frame back in guard.
 The four middle poses in `john_low_parry.json` cover loading the legs,
 takeoff, the tuck and descent. The staff position is relative to the
 hips. Boot rows give ankle XYZ in native pixels, a rotation vector from
-a level sole, knee heading and toe flexion in degrees. The roll tables
-give the same values without knee heading at measured points as each
-heel rises. Check the contacts between keys in the exported GLB.
+a level sole, knee heading and toe flexion in degrees. The roll tables in
+`john_combat.json` give the same values without knee heading at measured
+points as each heel rises. Both the low parry and the draw use these
+contacts. Check the soles between keys in the exported GLB.
+
+John takes the staff from his back in `TransitionRaisingSword`. Compare
+the second pose with the third. The right palm is still open in the
+second and grips the shaft in the third. Keep that hand at 6.24 pixels
+from the staff center through the swing. The left catches the staff as
+John enters `WaitingSword`. All eight poses in `TransitionLoweringSword`
+match the draw in reverse order, with different waits. Preserve the final
+hold in each clip. Compare both flights with the floor at full size and
+the registered poses against the sprites at native resolution.
+
+In `john_draw.json`, positions are in native pixels and rotations are
+rotation vectors in degrees. Each staff row gives the center and unit
+direction. Arm rows start with a phase in twelfths of a mean game tick,
+then give the shoulder, upper arm, forearm and wrist rotations. Curl
+rows give phase, finger closure and thumb opposition relative to guard.
+The upright staff has interchangeable ends. The draw uses the opposite
+end labels at rest to keep the near hand on the same piece of wood
+through the swing. Recheck that symmetry if the mesh or tint changes.
 
 The two assisted jumps start on the first balance pose. John starts to release
 Robin on the same tick and takes eight ticks to return to standing.

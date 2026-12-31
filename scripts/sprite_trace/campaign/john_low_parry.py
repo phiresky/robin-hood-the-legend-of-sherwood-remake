@@ -9,7 +9,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.interpolate import CubicHermiteSpline, CubicSpline, PchipInterpolator
 from scipy.spatial.transform import Rotation
 
 import john_combat as combat
@@ -111,20 +110,12 @@ def controls(route):
         foot = np.tile(boot, (2, 1))
         values = np.insert(foot, 6, stance[ends, 3 + i], axis=1)
         poses = join(values, data[side.lower()], move=True)
-        roll = np.asarray(data["roll"][side], dtype=float)
-        if roll.shape != (9, 7) or not np.isfinite(roll).all():
-            raise ValueError(f"Bad {side} boot support table")
-        legs[side] = poses, roll
+        legs[side] = poses
     return body, anchor, staff, grip, angles, legs
 
 
 def blend(x, y, weight):
-    """Limit overshoot while allowing the joints to carry through a held key."""
-    clipped = PchipInterpolator(x, y).derivative()(x)
-    clipped[[0, -1]] = 0
-    smooth = CubicSpline(x, y, bc_type="clamped").derivative()(x)
-    slopes = weight * smooth + (1 - weight) * clipped
-    return CubicHermiteSpline(x, y, slopes)(SAMPLES)
+    return combat.blend(x, y, weight, SAMPLES)
 
 
 def smooth(values, fixed, weight):
@@ -140,10 +131,10 @@ def smooth(values, fixed, weight):
     return out
 
 
-def foot_path(side, rows, roll):
+def foot_path(side, rows):
     # Pitch controls the whole boot around the ball of the foot. The
     # table stores ankle XYZ, rotation vector and toe bend for that sole.
-    support = CubicSpline(roll[:, 3], roll)
+    support = combat.boot_roll(side)
 
     def contact(angle):
         # Knee heading is interpolated separately across all seven poses.
@@ -200,7 +191,7 @@ def motion(actor, px, first, last):
     feet = {}
     for i, side in enumerate(SIDES):
         combat.lock_hand(actor, tr, world, px, side, hands[:, i])
-        feet[side] = foot_path(side, *legs[side])
+        feet[side] = foot_path(side, legs[side])
     # Moving the pelvis changes the knees, which also contribute mass.
     # Solve again until the body follows the arc with both ankles fixed.
     for _ in range(10):
