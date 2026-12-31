@@ -584,6 +584,10 @@ export SHOULDER_CLIMB=../shoulder-climb
 python "$tools/shoulder_climb.py" "$SHOULDER_LOOPS/RobinHood.glb" "$SHOULDER_CLIMB/RobinHood.glb"
 python "$tools/shoulder_climb.py" "$SHOULDER_LOOPS/LittleJohn.glb" "$SHOULDER_CLIMB/LittleJohn.glb"
 python -m unittest test_shoulder_climb
+
+export SHOULDER_READY=../shoulder-ready/LittleJohn.glb
+python "$tools/shoulder_ready.py" "$SHOULDER_CLIMB/LittleJohn.glb" "$SHOULDER_READY"
+python -m unittest test_shoulder_ready
 ```
 
 Little John and Robin share the same world position. Rotate Robin eight
@@ -618,6 +622,16 @@ John's cupped hands in poses 2 and 3, and both soles on his shoulders from
 pose 4 onward. The export tests check contacts at every key and midpoint.
 Compare the actors together as well as separately. The passenger sprites
 have cutouts where the other actor's hands or head show through.
+
+John can offer his hands, wait for a climber, and stand back up without
+lifting anyone. The first three columns in `shoulder_ready.json` set his
+upright stance and two reaches. A fourth column brings his hands to his
+chest when the passenger jumps off. The remaining poses come directly
+from the boost, including the entire cupped hand pose. Each rotation row
+uses local XYZW quaternions. The upright loop breathes twice in 78 ticks.
+Check the wrists and the planted soles at the joins as well as inside
+each action. The return from helping plays the approach in reverse with
+its own timing. The jump release follows a separate arc.
 
 Build an offline comparison with the same dependencies as the carrying
 viewer. Put it beside the scale gallery, then refresh the gallery index.

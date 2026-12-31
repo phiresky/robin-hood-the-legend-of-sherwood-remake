@@ -9,6 +9,8 @@ import argparse
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial.transform import Rotation
+
 from carryfit import subset
 from guard_restore_hand import LAYOUTS, palm_frame
 from guard_restore_ik import (
@@ -25,7 +27,6 @@ from guard_restore_release import guide, support_samples
 from halberd import prop_scale
 from hand_intersections import HandSurfaces
 from repair_cast import append_track, save
-from scipy.spatial.transform import Rotation
 from stock_playback import world_matrices
 
 
@@ -172,7 +173,7 @@ def write_tracks(actor, doc, data, clip, times, original, refined, tracks):
     """Keep the original shared clock unless a new sample was inserted."""
     if len(refined) == len(times):
         for (name, kind), values in tracks.items():
-            if values is not original[name, kind]:
+            if values is not original.get((name, kind)):
                 append_track(doc, data, clip, (actor.names[name], kind), values)
         return 0
     index = len(doc["accessors"])

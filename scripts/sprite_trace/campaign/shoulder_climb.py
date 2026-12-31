@@ -74,12 +74,8 @@ def pivot(actor, tracks, world, node, parent, change):
     ).as_quat()
 
 
-def brace(actor, tracks, bind, px, u):
-    """Keep both of John's feet fixed and open the cupped hands in order."""
-    world = world_matrices(actor, tracks)
-    open_arms = 5 * arc(u, 3, -0.88) + 7 * arc(u, 4, 0.83)
-    t = np.clip((u - 3) / 0.48, 0, 1)
-    split = 12 * t * (t - 1) * (1.36 - t)
+def plant_carrier(actor, tracks, bind, world, px):
+    """Keep the same footing from the first bend through the release."""
     for side, sign in (("Left", 1), ("Right", -1)):
         yaw = Rotation.from_euler("y", sign, degrees=True).as_matrix()
         leg = Leg(actor, bind, world, px, side)
@@ -89,6 +85,16 @@ def brace(actor, tracks, bind, px, u):
             yaw,
             knee_direction(sign * 4),
         )
+
+
+def brace(actor, tracks, bind, px, u):
+    """Keep both of John's feet fixed and open the cupped hands in order."""
+    world = world_matrices(actor, tracks)
+    plant_carrier(actor, tracks, bind, world, px)
+    open_arms = 5 * arc(u, 3, -0.88) + 7 * arc(u, 4, 0.83)
+    t = np.clip((u - 3) / 0.48, 0, 1)
+    split = 12 * t * (t - 1) * (1.36 - t)
+    for side, sign in (("Left", 1), ("Right", -1)):
         lift = exp(np.outer(np.deg2rad(sign * split), [1, 0, 0]))
         swing = exp(np.outer(np.deg2rad(sign * open_arms), [0, 1, 0]))
         pivot(actor, tracks, world, side + "Arm", side + "Shoulder", lift @ swing)
