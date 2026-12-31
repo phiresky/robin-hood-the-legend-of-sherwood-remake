@@ -130,3 +130,13 @@ class RenderingTests(unittest.TestCase):
         self.assertEqual(choices[2][:2], ["WaitingSword", 2])
         single = views_for({"WaitingUpright": clip}, "Guard A")
         self.assertEqual(single[0][:2], single[2][:2])
+
+    def test_john_shows_the_whistle_cue(self):
+        clip = {"extras": {"frames": [[1]] * 10, "actionDone": 5}}
+        clips = dict.fromkeys(["WaitingSword", "Whistling", "WaitingUpright"], clip)
+        views = views_for(clips, "LittleJohn")
+        self.assertEqual(views[0][:2], ["WaitingUpright", 0])
+        self.assertEqual(views[2][:2], ["Whistling", 5])
+        clip["extras"]["actionDone"] = 10
+        with self.assertRaises(ValueError):
+            views_for(clips, "LittleJohn")

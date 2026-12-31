@@ -8,15 +8,15 @@ import json
 from contextlib import ExitStack
 
 import numpy as np
+from PIL import Image
+from scipy.spatial.transform import Rotation
+from scripts.third_person.actors import VARIANTS, material_index, variant_names
+
 from carryfit import subset
 from cast_export import game_keys
 from guard_restore_playback import read_tracks
-from PIL import Image
 from scale_gallery import safe_name
-from scipy.spatial.transform import Rotation
 from stock_playback import world_matrices
-
-from scripts.third_person.actors import VARIANTS, material_index, variant_names
 
 VERTEX = """#version 330
 in vec3 p;
@@ -78,7 +78,7 @@ def views_for(clips, family):
     elif family == "Crossbowman":
         picks = ["WaitingUpright", "AimingWithBow"]
     elif family == "LittleJohn":
-        picks = ["WaitingSword", "WalkingUpright", "ParryingSword"]
+        picks = ["WaitingUpright", "Whistling", "WaitingSword", "WalkingUpright"]
     elif family in (
         "Guard A",
         "Guard B",
@@ -106,7 +106,13 @@ def views_for(clips, family):
     if not choices:
         raise ValueError(f"No campaign clips on {family}")
     first, second = choices[0], choices[min(1, len(choices) - 1)]
-    k = len(clips[second]["extras"]["frames"]) // 3 if second != first else 0
+    extra = clips[second]["extras"]
+    k = len(extra["frames"]) // 3 if second != first else 0
+    if second == "Whistling" and first != second:
+        # Show both hands at the lips on the sound cue.
+        k = extra["actionDone"]
+        if not 0 <= k < len(extra["frames"]):
+            raise ValueError(f"Invalid whistle cue on {family}")
     return [[first, 0, 22.5], [first, 0, -135], [second, k, -22.5]]
 
 
