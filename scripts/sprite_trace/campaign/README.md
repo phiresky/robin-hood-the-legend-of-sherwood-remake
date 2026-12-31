@@ -1199,6 +1199,38 @@ and `FallingBackUpright`. Tally color errors on shared pixels, keep
 foreground and shadow masks identical and check how much of the
 original contrast remains in creases and along the edges.
 
+#### Hang the sword from Soldier A’s belt
+
+The scabbard swings clear of the legs while walking and running. It
+hangs almost vertically at rest. Apply the belt pass to the shared
+playback GLB after the uniform pass. The 17 fitted actions cover 128
+native poses across idle, looking, turning, travel and transitions.
+The draw, return and alert poses need a separate hand fit.
+
+```sh
+export SHIELD_BELT="../belt/Soldier A.glb"
+python "$tools/shield_scabbard.py" "$SHIELD_SPRITE" "$SHIELD_BELT"
+python "$tools/scabbard_trace.py" "$SHIELD_BELT" > ../belt/tips.csv
+SHIELD_SAMPLES=10 python -m unittest test_shield_scabbard
+```
+
+The trace uses all 16 views at the game's frame anchors. It searches
+near the hip for a thin brown shaft ending in a dark tip. Enlarge
+directions 0, 1, 2, 8, 9 and 15 and review the lowest margins first.
+The margin measures separation from the best competing location over
+2.7 pixels away. Check the toe behind the shield in the remaining
+views. The error column measures 3D distance in native pixel units.
+
+In `shield_scabbard.json`, `targets` are these tip estimates. Each
+`samples` row holds the fitted mouth, the toe and the roll in degrees
+on the stored clock. Keep the 24.012 pixel length fixed, move the
+blade with the case and roll the guard behind the left arm. Smooth
+by elapsed time, especially around the walk loop where the final two
+intervals contain extra keys. The leather hanger follows a patch of
+belt vertices as the upper leg flexes. The tests check contact at both
+ends, clearance from the player’s body and shield, and preservation
+of all unrelated tracks, event times and uniform mappings.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

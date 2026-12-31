@@ -100,6 +100,41 @@ def scabbard(height):
     return mesh.build(height)
 
 
+def hanger(px):
+    """Short leather tab from the two collar studs into the belt."""
+    mesh = _Mesh()
+    a, b = 0.57, 0.126
+    xz = np.array(
+        [
+            [a, b - 0.055],
+            [a - 0.063, b],
+            [-a + 0.063, b],
+            [-a, b - 0.055],
+            [-a, -b + 0.055],
+            [-a + 0.063, -b],
+            [a - 0.063, -b],
+            [a, -b + 0.055],
+        ]
+    )
+    rings = []
+    for y, k in [
+        (-0.055, 0.79),
+        (0.03, 0.93),
+        (0.18, 1),
+        (2.81, 1),
+        (3, 0.93),
+        (3.10, 0.77),
+    ]:
+        rings.append(np.c_[xz[:, 0] * k, np.full(8, y), xz[:, 1]])
+    leather = np.array([0.069, 0.026, 0.012])
+    for p, q in pairwise(rings):
+        for i, light in enumerate((0.58, 1.58, 1.0, 1.4, 0.62, 1.62, 1.0, 1.41)):
+            mesh.face([p[i - 1], q[i - 1], q[i], p[i]], leather * light)
+    mesh.face(rings[0], leather * 0.77)
+    mesh.face(rings[-1][::-1], leather * 0.81)
+    return mesh.build(1 / px)
+
+
 def sword(height, great):
     mesh = _Mesh()
     reach = 0.094 if great else 0.060
