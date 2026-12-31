@@ -31,11 +31,11 @@ def checked(data, shape):
     return values
 
 
-def swing(data, ticks, staff, angles):
+def swing(data, ticks, staff, angles, movement=MOVEMENT):
     """Adjust the arc between native poses, preserving every measured key."""
     time, pole, left, right = zip(*data, strict=True)
     time = checked(time, (len(time),))
-    if time[0] != 0 or time[-1] != MOVEMENT[-1] or np.any(np.diff(time) <= 0):
+    if time[0] != 0 or time[-1] != movement[-1] or np.any(np.diff(time) <= 0):
         raise ValueError("The swing controls must span the moving interval")
 
     def offset(values, width):
@@ -45,7 +45,7 @@ def swing(data, ticks, staff, angles):
         # Solving both hands can leave sub-hundredth-degree corrections
         # at the native arm knots. The measured shaft stays fixed.
         tolerance = 1e-5 if width == 6 else 0.01
-        if np.max(np.abs(spline(MOVEMENT))) > tolerance:
+        if np.max(np.abs(spline(movement))) > tolerance:
             raise ValueError("The swing changes a measured pose")
         return spline(ticks)
 
@@ -56,23 +56,23 @@ def swing(data, ticks, staff, angles):
             angles[side + part] += delta[:, j * 3 : j * 3 + 3]
 
 
-def channel(values, order, ticks, *size):
+def channel(values, order, ticks, *size, movement=MOVEMENT):
     rows = checked(values, (max(order) + 1, *size))
-    sample = blend(MOVEMENT, rows[order], 0.116, ticks)
+    sample = blend(movement, rows[order], 0.116, ticks)
     # Evaluating the last cubic at its right edge can turn a flat heel
     # into a small negative angle outside the sole calibration.
-    sample[ticks == MOVEMENT[-1]] = rows[order[-1]]
+    sample[ticks == movement[-1]] = rows[order[-1]]
     return sample
 
 
-def curves(data, order, ticks):
+def curves(data, order, ticks, movement=MOVEMENT):
     def curve(values, *size):
-        return channel(values, order, ticks, *size)
+        return channel(values, order, ticks, *size, movement=movement)
 
     angles = {name: curve(data["joints"][name], 3) for name in ("Hips", *JOINTS)}
     staff = curve(data["staff"], 6)
     if "swing" in data:
-        swing(data["swing"], ticks, staff, angles)
+        swing(data["swing"], ticks, staff, angles, movement)
     return (
         curve(data["origin"], 3),
         curve(data["hips"], 3),
@@ -111,16 +111,18 @@ def upper(actor, first, px, origin, hips, staff, angles):
     return tr
 
 
-def sling(first, tr, px, data, ticks):
+def sling(first, tr, px, data, ticks, movement=MOVEMENT, order=(0, 1, 2, 3, 3, 4, 0)):
     """Swing the rigid case about the midpoint of the two strap studs.
 
     The belt ends of the studs are already bound to the torso. Offset
     the other ends in spine space as the leading hip turns past the case.
     """
     pivot = checked(data["pivot"], (3,))
-    motion = checked(data["motion"], (MOVEMENT[-1] + 1, 6))
-    if np.any(motion[[0, -1]]) or np.any(motion[7] != motion[10]):
-        raise ValueError("The sling must return to guard and repeat the contact pose")
+    motion = checked(data["motion"], (movement[-1] + 1, 6))
+    poses = {0: np.zeros(6)}
+    for time, pose in zip(movement, order, strict=True):
+        if np.any(poses.setdefault(pose, motion[time]) != motion[time]):
+            raise ValueError("The sling must match the guard and each repeated pose")
     values = CubicSpline(np.arange(len(motion)), motion, bc_type="clamped")(ticks)
     turn = Rotation.from_rotvec(values[:, 3:], degrees=True)
     key = "Quiver mount", "translation"
@@ -266,29 +268,35 @@ class Stance:
                 tr[name, "translation"] += delta * (100 if name == "Hips" else 1)
         raise ValueError("Cannot balance the staff action with both boots planted")
 
-    def motion(self, data, order, ticks, *, phase=None, settle=False):
+    def motion(
+        self, data, order, ticks, *, phase=None, settle=False, movement=MOVEMENT
+    ):
         """Keep the bow on the torso and the body over its planted boots."""
         if phase is None:
             phase = ticks
         actor, first, px = self.actor, self.first, self.px
-        origin, hip, staff, angles, knees, pitch = curves(data, order, phase)
+        origin, hip, staff, angles, knees, pitch = curves(data, order, phase, movement)
         tr = upper(actor, first, px, origin, hip, staff, angles)
         if "mount" in data:
-            sling(first, tr, px, data["mount"], ticks)
-        grip = channel(data["grip"], order, phase, 2)
+            sling(first, tr, px, data["mount"], ticks, movement, order)
+        grip = channel(data["grip"], order, phase, 2, movement=movement)
         lock(actor, self.guard, tr, px, grip)
         # Ordinary blocks carry the bow with the torso. Deeper turns
         # can require a separate cord path between the measured poses.
         if len(data["bow"]) == max(order) + 1:
-            bow = channel(data["bow"], order, phase, 9)
+            bow = channel(data["bow"], order, phase, 9, movement=movement)
         else:
+            samples = 4 * movement[-1] + 1
             bow = CubicSpline(
-                np.arange(57) / 4, checked(data["bow"], (57, 9)), bc_type="clamped"
+                np.arange(samples) / 4,
+                checked(data["bow"], (samples, 9)),
+                bc_type="clamped",
             )(ticks)
         spine = world_matrices(actor, tr)[:, actor.names["Spine"]]
         attach(tr, spine, px, first["Bow", "scale"][0], bow)
+        duration = movement[-1] + 1
         route = CubicSpline(
-            np.arange(15), checked(data["mass"], (15, 3)), bc_type="clamped"
+            np.arange(duration), checked(data["mass"], (duration, 3)), bc_type="clamped"
         )(ticks)
         self.balance(tr, knees, pitch, route, settle=settle)
         return tr

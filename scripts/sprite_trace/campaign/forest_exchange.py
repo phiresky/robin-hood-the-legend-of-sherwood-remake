@@ -54,14 +54,14 @@ def sequence(name):
     return [0, 1, 2, 3, 3, fifth, 0]
 
 
-def join(stance, tr, ticks):
+def join(stance, tr, ticks, width=TICKS[1]):
     """Carry the guard's distribution of thigh and shin twist into the turn.
 
     The knee solver and the guard agree on the joint positions. Their roll
     about each leg segment differs. Cancel each correction at the next
     joint so the ankle keeps its orientation throughout the transition.
     """
-    t = np.minimum(ticks, ticks[-1] - ticks) / TICKS[1]
+    t = np.minimum(ticks, ticks[-1] - ticks) / width
     u = np.clip(t, 0, 1)
     strength = 1 - u**2 * (3 - 2 * u)
     first = world_matrices(stance.actor, {key: v[:1] for key, v in tr.items()})

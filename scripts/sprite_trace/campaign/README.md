@@ -1009,6 +1009,31 @@ the second copy. Both low parries revisit the tick 5 pose at tick 12.
 The other six actions have distinct return poses. The closing key at tick
 14 meets the waiting pose, including the twist of the leg joints.
 
+Add the straight strike, hit reaction and exhaustion after these exchanges.
+
+```sh
+export FOREST_BEFORE_IMPACTS="$FOREST_EXCHANGE"
+export FOREST_IMPACTS=../impacts/RobinHood.glb
+python "$tools/forest_impacts.py" "$FOREST_BEFORE_IMPACTS" ../clean/RobinHood.glb "$FOREST_IMPACTS"
+python -m unittest test_forest_impacts
+```
+
+In `StrikingStraightSword` both palms slide. Watch the right palm pass the
+center band and the left hand narrow its grip at frame 2 before widening
+again at impact. The staff passes close to the forward boot. In
+`BeingHitSword`, check the right knee from direction 3 and the quiver
+beside the hat from behind. Both actions meet the two-handed guard at
+either end. `BeingWeakSword` starts with the staff already lowered and
+returns to that same tired pose. The game supplies the stars separately.
+
+Each action uses its own tick sequence in `forest_impacts.py`. Index zero
+in the pose controls is reserved for guard. The `mass` and optional
+`mount.motion` tables have one row per tick, including the endpoint.
+The `bow` rows follow the same interval at quarter ticks. A mount row gives
+the offset in game pixels followed by the rotation vector in degrees about
+the midpoint of the two strap studs. The bow and case move independently
+to clear the legs and head. Keep repeated poses identical on these paths.
+
 Run the grip trace independently of the model to see where each hand
 slides. It reads `work/roster.json` and the sixteen embedded views in
 `CastViewer/assets` from the cast directory.
