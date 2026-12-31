@@ -568,6 +568,32 @@ Build the campaign viewer with the new model in its own folder and the
 viewer output in `../robin` next to the gallery. Regenerate the gallery
 index to include the Robin animations link.
 
+#### Fit the shoulder balance and walk
+
+Start with the articulated Robin preview and Little John's smooth bank.
+Both inputs should still have their character filenames. Keep the output
+separate while checking the lift and descent.
+
+```sh
+export SHOULDER_LOOPS=../shoulder-loops
+python "$tools/shoulder_support.py" "$FOREST_HARNESS" "$SHOULDER_LOOPS/RobinHood.glb"
+python "$tools/shoulder_support.py" "$JOHN_PALETTE" "$SHOULDER_LOOPS/LittleJohn.glb"
+python -m unittest test_shoulder_support
+```
+
+Little John and Robin share the same world position. Rotate Robin eight
+facings from John and draw his sprite last. John's walk repeats every
+28 ticks. Robin's balance takes 50 ticks and continues independently.
+Compare all 224 combinations of their native frames in all 16 directions.
+The combined cycle repeats after 700 ticks at normal speed.
+
+The support file gives John's braced joint transforms, both characters'
+shared origin in game pixels, Robin's ankle targets and the staff line
+at each balance pose. Each line contains its center and unit direction.
+The walking pass keeps the cape and hands in place while the boots roll
+from heel to toe. The tests add two pixels of forward travel per tick,
+then measure planted foot slip and check contact between keyframes.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.

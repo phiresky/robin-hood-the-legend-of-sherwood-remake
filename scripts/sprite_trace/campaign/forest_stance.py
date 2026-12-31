@@ -110,15 +110,16 @@ def swivel(angle, axis):
     return exp(np.asarray(angle)[:, None] * np.eye(3)[axis])
 
 
-class Boot:
-    def __init__(self, actor, bind, world, px, side, phase, ground):
+def knee_direction(degrees):
+    angle = np.deg2rad(np.atleast_1d(degrees))
+    return np.column_stack((np.sin(angle), 0 * angle, np.cos(angle)))
+
+
+class Leg:
+    """Place a rigid boot from an ankle, orientation and knee pole in world space."""
+
+    def __init__(self, actor, bind, world, px, side):
         self.actor, self.px, self.side = actor, px, side
-        x, z, yaw, knee, lift, self.dip = step(side, phase)
-        tilt, height = SOLES[side]
-        self.flat = Rotation.from_rotvec(tilt).as_matrix()
-        self.yaw = swivel(np.deg2rad(yaw), 1)
-        self.level = ground + lift
-        self.ankle = np.column_stack((x, self.level + height, z))
         root = actor.names["Hips"]
         self.joints = [actor.names[side + name] for name in ("UpLeg", "Leg", "Foot")]
         h, k, f = bind[self.joints, :3, 3] * px
@@ -133,14 +134,11 @@ class Boot:
         self.root = leg.orientation(world[:, root])
         self.pelvis = self.root @ leg.orientation(bind[root]).T
         self.hip = world[:, self.joints[0], :3, 3] * px
-        angle = np.deg2rad(knee)
-        self.pole = np.column_stack((np.sin(angle), 0 * angle, np.cos(angle)))
 
-    def solve(self, tracks, tilt, shift):
+    def place(self, tracks, ankle, foot, pole):
         """Two-link knee solve with twist distributed along thigh and shin."""
-        foot = self.yaw @ swivel(tilt, 0) @ self.flat
-        ankle = self.ankle.copy()
-        ankle[:, 1] += shift
+        ankle = np.broadcast_to(ankle, self.hip.shape)
+        foot = np.broadcast_to(foot, self.root.shape)
         up = unit(self.hip - ankle)
         dist = np.linalg.norm(self.hip - ankle, axis=1)
         a, b = self.lengths
@@ -148,7 +146,10 @@ class Boot:
             raise ValueError(f"Unreachable {self.side} boot target")
         along = (a * a + dist * dist - b * b) / (2 * dist)
         radius = np.sqrt(np.maximum(a * a - along * along, 0))
-        axis = unit(np.cross(up, self.pole))
+        axis = np.cross(up, pole)
+        if np.any(np.linalg.norm(axis, axis=1) < 1e-8):
+            raise ValueError(f"Ambiguous {self.side} knee direction")
+        axis = unit(axis)
         knee = self.hip - up * along[:, None] + np.cross(axis, up) * radius[:, None]
         thigh, shin = unit(self.hip - knee), unit(knee - ankle)
         hi = leg.basis(axis, thigh) @ self.hi
@@ -163,6 +164,24 @@ class Boot:
             q = Rotation.from_matrix(transpose(parent) @ current)
             tracks[self.actor.nodes[j].name, "rotation"] = q.as_quat()
             parent = current
+
+
+class Boot(Leg):
+    def __init__(self, actor, bind, world, px, side, phase, ground):
+        super().__init__(actor, bind, world, px, side)
+        x, z, yaw, knee, lift, self.dip = step(side, phase)
+        tilt, height = SOLES[side]
+        self.flat = Rotation.from_rotvec(tilt).as_matrix()
+        self.yaw = swivel(np.deg2rad(yaw), 1)
+        self.level = ground + lift
+        self.ankle = np.column_stack((x, self.level + height, z))
+        self.pole = knee_direction(knee)
+
+    def solve(self, tracks, tilt, shift):
+        foot = self.yaw @ swivel(tilt, 0) @ self.flat
+        ankle = self.ankle.copy()
+        ankle[:, 1] += shift
+        self.place(tracks, ankle, foot, self.pole)
 
     def plate(self, bind):
         """Sample the heel and toe of the actual skinned boot."""
