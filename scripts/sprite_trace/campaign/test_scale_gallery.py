@@ -43,15 +43,22 @@ class CardTests(unittest.TestCase):
                 (staging / (name + "-" + image)).write_bytes(b"fixture")
         publish(self.root, bank, staging, names)
 
-    def test_carry_viewer_link_requires_the_packaged_page(self):
+    def test_viewer_links_require_the_packaged_pages(self):
         page = self.root / "index.html"
         index(self.root)
         self.assertNotIn("Carrying Robin", page.read_text())
+        self.assertNotIn("Robin animations", page.read_text())
         pair = self.root.parent / "carry"
         pair.mkdir()
         (pair / "index.html").write_text("paired inspection")
         index(self.root)
         self.assertIn('href="../carry/index.html"', page.read_text())
+        self.assertNotIn("Robin animations", page.read_text())
+        robin = self.root.parent / "robin"
+        robin.mkdir()
+        (robin / "index.html").write_text("Robin animation inspection")
+        index(self.root)
+        self.assertIn('href="../robin/index.html"', page.read_text())
 
     def test_one_bank_two_uniforms(self):
         self.assertEqual(index(self.root), (2, 1))

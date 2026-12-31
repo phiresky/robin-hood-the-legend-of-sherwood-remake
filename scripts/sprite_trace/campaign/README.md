@@ -354,6 +354,44 @@ surfaces where both rendered sprites have body pixels. Disable it to inspect
 the two unmasked sprite layers in draw order. The original sprites already
 contain cutouts. Both scores use native pixels before zoom and omit shadows.
 
+#### Drawing the staff and leaning on it
+
+Start with the articulated forest preview after the bow fall and the
+complete motion bank. The latter supplies the four action names, native
+timestamps and event metadata. The preview supplies the mesh, standing
+pose, hand joints and stowed bow. Both inputs stay intact.
+
+```sh
+export FOREST_RELAX=../rest/RobinHood.glb
+python "$tools/forest_relax.py" "$FOREST_COLLAPSE" ../clean/RobinHood.glb "$FOREST_RELAX"
+FOREST_RELAX_DENSE=1 python -m unittest test_forest_relax
+```
+
+In `forest_relax.json`, poses 0 through 96 form a continuous draw with
+16 intervals per pose change. Poses 97 through 103 finish the breathing
+loop and the glances to either side. Each arm row holds world quaternions
+for the shoulder, upper arm, forearm and wrist. The hand pass wraps the
+fingers around the shaft and eases them open at release. The other body
+rotations are local. Hip, quiver mount and clasp translations use
+centimetres. Staff and bow centres, cord displacement and sprite origin
+use native pixels. The two studs remain attached to the straps. The
+lower clasp retracts while the quiver pivots about the upper stud.
+
+Inspect `TransitionWaitingUprightWaitingUprightBored` from behind, then
+from the side. The right hand takes the staff from the back, the left
+boot steps out and both hands meet the staff at pose 4. The right hand
+settles on the hip as the left plants the staff. The five return frames
+revisit draw poses 5 through 1 on their own clock. Each transition ends
+with a joining sample for the next idle. The longer holds in
+`WaitingUprightBoredRandom` keep the gaze steady before the next turn.
+The dense check samples four times per exported interval and compares
+the return to the same samples in reverse. It checks fingers, forearms,
+quiver, staff, bow, both strings and floor contact.
+
+Build the campaign viewer with the new model in its own folder and the
+viewer output in `../robin` next to the gallery. Regenerate the gallery
+index to include the Robin animations link.
+
 #### Sprite and world placement
 
 The empty `SpriteOrigin` node records the projection origin in world metres.
