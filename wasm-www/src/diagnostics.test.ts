@@ -98,7 +98,7 @@ test('reports exceeding the compressed limit are rejected before fetch', async (
     assert.equal(uploaded, false);
 });
 
-test('automatic reports deduplicate desyncs independently of crashes and ignore resize notifications', async t => {
+async function automaticReporter(t: import('node:test').TestContext) {
     const { JSDOM } = await import('jsdom');
     const { installDiagnostics } = await import('./diagnostics.ts');
     const dom = new JSDOM('<button id="report-bug"></button><dialog id="bug-report-dialog"><form id="bug-report-form"><textarea id="bug-report-description"></textarea><p id="bug-report-status"></p><button id="bug-report-send"></button></form></dialog>', { url: 'https://game.test/' });
@@ -115,6 +115,11 @@ test('automatic reports deduplicate desyncs independently of crashes and ignore 
     globalThis.fetch = async () => new Response('', { status: 503 });
     const queue = diagnosticQueue(new IDBFactory());
     const reporter = installDiagnostics(queue);
+    return { dom, queue, reporter };
+}
+
+test('automatic reports deduplicate desyncs independently of crashes and ignore resize notifications', async t => {
+    const { dom, queue, reporter } = await automaticReporter(t);
     for (let i = 0; i < 10; i++) {
         dom.window.dispatchEvent(new dom.window.ErrorEvent('error', {
             message: 'ResizeObserver loop completed with undelivered notifications.',
@@ -146,4 +151,18 @@ test('automatic reports deduplicate desyncs independently of crashes and ignore 
     assert.equal(desyncReport.kind, 'bug');
     assert.match(desyncReport.recent_log, /frame=100 local=abc host=def local_seat=2/);
     assert.match(missionReport.recent_log, /chunk version mismatch in 'SCOT'/);
+});
+
+test('opaque script errors preserve launch context without recording the URL', async t => {
+    const { dom, queue, reporter } = await automaticReporter(t);
+    reporter.log('Browser startup: selecting engine');
+    dom.window.dispatchEvent(new dom.window.ErrorEvent('error', {
+        message: 'Script error.', filename: 'https://game.test/?replay=secret', lineno: 5, colno: 8,
+    }));
+    for (let retry = 0; retry < 100 && (await queue.list()).length === 0; retry++) await new Promise(resolve => setTimeout(resolve, 10));
+    const report = JSON.parse((await queue.list())[0]!.body);
+    assert.equal(report.description, 'Script error.');
+    assert.match(report.recent_log, /selecting engine/);
+    assert.match(report.recent_log, /line 5, column 8/);
+    assert.doesNotMatch(report.recent_log, /secret/);
 });

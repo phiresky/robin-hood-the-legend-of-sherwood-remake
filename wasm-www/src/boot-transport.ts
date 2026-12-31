@@ -77,14 +77,29 @@ export async function fetchRuntimeWasm(
 }
 
 
-export async function fetchJson<T>(url: string, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<T> {
-    const resp = await withAbort(signal, () => fetcher(url, { cache: 'no-cache', signal }));
-    if (!resp.ok) {
-        throw new Error(`fetch ${url}: HTTP ${resp.status}`);
+/** Retry only a transport failure, including a dropped response body.
+ * Each attempt needs a new GET. Installation stays outside the retry.
+ */
+export async function readBootResource<T>(signal: AbortSignal, label: string, read: () => Promise<T>): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await withAbort(signal, read);
+        } catch (cause) {
+            signal.throwIfAborted();
+            if (attempt === 0 && cause instanceof TypeError) continue;
+            throw new Error(`${label}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+        }
     }
-    return await withAbort(signal, () => resp.json()) as T;
 }
 
+export async function fetchJson<T>(url: string, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<T> {
+    return readBootResource(signal, `fetch ${url}`, async () => {
+        const response = await fetcher(url, { cache: 'no-cache', signal });
+        signal.throwIfAborted();
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json() as T;
+    });
+}
 
 export async function fetchPrecompressedWasm(
     url: string,

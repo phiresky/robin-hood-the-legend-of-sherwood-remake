@@ -191,15 +191,22 @@ export function installDiagnostics(queueStore?: DiagnosticQueue): { log: (line: 
         // the game. Leave them visible to browser tooling without uploading.
         if (event.error == null && (event.message === 'ResizeObserver loop completed with undelivered notifications.'
             || event.message === 'ResizeObserver loop limit exceeded')) return;
+        if (event.error == null) {
+            // Opaque script errors can lack both a stack and a filename. Never
+            // copy an arbitrary URL (possibly a replay or invitation) into logs.
+            const source = event.filename ? 'source present' : 'source withheld';
+            const connection = window.navigator.onLine ? 'online' : 'offline';
+            reporter.log(`Window error: ${source}, line ${event.lineno}, column ${event.colno}, ${document.readyState}, ${connection}`);
+        }
         failure(event.error ?? event.message);
     });
     window.addEventListener('unhandledrejection', event => failure(event.reason));
     window.addEventListener('online', () => { void flush(); });
     void flush();
-    return {
-        setBuild(value) { build = value; },
+    const reporter = {
+        setBuild(value: string) { build = value; },
         failure,
-        log(line) {
+        log(line: string) {
             // Bound UTF-8 bytes without copying the entire enlarged log every
             // time the game logs an event. Join only when capturing a report.
             const text = boundedText(line + '\n', MAX_LOG_BYTES);
@@ -226,4 +233,5 @@ export function installDiagnostics(queueStore?: DiagnosticQueue): { log: (line: 
             if (missionFailure >= 0) failure(line.slice(missionFailure), 'bug');
         },
     };
+    return reporter;
 }

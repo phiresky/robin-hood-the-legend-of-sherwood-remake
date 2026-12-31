@@ -1,5 +1,5 @@
 import type { RobinWasmModule } from './boot-lifecycle.js';
-import { withAbort } from './cancellation.ts';
+import { readBootResource } from './boot-transport.ts';
 
 const PRELOAD_FETCH_CONCURRENCY = 12;
 type PreloadEntry = string | { readonly path?: unknown; readonly url?: unknown };
@@ -31,21 +31,6 @@ export function resolvePreloadEntries(raw: unknown, manifestUrl: string, buildBa
     });
 }
 
-/** Retry only a transport failure, including a dropped response body.
- * Each attempt needs a new GET. Installation stays outside the retry.
- */
-async function readPreloadResource<T>(signal: AbortSignal, url: string, read: () => Promise<T>): Promise<T> {
-    for (let attempt = 0; ; attempt++) {
-        try {
-            return await withAbort(signal, read);
-        } catch (cause) {
-            signal.throwIfAborted();
-            if (attempt === 0 && cause instanceof TypeError) continue;
-            throw new Error(`preload ${url}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
-        }
-    }
-}
-
 export async function preloadRuntimeAssets(
     wasm: RobinWasmModule,
     buildBase: string,
@@ -63,7 +48,7 @@ export async function preloadRuntimeAssets(
     const fetchAsset = deps.fetch;
     const manifestUrl = `${buildBase}/preload-assets.json`;
     const request = { cache: noCache ? 'no-cache' : 'force-cache', signal } as const;
-    const raw = await readPreloadResource(signal, manifestUrl, async () => {
+    const raw = await readBootResource(signal, `preload ${manifestUrl}`, async () => {
         const response = await fetchAsset(manifestUrl, request);
         signal.throwIfAborted();
         if (response.status === 404) return [];
@@ -80,7 +65,7 @@ export async function preloadRuntimeAssets(
         entries,
         PRELOAD_FETCH_CONCURRENCY,
         async ({ path, assetUrl }) => {
-            const bytes = await readPreloadResource(signal, assetUrl, async () => {
+            const bytes = await readBootResource(signal, `preload ${assetUrl}`, async () => {
                 const response = await fetchAsset(assetUrl, request);
                 signal.throwIfAborted();
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);

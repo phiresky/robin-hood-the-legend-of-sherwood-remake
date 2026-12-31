@@ -167,6 +167,7 @@ const logOk = (t: string): void => appendLogLine(logEl, t);
 const logErr = (t: string): void => appendLogLine(logEl, t, 'err');
 
 const diagnostics = installDiagnostics();
+diagnostics.log('Browser startup: initializing page');
 installConsoleMirror(logEl);
 installFullscreenButton(fullscreenButton);
 
@@ -417,8 +418,10 @@ async function main(): Promise<void> {
         buildsBase: WASM_BUILDS_BASE,
         prepareJoin: signal => prepareBrowserJoin(capturedBrowserJoinCode, signal),
         resolveBuild: async (ticket, signal) => {
+            diagnostics.log('Browser startup: selecting engine');
             const selection = await resolveBuild(ticket, runReplay, signal);
             diagnostics.setBuild(selection.short);
+            diagnostics.log('Browser startup: loading engine and game data');
             return selection;
         },
         loadManifest: async (base, ticket, signal) => parseMultiplayerBuildManifest(await fetchJson(`${base}/manifest.json`, signal), ticket),

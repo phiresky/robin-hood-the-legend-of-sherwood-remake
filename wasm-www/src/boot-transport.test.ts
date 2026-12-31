@@ -206,3 +206,31 @@ test('an unsupported Brotli DOMException falls back to the regular WASM response
         });
     assert.equal(await response.text(), 'decoded');
 });
+
+test('manifest fetch retries a dropped GET or body once, including latest.json', async () => {
+    for (const failBody of [true, false]) {
+        let calls = 0;
+        const result = await fetchJson('/wasm/latest.json', new AbortController().signal, async () => {
+            if (++calls === 2) return Response.json({ short: 'abc' });
+            if (!failBody) throw new TypeError('Failed to fetch');
+            return new Response(new ReadableStream({ start(c) { c.error(new TypeError('reset')); } }));
+        });
+        assert.deepEqual(result, { short: 'abc' });
+        assert.equal(calls, 2);
+    }
+});
+
+test('manifest failures identify the request and do not retry permanent errors or cancellation', async () => {
+    for (const mode of ['http', 'syntax', 'abort', 'offline']) {
+        const ctl = new AbortController();
+        let calls = 0;
+        await assert.rejects(fetchJson('/wasm/latest.json', ctl.signal, async () => {
+            calls++;
+            if (mode === 'http') return new Response(null, { status: 404 });
+            if (mode === 'syntax') return new Response('{');
+            if (mode === 'abort') ctl.abort();
+            throw new TypeError('Failed to fetch');
+        }), mode === 'abort' ? { name: 'AbortError' } : /^Error: fetch \/wasm\/latest\.json:/);
+        assert.equal(calls, mode === 'offline' ? 2 : 1);
+    }
+});
