@@ -1073,11 +1073,48 @@ cloth ends of the studs attached to the strap. Inspect the bottom rim
 against the thigh, the grip of the bow against the case and the string
 against the right forearm at ticks 5 through 7 and again on recovery.
 
-The tests compare both ends of the staff with lines reconstructed
-from the sixteen facings. They also sample the exported tracks between
+The pose tests compare two points 35 pixels to either side of the staff
+center with lines reconstructed from the sixteen facings. They also
+sample the exported tracks between
 keys for hand contact, equipment clearance and boot placement. Check
 the enlarged silhouettes separately, especially the depth of the
 crouch. A correctly aligned staff can hide a misplaced elbow or knee.
+
+### Fit and verify the visible staff ends
+
+On the forest model, run this once after the staff exchanges and reactions.
+Save the input for the comparison. The cap assemblies move in by 1.54
+game pixels at either end. The contact end stays planted in both idle
+poses, the last part of the draw and the beckon. The right hand follows
+the handle during the beckon after the forearm clears the bowstring.
+
+```sh
+export FOREST_LONG_STAFF="$FOREST_IMPACTS"
+export FOREST_STAFF_LENGTH=../staff/RobinHood.glb
+python "$tools/forest_staff_length.py" "$FOREST_LONG_STAFF" "$FOREST_STAFF_LENGTH"
+FOREST_RELAX="$FOREST_STAFF_LENGTH" FOREST_PROVOKE="$FOREST_STAFF_LENGTH" \
+  FOREST_RELAX_DENSE=1 FOREST_PROVOKE_DENSE=1 \
+  python -m unittest test_forest_staff_length test_forest_relax test_forest_provoke test_staff_tip_trace
+```
+
+Measure the actual rendered ends as a separate check. This also works for
+a different straight staff with `--length` set to its approximate span.
+The length guides the search. Each side of the comparison gets its own
+line and endpoints from the sixteen native views of each frame.
+
+```sh
+python "$tools/staff_tip_trace.py" "$FOREST_STAFF_LENGTH" \
+  StrikingStraightSword BeingWeakSword BeingHitSword \
+  StrikingRightSmalltalk StrikingLeftSmalltalk StrikingLowRightSmalltalk StrikingLowLeftSmalltalk \
+  ParryingRightSmalltalk ParryingLeftSmalltalk ParryingLowRightSmalltalk ParryingLowLeftSmalltalk \
+  > staff-tips.csv
+```
+
+The CSV reports both spans, the midpoint error, the angle in degrees and
+the smaller and larger endpoint distances. All distances are in game
+pixels in 3D. Missing measurements carry a review note. Inspect unusual
+spans in enlarged views, especially if a tip overlaps a foot, the bow
+or a sleeve. The line estimator can mistake nearby pixels for a tip.
 
 ### Shade round equipment
 
