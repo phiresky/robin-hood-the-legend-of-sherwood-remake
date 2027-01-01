@@ -2026,6 +2026,26 @@ the finished model, point the four clearance tests at that file.
 )
 ```
 
+#### Switch the Archer's grip
+
+```sh
+export ARCHER_EQUIP="../equip/Archer.glb"
+python "$tools/archer_equip.py" "$ARCHER_PALETTE" "$ARCHER_EQUIP"
+ARCHER_STEPS=4 python -m unittest test_archer_equip
+```
+
+In the first drawing of both `TransitionRaisingSword` and
+`TransitionEquipBow`, the Archer already holds his bow near his belt.
+For close guard he brings the right hand around the string and takes
+the bow in both hands. To prepare for loading, he steps back and turns
+the left hand outward. Keep the left grip on the wood through both
+motions.
+
+The second drawing in each action matches drawing 7 of the corresponding
+armed recovery, counting from zero. Copy the remaining recovery poses
+including the samples between drawings. Reverse each path for the return,
+preserving each return action's own delays, cues and last hold.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the
