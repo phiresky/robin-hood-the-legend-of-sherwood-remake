@@ -155,6 +155,38 @@ Count shared fixes once per `model`, `start` and `end`. Check the pictures
 before choosing a common pose. For example, a fatal backward fall can
 end with straight legs while the unconscious character keeps a knee bent.
 
+### Keep Soldier B's sword through the falls
+
+Start with the clean, articulated, six-uniform bank after the sword
+surface pass. Keep each output in a separate directory. The hilt pass
+lengthens the leather grip between the fittings while preserving the
+blade tip, width, textures and material variants. The fall pass needs
+the adjusted hilt so the closed gauntlets clear the guard and pommel.
+
+```sh
+export GREAT_SOURCE="../clean/models/Soldier B.glb"
+export GREAT_HILT="../review/hilt/Soldier B.glb"
+export GREAT_FALLS="../review/falls/Soldier B.glb"
+python "$tools/greatsword_hilt.py" "$GREAT_SOURCE" "$GREAT_HILT"
+python "$tools/greatsword_falls.py" "$GREAT_HILT" "$GREAT_FALLS"
+python -m unittest test_greatsword_hilt test_greatsword_falls
+```
+
+In `greatsword_falls.json`, each row spans half a game tick. Hips and
+grip use native pixels relative to the sprite anchor. The blade rotates
+from local +Y and the joint rotation vectors use degrees from the bind
+pose. The point targets in the tests come from triangulating visible tips
+across the 16 facings. Each glove uses its own hand frame and station on
+the hilt. Ground support follows the lowest skinned vertex through the
+fall, including the switch from knees to gauntlets.
+
+The upright and sword clips share five sets of tracks. The forward fall
+ends in `BeingDead`, and the backward fall ends in `BeingUnconscious`.
+The fatal backward pose keeps the straighter legs from its own reference.
+Inspect both falls from the side for blade clearance at the helmet.
+The tests also check the interpolated mesh between every pair of saved
+keys, the game clocks and the unchanged actions.
+
 ### Build the forest Robin preview
 
 Start with the complete 142-clip forest bank after restoring the body and
