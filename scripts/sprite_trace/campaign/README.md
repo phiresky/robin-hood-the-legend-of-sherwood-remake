@@ -1517,6 +1517,30 @@ Inspect the right glove as it passes the lower bow limb in both
 directions. The tests sample the exported tracks between keys,
 including the equipment, ground contacts and head-to-tail join.
 
+#### Roll down a slope
+
+The four poses in `Rolling` span eight ticks. The actor can repeat the
+motion as the terrain changes. Keep the final pose equal to the first
+with continuous quaternion signs through the full turn. The game moves
+the character down the slope. The standalone preview stays centered.
+
+```bash
+export FOREST_BEFORE_ROLL="$FOREST_NET"
+export FOREST_ROLL=../roll/RobinHood.glb
+python "$tools/forest_roll.py" "$FOREST_BEFORE_ROLL" ../clean/RobinHood.glb "$FOREST_ROLL"
+python -m unittest test_forest_roll
+python "$tools/staff_tip_trace.py" "$FOREST_ROLL" Rolling
+```
+
+In `forest_roll.json`, `phase` gives the angular correction in degrees
+to a uniform turn about X. The center and local hip offset use native
+pixels. Reconstruct the staff from the right wrist and the signed grip
+distance along the shaft. Check the end near the arrow feathers before
+the second pose. With nearly identical tips, a tracker can reverse the
+shaft and still match the four silhouettes while missing the hand motion.
+The contacts mark two points on the quiver and the landing on the boots.
+Between them the center of mass follows short arcs under gravity.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
