@@ -51,9 +51,9 @@ def curves(data):
     return upright, crouched
 
 
-def resting(actor, first, px, skin, pose, *, external_staff=False):
+def resting(actor, first, px, skin, pose, *, external_staff=False, bow_grip=None):
     row = fall.rows(pose, 1, external_staff=external_staff)
-    tr, travel, w = fall.pose(actor, first, px, row)
+    tr, travel, w = fall.pose(actor, first, px, row, bow_grip=bow_grip)
     fall.register(tr, fall.floor(actor, w, px, skin), px, travel=travel)
     return np.zeros(1), tr
 

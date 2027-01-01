@@ -47,24 +47,20 @@ class Controls(unittest.TestCase):
                 fall.rows({**row, "staff": np.zeros((n, 6))}, n, external_staff=True)
 
 
-@unittest.skipUnless(
-    os.getenv("FOREST_KNOCKBACK"), "Set FOREST_KNOCKBACK to the exported GLB"
-)
-class Playback(EquippedMotion, SampledMotion, unittest.TestCase):
-    variable = "FOREST_KNOCKBACK"
-    previous = "FOREST_BEFORE_KNOCKBACK"
-    actions = tuple(hit.ACTIONS)
-    gripping_sides = ("Right",)
+class ArmedFall(EquippedMotion, SampledMotion):
+    """Both weapon states have a fall, its unconscious hold and a second rest."""
+
+    max_bow_speed = 1450
 
     def test_common_landing(self):
         poses = {}
         for name in self.actions:
             clip = self.clips[name]
-            fall.check_clock(name, clip["extras"], hit.ACTIONS)
+            fall.check_clock(name, clip["extras"], self.definitions)
             t, tr, mode = read_tracks(self.actor, clip)
             self.assertEqual(set(mode.values()), {"LINEAR"})
             native = game_keys(clip["extras"], t)
-            self.assertEqual(len(native), len(hit.ACTIONS[name][1]) + 1)
+            self.assertEqual(len(native), len(self.definitions[name][1]) + 1)
             for key, v in tr.items():
                 np.testing.assert_array_equal(v[-1], v[-2], err_msg=str((name, key)))
             poses[name] = tr
@@ -83,6 +79,35 @@ class Playback(EquippedMotion, SampledMotion, unittest.TestCase):
             )
             self.assertGreater(np.rad2deg(difference.magnitude()), 24)
 
+    def test_visible_equipment_support(self):
+        a = self.actor
+        for name, w in self.poses.items():
+            for j, m in enumerate(w):
+                q, _ = quiver(a, m, self.px)
+                self.assertGreater(q[:, 1].min(), -0.001, (name, j, "quiver"))
+                for node in ("Bow", "Top string", "Bottom string"):
+                    v, _ = prop(a, m, node, self.px)
+                    self.assertGreater(v[:, 1].min(), -0.001, (name, j, node))
+
+    def test_joint_speed(self):
+        t, tr, _ = read_tracks(self.actor, self.clips[self.actions[0]])
+        for joint in (*fall.BONES, "Bow", "Staff"):
+            q = Rotation.from_quat(tr[joint, "rotation"])
+            speed = np.rad2deg((q[:-1].inv() * q[1:]).magnitude()) / np.diff(t)
+            limit = self.max_bow_speed if joint == "Bow" else 1450
+            self.assertLess(speed.max(), limit, joint)
+
+
+@unittest.skipUnless(
+    os.getenv("FOREST_KNOCKBACK"), "Set FOREST_KNOCKBACK to the exported GLB"
+)
+class Playback(ArmedFall, unittest.TestCase):
+    variable = "FOREST_KNOCKBACK"
+    previous = "FOREST_BEFORE_KNOCKBACK"
+    definitions = hit.ACTIONS
+    actions = tuple(hit.ACTIONS)
+    gripping_sides = ("Right",)
+
     def test_staff_registration(self):
         self.check_lines(hit.FALL, np.array([0, 4, 6, 8, 10, 12]), FALLING[:-1], 0.5)
         self.check_lines(hit.FALL, np.array([15]), FALLING[-1:], 1.94)
@@ -98,23 +123,6 @@ class Playback(EquippedMotion, SampledMotion, unittest.TestCase):
         rotation = Rotation.from_matrix(relative)
         slip = (rotation[0].inv() * rotation).magnitude()
         self.assertLess(np.degrees(slip).max(), 0.12, name)
-
-    def test_visible_equipment_support(self):
-        a = self.actor
-        for name, w in self.poses.items():
-            for j, m in enumerate(w):
-                q, _ = quiver(a, m, self.px)
-                self.assertGreater(q[:, 1].min(), -0.001, (name, j, "quiver"))
-                for node in ("Bow", "Top string", "Bottom string"):
-                    v, _ = prop(a, m, node, self.px)
-                    self.assertGreater(v[:, 1].min(), -0.001, (name, j, node))
-
-    def test_joint_speed(self):
-        t, tr, _ = read_tracks(self.actor, self.clips[hit.FALL])
-        for joint in (*fall.BONES, "Bow", "Staff"):
-            q = Rotation.from_quat(tr[joint, "rotation"])
-            speed = np.rad2deg((q[:-1].inv() * q[1:]).magnitude()) / np.diff(t)
-            self.assertLess(speed.max(), 1450, joint)
 
 
 if __name__ == "__main__":

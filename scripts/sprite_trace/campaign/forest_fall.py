@@ -75,14 +75,17 @@ def controls():
 def rows(data, n, *, external_staff=False):
     """Translations in pixels, local joint and staff rotations in degrees.
 
-    Bow center, rotation vector in radians and string contact use the same
-    spine coordinates as the standing combat clips. The two final columns
-    control the fingers independently of the physical wrist angles.
+    A stowed bow uses center, rotation vector in radians and string contact
+    in spine coordinates. A carried bow needs only a roll in degrees around
+    its grip. The final two columns control the fingers independently of
+    the physical wrist angles.
     """
     if set(data["joints"]) != set(BONES):
         raise ValueError("Missing or unknown fall joint")
     if external_staff and "staff" in data:
         raise ValueError("The staff path already comes from another constraint")
+    if ("bow" in data) == ("roll" in data):
+        raise ValueError("Expected exactly one bow constraint")
 
     def channel(key, width):
         return combat.checked(data[key], (n, width))
@@ -94,19 +97,21 @@ def rows(data, n, *, external_staff=False):
             # Both free flight and a fixed grip use the grounded world frame.
             np.zeros((n, 6)) if external_staff else channel("staff", 6),
             *(combat.checked(data["joints"][name], (n, 3)) for name in BONES),
-            channel("bow", 9),
+            channel("bow", 9) if "bow" in data else channel("roll", 1),
             channel("curl", 2),
         )
     )
 
 
-def curve(data, end, landing=None, *, external_staff=False):
+def curve(data, end, landing=None, *, external_staff=False, steps=2):
     """Interpolate the measured poses with a matching velocity at the join."""
-    times = np.arange(end * 2 + 1) / 2
+    times = np.arange(end * steps + 1) / steps
     if landing is None:
         y = rows(data, len(times), external_staff=external_staff)
         finish = np.zeros(y.shape[1])
     else:
+        if steps != 2:
+            raise ValueError("The crouching prefix uses half-tick controls")
         # Let the leading knee fold before swinging the thigh back.
         # Only the in-between controls move. The next sprite is at tick 2.
         times[1:4] = [0.63, 1.12, 1.56]
@@ -115,12 +120,12 @@ def curve(data, end, landing=None, *, external_staff=False):
         finish = landing(JOIN, 1)
     # The standing fall starts in motion. In the crouch both supports
     # carry weight until the leading boot comes off the floor.
-    start = (y[1] - y[0]) * 2 if landing is None else np.zeros(y.shape[1])
+    start = (y[1] - y[0]) * steps if landing is None else np.zeros(y.shape[1])
     start[-2:] = 0
     return CubicSpline(times, y, bc_type=((1, start), (1, finish)), extrapolate=False)
 
 
-def pose(actor, first, px, v):
+def pose(actor, first, px, v, *, bow_grip=None):
     travel, hips, staff, angles, bow, curl = np.split(
         v, [2, 5, 11, 11 + 3 * len(BONES), v.shape[1] - 2], axis=1
     )
@@ -134,6 +139,12 @@ def pose(actor, first, px, v):
         tr[name, "rotation"] = rotations(actor, name, joints[name])
     for side, amount in zip(SIDES, curl.T, strict=True):
         combat.free_hand(actor, tr, px, side, amount)
+    if bow_grip is not None:
+        if bow.shape[1] != 1 or not np.allclose(curl[:, 0], 1):
+            raise ValueError("A held bow requires a closed left hand and one roll")
+        return tr, travel, bow_grip(actor, tr, px, bow[:, 0])
+    if bow.shape[1] != 9:
+        raise ValueError("Expected the stowed bow and its contact point")
     w = world_matrices(actor, tr)
     attach(tr, w[:, actor.names["Spine"]], px, first["Bow", "scale"][0], bow)
     return tr, travel, w
@@ -160,7 +171,7 @@ def midpoints(left, right):
     return mid
 
 
-def sample(actor, first, px, skin, curve_fn, end):
+def sample(actor, first, px, skin, curve_fn, end, *, bow_grip=None, extra_ticks=()):
     """Resolve support changes between boots, knees, hands and torso.
 
     A ground contact may switch in the middle of a GLB interval. Subdivide
@@ -168,11 +179,13 @@ def sample(actor, first, px, skin, curve_fn, end):
     """
 
     def evaluate(ticks):
-        tr, travel, w = pose(actor, first, px, curve_fn(ticks))
+        tr, travel, w = pose(actor, first, px, curve_fn(ticks), bow_grip=bow_grip)
         register(tr, floor(actor, w, px, skin), px, travel=travel)
         return tr
 
-    t = np.arange(12 * end + 1) / 12
+    t = np.union1d(np.arange(12 * end + 1) / 12, extra_ticks)
+    if t[0] != 0 or t[-1] != end:
+        raise ValueError("Sample outside the fall")
     tracks = evaluate(t)
     check = np.arange(len(t) - 1)
     for _ in range(8):
@@ -219,7 +232,7 @@ def motions(actor, first, px, data):
     return dict(zip((UPRIGHT, CROUCHED, REST), pair, strict=True))
 
 
-def append_falls(src, bank, dst, definitions, generate, data):
+def append_falls(src, bank, dst, definitions, generate, data, *, references=()):
     actor, doc, clips, actions = forest_stage.prepare(
         src, bank, dst, tuple(definitions)
     )
@@ -228,7 +241,8 @@ def append_falls(src, bank, dst, definitions, generate, data):
     _, first, _ = read_tracks(actor, clips[GUARD])
     if (ORIGIN, "translation") not in first or ("LeftCurl1", "rotation") not in first:
         raise ValueError("Expected the fitted, articulated staff guard")
-    paths = generate(actor, first, prop_scale(actor, "RobinHood"), data)
+    refs = [read_tracks(actor, clips[key])[1] for key in references]
+    paths = generate(actor, first, prop_scale(actor, "RobinHood"), data, *refs)
     if list(paths) != list(definitions):
         raise ValueError("Unexpected fall action list")
     binary = bytearray(actor.data)

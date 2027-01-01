@@ -1387,6 +1387,27 @@ In the last pose the staff crosses the chest and right thigh in projection.
 Check the side view as well as the tip measurements. The hand must stay
 closed around the wood and the quiver must clear the hip at all times.
 
+For the bow fall, the handle follows the left palm. Its axis and size
+come from the fitted loading pose. The motion controls store only the
+roll of the bow in the hand. Both ends of the string follow the actual
+tips of the bent wood. The turn uses extra samples between ticks 3 and 7
+so the lower tip passes clear of the shin and the upper tip clears the
+staff. The bow action holds the last image for one tick.
+
+```sh
+export FOREST_BEFORE_BOW_FALL="$FOREST_KNOCKBACK"
+export FOREST_BOW_FALL=../bow-fall/RobinHood.glb
+python "$tools/forest_bow_fall.py" "$FOREST_BEFORE_BOW_FALL" ../clean/RobinHood.glb "$FOREST_BOW_FALL"
+python -m unittest test_forest_bow_fall test_staff_tip_trace
+python "$tools/staff_tip_trace.py" "$FOREST_BOW_FALL" FallingBackBow BeingUnconsciousBow BeingDeadFallenBackBow
+```
+
+The tip report measures the staff on the back. A nearby bow can look
+like a short staff in a single view. When the initial estimate is missing
+or unusually short, the tracer tries a longer straight line and requires
+independent agreement on each endpoint. The playback test checks the bow
+separately using its handle, axis and direction of curvature.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
