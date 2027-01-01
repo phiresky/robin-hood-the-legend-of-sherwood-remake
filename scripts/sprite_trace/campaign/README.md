@@ -201,6 +201,30 @@ Check the palm and boots for sliding during recovery at normal speed.
 The tests also check the interpolated mesh between every pair of saved
 keys, the game clocks and the unchanged actions.
 
+### Finish the six greatsword uniforms
+
+Run this step once on the complete recovery bank. Keep the input so
+you can compare materials and verify that no motion data changed.
+
+```sh
+export GREAT_FINISH="../review/finished/Soldier B.glb"
+python "$tools/greatsword_finish.py" "$GREAT_RISE" "$GREAT_FINISH"
+python -m unittest test_greatsword_finish test_fastbake
+```
+
+The blue channel of the shared metallic-roughness map separates steel
+from the dyed collar, skirt and gloves. B00 through B02 share the same
+steel. B03 has darker plate, B04 has blackened armor and a charcoal skirt
+border, and B05 has brass. The border mask uses the bind pose and UVs to
+keep the dye off the belt. The six base colors are re-encoded as JPEGs.
+The normal, roughness, metal and weapon maps stay byte-identical.
+
+At native size the sprite renderer applies a separate set of RGB gains
+to each garment. Check the visor, greaves, lifted arms and skirt against
+the game sprites. Try switching B00 to B04 to B01 and back to B00 while
+paused to catch a stale palette or texture. At full size the viewer uses
+the base materials without these gains.
+
 ### Build the forest Robin preview
 
 Start with the complete 142-clip forest bank after restoring the body and
