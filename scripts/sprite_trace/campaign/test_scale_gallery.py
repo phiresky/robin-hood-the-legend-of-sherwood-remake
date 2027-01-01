@@ -14,6 +14,7 @@ from PIL import Image
 from scripts.third_person.actors import VARIANTS
 
 from scale_coverage import build as inventory
+from scale_coverage import transitions
 from scale_gallery import cards, index, pixel_counts, publish
 from scale_render import default_name, select_materials, sheet, views_for
 from scale_viewer import build as player
@@ -50,6 +51,43 @@ class CardTests(unittest.TestCase):
             for image in ("0.webp", "1.webp", "2.webp"):
                 (staging / (name + "-" + image)).write_bytes(b"fixture")
         publish(self.root, bank, staging, names)
+
+    def test_visibility_uses_identical_references_and_unique_models(self):
+        names = ["Soldier B00", "Soldier B01", "Other"]
+        items = [
+            {
+                "name": name,
+                "file": "shared.glb",
+                "player": "viewer/index.html?bank=" + name.replace(" ", "%20"),
+            }
+            for name in names
+        ]
+        rows = [{"bank": name, "action": "Fall", "poses": 7} for name in names]
+        first = {
+            "source": "Fall",
+            "target": "At rest",
+            "start": 41,
+            "end": 47,
+            "appears": "",
+            "disappears": "Sword <B>",
+            "same": True,
+        }
+        joins = [dict(first, bank=name) for name in names[:2]]
+        joins.extend(
+            [
+                dict(first, bank=names[0], start=43, disappears=""),
+                dict(first, bank=names[-1], same=False),
+            ]
+        )
+        links, note = transitions(items, rows, joins)
+        self.assertIn("1 / 2", links[names[0]])
+        self.assertIn("1 / 1", links[names[1]])
+        self.assertIn("—", links[names[-1]])
+        self.assertIn("bank=Soldier%20B01&amp;clip=Fall&amp;frame=6", links[names[1]])
+        self.assertIn("clip=At%20rest&amp;frame=0", links[names[1]])
+        self.assertIn("Sword &lt;B&gt;", links[names[0]])
+        self.assertIn("1 distinct", note)
+        self.assertIn("3 reuse", note)
 
     def test_inventory_counts_shared_clips_once_and_checks_each_bank(self):
         data = self.root.parent / "data"

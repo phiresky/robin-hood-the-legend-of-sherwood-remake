@@ -105,7 +105,7 @@ Repeat both commands after publishing a new fit.
 
 ```sh
 python "$tools/scale_viewer.py" ../review/gallery CastViewer/assets CastViewer --portraits portraits
-python "$tools/scale_coverage.py" "$CAST_DATA" ../review/gallery
+python "$tools/scale_coverage.py" "$CAST_DATA" ../review/gallery --assets CastViewer/assets
 ```
 
 Keep the gallery and `CastViewer/assets` on the same filesystem. The
@@ -125,6 +125,13 @@ links. The summary counts clips once per file. The tables and
 `coverage.csv` count them once per sprite set so every uniform is checked
 against its own action names, events, travel and frame delays. A shared
 model can pass that check while still needing pose or material work.
+
+With `--assets`, the inventory also compares equipment at transitions
+that reuse the same original sprite in every direction. Expand a count
+in the **Equipment** column and follow the two action links to inspect
+the last displayed frame and the next starting pose. A dash means no
+such pair was available. Download `transitions.csv` for the individual
+joint and equipment measurements, including the closing timestamp.
 
 ### Check fall and recovery transitions
 
