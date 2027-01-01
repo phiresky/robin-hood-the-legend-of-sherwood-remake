@@ -13,12 +13,13 @@ import numpy as np
 from PIL import Image, ImageChops
 from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import maximum_filter
-from scripts.third_person.actors import Model, material_index, variant_names
+from scripts.third_person.actors import Model
 
 from forest_palette import append
 from merge_poses import write_glb
 from reconstruct_color import _projector
-from restore_body import base_color, body, compile_views
+from restore_body import body, compile_views
+from restore_body import uniform_maps as shared_maps
 
 # Display-space RGB multipliers in the renderer's byte units (128 is neutral).
 # One column per uniform, B00 through B05. Entries are shared across both
@@ -39,31 +40,7 @@ SPRITE = {
 
 
 def uniform_maps(model):
-    doc = model.doc
-    if variant_names(doc, "Soldier B") != [f"Soldier B{i:02}" for i in range(6)]:
-        raise ValueError("Expected the six Soldier B uniforms in order")
-    p = body(model)
-    if any(key.startswith("_SPRITE_TINT") for key in p["attributes"]):
-        raise ValueError("The greatsword body already has a sprite palette")
-    indices = [material_index(doc, p, i) for i in range(6)]
-    if indices[0] != p["material"]:
-        raise ValueError("Expected B00 as the default")
-    colors = [base_color(model, i) for i in indices]
-    surfaces = set()
-    for i in indices:
-        mat = doc["materials"][i]
-        if "spriteTintSlot" in mat.get("extras", {}):
-            raise ValueError("Uniform already has a sprite palette")
-        slot = mat["pbrMetallicRoughness"]["metallicRoughnessTexture"]
-        if slot.get("texCoord", 0) != 0:
-            raise ValueError("Expected the first UV set for the metal map")
-        surfaces.add(doc["textures"][slot["index"]]["source"])
-    if len(surfaces) != 1 or len({c["bufferView"] for c in colors}) != 6:
-        raise ValueError("Expected independent uniforms and shared plate mask")
-    plate = doc["images"][surfaces.pop()]
-    if any(c["bufferView"] == plate["bufferView"] for c in colors):
-        raise ValueError("A uniform shares the metal map")
-    return indices, colors, plate
+    return shared_maps(model, "Soldier B")
 
 
 def lining(xyz, uv, faces, size):

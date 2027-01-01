@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
-from scripts.third_person.actors import VARIANTS, Model, variant_names
+from scripts.third_person.actors import VARIANTS, Model, material_index, variant_names
 
 from merge_poses import write_glb
 
@@ -97,6 +97,35 @@ def base_color(model, material):
         raise ValueError("Expected the first UV set")
     tex = model.doc["textures"][slot["index"]]
     return model.doc["images"][tex["source"]]
+
+
+def uniform_maps(model, group):
+    """Check that the numbered uniforms share a surface map and have separate albedos."""
+    doc = model.doc
+    if variant_names(doc, group) != [f"{group}{i:02}" for i in range(6)]:
+        raise ValueError(f"Expected the six {group} uniforms in order")
+    p = body(model)
+    if any(key.startswith("_SPRITE_TINT") for key in p["attributes"]):
+        raise ValueError("This body already has a sprite palette")
+    indices = [material_index(doc, p, i) for i in range(6)]
+    if indices[0] != p["material"]:
+        raise ValueError(f"Expected {group}00 as the default")
+    colors = [base_color(model, i) for i in indices]
+    surfaces = set()
+    for i in indices:
+        mat = doc["materials"][i]
+        if "spriteTintSlot" in mat.get("extras", {}):
+            raise ValueError("Uniform already has a sprite palette")
+        slot = mat["pbrMetallicRoughness"]["metallicRoughnessTexture"]
+        if slot.get("texCoord", 0) != 0:
+            raise ValueError("Expected the first UV set for the metal map")
+        surfaces.add(doc["textures"][slot["index"]]["source"])
+    if len(surfaces) != 1 or len({c["bufferView"] for c in colors}) != 6:
+        raise ValueError("Expected independent uniforms and shared plate mask")
+    plate = doc["images"][surfaces.pop()]
+    if any(c["bufferView"] == plate["bufferView"] for c in colors):
+        raise ValueError("A uniform shares the metal map")
+    return indices, colors, plate
 
 
 def copy_color(source, motion, material, edits):

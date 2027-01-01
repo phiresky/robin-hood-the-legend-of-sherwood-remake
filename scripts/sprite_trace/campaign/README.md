@@ -1993,6 +1993,39 @@ can coincide with the helmet in a single view. The right hand is
 still empty when this action finishes. Keep the arrow pickup in
 the separate loading action.
 
+#### Finish the six Archer uniforms
+
+```sh
+export ARCHER_PALETTE="../finished/Archer.glb"
+python "$tools/archer_palette.py" "$ARCHER_RISE" "$ARCHER_PALETTE"
+python -m unittest test_archer_palette
+```
+
+Apply the finish once, keeping the previous GLB for motion and material
+comparisons. The Archer00 and Archer05 coats and boots have separate
+blue and green dyes. Bind positions projected into the UV atlas protect
+the belt, trim, face and hands. The other four full-size base colors,
+all normal and metal maps, body vertices and animation tracks stay
+unchanged. Each uniform also has a sprite palette for its own fabric
+and equipment colors.
+
+Check the full-size figure from behind and above. The five feathered
+arrows extend into the open quiver. The outer rings and nocks still
+determine where it can touch the ground. To check for intersections on
+the finished model, point the four clearance tests at that file.
+
+```sh
+(
+  export ARCHER_FORWARD="$ARCHER_PALETTE" ARCHER_FALLS="$ARCHER_PALETTE"
+  export ARCHER_STANCE="$ARCHER_PALETTE" ARCHER_RISE="$ARCHER_PALETTE"
+  ARCHER_STEPS=4 python -m unittest \
+    test_archer_forward.Export.test_floor_and_clearance \
+    test_archer_falls.Export.test_floor_and_clearance \
+    test_archer_stance.Export.test_clearance \
+    test_archer_rise.Export.test_floor_and_clearance
+)
+```
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the
