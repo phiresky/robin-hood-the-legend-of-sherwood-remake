@@ -57,17 +57,14 @@ class Controls(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(os.getenv("FOREST_RISE"), "Set FOREST_RISE to the exported GLB")
-class Playback(EquippedMotion, SampledMotion, unittest.TestCase):
-    variable = "FOREST_RISE"
-    previous = "FOREST_BEFORE_RISE"
-    actions = tuple(rise.ACTIONS)
+class Recovery(EquippedMotion, SampledMotion):
+    """Test the held and unarmed get-ups on their own source clocks."""
 
     def test_clock_and_rest(self):
         for name in self.actions:
             clip = self.clips[name]
-            fall.check_clock(name, clip["extras"], rise.ACTIONS)
-            _, rest, _ = read_tracks(self.actor, self.clips[back.REST])
+            fall.check_clock(name, clip["extras"], self.motion.ACTIONS)
+            _, rest, _ = read_tracks(self.actor, self.clips[self.rest])
             _, tr, _ = read_tracks(self.actor, clip)
             self.assertEqual(rest.keys(), tr.keys())
             for key, values in tr.items():
@@ -79,17 +76,13 @@ class Playback(EquippedMotion, SampledMotion, unittest.TestCase):
                 )
                 np.testing.assert_array_equal(values[-1], values[-2])
 
-    def test_staff_path(self):
-        ticks = np.r_[0, 1, 4, 8, 11, 13, 15, 17, 21, 24]
-        self.check_lines(rise.RISE, ticks, STOWED, 1.65)
-
     def test_clearance(self):
         def airborne(name, i):
             t = self.clock[name][i] * 25
             if t < 0.18:
                 q, _ = quiver(self.actor, self.poses[name][i], self.px)
                 return q[:, 1].min() < 0.002
-            return rise.TAKEOFF < t < rise.LANDING
+            return self.motion.TAKEOFF < t < self.motion.LANDING
 
         a = self.actor
         check_clearance(self, a, self.px, self.poses, airborne=airborne)
@@ -108,13 +101,26 @@ class Playback(EquippedMotion, SampledMotion, unittest.TestCase):
             self.assertLess(h[0, 1], 9.2)
             self.assertGreater(h[-1, 1], 30.0)
             t = self.clock[name] * 25
-            j = np.argmin(abs(t - 13))
+            j = np.argmin(abs(t - (self.motion.TAKEOFF + 2)))
             v = next(iter(skin_frames(self.actor, w[j : j + 1], self.px)))
             self.assertGreater(v[:, 1].min(), 1.0)
             for side in ("Left", "Right"):
                 foot = w[:, self.actor.names[side + "Foot"], :3, 3] * self.px
-                self.assertGreater(foot[t < rise.TAKEOFF, 1].max(), h[-1, 1])
-                self.assertLess(foot[t >= rise.LANDING, 1].max(), 8.0)
+                self.assertGreater(foot[t < self.motion.TAKEOFF, 1].max(), h[-1, 1])
+                self.assertLess(foot[t >= self.motion.LANDING, 1].max(), 8.0)
+
+
+@unittest.skipUnless(os.getenv("FOREST_RISE"), "Set FOREST_RISE to the exported GLB")
+class Playback(Recovery, unittest.TestCase):
+    variable = "FOREST_RISE"
+    previous = "FOREST_BEFORE_RISE"
+    actions = tuple(rise.ACTIONS)
+    motion = rise
+    rest = back.REST
+
+    def test_staff_path(self):
+        ticks = np.r_[0, 1, 4, 8, 11, 13, 15, 17, 21, 24]
+        self.check_lines(rise.RISE, ticks, STOWED, 1.65)
 
 
 if __name__ == "__main__":

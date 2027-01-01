@@ -1445,6 +1445,29 @@ of the lowest hand or foot. The exporter follows the fitted vertical
 path during flight, checks the support surface between quaternion keys
 and preserves the sound cue at the landing.
 
+#### Recover with the staff in hand
+
+`StandingUpSword` starts in `BeingUnconsciousSword` and ends in the
+two-handed `WaitingSword` guard. The first pose lasts one tick longer
+than in the empty-handed recovery. Robin catches the shaft with his
+left hand when his feet land at tick 16.
+
+```bash
+export FOREST_BEFORE_RISE_STAFF="$FOREST_RISE"
+export FOREST_RISE_STAFF=../rise-staff/RobinHood.glb
+python "$tools/forest_rise_staff.py" "$FOREST_BEFORE_RISE_STAFF" ../clean/RobinHood.glb "$FOREST_RISE_STAFF"
+python -m unittest test_forest_rise_staff
+python "$tools/staff_tip_trace.py" "$FOREST_RISE_STAFF" StandingUpSword
+```
+
+In all 16 directions, sprite poses 1 through 5 repeat the unarmed
+recovery with the staff on the back. The GLB keeps the staff in the
+right palm during the vault. The left hand carries it alone in poses 7
+and 8 while the right hand drops below the face. Both hands close on it
+in pose 9. Compare the shaft endpoints in pose 0 and poses 6 through 9
+separately. During continuous playback inspect the clearance around
+the face, the bowstring and the supporting arm.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

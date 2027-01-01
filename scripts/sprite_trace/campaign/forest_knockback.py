@@ -32,7 +32,7 @@ def controls():
     return json.loads(Path(__file__).with_suffix(".json").read_bytes())
 
 
-def grip(actor, first, tracks):
+def grip(actor, first, tracks, *, offset=None):
     """Carry the guard's wrist-to-shaft rotation through the grounded poses."""
     ref = world_matrices(actor, {k: v[:1] for k, v in first.items()})[0]
     hand = actor.names["RightHand"]
@@ -41,6 +41,9 @@ def grip(actor, first, tracks):
     rot = orientation(w[:, hand]) @ local
     tracks["Staff", "rotation"] = Rotation.from_matrix(rot).as_quat()
     tracks["Staff", "translation"] = w[:, actor.names["RightGrasp"], :3, 3].copy()
+    if offset is not None:
+        # Signed distance from the center to the palm in model units.
+        tracks["Staff", "translation"] -= np.asarray(offset)[:, None] * rot[:, :, 1]
 
 
 def motions(actor, first, px, data):

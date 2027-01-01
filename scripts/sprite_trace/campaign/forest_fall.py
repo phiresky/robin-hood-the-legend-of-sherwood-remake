@@ -180,6 +180,7 @@ def sample(
     end,
     *,
     bow_grip=None,
+    staff_grip=None,
     extra_ticks=(),
     altitude=None,
     support=floor,
@@ -194,6 +195,9 @@ def sample(
 
     def evaluate(ticks):
         tr, travel, w = pose(actor, first, px, curve_fn(ticks), bow_grip=bow_grip)
+        if staff_grip is not None:
+            staff_grip(tr, ticks)
+            w = world_matrices(actor, tr)
         base = support(actor, w, px, skin)
         if altitude is not None:
             base = np.minimum(base, -altitude(ticks))
