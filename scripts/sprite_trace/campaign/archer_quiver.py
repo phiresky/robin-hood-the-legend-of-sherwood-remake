@@ -10,6 +10,8 @@ HIDE = np.array([0.081, 0.036, 0.016])
 SEAM = np.array([0.028, 0.011, 0.004])
 EDGE = np.array([0.213, 0.103, 0.035])
 THREAD = np.array([0.381, 0.238, 0.086])
+# Leave room for the point of a drawn arrow between the five stored shafts.
+FLOOR = -0.183
 
 
 def case():
@@ -44,8 +46,8 @@ def case():
         (0.143, 0.045, HIDE),
         (0.137, 0.044, SEAM),
         (0.109, 0.044, SEAM * 0.56),
-        (0.053, 0.044, SEAM * 0.23),
-        (0.052, 0.042, SEAM * 0.21),
+        (FLOOR + 0.001, 0.044, SEAM * 0.23),
+        (FLOOR, 0.042, SEAM * 0.21),
     ]
     heights, radii, colors = zip(*profile, strict=True)
     # Subdivide each straight side of the sixteen-sided support rings.
@@ -75,11 +77,10 @@ def arrows():
         h = 0.247 + j * 0.009
         yaw = -j * 2 * np.pi / 5
         pivot = np.array([0.032 * np.cos(yaw), h, 0.032 * np.sin(yaw)])
-        # Each trimmed shaft ends in the shaded interior. The fletching
-        # and nock follow the style of the hand-held arrow.
+        # Rest every shaft on the floor, leaving the central channel clear.
         shaft = lathe(
             [
-                (0.052, 0.004, SEAM),
+                (FLOOR, 0.004, SEAM),
                 (0.136, 0.004, WOOD * 0.45),
                 (0.148, 0.004, WOOD),
                 (h - 0.074, 0.004, WOOD),

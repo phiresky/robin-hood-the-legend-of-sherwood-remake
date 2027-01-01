@@ -115,14 +115,16 @@ class Quiver(unittest.TestCase):
             np.linalg.norm(outer[:, :, (0, 2)].mean(1), axis=1).min(), 0.039
         )
         rear = v[np.max(abs(v[:, (0, 2)]), axis=1) < 0.0001]
-        np.testing.assert_allclose(np.sort(rear[:, 1]), [-0.190, 0.052])
+        np.testing.assert_allclose(np.sort(rear[:, 1]), [-0.190, -0.183])
         shafts = list(gear.arrows())[::4]
         np.testing.assert_allclose(
             [max(p[0][:, 1]) for p in shafts], 0.247 + 0.009 * np.arange(5)
         )
         for shaft, *_ in shafts:
-            self.assertLess(shaft[:, 1].min(), 0.06)
-            self.assertLess(np.linalg.norm(shaft[:, (0, 2)], axis=1).max(), 0.044)
+            self.assertAlmostEqual(shaft[:, 1].min(), rear[:, 1].max())
+            radial = np.linalg.norm(shaft[:, (0, 2)], axis=1)
+            self.assertLess(radial.max(), 0.044)
+            self.assertGreater(radial.min(), 0.027)
 
 
 @unittest.skipUnless(
