@@ -217,9 +217,18 @@ def sample(
 
 
 def grounded(
-    actor, px, skin, end, evaluate, extra_ticks, *, support=floor, altitude=None
+    actor,
+    px,
+    skin,
+    end,
+    evaluate,
+    extra_ticks,
+    *,
+    support=floor,
+    altitude=None,
+    contact_error=None,
 ):
-    """Refine the GLB intervals where the lowest part of the skin changes."""
+    """Refine GLB intervals when support or a prop contact drifts in pixel space."""
     t = np.union1d(np.arange(12 * end + 1) / 12, extra_ticks)
     if t[0] != 0 or t[-1] != end:
         raise ValueError("Sample outside the action")
@@ -243,6 +252,8 @@ def grounded(
                 height = sample_at[ORIGIN, "translation"][:, 1] * px
                 gap = np.minimum(gap, height - altitude(tick))
             error = np.maximum(error, abs(gap))
+            if contact_error is not None:
+                error = np.maximum(error, contact_error(sample_at, px))
         split = check[error > 0.0016]
         if not len(split):
             return t, tracks

@@ -110,12 +110,15 @@ def fit(actor, tracks, px, left):
         fit_grip(actor, tracks, world, px, side, hilt + station * axis, axis, amount)
 
 
-def fit_grip(actor, tracks, world, px, side, grip, axis, amount, *, approach=None):
+def fit_grip(
+    actor, tracks, world, px, side, grip, axis, amount, *, approach=None, contact=None
+):
     """Align the hand with the handle as the fingers close around it.
 
     An optional distance in sprite pixels places the handle in front of
     the palm. Measure the gap in the moving hand's own grip frame so the
     handle can enter between the thumb and fingers as the wrist turns.
+    For a fingertip contact, specify all three offsets in that frame.
     """
     ids, anchors, bases, _ = arm(actor, side, world, px)
     links = apply(transpose(bases[:, :3]), np.diff(anchors, axis=1))
@@ -126,6 +129,12 @@ def fit_grip(actor, tracks, world, px, side, grip, axis, amount, *, approach=Non
         bind = orientation(actor.transforms()[hand])
         opening = np.linalg.solve(bind, -frame(side)[:, 1])
         palm = palm + np.asarray(approach)[:, None, None] * opening
+    if contact is not None:
+        hand = actor.names[side + "Hand"]
+        bind = orientation(actor.transforms()[hand])
+        basis = np.linalg.solve(bind, frame(side))
+        delta = np.broadcast_to(contact, (len(world), 3)) @ basis.T
+        palm = palm + delta[:, None, :]
     offset = np.concatenate((links, palm), axis=1)
     target = grip - anchors[:, 0]
     moved = project(bases, offset, grip_axis(actor, side), target, axis, amount)

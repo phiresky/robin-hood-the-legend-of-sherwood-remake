@@ -2046,6 +2046,33 @@ armed recovery, counting from zero. Copy the remaining recovery poses
 including the samples between drawings. Reverse each path for the return,
 preserving each return action's own delays, cues and last hold.
 
+#### Aim and shoot with the Archer
+
+```sh
+export ARCHER_SHOOT="../shoot/Archer.glb"
+python "$tools/archer_shoot.py" "$ARCHER_EQUIP" "$ARCHER_SHOOT"
+ARCHER_STEPS=4 python -m unittest test_archer_stave test_archer_shoot
+```
+
+The three aim poses are also the opening poses of the three shots. Keep
+the exact same pose through the join. The middle drawing of each change
+of elevation occurs one tick after the first drawing, in both directions.
+Retain the return clock when reversing the path.
+
+The longbow shares the body skin. The original joints and weights on the
+body stay in place. Six joints on each limb let the wood flex around a
+rigid grip. The angle of the bend follows the distance from the grip to
+the drawing hand. Both cord lengths stay fixed. The arrow sits just above
+the index finger and passes over the left hand alongside the grip.
+Sample the actual skin when checking contacts with the bent limbs.
+
+The first drawing can be held while the Archer turns. On release the
+fingers open and the thumb moves aside before the cord overtakes the
+hand. The projectile takes over on drawing 1, counting from zero. Keep
+the arrow scale on step interpolation so the shaft keeps its full length
+until the cue. Check the cord at the horns, at the arrow nock and between
+the exported keys, including the rapid change of angle after the shot.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

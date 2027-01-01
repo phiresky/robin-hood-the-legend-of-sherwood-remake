@@ -40,6 +40,24 @@ def intersects(vertices, faces, axes, points, candidates):
 def prop(a, w, name, px):
     i = a.names[name]
     m = w[i]
+    if a.nodes[i].mesh is None:
+        # A flexible prop has a stationary mesh driven by the animated grip
+        # and its child joints. Test its actual swept surface in every pose.
+        meshes = [
+            node.mesh
+            for node in a.nodes
+            if node.skin == 0 and (node.extras or {}).get("propJoint") == name
+        ]
+        if len(meshes) != 1:
+            raise ValueError(f"Expected one mesh for {name}")
+        (p,) = a.a.meshes[meshes[0]].primitives
+        at = p.attributes
+        bones = w[a.ids] @ a.inv
+        weights = a.get(at.WEIGHTS_0).astype(float)
+        weights /= weights.sum(1, keepdims=True)
+        transforms = np.einsum("vijk,vi->vjk", bones[a.get(at.JOINTS_0), :3], weights)
+        v = np.einsum("vjk,vk->vj", transforms[:, :, :3], a.get(at.POSITION))
+        return (v + transforms[:, :, 3]) * px, a.get(p.indices).reshape(-1, 3)
     p = a.a.meshes[a.nodes[i].mesh].primitives[0]
     v = (a.get(p.attributes.POSITION) @ m[:3, :3].T + m[:3, 3]) * px
     return v, a.get(p.indices).reshape(-1, 3)
