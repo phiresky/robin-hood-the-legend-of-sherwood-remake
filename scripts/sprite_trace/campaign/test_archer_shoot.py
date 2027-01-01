@@ -8,7 +8,7 @@ import numpy as np
 
 import archer_shoot as motion
 import archer_stave as stave
-from archer_contacts import LEAN, SHOT, UP
+from archer_contacts import LEAN, LOAD, SHOT, UNLOAD, UP
 from carryfit import subset
 from greatsword_falls import grip_axis
 from guard_restore_playback import read_tracks
@@ -58,7 +58,9 @@ class Controls(unittest.TestCase):
 def frames(actor, clip, steps):
     times, tracks, modes = read_tracks(actor, clip)
     for key, mode in modes.items():
-        hide = key == ("Arrow", "scale") and clip["name"].startswith(SHOT)
+        hide = key == ("Arrow", "scale") and (
+            clip["name"].startswith(SHOT) or clip["name"] in (LOAD, UNLOAD)
+        )
         if mode != ("STEP" if hide else "LINEAR"):
             raise ValueError(f"{clip['name']} has unexpected interpolation at {key}")
     c = next(c for c in actor.a.animations if c.name == clip["name"])

@@ -2073,6 +2073,27 @@ the arrow scale on step interpolation so the shaft keeps its full length
 until the cue. Check the cord at the horns, at the arrow nock and between
 the exported keys, including the rapid change of angle after the shot.
 
+#### Load the Archer's bow and return the arrow
+
+```sh
+export ARCHER_LOAD="../load/Archer.glb"
+python "$tools/archer_load.py" "$ARCHER_SHOOT" "$ARCHER_LOAD"
+ARCHER_STEPS=4 python -m unittest test_archer_load
+```
+
+Start at the last drawing of `TransitionEquipBow`. The right hand closes
+above the quiver on drawing 1, counting from zero. Keep the point in the
+central channel until it clears the rim. The two facing feathers must
+leave room for the point to swing through the gap. Bring the shaft over
+the helmet with a fixed lateral reference to avoid a sudden spin.
+
+On drawing 4 the arrow is above the grip and the string is still straight.
+Let the nock slide through the hand, seat it on the string, then draw back
+for drawings 5 and 6. The last pose matches `AimingWithBow`. Unloading
+uses drawings 6, 3, 2, 1 and 0, so compress the intermediate poses into
+the first interval on the return. Check the string, fingers and shaft
+between keys as well as at the shared poses.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

@@ -73,7 +73,9 @@ def case():
 
 
 def arrows():
-    for j in range(5):
+    # Turn the two facing vanes away from each other. The working arrow
+    # tilts through this gap as its point passes the rim.
+    for j, roll in enumerate(np.deg2rad([0, 58, -24, 33, 44])):
         h = 0.247 + j * 0.009
         yaw = -j * 2 * np.pi / 5
         pivot = np.array([0.032 * np.cos(yaw), h, 0.032 * np.sin(yaw)])
@@ -96,7 +98,7 @@ def arrows():
         )
         v, n, c, f = shaft
         yield v + pivot * [1.0, 0.0, 1.0], n, c, f
-        for angle in yaw + 0.19 * j + np.arange(3) * 2 * np.pi / 3:
+        for angle in yaw + roll + np.arange(3) * 2 * np.pi / 3:
             y = np.array([-0.068, -0.057, -0.028, -0.021, -0.016, -0.010])[:, None]
             height = np.array([0.0042, 0.011, 0.015, 0.0155, 0.016, 0.0058])[:, None]
             x = np.where([True, False, False, True], height, 0.0035)
