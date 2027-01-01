@@ -1966,6 +1966,33 @@ and closes on pose 0. Keep the two boots fixed while the shoulders
 move. Check the fingertips, bow tips, string and quiver in between
 the long holds as well as at the original times.
 
+#### Recover with the Archer's equipment
+
+```sh
+export ARCHER_RISE="../rise/Archer.glb"
+python "$tools/archer_rise.py" "$ARCHER_STANCE" "$ARCHER_RISE"
+ARCHER_STEPS=4 python -m unittest test_archer_rise
+```
+
+Keep the first sample of each recovery identical to the corresponding
+unconscious hold. In `StandingUp` the bow stays across the back. The
+Archer braces with his left hand, plants the left boot, brings the
+right knee under him and returns to the upright belt pose.
+
+The armed paths share seven drawings through tick 20. The right hand
+supports the body while the left holds the bow. At the split the right
+boot is planted. In `StandingUpSword` the left hand slides onto the
+curved limb. Use the chord through the glove to get past the leather
+winding without the thumb passing through it. Bring the right palm
+around the string and close the fingers on the riser. Compare the
+final sample against `WaitingSword`.
+
+In `StandingUpBow` the Archer pivots into the loading stance. Check
+the arrow tips in the side and rear views. Their bright highlights
+can coincide with the helmet in a single view. The right hand is
+still empty when this action finishes. Keep the arrow pickup in
+the separate loading action.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

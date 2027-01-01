@@ -47,28 +47,64 @@ def limb(station, px):
     return z, slope
 
 
-def contact(bow, station, side, px):
+def contact(bow, station, side, px, *, sliding=False):
     """Return a position in pixels and a tangent pointing toward the thumb."""
     basis = Rotation.from_quat(bow[:, 3:]).as_matrix()
     pole = basis[:, :, 1]
     normal = basis[:, :, 2]
     y = np.broadcast_to(station, (len(bow),))[:, None]
     z, slope = limb(y, px)
+    if sliding:
+        # The glove spans the change from the straight handle to the
+        # curved limb. Use the chord between its two edges. The thumb
+        # extends farther down the winding than the bent fingers do.
+        lower = 1.87
+        upper = 1.27 + 0.6 * np.clip((y - 5.8) / 2.3, 0, 1)
+        slope = (limb(y + upper, px)[0] - limb(y - lower, px)[0]) / (lower + upper)
     center = bow[:, :3] + y * pole + z * normal
     axis = (pole + slope * normal) / np.hypot(slope, 1)
     return center, -axis if side == "Left" else axis
 
 
-def pose(actor, first, px, skin, body, fingers, stations, holds, *, support=floor):
+def pose(
+    actor,
+    first,
+    px,
+    skin,
+    body,
+    fingers,
+    stations,
+    holds,
+    *,
+    support=floor,
+    transfer=None,
+):
     """Refit both arms to the interpolated wood before finding the floor."""
     tracks = forward.body_tracks(actor, first, px, body, fingers)
+    if transfer is not None:
+        thumb, distance = transfer
+        for joint in ("RightCurlThumb1", "RightCurlThumb2"):
+            key = joint, "rotation"
+            base = Rotation.from_quat(first[key][:1]).as_rotvec()
+            tracks[key] = Rotation.from_rotvec(thumb[:, None] * base).as_quat()
     w = world_matrices(actor, tracks)
     if np.any(holds):
         for j, side in enumerate(("Left", "Right")):
             amount = holds[:, j]
             if np.any(amount):
-                point, axis = contact(body[:, -14:-7], stations[:, j], side, px)
-                fit_grip(actor, tracks, w, px, side, point, axis, amount)
+                point, axis = contact(
+                    body[:, -14:-7],
+                    stations[:, j],
+                    side,
+                    px,
+                    sliding=transfer is not None and side == "Left",
+                )
+                approach = (
+                    distance if transfer is not None and side == "Right" else None
+                )
+                fit_grip(
+                    actor, tracks, w, px, side, point, axis, amount, approach=approach
+                )
         w = world_matrices(actor, tracks)
     return forward.place(tracks, px, body[:, :2], support(actor, w, px, skin))
 
