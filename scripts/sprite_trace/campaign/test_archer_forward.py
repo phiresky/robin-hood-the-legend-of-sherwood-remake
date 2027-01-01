@@ -164,7 +164,7 @@ class Controls(unittest.TestCase):
         np.testing.assert_allclose(half[0], half[1], atol=1.0e-10)
 
 
-def check_bow(test, actor, world, px, name, held):
+def check_bow(test, actor, world, px, name, held, grip=motion.GRIP):
     b = world[:, actor.names["Bow"]]
     pole = orientation(b)[:, :, 1]
     for part, size in (("Bow", motion.BOW), ("Quiver", motion.CASE)):
@@ -184,7 +184,7 @@ def check_bow(test, actor, world, px, name, held):
             test.assertLess(gap.max(), 0.002, (name, string))
     if held:
         point = world[:, actor.names["LeftGrasp"], :3, 3]
-        gap = (point - b[:, :3, 3]) * px - motion.GRIP * pole
+        gap = (point - b[:, :3, 3]) * px - grip * pole
         tangent = orientation(world[:, actor.names["LeftHand"]]) @ grip_axis(
             actor, "Left"
         )
@@ -192,18 +192,21 @@ def check_bow(test, actor, world, px, name, held):
         test.assertLess(np.linalg.norm(tangent + pole, axis=1).max(), 0.004, name)
 
 
-def check_mesh(test, actor, world, px, name):
+def check_mesh(test, actor, world, px, name, *, carried_support=False):
     gloves = [HandClearance(actor, s, forearm=True) for s in ("Left", "Right")]
     for j, body in enumerate(skin_frames(actor, world, px)):
         w = world[j]
-        test.assertLess(abs(body[:, 1].min()), 0.002, (name, j, "support"))
+        bottom = body[:, 1].min()
         for glove in gloves:
             test.assertIsNone(glove.first(body, w), (name, j, "hand"))
         case = prop(actor, w, "Quiver", px)
         for part in motion.EQUIPMENT:
             v, f = case if part == "Quiver" else prop(actor, w, part, px)
             axes = orientation(w[actor.names[part]])
-            test.assertGreater(v[:, 1].min(), 0.0, (name, j, part, "floor"))
+            if carried_support and part in ("Bow", "Quiver"):
+                bottom = min(bottom, v[:, 1].min())
+            else:
+                test.assertGreater(v[:, 1].min(), 0.0, (name, j, part, "floor"))
             test.assertIsNone(
                 first_pair(v, f, axes, body, actor.faces), (name, j, part)
             )
@@ -211,6 +214,7 @@ def check_mesh(test, actor, world, px, name):
                 test.assertIsNone(
                     first_pair(v, f, axes, *case), (name, j, part, "quiver")
                 )
+        test.assertLess(abs(bottom), 0.002, (name, j, "support"))
 
 
 def trace_errors(actor, world, px, targets):

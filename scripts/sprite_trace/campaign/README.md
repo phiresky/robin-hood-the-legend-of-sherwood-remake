@@ -1923,6 +1923,28 @@ resting pose inherits the complete landing. Check the exported motion
 between keys for sliding knees, floor contact, intersections and gaps
 between the string, wood and hand.
 
+#### Land on the back with the Archer's equipment
+
+```sh
+export ARCHER_FALLS="../back/Archer.glb"
+python "$tools/archer_falls.py" "$ARCHER_FORWARD" "$ARCHER_FALLS"
+ARCHER_STEPS=4 python -m unittest test_archer_falls
+```
+
+In the upright fall the quiver sits between the wood and the string.
+In both armed versions the bow stays in the left hand as the lower
+tip swings past the right fingers. The right boot braces the start
+of the fall. The bow and case can support the back when the torso
+rolls onto them, so use the lowest point of all three meshes to set
+the floor. The registration marker follows that correction separately
+from the game's recorded travel.
+
+The unconscious holds are exact copies of their landings. The fatal
+poses use separate drawings with straighter legs. Compare them from
+above and check the gear from below. Test the exported intervals at
+quarter spacing, especially near tick 7.43 where the bow can catch
+the free hand between samples.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

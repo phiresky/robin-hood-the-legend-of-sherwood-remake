@@ -117,7 +117,7 @@ def equipment(tr, bow, case, px, scale=BOW):
         tr[name, "scale"] = np.broadcast_to([1.0, tip / 1.78, 1.0], (n, 3))
 
 
-def pose(actor, first, px, skin, body, fingers, held):
+def pose(actor, first, px, skin, body, fingers, held, *, grip=GRIP, support=floor):
     n = len(body)
     tr = {}
     for key, v in first.items():
@@ -142,10 +142,10 @@ def pose(actor, first, px, skin, body, fingers, held):
         # fist between two independently fitted poses.
         pole = Rotation.from_quat(bow[:, 3:]).as_matrix()[:, :, 1]
         fit_grip(
-            actor, tr, world, px, "Left", bow[:, :3] + GRIP * pole, -pole, np.ones(n)
+            actor, tr, world, px, "Left", bow[:, :3] + grip * pole, -pole, np.ones(n)
         )
         world = world_matrices(actor, tr)
-    register(tr, floor(actor, world, px, skin), px, travel=body[:, :2])
+    register(tr, support(actor, world, px, skin), px, travel=body[:, :2])
     # register already moves Bow. The Archer names his two string nodes
     # differently from the forest rig.
     for name in ("Quiver", "Upper string", "Lower string"):
@@ -169,48 +169,65 @@ def string_samples(curves, px):
     return extra
 
 
+def fall(actor, first, px, skin, record, held, end, *, grip=GRIP, support=floor):
+    """Fit one fall at half-tick spacing and return the exact landing."""
+    times = np.arange(end * 2 + 1) / 2.0
+    body, fingers = rows(record, len(times))
+    if held and not np.all(fingers[:, 0] == 1.0):
+        raise ValueError("The grip must stay closed around the bow")
+    curves = CubicSpline(times, body, bc_type=("natural", "clamped"), extrapolate=False)
+    curl = PchipInterpolator(times, fingers, extrapolate=False)
+
+    def evaluate(t):
+        return pose(
+            actor, first, px, skin, curves(t), curl(t), held, grip=grip, support=support
+        )
+
+    ticks, tr = grounded(
+        actor, px, skin, end, evaluate, string_samples(curves, px), support=support
+    )
+    for key in tr:
+        if key[1] == "rotation":
+            tr[key] = forest_stage.samples(tr[key], key[1], len(ticks))
+    return (ticks, tr), (np.zeros(1), {key: v[-1:] for key, v in tr.items()})
+
+
 def motions(actor, first, px, data):
     if set(data) != {UPRIGHT, ARMED}:
         raise ValueError("Expected the stowed and held Archer falls")
     skin = skin_rows(actor, np.arange(len(actor.v)))
     paths = {}
-    times = np.arange(END * 2 + 1) / 2.0
     for name, hold in ((UPRIGHT, REST), (ARMED, HELD)):
-        body, fingers = rows(data[name], len(times))
-        if name == ARMED and not np.all(fingers[:, 0] == 1.0):
-            raise ValueError("The grip must stay closed around the bow")
-        curves = CubicSpline(
-            times, body, bc_type=("natural", "clamped"), extrapolate=False
+        paths[name], paths[hold] = fall(
+            actor, first, px, skin, data[name], name == ARMED, END
         )
-        curl = PchipInterpolator(times, fingers, extrapolate=False)
-
-        def evaluate(t, curves=curves, curl=curl, held=name == ARMED):
-            return pose(actor, first, px, skin, curves(t), curl(t), held)
-
-        ticks, tr = grounded(actor, px, skin, END, evaluate, string_samples(curves, px))
-        for key in tr:
-            if key[1] == "rotation":
-                tr[key] = forest_stage.samples(tr[key], key[1], len(ticks))
-        paths[name] = ticks, tr
-        paths[hold] = np.zeros(1), {key: v[-1:] for key, v in tr.items()}
     return paths
 
 
-def build(src, dst):
-    actor, doc, clips, sources = forest_stage.prepare(src, src, dst, tuple(ACTIONS))
+def apply(src, dst, actions, twins, fit, data):
+    """Preserve the other actions and the six uniform palettes in a restored Archer."""
+    actor, doc, clips, sources = forest_stage.prepare(src, src, dst, tuple(actions))
     if len(actor.v) != 33762 or variant_names(doc, "Archer") != [
         f"Archer{i:02}" for i in range(6)
     ]:
         raise ValueError("Expected the restored six-uniform Archer")
-    for name in ACTIONS:
-        check_clock(name, sources[name][0], ACTIONS)
-    add_origin(doc)
-    paths = motions(
-        actor, template(actor, clips), prop_scale(actor, "Archer00"), controls()
-    )
+    for name in actions:
+        check_clock(name, sources[name][0], actions)
+    if ORIGIN not in actor.names:
+        add_origin(doc)
+    elif (
+        doc["nodes"][actor.names[ORIGIN]].get("extras", {}).get("spriteOrigin")
+        is not True
+    ):
+        raise ValueError("Invalid Archer registration marker")
+    paths = fit(actor, template(actor, clips), prop_scale(actor, "Archer00"), data)
     binary = bytearray(actor.data)
-    replace(doc, binary, sources, paths, TWINS)
+    replace(doc, binary, sources, paths, twins)
     pack(doc, binary, dst)
+
+
+def build(src, dst):
+    apply(src, dst, ACTIONS, TWINS, motions, controls())
 
 
 if __name__ == "__main__":
