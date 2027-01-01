@@ -171,16 +171,33 @@ def midpoints(left, right):
     return mid
 
 
-def sample(actor, first, px, skin, curve_fn, end, *, bow_grip=None, extra_ticks=()):
+def sample(
+    actor,
+    first,
+    px,
+    skin,
+    curve_fn,
+    end,
+    *,
+    bow_grip=None,
+    extra_ticks=(),
+    altitude=None,
+    support=floor,
+):
     """Resolve support changes between boots, knees, hands and torso.
 
     A ground contact may switch in the middle of a GLB interval. Subdivide
     locally until linear playback also follows the skinned support surface.
+    During a jump the sprite origin can travel above the grounded solution.
+    Use the higher position, including when a hand or foot lands early.
     """
 
     def evaluate(ticks):
         tr, travel, w = pose(actor, first, px, curve_fn(ticks), bow_grip=bow_grip)
-        register(tr, floor(actor, w, px, skin), px, travel=travel)
+        base = support(actor, w, px, skin)
+        if altitude is not None:
+            base = np.minimum(base, -altitude(ticks))
+        register(tr, base, px, travel=travel)
         return tr
 
     t = np.union1d(np.arange(12 * end + 1) / 12, extra_ticks)
@@ -194,9 +211,18 @@ def sample(actor, first, px, skin, curve_fn, end, *, bow_grip=None, extra_ticks=
         mid = midpoints(left, right)
         # A change in the supporting foot can peak off center.
         error = np.zeros(len(check))
-        for sample_at in (mid, midpoints(left, mid), midpoints(mid, right)):
+        for u, sample_at in (
+            (0.5, mid),
+            (0.25, midpoints(left, mid)),
+            (0.75, midpoints(mid, right)),
+        ):
             world = world_matrices(actor, sample_at)
-            error = np.maximum(error, abs(floor(actor, world, px, skin)))
+            gap = support(actor, world, px, skin)
+            if altitude is not None:
+                tick = (1 - u) * t[check] + u * t[check + 1]
+                height = sample_at[ORIGIN, "translation"][:, 1] * px
+                gap = np.minimum(gap, height - altitude(tick))
+            error = np.maximum(error, abs(gap))
         split = check[error > 0.0016]
         if not len(split):
             return t, tracks

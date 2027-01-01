@@ -1423,6 +1423,28 @@ or unusually short, the tracer tries a longer straight line and requires
 independent agreement on each endpoint. The playback test checks the bow
 separately using its handle, axis and direction of curvature.
 
+#### Recover from the back with the staff stowed
+
+`StandingUp` starts at the last pose of `BeingUnconscious`. Keep the
+staff between the two quiver straps as Robin arches over his shoulders.
+Inspect his right knee beside the bowstring and the left elbow beside
+the shaft. Checking the ten displayed poses alone can miss crossings.
+
+```sh
+export FOREST_BEFORE_RISE="$FOREST_BOW_FALL"
+export FOREST_RISE=../rise/RobinHood.glb
+python "$tools/forest_rise.py" "$FOREST_BEFORE_RISE" ../clean/RobinHood.glb "$FOREST_RISE"
+python -m unittest test_forest_rise
+python "$tools/staff_tip_trace.py" "$FOREST_RISE" StandingUp
+```
+
+The fitted controls use eight samples per tick. While the heels lift,
+the back of the quiver briefly contacts the ground. Both palms then
+support the tuck. From tick 11 to tick 15 the body travels independently
+of the lowest hand or foot. The exporter follows the fitted vertical
+path during flight, checks the support surface between quaternion keys
+and preserves the sound cue at the landing.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
