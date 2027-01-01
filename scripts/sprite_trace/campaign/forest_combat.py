@@ -126,6 +126,11 @@ def sling(first, tr, px, data, ticks, movement=MOVEMENT, order=(0, 1, 2, 3, 3, 4
         if np.any(poses.setdefault(pose, motion[time]) != motion[time]):
             raise ValueError("The sling must match the guard and each repeated pose")
     values = CubicSpline(np.arange(len(motion)), motion, bc_type="clamped")(ticks)
+    mount(first, tr, px, pivot, values)
+
+
+def mount(first, tr, px, pivot, values):
+    """Apply the sampled quiver swing in the spine frame about the belt studs."""
     turn = Rotation.from_rotvec(values[:, 3:], degrees=True)
     key = "Quiver mount", "translation"
     offset = first[key][0] * (px / 100) - pivot

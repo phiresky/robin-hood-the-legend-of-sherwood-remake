@@ -1545,6 +1545,35 @@ shaft and still match the four silhouettes while missing the hand motion.
 The contacts mark two points on the quiver and the landing on the boots.
 Between them the center of mass follows short arcs under gravity.
 
+#### Turning staff finisher
+
+The melee slot is called `ExecutingSword`. Forest Robin uses his staff.
+The action spans 43 ticks at 25 Hz. Preserve the sound on pose 8 and
+the completion event on pose 10. Poses 9 and 10 show the same impact
+in all sixteen views. Hold it from tick 33 through 35 before bringing
+the hands and boots back to the first pose of `WaitingSword`.
+
+```bash
+export FOREST_BEFORE_EXECUTE="$FOREST_ROLL"
+export FOREST_EXECUTE=../execute/RobinHood.glb
+python "$tools/forest_execute.py" "$FOREST_BEFORE_EXECUTE" ../clean/RobinHood.glb "$FOREST_EXECUTE"
+python -m unittest test_forest_execute
+python "$tools/staff_tip_trace.py" "$FOREST_EXECUTE" ExecutingSword
+```
+
+In `forest_execute.json`, `phase` is the unwrapped turn around Y, in
+degrees. Combine it with the residual hip rotation. Each `staff` row
+contains the midpoint between the grips in native pixels, the signed
+unit direction toward the left hand and the distances of the left and
+right grips along the shaft from its center. Both palms stay closed
+while they slide. The bow and quiver move in the spine frame.
+
+Check the overhead swing and the recovery at full scale. Watch where
+the lower bow limb passes the right knee and the staff clears the left
+shin. Checking individual poses for triangle intersections can miss a
+leg passing through the bow between poses. The playback test also
+checks the opening spanned by the bow and string.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists

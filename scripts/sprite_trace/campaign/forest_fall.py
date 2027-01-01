@@ -211,9 +211,18 @@ def sample(
         register(tr, base, px, travel=travel)
         return tr
 
+    return grounded(
+        actor, px, skin, end, evaluate, extra_ticks, support=support, altitude=altitude
+    )
+
+
+def grounded(
+    actor, px, skin, end, evaluate, extra_ticks, *, support=floor, altitude=None
+):
+    """Refine the GLB intervals where the lowest part of the skin changes."""
     t = np.union1d(np.arange(12 * end + 1) / 12, extra_ticks)
     if t[0] != 0 or t[-1] != end:
-        raise ValueError("Sample outside the fall")
+        raise ValueError("Sample outside the action")
     tracks = evaluate(t)
     check = np.arange(len(t) - 1)
     for _ in range(8):
@@ -245,7 +254,7 @@ def sample(
         tracks = {k: np.concatenate((v, extra[k]))[order] for k, v in tracks.items()}
         inserted = np.searchsorted(t, ticks)
         check = np.union1d(inserted - 1, inserted)
-    raise ValueError("Unable to resolve fall contacts")
+    raise ValueError("Unable to resolve ground contacts")
 
 
 def joined(actor, first, px, skin, upright, crouched, join):
