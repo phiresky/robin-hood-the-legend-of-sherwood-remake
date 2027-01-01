@@ -1845,11 +1845,42 @@ exposed blade and upper body with the boots fixed. Sample the return
 on its own timing. The tests compare the exported joint and equipment
 channels at the joins and check all original timestamps and cues.
 
+#### Fit the two forward falls
+
+```sh
+export SHIELD_FORWARD="../forward/Soldier A.glb"
+python "$tools/shield_forward.py" "$SHIELD_RISE" "$SHIELD_FORWARD"
+SHIELD_STEPS=4 python -m unittest test_shield_forward
+```
+
+In `DyingSword` the right foot starts well ahead of the left. Trace both
+feet in the opening drawing before fitting the shield. The first step
+pivots on the right toe. In `DyingUpright` the left boot supports a
+much narrower stance. Both actions land on the knees, then on the right
+forearm. Check the inside of the shield as the elbow folds. Its metal
+bracket needs clearance from the shoulder even when the grip fits
+between the fingers.
+
+The last seven drawings match across the two actions in all sixteen
+directions. The armed opening shows the blade, and the later drawings
+give no reliable position for it. For the 3D version the soldier opens
+his fingers, releases the sword and lets it come to rest beside him.
+The three poses under `drop` in `shield_forward.json` are the world
+position of the hilt in native pixels and its XYZW quaternion at the
+start, at release and at rest. The balance point follows a parabola
+until contact with the floor. Keep the final sword fixed in world
+space as the body pitches forward. The sheathed version keeps the
+sword seated throughout.
+
+The body uses half-tick controls. Both versions use the same controls
+from tick 9.5 onward. Each landing supplies the entire resting pose
+for its own hold, including the registration marker and equipment.
+
 #### Close the lining inside the shield fighter's tunic
 
 ```sh
 export SHIELD_HEM="../hem/Soldier A.glb"
-python "$tools/shield_hem.py" "$SHIELD_RISE" "$SHIELD_HEM"
+python "$tools/shield_hem.py" "$SHIELD_FORWARD" "$SHIELD_HEM"
 SHIELD_STEPS=4 python -m unittest test_shield_hem
 ```
 

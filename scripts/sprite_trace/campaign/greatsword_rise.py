@@ -118,15 +118,15 @@ def curves(data, name):
     return body, hand
 
 
-def articulate(tr, controls):
+def articulate(tr, controls, side="Left"):
     """Open the thumb independently to let the grip out before the elbow drops."""
     fingers, thumb, palm = controls.T
     for part in ("1", "2", "3", "Thumb"):
-        key = "LeftCurl" + part, "rotation"
+        key = side + "Curl" + part, "rotation"
         theta = Rotation.from_quat(tr[key][:1]).as_rotvec()
         fraction = thumb if part == "Thumb" else fingers
         tr[key] = Rotation.from_rotvec(fraction[:, None] * theta).as_quat()
-    tr["LeftCurlPalm", "translation"] *= palm[:, None]
+    tr[side + "CurlPalm", "translation"] *= palm[:, None]
 
 
 def sample(actor, first, px, skin, data, name):

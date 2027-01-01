@@ -161,7 +161,7 @@ class Controls(unittest.TestCase):
                     falls.rows(data, 31, True)
 
 
-def check_handles(test, a, world, px, name, drawn):
+def check_handles(test, a, world, px, name, drawn, *, released=False):
     shield = world[:, a.names["Shield"]]
     sword = world[:, a.names["Sword"]]
     case = world[:, a.names["Scabbard"]]
@@ -177,6 +177,8 @@ def check_handles(test, a, world, px, name, drawn):
         ("Left", shield, falls.GRIP),
         ("Right", sword, np.zeros(3)),
     ):
+        if side == "Right" and released:
+            continue
         if not drawn and side == "Right":
             np.testing.assert_allclose(
                 orientation(sword), orientation(case) * [-1.0, -1.0, 1.0], atol=1e-5
@@ -197,13 +199,16 @@ def check_handles(test, a, world, px, name, drawn):
         )
 
 
-def check_traced(test, a, clip, px, rows, point_limit=0.3):
+def check_traced(test, a, clip, px, rows, point_limit=0.3, *, released=False):
     """Compare the shield plane, leather tip and optional blade against the 16-view fits."""
     name = clip["name"]
     t, transforms = samples(a, clip, 1)
     keys = game_keys(clip["extras"], t)[:-1]
     world = transforms[keys]
     target = np.asarray(rows).reshape(len(keys), -1)
+    test.assertEqual(
+        target.shape[1], 15 if name.endswith("Sword") and not released else 12
+    )
 
     def position(bone):
         return (
@@ -222,7 +227,7 @@ def check_traced(test, a, clip, px, rows, point_limit=0.3):
     within(normal, target[:, 6:9], 0.14)
     # Some toes triangulate below the floor as the weight transfers to the hips.
     within(position("Scabbard") - LENGTH * axis("Scabbard"), target[:, 9:12], 2.05)
-    if name.endswith("Sword"):
+    if target.shape[1] == 15:
         within(position("Sword") + 26.68 * axis("Sword"), target[:, 12:15], point_limit)
 
 

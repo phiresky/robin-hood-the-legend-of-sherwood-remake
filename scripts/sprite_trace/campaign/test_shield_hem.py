@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 import shield_falls as falls
+import shield_forward as forward
 import shield_hem as hem
 import shield_rise as rise
 from carryfit import subset
@@ -46,16 +47,15 @@ def between(tr, modes):
 
 
 @unittest.skipUnless(
-    os.getenv("SHIELD_RISE") and os.getenv("SHIELD_HEM"),
-    "Set SHIELD_RISE and SHIELD_HEM to compare the tunic",
+    os.getenv("SHIELD_FORWARD") and os.getenv("SHIELD_HEM"),
+    "Set SHIELD_FORWARD and SHIELD_HEM to compare the tunic",
 )
 class Hem(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before, cls.old = subset(Path(os.environ["SHIELD_RISE"]), ())
-        cls.actor, cls.doc = subset(
-            Path(os.environ["SHIELD_HEM"]), tuple(falls.ACTIONS) + tuple(rise.ACTIONS)
-        )
+        cls.before, cls.old = subset(Path(os.environ["SHIELD_FORWARD"]), ())
+        cls.equipped = {**falls.ACTIONS, **rise.ACTIONS, **forward.ACTIONS}
+        cls.actor, cls.doc = subset(Path(os.environ["SHIELD_HEM"]), tuple(cls.equipped))
         cls.px = prop_scale(cls.actor, "Soldier A00")
         a = cls.before
         ids = np.unique(a.v, axis=0, return_inverse=True)[1]
@@ -106,11 +106,19 @@ class Hem(unittest.TestCase):
         steps = int(os.getenv("SHIELD_STEPS", "1"))
         for clip in self.doc["animations"]:
             name = clip["name"]
-            if name in falls.ACTIONS or name in rise.ACTIONS:
+            if name in self.equipped:
                 with self.subTest(name=name):
                     _, w = samples(self.actor, clip, steps)
                     drawn = name.endswith("Sword")
-                    check_handles(self, self.actor, w, self.px, name, drawn)
+                    check_handles(
+                        self,
+                        self.actor,
+                        w,
+                        self.px,
+                        name,
+                        drawn,
+                        released=name in (forward.DRAWN, forward.ARMED),
+                    )
                     check_mesh(self, self.actor, w, self.px, name, drawn)
 
     def test_all_clips(self):
