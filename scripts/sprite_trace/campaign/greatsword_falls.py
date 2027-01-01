@@ -178,8 +178,11 @@ def replace(doc, binary, sources, paths, twins, *, copied=slice(0)):
     doc["animations"] = [c for c in doc["animations"] if c["name"] not in sources]
     clips = {}
     for name, (ticks, tracks) in paths.items():
-        times = np.r_[ticks / 25, sources[name][1][-1]]
-        closed = {k: np.concatenate((a, a[-1:])) for k, a in tracks.items()}
+        times = ticks / 25
+        closed = tracks
+        if not sources[name][0]["loop"]:
+            times = np.r_[times, sources[name][1][-1]]
+            closed = {k: np.concatenate((a, a[-1:])) for k, a in tracks.items()}
         forest_stage.append(
             doc, binary, name, sources[name], times, closed, copied=copied
         )

@@ -1814,6 +1814,37 @@ They check the exported mesh between keys for floor contact, glove and
 equipment clearance, a seated sword and a leather tab reaching the belt.
 Use `SHIELD_STEPS=4` to include quarter points of every GLB interval.
 
+#### Recover with the shield and settle into the standing loops
+
+```sh
+export SHIELD_RISE="../rise/Soldier A.glb"
+python "$tools/shield_rise.py" "$SHIELD_FALLS" "$SHIELD_RISE"
+SHIELD_STEPS=4 python -m unittest test_shield_rise
+```
+
+Feed the equipped backward falls into this stage. In each sequence the
+first row comes from the previous action. The upright recovery keeps
+the sword seated. During the armed recovery the blade sweeps across the
+top edge of the shield before the pommel approaches the floor. Inspect
+this turn from above and from the sword side. The first interval lasts
+only 40 ms. The two cues in the upright action and the single cue in
+the armed action stay on their respective game clocks.
+
+`shield_rise.json` continues the fall controls at eighth-tick spacing
+through tick 2, then half-tick spacing through tick 23. The fall and
+recovery share a world frame whose origin is the final standing pose.
+Check the bracing hand from ticks 4 to 8. The left foot takes the
+weight next, then the right. With the sword drawn the right boot stays
+planted while the left steps back. With it sheathed the right foot
+takes one more step to bring the boots together.
+
+The final recovery pose is also the first pose of its standing loop.
+In both loops the six native drawings visit poses 0, 1, 2, 3, 2 and 1
+before returning to 0. Fit the three new poses to the moving crest,
+exposed blade and upper body with the boots fixed. Sample the return
+on its own timing. The tests compare the exported joint and equipment
+channels at the joins and check all original timestamps and cues.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

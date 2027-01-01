@@ -57,12 +57,12 @@ PREFIX = 7
 END = 19
 
 
-def check_clock(name, extra, definitions=ACTIONS):
+def check_clock(name, extra, definitions=ACTIONS, *, loop=False):
     number, frames = definitions[name]
     if (extra["actionId"], extra["actionDone"], extra["loop"], extra["frames"]) != (
         number,
         len(frames) - 1,
-        False,
+        loop,
         frames,
     ):
         raise ValueError(f"Unexpected fall clock, travel or cue for {name}")

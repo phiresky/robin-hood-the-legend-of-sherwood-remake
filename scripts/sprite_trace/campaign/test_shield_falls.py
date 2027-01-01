@@ -197,6 +197,35 @@ def check_handles(test, a, world, px, name, drawn):
         )
 
 
+def check_traced(test, a, clip, px, rows, point_limit=0.3):
+    """Compare the shield plane, leather tip and optional blade against the 16-view fits."""
+    name = clip["name"]
+    t, transforms = samples(a, clip, 1)
+    keys = game_keys(clip["extras"], t)[:-1]
+    world = transforms[keys]
+    target = np.asarray(rows).reshape(len(keys), -1)
+
+    def position(bone):
+        return (
+            world[:, a.names[bone], :3, 3] - world[:, a.names["SpriteOrigin"], :3, 3]
+        ) * px
+
+    def axis(bone):
+        return orientation(world[:, a.names[bone]])[:, :, 1]
+
+    def within(p, x, limit):
+        test.assertLess(float(np.linalg.norm(p - x, axis=1).max()), limit, name)
+
+    normal = orientation(world[:, a.names["Shield"]])[:, :, 2]
+    within(position("Shield") + 2.25 * normal, target[:, :3], 0.8)
+    within(axis("Shield"), target[:, 3:6], 0.11)
+    within(normal, target[:, 6:9], 0.14)
+    # Some toes triangulate below the floor as the weight transfers to the hips.
+    within(position("Scabbard") - LENGTH * axis("Scabbard"), target[:, 9:12], 2.05)
+    if name.endswith("Sword"):
+        within(position("Sword") + 26.68 * axis("Sword"), target[:, 12:15], point_limit)
+
+
 def check_mesh(test, a, world, px, name, drawn):
     gloves = [HandClearance(a, side, forearm=True) for side in ("Left", "Right")]
     shield = a.names["Shield"]
@@ -276,36 +305,8 @@ class Export(unittest.TestCase):
             )
 
     def test_traced_points(self):
-        a = self.actor
         for name, rows in TARGETS.items():
-            clip = self.clips[name]
-            t, transforms = samples(a, clip, 1)
-            keys = game_keys(clip["extras"], t)[:-1]
-            world = transforms[keys]
-            target = np.asarray(rows).reshape(len(keys), -1)
-
-            def position(bone, world=world):
-                return (
-                    world[:, a.names[bone], :3, 3]
-                    - world[:, a.names["SpriteOrigin"], :3, 3]
-                ) * self.px
-
-            def axis(bone, world=world):
-                return orientation(world[:, a.names[bone]])[:, :, 1]
-
-            def within(p, x, limit, name=name):
-                self.assertLess(float(np.linalg.norm(p - x, axis=1).max()), limit, name)
-
-            normal = orientation(world[:, a.names["Shield"]])[:, :, 2]
-            within(position("Shield") + 2.25 * normal, target[:, :3], 0.8)
-            within(axis("Shield"), target[:, 3:6], 0.11)
-            within(normal, target[:, 6:9], 0.14)
-            # Some toes triangulate below the floor as the weight transfers to the hips.
-            within(
-                position("Scabbard") - LENGTH * axis("Scabbard"), target[:, 9:12], 2.05
-            )
-            if name.endswith("Sword"):
-                within(position("Sword") + 26.68 * axis("Sword"), target[:, 12:15], 0.3)
+            check_traced(self, self.actor, self.clips[name], self.px, rows)
 
     def test_support_foot(self):
         for name in (falls.BACK, falls.DRAWN):
