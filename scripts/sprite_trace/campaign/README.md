@@ -3123,6 +3123,33 @@ The seam test welds UV duplicates before counting incident faces. The
 hood test checks all 431 hooded samples. Check hands and weapons in
 motion separately, especially when Robin brings the blade overhead.
 
+#### Fit the town sword stance and circular sweeps
+
+The six strikes share drawings across all 16 directions. Each full
+sweep and its corresponding half sweep use identical local motion.
+Keep both action IDs, the cue at drawing 3 and the action marker at
+drawing 5. The game can hold that drawing and turn the actor in place.
+Baking another turn into the skeleton would rotate him twice.
+
+The short cuts reuse drawings 1, 2, 3, 4 and 9 of the longer swings.
+Their own drawing 4 needs a different foot placement. The pose table
+also has intermediate controls for the elbows, blade and back gear.
+The sword follows one fixed socket in the right hand. During the left
+sweep, the left hand catches the pommel at drawing 3 and holds it
+through drawing 7. Check drawings 2 through 4 of the short left cut
+for the corresponding grip.
+
+```sh
+export TOWN_SWEEPS="$t/sweeps/RobinTown.glb"
+python "$tools/town_sweeps.py" "$TOWN_FEATHER" "$TOWN_SWEEPS"
+PYTHONPATH="$tools:$PYTHONPATH" TOWN_SAMPLES=3 python -m unittest test_town_sweeps
+```
+
+Inspect the guard and tip from the front and both sides. The tests
+compare their positions with the reconstructed blade path and check
+the hands, blade, bowstring and feet between stored keys. Check the
+recovery from the right sweep at full size for forearm clearance.
+
 ### Forest Robin
 
 Use the forest sprites for this bank. The shared action names can hide
