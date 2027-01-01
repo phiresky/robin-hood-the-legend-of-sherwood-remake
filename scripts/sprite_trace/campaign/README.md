@@ -1156,7 +1156,11 @@ python "$tools/staff_tip_trace.py" "$FOREST_STAFF_LENGTH" \
 
 The CSV reports both spans, the midpoint error, the angle in degrees and
 the smaller and larger endpoint distances. All distances are in game
-pixels in 3D. Missing measurements carry a review note. Inspect unusual
+pixels in 3D. When only one end has strong support across views, the
+tracer can compare that end alone. It records `only_visible_tip_error`
+and leaves unknown spans and midpoint errors blank. Tip statistics count
+each observed end once. An obscured tip adds no measurement.
+Missing measurements carry a review note. Inspect unusual
 spans in enlarged views, especially if a tip overlaps a foot, the bow
 or a sleeve. The line estimator can mistake nearby pixels for a tip.
 

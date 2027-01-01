@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from staff_tip_trace import PROJECTION, consensus, errors, line
+from staff_tip_trace import PROJECTION, consensus, errors, exposed, line, visible_error
 
 
 class TipTrace(unittest.TestCase):
@@ -62,6 +62,41 @@ class TipTrace(unittest.TestCase):
         self.assertIsNone(consensus(samples))
         samples += [(30, 0.7, 0.49), (41, 0.98, 0.88)]
         self.assertAlmostEqual(consensus(samples), 30)
+
+    def blocked(self, sign=1, shift=0.0):
+        y, x = np.indices((118, 118))
+        p = np.stack((x - 58.5, y - 58.5), axis=-1)
+        views = []
+        for camera in PROJECTION:
+            axis = camera @ self.axis
+            q = p - axis * shift
+            t = np.clip((q @ axis) / (axis @ axis), -34.5, 34.5)
+            shaft = np.linalg.norm(q - t[..., None] * axis, axis=2) < 0.9
+            # A broad boot protrudes beyond a tip along the shaft axis.
+            boot = np.linalg.norm(q - 39 * sign * axis, axis=2) < 6
+            views.append((None, shaft | boot, -59, -59))
+        return views
+
+    def test_boot_cannot_inflate_length(self):
+        for sign in (-1, 1):
+            views = self.blocked(sign)
+            self.assertIsNone(line(views, 70))
+            point, outward = exposed(views, 70)
+            np.testing.assert_allclose(point, -35 * sign * self.axis, atol=0.42)
+            np.testing.assert_allclose(outward, -sign * self.axis, atol=0.026)
+
+    def test_compare_only_the_end_visible_in_both(self):
+        left, right = self.blocked(), self.blocked(-1)
+        self.assertIsNone(visible_error(None, None, left, right, 70))
+        both = 2 * self.axis, -self.axis, 70
+        for args in [
+            (None, both, left, None),
+            (both, None, None, left),
+            (None, None, left, self.blocked(shift=2)),
+        ]:
+            angle, delta = visible_error(*args, 70)
+            self.assertLess(angle, 1)
+            self.assertAlmostEqual(delta, 2, delta=0.45)
 
     def test_one_sided_shift_with_overlapping_silhouettes(self):
         y, x = np.indices((110, 110))

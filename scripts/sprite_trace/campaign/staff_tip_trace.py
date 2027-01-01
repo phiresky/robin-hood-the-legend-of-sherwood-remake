@@ -14,28 +14,28 @@ from scale_render import default_name, frame_world, select_materials, sprite_row
 from staff_grip_trace import PROJECTION
 
 
+def tip_support(distance, slope, weight, tip):
+    # End-on views have a wider uncertainty interval on the shaft.
+    return weight * np.maximum(0, 1 - ((distance - tip) * slope / 1.28) ** 2) ** 2
+
+
 def consensus(samples):
     """Estimate a tip along the shaft from views with a common visible end."""
     if len(samples) < 3:
         return None
     distance, slope, weight = np.asarray(samples).T
 
-    # Compare distances in screen pixels. Almost end-on measurements have
-    # a wider uncertainty interval on the shaft than side views.
-    def support(delta):
-        return weight * np.maximum(0, 1 - (delta * slope / 1.28) ** 2) ** 2
-
-    votes = support(distance[:, None] - distance)
+    votes = tip_support(distance, slope, weight, distance[:, None])
     tip = distance[votes.sum(axis=1).argmax()]
     for _ in range(5):
-        w = support(distance - tip)
+        w = tip_support(distance, slope, weight, tip)
         if np.count_nonzero(w) < 3:
             return None
         tip = w @ distance / w.sum()
     return tip
 
 
-def endpoint(views, center, axis):
+def endpoint_samples(views, center, axis):
     samples = []
     for camera, (origin, _, mask) in zip(PROJECTION, views, strict=True):
         ray = camera @ axis
@@ -62,14 +62,61 @@ def endpoint(views, center, axis):
         ahead = np.count_nonzero((edge > 0.1) & (edge < 2) & (height < 2.1))
         cost = 1 + 0.44 * wide + 0.6 * ahead + 3 * max(0, gap - 1.55) ** 2
         samples.append((end / slope, slope, slope**2 / cost))
-    return consensus(samples)
+    return samples
 
 
-def line(row, length):
+def supported_end(views, center, axis):
+    """Keep the support for a consensus, including the width of its silhouette."""
+    samples = endpoint_samples(views, center, axis)
+    tip = consensus(samples)
+    if tip is None:
+        return None, 0.0
+    distance, slope, weight = np.asarray(samples).T
+    return tip, tip_support(distance, slope, weight, tip).sum()
+
+
+def endpoint(views, center, axis):
+    return supported_end(views, center, axis)[0]
+
+
+def ends(views, estimate):
+    center, axis, _ = estimate
+    return tuple(supported_end(views, center, sign * axis) for sign in (-1, 1))
+
+
+def hidden(a, b, length):
+    """Is the second end unsupported or displaced by a wide silhouette?"""
+    tip, strength = a
+    other, weight = b
+    if tip is None or strength < 3 or weight > min(1.5, 0.3 * strength):
+        return False
+    return other is None or abs(other + tip - length) > 0.1 * length
+
+
+def exposed(row, length):
+    """Return one observed tip and its outward axis when the other end is hidden."""
+    views = pixel_centers(row)
+    estimate = shaft(views, length, projection=PROJECTION, prefer_span=True)
+    if estimate is None:
+        return None
+    center, axis, _ = estimate
+    measurements = ends(views, estimate)
+    for j, end in enumerate(measurements):
+        if hidden(end, measurements[1 - j], length):
+            outward = (2 * j - 1) * axis
+            return center + end[0] * outward, outward
+    return None
+
+
+def pixel_centers(row):
     """Anchor a ray at each pixel center, including for negative sheet offsets."""
     if len(row) != 16:
         raise ValueError("Expected sixteen facings")
-    views = [(np.array([x + 0.5, y + 0.5]), rgb, mask) for rgb, mask, x, y in row]
+    return [(np.array([x + 0.5, y + 0.5]), rgb, mask) for rgb, mask, x, y in row]
+
+
+def line(row, length):
+    views = pixel_centers(row)
     result = measured_ends(views, shaft(views, length, projection=PROJECTION), length)
     if result is not None and result[2] >= 0.8 * length:
         return result
@@ -87,9 +134,13 @@ def measured_ends(views, estimate, length):
     if estimate is None:
         return None
     center, axis, _ = estimate
-    left = endpoint(views, center, -axis)
-    right = endpoint(views, center, axis)
+    a, b = ends(views, estimate)
+    left, right = a[0], b[0]
     if left is None or right is None or not 0.65 * length < left + right < 1.3 * length:
+        return None
+    # A distant boot can follow the same projected line in many facings.
+    # A wide silhouette that displaces just one tip cannot establish a span.
+    if hidden(a, b, length) or hidden(b, a, length):
         return None
     return center + (right - left) * 0.5 * axis, axis, left + right
 
@@ -105,6 +156,31 @@ def errors(reference, rendered):
     half = (direction * span - axis * length) / 2
     tips = np.linalg.norm([shift - half, shift + half], axis=1)
     return np.r_[length, span, np.linalg.norm(shift), angle, np.sort(tips)]
+
+
+def visible_error(a, b, original, render, length):
+    """Compare the same visible endpoint, leaving unmeasured spans unknown."""
+    if a is not None and b is not None:
+        raise ValueError("Both endpoints are available, use errors()")
+    first = exposed(original, length) if a is None else None
+    second = exposed(render, length) if b is None else None
+    if (a is None and first is None) or (b is None and second is None):
+        return None
+
+    def toward(fit, outward):
+        center, axis, span = fit
+        if outward @ axis < 0:
+            axis = -axis
+        return center + 0.5 * span * axis, axis
+
+    if a is not None:
+        first = toward(a, second[1])
+    if b is not None:
+        second = toward(b, first[1])
+    dot = first[1] @ second[1]
+    if dot <= 0:
+        return None
+    return np.degrees(np.arccos(min(1, dot))), np.linalg.norm(first[0] - second[0])
 
 
 def report(model, actions, length, bank, colors, profiles):
@@ -136,21 +212,42 @@ def report(model, actions, length, bank, colors, profiles):
             "degrees",
             "closer_tip_error",
             "farther_tip_error",
+            "only_visible_tip_error",
             "review",
         )
     )
     readings = []
+    singles = []
     for (action, k), original, render in zip(keys, rows, rows, strict=True):
         a, b = line(original, length), line(render, length)
         if a is None or b is None:
+            single = visible_error(a, b, original, render, length)
+            if single is not None:
+                angle, distance = single
+                singles.append(distance)
+                out.writerow(
+                    (
+                        action,
+                        k,
+                        "" if a is None else round(a[2], 5),
+                        "" if b is None else round(b[2], 5),
+                        "",
+                        round(angle, 5),
+                        "",
+                        "",
+                        round(distance, 5),
+                        "One tip obscured",
+                    )
+                )
+                continue
             reason = "No reliable line in " + (
                 "both" if a is b else "sprite" if a is None else "render"
             )
-            out.writerow((action, k, *([""] * 6), reason))
+            out.writerow((action, k, *([""] * 7), reason))
             continue
         row = errors(a, b)
         readings.append(row)
-        out.writerow((action, k, *row.round(5), ""))
+        out.writerow((action, k, *row.round(5), "", ""))
     print(f"Traced {len(readings)} of {len(keys)} poses", file=sys.stderr)
     if readings:
         values = np.asarray(readings)
@@ -158,7 +255,10 @@ def report(model, actions, length, bank, colors, profiles):
             f"Median span {np.median(values[:, 0]):.3f} original, {np.median(values[:, 1]):.3f} rendered",
             file=sys.stderr,
         )
-        tip = values[:, -2:]
+    if singles:
+        print(f"One visible tip in {len(singles)} additional poses", file=sys.stderr)
+    if readings or singles:
+        tip = np.r_[np.asarray(readings).reshape(-1, 6)[:, -2:].ravel(), singles]
         print(
             f"Tip error in pixels, median {np.median(tip):.3f}, 90th percentile {np.percentile(tip, 90):.3f}, max {tip.max():.3f}",
             file=sys.stderr,
