@@ -49,7 +49,7 @@ class Controls(unittest.TestCase):
     def test_missing_or_damaged_joint_data(self):
         data = falls.controls()[falls.FORWARD]
         falls.rows(data, 39)
-        for key in ("hips", "grip", "blade", "joints"):
+        for key in ("hips", "grip", "blade", "joints", "travel"):
             with self.assertRaises(ValueError):
                 falls.rows({**data, key: {} if key == "joints" else []}, 39)
         data["joints"]["LeftArm"][0][1] = float("nan")
@@ -149,9 +149,11 @@ class Export(unittest.TestCase):
         )
         cls.px = prop_scale(cls.actor, "Soldier B00")
         cls.clips = {c["name"]: c for c in cls.doc["animations"]}
-        cls.poses = {
-            name: samples(cls.actor, cls.clips[name])[1] for name in falls.PRIMARY
-        }
+        cls.ticks = {}
+        cls.poses = {}
+        for name in falls.PRIMARY:
+            time, cls.poses[name] = samples(cls.actor, cls.clips[name])
+            cls.ticks[name] = time * 25
 
     @unittest.skipUnless(
         os.getenv("GREAT_HILT"), "Set GREAT_HILT for the input mesh and clocks"
@@ -194,6 +196,18 @@ class Export(unittest.TestCase):
             tip = (blade[:, :3, 3] - base) * self.px + 35 * orientation(blade)[:, :, 1]
             error = np.linalg.norm(tip - points, axis=1)
             self.assertLess(error.max(), 0.27, (name, error))
+
+    def test_planted_support_in_world_space(self):
+        for name, begin, end, joint, limit in (
+            (falls.FORWARD, 5, 14, "RightLeg", 0.60),
+            (falls.FORWARD, 16, 19, "RightHand", 0.64),
+            (falls.BACK, 0, 8, "RightFoot", 0.86),
+        ):
+            t = self.ticks[name]
+            contact = (t >= begin - 1e-4) & (t <= end + 1e-4)
+            p = self.poses[name][contact, self.actor.names[joint], :3, 3] * self.px
+            self.assertGreater(len(p), 2)
+            self.assertLess(np.ptp(p[:, [0, 2]], axis=0).max(), limit, (name, joint))
 
     def test_rotation_speed(self):
         for name in (falls.FORWARD, falls.BACK):

@@ -77,16 +77,20 @@ def controls():
 
 def rows(data, count):
     """Translations in native pixels and local joint rotation vectors in degrees."""
-    if set(data) != {"hips", "grip", "blade", "joints"} or set(data["joints"]) != set(
-        BONES
-    ):
+    if set(data) != {"hips", "grip", "blade", "joints", "travel"} or set(
+        data["joints"]
+    ) != set(BONES):
         raise ValueError("Unexpected greatsword channels")
     channels = [data[k] for k in ("hips", "grip", "blade")]
     channels.extend(data["joints"][name] for name in BONES)
     matrix = np.asarray(channels, dtype=float)
     if matrix.shape != (3 + len(BONES), count, 3) or not np.isfinite(matrix).all():
         raise ValueError(f"Expected {count} finite poses for each greatsword channel")
-    return matrix.swapaxes(0, 1)
+    travel = np.asarray(data["travel"], dtype=float)
+    if travel.shape != (count, 2) or not np.isfinite(travel).all():
+        raise ValueError("Expected finite XZ travel for each pose")
+    root = np.column_stack((travel[:, 0], np.zeros(count), travel[:, 1]))
+    return np.concatenate((matrix.swapaxes(0, 1), root[:, None]), axis=1)
 
 
 def grip_axis(actor, side):
@@ -117,18 +121,24 @@ def fit(actor, tracks, px, left):
             ).as_quat()
 
 
-def pose(actor, first, px, skin, v):
+def pose(actor, first, px, skin, v, *, left=None, setup=None):
     """Choose one shared floor for the body, the rigid blade and the camera."""
     n = len(v)
-    tr = {k: np.repeat(a[:1], n, axis=0) for k, a in first.items()}
+    tr = {
+        k: np.repeat(a[:1], n, axis=0)
+        for k, a in first.items()
+        if k != (ORIGIN, "translation")
+    }
     for j, key in enumerate(BONES, 3):
         tr[key, "rotation"] = rotations(actor, key, v[:, j])
     tr["Hips", "translation"] = v[:, 0] * (100 / px)
     tr["Sword", "translation"] = v[:, 1] / px
     tr["Sword", "rotation"] = Rotation.from_rotvec(v[:, 2], degrees=True).as_quat()
-    fit(actor, tr, px, np.ones(n))
+    if setup is not None:
+        setup(tr)
+    fit(actor, tr, px, np.ones(n) if left is None else left)
     level = floor(actor, world_matrices(actor, tr), px, skin)
-    register(tr, level, px)
+    register(tr, level, px, travel=v[:, -1, [0, 2]])
     tr["Sword", "translation"] += tr[ORIGIN, "translation"]
     return tr
 
@@ -157,7 +167,7 @@ def motions(actor, first, px, data):
     return paths
 
 
-def replace(doc, binary, sources, paths, twins):
+def replace(doc, binary, sources, paths, twins, *, copied=slice(0)):
     """Retain the original clip order, native times and event metadata."""
     order = [c["name"] for c in doc["animations"]]
     doc["animations"] = [c for c in doc["animations"] if c["name"] not in sources]
@@ -165,7 +175,9 @@ def replace(doc, binary, sources, paths, twins):
     for name, (ticks, tracks) in paths.items():
         times = np.r_[ticks / 25, sources[name][1][-1]]
         closed = {k: np.concatenate((a, a[-1:])) for k, a in tracks.items()}
-        forest_stage.append(doc, binary, name, sources[name], times, closed)
+        forest_stage.append(
+            doc, binary, name, sources[name], times, closed, copied=copied
+        )
         clips[name] = doc["animations"][-1]
     for name, (_, base) in twins.items():
         forest_stage.share(doc, name, sources[name], clips[base], sources[base])

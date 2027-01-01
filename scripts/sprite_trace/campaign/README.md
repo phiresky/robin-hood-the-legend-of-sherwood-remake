@@ -155,7 +155,7 @@ Count shared fixes once per `model`, `start` and `end`. Check the pictures
 before choosing a common pose. For example, a fatal backward fall can
 end with straight legs while the unconscious character keeps a knee bent.
 
-### Keep Soldier B's sword through the falls
+### Keep Soldier B's sword through falls and recovery
 
 Start with the clean, articulated, six-uniform bank after the sword
 surface pass. Keep each output in a separate directory. The hilt pass
@@ -167,9 +167,11 @@ the adjusted hilt so the closed gauntlets clear the guard and pommel.
 export GREAT_SOURCE="../clean/models/Soldier B.glb"
 export GREAT_HILT="../review/hilt/Soldier B.glb"
 export GREAT_FALLS="../review/falls/Soldier B.glb"
+export GREAT_RISE="../review/rise/Soldier B.glb"
 python "$tools/greatsword_hilt.py" "$GREAT_SOURCE" "$GREAT_HILT"
 python "$tools/greatsword_falls.py" "$GREAT_HILT" "$GREAT_FALLS"
-python -m unittest test_greatsword_hilt test_greatsword_falls
+python "$tools/greatsword_rise.py" "$GREAT_FALLS" "$GREAT_RISE"
+python -m unittest test_greatsword_hilt test_greatsword_falls test_greatsword_rise
 ```
 
 In `greatsword_falls.json`, each row spans half a game tick. Hips and
@@ -178,12 +180,24 @@ from local +Y and the joint rotation vectors use degrees from the bind
 pose. The point targets in the tests come from triangulating visible tips
 across the 16 facings. Each glove uses its own hand frame and station on
 the hilt. Ground support follows the lowest skinned vertex through the
-fall, including the switch from knees to gauntlets.
+fall, including the switch from knees to gauntlets. The XZ travel curve
+moves the sprite anchor with the body in the GLB to keep those points
+of support planted. The sprite renderer subtracts the anchor before
+projection so game movement is applied only once.
 
 The upright and sword clips share five sets of tracks. The forward fall
 ends in `BeingDead`, and the backward fall ends in `BeingUnconscious`.
 The fatal backward pose keeps the straighter legs from its own reference.
+In `greatsword_rise.json`, 77 shared controls cover the first nine poses
+of `StandingUp` and `StandingUpSword`. Separate tails of 4 and 12 controls
+carry the fighter into each stance. Each clip keeps its own timing and
+sound cues. The right hand keeps the sword while the left hand braces
+against the ground in poses 1 through 3 and closes on the hilt by pose 7
+(counting from zero). Finger bend, thumb opening and palm rotation have
+separate controls to clear the guard during release and catch.
+
 Inspect both falls from the side for blade clearance at the helmet.
+Check the palm and boots for sliding during recovery at normal speed.
 The tests also check the interpolated mesh between every pair of saved
 keys, the game clocks and the unchanged actions.
 
