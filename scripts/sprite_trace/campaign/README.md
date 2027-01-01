@@ -3085,6 +3085,25 @@ PYTHONPATH="$tools:$PYTHONPATH" python -m unittest test_town_case test_sword_sur
 The tests slide the blade through 121 positions, check the UVs and
 normals on the exported mesh and compare the other meshes with the input.
 
+#### Fit the town idle turn
+
+The twelve drawings of `WaitingUpright` contain seven unique poses.
+Each view of each return pose matches one on the outward sweep. Use
+one set of controls for both passes. The long pauses end three ticks
+before the next drawing so the head and shoulders can turn smoothly.
+
+```sh
+export TOWN_STANCE="$t/stance/RobinTown.glb"
+python "$tools/town_stance.py" "$TOWN_CASE" "$TOWN_STANCE"
+PYTHONPATH="$tools:$PYTHONPATH" python -m unittest test_town_stance
+```
+
+In the close-up, check both planted boots, the hand beside the guard
+and the lower half of the bowstring behind the hip. The export tests
+sample the moving triangles at quarter ticks. They also check the
+string pins, sword seating, loop seam, original action clock and pauses.
+Compare drawing 1 with the last drawing of `StandingUp` in all 16 views.
+
 ### Forest Robin
 
 Use the forest sprites for this bank. The shared action names can hide
