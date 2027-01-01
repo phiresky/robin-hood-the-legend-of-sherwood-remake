@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.interpolate import CubicSpline, PchipInterpolator
+from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation
 
 import forest_combat as combat
@@ -22,7 +22,7 @@ from skin import skin_rows
 from stock_playback import world_matrices
 
 RISE = "StandingUpSword"
-FRAMES = [[1, 0, 0], *rise.FRAMES[1:]]
+FRAMES = rise.ARMED_FRAMES
 ACTIONS = {RISE: (110, FRAMES)}
 TAKEOFF = rise.TAKEOFF + 1
 LANDING = rise.LANDING + 1
@@ -31,21 +31,6 @@ END = rise.END + 1
 
 def controls():
     return json.loads(Path(__file__).with_suffix(".json").read_bytes())
-
-
-def path(rows, *, external_staff=True):
-    """Keep the finger closure monotone on approach to a fixed grip."""
-    steps = rows["steps"]
-    base = fall.curve(rows, END, steps=steps, external_staff=external_staff)
-    fingers = combat.checked(rows["curl"], (steps * END + 1, 2))
-    curve = PchipInterpolator(base.x, fingers, extrapolate=False)
-
-    def evaluate(t):
-        values = base(t)
-        values[..., -2:] = curve(t)
-        return values
-
-    return evaluate
 
 
 def swing(rows):
@@ -116,9 +101,9 @@ def motions(actor, first, px, data, rest):
         first,
         px,
         skin,
-        path(rows),
+        rise.armed_path(rows, external_staff=True),
         END,
-        staff_grip=catch(actor, first, px, rows),
+        setup=catch(actor, first, px, rows),
         altitude=height,
         extra_ticks=extra,
         support=rise.support,

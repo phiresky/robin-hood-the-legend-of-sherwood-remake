@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.interpolate import CubicSpline
+from scipy.interpolate import CubicSpline, PchipInterpolator
 
 import forest_back as back
 import forest_fall as fall
@@ -35,10 +35,26 @@ ACTIONS = {RISE: (49, FRAMES)}
 TAKEOFF = 11
 LANDING = 15
 END = 24
+ARMED_FRAMES = [[1, 0, 0], *FRAMES[1:]]
 
 
 def controls():
     return json.loads(Path(__file__).with_suffix(".json").read_bytes())
+
+
+def armed_path(rows, *, external_staff):
+    """Keep the finger closure monotone on approach to a fixed grip."""
+    steps = rows["steps"]
+    base = fall.curve(rows, (END + 1), steps=steps, external_staff=external_staff)
+    fingers = checked(rows["curl"], (steps * (END + 1) + 1, 2))
+    curve = PchipInterpolator(base.x, fingers, extrapolate=False)
+
+    def evaluate(t):
+        values = base(t)
+        values[..., -2:] = curve(t)
+        return values
+
+    return evaluate
 
 
 def flight(data, start, end, steps):

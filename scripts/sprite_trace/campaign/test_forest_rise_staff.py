@@ -9,6 +9,7 @@ from scipy.spatial.transform import Rotation
 import forest_fall as fall
 import forest_knockback as hit
 import forest_rise_staff as rise
+from forest_rise import armed_path
 from guard_restore_playback import read_tracks
 from leg_posture import orientation
 from test_forest_knockback import FALLING
@@ -29,7 +30,7 @@ class Controls(unittest.TestCase):
     def test_catch_and_release(self):
         data = rise.controls()[rise.RISE]
         self.assertNotIn("staff", data)
-        path = rise.path(data)
+        path = armed_path(data, external_staff=True)
         t = np.linspace(0, rise.END, 1001)
         curl = path(t)[:, -2:]
         np.testing.assert_array_equal(curl[t <= rise.LANDING, 1], 1)

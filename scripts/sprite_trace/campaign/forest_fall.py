@@ -125,7 +125,7 @@ def curve(data, end, landing=None, *, external_staff=False, steps=2):
     return CubicSpline(times, y, bc_type=((1, start), (1, finish)), extrapolate=False)
 
 
-def pose(actor, first, px, v, *, bow_grip=None):
+def pose(actor, first, px, v, *, bow_grip=None, setup=None, ticks=None):
     travel, hips, staff, angles, bow, curl = np.split(
         v, [2, 5, 11, 11 + 3 * len(BONES), v.shape[1] - 2], axis=1
     )
@@ -139,6 +139,8 @@ def pose(actor, first, px, v, *, bow_grip=None):
         tr[name, "rotation"] = rotations(actor, name, joints[name])
     for side, amount in zip(SIDES, curl.T, strict=True):
         combat.free_hand(actor, tr, px, side, amount)
+    if setup is not None:
+        setup(tr, ticks)
     if bow_grip is not None:
         if bow.shape[1] != 1 or not np.allclose(curl[:, 0], 1):
             raise ValueError("A held bow requires a closed left hand and one roll")
@@ -180,7 +182,7 @@ def sample(
     end,
     *,
     bow_grip=None,
-    staff_grip=None,
+    setup=None,
     extra_ticks=(),
     altitude=None,
     support=floor,
@@ -194,10 +196,15 @@ def sample(
     """
 
     def evaluate(ticks):
-        tr, travel, w = pose(actor, first, px, curve_fn(ticks), bow_grip=bow_grip)
-        if staff_grip is not None:
-            staff_grip(tr, ticks)
-            w = world_matrices(actor, tr)
+        tr, travel, w = pose(
+            actor,
+            first,
+            px,
+            curve_fn(ticks),
+            bow_grip=bow_grip,
+            setup=setup,
+            ticks=ticks,
+        )
         base = support(actor, w, px, skin)
         if altitude is not None:
             base = np.minimum(base, -altitude(ticks))

@@ -60,12 +60,19 @@ class Controls(unittest.TestCase):
 class Recovery(EquippedMotion, SampledMotion):
     """Test the held and unarmed get-ups on their own source clocks."""
 
+    bind_translations = ()
+
     def test_clock_and_rest(self):
         for name in self.actions:
             clip = self.clips[name]
             fall.check_clock(name, clip["extras"], self.motion.ACTIONS)
             _, rest, _ = read_tracks(self.actor, self.clips[self.rest])
             _, tr, _ = read_tracks(self.actor, clip)
+            for node in self.bind_translations:
+                self.assertNotIn((node, "translation"), rest)
+                rest[node, "translation"] = np.asarray(
+                    self.actor.nodes[self.actor.names[node]].translation
+                )[None]
             self.assertEqual(rest.keys(), tr.keys())
             for key, values in tr.items():
                 target = rest[key][-1]
@@ -79,7 +86,9 @@ class Recovery(EquippedMotion, SampledMotion):
     def test_clearance(self):
         def airborne(name, i):
             t = self.clock[name][i] * 25
-            if t < 0.18:
+            # The quiver can take the weight as Robin rocks onto his back.
+            # Require physical contact with the ground at each such sample.
+            if t < 2.0:
                 q, _ = quiver(self.actor, self.poses[name][i], self.px)
                 return q[:, 1].min() < 0.002
             return self.motion.TAKEOFF < t < self.motion.LANDING

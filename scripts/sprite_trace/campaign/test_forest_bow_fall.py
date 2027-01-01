@@ -148,10 +148,24 @@ class Controls(unittest.TestCase):
         np.testing.assert_allclose(curve(back.END, 1), 0.0, atol=1.0e-10)
 
 
+class CarriedBow:
+    def test_closed_hand(self):
+        for name, w in self.poses.items():
+            b = w[:, self.actor.names["Bow"]]
+            h = w[:, self.actor.names["LeftGrasp"]]
+            offset = (b[:, :3, 3] - h[:, :3, 3]) * self.px
+            self.assertLess(np.linalg.norm(offset, axis=1).max(), 0.024, name)
+            frame = orientation(w[:, self.actor.names["LeftHand"]])
+            axis = (frame.swapaxes(1, 2) @ orientation(b))[:, :, 1]
+            self.assertLess(np.linalg.norm(axis - axis[0], axis=1).max(), 0.003, name)
+            length = np.linalg.norm(b[:, :3, 1], axis=1)
+            self.assertLess(np.ptp(length), 1e-5)
+
+
 @unittest.skipUnless(
     os.getenv("FOREST_BOW_FALL"), "Set FOREST_BOW_FALL to the exported GLB"
 )
-class Playback(ArmedFall, unittest.TestCase):
+class Playback(CarriedBow, ArmedFall, unittest.TestCase):
     variable = "FOREST_BOW_FALL"
     previous = "FOREST_BEFORE_BOW_FALL"
     definitions = bow.ACTIONS
@@ -178,18 +192,6 @@ class Playback(ArmedFall, unittest.TestCase):
         self.assertGreater((m[:, :, 2] * BOW[:, 6:]).sum(1).min(), 0.83)
         end, _, _ = read_tracks(self.actor, self.clips[bow.FALL])
         self.assertAlmostEqual(end[-1], 16 / 25, places=6)
-
-    def test_closed_hand(self):
-        for name, w in self.poses.items():
-            b = w[:, self.actor.names["Bow"]]
-            h = w[:, self.actor.names["LeftGrasp"]]
-            offset = (b[:, :3, 3] - h[:, :3, 3]) * self.px
-            self.assertLess(np.linalg.norm(offset, axis=1).max(), 0.024, name)
-            frame = orientation(w[:, self.actor.names["LeftHand"]])
-            axis = (frame.swapaxes(1, 2) @ orientation(b))[:, :, 1]
-            self.assertLess(np.linalg.norm(axis - axis[0], axis=1).max(), 0.003, name)
-            length = np.linalg.norm(b[:, :3, 1], axis=1)
-            self.assertLess(np.ptp(length), 1e-5)
 
 
 if __name__ == "__main__":

@@ -1468,6 +1468,28 @@ in pose 9. Compare the shaft endpoints in pose 0 and poses 6 through 9
 separately. During continuous playback inspect the clearance around
 the face, the bowstring and the supporting arm.
 
+#### Recover with the bow in hand
+
+Start at the last pose of `BeingUnconsciousBow`. The right palm
+supports the body while the left hand carries the bow past the
+knees. Check the string against both boots during the kick, then
+compare both hands and the quiver mount with the start of
+`TransitionLoadingBow`.
+
+```bash
+export FOREST_BEFORE_RISE_BOW="$FOREST_RISE_STAFF"
+export FOREST_RISE_BOW=../rise-bow/RobinHood.glb
+python "$tools/forest_rise_bow.py" "$FOREST_BEFORE_RISE_BOW" ../clean/RobinHood.glb "$FOREST_RISE_BOW"
+python -m unittest test_forest_rise_bow
+python "$tools/staff_tip_trace.py" "$FOREST_RISE_BOW" StandingUpBow
+```
+
+Poses 1 through 5 reuse the empty-handed recovery in all 16 views.
+The continuous motion keeps the bow in the left hand through those
+poses to avoid two abrupt changes of equipment. Compare the staff
+tips throughout the clip. Check the bow against poses 0 and 6 through
+9, where the sprites show it in hand.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
