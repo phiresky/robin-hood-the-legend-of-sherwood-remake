@@ -1945,6 +1945,27 @@ above and check the gear from below. Test the exported intervals at
 quarter spacing, especially near tick 7.43 where the bow can catch
 the free hand between samples.
 
+#### Match the Archer's two waiting stances
+
+```sh
+export ARCHER_STANCE="../stance/Archer.glb"
+python "$tools/archer_stance.py" "$ARCHER_FALLS" "$ARCHER_STANCE"
+ARCHER_STEPS=4 python -m unittest test_archer_stance
+```
+
+In the two upright loops the hands rest at the belt and the bow sits
+across the back. In `WaitingSword` the Archer fights with his bow.
+The bright glove pixels across the sixteen views place the hands
+about 17 native pixels apart. The right hand closes on the riser and
+the left holds the curved lower limb. Project the palm centers to
+that curve and align each grip with its local tangent. Using a single
+straight line through both fists leaves a visible gap at the left hand.
+
+Each loop visits four distinct poses in the order 0, 1, 2, 3, 2, 1
+and closes on pose 0. Keep the two boots fixed while the shoulders
+move. Check the fingertips, bow tips, string and quiver in between
+the long holds as well as at the original times.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

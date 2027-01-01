@@ -117,7 +117,7 @@ def equipment(tr, bow, case, px, scale=BOW):
         tr[name, "scale"] = np.broadcast_to([1.0, tip / 1.78, 1.0], (n, 3))
 
 
-def pose(actor, first, px, skin, body, fingers, held, *, grip=GRIP, support=floor):
+def body_tracks(actor, first, px, body, fingers):
     n = len(body)
     tr = {}
     for key, v in first.items():
@@ -136,6 +136,22 @@ def pose(actor, first, px, skin, body, fingers, held, *, grip=GRIP, support=floo
         tr[name, "rotation"] = rotations(actor, name, body[:, start : start + 3])
     bow = body[:, -14:-7]
     equipment(tr, bow, body[:, -7:], px)
+    return tr
+
+
+def place(tr, px, travel, bottom):
+    register(tr, bottom, px, travel=travel)
+    # register already moves Bow. The Archer names his two string nodes
+    # differently from the forest rig.
+    for name in ("Quiver", "Upper string", "Lower string"):
+        tr[name, "translation"] += tr[ORIGIN, "translation"]
+    return tr
+
+
+def pose(actor, first, px, skin, body, fingers, held, *, grip=GRIP, support=floor):
+    tr = body_tracks(actor, first, px, body, fingers)
+    bow = body[:, -14:-7]
+    n = len(body)
     world = world_matrices(actor, tr)
     if held:
         # Project after interpolation so the shaft cannot slip through the
@@ -145,12 +161,7 @@ def pose(actor, first, px, skin, body, fingers, held, *, grip=GRIP, support=floo
             actor, tr, world, px, "Left", bow[:, :3] + grip * pole, -pole, np.ones(n)
         )
         world = world_matrices(actor, tr)
-    register(tr, support(actor, world, px, skin), px, travel=body[:, :2])
-    # register already moves Bow. The Archer names his two string nodes
-    # differently from the forest rig.
-    for name in ("Quiver", "Upper string", "Lower string"):
-        tr[name, "translation"] += tr[ORIGIN, "translation"]
-    return tr
+    return place(tr, px, body[:, :2], support(actor, world, px, skin))
 
 
 def string_samples(curves, px):
@@ -204,7 +215,7 @@ def motions(actor, first, px, data):
     return paths
 
 
-def apply(src, dst, actions, twins, fit, data):
+def apply(src, dst, actions, twins, fit, data, *, loops=()):
     """Preserve the other actions and the six uniform palettes in a restored Archer."""
     actor, doc, clips, sources = forest_stage.prepare(src, src, dst, tuple(actions))
     if len(actor.v) != 33762 or variant_names(doc, "Archer") != [
@@ -212,7 +223,7 @@ def apply(src, dst, actions, twins, fit, data):
     ]:
         raise ValueError("Expected the restored six-uniform Archer")
     for name in actions:
-        check_clock(name, sources[name][0], actions)
+        check_clock(name, sources[name][0], actions, loop=name in loops)
     if ORIGIN not in actor.names:
         add_origin(doc)
     elif (
