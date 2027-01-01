@@ -44,6 +44,52 @@ class Grip(unittest.TestCase):
                 hilt.fit(points, normals, indices)
 
 
+def check_grip_edits(test, a, b, expected):
+    """Require every other primitive, bank, clock and texture to survive intact."""
+    test.assertEqual(a.nodes, b.nodes)
+    for key in ("materials", "extensions", "skins"):
+        test.assertEqual(a.doc.get(key), b.doc.get(key))
+
+    def same(i, j):
+        np.testing.assert_array_equal(a.get(i), b.get(j))
+
+    same(a.skin["inverseBindMatrices"], b.skin["inverseBindMatrices"])
+    for x, y in zip(a.doc["images"], b.doc["images"], strict=True):
+        test.assertEqual(a.view(x["bufferView"]), b.view(y["bufferView"]))
+    for x, y in zip(a.doc["animations"], b.doc["animations"], strict=True):
+        for key in ("name", "extras", "channels"):
+            test.assertEqual(x[key], y[key])
+        for s, t in zip(x["samplers"], y["samplers"], strict=True):
+            test.assertEqual(s.get("interpolation"), t.get("interpolation"))
+            for key in ("input", "output"):
+                same(s[key], t[key])
+    modified = set()
+    for node in b.nodes:
+        if "mesh" not in node:
+            continue
+        i = node["mesh"]
+        for part, (x, y) in enumerate(
+            zip(
+                a.doc["meshes"][i]["primitives"],
+                b.doc["meshes"][i]["primitives"],
+                strict=True,
+            )
+        ):
+            test.assertEqual(x.get("extensions"), y.get("extensions"))
+            same(x["indices"], y["indices"])
+            test.assertEqual(x["attributes"].keys(), y["attributes"].keys())
+            for k, v in x["attributes"].items():
+                key = node["name"], part, k
+                if key in expected:
+                    modified.add(key)
+                    test.assertFalse(
+                        np.array_equal(a.get(v), b.get(y["attributes"][k]))
+                    )
+                else:
+                    same(v, y["attributes"][k])
+    test.assertEqual(modified, expected)
+
+
 @unittest.skipUnless(
     os.getenv("GREAT_SOURCE") and os.getenv("GREAT_HILT"),
     "Set GREAT_SOURCE and GREAT_HILT for the two-handed sword comparison",
@@ -51,45 +97,7 @@ class Grip(unittest.TestCase):
 class Export(unittest.TestCase):
     def test_only_hilt_changes(self):
         a, b = [Model(Path(os.environ[key])) for key in ("GREAT_SOURCE", "GREAT_HILT")]
-        self.assertEqual(a.nodes, b.nodes)
-        for key in ("materials", "extensions", "skins"):
-            self.assertEqual(a.doc.get(key), b.doc.get(key))
-
-        def same(i, j):
-            np.testing.assert_array_equal(a.get(i), b.get(j))
-
-        same(a.skin["inverseBindMatrices"], b.skin["inverseBindMatrices"])
-        for x, y in zip(a.doc["images"], b.doc["images"], strict=True):
-            self.assertEqual(a.view(x["bufferView"]), b.view(y["bufferView"]))
-        for x, y in zip(a.doc["animations"], b.doc["animations"], strict=True):
-            for key in ("name", "extras", "channels"):
-                self.assertEqual(x[key], y[key])
-            for s, t in zip(x["samplers"], y["samplers"], strict=True):
-                self.assertEqual(s.get("interpolation"), t.get("interpolation"))
-                for key in ("input", "output"):
-                    same(s[key], t[key])
-        count = 0
-        for node in b.nodes:
-            if "mesh" not in node:
-                continue
-            i = node["mesh"]
-            for x, y in zip(
-                a.doc["meshes"][i]["primitives"],
-                b.doc["meshes"][i]["primitives"],
-                strict=True,
-            ):
-                self.assertEqual(x.get("extensions"), y.get("extensions"))
-                same(x["indices"], y["indices"])
-                self.assertEqual(x["attributes"].keys(), y["attributes"].keys())
-                for k, v in x["attributes"].items():
-                    if node["name"] == "Sword" and k in ("POSITION", "NORMAL"):
-                        count += 1
-                        self.assertFalse(
-                            np.array_equal(a.get(v), b.get(y["attributes"][k]))
-                        )
-                    else:
-                        same(v, y["attributes"][k])
-        self.assertEqual(count, 2)
+        check_grip_edits(self, a, b, {("Sword", 0, "POSITION"), ("Sword", 0, "NORMAL")})
 
 
 if __name__ == "__main__":

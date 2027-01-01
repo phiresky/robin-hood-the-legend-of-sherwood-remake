@@ -1763,6 +1763,27 @@ back to check the hilt, stitched leather, tip and belt attachment.
 At sprite scale, compare the same poses before and after the
 material change. Silhouette and shadow coverage should stay fixed.
 
+#### Fit the grips inside Soldier A's gauntlets
+
+Start with the textured six-uniform bank. The leather on the back of
+the shield belongs to its second mesh primitive. Both windings need
+space inside the fingers even when the grip axes already agree.
+
+```sh
+export SHIELD_FINISH="$SWORD_FINISH"
+export SHIELD_GRIPS="../grips/Soldier A.glb"
+python "$tools/shield_grips.py" "$SHIELD_FINISH" "$SHIELD_GRIPS"
+python -m unittest test_shield_grips
+```
+
+In the closed hand frame the limiting radii are about 0.44 native
+pixels on the left and 0.55 on the right. The fitted leather reaches
+0.39 and 0.49 pixels respectively. Check the raised wraps as the hands
+turn. Keep the metal brackets, pommel and crossguard at their existing
+locations so the same sword still fits the case. The export test
+compares every animation channel, body attribute, skin, image and
+uniform mapping against the input.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the
