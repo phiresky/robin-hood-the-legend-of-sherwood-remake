@@ -255,7 +255,8 @@ def unwrap(name, points, normals, colors):
         return uv.astype("<f4"), normal.astype("<f4")
     great = len(points) == 1738
     if name == "Scabbard":
-        template = scabbard(1)
+        full_depth = len(points) in (1064, 1328)
+        template = scabbard(1, full_depth=full_depth)
         scale = points[:, 1].min() / -0.414
     elif name == "Sword":
         template = sword(1, great)
@@ -288,7 +289,7 @@ def unwrap(name, points, normals, colors):
             0.5 + 0.44 * np.sin(75 * y[ids]) + 4 * z[ids],
         )
     if name == "Scabbard":
-        if len(points) not in (968, 1232):
+        if len(points) not in (n, n + 264):
             raise ValueError("Unexpected belt attachment")
         cylinder(uv, xyz, normal, 0, 11 * 48, CASE, -0.414, 0, 1.73)
         place(
@@ -298,7 +299,8 @@ def unwrap(name, points, normals, colors):
             0.5 + x[528:576] * 21,
             0.5 + z[528:576] * 36,
         )
-        cylinder(uv, xyz, normal, 12 * 48, 13 * 48, LINING, -0.037, 0, 2.125)
+        last, lo, hi = (15, -0.399, -0.0045) if full_depth else (13, -0.037, 0)
+        cylinder(uv, xyz, normal, 12 * 48, last * 48, LINING, lo, hi, 2.125)
         if len(points) > n:
             leather_tab(uv, xyz, n, 12, 2)
     else:

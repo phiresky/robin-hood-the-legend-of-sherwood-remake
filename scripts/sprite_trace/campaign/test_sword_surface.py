@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from scripts.third_person.actors import Model
 
+from mesh_contacts import first_pair
 from reconstruct_sheath_mesh import hanger, scabbard, sword
 from sword_surface import BLADE, CASE, HEIGHT, REGIONS, WIDTH, textures, unwrap
 
@@ -31,6 +32,7 @@ class Surfaces(unittest.TestCase):
             ("Sword", sword(1.8, False)),
             ("Sword", sword(1.78, True)),
             ("Scabbard", scabbard(1.85)),
+            ("Scabbard", scabbard(1.79, full_depth=True)),
             ("Scabbard hanger", hanger(32.22)),
         ):
             with self.subTest(name=name, count=len(xyz)):
@@ -43,6 +45,21 @@ class Surfaces(unittest.TestCase):
                     # the whole circumference at the angular seam.
                     y = uv[: 11 * 48, 1].reshape(-1, 4)
                     self.assertLess(float(np.ptp(y, axis=1).max()), 0.055)
+
+    def test_sword_passes_through_the_mouth_and_stays_inside_the_chape(self):
+        blade, _, _, triangles = sword(1.79, False)
+        case, _, _, faces = scabbard(1.79, full_depth=True)
+        blade = blade * [-1, -1, 1]
+        self.assertGreater(blade[:, 1].min() + 0.1181, case[:, 1].min())
+        for hilt in np.linspace(0.1181, 0.84, 121):
+            crossing = first_pair(
+                blade + [0, hilt, 0],
+                triangles.reshape(-1, 3),
+                np.eye(3),
+                case,
+                faces.reshape(-1, 3),
+            )
+            self.assertIsNone(crossing, (hilt, crossing))
 
     def test_unsupported_layout(self):
         p, n, c, _ = sword(1.8, False)

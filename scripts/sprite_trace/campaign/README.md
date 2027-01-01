@@ -3066,6 +3066,25 @@ stays at the fingers until the arrow disappears. The unhooded shots
 have four keys and release on key 1. Check both the low and high shots
 in the smooth export, including the first moment of recoil.
 
+#### Seat the town sword
+
+Start with the clean town rig after the sword surface pass. Keep the
+input for comparison. The new scabbard uses the same leather atlas.
+Its lining tapers to the blade point, and the rolled lip clears the
+guard at a grip height of 0.1181 m above the scabbard origin. The
+`SpriteOrigin` marker lets later falls move the actor and equipment
+together while retaining the original frame anchors.
+
+```sh
+export TOWN_SOURCE="$t/textured/RobinTown.glb" TOWN_CASE="$t/case/RobinTown.glb"
+mkdir -p "$t/case"
+python "$tools/town_case.py" "$TOWN_SOURCE" "$TOWN_CASE"
+PYTHONPATH="$tools:$PYTHONPATH" python -m unittest test_town_case test_sword_surface.Surfaces
+```
+
+The tests slide the blade through 121 positions, check the UVs and
+normals on the exported mesh and compare the other meshes with the input.
+
 ### Forest Robin
 
 Use the forest sprites for this bank. The shared action names can hide

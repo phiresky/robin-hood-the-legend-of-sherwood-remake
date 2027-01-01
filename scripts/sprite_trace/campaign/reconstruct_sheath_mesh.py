@@ -52,10 +52,18 @@ class _Mesh:
         )
 
 
-def scabbard(height):
+def scabbard(height, *, full_depth=False):
     mesh = _Mesh()
     # The chape closes below the blade point. A rolled mouth and dark
     # interior stay visible once the blade has cleared the belt.
+    # A fully seated blade requires a little clearance for its swept guard
+    # and a tapered channel all the way to the chape.
+    lip = -0.0045 if full_depth else 0
+    lining = (
+        [(-0.287, 0.0141, 0.0068), (-0.365, 0.0111, 0.0059), (-0.399, 0.0045, 0.003)]
+        if full_depth
+        else [(-0.037, 0.017, 0.008)]
+    )
     mesh.loft(
         [
             (-0.414, 0.004, 0.003),
@@ -67,11 +75,11 @@ def scabbard(height):
             (-0.032, 0.021, 0.012),
             (-0.018, 0.021, 0.012),
             (-0.016, 0.020, 0.011),
-            (-0.008, 0.020, 0.011),
-            (-0.006, 0.022, 0.013),
-            (0, 0.022, 0.013),
-            (0, 0.017, 0.008),
-            (-0.037, 0.017, 0.008),
+            (-0.008 + lip, 0.020, 0.011),
+            (-0.006 + lip, 0.022, 0.013),
+            (lip, 0.022, 0.013),
+            (lip, 0.017, 0.008),
+            *lining,
         ],
         [
             _BRASS,
@@ -86,7 +94,7 @@ def scabbard(height):
             _BRASS,
             _PATINA,
             _BRASS,
-            (0.010, 0.006, 0.003),
+            *[(0.010, 0.006, 0.003)] * len(lining),
         ],
     )
     for side in (-1, 1):
