@@ -1784,6 +1784,36 @@ locations so the same sword still fits the case. The export test
 compares every animation channel, body attribute, skin, image and
 uniform mapping against the input.
 
+#### Fit the shield fighter's backward falls
+
+```sh
+export SHIELD_FALLS="../falls/Soldier A.glb"
+python "$tools/shield_falls.py" "$SHIELD_GRIPS" "$SHIELD_FALLS"
+SHIELD_STEPS=4 python -m unittest test_shield_falls
+```
+
+In `shield_falls.json` the two falls each cover 15 game ticks in
+half-tick steps. Measure the position and orientation of the shield
+using both the rim and the lion on the painted face across all sixteen
+views. A silhouette alone can accept a rotated crest. The stored shield
+point is the center of the grip. The case uses its mouth and the drawn
+sword uses its hilt. Each point in native pixels is followed by a unit
+quaternion in glTF XYZW order. Joint rotations are local rotation
+vectors in degrees.
+
+The right boot supports the first eight ticks. The body then rolls onto
+the hips. In a GLB viewer the travel follows those points of support.
+The sprite renderer follows the registration marker so the game retains
+its own movement. Keep the two hand fits independent. In the upright
+fall the sword stays in the scabbard. In the armed fall the right hand
+holds the hilt throughout. Each last pose is reused verbatim for the
+unconscious hold. Both fatal landings have their own flatter legs.
+
+The tests measure the shield, blade and leather tip at the original keys.
+They check the exported mesh between keys for floor contact, glove and
+equipment clearance, a seated sword and a leather tab reaching the belt.
+Use `SHIELD_STEPS=4` to include quarter points of every GLB interval.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

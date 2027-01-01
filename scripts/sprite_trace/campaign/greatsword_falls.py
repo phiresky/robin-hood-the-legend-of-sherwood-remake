@@ -106,19 +106,24 @@ def fit(actor, tracks, px, left):
     hilt = sword[:, :3, 3] * px
     axis = orientation(sword)[:, :, 1]
     for side, station in STATIONS.items():
-        ids, anchors, bases, _ = arm(actor, side, world, px)
-        links = apply(transpose(bases[:, :3]), np.diff(anchors, axis=1))
-        marker = actor.nodes[actor.names[side + "Grasp"]].translation
-        palm = np.broadcast_to(marker, (len(world), 1, 3)) * (px / 100)
-        offset = np.concatenate((links, palm), axis=1)
-        target = hilt + station * axis - anchors[:, 0]
         amount = left if side == "Left" else np.ones(len(world))
-        moved = project(bases, offset, grip_axis(actor, side), target, axis, amount)
-        for node, delta in corrections(ids, bases, moved):
-            key = actor.nodes[node].name, "rotation"
-            tracks[key] = (
-                Rotation.from_quat(tracks[key]) * Rotation.from_rotvec(delta)
-            ).as_quat()
+        fit_grip(actor, tracks, world, px, side, hilt + station * axis, axis, amount)
+
+
+def fit_grip(actor, tracks, world, px, side, grip, axis, amount):
+    """Align the grasp marker and the closed hand axis to one rigid handle."""
+    ids, anchors, bases, _ = arm(actor, side, world, px)
+    links = apply(transpose(bases[:, :3]), np.diff(anchors, axis=1))
+    marker = actor.nodes[actor.names[side + "Grasp"]].translation
+    palm = np.broadcast_to(marker, (len(world), 1, 3)) * (px / 100)
+    offset = np.concatenate((links, palm), axis=1)
+    target = grip - anchors[:, 0]
+    moved = project(bases, offset, grip_axis(actor, side), target, axis, amount)
+    for node, delta in corrections(ids, bases, moved):
+        key = actor.nodes[node].name, "rotation"
+        tracks[key] = (
+            Rotation.from_quat(tracks[key]) * Rotation.from_rotvec(delta)
+        ).as_quat()
 
 
 def pose(actor, first, px, skin, v, *, left=None, setup=None):
@@ -184,7 +189,7 @@ def replace(doc, binary, sources, paths, twins, *, copied=slice(0)):
     index = {name: i for i, name in enumerate(order)}
     doc["animations"].sort(key=lambda c: index[c["name"]])
     if order != [c["name"] for c in doc["animations"]]:
-        raise ValueError("The greatsword bank changed its action list")
+        raise ValueError("The output bank changed its action list")
 
 
 def build(src, dst):
