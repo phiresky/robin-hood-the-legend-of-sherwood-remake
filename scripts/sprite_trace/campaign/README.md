@@ -1845,6 +1845,27 @@ exposed blade and upper body with the boots fixed. Sample the return
 on its own timing. The tests compare the exported joint and equipment
 channels at the joins and check all original timestamps and cues.
 
+#### Close the lining inside the shield fighter's tunic
+
+```sh
+export SHIELD_HEM="../hem/Soldier A.glb"
+python "$tools/shield_hem.py" "$SHIELD_RISE" "$SHIELD_HEM"
+SHIELD_STEPS=4 python -m unittest test_shield_hem
+```
+
+Run this last, after any stages that use the original body vertex
+numbers. It cuts out a folded internal lining, uses the existing UV
+corners to close the two sides and removes unused vertices. It also
+blends weights across three small creases and matches the two copies
+of a seam on the shield wrist. All retained bind positions, normals,
+tangents, UVs and sprite colors stay unchanged.
+
+The test checks the repaired area at every exported key and midpoint
+across the bank, compares all animations with the input and verifies
+that every directed edge has exactly one reverse edge after welding
+seam copies. Inspect the back of the tunic from slightly below during
+the crouch and the last stride of `StandingUpSword`.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the
