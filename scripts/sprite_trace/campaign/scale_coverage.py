@@ -105,7 +105,10 @@ It covers {available:,} of {total:,} directional frames. Visual checks for grip,
             link = "index.html?q=" + quote(m["name"])
             attr = ' class="incomplete"' if m["gaps"] else ""
             identifiers = "<br>".join(map(escape, m["profiles"]))
-            parts.append(f"""<tr{attr}><td><a href="{link}">{name}</a></td>
+            player = (
+                f' · <a href="{escape(m["player"])}">Play</a>' if "player" in m else ""
+            )
+            parts.append(f"""<tr{attr}><td><a href="{link}">{name}</a>{player}</td>
 <td><details><summary>{len(m["profiles"])}</summary><small>{identifiers}</small></details></td>
 <td>{m["clips"]} / {m["expected"]}</td><td>{m["native"]} / {m["poses"]}</td>
 <td><a download href="{escape(m["file"])}">{escape(m["key"])}</a></td></tr>""")

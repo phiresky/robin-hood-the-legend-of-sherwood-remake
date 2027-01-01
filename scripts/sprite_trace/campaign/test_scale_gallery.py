@@ -2,10 +2,12 @@
 
 import csv
 import json
+import os
 import struct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
@@ -14,6 +16,7 @@ from scripts.third_person.actors import VARIANTS
 from scale_coverage import build as inventory
 from scale_gallery import cards, index, pixel_counts, publish
 from scale_render import default_name, select_materials, sheet, views_for
+from scale_viewer import build as player
 from test_skin_atlas import uniform_actor
 
 
@@ -108,6 +111,68 @@ class CardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "metadata mismatch"):
             inventory(data, self.root)
         self.assertEqual((self.root / "coverage.html").read_text(), report)
+
+    def test_animation_viewer_reuses_reference_packets_and_shared_glb(self):
+        names = ["Soldier B00", "Soldier B01"]
+        home = self.root.parent
+        source = home / "source"
+        runtime = home / "runtime"
+        runtime.mkdir()
+        (runtime / "app.js").write_text("runtime")
+        (runtime / "three-license.txt").write_text("license")
+        portraits = home / "portraits"
+        portraits.mkdir()
+        (portraits / "index.json").write_text(json.dumps({names[0]: ["a"]}))
+        (portraits / "hud.json").write_text(json.dumps({names[1]: ["b"]}))
+        (portraits / "a").write_bytes(b"speaker")
+        (portraits / "b").write_bytes(b"head")
+        viewer = self.root / "viewer"
+        model_links = []
+        for name in names:
+            folder = name.encode().hex()
+            (source / folder).mkdir(parents=True)
+            model_links.append(viewer / "assets" / folder / "model.js")
+            for key in (0, 3):
+                (source / folder / f"{key}.js").write_text(
+                    f'sprites("{name}",{key},[])'
+                )
+        clips = {
+            "WaitingUpright": {"extras": {"actionId": 3}},
+            "</script>": {"extras": {"actionId": 0}},
+        }
+        with patch("scale_viewer.animations", return_value=clips):
+            self.assertEqual(player(self.root, source, runtime, portraits), (2, 1))
+            self.assertTrue(model_links[0].samefile(model_links[1]))
+            packet = model_links[0].read_text()
+            self.assertIn(
+                '"Soldier B00": {"Dialogue": ["c3BlYWtlcg=="], "HUD": []}', packet
+            )
+            self.assertIn(
+                '"Soldier B01": {"Dialogue": [], "HUD": ["aGVhZA=="]}', packet
+            )
+            self.assertEqual(packet.count("Zml4dHVyZQ=="), 1)
+            first = model_links[0].stat()
+            player(self.root, source, runtime, portraits)
+            self.assertEqual(first.st_ino, model_links[0].stat().st_ino)
+            self.assertIn("Soldier B01", (viewer / "index.html").read_text())
+            self.assertIn(
+                "viewer/index.html?bank=Soldier%20B01", cards(self.root)[1]["player"]
+            )
+            bank = self.root / "models" / "Soldier B.glb"
+            bank.write_bytes(b"updated")
+            os.utime(bank, ns=(first.st_mtime_ns + 1, first.st_mtime_ns + 1))
+            self.assertNotIn("player", cards(self.root)[1])
+            player(self.root, source, runtime, portraits)
+            self.assertTrue(model_links[0].samefile(model_links[1]))
+            self.assertNotEqual(packet, model_links[0].read_text())
+            self.assertIn("player", cards(self.root)[1])
+            group = names[1].encode().hex()
+            cached = viewer / "assets" / group / "0.js"
+            self.assertTrue(cached.samefile(source / group / "0.js"))
+            cached.unlink()
+            (source / group / "0.js").write_text('sprites("Soldier B00",0,[])')
+            with self.assertRaisesRegex(ValueError, "Incorrect sprite packet"):
+                player(self.root, source, runtime, portraits)
 
     def test_viewer_links_require_the_packaged_pages(self):
         page = self.root / "index.html"

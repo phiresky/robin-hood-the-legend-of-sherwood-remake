@@ -140,6 +140,11 @@ function paint(canvas,a){
 function face(dir){
   angle=(Number(dir)+1600)%16;facing.value=angle;el('#deg').value=angle;
   for(const [canvas,a] of drawing)if(canvas.isConnected)paint(canvas,a);
+  for(const a of els('.action a,dialog li a')){
+    const url=new URL(a.href);
+    url.searchParams.set('direction',angle);
+    a.href=url;
+  }
 }
 function bind(p,a){
   const canvas=p.querySelector('canvas');drawing.set(canvas,a);
@@ -158,7 +163,15 @@ function bind(p,a){
 }
 function refresh(b,a){
   const img=b.querySelector('img');img.src=a.base+view+'.webp?v='+a.rev;img.alt=title(a)+' full-size preview';
-  b.querySelector('.action').textContent=label(a);
+  b.querySelector('.action').replaceChildren(clipLink(a,a.views[view][0],a.views[view][1],label(a)));
+}
+function clipLink(a,clip,frame,text){
+  if(!a.player)return document.createTextNode(text);
+  const link=document.createElement('a');
+  link.textContent=text;
+  link.href=a.player+'&'+new URLSearchParams({clip,frame,direction:angle});
+  link.title='Open this frame in the animation viewer';
+  return link;
 }
 function choose(v){
   const changed=(view===2)!==(v===2);view=v;
@@ -197,7 +210,7 @@ function show(a){
    (a.name===fallback?'Use the viewer’s material variants menu to change the uniform.':'Choose '+a.name+' in the viewer’s material variants menu to see this uniform.'):
    a.kind==='preview'?'This preview contains a selection of the planned actions.':
    'Check the clip list below for action names and transitions.';
- el('ul').replaceChildren(...a.actions.map(s=>{let li=document.createElement('li');li.textContent=s;return li}));
+ el('ul').replaceChildren(...a.actions.map(s=>{let li=document.createElement('li');li.append(clipLink(a,s,0,s));return li}));
  el('details').open=false;
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;

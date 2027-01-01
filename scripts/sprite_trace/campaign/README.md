@@ -98,12 +98,27 @@ use that uniform's materials, including any independently mapped shield.
 The download is shared. In a viewer with `KHR_materials_variants` support,
 select the name shown on the card to inspect the same uniform.
 
-For a complete gallery, compare the GLBs with the unpacked manifests.
-Run this again after changing the gallery to refresh the dated inventory.
+To inspect every named animation, reuse a current offline viewer and its
+original sprite packets. From `output/cast`, the following commands
+package the gallery GLBs and check them against the unpacked manifests.
+Repeat both commands after publishing a new fit.
 
 ```sh
+python "$tools/scale_viewer.py" ../review/gallery CastViewer/assets CastViewer --portraits portraits
 python "$tools/scale_coverage.py" "$CAST_DATA" ../review/gallery
 ```
+
+Keep the gallery and `CastViewer/assets` on the same filesystem. The
+viewer hard-links the existing sprites and stores one base64 model per
+GLB. Every uniform loads its own references, portraits and materials.
+Omit `--portraits` if you have no portrait directory.
+
+Open `viewer/index.html` in a WebGL 2 browser. In the gallery, select the
+frame label to open the corresponding model, clip, frame and facing.
+The clip list in the enlarged view opens any action at its first frame.
+The URL uses a zero-based frame number. For example, open
+`viewer/index.html?bank=Soldier%20B01&clip=WaitingSword&frame=2&direction=11`
+to check the third frame in the yellow uniform.
 
 Open `coverage.html` for sprite sets, profiles, missing actions and model
 links. The summary counts clips once per file. The tables and

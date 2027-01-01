@@ -106,6 +106,14 @@ def read_card(root, filename):
     if size != item["size"]:
         raise ValueError(f"Model size changed since {name} was rendered")
     item["mb"] = round(size / (1 << 20), 1)
+    viewer = root / "viewer"
+    packet = viewer / "assets" / name.encode().hex() / "model.js"
+    if (
+        (viewer / "index.html").is_file()
+        and packet.is_file()
+        and packet.stat().st_mtime_ns >= model.stat().st_mtime_ns
+    ):
+        item["player"] = "viewer/index.html?bank=" + quote(name)
     # A gallery can be refreshed without rebuilding every card. Only expire
     # cached images that belong to a changed entry, including palette edits.
     images = [
@@ -164,6 +172,8 @@ def index(root):
             row["counts"] = pixel_counts(image, row["wh"])
     template = Path(__file__).with_suffix(".html").read_text()
     links = []
+    if all("player" in row for row in rows):
+        links.append('<a href="viewer/index.html">All animations</a>')
     for path, title in (
         ("coverage.html", "Animation inventory"),
         ("../robin/index.html", "Robin animations"),
