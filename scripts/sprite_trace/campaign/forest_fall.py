@@ -269,7 +269,10 @@ def motions(actor, first, px, data):
     return dict(zip((UPRIGHT, CROUCHED, REST), pair, strict=True))
 
 
-def append_falls(src, bank, dst, definitions, generate, data, *, references=()):
+def append_falls(
+    src, bank, dst, definitions, generate, data, *, references=(), hold=True
+):
+    """Append a grounded motion with a held or animated final interval."""
     actor, doc, clips, actions = forest_stage.prepare(
         src, bank, dst, tuple(definitions)
     )
@@ -284,8 +287,15 @@ def append_falls(src, bank, dst, definitions, generate, data, *, references=()):
         raise ValueError("Unexpected fall action list")
     binary = bytearray(actor.data)
     for name, (ticks, tracks) in paths.items():
-        times = np.r_[ticks / 25, actions[name][1][-1]]
-        closed = {k: np.concatenate((v, v[-1:])) for k, v in tracks.items()}
+        end = actions[name][1][-1]
+        if hold:
+            times = np.r_[ticks / 25, end]
+            closed = {k: np.concatenate((v, v[-1:])) for k, v in tracks.items()}
+        else:
+            times = ticks / 25
+            if np.float32(times[-1]) != end:
+                raise ValueError(f"{name} must move through the closing timestamp")
+            closed = tracks
         forest_stage.append(doc, binary, name, actions[name], times, closed)
     pack(doc, binary, dst)
 

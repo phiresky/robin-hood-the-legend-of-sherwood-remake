@@ -1490,6 +1490,26 @@ poses to avoid two abrupt changes of equipment. Compare the staff
 tips throughout the clip. Check the bow against poses 0 and 6 through
 9, where the sprites show it in hand.
 
+#### Struggle under the net
+
+The game holds the first pose while Robin waits. Each struggle
+alternates the raised knee and the opposite hand. Both middle poses
+match in all 16 directions, so travel along the same curve twice,
+using the frame waits to control speed. The last interval returns
+to the first pose. Keep the net separate from the character.
+
+```bash
+export FOREST_BEFORE_NET="$FOREST_RISE_BOW"
+export FOREST_NET=../net/RobinHood.glb
+python "$tools/forest_net.py" "$FOREST_BEFORE_NET" ../clean/RobinHood.glb "$FOREST_NET"
+python -m unittest test_forest_net
+python "$tools/staff_tip_trace.py" "$FOREST_NET" WriggleUnderNet
+```
+
+Inspect the right glove as it passes the lower bow limb in both
+directions. The tests sample the exported tracks between keys,
+including the equipment, ground contacts and head-to-tail join.
+
 ### Shade round equipment
 
 Run this pass once after attaching equipment. With one argument it lists
