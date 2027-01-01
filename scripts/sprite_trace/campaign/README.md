@@ -1897,6 +1897,32 @@ that every directed edge has exactly one reverse edge after welding
 seam copies. Inspect the back of the tunic from slightly below during
 the crouch and the last stride of `StandingUpSword`.
 
+#### Keep the Archer's bow in both forward falls
+
+Start from the restored Archer with the articulated fingers, two
+string meshes and all six uniform variants.
+
+```sh
+export ARCHER_SOURCE="../restored/Archer.glb"
+export ARCHER_FORWARD="../forward/Archer.glb"
+python "$tools/archer_forward.py" "$ARCHER_SOURCE" "$ARCHER_FORWARD"
+ARCHER_STEPS=4 python -m unittest test_archer_forward
+```
+
+Use the tips, grip and fletching across all sixteen headings to
+distinguish the bow from the quiver when the two overlap. The median
+tip span across 53 distinct poses was 44.77 native pixels. The fitted
+bow uses 1.071 times the original length and 0.838 times the depth to
+sit across the back in `DyingUpright`. In `DyingSword` and `DyingBow`,
+the left hand stays closed on the grip while the right folds toward
+the chest. The two armed actions have the same drawings and timing.
+
+The controls are spaced half a tick apart. The exporter inserts keys
+during fast turns to keep both ends of the string on the nocks. Each
+resting pose inherits the complete landing. Check the exported motion
+between keys for sliding knees, floor contact, intersections and gaps
+between the string, wood and hand.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the
