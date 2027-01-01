@@ -30,6 +30,32 @@ class TipTrace(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sixteen"):
             line([], 74)
 
+    def test_staff_crossing_body_beside_second_weapon(self):
+        y, x = np.indices((92, 100))
+        p = np.stack((x - 49.5, y - 43.5), axis=-1)
+        center = np.array([-0.61, -0.58, -8.25])
+        axis = np.array([0.46, 0.01, -0.89])
+        axis /= np.linalg.norm(axis)
+        other = np.array([-0.21, 0.06, -0.93])
+        other /= np.linalg.norm(other)
+
+        def part(camera, origin, direction, half, radius):
+            v = p - camera @ origin
+            a = camera @ direction
+            along = np.clip((v @ a) / (a @ a), -half, half)
+            return np.linalg.norm(v - along[..., None] * a, axis=2) < radius
+
+        for width in (0.81, 0.97, 1.14):
+            rows = []
+            for camera in PROJECTION:
+                rod = part(camera, center, axis, 34.49, 0.89)
+                body = part(camera, center, axis, 14, 5.9)
+                bow = part(camera, center + [13, 1, 0], other, 21, width)
+                rows.append((None, rod | body | bow, -50, -44))
+            found = line(rows, 74)
+            self.assertIsNotNone(found)
+            self.assertLess(errors((center, axis, 70), found)[-1], 0.35)
+
     def test_require_three_agreeing_views(self):
         samples = [(30, 0.9, 0.8), (30, 0.93, 0.87), (15, 0.91, 0.83)]
         self.assertIsNone(consensus(samples[:2]))

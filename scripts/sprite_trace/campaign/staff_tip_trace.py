@@ -70,7 +70,20 @@ def line(row, length):
     if len(row) != 16:
         raise ValueError("Expected sixteen facings")
     views = [(np.array([x + 0.5, y + 0.5]), rgb, mask) for rgb, mask, x, y in row]
-    estimate = shaft(views, length, projection=PROJECTION)
+    result = measured_ends(views, shaft(views, length, projection=PROJECTION), length)
+    if result is not None and result[2] >= 0.8 * length:
+        return result
+    # A shorter weapon can also triangulate. Only replace a measured span
+    # if both ends of a longer shaft independently agree across views.
+    retry = shaft(views, length, projection=PROJECTION, prefer_span=True)
+    longer = measured_ends(views, retry, length)
+    if longer is not None and 0.8 * length <= longer[2] <= 1.15 * length:
+        return longer
+    return result
+
+
+def measured_ends(views, estimate, length):
+    """Apply the same two independent endpoint checks to either line fit."""
     if estimate is None:
         return None
     center, axis, _ = estimate

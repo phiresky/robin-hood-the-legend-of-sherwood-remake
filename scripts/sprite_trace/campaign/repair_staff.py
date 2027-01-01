@@ -48,18 +48,26 @@ def images(bank, action, frame):
         yield np.array([x + 0.5, y + 0.5]), rgba, mask
 
 
-def line_pixels(mask, origin, rng):
+def line_pixels(mask, origin, rng, *, prefer_span=False):
     """Estimate a 2D staff line after removing wide silhouette regions."""
     body = ndi.binary_erosion(mask, iterations=2)
     thin = mask & ~ndi.binary_dilation(body, iterations=3)
     p = np.argwhere(thin)[:, ::-1] + origin
     if len(p) < 10:
         return None
-    a, b = p[rng.integers(len(p), size=(2, 60))]
+    a, b = p[rng.integers(len(p), size=(2, 260 if prefer_span else 60))]
     n = unit((a - b)[:, ::-1] * [1, -1])
     offset = (a * n).sum(1)
-    votes = np.abs(n @ p.T - offset[:, None]) < 1.65
-    best = np.argmax(votes.sum(1) * (np.linalg.norm(a - b, axis=1) > 7))
+    votes = np.abs(n @ p.T - offset[:, None]) < (1.24 if prefer_span else 1.65)
+    if prefer_span:
+        # A nearby bow and its string can outvote a long, partly hidden
+        # staff. Reward support extending across both sides of the body.
+        t = (n[:, ::-1] * [1, -1]) @ p.T
+        span = np.where(votes, t, -np.inf).max(1) - np.where(votes, t, np.inf).min(1)
+        quality = votes.sum(1) * np.maximum(0, span - 6)
+        best = np.argmax(quality * (np.linalg.norm(a - b, axis=1) > 8))
+    else:
+        best = np.argmax(votes.sum(1) * (np.linalg.norm(a - b, axis=1) > 7))
     selected = p[votes[best]]
     for _ in range(2):
         if len(selected) < 10:
@@ -78,14 +86,14 @@ def line_pixels(mask, origin, rng):
     )
 
 
-def shaft(views, length, *, projection=P):
+def shaft(views, length, *, projection=P, prefer_span=False):
     """Intersect camera planes robustly, then locate the ends along their line."""
     found = []
     rng = np.random.default_rng(16)
     masks = []
     for d, (origin, _, mask) in enumerate(views):
         masks.append((origin, ndi.binary_dilation(mask)))
-        line = line_pixels(mask, origin, rng)
+        line = line_pixels(mask, origin, rng, prefer_span=prefer_span)
         if line is not None:
             n, offset, count, ends = line
             found.append((d, n @ projection[d], offset, count, ends))
