@@ -125,6 +125,7 @@ def calibrate(bank, model: Path, params, previous=None, transform=None):
     valid = keys[1::2]
     actor, _ = subset(model, tuple(name for name, _ in train + valid))
     raster = Fast(bank, height(bank), 1, model=actor, style=STYLES[params["style"]])
+    raster.view = None  # The search supplies its own camera and light.
     poses = _poses(bank, raster, actions, train)
     held = _poses(bank, raster, actions, valid)
     start = expand(previous, params["style"])

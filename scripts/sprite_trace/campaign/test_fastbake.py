@@ -35,6 +35,25 @@ def triangle():
 
 
 class BakeTests(unittest.TestCase):
+    def test_camera_and_light_in_the_model(self):
+        model = triangle()
+        view = {"camera": [33.625, 0, 0, 1, 1, 2], "light": [-45, 46, 0.28, 0.9]}
+        model.a.asset.extras = {"spriteView": view}
+        actor = Fast("RobinHood", 24, 1, model=model)
+        matrix = np.eye(4, dtype="f")
+        rendered = list(actor.render(matrix, shadow=(0, 0.065, 3)))
+        actor.view = None
+        expected = (0, 0.065, 3, 0, 0, 0, 0.28, 0.9, 2, 33.625, 0, 0, -45, 46, 2, 1, 1)
+        self.assertEqual(rendered, list(actor.render(matrix, shadow=expected)))
+        self.assertNotEqual(rendered, list(actor.render(matrix)))
+        for bad in (
+            dict(view, camera=[43, 0, 0, 1, 1, 2]),
+            dict(view, light=[0, 46, 0.51, 0]),
+        ):
+            actor.view = bad
+            with self.assertRaises(ValueError):
+                list(actor.render(matrix))
+
     def test_selected_material_can_switch_sprite_colors_on_one_mesh(self):
         model = triangle()
         pr = model.a.meshes[0].primitives[0]

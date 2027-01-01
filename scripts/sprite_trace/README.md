@@ -146,6 +146,14 @@ uniform. These apply only to the sprite panel and its PNG export. The
 GLB without named variants, restore the campaign filename to select its
 settings. Other GLBs use the default lighting.
 
+An optional GLB `asset.extras.spriteView` replaces only `camera` and
+`light` in the active profile. It uses the same arrays as `fitted.json`.
+This keeps a shared rig under the same light when its uniform changes.
+The Archer also carries `spriteBow` string attachments and a
+`spriteOutset` in metres on thin equipment materials. The offsets are
+bounded to 0.01 m and apply only when uploading the sprite geometry.
+See the Archer export steps in [the campaign guide](campaign/README.md).
+
 To update the settings after fitting a campaign snapshot, run the following
 from `output/cast` with the campaign scripts on `PYTHONPATH`, then rebuild
 the viewer. The settings file contains no model or sprite images.

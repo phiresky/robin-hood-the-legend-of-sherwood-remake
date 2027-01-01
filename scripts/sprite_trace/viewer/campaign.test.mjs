@@ -1,15 +1,94 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  bowProjector,
   decodeBytes,
   materials,
   spriteHeight,
+  spriteOutset,
   spriteProfile,
   spriteTimes,
   spriteTint,
   writeSpriteMatrix,
 } from "./campaign.mjs";
 import profiles from "./fitted.json" with { type: "json" };
+
+test("equipment offsets are optional and bounded in metres", () => {
+  assert.equal(spriteOutset({}), 0);
+  assert.equal(spriteOutset({ spriteOutset: 0.005 }), 0.005);
+  for (const d of [null, NaN, Infinity, -0.01, 0.011, "0.003", false])
+    assert.throws(() => spriteOutset({ spriteOutset: d }), /spriteOutset/);
+});
+
+test("partial bow flex moves both pins and preserves the shared arrow seat", () => {
+  const nodes = [{ children: [1, 2] }, {}, {}, {}, {}];
+  const parser = {
+    json: { asset: {}, nodes },
+    associations: new Map(nodes.map((n, i) => [n, { nodes: i }])),
+  };
+  const bindings = nodes.map((node, i) =>
+    i < 3 ? { joint: node } : { mesh: node },
+  );
+  bindings.push(...bindings.slice(0, 3));
+  assert.equal(bowProjector(parser, bindings), null);
+  const strings = [
+    { node: 3, pin: [0, 2, -1], length: 2 },
+    { node: 4, pin: [0, -2, -1], length: 2 },
+  ];
+  const spriteBow = { grip: 0, bend: 0.25, strings };
+  parser.json.asset.extras = { spriteBow };
+  const apply = bowProjector(parser, bindings);
+  const values = new Float32Array(bindings.length * 16);
+  for (const [j, { joint }] of bindings.entries()) {
+    const sign = j === 3 ? 1 : -1;
+    const scale = joint === nodes[0] ? 0 : 1;
+    const y = joint ? 0 : sign;
+    // Both strings end at (3, 0, -4).
+    values.set(
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        joint ? 1 : -y / 2,
+        joint ? 0 : -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        3,
+        y,
+        -2 * scale,
+        1,
+      ],
+      16 * j,
+    );
+  }
+  apply(values);
+  for (const j of [1, 2, 6, 7]) assert.equal(values[16 * j + 14], -0.5);
+  for (const j of [3, 4]) {
+    const offset = 16 * j;
+    assert.equal(values[offset + 13], j === 3 ? 1.75 : -1.75);
+    assert.equal(values[offset + 14], -1.25);
+    assert.deepEqual(
+      [0, 1, 2].map(
+        (k) => values[offset + 12 + k] + 2 * values[offset + 4 + k],
+      ),
+      [3, 0, -4],
+    );
+  }
+  for (const bad of [
+    { bend: 1.2 },
+    { grip: 19 },
+    { strings: [strings[0], strings[0]] },
+    { strings: [{ ...strings[0], length: 0 }, strings[1]] },
+  ]) {
+    parser.json.asset.extras.spriteBow = { ...spriteBow, ...bad };
+    assert.throws(() => bowProjector(parser, bindings), /spriteBow/);
+  }
+});
 
 test("the viewer preserves binary bytes above 127 and embedded zeros", () => {
   assert.deepEqual(decodeBytes("AGf+/wA="), Uint8Array.of(0, 103, 254, 255, 0));
@@ -100,6 +179,36 @@ test("each appearance has a complete sprite profile", () => {
     assert.ok([1, 2, 3].includes(p.camera[5]));
     assert.ok([1, 2, 3, 4].includes(p.shadow[6]));
     assert.ok([...p.camera, ...p.light, ...p.shadow].every(Number.isFinite));
+  }
+});
+
+test("the model can share a view without sharing uniform colors or shadows", () => {
+  const camera = [33.625, 0, 0, 1, 1, 2];
+  const light = [-45, 46, 0.28, 0.9];
+  const spriteView = { camera, light };
+  for (const name of ["Archer00", "Archer01", "Archer05"]) {
+    const base = spriteProfile(name);
+    const active = spriteProfile(name, { spriteView });
+    assert.deepEqual(active, { ...base, camera, light });
+    assert.notEqual(active, base);
+    assert.notDeepEqual(base.camera, camera);
+    assert.equal(spriteProfile(name), base);
+  }
+  assert.equal(spriteProfile("Unknown", { spriteView }), null);
+  for (const invalid of [
+    null,
+    {},
+    { camera, light: [0] },
+    { camera, light, shadow: [] },
+    { camera, light: [0, NaN, 0, 0] },
+    { camera: [43, 0, 0, 1, 1, 2], light },
+    { camera: [33, 0, 0, 1, 1, 0], light },
+    { camera, light: [0, 46, false, 1] },
+  ]) {
+    assert.throws(
+      () => spriteProfile("Archer00", { spriteView: invalid }),
+      /spriteView/,
+    );
   }
 });
 

@@ -2094,6 +2094,32 @@ uses drawings 6, 3, 2, 1 and 0, so compress the intermediate poses into
 the first interval on the return. Check the string, fingers and shaft
 between keys as well as at the shared poses.
 
+#### Preserve the bow and arrow at sprite size
+
+```sh
+export ARCHER_PIXELS="../pixels/Archer.glb"
+python "$tools/archer_pixels.py" "$ARCHER_LOAD" "$ARCHER_PIXELS"
+python -m unittest test_sprite_props test_fastbake test_archer_pixels
+```
+
+Use the resulting GLB for both views. The export only appends sprite
+parameters and four opaque tint attributes. The tests compare the old
+binary buffer and all full-size materials, geometry and tracks.
+
+At 57 pixels high some parts of the arrow and string can pass between
+the four samples of a pixel. The rasterizer applies each material's
+`spriteOutset` along the normals on upload. The Archer uses less than
+0.19 pixel per side. Inspect the shaft above the helmet on drawing 3 of
+`TransitionLoadingBow`, facing 9, then check both tips in all three aims.
+The `spriteBow` setting reduces visible flex on the sprite copy of the
+joint matrices. The two strings follow the tips while their shared end
+stays at the arrow's nock. The full draw remains visible in 3D.
+
+All six uniforms share the `spriteView` camera and light. The bank
+still supplies shadow projection, edge colors and palette. Rebuild the
+viewer when upgrading an existing installation. Compare native pixels
+from the gallery and the browser at the same facing, frame and height.
+
 #### Finish the articulated crossbow
 
 Run this on the shared, restored Crossbowman GLB after fitting the

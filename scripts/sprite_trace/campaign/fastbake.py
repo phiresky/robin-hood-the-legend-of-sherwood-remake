@@ -19,6 +19,7 @@ from roster import source
 from skin import Actor
 from sprite_clock import game_keys
 from sprite_origin import marker_index, origin_index, relative
+from sprite_props import bow_projector, sprite_positions, sprite_view
 
 # Values 0–3 retain the original renderer flags. The calibrated preset uses
 # a separate entry point so callers of bake keep their original ABI.
@@ -144,6 +145,11 @@ class Fast:
         self.origin = origin_index(m)
         self.floor = marker_index(m, "spriteFloor")
         self.ledge = marker_index(m, "spriteLedge")
+        self.bow = bow_projector(m)
+        extras = m.a.asset.extras or {}
+        self.view = extras.get("spriteView")
+        if self.view is None and "spriteView" in extras:
+            raise ValueError("Invalid spriteView")
         self.px = px
         self.threads = threads
         self.zoom = (
@@ -165,13 +171,16 @@ class Fast:
                 t = pr.attributes
                 v = m.get(t.POSITION)
                 n = m.get(t.NORMAL)
+                material = getattr(pr, "material", None)
+                if material is not None:
+                    v = sprite_positions(v, n, m.a.materials[material].extras)
                 if t.TEXCOORD_0 is not None:
                     uv = coordinates(pr)
                     rgb = np.ones_like(v)
                 else:
                     uv = -np.ones((len(v), 2))
                     rgb = m.get(t.COLOR_0)[:, :3] ** (1 / 2.2)
-                gain = sprite_tint(m, t, len(v), material=getattr(pr, "material", None))
+                gain = sprite_tint(m, t, len(v), material=material)
                 if gain is not None:
                     rgb = rgb * gain
                 if t.JOINTS_0 is None:
@@ -265,11 +274,15 @@ class Fast:
         vertical pixel offsets, key light azimuth and elevation, minimum
         shadow coverage, rotated sampling and texture level bias. The
         optional floor flag and ledge (Y, Z in metres) default to the
-        model's animated markers or an unbroken ground plane.
+        model's animated markers or an unbroken ground plane. A model's
+        spriteView replaces the camera and key light across its uniforms.
+        Set self.view to None when measuring a new camera or light.
         """
         if not np.isfinite(M).all():
             raise ValueError("nonfinite joint transform")
         M = relative(M, self.origin)
+        if self.bow is not None:
+            M = self.bow(M)
         if grounded is None:
             grounded = self.floor is None or M[self.floor, :3, :3].any()
         if edge is None and self.ledge is not None and M[self.ledge, :3, :3].any():
@@ -281,6 +294,8 @@ class Fast:
         bake = self.bake
         options = (self.gain if self.gain is not None else self.style,)
         special = not grounded or edge is not None
+        if self.view is not None:
+            shadow = sprite_view(self.view, shadow, self.gain is not None)
         if special and shadow is None:
             shadow = (0, 0.065, 0)
         if shadow is not None:

@@ -1,7 +1,9 @@
 import * as T from "three";
 import {
+  bowProjector,
   decodeBytes,
   spriteHeight,
+  spriteOutset,
   spriteProfile,
   spriteTint,
   writeSpriteMatrix,
@@ -55,7 +57,9 @@ export function makeSprite(model, campaign, bounds, name) {
   // Paired motions need two sets of geometry, textures and lighting state.
   const { exports: wasm } = new WebAssembly.Instance(spriteModule);
   const root = model.scene;
-  const fit = campaign ? spriteProfile(name) : null;
+  const fit = campaign
+    ? spriteProfile(name, model.parser.json.asset.extras)
+    : null;
   root.updateMatrixWorld(true);
   const meshes = [],
     maps = new Map(),
@@ -88,6 +92,7 @@ export function makeSprite(model, campaign, bounds, name) {
   });
   if (!count || indices % 3)
     throw Error("Expected a triangle mesh in this GLB.");
+  const projectBow = bowProjector(model.parser, bindings);
   wasm.init(count, indices / 3, bindings.length);
   if (fit) uploadProfile(wasm, fit);
   for (const map of maps.keys()) uploadTexture(wasm, map);
@@ -109,12 +114,18 @@ export function makeSprite(model, campaign, bounds, name) {
     const { map, color } = mesh.material;
     const tintColor = color.toArray();
     const gain = spriteTint(a, mesh.material.userData.spriteTintSlot);
+    const outset = spriteOutset(mesh.material.userData);
     const coords = a[map?.channel ? "uv" + map.channel : "uv"];
     map?.updateMatrix();
     for (let i = 0; i < a.position.count; i++) {
       const n = (start + i) * 20;
       point.fromBufferAttribute(a.position, i).toArray(vertices, n);
       point.fromBufferAttribute(a.normal, i).toArray(vertices, n + 3);
+      if (outset) {
+        vertices[n] += point.x * outset;
+        vertices[n + 1] += point.y * outset;
+        vertices[n + 2] += point.z * outset;
+      }
       if (map && coords) {
         uv.fromBufferAttribute(coords, i)
           .applyMatrix3(map.matrix)
@@ -178,6 +189,7 @@ export function makeSprite(model, campaign, bounds, name) {
       } else transform.copy(mesh.matrixWorld);
       writeSpriteMatrix(matrices, k * 16, transform.elements, center);
     });
+    if (projectBow) projectBow(matrices);
     // The marker scales switch discretely on the native animation clock.
     // Ordinary GLBs always get the continuous ground plane.
     let surface = floor && floor.scale.lengthSq() === 0 ? 1 : 0;

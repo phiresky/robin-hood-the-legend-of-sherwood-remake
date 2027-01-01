@@ -10,8 +10,123 @@ export function decodeBytes(data) {
   return bytes;
 }
 
-export function spriteProfile(name) {
-  return Object.hasOwn(profiles, name) ? profiles[name] : null;
+export function spriteProfile(name, extras) {
+  const profile = Object.hasOwn(profiles, name) ? profiles[name] : null;
+  const view = extras?.spriteView;
+  if (!profile || view === undefined) return profile;
+  const { camera, light } = view ?? {};
+  if (
+    !Array.isArray(camera) ||
+    camera.length !== 6 ||
+    !Array.isArray(light) ||
+    light.length !== 4 ||
+    Object.keys(view).length !== 2 ||
+    ![...camera, ...light].every(Number.isFinite)
+  )
+    throw Error("Invalid spriteView.");
+  const [pitch, x, y, rotated, bias, coverage] = camera;
+  const [azimuth, elevation, fill, edge] = light;
+  if (
+    pitch < 25 ||
+    pitch > 42 ||
+    Math.abs(x) > 1 ||
+    Math.abs(y) > 1 ||
+    ![0, 1].includes(rotated) ||
+    ![-1, 0, 1].includes(bias) ||
+    ![1, 2, 3].includes(coverage) ||
+    Math.abs(azimuth) > 180 ||
+    elevation < 0 ||
+    elevation > 90 ||
+    fill < -0.25 ||
+    fill > 0.5 ||
+    Math.abs(edge) > 1
+  )
+    throw Error("Out-of-range spriteView.");
+  return { ...profile, camera, light };
+}
+
+// Offset only the vertices uploaded to the sprite rasterizer.
+export function spriteOutset(material) {
+  const d = material.spriteOutset;
+  if (d === undefined) return 0;
+  if (!Number.isFinite(d) || d < 0 || d > 0.01)
+    throw Error("Invalid spriteOutset on GLB material.");
+  return d;
+}
+
+// Each skinned primitive has its own block of matrices. Collect all
+// copies of the bow joints, including the ones used by the stave.
+export function bowProjector(parser, bindings) {
+  const doc = parser.json,
+    data = doc.asset.extras?.spriteBow;
+  if (data === undefined) return null;
+  if (
+    !data ||
+    !Number.isFinite(data.bend) ||
+    data.bend < 0 ||
+    data.bend > 1 ||
+    !Array.isArray(data.strings) ||
+    data.strings.length !== 2
+  )
+    throw Error("Invalid spriteBow definition.");
+  function slots(index, skinned) {
+    if (!Number.isInteger(index) || !doc.nodes[index])
+      throw Error("Invalid spriteBow node.");
+    const result = [];
+    bindings.forEach(({ mesh, joint }, i) => {
+      if (!!joint !== skinned) return;
+      if (parser.associations.get(joint || mesh)?.nodes === index)
+        result.push(i * 16);
+    });
+    if (!result.length) throw Error("Missing spriteBow binding.");
+    return result;
+  }
+  const grip = slots(data.grip, true)[0];
+  const children = doc.nodes[data.grip].children || [];
+  if (
+    !children.length ||
+    new Set([...children, data.grip]).size !== children.length + 1
+  )
+    throw Error("Invalid spriteBow limbs.");
+  const limbs = children.flatMap((id) => slots(id, true));
+  const strings = data.strings.map((cord) => {
+    if (
+      !cord ||
+      !Array.isArray(cord.pin) ||
+      cord.pin.length !== 3 ||
+      !cord.pin.every(Number.isFinite) ||
+      !Number.isFinite(cord.length) ||
+      cord.length <= 0
+    )
+      throw Error("Invalid spriteBow string attachment.");
+    return { ...cord, offsets: slots(cord.node, false) };
+  });
+  if (strings[0].node === strings[1].node)
+    throw Error("Duplicate spriteBow cord.");
+  return function project(out) {
+    for (const index of limbs) {
+      for (let k = 0; k < 16; k++) {
+        const base = out[grip + k];
+        out[index + k] = base + (out[index + k] - base) * data.bend;
+      }
+    }
+    for (const { offsets, pin, length } of strings) {
+      for (const index of offsets) {
+        for (let k = 0; k < 3; k++) {
+          const v = grip + k;
+          const fixed =
+            out[v + 12] +
+            out[v] * pin[0] +
+            out[v + 4] * pin[1] +
+            out[v + 8] * pin[2];
+          const delta = (fixed - out[index + 12 + k]) * (1 - data.bend);
+          // A string runs along local Y. Preserve the end on the arrow.
+          out[index + 12 + k] += delta;
+          out[index + 4 + k] -= delta / length;
+        }
+      }
+    }
+  };
 }
 
 // GLTFLoader lowercases custom attribute names. Use this only when uploading
