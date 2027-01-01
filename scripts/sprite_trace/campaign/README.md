@@ -3104,6 +3104,25 @@ sample the moving triangles at quarter ticks. They also check the
 string pins, sword seating, loop seam, original action clock and pauses.
 Compare drawing 1 with the last drawing of `StandingUp` in all 16 views.
 
+#### Seat the feather on the right of the town hat
+
+Triangulating the red pixels in the standing views places the feather
+on Robin's right. In a straight front view that is the viewer's left.
+This step closes the old socket, turns the feather and stitches it to
+the opposite brim. It keeps the rest of the crown and the face intact.
+It also adjusts the hat's position under the hood and preserves the
+sprite scale independently of the new tip height.
+
+```sh
+export TOWN_FEATHER="$t/feather/RobinTown.glb"
+python "$tools/town_feather.py" "$TOWN_STANCE" "$TOWN_FEATHER"
+PYTHONPATH="$tools:$PYTHONPATH" python -m unittest test_town_feather
+```
+
+The seam test welds UV duplicates before counting incident faces. The
+hood test checks all 431 hooded samples. Check hands and weapons in
+motion separately, especially when Robin brings the blade overhead.
+
 ### Forest Robin
 
 Use the forest sprites for this bank. The shared action names can hide
